@@ -1,0 +1,32 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 11.00
+# Visual Studio 2010
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LeadManagement", "LeadManagement\LeadManagement.csproj", "{557B98AD-A500-42C3-9832-3CCB0700DC97}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LeadService", "LeadService\LeadService.csproj", "{435A96B1-5EA0-415E-9CEE-6BB6A4AE2EE0}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CRMLeadService", "CRMLeadService\CRMLeadService.csproj", "{0456BB49-C3A1-4A67-8A52-225F566B7F80}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{557B98AD-A500-42C3-9832-3CCB0700DC97}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{557B98AD-A500-42C3-9832-3CCB0700DC97}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{557B98AD-A500-42C3-9832-3CCB0700DC97}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{557B98AD-A500-42C3-9832-3CCB0700DC97}.Release|Any CPU.Build.0 = Release|Any CPU
+		{435A96B1-5EA0-415E-9CEE-6BB6A4AE2EE0}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{435A96B1-5EA0-415E-9CEE-6BB6A4AE2EE0}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{435A96B1-5EA0-415E-9CEE-6BB6A4AE2EE0}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{435A96B1-5EA0-415E-9CEE-6BB6A4AE2EE0}.Release|Any CPU.Build.0 = Release|Any CPU
+		{0456BB49-C3A1-4A67-8A52-225F566B7F80}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{0456BB49-C3A1-4A67-8A52-225F566B7F80}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{0456BB49-C3A1-4A67-8A52-225F566B7F80}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{0456BB49-C3A1-4A67-8A52-225F566B7F80}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+EndGlobal
