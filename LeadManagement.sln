@@ -5,6 +5,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LeadManagement", "LeadManag
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LeadService", "LeadService\LeadService.csproj", "{435A96B1-5EA0-415E-9CEE-6BB6A4AE2EE0}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LeadCore", "LeadCore\LeadCore.csproj", "{9A1B8D88-8745-4068-BD1D-BC2C486A6ED2}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -19,10 +21,10 @@ Global
 		{435A96B1-5EA0-415E-9CEE-6BB6A4AE2EE0}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{435A96B1-5EA0-415E-9CEE-6BB6A4AE2EE0}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{435A96B1-5EA0-415E-9CEE-6BB6A4AE2EE0}.Release|Any CPU.Build.0 = Release|Any CPU
-		{0456BB49-C3A1-4A67-8A52-225F566B7F80}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{0456BB49-C3A1-4A67-8A52-225F566B7F80}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{0456BB49-C3A1-4A67-8A52-225F566B7F80}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{0456BB49-C3A1-4A67-8A52-225F566B7F80}.Release|Any CPU.Build.0 = Release|Any CPU
+		{9A1B8D88-8745-4068-BD1D-BC2C486A6ED2}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{9A1B8D88-8745-4068-BD1D-BC2C486A6ED2}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{9A1B8D88-8745-4068-BD1D-BC2C486A6ED2}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{9A1B8D88-8745-4068-BD1D-BC2C486A6ED2}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

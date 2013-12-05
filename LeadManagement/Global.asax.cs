@@ -13,6 +13,8 @@ namespace LeadManagement
         void Application_Start(object sender, EventArgs e)
         {
             // Code that runs on application startup
+            log4net.GlobalContext.Properties["CRM_LogPath"] = Server.MapPath("~");
+            log4net.Config.XmlConfigurator.Configure();
 
         }
 

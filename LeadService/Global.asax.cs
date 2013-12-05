@@ -1,11 +1,16 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Configuration;
+using System.Diagnostics;
+using System.IO;
 using System.Linq;
+using System.Text;
 using System.Web;
 using System.Web.Security;
 using System.Web.SessionState;
+using System.Xml;
 
-namespace LeadService
+namespace Gabriels.CRM.LeadService
 {
     public class Global : System.Web.HttpApplication
     {
@@ -13,7 +18,9 @@ namespace LeadService
         void Application_Start(object sender, EventArgs e)
         {
             // Code that runs on application startup
-
+            Debugger.Break();
+            log4net.GlobalContext.Properties["CRM_LogPath"] = Server.MapPath("~");
+            log4net.Config.XmlConfigurator.Configure();
         }
 
         void Application_End(object sender, EventArgs e)
@@ -42,6 +49,9 @@ namespace LeadService
             // or SQLServer, the event is not raised.
 
         }
+
+
+    
 
     }
 }

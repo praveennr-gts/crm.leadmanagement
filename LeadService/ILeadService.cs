@@ -1,19 +1,19 @@
 ﻿using System.ServiceModel;
 using System.ServiceModel.Web;
+using Gabriels.CRM.LeadService.Entities;
 
 
-namespace LeadService
+namespace Gabriels.CRM.LeadService
 {
     // NOTE: You can use the "Rename" command on the "Refactor" menu to change the interface name "ILeadService" in both code and config file together.
     [ServiceContract]
     public interface ILeadService
     {
         /// <summary>
-        /// Method used for posting leads by dtx.
+        /// Method used for posting email leads
         /// </summary>
-        /// <param>listingId</param>
-        /// <returns>The xml response message.</returns>
-        [OperationContract(Name = "CRMPostLead"), WebInvoke(Method = "POST", ResponseFormat = WebMessageFormat.Xml, UriTemplate = "/crmpostlead/{listingId}", BodyStyle = WebMessageBodyStyle.Wrapped)]
-        string CRMPostLead(string listingId);
+        /// <returns>The string message.</returns>
+        [OperationContract(Name = "CRMPostLead"), WebInvoke(Method = "POST", ResponseFormat = WebMessageFormat.Xml, UriTemplate = "/crmpostlead", BodyStyle = WebMessageBodyStyle.Wrapped)]
+        ResponseMessage CRMPostLead();
     }
 }

@@ -1,7 +1,14 @@
-﻿using System.ServiceModel;
+﻿using System;
+using System.Diagnostics;
+using System.ServiceModel;
 using System.ServiceModel.Activation;
+using System.Web;
+using Gabriels.CRM.LeadService;
+using Gabriels.CRM.LeadCore.Exceptions;
+using Gabriels.CRM.LeadService.Entities;
+using Gabriels.CRM.LeadCore;
 
-namespace LeadService
+namespace Gabriels.CRM.LeadService
 {
     /// <summary>
     /// Lead service class.
@@ -14,11 +21,31 @@ namespace LeadService
         /// <summary>
         /// Method used for posting leads by dtx.
         /// </summary>
-        /// <param>listingId</param>
-        /// <returns>The xml response message.</returns>
-        public string CRMPostLead(string listingId)
+        /// <returns>The string response message.</returns>
+        public ResponseMessage CRMPostLead()
         {
-            return listingId;
+            Debugger.Break();
+            string postInfo = "";
+            try
+            {
+                postInfo = HttpContext.Current.Request.Form.ToString();
+            }
+            catch(Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException("LeadService CRMPostLead paring post info", ex));
+                return new ResponseMessage() {Success = false};
+            }
+            
+            Lead lead = new Lead();
+            if(!lead.Valid(postInfo))
+                return new ResponseMessage() {Success = false};
+
+            lead.SetLeadFromPostInfo(System.Web.HttpUtility.UrlDecode(postInfo));
+
+            //TODO we may want to return the leadId for reference? Do users care about that?
+
+            return new ResponseMessage() { Success = LeadController.ProcessLead(lead) };
+            
         }
     }
 }
