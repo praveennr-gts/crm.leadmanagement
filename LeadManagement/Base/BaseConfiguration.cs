@@ -4,7 +4,7 @@ using System.Configuration;
 using System.Linq;
 using System.Web;
 
-namespace Gabriels.CRM.LeadService
+namespace Gabriels.CRM.LeadManagement
 {
     public static class BaseConfiguration
     {
@@ -26,7 +26,10 @@ namespace Gabriels.CRM.LeadService
         {
             get { return ConfigurationManager.ConnectionStrings["CRMConnectionString"].ConnectionString; }
         }
-
+        public static string RENOPersonalizationString
+        {
+            get { return ConfigurationManager.ConnectionStrings["RENOPersonalizationString"].ConnectionString; }
+        }
 
     }
 }

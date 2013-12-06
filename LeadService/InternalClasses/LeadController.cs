@@ -26,11 +26,12 @@ namespace Gabriels.CRM.LeadService
             command.Parameters.Add("@IdAgents", SqlDbType.NVarChar).Value = Lead.IdAgents;
             command.Parameters.Add("@ContactIdAgent", SqlDbType.NVarChar).Value = Lead.ContactIdAgent;
             command.Parameters.Add("@IdRecord", SqlDbType.NVarChar).Value = Lead.IdRecord;
+            command.Parameters.Add("@IdUser", SqlDbType.Int).Value = Lead.IdUser;
             command.Parameters.Add("@SEOUrl", SqlDbType.NVarChar).Value = Lead.SEOUrl;
             command.Parameters.Add("@Title", SqlDbType.NVarChar).Value = Lead.Title;
             command.Parameters.Add("@RecordType", SqlDbType.Int).Value = (int)Lead.RecordType;
             command.Parameters.Add("@RequestDateTime", SqlDbType.NVarChar).Value = Lead.RequestDateTime;
-
+            
             //serializing the command for quick test in sql 
             //maybe comment it out later
             string parameters = "";

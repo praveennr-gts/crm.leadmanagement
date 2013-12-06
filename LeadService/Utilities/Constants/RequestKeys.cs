@@ -8,6 +8,10 @@ namespace Gabriels.CRM.LeadService
     class RequestKeys
     {
         /// <summary>
+        /// Id of the registered user (if the lead was sent from the registered User)
+        /// </summary>
+        public const String IdUser = "IdUser";
+        /// <summary>
         /// 
         /// </summary>
         public const String Email = "UserEmail";
@@ -47,6 +51,7 @@ namespace Gabriels.CRM.LeadService
         /// 
         /// </summary>
         public const String Date3 = "Date3";
+
         /// <summary>
         /// 
         /// </summary>
@@ -63,7 +68,6 @@ namespace Gabriels.CRM.LeadService
         /// 
         /// </summary>
         public const String SEOUrl = "Referrer";
-
 
         //RecordId=180-l-824-4457750&UserName=irina&UserEmail=irinak%40gabriels.net&
         //UserMessage=some+text+comes+here&UserPhone=&PreferredContactMethod=&

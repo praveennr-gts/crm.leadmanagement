@@ -32,20 +32,24 @@ namespace Gabriels.CRM.LeadService
             //    prop.SetValue(this, data[prop.Name], null);
             //}
 
-
+            
             this.Title = SetTitle(eneRecord);
             this.IdAgents = SetAgentIds(eneRecord);
             this.IdWebsite = SetIdWebsite(data);
             this.IdRecord = data[RequestKeys.IdRecord];
             this.Email = data[RequestKeys.Email];
             this.Name = data[RequestKeys.Name];
+            this.IdUser = Convert.ToInt32(data[RequestKeys.IdUser]);
             this.Message = data[RequestKeys.Message];
             this.ContactIdAgent = data[RequestKeys.ContactAgentId];
-            //TODO: process record type
             this.SEOUrl = data[RequestKeys.SEOUrl];
-            //TODO: enum values 
             this.RecordType = RecordType.Listing;
             this.RequestDateTime = SetContactDateTime(data, "|", "^");
+
+            //TODO
+            //validated the data see what type of the record comes (listing, agent, broker?)
+            //make sure the idrecord sent is empty
+
 
         }
         #region Setters

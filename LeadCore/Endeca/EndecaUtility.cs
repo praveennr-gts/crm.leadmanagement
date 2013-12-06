@@ -3,6 +3,7 @@
  using System.Configuration;
  using System.Linq;
  using Endeca.Navigation;
+ using Gabriels.CRM.LeadCore.Exceptions;
 
 namespace Gabriels.CRM.LeadCore.Endeca
 {
@@ -63,7 +64,17 @@ namespace Gabriels.CRM.LeadCore.Endeca
             // TODO: lets think of property list that we are not bringing heavy data
             List<Dictionary<string, string>> recList = new List<Dictionary<string, string>>();
             ENEQuery eneQuery = new ENEQuery {ERecs = new ERecIdList(erecsIds)};
-            ENEQueryResults eneQueryResults = _httpEneConnection.Query(eneQuery);
+            ENEQueryResults eneQueryResults;
+            try
+            {
+                eneQueryResults = _httpEneConnection.Query(eneQuery);
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("Querying Endeca {0}", erecsIds)));
+                return recList;
+            }
+
             if (eneQueryResults == null)
             {
                 return recList;

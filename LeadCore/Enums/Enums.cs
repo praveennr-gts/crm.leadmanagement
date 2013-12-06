@@ -28,4 +28,37 @@ namespace Gabriels.CRM.LeadCore
         [Description("Brokers")]
         Broker = 3
     }
+    /// <summary>
+    /// LeadType
+    /// </summary>
+    /// <summary>
+    /// Types of leads 
+    /// </summary>
+    public enum LeadType
+    {
+        /// <summary>
+        /// Listing record type
+        /// </summary>
+        [Description("Web")]
+        Web,
+
+        /// <summary>
+        /// Agent record type
+        /// </summary>
+        [Description("Walkin")]
+        Walkin,
+
+        /// <summary>
+        /// Broker record type
+        /// </summary>
+        [Description("Call")]
+        Call,
+
+
+        /// <summary>
+        /// Broker record type
+        /// </summary>
+        [Description("Misc")]
+        Misc
+    }
 }

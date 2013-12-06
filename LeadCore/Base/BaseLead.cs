@@ -8,6 +8,15 @@ namespace Gabriels.CRM.LeadCore
     public class BaseLead
     {
         #region Fields
+        /// <summary>
+        /// IdLead generated for the lead in db
+        /// </summary>
+        public int IdLead { get; set; }
+
+        /// <summary>
+        /// IdLead generated for the lead in db
+        /// </summary>
+        public int IdUser { get; set; }
 
         /// <summary>
         /// IdWebsite - comes as part of a listing id
