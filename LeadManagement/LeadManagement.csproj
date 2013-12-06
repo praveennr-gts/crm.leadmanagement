@@ -59,8 +59,16 @@
     <Content Include="Account\ChangePasswordSuccess.aspx" />
     <Content Include="Account\Login.aspx" />
     <Content Include="Account\Register.aspx" />
+    <Content Include="Includes\css\bootstrap-theme.css" />
+    <Content Include="Includes\css\bootstrap-theme.min.css" />
+    <Content Include="Includes\css\bootstrap.css" />
+    <Content Include="Includes\css\bootstrap.min.css" />
+    <Content Include="Includes\css\crm.css" />
+    <Content Include="Includes\fonts\glyphicons-halflings-regular.svg" />
+    <Content Include="Includes\js\bootstrap.js" />
+    <Content Include="Includes\js\bootstrap.min.js" />
+    <Content Include="Login.aspx" />
     <Content Include="Styles\Site.css" />
-    <Content Include="Default.aspx" />
     <Content Include="Global.asax" />
     <Content Include="Scripts\jquery-1.4.1-vsdoc.js" />
     <Content Include="Scripts\jquery-1.4.1.js" />
@@ -111,15 +119,12 @@
     </Compile>
     <Compile Include="Base\BaseConfiguration.cs" />
     <Compile Include="Base\Lead.cs" />
-    <Compile Include="Default.aspx.cs">
-      <DependentUpon>Default.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="Default.aspx.designer.cs">
-      <DependentUpon>Default.aspx</DependentUpon>
-    </Compile>
     <Compile Include="Global.asax.cs">
       <DependentUpon>Global.asax</DependentUpon>
+    </Compile>
+    <Compile Include="Login.aspx.cs">
+      <DependentUpon>Login.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
     </Compile>
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Site.Master.cs">
