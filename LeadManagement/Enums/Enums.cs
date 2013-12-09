@@ -10,7 +10,7 @@
     }
     public enum View
     {
-        Results,
+        Result,
         Detail
     }
 }

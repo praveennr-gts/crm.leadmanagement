@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using Gabriels.CRM.LeadCore.Endeca;
-
+﻿
 namespace Gabriels.CRM.LeadCore
 {
     public class BaseLead
@@ -80,22 +76,5 @@ namespace Gabriels.CRM.LeadCore
         public string SEOUrl { get; set; }
 
         #endregion
-
-        public BaseLead()
-        {
-            
-        }
-        /// <summary>
-        /// Checks the validity of posted info 
-        /// </summary>
-        /// <param name="PostInfo"></param>
-        /// <returns></returns>
-        public bool Valid(string PostInfo)
-        {
-            return true;
-        }
-
-      
-
     } 
 }

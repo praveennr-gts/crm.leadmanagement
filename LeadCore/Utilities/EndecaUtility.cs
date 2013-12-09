@@ -5,7 +5,7 @@
  using Endeca.Navigation;
  using Gabriels.CRM.LeadCore.Exceptions;
 
-namespace Gabriels.CRM.LeadCore.Endeca
+namespace Gabriels.CRM.LeadCore.Utilities
 {
     public static class EndecaUtility
     {

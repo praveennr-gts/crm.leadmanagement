@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using Gabriels.CRM.LeadCore;
-using Gabriels.CRM.LeadCore.Endeca;
+using Gabriels.CRM.LeadCore.Utilities;
 
 namespace Gabriels.CRM.LeadService
 {
@@ -23,33 +23,53 @@ namespace Gabriels.CRM.LeadService
            
             //use endeca to get all needed info to save the records in eneca
 
-            EndecaUtility.SetConnection(BaseConfiguration.ENEHostName, BaseConfiguration.ENEPort);
-            Dictionary<string, string> eneRecord = EndecaUtility.GetRecord(data[RequestKeys.IdRecord]);
+                try
+                {
+                    RecordType rt = (RecordType)Enum.Parse(typeof(RecordType), data[RequestKeys.RecordType]);
+                    if (Enum.IsDefined(typeof(RecordType), data[RequestKeys.RecordType]))
+                    {
+                        this.RecordType = rt;
+                    }
+                    else
+                    {
+                        this.RecordType = RecordType.Listing;
+                    }
+                }
+                catch
+                {
+                    this.RecordType = RecordType.Listing;
+                }
 
-            //interesting for Brian
-            //foreach(var prop in this.GetType().GetProperties())
-            //{
-            //    prop.SetValue(this, data[prop.Name], null);
-            //}
+            if(this.RecordType == RecordType.Listing)
+            {
+                EndecaUtility.SetConnection(BaseConfiguration.ENEHostName, BaseConfiguration.ENEPort);
+                Dictionary<string, string> eneRecord = EndecaUtility.GetRecord(data[RequestKeys.IdRecord]);
+                this.Title = SetTitle(eneRecord);
+                this.IdAgents = SetAgentIds(eneRecord);
+                this.IdRecord = data[RequestKeys.IdRecord];
+                this.ContactIdAgent = data[RequestKeys.ContactAgentId];
+            }
+            else
+            {
+                //we don't need to query endeca for listing title and agents
+                //if the leadtype is agent (sent from agent detail or agents results page )
+                //or if the leadtype is office
 
-            
-            this.Title = SetTitle(eneRecord);
-            this.IdAgents = SetAgentIds(eneRecord);
+                this.Title = "";
+                this.IdAgents = data[RequestKeys.IdRecord];
+                this.ContactIdAgent = data[RequestKeys.IdRecord];
+                this.IdRecord = data[RequestKeys.IdRecord];
+            }
+       
             this.IdWebsite = SetIdWebsite(data);
-            this.IdRecord = data[RequestKeys.IdRecord];
             this.Email = data[RequestKeys.Email];
             this.Name = data[RequestKeys.Name];
+            this.Phone = data[RequestKeys.Phone];
             this.IdUser = Convert.ToInt32(data[RequestKeys.IdUser]);
             this.Message = data[RequestKeys.Message];
-            this.ContactIdAgent = data[RequestKeys.ContactAgentId];
             this.SEOUrl = data[RequestKeys.SEOUrl];
-            this.RecordType = RecordType.Listing;
+            
             this.RequestDateTime = SetContactDateTime(data, "|", "^");
-
-            //TODO
-            //validated the data see what type of the record comes (listing, agent, broker?)
-            //make sure the idrecord sent is empty
-
 
         }
         #region Setters

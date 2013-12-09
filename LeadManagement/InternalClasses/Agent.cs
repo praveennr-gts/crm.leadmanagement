@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Data;
 using System.Data.SqlClient;
 using Gabriels.CRM.LeadCore;
-using Gabriels.CRM.LeadCore.Endeca;
+using Gabriels.CRM.LeadCore.Utilities;
 using Gabriels.CRM.LeadCore.Exceptions;
 
 
@@ -11,12 +11,7 @@ namespace Gabriels.CRM.LeadManagement
 {
     public class Agent
     {
-        /// <summary>
-        /// Collection of all leads for Agent
-        /// </summary>
-        public List<Lead> Leads { get; set; }
-
-        public string IdAgent { get; set; }
+       public string IdAgent { get; set; }
 
         /// <summary>
         /// calls Endeca and checks if Agent exists in Endeca
@@ -28,28 +23,25 @@ namespace Gabriels.CRM.LeadManagement
           return _EneAgent.Count > 0;
         }
 
+        /// <summary>
+        /// 
+        /// </summary>
+        public String AgentName {
+            get { return Convert.ToString(_EneAgent["Agent1Name"]); }   
+        }
+
         private Dictionary<string, string> _EneAgent { get; set; }
 
-        public Agent(string ID, View LeadView = View.Results)
+        
+        public Agent(string ID)
         {
-
-            //i think its a good place to populate all the data in the constructor
-            //so on the frontend part you just have code
-            //like that Agent agent = new Agent(ID);
-            //if agent.Exists.....
-
-            Leads = new List<Lead>();
             IdAgent = ID;
             EndecaUtility.SetConnection(BaseConfiguration.ENEHostName, BaseConfiguration.ENEPort);
             _EneAgent =  EndecaUtility.GetRecord(ID);
-            if (!this.Exists()) return;
-            GetAgentLeads(LeadView);
         }
-        private void GetAgentLeads (View LeadView)
+        public List<Lead> GetAgentLeads()
         {
-            //Mamta I created some basic code structure - you can of course modify the 
-            //the procedure names and parameters
-            
+            List<Lead> leads = new List<Lead>();
             var connection = new SqlConnection(BaseConfiguration.CRMConnectionString);
             var command = new SqlCommand
             {
@@ -88,9 +80,10 @@ namespace Gabriels.CRM.LeadManagement
                     
                     //we need to add 2 constructors and maybe define lead view so that 
                     //we can pass the lead view as results, details, etc...
-                   
-                    Leads.Add(new Lead(record, LeadView));
+
+                    leads.Add(new Lead(record, View.Result ));
                 }
+
             }
             catch (Exception ex)
             {
@@ -106,8 +99,8 @@ namespace Gabriels.CRM.LeadManagement
                     reader.Close();
                 }
             }
+            return leads;
 
-          
         }
 
     }

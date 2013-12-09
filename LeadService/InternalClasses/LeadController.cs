@@ -3,7 +3,7 @@ using System.Configuration;
 using System.Data;
 using System.Data.SqlClient;
 using Gabriels.CRM.LeadCore.Exceptions;
-
+using Gabriels.CRM.LeadCore.Utilities;
 namespace Gabriels.CRM.LeadService
 {
     public static class LeadController
