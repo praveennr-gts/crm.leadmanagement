@@ -60,6 +60,7 @@
     <Reference Include="System.Web.ApplicationServices" />
   </ItemGroup>
   <ItemGroup>
+    <Content Include="Default.aspx" />
     <Content Include="LeadService.svc" />
     <Content Include="Global.asax" />
     <Content Include="Web.config" />

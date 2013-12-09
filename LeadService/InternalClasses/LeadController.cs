@@ -8,8 +8,11 @@ namespace Gabriels.CRM.LeadService
 {
     public static class LeadController
     {
+       
         public static bool ProcessLead(Lead Lead)
         {
+
+
             var connection = new SqlConnection(BaseConfiguration.CRMConnectionString);
             var command = new SqlCommand
             {

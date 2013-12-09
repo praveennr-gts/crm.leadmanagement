@@ -47,5 +47,13 @@ namespace Gabriels.CRM.LeadService
             return new ResponseMessage() { Success = LeadController.ProcessLead(lead) };
             
         }
+        /// <summary>
+        /// testing lead
+        /// </summary>
+        /// <returns></returns>
+        public string CRMTestLead()
+        {
+            return "OK";
+        }
     }
 }

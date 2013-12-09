@@ -9,6 +9,7 @@ using System.Web;
 using System.Web.Security;
 using System.Web.SessionState;
 using System.Xml;
+using Gabriels.CRM.LeadCore.Utilities;
 
 namespace Gabriels.CRM.LeadService
 {
@@ -21,6 +22,7 @@ namespace Gabriels.CRM.LeadService
             Debugger.Break();
             log4net.GlobalContext.Properties["CRM_LogPath"] = Server.MapPath("~");
             log4net.Config.XmlConfigurator.Configure();
+            DbHelperSQL.ConnectionString = BaseConfiguration.CRMConnectionString;
         }
 
         void Application_End(object sender, EventArgs e)

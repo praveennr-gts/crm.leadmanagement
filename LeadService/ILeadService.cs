@@ -15,5 +15,11 @@ namespace Gabriels.CRM.LeadService
         /// <returns>The string message.</returns>
         [OperationContract(Name = "CRMPostLead"), WebInvoke(Method = "POST", ResponseFormat = WebMessageFormat.Xml, UriTemplate = "/crmpostlead", BodyStyle = WebMessageBodyStyle.Wrapped)]
         ResponseMessage CRMPostLead();
+        /// <summary>
+        /// Testing
+        /// </summary>
+        /// <returns>The string message.</returns>
+        [OperationContract(Name = "CRMTestLead"), WebInvoke(Method = "POST", ResponseFormat = WebMessageFormat.Json, UriTemplate = "/crmtestlead", BodyStyle = WebMessageBodyStyle.Wrapped)]
+        string CRMTestLead();
     }
 }

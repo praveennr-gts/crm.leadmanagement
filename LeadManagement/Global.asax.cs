@@ -4,8 +4,10 @@ using System.Linq;
 using System.Web;
 using System.Web.Security;
 using System.Web.SessionState;
+using Gabriels.CRM.LeadCore.Utilities;
+using Gabriels.CRM.LeadManagement;
 
-namespace LeadManagement
+namespace Gabriels.CRM.LeadManagement
 {
     public class Global : System.Web.HttpApplication
     {
@@ -15,7 +17,7 @@ namespace LeadManagement
             // Code that runs on application startup
             log4net.GlobalContext.Properties["CRM_LogPath"] = Server.MapPath("~");
             log4net.Config.XmlConfigurator.Configure();
-
+            DbHelperSQL.ConnectionString = BaseConfiguration.CRMConnectionString;
         }
 
         void Application_End(object sender, EventArgs e)
