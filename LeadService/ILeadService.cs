@@ -19,7 +19,7 @@ namespace Gabriels.CRM.LeadService
         /// Testing
         /// </summary>
         /// <returns>The string message.</returns>
-        [OperationContract(Name = "CRMTestLead"), WebGet(ResponseFormat = WebMessageFormat.Json, UriTemplate = "/crmtestlead")]
-        string CRMTestLead();
+        [OperationContract(Name = "CRMSubmitLead"), WebGet(ResponseFormat = WebMessageFormat.Json, UriTemplate = "/crmsubmitlead")]
+        ResponseMessage CRMSubmitLead();
     }
 }

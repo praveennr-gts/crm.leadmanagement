@@ -33,27 +33,48 @@ namespace Gabriels.CRM.LeadService
             catch(Exception ex)
             {
                 ExceptionLogger.LogException(new CRMException("LeadService CRMPostLead paring post info", ex));
-                return new ResponseMessage() {Success = false};
+                return new ResponseMessage() { Success = false, IdLead = -1, Message = "ParsingError" };
             }
             
             Lead lead = new Lead();
             if(!lead.Valid(postInfo))
-                return new ResponseMessage() {Success = false};
+                return new ResponseMessage() { Success = false, IdLead = -1, Message = "InvalidLeadData" };
 
-            lead.SetLeadFromPostInfo(System.Web.HttpUtility.UrlDecode(postInfo));
+            lead.SetLead(System.Web.HttpUtility.UrlDecode(postInfo));
 
             //TODO we may want to return the leadId for reference? Do users care about that?
 
-            return new ResponseMessage() { Success = LeadController.ProcessLead(lead) };
+            return LeadController.ProcessLead(lead);
             
         }
         /// <summary>
         /// testing lead
         /// </summary>
         /// <returns></returns>
-        public string CRMTestLead()
+        public ResponseMessage CRMSubmitLead()
         {
-            return "OK";
+            Debugger.Break();
+            string postInfo = "";
+            try
+            {
+                postInfo = HttpContext.Current.Request.QueryString.ToString();
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException("LeadService CRMSubmitLead parsing lead data ", ex));
+                return new ResponseMessage() { Success = false, IdLead=-1, Message="ParsingError"};
+            }
+
+            Lead lead = new Lead();
+            if (!lead.Valid(postInfo))
+                return new ResponseMessage() { Success = false, IdLead = -1, Message = "InvalidLeadData" };
+
+            lead.SetLead(System.Web.HttpUtility.UrlDecode(postInfo));
+
+            //TODO we may want to return the leadId for reference? Do users care about that?
+           
+           return LeadController.ProcessLead(lead);
+           
         }
     }
 }

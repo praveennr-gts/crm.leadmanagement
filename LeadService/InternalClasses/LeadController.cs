@@ -4,64 +4,65 @@ using System.Data;
 using System.Data.SqlClient;
 using Gabriels.CRM.LeadCore.Exceptions;
 using Gabriels.CRM.LeadCore.Utilities;
+using Gabriels.CRM.LeadService.Entities;
+
 namespace Gabriels.CRM.LeadService
 {
     public static class LeadController
     {
        
-        public static bool ProcessLead(Lead Lead)
+        public static ResponseMessage ProcessLead(Lead Lead)
         {
 
+            ResponseMessage result = new ResponseMessage() {Success = false, IdLead = -1, Message = ""};
+            SqlParameter[] parameters = new SqlParameter[]
+                                        {
+                                            new SqlParameter("@IdWebsite", Lead.IdWebsite),
+                                            new SqlParameter("@IdAccount", Lead.IdAccount),
+                                            new SqlParameter("@Name", Lead.Name),
+                                            new SqlParameter("@Email", Lead.Email),
+                                            new SqlParameter("@Phone", Lead.Phone),
+                                            new SqlParameter("@Message", Lead.Message),
+                                            new SqlParameter("@IdAgents", Lead.IdAgents),
+                                            new SqlParameter("@ContactIdAgent", Lead.ContactIdAgent),
+                                            new SqlParameter("@IdRecord", Lead.IdRecord),
+                                            new SqlParameter("@IdUser", Lead.IdUser),
+                                            new SqlParameter("@SEOUrl", Lead.SEOUrl),
+                                            new SqlParameter("@Title", Lead.Title),
+                                            new SqlParameter("@RecordType", (int)Lead.RecordType),
+                                            new SqlParameter("@RequestDateTime", Lead.RequestDateTime)
 
-            var connection = new SqlConnection(BaseConfiguration.CRMConnectionString);
-            var command = new SqlCommand
-            {
-                CommandText = "usp_CRM_SaveLead",
-                CommandType = CommandType.StoredProcedure,
-                Connection = connection
-            };
-
-            command.Parameters.Add("@IdWebsite", SqlDbType.Int).Value = Lead.IdWebsite;
-            command.Parameters.Add("@Name", SqlDbType.NVarChar).Value = Lead.Name;
-            command.Parameters.Add("@Email", SqlDbType.NVarChar).Value = Lead.Email;
-            command.Parameters.Add("@Phone", SqlDbType.NVarChar).Value = Lead.Phone;
-            command.Parameters.Add("@Message", SqlDbType.NVarChar).Value = Lead.Message;
-            command.Parameters.Add("@IdAgents", SqlDbType.NVarChar).Value = Lead.IdAgents;
-            command.Parameters.Add("@ContactIdAgent", SqlDbType.NVarChar).Value = Lead.ContactIdAgent;
-            command.Parameters.Add("@IdRecord", SqlDbType.NVarChar).Value = Lead.IdRecord;
-            command.Parameters.Add("@IdUser", SqlDbType.Int).Value = Lead.IdUser;
-            command.Parameters.Add("@SEOUrl", SqlDbType.NVarChar).Value = Lead.SEOUrl;
-            command.Parameters.Add("@Title", SqlDbType.NVarChar).Value = Lead.Title;
-            command.Parameters.Add("@RecordType", SqlDbType.Int).Value = (int)Lead.RecordType;
-            command.Parameters.Add("@RequestDateTime", SqlDbType.NVarChar).Value = Lead.RequestDateTime;
-            
-            //serializing the command for quick test in sql 
-            //maybe comment it out later
-            string parameters = "";
-                foreach(SqlParameter p in command.Parameters)
-                {
-                    parameters += String.Format("{0}='{1}', ", p.ParameterName, p.Value);
-                }
-                string storedProcTextForTesting = string.Format("{0} {1}", command.CommandText, parameters);
-
+                                        };
             try
             {
-                connection.Open();
-                object returnedValue = command.ExecuteScalar();
-
+            SqlDataReader reader = DbHelperSQL.RunProcedure("usp_CRM_SaveLead", parameters);
+            
+                if(reader.Read())
+                {
+                    int idLead = Convert.ToInt32(reader["Result"]);
+                    if(idLead > 0)
+                    {
+                        result.IdLead = idLead;
+                        result.Success = true;
+                        result.Message = "Success";
+                    }
+                    else
+                    {
+                        result.IdLead = -1;
+                        result.Success = false;
+                        result.Message = "DBError";
+                    }
+                }
             }
-            catch (Exception ex)
+            catch(Exception ex)
             {
-
-                ExceptionLogger.LogException(new CRMException("Trying to open connection and execute usp_CRM_SaveLead[" + storedProcTextForTesting + "]", ex));
+                ExceptionLogger.LogException(new CRMException("CRM LeadController DB Error", ex));
+                result.IdLead = -1;
+                result.Success = false;
+                result.Message = "DBError";
             }
-            finally
-            {
-                command.Dispose();
-                connection.Close();
-            }
+            return result;
 
-            return true;
         }
 
     }

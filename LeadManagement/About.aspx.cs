@@ -1,9 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Web;
-using System.Web.UI;
-using System.Web.UI.WebControls;
 using Gabriels.CRM.LeadManagement;
 
 namespace LeadManagement
@@ -13,7 +9,7 @@ namespace LeadManagement
         public string AgentData = "";
         protected void Page_Load(object sender, EventArgs e)
         {
-            Agent agent = new Agent("180-a-1179-7909");
+            Agent agent = new Agent("180-a-660-4015148");
             if(agent.Exists())
             {
                 List<Lead> leads = agent.GetAgentLeads();

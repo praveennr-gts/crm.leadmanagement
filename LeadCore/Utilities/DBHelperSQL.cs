@@ -4,6 +4,8 @@ using System.Data;
 using System.Data.SqlClient;
 using System.Collections.Generic;
 using System.Text.RegularExpressions;
+using Gabriels.CRM.LeadCore.Exceptions;
+
 namespace Gabriels.CRM.LeadCore.Utilities
 {
     public static class DbHelperSQL
@@ -941,17 +943,11 @@ namespace Gabriels.CRM.LeadCore.Utilities
         {
 
             SqlConnection connection = new SqlConnection(ConnectionString);
-
             SqlDataReader returnReader;
-
             connection.Open();
-
             SqlCommand command = BuildQueryCommand(connection, StoredProcName, Parameters);
-
             command.CommandType = CommandType.StoredProcedure;
-
             returnReader = command.ExecuteReader(CommandBehavior.CloseConnection);
-
             return returnReader;
 
         }

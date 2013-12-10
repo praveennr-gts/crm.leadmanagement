@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Data;
 using Gabriels.CRM.LeadCore;
 
 namespace Gabriels.CRM.LeadManagement
@@ -16,28 +17,14 @@ namespace Gabriels.CRM.LeadManagement
         public int SavedListingsCount { get; set; }
         public int SavedSearchesCount { get; set; }
 
-        public Lead(Dictionary<string, object> Record, View RecordView = View.Result)
+        public Lead(DataRow Record, View RecordView = View.Result)
         {
-            //a really quick way to set up the properties of the object
-            //we will change that of course
-
-            //var type = this.GetType();
-            //foreach (string key in Record.Keys)
-            //{
-            //    //will it work? interesting
-            //    var property = type.GetProperty(key);
-            //    if (Record.ContainsKey(key))
-            //    {
-            //        property.SetValue(this, Record[key], null);
-            //    }
-
-            //}
-
             SavedListings = new List<Listing>();
             SavedSearches = new List<Search>();
 
             this.IdLead = Convert.ToInt32(Record["IdLead"]);
             this.ContactIdAgent = Convert.ToString(Record["IdAgent"]);
+            this.IdAccount = Convert.ToInt32(Record["IdAccount"]);
             this.Email = Convert.ToString(Record["Email"]);
             this.Name = Convert.ToString(Record["Name"]);
             this.Phone = Convert.ToString(Record["Phone"]);

@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Data;
 using System.Data.SqlClient;
+using System.Linq;
 using Gabriels.CRM.LeadCore;
 using Gabriels.CRM.LeadCore.Utilities;
 using Gabriels.CRM.LeadCore.Exceptions;
@@ -42,66 +43,31 @@ namespace Gabriels.CRM.LeadManagement
         public List<Lead> GetAgentLeads()
         {
             List<Lead> leads = new List<Lead>();
-            var connection = new SqlConnection(BaseConfiguration.CRMConnectionString);
-            var command = new SqlCommand
-            {
-                CommandText = "usp_CRM_GetSavedLeads",
-                CommandType = CommandType.StoredProcedure,
-                Connection = connection
-            };
-
-            command.Parameters.Add("@IdAgent", SqlDbType.NVarChar).Value = this.IdAgent;
-
-            SqlDataReader reader = null;
-            //serializing the command for quick test in sql 
-            //maybe comment it out later
-            string parameters = "";
-                foreach(SqlParameter p in command.Parameters)
-                {
-                    parameters += String.Format("{0}='{1}', ", p.ParameterName, p.Value);
-                }
-                string storedProcTextForTesting = string.Format("{0} {1}", command.CommandText, parameters);
-
+            SqlParameter[] parameters = new SqlParameter[]
+                                        {
+                                            new SqlParameter("@IdAgent", this.IdAgent)
+                                        };
             try
             {
-                connection.Open();
-                reader = command.ExecuteReader();
-            
-                while (reader.Read())
-                {
-                    Dictionary<string, object> record = new Dictionary<string, object>();
-                    for(int col = 0; col < reader.FieldCount; col++)
-                    {
-                        record[reader.GetName(col)] = Convert.IsDBNull(reader[reader.GetName(col)])
-                                                          ? ""
-                                                          : reader[reader.GetName(col)];
-
-                    }
-                    
-                    //we need to add 2 constructors and maybe define lead view so that 
-                    //we can pass the lead view as results, details, etc...
-
-                    leads.Add(new Lead(record, View.Result ));
-                }
-
+              DataSet agentLeads = DbHelperSQL.RunProcedure("usp_CRM_GetSavedLeads", parameters, "Leads");
+              if(agentLeads!=null)
+              {
+                 leads.AddRange(from DataRow record in agentLeads.Tables[0].Rows select new Lead(record, View.Result));
+              }
+                
             }
-            catch (Exception ex)
+            catch(Exception ex)
             {
+                ExceptionLogger.LogException(new CRMException(String.Format("CRM Agent Retrieving Leads for {0} Error ", this.IdAgent), ex));
+             
+            }
 
-                ExceptionLogger.LogException(new CRMException("Trying to open connection and execute usp_CRM_GetSavedLeads[" + storedProcTextForTesting + "]", ex));
-            }
-            finally
-            {
-                command.Dispose();
-                connection.Close();
-                if (reader != null)
-                {
-                    reader.Close();
-                }
-            }
             return leads;
+
+          } 
+
+           
 
         }
 
     }
-}

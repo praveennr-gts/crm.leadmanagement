@@ -11,5 +11,12 @@ namespace Gabriels.CRM.LeadService.Entities
     {
         [DataMember]
         public bool Success { get; set; }
+
+        [DataMember]
+        public int IdLead { get; set; }
+
+        //we should base the message on some enum so that client can handle the values properly
+        [DataMember]
+        public string Message { get; set; }
     }
 }

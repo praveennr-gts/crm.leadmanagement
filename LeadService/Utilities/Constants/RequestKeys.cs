@@ -12,23 +12,23 @@ namespace Gabriels.CRM.LeadService
         /// </summary>
         public const String IdUser = "IdUser";
         /// <summary>
-        /// 
+        /// User Email
         /// </summary>
         public const String Email = "UserEmail";
         /// <summary>
-        /// 
+        /// User name
         /// </summary>
         public const String Name = "UserName";
         /// <summary>
-        /// 
+        /// User phone
         /// </summary>
         public const String Phone = "UserPhone";
         /// <summary>
-        /// 
+        /// User message
         /// </summary>
         public const String Message = "UserMessage";
         /// <summary>
-        /// 
+        /// Record Id - listing or agent id 
         /// </summary>
         public const String IdRecord = "RecordId";
         /// <summary>

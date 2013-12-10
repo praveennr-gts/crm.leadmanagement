@@ -20,6 +20,11 @@ namespace Gabriels.CRM.LeadCore
         public int IdWebsite { get; set; }
 
         /// <summary>
+        /// IdWebsite - comes as part of a listing id
+        /// </summary>
+        public int IdAccount { get; set; }
+
+        /// <summary>
         /// The ^ separated list of agents
         /// </summary>
         public string IdAgents { get; set; }

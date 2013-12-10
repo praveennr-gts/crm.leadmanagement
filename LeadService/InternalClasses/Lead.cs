@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Gabriels.CRM.LeadCore;
 using Gabriels.CRM.LeadCore.Utilities;
+using Gabriels.CRM.LeadService.Entities;
 
 namespace Gabriels.CRM.LeadService
 {
@@ -12,40 +13,29 @@ namespace Gabriels.CRM.LeadService
         {
             return true;
         }
-        public void SetLeadFromPostInfo(string PostInfo)
+        /// <summary>
+        /// Sets the lead data properties from requested data (form or qs)
+        /// </summary>
+        /// <param name="RequestedData"></param>
+        public void SetLead(string RequestedData)
         {
             //Get the http request and split the data into Dictionary
             
-                var data = PostInfo.Split('&')
+                var data = RequestedData.Split('&')
                         .Select(X => X.Split('='))
                         .ToDictionary(X => X[0], X => X[1]);
 
            
             //use endeca to get all needed info to save the records in eneca
 
-                try
-                {
-                    RecordType rt = (RecordType)Enum.Parse(typeof(RecordType), data[RequestKeys.RecordType]);
-                    if (Enum.IsDefined(typeof(RecordType), data[RequestKeys.RecordType]))
-                    {
-                        this.RecordType = rt;
-                    }
-                    else
-                    {
-                        this.RecordType = RecordType.Listing;
-                    }
-                }
-                catch
-                {
-                    this.RecordType = RecordType.Listing;
-                }
+            SetRecordType(data[RequestKeys.RecordType]);
 
             if(this.RecordType == RecordType.Listing)
             {
                 EndecaUtility.SetConnection(BaseConfiguration.ENEHostName, BaseConfiguration.ENEPort);
                 Dictionary<string, string> eneRecord = EndecaUtility.GetRecord(data[RequestKeys.IdRecord]);
-                this.Title = SetTitle(eneRecord);
-                this.IdAgents = SetAgentIds(eneRecord);
+                SetTitle(eneRecord);
+                SetAgentIds(eneRecord);
                 this.IdRecord = data[RequestKeys.IdRecord];
                 this.ContactIdAgent = data[RequestKeys.ContactAgentId];
             }
@@ -60,8 +50,8 @@ namespace Gabriels.CRM.LeadService
                 this.ContactIdAgent = data[RequestKeys.IdRecord];
                 this.IdRecord = data[RequestKeys.IdRecord];
             }
-       
-            this.IdWebsite = SetIdWebsite(data);
+
+            SetIdWebsite(data[RequestKeys.IdRecord]);
             this.Email = data[RequestKeys.Email];
             this.Name = data[RequestKeys.Name];
             this.Phone = data[RequestKeys.Phone];
@@ -69,11 +59,28 @@ namespace Gabriels.CRM.LeadService
             this.Message = data[RequestKeys.Message];
             this.SEOUrl = data[RequestKeys.SEOUrl];
             
+            //lets put all dates into dictionary
             this.RequestDateTime = SetContactDateTime(data, "|", "^");
 
         }
+
         #region Setters
-        private string SetTitle(Dictionary<string, string> Rec )
+
+        private void SetRecordType(string RType)
+        {
+            try
+            {
+                RecordType rt = (RecordType)Enum.Parse(typeof(RecordType), RType);
+                this.RecordType = Enum.IsDefined(typeof(RecordType), RType) ? rt : LeadCore.RecordType.Listing;
+            }
+            catch
+            {
+                this.RecordType = LeadCore.RecordType.Listing;
+            }
+
+
+        }
+        private void SetTitle(Dictionary<string, string> Rec )
         {
             List<string> titleParts = new List<string>
                                           {
@@ -89,7 +96,7 @@ namespace Gabriels.CRM.LeadService
 
             titleParts.RemoveAll(String.IsNullOrEmpty);
             var title = titleParts.Aggregate((I, J) => I + ", " + J);
-            return title;
+            this.Title =  title;
 
         }
 
@@ -114,25 +121,31 @@ namespace Gabriels.CRM.LeadService
             return String.Join(DateTimeDilimeter, datetimes);
         }
 
-        private string SetAgentIds(Dictionary<string, string> Rec)
+        private void SetAgentIds(Dictionary<string, string> Rec)
         {
             if (Rec.ContainsKey("IdAgents"))
             {
-                return Convert.ToString(Rec["IdAgents"]);
+                this.IdAgents = Convert.ToString(Rec["IdAgents"]);
             }
-            return null;
-
         }
 
-        private Int16 SetIdWebsite(Dictionary<string, string> Data)
+        private void SetIdWebsite(string ID)
         {
-            string id = Data[RequestKeys.IdRecord];
-            string[] idListingParts = id.Split('-');
+            string[] idListingParts = ID.Split('-');
             if(idListingParts.Length > 0)
             {
-                return Convert.ToInt16(idListingParts[0]);
+                this.IdWebsite =  Convert.ToInt16(idListingParts[0]);
             }
-            return -1;
+        }
+
+
+        private void SetIdAccount(string ID)
+        {
+            string[] idListingParts = ID.Split('-');
+            if (idListingParts.Length > 3)  //valid id 
+            {
+                this.IdAccount =  Convert.ToInt16(idListingParts[3]);
+            }
         }
 
         #endregion
