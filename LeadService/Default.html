@@ -1,7 +1,6 @@
-﻿<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
-
-<html xmlns="http://www.w3.org/1999/xhtml" >
-<head id="Head1" runat="server">
+﻿<!doctype html>
+<html lang="en">
+<head>
     <title></title>
     <script type="text/javascript" src="http://ajax.googleapis.com/ajax/libs/jquery/1.4.2/jquery.min.js"></script>
         
@@ -23,7 +22,7 @@
             });
         }
         function AjaxSucceeded(result) {
-            alert(result);
+            alert(result.CRMTestLeadResult);
         }
         function AjaxFailed(result) {
             alert(result.status + ' ' + result.statusText);
@@ -31,7 +30,7 @@
     </script>    
 </head>
 <body>
-    <form id="form2" runat="server">
+    <form id="form2">
     <div>
          <input type="button" onclick="javascript:invokeService();" value="Call WCF Service" />
     </div>
