@@ -90,12 +90,10 @@
     <Compile Include="Base\BaseConfiguration.cs" />
     <Compile Include="InternalClasses\Contact.cs" />
     <Compile Include="InternalClasses\Lead.cs" />
-    <Compile Include="InternalClasses\Listing.cs" />
-    <Compile Include="InternalClasses\Search.cs" />
-    <Compile Include="InternalClasses\User.cs" />
     <Compile Include="Global.asax.cs">
       <DependentUpon>Global.asax</DependentUpon>
     </Compile>
+    <Compile Include="InternalClasses\SavedEntry.cs" />
     <Compile Include="Login.aspx.cs">
       <DependentUpon>Login.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>

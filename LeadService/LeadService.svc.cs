@@ -24,7 +24,7 @@ namespace Gabriels.CRM.LeadService
         /// <returns>The string response message.</returns>
         public ResponseMessage CRMPostLead()
         {
-            Debugger.Break();
+            //Debugger.Break();
             string postInfo = "";
             try
             {
@@ -53,11 +53,12 @@ namespace Gabriels.CRM.LeadService
         /// <returns></returns>
         public ResponseMessage CRMSubmitLead()
         {
-            Debugger.Break();
+            //Debugger.Break();
             string postInfo = "";
             try
             {
                 postInfo = HttpContext.Current.Request.QueryString.ToString();
+                //lets leave the service if the site is not found in the list
             }
             catch (Exception ex)
             {
@@ -66,14 +67,21 @@ namespace Gabriels.CRM.LeadService
             }
 
             Lead lead = new Lead();
+            
             if (!lead.Valid(postInfo))
                 return new ResponseMessage() { Success = false, IdLead = -1, Message = "InvalidLeadData" };
-
-            lead.SetLead(System.Web.HttpUtility.UrlDecode(postInfo));
-
-            //TODO we may want to return the leadId for reference? Do users care about that?
+            try
+            {
+                lead.SetLead(System.Web.HttpUtility.UrlDecode(postInfo));
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException("Set Lead", ex));
+                return new ResponseMessage() { Success = false, IdLead = -1, Message = "ParsingError" };
+            }
+            
            
-           return LeadController.ProcessLead(lead);
+            return LeadController.ProcessLead(lead);
            
         }
     }

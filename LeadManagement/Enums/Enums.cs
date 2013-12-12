@@ -13,4 +13,11 @@
         Result,
         Detail
     }
+
+    public enum EntryType
+    {
+        Listing,
+        Search
+    }
+
 }

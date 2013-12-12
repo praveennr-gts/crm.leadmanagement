@@ -1,22 +1,27 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Data.SqlClient;
+using System.Diagnostics;
 using System.Linq;
 using System.Web;
 using System.Web.Security;
 using System.Web.SessionState;
+using Gabriels.CRM.LeadCore.Exceptions;
 using Gabriels.CRM.LeadCore.Utilities;
 using Gabriels.CRM.LeadManagement;
+using log4net;
+using log4net.Config;
 
 namespace Gabriels.CRM.LeadManagement
 {
-    public class Global : System.Web.HttpApplication
+    public class Global : HttpApplication
     {
 
         void Application_Start(object sender, EventArgs e)
         {
             // Code that runs on application startup
-            log4net.GlobalContext.Properties["CRM_LogPath"] = Server.MapPath("~");
-            log4net.Config.XmlConfigurator.Configure();
+            GlobalContext.Properties["CRM_LogPath"] = Server.MapPath("~");
+            XmlConfigurator.Configure();
             DbHelperSQL.ConnectionString = BaseConfiguration.CRMConnectionString;
         }
 
@@ -46,6 +51,5 @@ namespace Gabriels.CRM.LeadManagement
             // or SQLServer, the event is not raised.
 
         }
-
     }
 }
