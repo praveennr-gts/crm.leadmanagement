@@ -36,9 +36,9 @@ namespace Gabriels.CRM.LeadManagement
         
         public Agent(string ID)
         {
-            IdAgent = ID;
+            IdAgent = "180-a-" + ID;
             EndecaUtility.SetConnection(BaseConfiguration.ENEHostName, BaseConfiguration.ENEPort);
-            _EneAgent =  EndecaUtility.GetRecord(ID);
+            _EneAgent = EndecaUtility.GetRecord(IdAgent);
         }
         public List<Lead> GetAgentLeads()
         {

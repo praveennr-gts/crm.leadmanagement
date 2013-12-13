@@ -26,8 +26,14 @@ namespace Gabriels.CRM.LeadManagement
             this.IdAccount = Convert.ToInt32(Record["IdAccount"]);
             this.Email = Convert.ToString(Record["Email"]);
             this.Name = Convert.ToString(Record["Name"]);
-            this.Phone = Convert.ToString(Record["Phone"]);
-            this.LastActive = Convert.ToString(Record["LastActive"]);
+         
+            this.Phone = !string.IsNullOrEmpty(Record["Phone"].ToString()) ? Convert.ToString(Record["Phone"]) : "Not Available";
+
+            if (!string.IsNullOrEmpty(Record["LastActive"].ToString()))
+            {
+                this.LastActive = Convert.ToString(Convert.ToDateTime(Record["LastActive"]).ToShortDateString());
+            }
+            
             this.IsRegistered = Convert.ToInt32(Record["IdUser"]) > 0 ? true : false;
             if(!this.IsRegistered )
             {
