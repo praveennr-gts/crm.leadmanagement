@@ -199,14 +199,14 @@ namespace Gabriels.CRM.LeadService
                     List<Dictionary<string, string>> eneAgentRecords =
                         EndecaUtility.GetRecords(String.Join(" ", agentids));
                    
-                     foreach(Dictionary<string, string> rec in eneAgentRecords )
+                     foreach(Dictionary<string, string> agent in eneAgentRecords )
                      {
                         
-                             if (Rec.ContainsKey("Agent1Name"))
+                             if (agent.ContainsKey("Agent1Name"))
                              {
-                                if(Convert.ToString(Rec["Agent1Name"]).Contains(agentname))
+                                if(Convert.ToString(agent["Agent1Name"]).Contains(agentname))
                                 {
-                                    this.ContactIdAgent = Convert.ToString(Rec["IdListing"]);
+                                    this.ContactIdAgent = Convert.ToString(agent["IdListing"]);
                                     return;
                                 }
                              }

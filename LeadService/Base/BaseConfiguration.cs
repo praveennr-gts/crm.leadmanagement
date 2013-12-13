@@ -30,6 +30,41 @@ namespace Gabriels.CRM.LeadService
             get { return ConfigurationManager.ConnectionStrings["CRMConnectionString"].ConnectionString; }
         }
 
-        public static string Sites { get; set; }
+        private static string _Sites { get; set; }
+        public static string Sites { 
+            get
+            {
+                if(String.IsNullOrEmpty(_Sites))
+                {
+                    _Sites = GetActiveWebsites();
+                    return _Sites;
+                }
+                else
+                {
+                    return _Sites;
+                }
+            }   
+     
+        }
+        private static string GetActiveWebsites()
+        {
+            string result = "";
+            try
+            {
+                SqlDataReader dataReader = DbHelperSQL.ExecuteReader("usp_CRM_GetActiveIdWebsite");
+                List<string> arr = new List<string>();
+                while (dataReader.Read())
+                {
+                    arr.Add(dataReader["IdWebSite"].ToString());
+                }
+                result = "|" + String.Join("|", arr) + "|";
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException("Application Initialization GetActiveWebsites error", ex));
+            }
+            return result;
+
+        }
     }
 }

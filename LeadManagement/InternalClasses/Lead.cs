@@ -49,26 +49,29 @@ namespace Gabriels.CRM.LeadManagement
         }
         public Lead(int LeadId)
         {
+           //get the lead by idlead
+           //set it and call get savedentries for searches and listings
+
            
         }
 
-        public  List<SavedEntry> GetSavedEntries(int UserId, int WebsiteId, EntryType Type)
+        public  List<SavedEntry> GetSavedEntries(EntryType Type)
         {
             List<SavedEntry> entries = new List<SavedEntry>();
             SqlParameter[] parameters = new SqlParameter[]
                                         {
-                                            new SqlParameter("@IdUser", UserId),
-                                            new SqlParameter("@IdAccount", WebsiteId),
+                                            new SqlParameter("@IdUser", this.IdUser),
+                                            new SqlParameter("@IdAccount", this.IdWebsite),
                                             new SqlParameter("@EntryType", (Type == EntryType.Listing)?"Listing":"Search")
                                         };
             try
             {
-                DataSet result = DbHelperSQL.RunProcedure("usp_CRM_GetSavedEntries", parameters, "Listings");
-                entries.AddRange(from DataRow row in result.Tables[0].Rows select new SavedEntry(row));
+                DataSet result = DbHelperSQL.RunProcedure("usp_CRM_GetSavedEntries", parameters, (Type == EntryType.Listing) ? "Listing" : "Search");
+                entries.AddRange(from DataRow row in result.Tables[0].Rows select new SavedEntry(row, Type));
             }
             catch(Exception ex)
             {
-                ExceptionLogger.LogException(new CRMException(String.Format("CRM Lead Saved Entries IdUser={0} IdWebsite={1}", IdUser, IdWebsite), ex));
+                ExceptionLogger.LogException(new CRMException(String.Format("CRM Lead Saved Entries IdUser={0} IdWebsite={1}", this.IdUser, this.IdWebsite), ex));
              
             }
             return entries;

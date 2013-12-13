@@ -16,9 +16,9 @@ namespace Gabriels.CRM.LeadService
         [OperationContract(Name = "CRMPostLead"), WebInvoke(Method = "POST", ResponseFormat = WebMessageFormat.Xml, UriTemplate = "/crmpostlead", BodyStyle = WebMessageBodyStyle.Wrapped)]
         ResponseMessage CRMPostLead();
         /// <summary>
-        /// Testing
+        ///  Method used for posting email leads
         /// </summary>
-        /// <returns>The string message.</returns>
+        /// <returns>The ResponseMessage json object.</returns>
         [OperationContract(Name = "CRMSubmitLead"), WebGet(ResponseFormat = WebMessageFormat.Json, UriTemplate = "/crmsubmitlead")]
         ResponseMessage CRMSubmitLead();
     }

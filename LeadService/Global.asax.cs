@@ -24,30 +24,10 @@ namespace Gabriels.CRM.LeadService
             log4net.GlobalContext.Properties["CRM_LogPath"] = Server.MapPath("~");
             log4net.Config.XmlConfigurator.Configure();
             DbHelperSQL.ConnectionString = BaseConfiguration.CRMConnectionString;
-            BaseConfiguration.Sites = GetActiveWebsites();
-            //Application["sites"] = GetActiveWebsites();
+            
         }
 
-        private string GetActiveWebsites()
-        {
-            string result = "";
-            try
-            {
-                SqlDataReader dataReader = DbHelperSQL.ExecuteReader("usp_CRM_GetActiveIdWebsite");
-                List<string> arr = new List<string>();
-                while (dataReader.Read())
-                {
-                    arr.Add(dataReader["IdWebSite"].ToString());
-                }
-                result = "|" + String.Join("|", arr) + "|";
-            }
-            catch (Exception ex)
-            {
-                ExceptionLogger.LogException(new CRMException("Application Initialization GetActiveWebsites error", ex));
-            }
-            return result;
-
-        }
+       
         void Application_End(object sender, EventArgs e)
         {
             //  Code that runs on application shutdown

@@ -14,8 +14,9 @@ namespace Gabriels.CRM.LeadManagement
         public bool IsAlert { get; set; }
         public int AlertType { get; set; }
         public string SearchLocation { get; set; }
-        
-        public SavedEntry(DataRow Record)
+        public EntryType EntryType { get; set; }
+
+        public SavedEntry(DataRow Record, EntryType Type)
         {
             this.Channel = Convert.ToString(Record["Channel"]);
             this.CallString = Convert.ToString(Record["CallString"]);
@@ -25,6 +26,7 @@ namespace Gabriels.CRM.LeadManagement
             this.IsAlert = Convert.ToBoolean(Record["IsAlert"]);
             this.AlertType = Convert.ToInt32(Record["AlertType"]);
             this.SearchLocation = Convert.ToString(Record["SearchLocation"]);
+            this.EntryType = Type;
         }
     }
 }
