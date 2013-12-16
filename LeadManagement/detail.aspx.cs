@@ -30,8 +30,8 @@ namespace LeadManagement
 
             if(!string.IsNullOrEmpty(leadid))
             {
-                userLead = new Lead(leadid);
-             
+                userLead = new Lead(Convert.ToInt16(leadid));
+
             }
 
         }
