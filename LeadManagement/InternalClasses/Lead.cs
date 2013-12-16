@@ -18,7 +18,8 @@ namespace Gabriels.CRM.LeadManagement
         public int ContactListingsCount { get; set; }
         public int SavedListingsCount { get; set; }
         public int SavedSearchesCount { get; set; }
-
+        public List<SavedEntry> SavedListings { get; set; }
+        public List<SavedEntry> SavedSearches { get; set; }
         public Lead(DataRow Record, View RecordView = View.Result)
         {
             this.IdLead = Convert.ToInt32(Record["IdLead"]);
@@ -26,20 +27,16 @@ namespace Gabriels.CRM.LeadManagement
             this.IdAccount = Convert.ToInt32(Record["IdAccount"]);
             this.Email = Convert.ToString(Record["Email"]);
             this.Name = Convert.ToString(Record["Name"]);
-         
             this.Phone = !string.IsNullOrEmpty(Record["Phone"].ToString()) ? Convert.ToString(Record["Phone"]) : "Not Available";
-
             if (!string.IsNullOrEmpty(Record["LastActive"].ToString()))
             {
                 this.LastActive = Convert.ToString(Convert.ToDateTime(Record["LastActive"]).ToShortDateString());
             }
-            
             this.IsRegistered = Convert.ToInt32(Record["IdUser"]) > 0 ? true : false;
             if(!this.IsRegistered )
             {
                 this.SavedListingsCount = 0;
                 this.SavedSearchesCount = 0;
-
             }
             else
             {
@@ -55,30 +52,73 @@ namespace Gabriels.CRM.LeadManagement
         }
         public Lead(int LeadId)
         {
-           //get the lead by idlead
-           //set it and call get savedentries for searches and listings
-
-           
-        }
-
-        public  List<SavedEntry> GetSavedEntries(EntryType Type)
-        {
-            List<SavedEntry> entries = new List<SavedEntry>();
+            //get the lead by idlead
+            //set it and call get savedentries for searches and listings
+            this.IdLead = LeadId;
             SqlParameter[] parameters = new SqlParameter[]
                                         {
-                                            new SqlParameter("@IdUser", this.IdUser),
-                                            new SqlParameter("@IdAccount", this.IdWebsite),
-                                            new SqlParameter("@EntryType", (Type == EntryType.Listing)?"Listing":"Search")
+                                            new SqlParameter("@IdLead", this.IdLead)
                                         };
             try
             {
-                DataSet result = DbHelperSQL.RunProcedure("usp_CRM_GetSavedEntries", parameters, (Type == EntryType.Listing) ? "Listing" : "Search");
-                entries.AddRange(from DataRow row in result.Tables[0].Rows select new SavedEntry(row, Type));
+                DataSet lead = DbHelperSQL.RunProcedure("usp_CRM_GetSavedLeadById", parameters,"Lead");
+                if(lead.Tables.Count>0)
+                {
+                    DataRowCollection rows = lead.Tables[0].Rows;
+                    //the id is unique identifier we should have one lead
+                    if(rows.Count > 0)
+                    {
+                        DataRow record = rows[0];
+                        this.Name = Convert.ToString(record["Name"]);
+                        this.Email = Convert.ToString(record["Email"]);
+                        this.Phone = Convert.ToString(record["Phone"]);
+                        this.LastActive = Convert.ToString(record["LastActive"]);
+                        this.IdUser = Convert.ToInt32(record["IdUser"]);
+                        this.IdAccount = Convert.ToInt32(record["IdAccount"]);
+                        //seourl for lead 
+                        //if (this.IdUser > 0)
+                        //{
+                        //    this.SavedListings = this.GetSavedEntries(EntryType.Listing);
+                        //    this.SavedSearches = this.GetSavedEntries(EntryType.Search);
+                        //}
+                    }
+                }
             }
             catch(Exception ex)
             {
-                ExceptionLogger.LogException(new CRMException(String.Format("CRM Lead Saved Entries IdUser={0} IdWebsite={1}", this.IdUser, this.IdWebsite), ex));
-             
+                ExceptionLogger.LogException(new CRMException(String.Format("CRM Lead {0}", this.IdLead), ex));
+            }
+        }
+        public void SetContactListings()
+        {
+             //
+             if (this.IdLead > 0)
+             {
+                 
+             }
+
+        }
+        public  List<SavedEntry> GetSavedEntries(EntryType Type)
+        {
+            List<SavedEntry> entries = new List<SavedEntry>();
+            if (this.IdLead > 0 && this.IdUser > 0 && this.IdWebsite > 0)
+            {
+                SqlParameter[] parameters = new SqlParameter[]
+                                        {
+                                            new SqlParameter("@IdUser", this.IdUser),
+                                            new SqlParameter("@IdWebsite", this.IdWebsite),
+                                            new SqlParameter("@EntryType", (Type == EntryType.Listing)?"Listing":"Search")
+                                        };
+                try
+                {
+                    DataSet result = DbHelperSQL.RunProcedure("usp_CRM_GetSavedEntries", parameters, (Type == EntryType.Listing) ? "Listing" : "Search");
+                    entries.AddRange(from DataRow row in result.Tables[0].Rows select new SavedEntry(row, Type));
+                }
+                catch (Exception ex)
+                {
+                    ExceptionLogger.LogException(new CRMException(String.Format("CRM Lead Saved Entries IdUser={0} IdWebsite={1}", this.IdUser, this.IdWebsite), ex));
+
+                }
             }
             return entries;
 
