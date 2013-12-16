@@ -75,12 +75,6 @@ namespace Gabriels.CRM.LeadManagement
                         this.LastActive = Convert.ToString(record["LastActive"]);
                         this.IdUser = Convert.ToInt32(record["IdUser"]);
                         this.IdAccount = Convert.ToInt32(record["IdAccount"]);
-                        //seourl for lead 
-                        //if (this.IdUser > 0)
-                        //{
-                        //    this.SavedListings = this.GetSavedEntries(EntryType.Listing);
-                        //    this.SavedSearches = this.GetSavedEntries(EntryType.Search);
-                        //}
                     }
                 }
             }
@@ -89,14 +83,36 @@ namespace Gabriels.CRM.LeadManagement
                 ExceptionLogger.LogException(new CRMException(String.Format("CRM Lead {0}", this.IdLead), ex));
             }
         }
-        public void SetContactListings()
-        {
+        public void GetContactListings(){
              //
              if (this.IdLead > 0)
              {
-                 
+                 SqlParameter[] parameters = new SqlParameter[]
+                                        {
+                                            new SqlParameter("@IdLead", this.IdLead )
+                                        };
+                 try
+                 {
+                     DataSet listings = DbHelperSQL.RunProcedure("usp_CRM_GetContactListings", parameters, "Listings");
+                     //not sure why its many listings the idlead and idrecord is one lookup
+                     if (listings.Tables.Count > 0)
+                     {
+                         DataRowCollection rows = listings.Tables[0].Rows;
+                         //the id is unique identifier we should have one lead
+                         if (rows.Count > 0)
+                         {
+                             DataRow record = rows[0];
+                             this.IdRecord = Convert.ToString(record["IdRecord"]);
+                             this.Title = Convert.ToString(record["Title"]);
+                             this.SEOUrl = Convert.ToString(record["SEOUrl"]);
+                         }
+                     }
+                 }
+                 catch (Exception ex)
+                 {
+                     ExceptionLogger.LogException(new CRMException(String.Format("CRM Lead GetContactListings  IdLead={0}", this.IdLead), ex));
+                 }
              }
-
         }
         public  List<SavedEntry> GetSavedEntries(EntryType Type)
         {
