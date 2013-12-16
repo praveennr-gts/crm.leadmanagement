@@ -136,12 +136,13 @@
     <Content Include="build\javascripts\vendor\xcharts.js" />
     <Content Include="build\pages\ajax\auth.aspx" />
     <Content Include="build\pages\charts\charts.html" />
-    <Content Include="build\pages\dashboard\dashboard.aspx" />
+    <Content Include="dashboard.aspx" />
     <Content Include="build\pages\dashboard\dashboard.html" />
     <Content Include="build\pages\forms\forms.html" />
     <Content Include="build\pages\other\error404.html" />
     <Content Include="build\pages\other\full_calendar.html" />
-    <Content Include="build\pages\other\Home.aspx" />
+    <Content Include="detail.aspx" />
+    <Content Include="Home.aspx" />
     <Content Include="build\pages\other\login.html" />
     <Content Include="build\pages\other\sign_up.html" />
     <Content Include="build\pages\other\wizard.html" />
@@ -210,6 +211,21 @@
     <Content Include="build\stylesheets\variables.css" />
     <Content Include="build\stylesheets\xcharts.css" />
     <Content Include="Global.asax" />
+    <Content Include="Includes\ajax\auth.aspx" />
+    <Content Include="Includes\fonts\fontawesome-webfont.svg" />
+    <Content Include="Includes\images\bg.png" />
+    <Content Include="Includes\images\blue%402x.png" />
+    <Content Include="Includes\images\blue.png" />
+    <Content Include="Includes\images\clear.png" />
+    <Content Include="Includes\images\ie-spacer.gif" />
+    <Content Include="Includes\images\loading.gif" />
+    <Content Include="Includes\images\select2-spinner.gif" />
+    <Content Include="Includes\images\select2.png" />
+    <Content Include="Includes\images\select2x2.png" />
+    <Content Include="Includes\javascripts\application.js" />
+    <Content Include="Includes\javascripts\crm.js" />
+    <Content Include="Includes\stylesheets\application.css" />
+    <Content Include="Includes\stylesheets\crm.css" />
     <Content Include="Web.config" />
     <Content Include="Web.Debug.config">
       <DependentUpon>Web.config</DependentUpon>
@@ -226,21 +242,23 @@
     <Compile Include="build\pages\ajax\auth.aspx.designer.cs">
       <DependentUpon>auth.aspx</DependentUpon>
     </Compile>
-    <Compile Include="build\pages\dashboard\dashboard.aspx.cs">
+    <Compile Include="dashboard.aspx.cs">
       <DependentUpon>dashboard.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
     </Compile>
-    <Compile Include="build\pages\dashboard\dashboard.aspx.designer.cs">
-      <DependentUpon>dashboard.aspx</DependentUpon>
-    </Compile>
-    <Compile Include="build\pages\other\Home.aspx.cs">
-      <DependentUpon>Home.aspx</DependentUpon>
+    <Compile Include="detail.aspx.cs">
+      <DependentUpon>detail.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
     </Compile>
-    <Compile Include="build\pages\other\Home.aspx.designer.cs">
+    <Compile Include="Home.aspx.cs">
       <DependentUpon>Home.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
     </Compile>
     <Compile Include="Enums\Enums.cs" />
+    <Compile Include="Includes\ajax\auth.aspx.cs">
+      <DependentUpon>auth.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
     <Compile Include="InternalClasses\Agent.cs" />
     <Compile Include="Base\BaseConfiguration.cs" />
     <Compile Include="InternalClasses\Contact.cs" />
@@ -277,6 +295,10 @@
     <None Include="build\fonts\fontawesome-webfont.woff" />
     <None Include="build\fonts\FontAwesome.otf" />
     <None Include="build\javascripts\vendor\jquery.easy-pie-chart" />
+    <None Include="Includes\fonts\fontawesome-webfont.eot" />
+    <None Include="Includes\fonts\fontawesome-webfont.ttf" />
+    <None Include="Includes\fonts\fontawesome-webfont.woff" />
+    <None Include="Includes\fonts\FontAwesome.otf" />
   </ItemGroup>
   <Import Project="$(MSBuildBinPath)\Microsoft.CSharp.targets" />
   <Import Project="$(MSBuildExtensionsPath32)\Microsoft\VisualStudio\v10.0\WebApplications\Microsoft.WebApplication.targets" />

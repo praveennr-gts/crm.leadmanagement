@@ -17,11 +17,9 @@
   <!-- Use title if it's in the page YAML frontmatter -->
   <title>Core Admin Theme</title>
 
-  <link href="../../stylesheets/application.css" media="screen" rel="stylesheet" type="text/css" />
-  <script src="../../javascripts/application.js" type="text/javascript"></script>
-       <script src="../../javascripts/vendor/validation/jquery.validationEngine-en.js" type="text/javascript"></script>
-    <script src="../../javascripts/vendor/validation/jquery.validationEngine.js" type="text/javascript"></script>
-    <script src="../../javascripts/crm.js" type="text/javascript"></script>
+  <link href="Includes/stylesheets/application.css" media="screen" rel="stylesheet" type="text/css" />
+  <script src="Includes/javascripts/application.js" type="text/javascript"></script>
+  <script src="Includes/javascripts/crm.js" type="text/javascript"></script>
 
 </head>
 

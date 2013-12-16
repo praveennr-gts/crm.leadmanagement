@@ -1,20 +1,20 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Web;
-
+using System.Web.UI;
+using System.Web.UI.WebControls;
 using Gabriels.CRM.LeadManagement;
 
-namespace LeadManagement.build.pages.dashboard
+namespace LeadManagement
 {
-    public partial class dashboard : System.Web.UI.Page
+    public partial class detail : System.Web.UI.Page
     {
-        public int TotalLeads = 0;
-        public List<Lead> leads;
-        public string AgentName;
-
+       public Lead userLead = null;
         protected void Page_Load(object sender, EventArgs e)
         {
             Agent agent = null;
+           
 
             if (HttpContext.Current.Session["CRM_LoginUser"] != null && HttpContext.Current.Session["CRM_LoginUser"] is Agent)
             {
@@ -22,14 +22,18 @@ namespace LeadManagement.build.pages.dashboard
             }
             else
             {
-                Response.Redirect("/build/pages/other/home.aspx");
+                Response.Redirect("/home.aspx");
             }
             if (agent == null) return;
-            leads = agent.GetAgentLeads();
-            AgentName = agent.AgentName;
-            TotalLeads = leads.Count;
+
+            var leadid = HttpContext.Current.Request.QueryString["id"];
+
+            if(!string.IsNullOrEmpty(leadid))
+            {
+                userLead = new Lead(leadid);
+             
+            }
+
         }
     }
-
-
 }
