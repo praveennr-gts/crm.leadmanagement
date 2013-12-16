@@ -21,5 +21,13 @@ namespace Gabriels.CRM.LeadService
         /// <returns>The ResponseMessage json object.</returns>
         [OperationContract(Name = "CRMSubmitLead"), WebGet(ResponseFormat = WebMessageFormat.Json, UriTemplate = "/crmsubmitlead")]
         ResponseMessage CRMSubmitLead();
+
+         /// <summary>
+        ///  Method used for submitting error lead code
+        /// </summary>
+        /// <returns>The ResponseMessage json object.</returns>
+        [OperationContract(Name = "CRMSubmitErrorCode"), WebGet(ResponseFormat = WebMessageFormat.Json, UriTemplate = "/crmsubmiterrorcode")]
+        ResponseMessage CRMSubmitErrorCode();
+
     }
 }

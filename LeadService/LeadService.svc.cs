@@ -1,4 +1,6 @@
 ﻿using System;
+using System.Data;
+using System.Data.SqlClient;
 using System.Diagnostics;
 using System.ServiceModel;
 using System.ServiceModel.Activation;
@@ -7,6 +9,7 @@ using Gabriels.CRM.LeadService;
 using Gabriels.CRM.LeadCore.Exceptions;
 using Gabriels.CRM.LeadService.Entities;
 using Gabriels.CRM.LeadCore;
+using Gabriels.CRM.LeadCore.Utilities;
 
 namespace Gabriels.CRM.LeadService
 {
@@ -19,7 +22,7 @@ namespace Gabriels.CRM.LeadService
     {
 
         /// <summary>
-        /// Method used for posting leads by dtx.
+        /// Method used for posting leads.
         /// </summary>
         /// <returns>The string response message.</returns>
         public ResponseMessage CRMPostLead()
@@ -48,7 +51,7 @@ namespace Gabriels.CRM.LeadService
             
         }
         /// <summary>
-        /// testing lead
+        /// Method used for submitting leads
         /// </summary>
         /// <returns></returns>
         public ResponseMessage CRMSubmitLead()
@@ -65,7 +68,6 @@ namespace Gabriels.CRM.LeadService
                 ExceptionLogger.LogException(new CRMException("LeadService CRMSubmitLead parsing lead data ", ex));
                 return new ResponseMessage() { Success = false, IdLead=-1, Message="ParsingError"};
             }
-
             Lead lead = new Lead();
             
             if (!lead.Valid(postInfo))
@@ -79,10 +81,51 @@ namespace Gabriels.CRM.LeadService
                 ExceptionLogger.LogException(new CRMException("Set Lead", ex));
                 return new ResponseMessage() { Success = false, IdLead = -1, Message = "ParsingError" };
             }
-            
-           
             return LeadController.ProcessLead(lead);
-           
+        }
+        public ResponseMessage CRMSubmitErrorCode()
+        {
+            string postInfo = "";
+            string errorCode = "";
+            string idWebsite = "";
+            try
+            {
+                postInfo = HttpContext.Current.Request.QueryString.ToString();
+                if (!String.IsNullOrEmpty(postInfo) && HttpContext.Current.Request.QueryString.HasKeys())
+                {
+                    errorCode = HttpContext.Current.Request.QueryString["ResponseCode"];
+                    idWebsite = HttpContext.Current.Request.QueryString["IdWebsite"];
+                    if(BaseConfiguration.Sites.Contains("|" + idWebsite + "|"))
+                    {
+                        if(!String.IsNullOrEmpty(errorCode) )
+                        {
+                            SqlParameter[] parameters = new SqlParameter[]
+                                            {
+                                                new SqlParameter("@ResponseCode", errorCode),
+                                                new SqlParameter("@IdWebsite", idWebsite)
+                                            };
+                            try
+                            {
+                                int rowsAffected = 0;
+                                DbHelperSQL.RunProcedure("usp_CRM_LogFailedRequest", parameters, out rowsAffected);
+                                return new ResponseMessage() { Success = true, IdLead = -1, Message = String.Format("{0}-inserted records {1}",errorCode, rowsAffected) };
+                            
+                            }
+                            catch (Exception ex)
+                            {
+                                ExceptionLogger.LogException(new CRMException(String.Format("CRM CRMSubmitErrorCode {0}", errorCode), ex));
+                            }
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException("LeadService CRMSubmitLead parsing lead data ", ex));
+                return new ResponseMessage() { Success = false, IdLead = -1, Message = "ParsingError" };
+            }
+            return new ResponseMessage() { Success = true, IdLead = -1, Message = errorCode };
+
         }
     }
 }
