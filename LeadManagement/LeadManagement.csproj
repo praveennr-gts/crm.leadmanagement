@@ -295,10 +295,10 @@
     <None Include="build\fonts\fontawesome-webfont.woff" />
     <None Include="build\fonts\FontAwesome.otf" />
     <None Include="build\javascripts\vendor\jquery.easy-pie-chart" />
-    <None Include="Includes\fonts\fontawesome-webfont.eot" />
-    <None Include="Includes\fonts\fontawesome-webfont.ttf" />
-    <None Include="Includes\fonts\fontawesome-webfont.woff" />
-    <None Include="Includes\fonts\FontAwesome.otf" />
+    <Content Include="Includes\fonts\fontawesome-webfont.eot" />
+    <Content Include="Includes\fonts\fontawesome-webfont.ttf" />
+    <Content Include="Includes\fonts\fontawesome-webfont.woff" />
+    <Content Include="Includes\fonts\FontAwesome.otf" />
   </ItemGroup>
   <Import Project="$(MSBuildBinPath)\Microsoft.CSharp.targets" />
   <Import Project="$(MSBuildExtensionsPath32)\Microsoft\VisualStudio\v10.0\WebApplications\Microsoft.WebApplication.targets" />

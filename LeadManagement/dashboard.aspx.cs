@@ -4,7 +4,7 @@ using System.Web;
 
 using Gabriels.CRM.LeadManagement;
 
-namespace LeadManagement.build.pages.dashboard
+namespace LeadManagement
 {
     public partial class dashboard : System.Web.UI.Page
     {

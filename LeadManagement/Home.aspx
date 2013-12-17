@@ -1,42 +1,9 @@
-﻿<%@ Page Language="C#" AutoEventWireup="true" CodeBehind="Home.aspx.cs" Inherits="LeadManagement.build.pages.other.Home" %>
+﻿<%@ Page Language="C#" AutoEventWireup="true" CodeBehind="Home.aspx.cs" Inherits="LeadManagement.Home"  MasterPageFile="Site.Master" %>
 
-<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
-
-<html>
-<head>
-
-  <meta name="viewport" content="width=device-width, maximum-scale=1, initial-scale=1, user-scalable=0">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Open+Sans:400,600,800">
-
-
-  <meta charset="utf-8">
-
-  <!-- Always force latest IE rendering engine or request Chrome Frame -->
-  <meta content="IE=edge,chrome=1" http-equiv="X-UA-Compatible">
-
-  <!-- Use title if it's in the page YAML frontmatter -->
-  <title>Core Admin Theme</title>
-
-  <link href="Includes/stylesheets/application.css" media="screen" rel="stylesheet" type="text/css" />
-  <script src="Includes/javascripts/application.js" type="text/javascript"></script>
+<asp:Content runat="server" ContentPlaceHolderID="MainContent">
   <script src="Includes/javascripts/crm.js" type="text/javascript"></script>
-
-</head>
-
-<body>
-
-<nav class="navbar navbar-default navbar-inverse navbar-static-top" role="navigation">
-  <!-- Brand and toggle get grouped for better mobile display -->
-  <div class="navbar-header">
-    <a class="navbar-brand" href="#">Lead Management System</a>
-
-    
-  </div>
-
-  
-</nav>
-<form id ="frm_login">
-    <div class="container">
+    <form id ="frm_login">
+      
   
 <div class="col-md-4 col-md-offset-4">
 
@@ -91,10 +58,9 @@
     </div>--%>
   </div>
 </div>
-</div>
-
 </form>
 
+</asp:Content>
 
-</body>
-</html>
+
+

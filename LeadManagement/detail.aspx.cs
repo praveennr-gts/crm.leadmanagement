@@ -14,7 +14,6 @@ namespace LeadManagement
         protected void Page_Load(object sender, EventArgs e)
         {
             Agent agent = null;
-           
 
             if (HttpContext.Current.Session["CRM_LoginUser"] != null && HttpContext.Current.Session["CRM_LoginUser"] is Agent)
             {

@@ -1,7 +1,7 @@
 ﻿using System;
 
 
-namespace LeadManagement.build.pages.other
+namespace LeadManagement
 {
     public partial class Home : System.Web.UI.Page
     {
