@@ -106,6 +106,7 @@ namespace Gabriels.CRM.LeadManagement
                              this.Title = Convert.ToString(record["Title"]);
                              this.SEOUrl = Convert.ToString(record["SEOUrl"]);
                          }
+                         this.ContactListingsCount = rows.Count;
                      }
                  }
                  catch (Exception ex)
