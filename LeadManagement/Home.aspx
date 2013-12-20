@@ -51,14 +51,14 @@
                         <span class="input-group-addon" href="#">
                             <i class="icon-user"></i>
                         </span>
-                        <input type="text" placeholder="username" id="username" class="validate[required] text-input" data-prompt-position="topLeft"/>
+                        <input type="text" placeholder="username" id="username" class="validate[required] text-input" data-prompt-position="topLeft" data-errormessage-value-missing="Username is required!" />
                     </div>
 
                     <div class="input-group addon-left">
                         <span class="input-group-addon" href="#">
                             <i class="icon-key"></i>
                         </span>
-                        <input type="password" placeholder="password" id="password" class="validate[required] text-input" data-prompt-position="topLeft"/>
+                        <input type="password" placeholder="password" id="password" class="validate[required] text-input" data-prompt-position="topLeft" data-errormessage-value-missing="Password is required!" />
                     </div>
 
                     <div>
