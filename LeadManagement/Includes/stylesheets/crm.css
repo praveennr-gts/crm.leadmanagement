@@ -1,4 +1,18 @@
-﻿ .myleads {
+﻿/*-------- CRM Custom Stylesheet --------*/ 
+
+/* Log In */
+#frm_login .input-group { margin-bottom: 15px; }
+#frm_login .parentFormfrm_login { height: 23px; line-height: 23px; }
+#frm_login .parentFormfrm_login:after { top: 30px; }
+
+#mulAccounts { padding-left: 35px; height: 36px; }
+#mulAccounts .select2-container { display: inline; }
+#mulAccounts .select2-container .select2-choice { height: 36px; line-height: 36px; }
+#mulAccounts .select2-container .select2-choice div b { background-position: 0 5px; }
+#mulAccounts .select2-dropdown-open .select2-choice div b { background-position: -18px 5px; } 
+ 
+
+ .myleads {
       line-height: 20px;
     list-style: none outside none;
     margin: 0;

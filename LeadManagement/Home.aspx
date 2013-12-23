@@ -1,12 +1,6 @@
 ﻿<%@ Page Language="C#" AutoEventWireup="true" CodeBehind="Home.aspx.cs" Inherits="LeadManagement.Home"  MasterPageFile="Site.Master" %>
 
 <asp:Content runat="server" ContentPlaceHolderID="MainContent">
-  <style type="text/css" media="screen">
-    #frm_login .input-group { margin-bottom: 15px; }
-    #frm_login .parentFormfrm_login { height: 23px; line-height: 23px; }
-    #frm_login .parentFormfrm_login:after { top: 30px; }
-  </style>
-  <script src="Includes/javascripts/crm.js" type="text/javascript"></script>
 
   <div class="col-md-4 col-md-offset-4">
     <div class="padded">
@@ -18,9 +12,11 @@
 
             <div class="box-content padded">
                 <form id="frm_login" class="form-horizontal fill-up">
-                    <div class="form-group">
-                        <label class="control-label col-lg-2">Account:</label>
-                        <div class="col-lg-10">
+                    <div class="input-group addon-left">
+                        <span class="input-group-addon" href="#">
+                            <i class="icon-home"></i>
+                        </span>
+                        <div id="mulAccounts">
                             <select class="chzn-select" name="accounts">
                                 <option value=""></option>
                                 <option value="Aero blue">Aero blue</option>
@@ -88,6 +84,28 @@
     </div>
 
 </div>
+
+<script>
+$(document).ready(function () {
+
+    $("#btnLogin").click(function () {
+        if ($("#frm_login").validationEngine("validate") == false) return false;
+        else {
+            var url = "/Includes/ajax/auth.aspx?user=" + $('#username').val() + "&pwd=" + $('#password').val();
+            $.get(url, function (data) {
+                if (data != "error") {
+                    window.location.href = "/dashboard.aspx";
+                }
+                else {
+                    alert("User doesn't exist");
+                }
+            });
+        }
+    });
+
+});
+</script>
+
 
 </asp:Content>
 
