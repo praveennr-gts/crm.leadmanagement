@@ -41,6 +41,8 @@
     <Reference Include="System.Data" />
     <Reference Include="System.Core" />
     <Reference Include="System.Data.DataSetExtensions" />
+    <Reference Include="System.Runtime.Serialization" />
+    <Reference Include="System.ServiceModel.Web" />
     <Reference Include="System.Web.Extensions" />
     <Reference Include="System.Xml.Linq" />
     <Reference Include="System.Drawing" />
@@ -141,6 +143,7 @@
     <Content Include="build\pages\forms\forms.html" />
     <Content Include="build\pages\other\error404.html" />
     <Content Include="build\pages\other\full_calendar.html" />
+    <Content Include="Dashboard.html" />
     <Content Include="detail.aspx" />
     <Content Include="Home.aspx" />
     <Content Include="build\pages\other\login.html" />
@@ -212,6 +215,8 @@
     <Content Include="build\stylesheets\xcharts.css" />
     <Content Include="Global.asax" />
     <Content Include="Includes\ajax\auth.aspx" />
+    <Content Include="Includes\ajax\leads.aspx" />
+    <Content Include="Includes\ajax\listings.aspx" />
     <Content Include="Includes\fonts\fontawesome-webfont.svg" />
     <Content Include="Includes\images\bg.png" />
     <Content Include="Includes\images\blue%402x.png" />
@@ -259,13 +264,24 @@
       <DependentUpon>auth.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
     </Compile>
+    <Compile Include="Includes\ajax\leads.aspx.cs">
+      <DependentUpon>leads.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Includes\ajax\listings.aspx.cs">
+      <DependentUpon>listings.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
     <Compile Include="InternalClasses\Agent.cs" />
     <Compile Include="Base\BaseConfiguration.cs" />
+    <Compile Include="InternalClasses\Broker.cs" />
     <Compile Include="InternalClasses\Contact.cs" />
     <Compile Include="InternalClasses\Lead.cs" />
     <Compile Include="Global.asax.cs">
       <DependentUpon>Global.asax</DependentUpon>
     </Compile>
+    <Compile Include="InternalClasses\LeadController.cs" />
+    <Compile Include="InternalClasses\Listing.cs" />
     <Compile Include="InternalClasses\SavedEntry.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Site.Master.cs">

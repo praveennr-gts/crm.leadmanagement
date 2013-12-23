@@ -2,6 +2,7 @@
 using System.Configuration;
 using System.Data;
 using System.Data.SqlClient;
+using System.Text.RegularExpressions;
 using Gabriels.CRM.LeadCore.Exceptions;
 using Gabriels.CRM.LeadCore.Utilities;
 using Gabriels.CRM.LeadService.Entities;
@@ -10,6 +11,8 @@ namespace Gabriels.CRM.LeadService
 {
     public static class LeadController
     {
+        private static readonly Regex digitsOnly = new Regex(@"[^\d]");
+
        
         public static ResponseMessage ProcessLead(Lead Lead)
         {
@@ -23,7 +26,6 @@ namespace Gabriels.CRM.LeadService
                                             new SqlParameter("@Email", Lead.Email),
                                             new SqlParameter("@Phone", Lead.Phone),
                                             new SqlParameter("@Message", Lead.Message),
-                                            new SqlParameter("@IdAgents", Lead.IdAgents),
                                             new SqlParameter("@ContactIdAgent", Lead.ContactIdAgent),
                                             new SqlParameter("@IdRecord", Lead.IdRecord),
                                             new SqlParameter("@IdUser", Lead.IdUser),

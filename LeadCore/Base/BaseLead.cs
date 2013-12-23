@@ -25,11 +25,6 @@ namespace Gabriels.CRM.LeadCore
         public int IdAccount { get; set; }
 
         /// <summary>
-        /// The ^ separated list of agents
-        /// </summary>
-        public string IdAgents { get; set; }
-
-        /// <summary>
         /// The IdAgent that has to be contacted with the lead
         /// </summary>
         public string ContactIdAgent { get; set; }

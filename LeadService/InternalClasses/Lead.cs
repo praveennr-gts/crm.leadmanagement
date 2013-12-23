@@ -69,23 +69,18 @@ namespace Gabriels.CRM.LeadService
                 Dictionary<string, string> eneRecord = EndecaUtility.GetRecord(data[RequestKeys.IdRecord]);
 
                 SetTitle(eneRecord);
-                SetAgentIds(eneRecord, data[RequestKeys.ContactAgentId]);
-
                 this.IdRecord = data[RequestKeys.IdRecord];
-                //this.ContactIdAgent = data[RequestKeys.ContactAgentId];
+              
             }
             else
             {
                 //we don't need to query endeca for listing title and agents
                 //if the leadtype is agent (sent from agent detail or agents results page )
                 //or if the leadtype is office
-
                 this.Title = "";
-                this.IdAgents = data[RequestKeys.IdRecord];
-                this.ContactIdAgent = data[RequestKeys.IdRecord];
                 this.IdRecord = data[RequestKeys.IdRecord];
             }
-
+            this.ContactIdAgent = RemoveSiteAndRecordTypePrefix(data[RequestKeys.ContactAgentId]);
             SetIdWebsite(data[RequestKeys.IdRecord]);
             SetIdAccount(data[RequestKeys.IdRecord]);
             this.Email = data[RequestKeys.Email];
@@ -157,69 +152,12 @@ namespace Gabriels.CRM.LeadService
 
         private string SetContactDateTime(Dictionary<string, string> Data, string TimeDilimeter, string DateTimeDilimeter)
         {
-            //var listDateAndTime =
-            //    Data.Where(X => (X.Key == RequestKeys.Date || X.Key == RequestKeys.Time)).Where(
-            //        S => !string.IsNullOrEmpty(S.Value)).ToList();
-            //string datetime1 = (listDateAndTime.Count>1)?listDateAndTime.Select(X => X.Value).Aggregate((I, J) => I + TimeDilimeter + J):"";
-            //listDateAndTime =
-            //    Data.Where(X => (X.Key == RequestKeys.Date2 || X.Key == RequestKeys.Time2)).Where(
-            //        S => !string.IsNullOrEmpty(S.Value)).ToList();
-            //string datetime2 = (listDateAndTime.Count > 1) ? listDateAndTime.Select(X => X.Value).Aggregate((I, J) => I + TimeDilimeter + J) : "";
-
-            //listDateAndTime =
-            //   Data.Where(X => (X.Key == RequestKeys.Date3 || X.Key == RequestKeys.Time3)).Where(
-            //       S => !string.IsNullOrEmpty(S.Value)).ToList();
-            //string datetime3 = (listDateAndTime.Count > 1) ? listDateAndTime.Select(X => X.Value).Aggregate((I, J) => I + TimeDilimeter + J) : "";
-            
-            //List<string> datetimes = new List<string> {datetime1, datetime2, datetime3};
-
             var listDateAndTime =
                 Data.Where(X => (X.Key == RequestKeys.DateTime1 || X.Key == RequestKeys.DateTime2 || X.Key == RequestKeys.DateTime3)).Where(
                     S => !string.IsNullOrEmpty(S.Value)).Select(S=>S.Value.Replace(" ", TimeDilimeter)).ToList();
             
             listDateAndTime.RemoveAll(String.IsNullOrEmpty);
             return String.Join(DateTimeDilimeter, listDateAndTime);
-        }
-
-        private void SetAgentIds(Dictionary<string, string> Rec, string agentname)
-        {
-            if (Rec.ContainsKey("IdAgents"))
-            {
-                this.IdAgents = Convert.ToString(Rec["IdAgents"]);
-            }
-            //getting the agent by passed name
-            //remove it later as reno will pass the idagent
-            if(!String.IsNullOrEmpty(this.IdAgents))
-            {
-                //try to split
-                string[] agentids = this.IdAgents.Split('^');
-                if(agentids.Length > 1)
-                {
-                    //get endeca and try to match the name
-                    List<Dictionary<string, string>> eneAgentRecords =
-                        EndecaUtility.GetRecords(String.Join(" ", agentids));
-                   
-                     foreach(Dictionary<string, string> agent in eneAgentRecords )
-                     {
-                        
-                             if (agent.ContainsKey("Agent1Name"))
-                             {
-                                if(Convert.ToString(agent["Agent1Name"]).Contains(agentname))
-                                {
-                                    this.ContactIdAgent = Convert.ToString(agent["IdListing"]);
-                                    return;
-                                }
-                             }
-                     }
-
-
-                }
-                else
-                {
-                    this.ContactIdAgent = this.IdAgents;
-                }
-             
-            }
         }
 
         private void SetIdWebsite(string ID)
@@ -239,6 +177,16 @@ namespace Gabriels.CRM.LeadService
             {
                 this.IdAccount =  Convert.ToInt32(idListingParts[2]);
             }
+        }
+
+        private string RemoveSiteAndRecordTypePrefix(string ID)
+        {
+            string[] idListingParts = ID.Split('-');
+            if (idListingParts.Length > 3)  //valid id 
+            {
+                return String.Format("{0}-{1}", idListingParts[2], idListingParts[3]);
+            }
+            return ID;
         }
 
         #endregion

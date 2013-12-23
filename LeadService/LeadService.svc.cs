@@ -71,7 +71,7 @@ namespace Gabriels.CRM.LeadService
             Lead lead = new Lead();
             
             if (!lead.Valid(postInfo))
-                return new ResponseMessage() { Success = false, IdLead = -1, Message = "InvalidLeadData - local?" };
+                return new ResponseMessage() { Success = false, IdLead = -1, Message = "InvalidLeadData" };
             try
             {
                 lead.SetLead(System.Web.HttpUtility.UrlDecode(postInfo));

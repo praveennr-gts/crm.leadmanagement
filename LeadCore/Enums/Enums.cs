@@ -13,19 +13,24 @@ namespace Gabriels.CRM.LeadCore
         /// <summary>
         /// Listing record type
         /// </summary>
-        [Description("Listings")]
+        [Description("unknown")]
+        Unknown = 0,
+        /// <summary>
+        /// Listing record type
+        /// </summary>
+        [Description("listings")]
         Listing = 1,
 
         /// <summary>
         /// Agent record type
         /// </summary>
-        [Description("Agents")]
+        [Description("agents")]
         Agent = 2,
 
         /// <summary>
         /// Broker record type
         /// </summary>
-        [Description("Brokers")]
+        [Description("brokers")]
         Broker = 3
     }
     /// <summary>
@@ -39,26 +44,26 @@ namespace Gabriels.CRM.LeadCore
         /// <summary>
         /// Listing record type
         /// </summary>
-        [Description("Web")]
+        [Description("web")]
         Web,
 
         /// <summary>
         /// Agent record type
         /// </summary>
-        [Description("Walkin")]
+        [Description("walkin")]
         Walkin,
 
         /// <summary>
         /// Broker record type
         /// </summary>
-        [Description("Call")]
+        [Description("call")]
         Call,
 
 
         /// <summary>
         /// Broker record type
         /// </summary>
-        [Description("Misc")]
+        [Description("misc")]
         Misc
     }
 }
