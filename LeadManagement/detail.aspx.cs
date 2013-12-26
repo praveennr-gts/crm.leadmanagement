@@ -29,7 +29,7 @@ namespace LeadManagement
 
             if(!string.IsNullOrEmpty(leadid))
             {
-                userLead = new Lead(Convert.ToInt16(leadid));
+                userLead = LeadController.GetLead(Convert.ToInt32(leadid));
                 userLead.GetContactListings();
 
             }

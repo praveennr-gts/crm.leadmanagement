@@ -27,8 +27,17 @@ namespace LeadManagement.Includes.ajax
             
             String returnValue = "";
 
-            List<Lead> myleads = LeadController.GetLeadsByAgentId(agent.IdAgent, agent.IdAccountGroup); //("660-4015149", 10);
-            returnValue = LeadController.Serialize(myleads);
+            //if id lead is provided we are trying to get details for lead 
+            if(HttpContext.Current.Request["IdLead"] != null && HttpContext.Current.Request["IdUser"] != null)
+            {
+                //call 
+            }
+            else
+            {
+                List<Lead> myleads = LeadController.GetLeadsByAgentId(agent.IdAgent, agent.IdAccountGroup); //("660-4015149", 10);
+                returnValue = LeadController.Serialize(myleads);
+            }
+            
 
             if (Response.IsClientConnected)
             {

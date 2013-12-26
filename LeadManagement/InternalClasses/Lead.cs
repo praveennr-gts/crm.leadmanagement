@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Data;
 using System.Data.SqlClient;
 using System.Linq;
+using System.Web.Script.Serialization;
 using Gabriels.CRM.LeadCore;
 using Gabriels.CRM.LeadCore.Exceptions;
 using Gabriels.CRM.LeadCore.Utilities;
@@ -20,7 +21,7 @@ namespace Gabriels.CRM.LeadManagement
         public int SavedSearchesCount { get; set; }
         public List<SavedEntry> SavedListings { get; set; }
         public List<SavedEntry> SavedSearches { get; set; }
-        public Lead(DataRow Record, View RecordView = View.Result)
+        public Lead(DataRow Record)
         {
             this.IdLead = Convert.ToInt32(Record["IdLead"]);
             this.ContactIdAgent = Convert.ToString(Record["IdAgent"]);
@@ -44,44 +45,10 @@ namespace Gabriels.CRM.LeadManagement
                 this.SavedSearchesCount = Convert.ToInt32(Record["SavedSearchesCount"]);
             }
             this.ContactListingsCount = Convert.ToInt32(Record["ContactListingsCount"]);
-            if(RecordView==View.Detail)
-            {
-                //call the procedures to get details of the leads... savedlistings collectio
-                //call the procedures to get saved listings...
-            }
+            
         }
-        public Lead(int LeadId)
+        public Lead()
         {
-            //get the lead by idlead
-            //set it and call get savedentries for searches and listings
-            this.IdLead = LeadId;
-            SqlParameter[] parameters = new SqlParameter[]
-                                        {
-                                            new SqlParameter("@IdLead", this.IdLead)
-                                        };
-            try
-            {
-                DataSet lead = DbHelperSQL.RunProcedure("usp_CRM_GetSavedLeadById", parameters,"Lead");
-                if(lead.Tables.Count>0)
-                {
-                    DataRowCollection rows = lead.Tables[0].Rows;
-                    //the id is unique identifier we should have one lead
-                    if(rows.Count > 0)
-                    {
-                        DataRow record = rows[0];
-                        this.Name = Convert.ToString(record["Name"]);
-                        this.Email = Convert.ToString(record["Email"]);
-                        this.Phone = Convert.ToString(record["Phone"]);
-                        this.LastActive = Convert.ToString(record["LastActive"]);
-                        this.IdUser = Convert.ToInt32(record["IdUser"]);
-                        this.IdAccount = Convert.ToInt32(record["IdAccount"]);
-                    }
-                }
-            }
-            catch(Exception ex)
-            {
-                ExceptionLogger.LogException(new CRMException(String.Format("CRM Lead {0}", this.IdLead), ex));
-            }
         }
         public void GetContactListings(){
              //
@@ -139,6 +106,10 @@ namespace Gabriels.CRM.LeadManagement
             }
             return entries;
 
+        }
+        public  string Serialize()
+        {
+            return new JavaScriptSerializer().Serialize(this);
         }
 
     } 
