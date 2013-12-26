@@ -20,7 +20,7 @@
         <ul class="list-inline pull-right sparkline-box">
 
           <li class="sparkline-row">
-           <%-- <h4 class="blue"><span>Total Leads</span>  <%=TotalLeads %></h4>--%>
+            <h4 class="blue"><span>Total Leads</span>  <%=TotalLeads %></h4>
           </li>
         </ul>
       </div>
@@ -71,7 +71,7 @@
                 </tr>
                 </thead>
                 <tbody>
-                  <%--<%foreach(Lead lead in leads)
+                  <%foreach(Lead lead in leads)
                       {%> 
                             <tr>
                                 <td>
@@ -104,7 +104,7 @@
                                 </td>
                              
                             </tr>   
-                         <% }%>--%>
+                         <% }%>
                 </tbody>
                 </table>
                 </div>

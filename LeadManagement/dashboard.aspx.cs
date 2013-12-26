@@ -25,7 +25,9 @@ namespace LeadManagement
                 Response.Redirect("/home.aspx");
             }
             if (agent == null) return;
+            leads = LeadController.GetLeadsByAgentId(agent.IdAgent, agent.IdAccountGroup);
             AgentName = agent.AgentName;
+            TotalLeads = leads.Count;
            
         }
     }
