@@ -12,7 +12,15 @@ namespace Gabriels.CRM.LeadManagement
 {
     public class Agent
     {
-       public string IdAgent { get; set; }
+        /// <summary>
+        /// IdAgent - contains account and id
+        /// </summary>
+        public string IdAgent { get; set; }
+
+        /// <summary>
+        /// Endeca agent id - contains websiteid, recordtype and idagent
+        /// </summary>
+        public string EndecaAgentId { get; set; }
 
         /// <summary>
         /// calls Endeca and checks if Agent exists in Endeca
@@ -27,47 +35,39 @@ namespace Gabriels.CRM.LeadManagement
         /// <summary>
         /// 
         /// </summary>
-        public String AgentName {
-            get { return Convert.ToString(_EneAgent["Agent1Name"]); }   
+        public String AgentName
+        {
+            get { return !_EneAgent.ContainsKey("Agent1Name") ? "" : Convert.ToString(_EneAgent["Agent1Name"]); }
+            set { }
         }
-
+       
         private Dictionary<string, string> _EneAgent { get; set; }
-
         
-        public Agent(string ID)
+        public int IdWebsite { get; set; }
+        public int IdAccountGroup
         {
-            IdAgent = "180-a-" + ID;
-            EndecaUtility.SetConnection(BaseConfiguration.ENEHostName, BaseConfiguration.ENEPort);
-            _EneAgent = EndecaUtility.GetRecord(IdAgent);
+            get { return !_EneAgent.ContainsKey("IdAccountGroup") ? -1 : Convert.ToInt32(_EneAgent["IdAccountGroup"]); }
+            set { }
         }
-        public List<Lead> GetAgentLeads()
+        public int IdAccount
         {
-            List<Lead> leads = new List<Lead>();
-            SqlParameter[] parameters = new SqlParameter[]
-                                        {
-                                            new SqlParameter("@IdAgent", this.IdAgent)
-                                        };
-            try
-            {
-              DataSet agentLeads = DbHelperSQL.RunProcedure("usp_CRM_GetSavedLeads", parameters, "Leads");
-              if(agentLeads!=null)
-              {
-                 leads.AddRange(from DataRow record in agentLeads.Tables[0].Rows select new Lead(record, View.Result));
-              }
-                
-            }
-            catch(Exception ex)
-            {
-                ExceptionLogger.LogException(new CRMException(String.Format("CRM Agent Retrieving Leads for {0} Error ", this.IdAgent), ex));
-             
-            }
+            get { return !_EneAgent.ContainsKey("IdAccount") ? -1 : Convert.ToInt32(_EneAgent["IdAccount"]); }
+            set { }
+        }
 
-            return leads;
-
-          } 
-
-           
-
+        public Agent(Dictionary<string, string> EneAgent, int WebsiteId)
+        {
+            _EneAgent = EneAgent;
+            IdWebsite = WebsiteId;
+        }
+        public Agent(string ID, int WebsiteId)
+        {
+            EndecaAgentId = String.Format("{0}-a-{1}",  WebsiteId, ID);
+            IdAgent = ID;
+            IdWebsite = WebsiteId;
+            EndecaUtility.SetConnection(BaseConfiguration.ENEHostName, BaseConfiguration.ENEPort);
+            _EneAgent = EndecaUtility.GetRecord(EndecaAgentId);
+        }
         }
 
     }

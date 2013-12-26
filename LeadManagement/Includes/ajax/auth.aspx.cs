@@ -16,7 +16,7 @@ namespace LeadManagement.Includes.ajax
             }
             else
             {
-                agent = new Agent(Convert.ToString(HttpContext.Current.Request.QueryString["user"]));
+                agent = new Agent(Convert.ToString(HttpContext.Current.Request.QueryString["user"]), 10);
             }
 
             if (agent.Exists())

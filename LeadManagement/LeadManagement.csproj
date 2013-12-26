@@ -214,6 +214,7 @@
     <Content Include="build\stylesheets\variables.css" />
     <Content Include="build\stylesheets\xcharts.css" />
     <Content Include="Global.asax" />
+    <Content Include="Includes\ajax\agent.aspx" />
     <Content Include="Includes\ajax\auth.aspx" />
     <Content Include="Includes\ajax\leads.aspx" />
     <Content Include="Includes\ajax\listings.aspx" />
@@ -260,6 +261,10 @@
       <SubType>ASPXCodeBehind</SubType>
     </Compile>
     <Compile Include="Enums\Enums.cs" />
+    <Compile Include="Includes\ajax\agent.aspx.cs">
+      <DependentUpon>agent.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
     <Compile Include="Includes\ajax\auth.aspx.cs">
       <DependentUpon>auth.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
