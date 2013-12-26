@@ -14,7 +14,7 @@ namespace LeadManagement.Includes.ajax
             try
             {
                 int idAccountGroup = int.Parse(Request["account"].ToString());
-                string username = Request["username"].ToString();
+                string username = Request["username"].ToString().ToLower();
                 string password = Request["password"].ToString();
 
                 int idAccount = int.Parse(username.Split('-')[0]);
@@ -23,12 +23,24 @@ namespace LeadManagement.Includes.ajax
 
                 if (website != null)
                 {
-                    Agent agent = new Agent(username, website);
-                    if (agent.Exists())
+                    if (username.Split('-')[1] == "admin")
                     {
-                        Session["CRM_LoginUser"] = agent;
-                        result = true;
-                    }                    
+                        Broker broker = new Broker(idAccount, website);
+                        if (broker.Exists())
+                        {
+                            Session["CRM_LoginUser"] = broker;
+                            result = true;
+                        }
+                    }
+                    else
+                    {
+                        Agent agent = new Agent(username, website);
+                        if (agent.Exists())
+                        {
+                            Session["CRM_LoginUser"] = agent;
+                            result = true;
+                        }
+                    }
                 }
 
             }catch(Exception ex)

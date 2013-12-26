@@ -10,7 +10,14 @@ using Gabriels.CRM.LeadCore.Exceptions;
 
 namespace Gabriels.CRM.LeadManagement
 {
-    public class Agent
+    public interface LoginUser
+    {
+        string GetName();
+        List<Lead> GetLeads();
+        //List<Listings> GetListings();
+    }
+
+    public class Agent : LoginUser
     {
         /// <summary>
         /// IdAgent - contains account and id
@@ -51,12 +58,10 @@ namespace Gabriels.CRM.LeadManagement
         public int IdAccountGroup
         {
             get { return !_EneAgent.ContainsKey("IdAccountGroup") ? -1 : Convert.ToInt32(_EneAgent["IdAccountGroup"]); }
-            set { }
         }
         public int IdAccount
         {
             get { return !_EneAgent.ContainsKey("IdAccount") ? -1 : Convert.ToInt32(_EneAgent["IdAccount"]); }
-            set { }
         }
 
         public Agent(Dictionary<string, string> EneAgent, Website Website)
@@ -73,6 +78,15 @@ namespace Gabriels.CRM.LeadManagement
             EndecaUtility.SetConnection(BaseConfiguration.ENEHostName, BaseConfiguration.ENEPort);
             _EneAgent = EndecaUtility.GetRecord(EndecaAgentId);
         }
+
+        public List<Lead> GetLeads()
+        {
+            return LeadController.GetLeadsByAgentId(this.IdAgent, this.IdAccountGroup);
         }
 
+        public string GetName()
+        {
+            throw new NotImplementedException();
+        }
     }
+}

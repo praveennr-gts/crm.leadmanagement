@@ -1,5 +1,5 @@
 ﻿<%@ Page Language="C#" AutoEventWireup="true" CodeBehind="dashboard.aspx.cs" Inherits="LeadManagement.dashboard" MasterPageFile="Site.Master" %>
-<%@ Import Namespace="Gabriels.CRM.LeadManagement" %>
+<%@ MasterType virtualpath="~/Site.master" %>
 
 <asp:Content ID="Content1" runat="server" ContentPlaceHolderID="MainContent">
   <div class="row">
@@ -12,7 +12,7 @@
           </h3>
           <h5>
             <span>
-              Welcome <b><%=AgentName %></b><br/>
+              Welcome <b><%=Master.curLoginUser.GetName() %></b><br/>
             </span>
           </h5>
         </div>
@@ -20,7 +20,7 @@
         <ul class="list-inline pull-right sparkline-box">
 
           <li class="sparkline-row">
-            <h4 class="blue"><span>Total Leads</span>  <%=TotalLeads %></h4>
+            <h4 class="blue"><span>Total Leads</span>[COUNT]</h4>
           </li>
         </ul>
       </div>
@@ -71,40 +71,6 @@
                 </tr>
                 </thead>
                 <tbody>
-                  <%foreach(Lead lead in leads)
-                      {%> 
-                            <tr>
-                                <td>
-                                    <a href="/detail.aspx?id=<%=lead.IdLead %>"> <%=lead.Name%></a>
-                                   
-                                </td>
-                                 
-                                <td >
-                                    <%=lead.Email%>
-                                </td>
-                                 
-                                <td >
-                                    <%=lead.Phone%>
-                                </td>
-                                 
-                                <td>
-                                    <%=lead.LastActive%>
-                                </td>
-                                <td>
-                                    <%=lead.LeadStatus%>
-                                </td>
-                                <td>
-                                    <%=lead.ContactListingsCount%>
-                                </td>
-                                <td>
-                                    <%=lead.SavedListingsCount%>
-                                </td>
-                                <td class="center">
-                                    <%=lead.SavedSearchesCount%>
-                                </td>
-                             
-                            </tr>   
-                         <% }%>
                 </tbody>
                 </table>
                 </div>
