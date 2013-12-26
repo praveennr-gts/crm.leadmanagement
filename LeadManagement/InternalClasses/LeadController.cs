@@ -41,6 +41,34 @@ namespace Gabriels.CRM.LeadManagement
            return leads;
           
        }
+
+       public static List<Lead> GetLeadsByBrokerId(string IdBroker, int IdAccountGroup)
+       {
+
+           List<Lead> leads = new List<Lead>();
+           SqlParameter[] parameters = new SqlParameter[]
+                                           {
+                                               new SqlParameter("@IdBroker", IdBroker),
+                                                new SqlParameter("@IdAccountGroup", IdAccountGroup)
+                                           };
+           try
+           {
+               DataSet agentLeads = DbHelperSQL.RunProcedure("usp_CRM_GetSavedLeads", parameters, "Leads");
+               if (agentLeads != null)
+               {
+                   leads.AddRange(from DataRow record in agentLeads.Tables[0].Rows select new Lead(record));
+               }
+
+           }
+           catch (Exception ex)
+           {
+               ExceptionLogger.LogException(new CRMException(String.Format("CRM Agent Retrieving Leads for {0} Error ", IdBroker), ex));
+
+           }
+
+           return leads;
+
+       }
        public static Lead GetLead(int LeadId)
         {
             //get the lead by idlead
@@ -69,12 +97,16 @@ namespace Gabriels.CRM.LeadManagement
             {
                 ExceptionLogger.LogException(new CRMException(String.Format("CRM Lead {0}", LeadId), ex));
             }
-           return new Lead();
+            return new Lead();
         }
 
        public static string Serialize(List<Lead> Leads)
        {
            return new JavaScriptSerializer().Serialize(Leads.ToArray());
+       }
+       public static string Serialize(Lead lead)
+       {
+           return new JavaScriptSerializer().Serialize(new Lead[]{lead});
        }
     
     }

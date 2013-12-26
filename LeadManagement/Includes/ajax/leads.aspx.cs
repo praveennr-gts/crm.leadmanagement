@@ -12,32 +12,34 @@ namespace LeadManagement.Includes.ajax
     {
         protected void Page_Load(object sender, EventArgs e)
         {
-            Agent agent = null;
-            if (HttpContext.Current.Session["CRM_LoginUser"] != null && HttpContext.Current.Session["CRM_LoginUser"] is Agent)
-            {
-                agent = (HttpContext.Current.Session["CRM_LoginUser"] as Agent);
-            }
-            else
-            {
-                Response.Redirect("/home.aspx");
-            }
-            if (agent == null) return;
-            if (!agent.Exists()) return;
+            //Agent agent = null;
+            //if (HttpContext.Current.Session["CRM_LoginUser"] != null && HttpContext.Current.Session["CRM_LoginUser"] is Agent)
+            //{
+            //    agent = (HttpContext.Current.Session["CRM_LoginUser"] as Agent);
+            //}
+            //else
+            //{
+            //    Response.Redirect("/home.aspx");
+            //}
+            //if (agent == null) return;
+            //if (!agent.Exists()) return;
 
             
             String returnValue = "";
 
             //if id lead is provided we are trying to get details for lead 
-            if(HttpContext.Current.Request["IdLead"] != null && HttpContext.Current.Request["IdUser"] != null)
+            if(HttpContext.Current.Request["leadid"] != null)
             {
-                //call 
+                Lead lead = LeadController.GetLead(Convert.ToInt32(HttpContext.Current.Request["leadid"]));
+                returnValue = LeadController.Serialize(lead);
+                
             }
             else
             {
-                List<Lead> myleads = LeadController.GetLeadsByAgentId(agent.IdAgent, agent.IdAccountGroup); //("660-4015149", 10);
+                //List<Lead> myleads = LeadController.GetLeadsByAgentId(agent.IdAgent, agent.IdAccountGroup); 
+                List<Lead> myleads = LeadController.GetLeadsByAgentId("660-4015149", 10);
                 returnValue = LeadController.Serialize(myleads);
             }
-            
 
             if (Response.IsClientConnected)
             {

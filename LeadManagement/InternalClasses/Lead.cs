@@ -28,6 +28,9 @@ namespace Gabriels.CRM.LeadManagement
             this.IdAccount = Convert.ToInt32(Record["IdAccount"]);
             this.Email = Convert.ToString(Record["Email"]);
             this.Name = Convert.ToString(Record["Name"]);
+            this.IdUser = Convert.ToInt32(Record["IdUser"]);
+            this.IdAccount = Convert.ToInt32(Record["IdAccount"]);
+            this.IdAccountGroup = Convert.ToInt32(Record["IdAccountGroup"]);
             this.Phone = !string.IsNullOrEmpty(Record["Phone"].ToString()) ? Convert.ToString(Record["Phone"]) : "Not Available";
             if (!string.IsNullOrEmpty(Record["LastActive"].ToString()))
             {
@@ -41,10 +44,11 @@ namespace Gabriels.CRM.LeadManagement
             }
             else
             {
-                this.SavedListingsCount = Convert.ToInt32(Record["SavedListingsCount"]);
-                this.SavedSearchesCount = Convert.ToInt32(Record["SavedSearchesCount"]);
+                this.SavedListingsCount = (Record.Table.Columns.Contains("SavedListingsCount")) ? 0 : Convert.ToInt32(Record["SavedListingsCount"]);
+                this.SavedSearchesCount = (Record.Table.Columns.Contains("SavedSearchesCount")) ? 0 : Convert.ToInt32(Record["SavedSearchesCount"]);
             }
-            this.ContactListingsCount = Convert.ToInt32(Record["ContactListingsCount"]);
+
+            this.ContactListingsCount = (!Record.Table.Columns.Contains("ContactListingsCount")) ? 0 : Convert.ToInt32(Record["ContactListingsCount"]);
             
         }
         public Lead()
