@@ -26,21 +26,22 @@ namespace Gabriels.CRM.LeadManagement
             return _EneBroker.Count > 0;
         }
 
-        /// <summary>
-        /// IdWebsite
-        /// </summary>
-        public int IdWebsite { get; set; }
+
+        private Website _Website;
+
+        public int IdWebsite { get { return _Website.IdWebsite; } }
+        public string WebsiteUrl { get { return _Website.WebsiteUrl; } }
 
         /// <summary>
         /// EndecaBrokerId
         /// </summary>
         public string EndecaBrokerId { get; set; }
 
-        public Broker(string ID, int WebsiteId)
+        public Broker(string IdBroker, Website Website)
         {
-            EndecaBrokerId = String.Format("{0}-b-{1}", WebsiteId, ID);
-            IdBroker  = ID;
-            IdWebsite = WebsiteId;
+            _Website = Website;
+            this.IdBroker = IdBroker;
+            EndecaBrokerId = String.Format("{0}-b-{1}", this.IdWebsite, this.IdBroker);                        
             EndecaUtility.SetConnection(BaseConfiguration.ENEHostName, BaseConfiguration.ENEPort);
             _EneBroker = EndecaUtility.GetRecord(EndecaBrokerId);
         }
@@ -70,7 +71,7 @@ namespace Gabriels.CRM.LeadManagement
                                                                      "IdListing"
                                                                  });
 
-                agents.AddRange(eneResult.Select(ENERecord => new Agent(ENERecord, this.IdWebsite)));
+                agents.AddRange(eneResult.Select(ENERecord => new Agent(ENERecord, _Website)));
 
             }
             return agents;

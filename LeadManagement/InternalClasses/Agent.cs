@@ -42,8 +42,12 @@ namespace Gabriels.CRM.LeadManagement
         }
        
         private Dictionary<string, string> _EneAgent { get; set; }
-        
-        public int IdWebsite { get; set; }
+
+        private Website _Website;
+
+        public int IdWebsite { get { return _Website.IdWebsite; } }
+        public string WebsiteUrl { get { return _Website.WebsiteUrl; } }
+
         public int IdAccountGroup
         {
             get { return !_EneAgent.ContainsKey("IdAccountGroup") ? -1 : Convert.ToInt32(_EneAgent["IdAccountGroup"]); }
@@ -55,16 +59,17 @@ namespace Gabriels.CRM.LeadManagement
             set { }
         }
 
-        public Agent(Dictionary<string, string> EneAgent, int WebsiteId)
+        public Agent(Dictionary<string, string> EneAgent, Website Website)
         {
             _EneAgent = EneAgent;
-            IdWebsite = WebsiteId;
+            _Website = Website;
         }
-        public Agent(string ID, int WebsiteId)
+
+        public Agent(string IdAgent, Website Website)
         {
-            EndecaAgentId = String.Format("{0}-a-{1}",  WebsiteId, ID);
-            IdAgent = ID;
-            IdWebsite = WebsiteId;
+            this.IdAgent = IdAgent;
+            _Website = Website;
+            EndecaAgentId = String.Format("{0}-a-{1}", IdWebsite, IdAgent);
             EndecaUtility.SetConnection(BaseConfiguration.ENEHostName, BaseConfiguration.ENEPort);
             _EneAgent = EndecaUtility.GetRecord(EndecaAgentId);
         }

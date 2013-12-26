@@ -31,5 +31,7 @@ namespace Gabriels.CRM.LeadManagement
             get { return ConfigurationManager.ConnectionStrings["RENOPersonalizationString"].ConnectionString; }
         }
 
+
+
     }
 }

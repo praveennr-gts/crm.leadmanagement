@@ -31,14 +31,14 @@ namespace LeadManagement.Includes.ajax
             if(HttpContext.Current.Request["leadid"] != null)
             {
                 Lead lead = LeadController.GetLead(Convert.ToInt32(HttpContext.Current.Request["leadid"]));
-                returnValue = LeadController.Serialize(lead);
+                returnValue = LeadManagementHelper.Serialize(lead);
                 
             }
             else
             {
                 //List<Lead> myleads = LeadController.GetLeadsByAgentId(agent.IdAgent, agent.IdAccountGroup); 
                 List<Lead> myleads = LeadController.GetLeadsByAgentId("660-4015149", 10);
-                returnValue = LeadController.Serialize(myleads);
+                returnValue = LeadManagementHelper.Serialize(myleads.ToArray());
             }
 
             if (Response.IsClientConnected)

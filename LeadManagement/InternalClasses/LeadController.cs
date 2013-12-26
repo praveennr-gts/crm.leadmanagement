@@ -1,12 +1,8 @@
-﻿
-
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Data.SqlClient;
 using System.Linq;
-using System.Web.Script.Serialization;
-using System.Xml.Serialization;
 using Gabriels.CRM.LeadCore.Exceptions;
 using Gabriels.CRM.LeadCore.Utilities;
 
@@ -98,17 +94,7 @@ namespace Gabriels.CRM.LeadManagement
                 ExceptionLogger.LogException(new CRMException(String.Format("CRM Lead {0}", LeadId), ex));
             }
             return new Lead();
-        }
-
-       public static string Serialize(List<Lead> Leads)
-       {
-           return new JavaScriptSerializer().Serialize(Leads.ToArray());
-       }
-       public static string Serialize(Lead lead)
-       {
-           return new JavaScriptSerializer().Serialize(new Lead[]{lead});
-       }
-    
+        }   
     }
 
 }

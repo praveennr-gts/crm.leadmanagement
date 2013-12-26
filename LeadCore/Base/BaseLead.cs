@@ -23,6 +23,7 @@ namespace Gabriels.CRM.LeadCore
         /// IdWebsite - comes as part of a listing id
         /// </summary>
         public int IdAccount { get; set; }
+        public int IdAccountGroup { get; set; }
 
         /// <summary>
         /// The IdAgent that has to be contacted with the lead

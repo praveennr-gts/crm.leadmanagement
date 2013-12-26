@@ -56,168 +56,13 @@
     <Reference Include="System.Web.ApplicationServices" />
   </ItemGroup>
   <ItemGroup>
-    <Content Include="build\fonts\fontawesome-webfont.svg" />
-    <Content Include="build\images\avatars\avatar1.jpg" />
-    <Content Include="build\images\avatars\avatar2.jpg" />
-    <Content Include="build\images\avatars\avatar3.jpg" />
-    <Content Include="build\images\avatars\avatar4.jpg" />
-    <Content Include="build\images\avatars\avatar5.png" />
-    <Content Include="build\images\bg.png" />
-    <Content Include="build\images\blue%402x.png" />
-    <Content Include="build\images\blue.png" />
-    <Content Include="build\images\clear.png" />
-    <Content Include="build\images\core_admin.png" />
-    <Content Include="build\images\core_admin_small.png" />
-    <Content Include="build\images\groups.png" />
-    <Content Include="build\images\ie-spacer.gif" />
-    <Content Include="build\images\loading.gif" />
-    <Content Include="build\images\select2-spinner.gif" />
-    <Content Include="build\images\select2.png" />
-    <Content Include="build\images\select2x2.png" />
-    <Content Include="build\javascripts\application.js" />
-    <Content Include="build\javascripts\calendar.js" />
-    <Content Include="build\javascripts\charts\horizontal_bar_charts.js" />
-    <Content Include="build\javascripts\charts\sparkline_samples.js" />
-    <Content Include="build\javascripts\charts\xcharts_bar.js" />
-    <Content Include="build\javascripts\charts\xcharts_left_sine.js" />
-    <Content Include="build\javascripts\charts\xcharts_sine.js" />
-    <Content Include="build\javascripts\crm.js" />
-    <Content Include="build\javascripts\generic.js" />
-    <Content Include="build\javascripts\gritter.js" />
-    <Content Include="build\javascripts\vendor\bootstrap-datepicker.js" />
-    <Content Include="build\javascripts\vendor\bootstrap-editable.js" />
-    <Content Include="build\javascripts\vendor\bootstrap-wysihtml5.js" />
-    <Content Include="build\javascripts\vendor\bootstrap\affix.js" />
-    <Content Include="build\javascripts\vendor\bootstrap\alert.js" />
-    <Content Include="build\javascripts\vendor\bootstrap\bootstrap.js" />
-    <Content Include="build\javascripts\vendor\bootstrap\button.js" />
-    <Content Include="build\javascripts\vendor\bootstrap\carousel.js" />
-    <Content Include="build\javascripts\vendor\bootstrap\collapse.js" />
-    <Content Include="build\javascripts\vendor\bootstrap\dropdown.js" />
-    <Content Include="build\javascripts\vendor\bootstrap\modal.js" />
-    <Content Include="build\javascripts\vendor\bootstrap\popover.js" />
-    <Content Include="build\javascripts\vendor\bootstrap\scrollspy.js" />
-    <Content Include="build\javascripts\vendor\bootstrap\tab.js" />
-    <Content Include="build\javascripts\vendor\bootstrap\tooltip.js" />
-    <Content Include="build\javascripts\vendor\bootstrap\transition.js" />
-    <Content Include="build\javascripts\vendor\bootstrap_wysihtml5\bootstrap-wysihtml5.js" />
-    <Content Include="build\javascripts\vendor\bootstrap_wysihtml5\wysihtml5-0.3.0.js" />
-    <Content Include="build\javascripts\vendor\d3.js" />
-    <Content Include="build\javascripts\vendor\dataTables.js" />
-    <Content Include="build\javascripts\vendor\editable\address_editable.js" />
-    <Content Include="build\javascripts\vendor\editable\bootstrap-editable.js" />
-    <Content Include="build\javascripts\vendor\editable\editable_demo.js" />
-    <Content Include="build\javascripts\vendor\editable\moment.js" />
-    <Content Include="build\javascripts\vendor\excanvas.js" />
-    <Content Include="build\javascripts\vendor\fullcalendar\calendar_events.js" />
-    <Content Include="build\javascripts\vendor\fullcalendar\fullcalendar.js" />
-    <Content Include="build\javascripts\vendor\fullcalendar\gcal.js" />
-    <Content Include="build\javascripts\vendor\html5shiv.js" />
-    <Content Include="build\javascripts\vendor\ibutton.js" />
-    <Content Include="build\javascripts\vendor\ibutton\jquery.easing.1.3.js" />
-    <Content Include="build\javascripts\vendor\ibutton\jquery.ibutton.js" />
-    <Content Include="build\javascripts\vendor\ibutton\jquery.metadata.js" />
-    <Content Include="build\javascripts\vendor\jquery.icheck.js" />
-    <Content Include="build\javascripts\vendor\jquery191.js" />
-    <Content Include="build\javascripts\vendor\jqueryui1102.js" />
-    <Content Include="build\javascripts\vendor\jquery_browser.js" />
-    <Content Include="build\javascripts\vendor\jquery_gritter.js" />
-    <Content Include="build\javascripts\vendor\jquery_uniform.js" />
-    <Content Include="build\javascripts\vendor\justgage.js" />
-    <Content Include="build\javascripts\vendor\justgage\justgage.1.0.1.js" />
-    <Content Include="build\javascripts\vendor\justgage\raphael.2.1.0.min.js" />
-    <Content Include="build\javascripts\vendor\responsive-tables.js" />
-    <Content Include="build\javascripts\vendor\select2.js" />
-    <Content Include="build\javascripts\vendor\sparkline.js" />
-    <Content Include="build\javascripts\vendor\tags_input.js" />
-    <Content Include="build\javascripts\vendor\touchTouch.js" />
-    <Content Include="build\javascripts\vendor\validation\jquery.validationEngine-en.js" />
-    <Content Include="build\javascripts\vendor\validation\jquery.validationEngine.js" />
-    <Content Include="build\javascripts\vendor\wizard\bootstrap-wizard.js" />
-    <Content Include="build\javascripts\vendor\wizard\wizard_demo.js" />
-    <Content Include="build\javascripts\vendor\xcharts.js" />
-    <Content Include="build\pages\ajax\auth.aspx" />
-    <Content Include="build\pages\charts\charts.html" />
     <Content Include="dashboard.aspx" />
-    <Content Include="build\pages\dashboard\dashboard.html" />
-    <Content Include="build\pages\forms\forms.html" />
-    <Content Include="build\pages\other\error404.html" />
-    <Content Include="build\pages\other\full_calendar.html" />
-    <Content Include="Dashboard.html" />
     <Content Include="detail.aspx" />
     <Content Include="Home.aspx" />
-    <Content Include="build\pages\other\login.html" />
-    <Content Include="build\pages\other\sign_up.html" />
-    <Content Include="build\pages\other\wizard.html" />
-    <Content Include="build\pages\ui_lab\buttons.html" />
-    <Content Include="build\pages\ui_lab\general.html" />
-    <Content Include="build\pages\ui_lab\grid.html" />
-    <Content Include="build\pages\ui_lab\icons.html" />
-    <Content Include="build\pages\ui_lab\tables.html" />
-    <Content Include="build\pages\ui_lab\widgets.html" />
-    <Content Include="build\stylesheets\accordion.css" />
-    <Content Include="build\stylesheets\action_nav.css" />
-    <Content Include="build\stylesheets\application.css" />
-    <Content Include="build\stylesheets\badges.css" />
-    <Content Include="build\stylesheets\base.css" />
-    <Content Include="build\stylesheets\bootstrap-editable-fix.css" />
-    <Content Include="build\stylesheets\bootstrap-editable.css" />
-    <Content Include="build\stylesheets\bootstrap-wizard.css" />
-    <Content Include="build\stylesheets\bootstrap-wysihtml5.css" />
-    <Content Include="build\stylesheets\bootstrap_alerts.css" />
-    <Content Include="build\stylesheets\bootstrap_include.css" />
-    <Content Include="build\stylesheets\box.css" />
-    <Content Include="build\stylesheets\breadcrumbs.css" />
-    <Content Include="build\stylesheets\buttons.css" />
-    <Content Include="build\stylesheets\charts.css" />
-    <Content Include="build\stylesheets\chat-box.css" />
-    <Content Include="build\stylesheets\content_progress.css" />
-    <Content Include="build\stylesheets\crm.css" />
-    <Content Include="build\stylesheets\dataTables.css" />
-    <Content Include="build\stylesheets\dropdowns.css" />
-    <Content Include="build\stylesheets\easy_pie_chart.css" />
-    <Content Include="build\stylesheets\error_pages.css" />
-    <Content Include="build\stylesheets\font-awesome-mixins.css" />
-    <Content Include="build\stylesheets\font-awesome.css" />
-    <Content Include="build\stylesheets\form_elements.css" />
-    <Content Include="build\stylesheets\fullcalendar.css" />
-    <Content Include="build\stylesheets\gritter.css" />
-    <Content Include="build\stylesheets\ibutton.css" />
-    <Content Include="build\stylesheets\icheck_blue.css" />
-    <Content Include="build\stylesheets\justgage.css" />
-    <Content Include="build\stylesheets\message_box.css" />
-    <Content Include="build\stylesheets\mixin_helpers.css" />
-    <Content Include="build\stylesheets\modal.css" />
-    <Content Include="build\stylesheets\navigation.css" />
-    <Content Include="build\stylesheets\news.css" />
-    <Content Include="build\stylesheets\numeric_stats.css" />
-    <Content Include="build\stylesheets\pagination.css" />
-    <Content Include="build\stylesheets\responsive-tables.css" />
-    <Content Include="build\stylesheets\responsive480.css" />
-    <Content Include="build\stylesheets\responsive768.css" />
-    <Content Include="build\stylesheets\responsive992.css" />
-    <Content Include="build\stylesheets\scrollable.css" />
-    <Content Include="build\stylesheets\select2.css" />
-    <Content Include="build\stylesheets\select2_overrides.css" />
-    <Content Include="build\stylesheets\sidebar.css" />
-    <Content Include="build\stylesheets\sparkline_box.css" />
-    <Content Include="build\stylesheets\stats.css" />
-    <Content Include="build\stylesheets\tables.css" />
-    <Content Include="build\stylesheets\tags.css" />
-    <Content Include="build\stylesheets\thumbnails.css" />
-    <Content Include="build\stylesheets\tooltips.css" />
-    <Content Include="build\stylesheets\touchTouch.css" />
-    <Content Include="build\stylesheets\triangle_button.css" />
-    <Content Include="build\stylesheets\ui_custom.css" />
-    <Content Include="build\stylesheets\uniform_default.css" />
-    <Content Include="build\stylesheets\validation_engine.css" />
-    <Content Include="build\stylesheets\variables.css" />
-    <Content Include="build\stylesheets\xcharts.css" />
     <Content Include="Global.asax" />
     <Content Include="Includes\ajax\agent.aspx" />
     <Content Include="Includes\ajax\auth.aspx" />
     <Content Include="Includes\ajax\leads.aspx" />
-    <Content Include="Includes\ajax\listings.aspx" />
     <Content Include="Includes\fonts\fontawesome-webfont.svg" />
     <Content Include="Includes\images\bg.png" />
     <Content Include="Includes\images\blue%402x.png" />
@@ -241,13 +86,6 @@
     </Content>
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="build\pages\ajax\auth.aspx.cs">
-      <DependentUpon>auth.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="build\pages\ajax\auth.aspx.designer.cs">
-      <DependentUpon>auth.aspx</DependentUpon>
-    </Compile>
     <Compile Include="dashboard.aspx.cs">
       <DependentUpon>dashboard.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
@@ -273,10 +111,6 @@
       <DependentUpon>leads.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
     </Compile>
-    <Compile Include="Includes\ajax\listings.aspx.cs">
-      <DependentUpon>listings.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
     <Compile Include="InternalClasses\Agent.cs" />
     <Compile Include="Base\BaseConfiguration.cs" />
     <Compile Include="InternalClasses\Broker.cs" />
@@ -286,7 +120,6 @@
       <DependentUpon>Global.asax</DependentUpon>
     </Compile>
     <Compile Include="InternalClasses\LeadController.cs" />
-    <Compile Include="InternalClasses\Listing.cs" />
     <Compile Include="InternalClasses\SavedEntry.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Site.Master.cs">
@@ -296,6 +129,7 @@
     <Compile Include="Site.Master.designer.cs">
       <DependentUpon>Site.Master</DependentUpon>
     </Compile>
+    <Compile Include="Utilities\LeadManagementHelper.cs" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />
@@ -311,11 +145,6 @@
     </ProjectReference>
   </ItemGroup>
   <ItemGroup>
-    <None Include="build\fonts\fontawesome-webfont.eot" />
-    <None Include="build\fonts\fontawesome-webfont.ttf" />
-    <None Include="build\fonts\fontawesome-webfont.woff" />
-    <None Include="build\fonts\FontAwesome.otf" />
-    <None Include="build\javascripts\vendor\jquery.easy-pie-chart" />
     <Content Include="Includes\fonts\fontawesome-webfont.eot" />
     <Content Include="Includes\fonts\fontawesome-webfont.ttf" />
     <Content Include="Includes\fonts\fontawesome-webfont.woff" />

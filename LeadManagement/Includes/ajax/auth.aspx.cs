@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Web;
 using Gabriels.CRM.LeadManagement;
+using Gabriels.CRM.LeadCore.Utilities;
 
 namespace LeadManagement.Includes.ajax
 {
@@ -8,29 +9,34 @@ namespace LeadManagement.Includes.ajax
     {
         protected void Page_Load(object sender, EventArgs e)
         {
-            Agent agent = null;
+            bool result = false;
 
-            if (HttpContext.Current.Session["CRM_LoginUser"] != null && HttpContext.Current.Session["CRM_LoginUser"] is Agent)
+            try
             {
-                agent = (HttpContext.Current.Session["CRM_LoginUser"] as Agent);
-            }
-            else
+                int idAccountGroup = int.Parse(Request["account"].ToString());
+                string username = Request["username"].ToString();
+                string password = Request["password"].ToString();
+
+                int idAccount = int.Parse(username.Split('-')[0]);
+
+                Website website = LeadManagementHelper.GetAccountWebsite(idAccountGroup, idAccount);
+
+                if (website != null)
+                {
+                    Agent agent = new Agent(username, website);
+                    if (agent.Exists())
+                    {
+                        Session["CRM_LoginUser"] = agent;
+                        result = true;
+                    }                    
+                }
+
+            }catch(Exception ex)
             {
-                agent = new Agent(Convert.ToString(HttpContext.Current.Request.QueryString["user"]), 10);
+
             }
 
-            if (agent.Exists())
-            {
-                Session["CRM_LoginUser"] = agent;
-                Response.Write("Success");
-            }
-            else
-            {
-                Session["CRM_LoginUser"] = null;
-                Response.Write("error");
-            }
-
-
+            Response.Write(string.Format("{{ \"success\" : {0} }}", (result)?"true":"false"));
         }
     }
 }
