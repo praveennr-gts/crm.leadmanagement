@@ -13,12 +13,22 @@ namespace LeadManagement.Includes.ajax
         protected void Page_Load(object Sender, EventArgs E)
         {
             String returnValue = "";
-            
-            List<Listing> activeListings = curLoginUser.GetListings();
-            returnValue = LeadManagementHelper.Serialize(activeListings.ToArray());
-          
+
+            //the listings ajax page will return serialized listing or listings object for current logged user(agent or broker)
+            if (HttpContext.Current.Request["id"] != null)
+            {
+                Listing listing = ListingController.GetListing(Convert.ToString(HttpContext.Current.Request["id"]), curLoginUser.WebsiteUrl);
+                returnValue = LeadManagementHelper.Serialize(listing);
+
+            }
+            else
+            {
+                List<Listing> activeListings = curLoginUser.GetListings();
+                returnValue = LeadManagementHelper.Serialize(activeListings.ToArray());
+            }
             if (Response.IsClientConnected)
             {
+
                 returnValue = returnValue.Trim();
                 Response.Write(returnValue);
             }

@@ -88,11 +88,11 @@ namespace Gabriels.CRM.LeadManagement
 
         public string SeoURL
         {
-            get { return String.Format("http://{0}/id/{1}", _Website.WebsiteUrl, this.IdListing); }
+            get { return String.Format("http://{0}/id/{1}", this.WebsiteUrl, this.IdListing); }
             set { }
         }
 
-        private Website _Website { get; set; }
+        private string WebsiteUrl { get; set; }
 
         #endregion
         /// <summary>
@@ -104,23 +104,10 @@ namespace Gabriels.CRM.LeadManagement
         {
             return _EneListing.Count > 0;
         }
-        public Listing(Dictionary<string, string> EneListingRecord, Website Website)
+        public Listing(Dictionary<string, string> EneListingRecord, string WebsiteUrl)
         {
             this._EneListing = EneListingRecord;
-            this._Website = Website;
-        }
-        //empty constructor for serialization
-        public Listing(Website Website)
-        {
-            this._EneListing = new Dictionary<string, string>();
-            this._Website = Website;
-        }
-        public Listing(string IdListing, Website Website)
-        {
-           this.IdListing = IdListing;
-           EndecaUtility.SetConnection(BaseConfiguration.ENEHostName, BaseConfiguration.ENEPort);
-           _EneListing = EndecaUtility.GetRecord(IdListing);
-           this._Website = Website;
+            this.WebsiteUrl  = WebsiteUrl;
         }
     }
 }

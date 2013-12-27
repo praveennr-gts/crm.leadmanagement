@@ -14,19 +14,13 @@ namespace LeadManagement.Includes.ajax
         {
             String returnValue = "";
 
-            //the leads ajax page will return serialized lead or leads object for current logged user(agent or broker)
-            //action enum GetLead
-            //GetLeadDetails
-            //GetRegisteredUserSearches
-            //GetRegisteredUserListings
-
             if(HttpContext.Current.Request["id"] != null)
             {
-                Lead lead = LeadController.GetLead(Convert.ToInt32(HttpContext.Current.Request["leadid"]));
+                Lead lead = LeadController.GetLead(Convert.ToInt32(HttpContext.Current.Request["id"]));
                 //we are looking at the lead details
                 lead.SetContactListings();
-                lead.SetSavedEntries(EntryType.Listing);
-                lead.SetSavedEntries(EntryType.Search);
+                lead.SetSavedEntries(EntryType.Listing, curLoginUser.WebsiteUrl);
+                lead.SetSavedEntries(EntryType.Search, curLoginUser.WebsiteUrl);
                 
                 returnValue = LeadManagementHelper.Serialize(lead);
                 

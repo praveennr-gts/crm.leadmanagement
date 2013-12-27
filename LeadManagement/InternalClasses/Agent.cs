@@ -15,6 +15,9 @@ namespace Gabriels.CRM.LeadManagement
         string GetName();
         List<Lead> GetLeads();
         List<Listing> GetListings();
+
+        int IdWebsite { get;  }
+        string WebsiteUrl { get;  }
     }
 
     public class Agent : LoginUser
@@ -53,7 +56,7 @@ namespace Gabriels.CRM.LeadManagement
         private Website _Website;
 
         public int IdWebsite { get { return _Website.IdWebsite; } }
-        public string WebsiteUrl { get { return _Website.WebsiteUrl; } }
+        public string WebsiteUrl { get { return _Website.WebsiteUrl; }         }
 
         public int IdAccountGroup
         {
@@ -85,7 +88,7 @@ namespace Gabriels.CRM.LeadManagement
         }
         public List<Listing> GetListings()
         {
-            return ListingController.GetAgentActiveListings(this.EndecaAgentId, _Website);
+            return ListingController.GetAgentActiveListings(this.EndecaAgentId, this.WebsiteUrl);
         }
 
         public string GetName()

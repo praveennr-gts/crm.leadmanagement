@@ -19,19 +19,9 @@ namespace Gabriels.CRM.LeadManagement
         public int ContactListingsCount { get; set; }
         public int SavedListingsCount { get; set; }
         public int SavedSearchesCount { get; set; }
-        public SavedEntry[] SavedSearches
-        {
-            get { return _savedSearches.ToArray(); }
-            set { }
-        }
-
-        public SavedEntry[] SavedListings
-        {
-            get { return _savedListings.ToArray(); }
-            set { }
-        }
-        private List<SavedEntry> _savedListings { get; set; }
-        private List<SavedEntry> _savedSearches { get; set; }
+        public SavedEntry[] SavedSearches { get; set; }
+        public SavedEntry[] SavedListings { get; set; }
+       
         public Lead(DataRow Record)
         {
             this.IdLead = Convert.ToInt32(Record["IdLead"]);
@@ -43,6 +33,7 @@ namespace Gabriels.CRM.LeadManagement
             this.IdAccount = Convert.ToInt32(Record["IdAccount"]);
             this.IdAccountGroup = Convert.ToInt32(Record["IdAccountGroup"]);
             this.Phone = !string.IsNullOrEmpty(Record["Phone"].ToString()) ? Convert.ToString(Record["Phone"]) : "Not Available";
+            this.IdWebsite = Convert.ToInt32(Record["IdWebsite"]);
             if (!string.IsNullOrEmpty(Record["LastActive"].ToString()))
             {
                 this.LastActive = Convert.ToString(Convert.ToDateTime(Record["LastActive"]).ToShortDateString());
@@ -55,8 +46,8 @@ namespace Gabriels.CRM.LeadManagement
             }
             else
             {
-                this.SavedListingsCount = (Record.Table.Columns.Contains("SavedListingsCount")) ? 0 : Convert.ToInt32(Record["SavedListingsCount"]);
-                this.SavedSearchesCount = (Record.Table.Columns.Contains("SavedSearchesCount")) ? 0 : Convert.ToInt32(Record["SavedSearchesCount"]);
+                this.SavedListingsCount = (!Record.Table.Columns.Contains("SavedListingsCount")) ? 0 : Convert.ToInt32(Record["SavedListingsCount"]);
+                this.SavedSearchesCount = (!Record.Table.Columns.Contains("SavedSearchesCount")) ? 0 : Convert.ToInt32(Record["SavedSearchesCount"]);
             }
 
             this.ContactListingsCount = (!Record.Table.Columns.Contains("ContactListingsCount")) ? 0 : Convert.ToInt32(Record["ContactListingsCount"]);
@@ -97,7 +88,7 @@ namespace Gabriels.CRM.LeadManagement
                  }
              }
         }
-        public  void SetSavedEntries(EntryType Type)
+        public  void SetSavedEntries(EntryType Type, string WebsiteUrl)
         {
             List<SavedEntry> entries = new List<SavedEntry>();
             if (this.IdLead > 0 && this.IdUser > 0 && this.IdWebsite > 0)
@@ -111,7 +102,7 @@ namespace Gabriels.CRM.LeadManagement
                 try
                 {
                     DataSet result = DbHelperSQL.RunProcedure("usp_CRM_GetSavedEntries", parameters, (Type == EntryType.Listing) ? "Listing" : "Search");
-                    entries.AddRange(from DataRow row in result.Tables[0].Rows select new SavedEntry(row, Type));
+                    entries.AddRange(from DataRow row in result.Tables[0].Rows select new SavedEntry(row, Type, WebsiteUrl));
                 }
                 catch (Exception ex)
                 {
@@ -121,11 +112,13 @@ namespace Gabriels.CRM.LeadManagement
             }
             if(Type == EntryType.Listing)
             {
-                _savedListings = entries;
+                SavedListings = entries.ToArray();
+                SavedListingsCount = entries.Count;
             }
             else
             {
-                _savedSearches = entries;
+                SavedSearches = entries.ToArray();
+                SavedSearchesCount = entries.Count();
             }
 
         }

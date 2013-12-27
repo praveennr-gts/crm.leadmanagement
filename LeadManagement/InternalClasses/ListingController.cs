@@ -10,7 +10,7 @@ namespace Gabriels.CRM.LeadManagement
 {
     public static class ListingController
     {
-        public static List<Listing> GetAgentActiveListings(string EndecaAgentId, Website Website)
+        public static List<Listing> GetAgentActiveListings(string EndecaAgentId, string  WebsiteUrl)
         {
 
             List<Listing> listings = new List<Listing>();
@@ -43,7 +43,7 @@ namespace Gabriels.CRM.LeadManagement
 
                                                                  });
 
-                listings.AddRange(eneResult.Select(ENERecord => new Listing(ENERecord, Website)));
+                listings.AddRange(eneResult.Select(ENERecord => new Listing(ENERecord, WebsiteUrl)));
             }
             catch (Exception ex)
             {
@@ -55,7 +55,38 @@ namespace Gabriels.CRM.LeadManagement
 
         }
 
-        public static List<Listing> GetBrokerActiveListings(string EndecaBrokerId, Website Website)
+        public static Listing GetListing(string IdListing, string WebsiteUrl)
+        {
+            EndecaUtility.SetConnection(BaseConfiguration.ENEHostName, BaseConfiguration.ENEPort);
+            Dictionary<string, string> eneListing = EndecaUtility.GetRecord(IdListing, new List<string>
+                                                                 {
+                                                                     "PropertyThumbnail",
+                                                                     "RecordType",
+                                                                     "Address",
+                                                                     "AddrDisplay",
+                                                                     "AddrStateAbbr",
+                                                                     "AddrZip",
+                                                                     "NameCountryISO3",
+                                                                     "BathsFull",
+                                                                     "BathsPartial",
+                                                                     "Bedroom",
+                                                                     "BuiltYear",
+                                                                     "CommentsLong",
+                                                                     "DaysOnMarket",
+                                                                     "DecodePropertyType",
+                                                                     "IdAccount",
+                                                                     "IdAccountGroup",
+                                                                     "IdListing",
+                                                                     "IdClient",
+                                                                     "IdBroker",
+                                                                     "IdAgents", 
+                                                                     "IdMLS"
+
+                                                                 });
+            return new Listing(eneListing, WebsiteUrl);
+        }
+
+        public static List<Listing> GetBrokerActiveListings(string EndecaBrokerId, string WebsiteUrl)
         {
 
             List<Listing> listings = new List<Listing>();
@@ -88,7 +119,7 @@ namespace Gabriels.CRM.LeadManagement
 
                                                                  });
 
-                listings.AddRange(eneResult.Select(ENERecord => new Listing(ENERecord, Website)));
+                listings.AddRange(eneResult.Select(ENERecord => new Listing(ENERecord, WebsiteUrl)));
             }
             catch (Exception ex)
             {

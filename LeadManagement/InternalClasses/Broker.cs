@@ -112,7 +112,7 @@ namespace Gabriels.CRM.LeadManagement
 
         public List<Listing> GetListings()
         {
-            return ListingController.GetBrokerActiveListings(this.EndecaBrokerId, _Website);
+            return ListingController.GetBrokerActiveListings(this.EndecaBrokerId, this.WebsiteUrl);
         }
 
     }
