@@ -21,7 +21,7 @@ namespace LeadManagement
         {
             base.OnInit(e);
 
-            if (Request.Url.AbsoluteUri != "home.aspx")
+            if (Request.Url.AbsolutePath.ToLower() != "/home.aspx")
                 if (curLoginUser == null) 
                     Response.Redirect(DEFAULT_LOGIN_PAGE);
         }
