@@ -23,8 +23,7 @@ namespace LeadManagement.Includes.ajax
             if(HttpContext.Current.Request["id"] != null)
             {
                 Lead lead = LeadController.GetLead(Convert.ToInt32(HttpContext.Current.Request["leadid"]));
-                returnValue = LeadManagementHelper.Serialize(lead);
-                
+                returnValue = LeadManagementHelper.Serialize(lead);                
             }
             else
             {
@@ -34,7 +33,6 @@ namespace LeadManagement.Includes.ajax
 
             if (Response.IsClientConnected)
             {
-
                 returnValue = returnValue.Trim();
                 Response.Write(returnValue);
             }

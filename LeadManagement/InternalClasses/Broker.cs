@@ -102,7 +102,7 @@ namespace Gabriels.CRM.LeadManagement
 
         public List<Lead> GetLeads()
         {
-            return LeadController.GetLeadsByBrokerId(this.IdBroker, this.IdAccountGroup);
+            return LeadController.GetLeadsByBrokerId(this.IdAccount, this.IdAccountGroup);
         }
 
         public string GetName()

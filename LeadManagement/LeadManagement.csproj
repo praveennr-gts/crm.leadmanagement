@@ -105,6 +105,7 @@
     <Compile Include="Enums\Enums.cs" />
     <Compile Include="Includes\ajax\agent.aspx.cs">
       <DependentUpon>agent.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
     </Compile>
     <Compile Include="Includes\ajax\auth.aspx.cs">
       <DependentUpon>auth.aspx</DependentUpon>

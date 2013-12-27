@@ -38,7 +38,7 @@ namespace Gabriels.CRM.LeadManagement
           
        }
 
-       public static List<Lead> GetLeadsByBrokerId(string IdBroker, int IdAccountGroup)
+       public static List<Lead> GetLeadsByBrokerId(int IdAccount, int IdAccountGroup)
        {
 
            //we will need different procedure here to get all leads for broker
@@ -47,7 +47,7 @@ namespace Gabriels.CRM.LeadManagement
            List<Lead> leads = new List<Lead>();
            SqlParameter[] parameters = new SqlParameter[]
                                            {
-                                               new SqlParameter("@IdBroker", IdBroker),
+                                               new SqlParameter("@IdAccount", IdAccount),
                                                 new SqlParameter("@IdAccountGroup", IdAccountGroup)
                                            };
            try
@@ -61,7 +61,7 @@ namespace Gabriels.CRM.LeadManagement
            }
            catch (Exception ex)
            {
-               ExceptionLogger.LogException(new CRMException(String.Format("CRM Agent Retrieving Leads for {0} Error ", IdBroker), ex));
+               ExceptionLogger.LogException(new CRMException(String.Format("CRM Agent Retrieving Leads for {0} Error ", IdAccount), ex));
 
            }
 
