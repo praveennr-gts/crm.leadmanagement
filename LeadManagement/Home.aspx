@@ -59,11 +59,11 @@
     $(document).ready(function () {
 
         //check cookie
-        if ($.cookie('the_cookie')) {
-            var the_value = JSON.parse($.cookie("the_cookie"));
-            $("select[name='account']").val(the_value[0]);
-            $("input[name='username']").val(the_value[1]);
-            $("input[name='remember']").prop("checked", true).parent().addClass("checked");
+        if ($.cookie('cookie')) {
+            var value = JSON.parse($.cookie("cookie"));
+            $("select[name='account']").val(value[0]);
+            $("input[name='username']").val(value[1]);
+            $("input[name='remember']").iCheck("check");
         }
 
         $("#btnLogin").click(function () {
@@ -74,14 +74,14 @@
                     data,
                     function (result) {
                         if (result.success) {
-                            if ($.cookie('the_cookie')) $.removeCookie('the_cookie');
                             //save cookie
                             if ($("input[name='remember']").is(':checked')) {
-                                var the_cookie = new Array();
-                                the_cookie[0] = $("select[name=account]").val();
-                                the_cookie[1] = $("input[name=username]").val();
-
-                                $.cookie("the_cookie", JSON.stringify(the_cookie));
+                                var cookie = new Array();
+                                cookie[0] = $("select[name='account']").val();
+                                cookie[1] = $("input[name='username']").val();
+                                $.cookie("cookie", JSON.stringify(cookie));
+                            } else {
+                                $.removeCookie('cookie');
                             }
                             window.location = "/Dashboard.aspx";
                         } else {

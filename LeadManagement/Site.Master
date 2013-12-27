@@ -15,7 +15,6 @@
   <link href="Includes/stylesheets/crm.css" media="screen" rel="stylesheet" type="text/css" />
   <script src="Includes/javascripts/application.js" type="text/javascript"></script>
   <script src="Includes/javascripts/crm.js" type="text/javascript"></script>
-  <script src="Includes/javascripts/jquery.cookie.js" type="text/javascript"></script>  
 </head>
 
 <body>
