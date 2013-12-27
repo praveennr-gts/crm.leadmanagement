@@ -19,9 +19,19 @@ namespace Gabriels.CRM.LeadManagement
         public int ContactListingsCount { get; set; }
         public int SavedListingsCount { get; set; }
         public int SavedSearchesCount { get; set; }
-        public SavedEntry[] SavedListings { get; set; }
-        public SavedEntry[] SavedSearches { get; set; }
+        public SavedEntry[] SavedSearches
+        {
+            get { return _savedSearches.ToArray(); }
+            set { }
+        }
 
+        public SavedEntry[] SavedListings
+        {
+            get { return _savedListings.ToArray(); }
+            set { }
+        }
+        private List<SavedEntry> _savedListings { get; set; }
+        private List<SavedEntry> _savedSearches { get; set; }
         public Lead(DataRow Record)
         {
             this.IdLead = Convert.ToInt32(Record["IdLead"]);
@@ -55,7 +65,7 @@ namespace Gabriels.CRM.LeadManagement
         public Lead()
         {
         }
-        public void GetContactListings(){
+        public void SetContactListings(){
              //
              if (this.IdLead > 0)
              {
@@ -87,7 +97,7 @@ namespace Gabriels.CRM.LeadManagement
                  }
              }
         }
-        public  List<SavedEntry> GetSavedEntries(EntryType Type)
+        public  void SetSavedEntries(EntryType Type)
         {
             List<SavedEntry> entries = new List<SavedEntry>();
             if (this.IdLead > 0 && this.IdUser > 0 && this.IdWebsite > 0)
@@ -109,7 +119,14 @@ namespace Gabriels.CRM.LeadManagement
 
                 }
             }
-            return entries;
+            if(Type == EntryType.Listing)
+            {
+                _savedListings = entries;
+            }
+            else
+            {
+                _savedSearches = entries;
+            }
 
         }
         public  string Serialize()

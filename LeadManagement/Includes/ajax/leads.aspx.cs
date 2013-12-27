@@ -23,7 +23,13 @@ namespace LeadManagement.Includes.ajax
             if(HttpContext.Current.Request["id"] != null)
             {
                 Lead lead = LeadController.GetLead(Convert.ToInt32(HttpContext.Current.Request["leadid"]));
-                returnValue = LeadManagementHelper.Serialize(lead);                
+                //we are looking at the lead details
+                lead.SetContactListings();
+                lead.SetSavedEntries(EntryType.Listing);
+                lead.SetSavedEntries(EntryType.Search);
+                
+                returnValue = LeadManagementHelper.Serialize(lead);
+                
             }
             else
             {

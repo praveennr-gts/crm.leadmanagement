@@ -85,6 +85,15 @@ namespace Gabriels.CRM.LeadManagement
             get { return !_EneListing.ContainsKey("IdBroker") ? "" : Convert.ToString(_EneListing["IdBroker"]); }
             set { }
         }
+
+        public string SeoURL
+        {
+            get { return String.Format("http://{0}/id/{1}", _Website.WebsiteUrl, this.IdListing); }
+            set { }
+        }
+
+        private Website _Website { get; set; }
+
         #endregion
         /// <summary>
         /// calls Endeca and checks if Agent exists in Endeca
@@ -95,20 +104,23 @@ namespace Gabriels.CRM.LeadManagement
         {
             return _EneListing.Count > 0;
         }
-        public Listing(Dictionary<string, string> EneListingRecord)
+        public Listing(Dictionary<string, string> EneListingRecord, Website Website)
         {
             this._EneListing = EneListingRecord;
+            this._Website = Website;
         }
         //empty constructor for serialization
-        public Listing()
+        public Listing(Website Website)
         {
             this._EneListing = new Dictionary<string, string>();
+            this._Website = Website;
         }
-        public Listing(string IdListing)
+        public Listing(string IdListing, Website Website)
         {
-            this.IdListing = IdListing;
+           this.IdListing = IdListing;
            EndecaUtility.SetConnection(BaseConfiguration.ENEHostName, BaseConfiguration.ENEPort);
            _EneListing = EndecaUtility.GetRecord(IdListing);
+           this._Website = Website;
         }
     }
 }

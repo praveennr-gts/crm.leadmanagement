@@ -85,7 +85,7 @@ namespace Gabriels.CRM.LeadManagement
         }
         public List<Listing> GetListings()
         {
-            return ListingController.GetAgentActiveListings(this.EndecaAgentId);
+            return ListingController.GetAgentActiveListings(this.EndecaAgentId, _Website);
         }
 
         public string GetName()

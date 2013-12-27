@@ -10,7 +10,7 @@ namespace Gabriels.CRM.LeadManagement
 {
     public static class ListingController
     {
-        public static List<Listing> GetAgentActiveListings(string EndecaAgentId)
+        public static List<Listing> GetAgentActiveListings(string EndecaAgentId, Website Website)
         {
 
             List<Listing> listings = new List<Listing>();
@@ -43,7 +43,7 @@ namespace Gabriels.CRM.LeadManagement
 
                                                                  });
 
-                listings.AddRange(eneResult.Select(ENERecord => new Listing(ENERecord)));
+                listings.AddRange(eneResult.Select(ENERecord => new Listing(ENERecord, Website)));
             }
             catch (Exception ex)
             {
@@ -55,7 +55,7 @@ namespace Gabriels.CRM.LeadManagement
 
         }
 
-        public static List<Listing> GetBrokerActiveListings(string EndecaBrokerId)
+        public static List<Listing> GetBrokerActiveListings(string EndecaBrokerId, Website Website)
         {
 
             List<Listing> listings = new List<Listing>();
@@ -88,7 +88,7 @@ namespace Gabriels.CRM.LeadManagement
 
                                                                  });
 
-                listings.AddRange(eneResult.Select(ENERecord => new Listing(ENERecord)));
+                listings.AddRange(eneResult.Select(ENERecord => new Listing(ENERecord, Website)));
             }
             catch (Exception ex)
             {
@@ -100,10 +100,7 @@ namespace Gabriels.CRM.LeadManagement
 
 
         }
-        public static Listing GetListing(string IdListing)
-        {
-            return new Listing();
-        }
+        
     }
 
 }
