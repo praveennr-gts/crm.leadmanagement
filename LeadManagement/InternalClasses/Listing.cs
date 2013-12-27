@@ -69,8 +69,21 @@ namespace Gabriels.CRM.LeadManagement
         
         public string IdWeb { get { return !_EneListing.ContainsKey("IdClient") ? "" : Convert.ToString(_EneListing["IdClient"]); } set { }
         }
-        
-        public string IdMLS { get { return !_EneListing.ContainsKey("IdBroker") ? "" : Convert.ToString(_EneListing["IdBroker"]); } set { }
+
+        public string IdMLS
+        {
+            get { return !_EneListing.ContainsKey("IdMLS") ? "" : Convert.ToString(_EneListing["IdMLS"]); }
+            set { }
+        }
+        public string IdAgents
+        {
+            get { return !_EneListing.ContainsKey("IdAgents") ? "" : Convert.ToString(_EneListing["IdAgents"]); }
+            set { }
+        }
+        public string IdBroker
+        {
+            get { return !_EneListing.ContainsKey("IdBroker") ? "" : Convert.ToString(_EneListing["IdBroker"]); }
+            set { }
         }
         #endregion
         /// <summary>
@@ -90,6 +103,12 @@ namespace Gabriels.CRM.LeadManagement
         public Listing()
         {
             this._EneListing = new Dictionary<string, string>();
+        }
+        public Listing(string IdListing)
+        {
+            this.IdListing = IdListing;
+           EndecaUtility.SetConnection(BaseConfiguration.ENEHostName, BaseConfiguration.ENEPort);
+           _EneListing = EndecaUtility.GetRecord(IdListing);
         }
     }
 }

@@ -10,18 +10,94 @@ namespace Gabriels.CRM.LeadManagement
 {
     public static class ListingController
     {
-        public static List<Listing> GetListingsByAgentId(string EndecaAgentId)
+        public static List<Listing> GetAgentActiveListings(string EndecaAgentId)
         {
 
+            List<Listing> listings = new List<Listing>();
+            try
+            {
+                EndecaUtility.SetConnection(BaseConfiguration.ENEHostName, BaseConfiguration.ENEPort);
+                List<Dictionary<string, string>> eneResult = EndecaUtility.GetAgentActiveListings(EndecaAgentId, new List<string>
+                                                                 {
+                                                                     "PropertyThumbnail",
+                                                                     "RecordType",
+                                                                     "Address",
+                                                                     "AddrDisplay",
+                                                                     "AddrStateAbbr",
+                                                                     "AddrZip",
+                                                                     "NameCountryISO3",
+                                                                     "BathsFull",
+                                                                     "BathsPartial",
+                                                                     "Bedroom",
+                                                                     "BuiltYear",
+                                                                     "CommentsLong",
+                                                                     "DaysOnMarket",
+                                                                     "DecodePropertyType",
+                                                                     "IdAccount",
+                                                                     "IdAccountGroup",
+                                                                     "IdListing",
+                                                                     "IdClient",
+                                                                     "IdBroker",
+                                                                     "IdAgents", 
+                                                                     "IdMLS"
 
-            return new List<Listing>();
+                                                                 });
+
+                listings.AddRange(eneResult.Select(ENERecord => new Listing(ENERecord)));
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(
+                    new CRMException(String.Format("ListingController GetAgentActiveListings {0}", EndecaAgentId), ex));
+            }
+
+            return listings;
 
         }
 
-        public static List<Listing> GetListingsByBrokerId(string EndecaBrokerId)
+        public static List<Listing> GetBrokerActiveListings(string EndecaBrokerId)
         {
 
-            return new List<Listing>();
+            List<Listing> listings = new List<Listing>();
+            try
+            {
+                EndecaUtility.SetConnection(BaseConfiguration.ENEHostName, BaseConfiguration.ENEPort);
+                List<Dictionary<string, string>> eneResult = EndecaUtility.GetBrokerActiveListings(EndecaBrokerId, new List<string>
+                                                                 {
+                                                                     "PropertyThumbnail",
+                                                                     "RecordType",
+                                                                     "Address",
+                                                                     "AddrDisplay",
+                                                                     "AddrStateAbbr",
+                                                                     "AddrZip",
+                                                                     "NameCountryISO3",
+                                                                     "BathsFull",
+                                                                     "BathsPartial",
+                                                                     "Bedroom",
+                                                                     "BuiltYear",
+                                                                     "CommentsLong",
+                                                                     "DaysOnMarket",
+                                                                     "DecodePropertyType",
+                                                                     "IdAccount",
+                                                                     "IdAccountGroup",
+                                                                     "IdListing",
+                                                                     "IdClient",
+                                                                     "IdBroker",
+                                                                     "IdAgents", 
+                                                                     "IdMLS"
+
+                                                                 });
+
+                listings.AddRange(eneResult.Select(ENERecord => new Listing(ENERecord)));
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(
+                    new CRMException(String.Format("ListingController GetBrokerActiveListings {0}", EndecaBrokerId), ex));
+            }
+
+            return listings;
+
 
         }
         public static Listing GetListing(string IdListing)

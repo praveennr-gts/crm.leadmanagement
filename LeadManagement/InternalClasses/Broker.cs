@@ -12,7 +12,6 @@ namespace Gabriels.CRM.LeadManagement
 {
     public class Broker : LoginUser
     {
-
         public string IdBroker { get; set; }
         private Dictionary<string, string> _EneBroker { get; set; }
 
@@ -29,35 +28,45 @@ namespace Gabriels.CRM.LeadManagement
 
         private Website _Website;
 
-        public int IdWebsite { get { return _Website.IdWebsite; } }
-        public string WebsiteUrl { get { return _Website.WebsiteUrl; } }
+        public int IdWebsite { get { return _Website.IdWebsite; }
+            set { }
+        }
+        public string WebsiteUrl { get { return _Website.WebsiteUrl; }
+            set { }
+        }
 
         public int IdAccountGroup
         {
             get { return !_EneBroker.ContainsKey("IdAccountGroup") ? -1 : Convert.ToInt32(_EneBroker["IdAccountGroup"]); }
+            set { }
         }
         public int IdAccount
         {
             get { return !_EneBroker.ContainsKey("IdAccount") ? -1 : Convert.ToInt32(_EneBroker["IdAccount"]); }
+            set { }
         }
 
         public string BrokerName
         {
             get { return !_EneBroker.ContainsKey("BrokerName") ? "" : Convert.ToString(_EneBroker["BrokerName"]); }
-
+            set { }
         }
 
         /// <summary>
         /// EndecaBrokerId
         /// </summary>
-        public string EndecaBrokerId { get; set; }
+        public string EndecaBrokerId
+        {
+            get { return !_EneBroker.ContainsKey("IdListing") ? "" : Convert.ToString(_EneBroker["IdListing"]); }
+            set { }
+        }
 
         public Broker(int IdAccount, Website Website)
         {
             _Website = Website;
             string EndecaAccountId = String.Format("{0}-b-{1}", this.IdWebsite, IdAccount);                       
             EndecaUtility.SetConnection(BaseConfiguration.ENEHostName, BaseConfiguration.ENEPort);
-            _EneBroker = EndecaUtility.GetRecordBySearchTerm(EndecaAccountId, "IdListing", RecordType.Broker);
+            _EneBroker = EndecaUtility.GetRecord(EndecaAccountId, "IdListing", RecordType.Broker);
         }
 
         public List<Agent> GetAgents()
@@ -66,7 +75,7 @@ namespace Gabriels.CRM.LeadManagement
             if (this.Exists())
             {
                 EndecaUtility.SetConnection(BaseConfiguration.ENEHostName, BaseConfiguration.ENEPort);
-                List<Dictionary<string, string>> eneResult = EndecaUtility.GetBrokerAgents(this.IdBroker, new List<string>
+                List<Dictionary<string, string>> eneResult = EndecaUtility.GetBrokerAgents(this.EndecaBrokerId, new List<string>
                                                                  {
                                                                      "AdvertiserListingURL",
                                                                      "AdvertiserName",
@@ -103,7 +112,7 @@ namespace Gabriels.CRM.LeadManagement
 
         public List<Listing> GetListings()
         {
-            return ListingController.GetListingsByBrokerId(this.EndecaBrokerId);
+            return ListingController.GetBrokerActiveListings(this.EndecaBrokerId);
         }
 
     }

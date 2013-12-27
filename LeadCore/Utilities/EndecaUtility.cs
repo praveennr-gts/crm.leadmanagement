@@ -113,6 +113,7 @@ namespace Gabriels.CRM.LeadCore.Utilities
             if (records.Count == 0) return new Dictionary<string, string>();
             return records[0];
         }
+
         /// <summary>
         /// used to return the record if the search uniquely defines the result
         /// </summary>
@@ -121,7 +122,7 @@ namespace Gabriels.CRM.LeadCore.Utilities
         /// <param name="RecordType"></param>
         /// <param name="RecordAttributes"></param>
         /// <returns></returns>
-        public static Dictionary<string, string> GetRecordBySearchTerm(string SearchId, string Term, RecordType RecordType = RecordType.Undefined, List<string> RecordAttributes = null)
+        public static Dictionary<string, string> GetRecord(string SearchId, string Term, RecordType RecordType = RecordType.Undefined, List<string> RecordAttributes = null)
         {
             List<Dictionary<string, string>> recList = GetRecordsBySearchTerm(SearchId, Term, RecordType,
                                                                               RecordAttributes);
@@ -210,51 +211,17 @@ namespace Gabriels.CRM.LeadCore.Utilities
         /// <returns></returns>
         public static List<Dictionary<string, string>> GetAgentActiveListings(string AgentId, List<string> RecordAttributes = null)
         {
-            List<Dictionary<string, string>> recList = new List<Dictionary<string, string>>();
-            if (String.IsNullOrEmpty(AgentId))
-            {
-                return new List<Dictionary<string, string>>();
-            }
-            
-            ENEQuery eneQuery = new ENEQuery
-                                    {
-                                        NavRecordStructureExpr = "collection()/record[RecordType=\"L\"]",
-                                        NavDescriptors = new DimValIdList(),
-                                        NavNumERecs = 5000
-                                    };
-            //that will create a navigation query?
-            eneQuery.NavDescriptors.AddDimValueId(0);
-            ERecSearchList erecSearchList = new ERecSearchList {{0, new ERecSearch("IdAgents", AgentId)}};
-            eneQuery.NavERecSearches = erecSearchList;
-            try
-            {
-                if(RecordAttributes!=null && RecordAttributes.Any())
-                {
-                    eneQuery.Selection = SetIncludedRecordAttributes(RecordAttributes);
-                }
-                ENEQueryResults eneQueryResults = _httpEneConnection.Query(eneQuery);
-                if (eneQueryResults == null)
-                {
-                    return recList;
-                }
-                if(!eneQueryResults.ContainsNavigation())
-                {
-                    return recList;
-                }
-                if (eneQueryResults.Navigation.ERecs == null) { return recList; }
-                ERecList records = eneQueryResults.Navigation.ERecs;
-                recList.AddRange(from ERec rec in records
-                                 select
-                                     rec.Properties.Keys.Cast<string>().ToDictionary(Key => Key, Key => rec.Properties[Key].ToString()));
-                return recList;
-
-            }
-            catch (Exception ex)
-            {
-                ExceptionLogger.LogException(new CRMException(String.Format("Querying Endeca GetAgentActiveListings {0}", AgentId)));
-                return recList;
-            }
-            
+            return GetRecordsBySearchTerm(AgentId, "IdAgents", RecordType.Listing, RecordAttributes);
+        }
+        /// <summary>
+        /// uset to get all active listings from endeca by id broker
+        /// </summary>
+        /// <param name="BrokerId"></param>
+        /// <param name="RecordAttributes"></param>
+        /// <returns></returns>
+        public static List<Dictionary<string, string>> GetBrokerActiveListings(string BrokerId, List<string> RecordAttributes = null)
+        {
+            return GetRecordsBySearchTerm(BrokerId, "IdBroker", RecordType.Listing, RecordAttributes);
         }
         /// <summary>
         /// Gets the list of agents for Broker
@@ -264,47 +231,7 @@ namespace Gabriels.CRM.LeadCore.Utilities
         /// <returns></returns>
         public static List<Dictionary<string, string>> GetBrokerAgents(string BrokerId, List<string> RecordAttributes = null)
         {
-            List<Dictionary<string, string>> recList = new List<Dictionary<string, string>>();
-            if (String.IsNullOrEmpty(BrokerId))
-            {
-                return new List<Dictionary<string, string>>();
-            }
-            ENEQuery eneQuery = new ENEQuery { NavRecordStructureExpr = "collection()/record[RecordType=\"A\"]" ,
-                                       NavDescriptors = new DimValIdList(),
-                                       NavNumERecs = 5000};
-            eneQuery.NavDescriptors.AddDimValueId(0);
-            ERecSearchList erecSearchList = new ERecSearchList { { 0, new ERecSearch("IdBroker", BrokerId) } };
-            eneQuery.NavERecSearches = erecSearchList;
-            
-            if(RecordAttributes!=null && RecordAttributes.Any())
-            {
-                eneQuery.Selection = SetIncludedRecordAttributes(RecordAttributes);
-            }
-            try
-            {
-                ENEQueryResults eneQueryResults = _httpEneConnection.Query(eneQuery);
-                if (eneQueryResults == null)
-                {
-                    return recList;
-                }
-                if (!eneQueryResults.ContainsNavigation())
-                {
-                    return recList;
-                }
-                if (eneQueryResults.Navigation.ERecs == null) { return recList; }
-                ERecList records = eneQueryResults.Navigation.ERecs;
-                recList.AddRange(from ERec rec in records
-                                 select
-                                     rec.Properties.Keys.Cast<string>().ToDictionary(Key => Key, Key => rec.Properties[Key].ToString()));
-                return recList;
-
-            }
-            catch (Exception ex)
-            {
-                ExceptionLogger.LogException(new CRMException(String.Format("Querying Endeca GetBrokerAgents {0}", BrokerId)));
-                return recList;
-            }
-
+            return GetRecordsBySearchTerm(BrokerId, "IdBroker", RecordType.Agent, RecordAttributes);
         }
         private static FieldList SetIncludedRecordAttributes(IEnumerable<string> Attributes)
         {
