@@ -38,6 +38,11 @@
                     </div>
 
                     <div>
+                        <input type="checkbox" class="icheck" id="remember" />
+                        <label for="remember">Remember me</label>
+                    </div>
+
+                    <div>
                         <a class="btn btn-blue btn-block" id="btnLogin">
                             Login <i class="icon-signin"></i>
                         </a>
@@ -50,29 +55,67 @@
 </div>
 
 <script type="text/javascript">
+
     $(document).ready(function () {
+
+        checkCookie();
+
         $("#btnLogin").click(function () {
             if ($("#frm_login").validationEngine("validate")) {
                 var data = $("#frm_login").serializeObject();
-                $.post("/Includes/ajax/auth.aspx",
+
+                var posting = $.post("/Includes/ajax/auth.aspx",
                     data,
                     function (result) {
                         console.log(result);
                         console.log(result.success);
-                        if (result.success)
+                        if (result.success) {
+                            if ($("#remember").is(':checked')) {
+                                setCookie(data);
+                            }
                             window.location = "/Dashboard.aspx";
-                        else
+                        } else {
                             Growl.error({
                                 title: "Login Error",
                                 text: "User authentication failed. Please retry."
                             });
+                        }
                     },
                     "json"
                 );
+
             }
         });
 
     });
+
+    function getCookie(cname) {
+        var name = cname + "=";
+        var ca = document.cookie.split(';');
+        for (var i = 0; i < ca.length; i++) {
+            var c = ca[i].trim();
+            if (c.indexOf(name) == 0) return c.substring(name.length, c.length);
+        }
+        return "";
+    }
+
+    function setCookie(data) {
+        var d = new Date();
+        d.setTime(d.getTime() + 60 * 60 * 24 * 365 * 1000);
+
+        document.cookie = "account=" + data.account;
+        document.cookie = "username=" + data.username;
+        document.cookie = "expires=" + d.toGMTString();
+        console.log(document.cookie);
+    }
+
+    function checkCookie() {
+        var account = getCookie("account");
+        var username = getCookie("username");
+        $("input[name=username]").val(username);
+        $("select[name=account]").val(account);
+    }
+
 </script>
 
 
