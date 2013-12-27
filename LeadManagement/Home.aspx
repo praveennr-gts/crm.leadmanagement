@@ -38,7 +38,7 @@
                     </div>
 
                     <div>
-                        <input type="checkbox" class="icheck" id="remember" />
+                        <input type="checkbox" class="icheck" name="remember" />
                         <label for="remember">Remember me</label>
                     </div>
 
@@ -58,20 +58,30 @@
 
     $(document).ready(function () {
 
-        checkCookie();
+        //check cookie
+        if ($.cookie('the_cookie')) {
+            var the_value = JSON.parse($.cookie("the_cookie"));
+            $("select[name='account']").val(the_value[0]);
+            $("input[name='username']").val(the_value[1]);
+            $("input[name='remember']").prop("checked", true).parent().addClass("checked");
+        }
 
         $("#btnLogin").click(function () {
             if ($("#frm_login").validationEngine("validate")) {
-                var data = $("#frm_login").serializeObject();
 
+                var data = $("#frm_login").serializeObject();
                 var posting = $.post("/Includes/ajax/auth.aspx",
                     data,
                     function (result) {
-                        console.log(result);
-                        console.log(result.success);
                         if (result.success) {
-                            if ($("#remember").is(':checked')) {
-                                setCookie(data);
+                            if ($.cookie('the_cookie')) $.removeCookie('the_cookie');
+                            //save cookie
+                            if ($("input[name='remember']").is(':checked')) {
+                                var the_cookie = new Array();
+                                the_cookie[0] = $("select[name=account]").val();
+                                the_cookie[1] = $("input[name=username]").val();
+
+                                $.cookie("the_cookie", JSON.stringify(the_cookie));
                             }
                             window.location = "/Dashboard.aspx";
                         } else {
@@ -88,33 +98,6 @@
         });
 
     });
-
-    function getCookie(cname) {
-        var name = cname + "=";
-        var ca = document.cookie.split(';');
-        for (var i = 0; i < ca.length; i++) {
-            var c = ca[i].trim();
-            if (c.indexOf(name) == 0) return c.substring(name.length, c.length);
-        }
-        return "";
-    }
-
-    function setCookie(data) {
-        var d = new Date();
-        d.setTime(d.getTime() + 60 * 60 * 24 * 365 * 1000);
-
-        document.cookie = "account=" + data.account;
-        document.cookie = "username=" + data.username;
-        document.cookie = "expires=" + d.toGMTString();
-        console.log(document.cookie);
-    }
-
-    function checkCookie() {
-        var account = getCookie("account");
-        var username = getCookie("username");
-        $("input[name=username]").val(username);
-        $("select[name=account]").val(account);
-    }
 
 </script>
 
