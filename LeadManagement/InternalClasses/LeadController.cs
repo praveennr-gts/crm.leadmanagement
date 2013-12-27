@@ -41,6 +41,9 @@ namespace Gabriels.CRM.LeadManagement
        public static List<Lead> GetLeadsByBrokerId(string IdBroker, int IdAccountGroup)
        {
 
+           //we will need different procedure here to get all leads for broker
+           //or maybe one more flag to existing to tell them apart
+
            List<Lead> leads = new List<Lead>();
            SqlParameter[] parameters = new SqlParameter[]
                                            {

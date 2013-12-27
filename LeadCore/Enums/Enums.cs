@@ -13,8 +13,8 @@ namespace Gabriels.CRM.LeadCore
         /// <summary>
         /// Listing record type
         /// </summary>
-        [Description("unknown")]
-        Unknown = 0,
+        [Description("undefined")]
+        Undefined = 0,
         /// <summary>
         /// Listing record type
         /// </summary>

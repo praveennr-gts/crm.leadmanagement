@@ -14,7 +14,7 @@ namespace Gabriels.CRM.LeadManagement
     {
         string GetName();
         List<Lead> GetLeads();
-        //List<Listings> GetListings();
+        List<Listing> GetListings();
     }
 
     public class Agent : LoginUser
@@ -83,10 +83,14 @@ namespace Gabriels.CRM.LeadManagement
         {
             return LeadController.GetLeadsByAgentId(this.IdAgent, this.IdAccountGroup);
         }
+        public List<Listing> GetListings()
+        {
+            return ListingController.GetListingsByAgentId(this.EndecaAgentId);
+        }
 
         public string GetName()
         {
-            throw new NotImplementedException();
+            return this.AgentName;
         }
     }
 }

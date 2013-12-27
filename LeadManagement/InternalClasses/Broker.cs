@@ -41,6 +41,12 @@ namespace Gabriels.CRM.LeadManagement
             get { return !_EneBroker.ContainsKey("IdAccount") ? -1 : Convert.ToInt32(_EneBroker["IdAccount"]); }
         }
 
+        public string BrokerName
+        {
+            get { return !_EneBroker.ContainsKey("BrokerName") ? "" : Convert.ToString(_EneBroker["BrokerName"]); }
+
+        }
+
         /// <summary>
         /// EndecaBrokerId
         /// </summary>
@@ -51,7 +57,7 @@ namespace Gabriels.CRM.LeadManagement
             _Website = Website;
             string EndecaAccountId = String.Format("{0}-b-{1}", this.IdWebsite, IdAccount);                       
             EndecaUtility.SetConnection(BaseConfiguration.ENEHostName, BaseConfiguration.ENEPort);
-            _EneBroker = EndecaUtility.GetRecord(EndecaAccountId);
+            _EneBroker = EndecaUtility.GetRecordBySearchTerm(EndecaAccountId, "IdListing", RecordType.Broker);
         }
 
         public List<Agent> GetAgents()
@@ -92,8 +98,14 @@ namespace Gabriels.CRM.LeadManagement
 
         public string GetName()
         {
-            throw new NotImplementedException();
+            return this.BrokerName;
         }
+
+        public List<Listing> GetListings()
+        {
+            return ListingController.GetListingsByBrokerId(this.EndecaBrokerId);
+        }
+
     }
 
 }

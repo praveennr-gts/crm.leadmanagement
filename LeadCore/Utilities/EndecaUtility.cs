@@ -113,6 +113,94 @@ namespace Gabriels.CRM.LeadCore.Utilities
             if (records.Count == 0) return new Dictionary<string, string>();
             return records[0];
         }
+        /// <summary>
+        /// used to return the record if the search uniquely defines the result
+        /// </summary>
+        /// <param name="SearchId"></param>
+        /// <param name="Term"></param>
+        /// <param name="RecordType"></param>
+        /// <param name="RecordAttributes"></param>
+        /// <returns></returns>
+        public static Dictionary<string, string> GetRecordBySearchTerm(string SearchId, string Term, RecordType RecordType = RecordType.Undefined, List<string> RecordAttributes = null)
+        {
+            List<Dictionary<string, string>> recList = GetRecordsBySearchTerm(SearchId, Term, RecordType,
+                                                                              RecordAttributes);
+            if(recList.Count == 1)
+            {
+                return recList[0];
+            }
+            return new Dictionary<string, string>();
+        }
+
+        /// <summary>
+        /// Used to get record/records by search term
+        /// </summary>
+        /// <param name="SearchId"></param>
+        /// <param name="Term"></param>
+        /// <param name="RecordType"></param>
+        /// <param name="RecordAttributes"></param>
+        /// <returns></returns>
+        public static List<Dictionary<string, string>> GetRecordsBySearchTerm(string SearchId, string Term, RecordType RecordType = RecordType.Undefined, List<string> RecordAttributes = null)
+        {
+            List<Dictionary<string, string>> recList = new List<Dictionary<string, string>>();
+            if (String.IsNullOrEmpty(SearchId))
+            {
+                return recList;
+            }
+            string type = "";
+            switch (RecordType)
+            {
+                case RecordType.Listing :
+                    type = "L";
+                    break;
+                case RecordType.Agent:
+                    type = "A";
+                    break;
+                case RecordType.Broker:
+                    type = "B";
+                    break;
+            }
+
+            ENEQuery eneQuery = new ENEQuery
+            {
+                NavRecordStructureExpr = (!string.IsNullOrEmpty(type))? String.Format("collection()/record[RecordType=\"{0}\"]", type):"",
+                NavDescriptors = new DimValIdList(),
+                NavNumERecs = 5000
+            };
+            //that will create a navigation query?
+            eneQuery.NavDescriptors.AddDimValueId(0);
+            ERecSearchList erecSearchList = new ERecSearchList { { 0, new ERecSearch(Term, SearchId) } };
+            eneQuery.NavERecSearches = erecSearchList;
+            try
+            {
+                if (RecordAttributes != null && RecordAttributes.Any())
+                {
+                    eneQuery.Selection = SetIncludedRecordAttributes(RecordAttributes);
+                }
+                ENEQueryResults eneQueryResults = _httpEneConnection.Query(eneQuery);
+                if (eneQueryResults == null)
+                {
+                    return recList;
+                }
+                if (!eneQueryResults.ContainsNavigation())
+                {
+                    return recList;
+                }
+                if (eneQueryResults.Navigation.ERecs == null) { return recList; }
+                ERecList records = eneQueryResults.Navigation.ERecs;
+                recList.AddRange(from ERec rec in records
+                                 select
+                                     rec.Properties.Keys.Cast<string>().ToDictionary(Key => Key, Key => rec.Properties[Key].ToString()));
+                return recList;
+
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("Querying Endeca GetRecordsBySearchTerm {0}{1}", SearchId, Term)));
+                return recList;
+            }
+            
+        }
 
         /// <summary>
         /// used to get all active listings from endeca by AgentId

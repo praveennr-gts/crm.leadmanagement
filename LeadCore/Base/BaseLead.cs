@@ -23,6 +23,10 @@ namespace Gabriels.CRM.LeadCore
         /// IdWebsite - comes as part of a listing id
         /// </summary>
         public int IdAccount { get; set; }
+       
+        /// <summary>
+        /// IdAccountGroup 
+        /// </summary>
         public int IdAccountGroup { get; set; }
 
         /// <summary>
@@ -77,5 +81,8 @@ namespace Gabriels.CRM.LeadCore
         public string SEOUrl { get; set; }
 
         #endregion
+        public BaseLead()
+        {
+        }
     } 
 }
