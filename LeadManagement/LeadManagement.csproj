@@ -63,6 +63,7 @@
     <Content Include="Includes\ajax\agent.aspx" />
     <Content Include="Includes\ajax\auth.aspx" />
     <Content Include="Includes\ajax\leads.aspx" />
+    <Content Include="Includes\ajax\listings.aspx" />
     <Content Include="Includes\fonts\fontawesome-webfont.svg" />
     <Content Include="Includes\images\bg.png" />
     <Content Include="Includes\images\blue%402x.png" />
@@ -86,6 +87,9 @@
     </Content>
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Base\BaseAjaxPage.cs">
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
     <Compile Include="dashboard.aspx.cs">
       <DependentUpon>dashboard.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
@@ -101,7 +105,6 @@
     <Compile Include="Enums\Enums.cs" />
     <Compile Include="Includes\ajax\agent.aspx.cs">
       <DependentUpon>agent.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
     </Compile>
     <Compile Include="Includes\ajax\auth.aspx.cs">
       <DependentUpon>auth.aspx</DependentUpon>
@@ -109,6 +112,10 @@
     </Compile>
     <Compile Include="Includes\ajax\leads.aspx.cs">
       <DependentUpon>leads.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Includes\ajax\listings.aspx.cs">
+      <DependentUpon>listings.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
     </Compile>
     <Compile Include="InternalClasses\Agent.cs" />
