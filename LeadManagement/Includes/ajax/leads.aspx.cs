@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Net;
 using System.Web;
 using System.Web.UI;
 using System.Web.UI.WebControls;
@@ -16,8 +17,16 @@ namespace LeadManagement.Includes.ajax
 
             if(HttpContext.Current.Request["id"] != null)
             {
+                List<Lead> curLoginUserLeads = curLoginUser.GetLeads();
                 Lead lead = LeadController.GetLead(Convert.ToInt32(HttpContext.Current.Request["id"]));
                 //we are looking at the lead details
+                if (!curLoginUserLeads.Contains(lead))
+                {
+                    Context.Response.StatusCode = (int)HttpStatusCode.InternalServerError;
+                    Context.Response.ContentType = "text/plain";
+                    Context.Response.Write("Unauthorized lead");
+                    Context.Response.End();
+                }
                 lead.SetContactListings();
                 lead.SetSavedEntries(EntryType.Listing, curLoginUser.WebsiteUrl);
                 lead.SetSavedEntries(EntryType.Search, curLoginUser.WebsiteUrl);
