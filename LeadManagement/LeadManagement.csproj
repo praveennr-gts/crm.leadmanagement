@@ -119,6 +119,7 @@
       <DependentUpon>listings.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
     </Compile>
+    <Compile Include="InternalClasses\ActionParameters.cs" />
     <Compile Include="InternalClasses\Agent.cs" />
     <Compile Include="Base\BaseConfiguration.cs" />
     <Compile Include="InternalClasses\Broker.cs" />

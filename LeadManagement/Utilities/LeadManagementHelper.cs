@@ -56,5 +56,10 @@ namespace Gabriels.CRM.LeadManagement
         {
             return new JavaScriptSerializer().Serialize(obj);
         }
+        public static object Deserialize(string JsonString, Type ObjectType)
+        {
+            return new JavaScriptSerializer().Deserialize(JsonString, ObjectType);
+        }
+       
     }
 }

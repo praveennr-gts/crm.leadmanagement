@@ -21,7 +21,11 @@ namespace Gabriels.CRM.LeadManagement
         public int SavedSearchesCount { get; set; }
         public SavedEntry[] SavedSearches { get; set; }
         public SavedEntry[] SavedListings { get; set; }
-       
+        public bool Valid
+        {
+            get { return this.IdLead > 0; }
+        }
+
         public Lead(DataRow Record)
         {
             this.IdLead = Convert.ToInt32(Record["IdLead"]);

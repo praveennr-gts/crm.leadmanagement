@@ -13,7 +13,7 @@ namespace LeadManagement.Includes.ajax
     {
         protected void Page_Load(object sender, EventArgs e)
         {
-            string returnvalue = new JavaScriptSerializer().Serialize(curLoginUser);
+           
         }
     }
 }

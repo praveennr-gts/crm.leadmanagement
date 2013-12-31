@@ -16,6 +16,10 @@ namespace Gabriels.CRM.LeadManagement
         List<Lead> GetLeads();
         List<Listing> GetListings();
 
+        Lead GetLead(int IdLead);
+
+        bool ProcessAction(PageAction Action, ActionParams Parameters);
+
         int IdWebsite { get;  }
         string WebsiteUrl { get;  }
     }
@@ -55,6 +59,11 @@ namespace Gabriels.CRM.LeadManagement
 
         private Website _Website;
 
+        public bool ProcessAction(PageAction Action, ActionParams Parameters)
+        {
+            return false;
+        }
+
         public int IdWebsite { get { return _Website.IdWebsite; } }
         public string WebsiteUrl { get { return _Website.WebsiteUrl; }         }
 
@@ -86,6 +95,12 @@ namespace Gabriels.CRM.LeadManagement
         {
             return LeadController.GetLeadsByAgentId(this.IdAgent, this.IdAccountGroup);
         }
+
+        public Lead GetLead(int IdLead)
+        {
+            return LeadController.GetAgentLead(IdLead, this.IdAgent);
+        }
+
         public List<Listing> GetListings()
         {
             return ListingController.GetAgentActiveListings(this.EndecaAgentId, this.WebsiteUrl);

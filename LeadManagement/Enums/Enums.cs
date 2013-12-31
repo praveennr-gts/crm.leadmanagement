@@ -20,4 +20,14 @@
         Search
     }
 
+    public enum PageAction
+    {
+        Undefined,
+        ViewAllLeads, 
+        Detail,
+        Reassign
+
+
+    }
+
 }

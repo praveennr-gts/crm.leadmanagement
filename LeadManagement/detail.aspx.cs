@@ -10,7 +10,7 @@ namespace LeadManagement
 {
     public partial class detail : System.Web.UI.Page
     {
-       public Lead userLead = null;
+        public Lead userLead = null;
         protected void Page_Load(object sender, EventArgs e)
         {
             Agent agent = null;
@@ -29,8 +29,12 @@ namespace LeadManagement
 
             if(!string.IsNullOrEmpty(leadid))
             {
-                userLead = LeadController.GetLead(Convert.ToInt32(leadid));
-                userLead.SetContactListings();
+                SiteMaster master = (SiteMaster) Page.Master;
+                userLead = master.curLoginUser.GetLead(Convert.ToInt32(leadid));
+                if(userLead.Valid)
+                {
+                    userLead.SetContactListings();
+                }
 
             }
 

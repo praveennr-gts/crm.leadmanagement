@@ -1,5 +1,5 @@
 ﻿<%@ Page Language="C#" AutoEventWireup="true" CodeBehind="detail.aspx.cs" Inherits="LeadManagement.detail" MasterPageFile="Site.Master" %>
-
+<%@ MasterType virtualpath="~/Site.master" %>
 <asp:Content ID="Content1" runat="server" ContentPlaceHolderID="MainContent">
 
     <div class="row">

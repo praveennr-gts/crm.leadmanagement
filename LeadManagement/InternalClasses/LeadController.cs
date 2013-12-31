@@ -10,7 +10,8 @@ namespace Gabriels.CRM.LeadManagement
 {
     public static class LeadController
     {
-       public static List<Lead> GetLeadsByAgentId(string IdAgent, int IdAccountGroup)
+       
+        public static List<Lead> GetLeadsByAgentId(string IdAgent, int IdAccountGroup)
        {
 
            List<Lead> leads = new List<Lead>();
@@ -68,7 +69,46 @@ namespace Gabriels.CRM.LeadManagement
            return leads;
 
        }
-       public static Lead GetLead(int LeadId)
+        public static Lead GetBrokerLead(int LeadId, int IdAccount)
+        {
+            Lead lead = GetLead(LeadId);
+            if (lead.IdAccount == IdAccount)
+            {
+                return lead;
+            }
+            return new Lead();
+        }
+
+        public static Lead GetAgentLead (int LeadId, string IdAgent)
+       {
+          Lead lead = GetLead(LeadId);
+          if (lead.ContactIdAgent == IdAgent)
+          {
+              return lead;
+          }
+          return new Lead();
+       }
+        public static bool ReassignAgentLead(int IdLead, string IdAgent)
+        {
+            SqlParameter[] parameters = new SqlParameter[]
+                                        {
+                                            new SqlParameter("@IdLead", IdLead),
+                                            new SqlParameter("@IdAgent", IdAgent)
+                                        };
+            try
+            {
+                DbHelperSQL.ExecuteSql("usp_CRM_ReassignLead", parameters);
+                return true;
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("ReassignAgentLead Lead {0}{1}", IdLead, IdAgent), ex));
+                return false;
+            }
+            
+        }
+
+        private static Lead GetLead(int LeadId)
         {
             //get the lead by idlead
             //set it and call get savedentries for searches and listings

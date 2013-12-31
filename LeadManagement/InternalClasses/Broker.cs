@@ -28,6 +28,25 @@ namespace Gabriels.CRM.LeadManagement
 
         private Website _Website;
 
+        public bool ProcessAction(PageAction Action, ActionParams Parameters)
+        {
+           try
+           {
+               switch (Action)
+               {
+                   case PageAction.Reassign:
+                       return LeadController.ReassignAgentLead(Parameters.idlead, Parameters.idagent);
+                       break;
+               }
+           }
+           catch (Exception ex)
+           {
+               ExceptionLogger.LogException(new CRMException("Reassing Lead ", ex));
+               return false;
+           }
+            return false;
+
+        }
         public int IdWebsite { get { return _Website.IdWebsite; }
             set { }
         }
@@ -104,7 +123,10 @@ namespace Gabriels.CRM.LeadManagement
         {
             return LeadController.GetLeadsByBrokerId(this.IdAccount, this.IdAccountGroup);
         }
-
+        public Lead GetLead(int IdLead)
+        {
+            return LeadController.GetBrokerLead(IdLead, this.IdAccount);
+        }
         public string GetName()
         {
             return this.BrokerName;
