@@ -11,6 +11,9 @@
 #mulAccounts .select2-container .select2-choice div b { background-position: 0 5px; }
 #mulAccounts .select2-dropdown-open .select2-choice div b { background-position: -18px 5px; } 
  
+/* Dashboard */
+.dropdown-menu { right: 0; left: auto; }
+
 
  .myleads {
       line-height: 20px;

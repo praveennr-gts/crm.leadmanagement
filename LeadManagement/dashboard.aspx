@@ -56,7 +56,7 @@
 
             <div class="box-content">
                 <div id="dataTables">
-                    <table cellpadding="0" cellspacing="0" border="0" class="responsive">
+                    <table cellpadding="0" cellspacing="0" border="0">
                         <thead>
                             <tr>
                                 <th><div>Name</div></th>
@@ -90,83 +90,68 @@
 </script>
             
 <script type="text/javascript">
-    // sample json data for testing
-    var test = [
-        { "LastActive": "12/23/2013", "LeadStatus": 0, "LeadType": 0, "IsRegistered": true, "ContactListingsCount": 2, "SavedListingsCount": 3, "SavedSearchesCount": 7, "SavedSearches": null, "SavedListings": null, "Valid": true, "IdLead": 73, "IdUser": 40255, "IdWebsite": 180, "IdAccount": 660, "IdAccountGroup": 10, "ContactIdAgent": "", "IdRecord": null, "RecordType": 0, "Email": "irinak@gabriels.net", "Name": "irina", "Phone": "Not Available", "Message": null, "Title": null, "RequestDateTime": null, "SEOUrl": null },
-        { "LastActive": "12/23/2013", "LeadStatus": 0, "LeadType": 0, "IsRegistered": true, "ContactListingsCount": 2, "SavedListingsCount": 3, "SavedSearchesCount": 17, "SavedSearches": null, "SavedListings": null, "Valid": true, "IdLead": 89, "IdUser": 40266, "IdWebsite": 180, "IdAccount": 660, "IdAccountGroup": 100, "ContactIdAgent": "", "IdRecord": null, "RecordType": 0, "Email": "yan@gabriels.net", "Name": "yan", "Phone": "Not Available", "Message": null, "Title": null, "RequestDateTime": null, "SEOUrl": null },
-        { "LastActive": "12/23/2013", "LeadStatus": 0, "LeadType": 0, "IsRegistered": true, "ContactListingsCount": 2, "SavedListingsCount": 3, "SavedSearchesCount": 177, "SavedSearches": null, "SavedListings": null, "Valid": true, "IdLead": 58, "IdUser": 40287, "IdWebsite": 180, "IdAccount": 660, "IdAccountGroup": 1005, "ContactIdAgent": "", "IdRecord": null, "RecordType": 0, "Email": "brian@gabriels.net", "Name": "brian", "Phone": "Not Available", "Message": null, "Title": null, "RequestDateTime": null, "SEOUrl": null }
-        ];
 
-        $(document).ready(function () {
-            var source = $("#entry-template").html();
-            var template = Handlebars.compile(source);
-            var context = { actions: [{ action: "Follow-up" }, { action: "Reassign"}] };
+    $(document).ready(function () {
+        var source = $("#entry-template").html();
+        var template = Handlebars.compile(source);
+        var context = { actions: [{ action: "Follow-up" }, { action: "Reassign"}] };
 
-            Handlebars.registerHelper('action', function () {
-                return new Handlebars.SafeString("<a href='#'>" + this.action + "</a>");
-            });
-
-            var oTable = $("#dataTables table").dataTable({
-                //"bServerSide": true,
-                "bProcessing": true,
-                //"sAjaxSource": "/Includes/ajax/leads.aspx",
-                "aaData": test,
-                "aoColumns": [
-                    { "mData": "Name" },
-                    { "mData": "Email" },
-                    { "mData": "Phone" },
-                    { "mData": "LastActive" },
-                    { "mData": "LeadStatus" },
-                    { "mData": "ContactListingsCount" },
-                    { "mData": "SavedListingsCount" },
-                    { "mData": "SavedSearchesCount" },
-                    { "mData": null }
-                ],
-                            "aoColumnDefs": [
-                    { "bSearchable": false, "aTargets": [1, 2, 3, 4, 5, 6, 7, 8] },
-                    { "bSortable": false, "aTargets": [1, 2, 8] },
-		            { "sClass": "center", "aTargets": [4, 5, 6, 7] }
-	            ],
-                "fnRowCallback": function (nRow, aData, iDisplayIndex, iDisplayIndexFull) {
-                    $('td:eq(0)', nRow).html('<a href="detail.aspx?id=' + aData.IdUser + '">' + aData.Name + '</a>');
-                    $('td:eq(8)', nRow).html(template(context));
-                }
-            });
-
+        Handlebars.registerHelper('action', function () {
+            return new Handlebars.SafeString("<a href='#'>" + this.action + "</a>");
         });
 
+        var oTable = $("#dataTables table").dataTable({
+            "bJQueryUI": false,
+            "bAutoWidth": false,
+            "sPaginationType": "full_numbers",
+            "sDom": "<\"table-header\"fl>t<\"table-footer\"ip>",
+            "bServerSide": false,
+            "sAjaxSource": "/Includes/ajax/leads.aspx",
+            "fnServerData": function (sSource, aoData, fnCallback) {
+                $.getJSON(sSource, aoData, function (json) {
+                    map = {};
+                    map["aaData"] = json;
+                    fnCallback(map);
+                })
+            },
+            "aoColumns": [
+                { "mData": "Name" },
+                { "mData": "Email" },
+                { "mData": "Phone" },
+                { "mData": "LastActive" },
+                { "mData": "LeadStatus" },
+                { "mData": "ContactListingsCount" },
+                { "mData": "SavedListingsCount" },
+                { "mData": "SavedSearchesCount" },
+                { "mData": null }
+            ],
+            "aoColumnDefs": [
+                { "bSearchable": false, "aTargets": [1, 2, 3, 4, 5, 6, 7, 8] },
+                { "bSortable": false, "aTargets": [1, 2, 8] },
+		        { "sClass": "center", "aTargets": [4, 5, 6, 7] }
+	        ],
+            "fnRowCallback": function (nRow, aData, iDisplayIndex, iDisplayIndexFull) {
+                $('td:eq(0)', nRow).html('<a href="detail.aspx?id=' + aData.IdUser + '">' + aData.Name + '</a>');
+                $('td:eq(8)', nRow).html(template(context));
+            }
+        });
 
-        //        $.ajax({
-        //            url: "/Includes/ajax/leads.aspx",
-        //            context: $("#dataTables .dTable tbody"),
-        //            dataType: "json",
-        //            success: function (data) {
+        //responsive table
+        var resizeTables = function () {
+            if ($(window).width() < 767) { hideCol(false); }
+            else if ($(window).width() > 767) { hideCol(true); }
+        };
 
-        //                var oldTbody = $("#dataTables .dTable tbody"),
-        //                    newTbody = oldTbody.clone(true);
+        function hideCol(bool) {
+            for (var i = 3; i < 9; i++) {
+                oTable.fnSetColumnVis(i, bool);
+            }
+        }
 
-        //                for (var i = 0; i < data.length; i++) {
-        //                    var tr = document.createElement("tr"), txt = "";
-        //                    txt += "<td><a href="detail.aspx?id=data[i].id">" + data[i].Name + "</a></td>" + "<td>" + data[i].Email + "</td>" + "<td>" + data[i].Phone + "</td>" + "<td>" + data[i].LastActive + "</td>" + "<td class='center'>" + data[i].LeadStatus + "</td>" + "<td class='center'>" + data[i].ContactListinsCount + "</td>" + "<td class='center'>" + data[i].SavedListingsCount + "</td>" + "<td class='center'>" + data[i].SavedSearchesCount + "</td>";
-        //                    $(tr).append(txt);
-        //                }
-        //                newTbody.append(tr);
-        //                oldTbody.replaceWith(newTbody);
-        //            }
-        //        });
-        //        .done(function () {
-        //            var dropdown = "<td><div class=\"btn-group\"><button class=\"btn btn-xs btn-default dropdown-toggle\" data-toggle=\"dropdown\"><i class=\"icon-cog\"></i></button><ul class=\"dropdown-menu\"><li><a href=\"#\">Follow-up</a></li><li><a href=\"#\">Reassign</a></li></ul></div></td>";
-        //            this.find("tr").append(dropdown);
-        //        });
+        $(window).load(resizeTables);
+        $(window).bind("resize", resizeTables);
 
-
-
-        //        oTable.fnClearTable();
-        //        for (var i = 0; i < data.length; i++) {
-        //            oTable.fnAddData(tepl(data[i]));
-        //        }
-
-
+    });
 
 
 </script> 
