@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Net;
 using System.Web;
+using Gabriels.CRM.LeadCore.Exceptions;
 
 namespace Gabriels.CRM.LeadManagement
 {
@@ -19,13 +20,24 @@ namespace Gabriels.CRM.LeadManagement
              if (curLoginUser == null)
                 {
                     //set error 500
-                    Context.Response.StatusCode = (int)HttpStatusCode.InternalServerError;
-                    Context.Response.ContentType = "text/plain";
-                    Context.Response.Write("Unauthorized user");
-                    Context.Response.End();
+                    HandleError((int) HttpStatusCode.InternalServerError, "Unauthorized user");
                 }
                     
 
+        }
+        public void HandleError(int StatusCode, string Message)
+        {
+            if (HttpContext.Current == null)
+            {
+                ExceptionLogger.LogException(new CRMException("BaseAjaxPage - No Context"));
+            }
+            Context.Response.Clear();
+            Context.Response.ClearContent();
+            Context.Response.ClearHeaders();
+
+            Context.Response.StatusCode = StatusCode;
+            Context.Response.Write(Convert.ToString(String.Format("Error{0}:{1}", StatusCode,  Message)));
+            Context.Response.End();
         }
         
 

@@ -11,11 +11,11 @@ using Gabriels.CRM.LeadManagement;
 namespace LeadManagement.Includes.ajax
 {
    
-    public partial class agentleads : BaseAjaxPage
+    public class CurrentUserLeads : BaseAjaxPage
     {
         protected void Page_Load(object sender, EventArgs e)
         {
-            //first lets try to read action, then lets read action parameters
+            //Lets try and parse the action parameter and if not passed assign the default ViewAllLeads
 
             String returnValue = "";
             PageAction action = PageAction.Undefined;
@@ -39,11 +39,10 @@ namespace LeadManagement.Includes.ajax
 
             if(action == PageAction.Undefined)
             {
-                Context.Response.StatusCode = (int)HttpStatusCode.InternalServerError;
-                Context.Response.ContentType = "text/plain";
-                Context.Response.Write("Unauthorized action");
-                Context.Response.End();
+                HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized action");
             }
+
+            //Parse the json parameters for defined action
             ActionParams actionParams = new ActionParams();
             try
             {
@@ -54,8 +53,6 @@ namespace LeadManagement.Includes.ajax
             {
                 ExceptionLogger.LogException(new CRMException("Casting ActionParams", ex));
             }
-
-
 
             switch(action)
                 {
@@ -70,13 +67,10 @@ namespace LeadManagement.Includes.ajax
                             if (actionParams.idlead > 0)
                             {
                                 Lead lead = curLoginUser.GetLead(actionParams.idlead);
-                                if(!lead.Valid)
+                                if (!lead.Valid)
                                 {
                                     //set error 500
-                                    Context.Response.StatusCode = (int)HttpStatusCode.InternalServerError;
-                                    Context.Response.ContentType = "text/plain";
-                                    Context.Response.Write("Unauthorized lead");
-                                    Context.Response.End();
+                                    HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized lead");
                                 }
                                 lead.SetContactListings();
                                 lead.SetSavedEntries(EntryType.Listing, curLoginUser.WebsiteUrl);
@@ -86,24 +80,18 @@ namespace LeadManagement.Includes.ajax
                             }
                             else
                             {
-                                Context.Response.StatusCode = (int)HttpStatusCode.InternalServerError;
-                                Context.Response.ContentType = "text/plain";
-                                Context.Response.Write("Invalid parameters for action");
-                                Context.Response.End();
+                                HandleError((int)HttpStatusCode.InternalServerError, "Invalid parameters for action");
                             }
                             break;
                         }
                     case PageAction.Reassign:
                         {
-                            //Lead lead = curLoginUser.GetLead(actionParams.idlead);
-                            //if (!lead.Valid)
-                            //{
-                            //    //set error 500
-                            //    Context.Response.StatusCode = (int)HttpStatusCode.InternalServerError;
-                            //    Context.Response.ContentType = "text/plain";
-                            //    Context.Response.Write("Unauthorized lead");
-                            //    Context.Response.End();
-                            //}
+                            Lead lead = curLoginUser.GetLead(actionParams.idlead);
+                            if (!lead.Valid)
+                            {
+                                //set error 500
+                                HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized lead");
+                            }
                             bool result = curLoginUser.ProcessAction(PageAction.Reassign, actionParams);
                             returnValue = LeadManagementHelper.Serialize(result);
                             break;

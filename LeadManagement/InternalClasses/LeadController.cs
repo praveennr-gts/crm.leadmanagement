@@ -97,14 +97,15 @@ namespace Gabriels.CRM.LeadManagement
                                         };
             try
             {
-                DbHelperSQL.ExecuteSql("usp_CRM_ReassignLead", parameters);
-                return true;
+                int RowsAffected = 0;
+                DbHelperSQL.RunProcedure("usp_CRM_ReassignLead", parameters, out RowsAffected);
+                return (RowsAffected > 0);
             }
             catch (Exception ex)
             {
                 ExceptionLogger.LogException(new CRMException(String.Format("ReassignAgentLead Lead {0}{1}", IdLead, IdAgent), ex));
-                return false;
             }
+            return false;
             
         }
 
