@@ -22,6 +22,7 @@ namespace Gabriels.CRM.LeadManagement
                                                                      "PropertyThumbnail",
                                                                      "RecordType",
                                                                      "Address",
+                                                                     "AddrCity",
                                                                      "AddrDisplay",
                                                                      "AddrStateAbbr",
                                                                      "AddrZip",
@@ -131,7 +132,18 @@ namespace Gabriels.CRM.LeadManagement
 
 
         }
-        
+
+        public static List<Listing> GetListingsByIds(string IDs, string WebsiteUrl)
+        {
+            List<Listing> listingsByIds = new List<Listing>();
+            List<Dictionary<string, string>> eneRecords =  EndecaUtility.GetRecords(IDs.Replace(",", " "));
+            if(eneRecords.Count > 0)
+            {
+                listingsByIds.AddRange(eneRecords.Select(ENERecord => new Listing(ENERecord, WebsiteUrl)));
+            }
+            return listingsByIds;
+        }
+
     }
 
 }

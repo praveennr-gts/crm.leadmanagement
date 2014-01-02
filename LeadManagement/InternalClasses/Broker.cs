@@ -28,6 +28,16 @@ namespace Gabriels.CRM.LeadManagement
 
         private Website _Website;
 
+        public Listing GetListing(string IdListing)
+        {
+            return ListingController.GetListing(IdListing, this.WebsiteUrl);
+        }
+
+        public List<Listing> GetListingsByIds(string Ids)
+        {
+            return ListingController.GetListingsByIds(Ids, this.WebsiteUrl);
+        }
+
         public bool ProcessAction(PageAction Action, ActionParams Parameters)
         {
            try

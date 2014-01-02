@@ -37,6 +37,9 @@
       <HintPath>\\dotnetdev72\Development\DLL_BIN\NET3.5\Log4Net\1.2.11\Debug\log4net.dll</HintPath>
     </Reference>
     <Reference Include="Microsoft.CSharp" />
+    <Reference Include="Nustache.Core">
+      <HintPath>..\packages\Nustache.1.13.8.22\lib\net20\Nustache.Core.dll</HintPath>
+    </Reference>
     <Reference Include="System" />
     <Reference Include="System.Data" />
     <Reference Include="System.Core" />
@@ -62,6 +65,7 @@
     <Content Include="Global.asax" />
     <Content Include="Includes\ajax\agent.aspx" />
     <Content Include="Includes\ajax\auth.aspx" />
+    <Content Include="Includes\ajax\CMA.aspx" />
     <Content Include="Includes\ajax\leads.aspx" />
     <Content Include="Includes\ajax\listings.aspx" />
     <Content Include="Includes\fonts\fontawesome-webfont.svg" />
@@ -109,6 +113,10 @@
     </Compile>
     <Compile Include="Includes\ajax\auth.aspx.cs">
       <DependentUpon>auth.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Includes\ajax\CMA.aspx.cs">
+      <DependentUpon>CMA.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
     </Compile>
     <Compile Include="Includes\ajax\leads.aspx.cs">
@@ -160,6 +168,13 @@
     <Content Include="Includes\fonts\fontawesome-webfont.ttf" />
     <Content Include="Includes\fonts\fontawesome-webfont.woff" />
     <Content Include="Includes\fonts\FontAwesome.otf" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="packages.config" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Includes\templates\IndexListing.nustache" />
+    <None Include="Includes\templates\LeadListings.nustache" />
   </ItemGroup>
   <Import Project="$(MSBuildBinPath)\Microsoft.CSharp.targets" />
   <Import Project="$(MSBuildExtensionsPath32)\Microsoft\VisualStudio\v10.0\WebApplications\Microsoft.WebApplication.targets" />

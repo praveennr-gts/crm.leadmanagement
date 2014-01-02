@@ -1,0 +1,12 @@
+﻿{{#Listings}}
+<img src="{{PropertyThumbnail}}" width="100" height="100" /><br/>
+<b>Address:</b> <a href={{SeoURL}}>{{AddrDisplay}}, {{AddrCity}}, {{AddrStateAbbr}}, {{AddrZip}}, {{NameCountryISO3}}</a><br/>
+{{#Bedroom}}
+<b>Bedrooms: </b>{{Bedroom}}<br/>
+{{/Bedroom}}
+{{#BathsFull}}
+<b>Bathrooms:</b> {{BathsFull}}({{BathsPartial}})<br/>
+{{/BathsFull}}
+{{CommentsLong}}<br/>
+Posted {{DaysOnMarket}} ago<br/><br/><br/><br/>
+{{/Listings}}

@@ -10,6 +10,7 @@ namespace Gabriels.CRM.LeadManagement
         protected PageAction Action { get; set; }
         protected ActionParams ActionParameters { get; set; }
         protected LoginUser curLoginUser
+           
         {
             get { return (HttpContext.Current.Session["CRM_LoginUser"] != null) ? (LoginUser)(HttpContext.Current.Session["CRM_LoginUser"]) : null; }
         }

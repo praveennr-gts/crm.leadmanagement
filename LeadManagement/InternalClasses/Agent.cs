@@ -16,6 +16,9 @@ namespace Gabriels.CRM.LeadManagement
         List<Lead> GetLeads();
         List<Listing> GetListings();
         Lead GetLead(int IdLead);
+
+        Listing GetListing(string IdListing);
+        List<Listing> GetListingsByIds(string Ids); 
         bool ProcessAction(PageAction Action, ActionParams Parameters);
         List<KeyValuePair<string, string>> GetAgents(); 
 
@@ -57,6 +60,16 @@ namespace Gabriels.CRM.LeadManagement
         private Dictionary<string, string> _EneAgent { get; set; }
 
         private Website _Website;
+
+        public Listing GetListing(string IdListing)
+        {
+            return ListingController.GetListing(IdListing, this.WebsiteUrl);
+        }
+
+        public List<Listing> GetListingsByIds(string Ids)
+        {
+            return ListingController.GetListingsByIds(Ids, this.WebsiteUrl);
+        }
 
         public bool ProcessAction(PageAction Action, ActionParams Parameters)
         {

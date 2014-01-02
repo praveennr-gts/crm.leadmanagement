@@ -20,7 +20,9 @@ namespace LeadManagement.Includes.ajax
                     }
                     case PageAction.Detail:
                     {
-                       break;
+                        Listing listing = curLoginUser.GetListing(ActionParameters.idlisting);
+                        returnValue = LeadManagementHelper.Serialize(listing);
+                        break;
                     }
 
             }

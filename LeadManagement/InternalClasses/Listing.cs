@@ -30,20 +30,30 @@ namespace Gabriels.CRM.LeadManagement
         
         public string AddrStateAbbr { get { return !_EneListing.ContainsKey("AddrStateAbbr") ? "" : Convert.ToString(_EneListing["AddrStateAbbr"]); } set { }
         }
-        
+
+        public string AddrCity
+        {
+            get { return !_EneListing.ContainsKey("AddrCity") ? "" : Convert.ToString(_EneListing["AddrCity"]).Split(':')[0]; }
+            set { }
+        }
         public string AddrZip { get { return !_EneListing.ContainsKey("AddrZip") ? "" : Convert.ToString(_EneListing["AddrZip"]); } set { }
         }
         
         public string NameCountryISO3 { get { return !_EneListing.ContainsKey("NameCountryISO3") ? "" : Convert.ToString(_EneListing["NameCountryISO3"]); } set { }
         }
-        
-        public int BathsFull { get { return !_EneListing.ContainsKey("BathsFull") ? 0 : Convert.ToInt32(_EneListing["BathsFull"]); } set { }
+
+        public string BathsFull
+        {
+            get { return ((!_EneListing.ContainsKey("BathsFull")) || (_EneListing["BathsFull"]=="-1")) ? "" : Convert.ToString(_EneListing["BathsFull"]); }
+            set { }
         }
         
         public string BathsPartial { get { return !_EneListing.ContainsKey("BathsPartial") ? "" : Convert.ToString(_EneListing["BathsPartial"]); } set { }
         }
         
-        public string Bedroom { get { return !_EneListing.ContainsKey("Bedroom") ? "" : Convert.ToString(_EneListing["Bedroom"]); } set { }
+        public string Bedroom {
+            get { return ((!_EneListing.ContainsKey("Bedroom")) || (_EneListing["Bedroom"] == "-1")) ? "" : Convert.ToString(_EneListing["Bedroom"]); }
+            set { }
         }
         
         public string BuiltYear { get { return !_EneListing.ContainsKey("BuiltYear") ? "" : Convert.ToString(_EneListing["BuiltYear"]); } set { }
