@@ -13,50 +13,12 @@ namespace LeadManagement.Includes.ajax
    
     public class CurrentUserLeads : BaseAjaxPage
     {
-        protected void Page_Load(object sender, EventArgs e)
+        protected void Page_Load(object Sender, EventArgs E)
         {
-            //Lets try and parse the action parameter and if not passed assign the default ViewAllLeads
-
             String returnValue = "";
-            PageAction action = PageAction.Undefined;
-            
-            try
-            {
-                if (HttpContext.Current.Request["action"] != null )
+            switch (Action)
                 {
-                    action = (PageAction)Enum.Parse(typeof(PageAction), HttpContext.Current.Request["action"], true);
-                }
-                else
-                {
-                    action=PageAction.ViewAllLeads;
-                }
-               
-            }
-            catch(Exception ex)
-            {
-                ExceptionLogger.LogException(new CRMException("Invalid Action agentleads", ex));
-            }
-
-            if(action == PageAction.Undefined)
-            {
-                HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized action");
-            }
-
-            //Parse the json parameters for defined action
-            ActionParams actionParams = new ActionParams();
-            try
-            {
-                actionParams =
-                            (ActionParams)LeadManagementHelper.Deserialize(Convert.ToString(HttpContext.Current.Request["params"]), typeof(ActionParams));
-            }
-            catch(Exception ex)
-            {
-                ExceptionLogger.LogException(new CRMException("Casting ActionParams", ex));
-            }
-
-            switch(action)
-                {
-                    case PageAction.ViewAllLeads:
+                    case PageAction.ViewAll:
                         {
                              List<Lead> myleads = curLoginUser.GetLeads();
                              returnValue = LeadManagementHelper.Serialize(myleads.ToArray());
@@ -64,9 +26,9 @@ namespace LeadManagement.Includes.ajax
                         }
                         case PageAction.Detail:
                         {
-                            if (actionParams.idlead > 0)
+                            if (ActionParameters.idlead > 0)
                             {
-                                Lead lead = curLoginUser.GetLead(actionParams.idlead);
+                                Lead lead = curLoginUser.GetLead(ActionParameters.idlead);
                                 if (!lead.Valid)
                                 {
                                     //set error 500
@@ -86,27 +48,22 @@ namespace LeadManagement.Includes.ajax
                         }
                     case PageAction.Reassign:
                         {
-                            Lead lead = curLoginUser.GetLead(actionParams.idlead);
+                            Lead lead = curLoginUser.GetLead(ActionParameters.idlead);
                             if (!lead.Valid)
                             {
                                 //set error 500
                                 HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized lead");
                             }
-                            bool result = curLoginUser.ProcessAction(PageAction.Reassign, actionParams);
+                            bool result = curLoginUser.ProcessAction(PageAction.Reassign, ActionParameters);
                             returnValue = LeadManagementHelper.Serialize(result);
                             break;
                         }
 
 
-                }
-          
-
-            if (Response.IsClientConnected)
-            {
-                returnValue = returnValue.Trim();
-                Response.Write(returnValue);
             }
-
+            if (!Response.IsClientConnected) return;
+            returnValue = returnValue.Trim();
+            Response.Write(returnValue);
         }
         
     }

@@ -35,9 +35,9 @@ namespace Gabriels.CRM.LeadManagement
                switch (Action)
                {
                    case PageAction.Reassign:
-                       return LeadController.ReassignAgentLead(Parameters.idlead, Parameters.idagent);
-                       break;
+                   return LeadController.ReassignAgentLead(Parameters.idlead, Parameters.idagent);
                }
+               
            }
            catch (Exception ex)
            {
@@ -88,9 +88,9 @@ namespace Gabriels.CRM.LeadManagement
             _EneBroker = EndecaUtility.GetRecord(EndecaAccountId, "IdListing", RecordType.Broker);
         }
 
-        public List<Agent> GetAgents()
+        public List<KeyValuePair<string, string>> GetAgents()
         {
-            List<Agent> agents = new List<Agent>();
+            List<KeyValuePair<string, string>> agents = new List<KeyValuePair<string, string>>();
             if (this.Exists())
             {
                 EndecaUtility.SetConnection(BaseConfiguration.ENEHostName, BaseConfiguration.ENEPort);
@@ -113,8 +113,7 @@ namespace Gabriels.CRM.LeadManagement
                                                                      "IdListing"
                                                                  });
 
-                agents.AddRange(eneResult.Select(ENERecord => new Agent(ENERecord, _Website)));
-
+                agents.AddRange(eneResult.Select(ENERecord => new KeyValuePair<string, string>(Convert.ToString(ENERecord["IdListing"]), Convert.ToString(ENERecord["Agent1Name"]))));
             }
             return agents;
         }

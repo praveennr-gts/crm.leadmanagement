@@ -23,10 +23,9 @@
     public enum PageAction
     {
         Undefined,
-        ViewAllLeads, 
+        ViewAll,
         Detail,
         Reassign
-
 
     }
 

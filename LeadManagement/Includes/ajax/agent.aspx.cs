@@ -1,19 +1,32 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Web;
-using System.Web.Script.Serialization;
-using System.Web.UI;
-using System.Web.UI.WebControls;
+using System.Net;
+
 using Gabriels.CRM.LeadManagement;
 
 namespace LeadManagement.Includes.ajax
 {
     public partial class agent : BaseAjaxPage
     {
-        protected void Page_Load(object sender, EventArgs e)
+        protected void Page_Load(object Sender, EventArgs E)
         {
-           
+            String returnValue = "";
+            switch (Action)
+            {
+                case PageAction.ViewAll:
+                    {
+                        List<KeyValuePair<string, string>> myagents = curLoginUser.GetAgents();
+                        returnValue = LeadManagementHelper.Serialize(myagents.ToArray());
+                        break;
+                    }
+                case PageAction.Detail:
+                    {
+                       break;
+                    }
+            }
+            if (!Response.IsClientConnected) return;
+            returnValue = returnValue.Trim();
+            Response.Write(returnValue);
         }
     }
 }

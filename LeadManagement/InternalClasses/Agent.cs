@@ -15,10 +15,9 @@ namespace Gabriels.CRM.LeadManagement
         string GetName();
         List<Lead> GetLeads();
         List<Listing> GetListings();
-
         Lead GetLead(int IdLead);
-
         bool ProcessAction(PageAction Action, ActionParams Parameters);
+        List<KeyValuePair<string, string>> GetAgents(); 
 
         int IdWebsite { get;  }
         string WebsiteUrl { get;  }
@@ -62,6 +61,15 @@ namespace Gabriels.CRM.LeadManagement
         public bool ProcessAction(PageAction Action, ActionParams Parameters)
         {
             return false;
+        }
+
+        public List<KeyValuePair<string, string>> GetAgents()
+        {
+            List<KeyValuePair<string, string>> _agents = new List<KeyValuePair<string, string>>();
+            if (!this.Exists()) return _agents;
+            
+            _agents.Add(new KeyValuePair<string, string>(this.IdAgent, this.AgentName));
+            return _agents;
         }
 
         public int IdWebsite { get { return _Website.IdWebsite; } }
