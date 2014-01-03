@@ -142,15 +142,13 @@
                 {
                     var params = { 'idlead': idlead, 'idagent': idagent };
                     $.ajax({
-                        url: "Includes/ajax/leads.aspx?action=Reassign&params=" + encodeURI(params),
-                                                            data: {
-                                                                "action": 'Reassign',
-                                                                "params": { 'idlead': idlead, 'idagent': idagent }
-                                                            },
-                        processData: true,
-                        dataType: "jsonp",
-                        success: function (response) {
-                            alert(response);
+                        url: "Includes/ajax/leads.aspx",
+                        data: {
+                            "action": 'Reassign',
+                            "params": JSON.stringify(params)
+                        },
+                        success: function () {
+                           $("#modal-form").modal('hide');
                         }
                     });
                     break;
