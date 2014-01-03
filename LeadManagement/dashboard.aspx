@@ -77,44 +77,115 @@
         </div>
     </div>
 </div>
+<div id="modal-form" class="modal fade"></div>
+
+<script  id="modal-template" type="text/x-handlebars-template">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
+        <h6 id="modal-formLabel">Modal Heading</h6>
+      </div>
+      <div class="modal-body">
+        <form class="form-horizontal fill-up separate-sections" >
+          <div id="agents">
+            <label>Agent</label>
+             <select class="chzn-select" id="drdAgents">
+              {{#each agents}}
+                <option value="{{Key}}">{{Value}}</li>
+              {{/each}}
+             </select>
+          </div>
+          <div class="divider"><span></span></div>
+          <input type = "hidden" id="idagent"/>
+          <input type="hidden" id="idlead"/>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-default" data-dismiss="modal">Cancel</button>
+        <button class="btn btn-blue" onclick="ProcessLead('SubmitReassign','{{idlead}}', $('#drdAgents').val())">Reassign</button>
+      </div>
+    </div>
+  </div>
+</script>
 
 <script id="entry-template" type="text/x-handlebars-template">
     <div class="btn-group">
         <button class="btn btn-xs btn-default dropdown-toggle" data-toggle="dropdown"><i class="icon-cog"></i></button>
         <ul class="dropdown-menu">
             {{#each actions}}
-            <li>{{action}}</li>
+            <li><a href="#" onclick="ProcessLead('{{action}}', {{idlead}})">{{action}}</a></li>
             {{/each}}
         </ul>
     </div>
 </script>
             
 <script type="text/javascript">
+    function ProcessLead(action, idlead, idagent) {
+        switch(action) {
+            case 'Reassign':
+                {
+                    var source = $("#modal-template").html();
+                    var template = Handlebars.compile(source);
 
-    $(document).ready(function () {
-        var source = $("#entry-template").html();
-        var template = Handlebars.compile(source);
-        var context = { actions: [{ action: "Follow-up" }, { action: "Reassign"}] };
+                    $.ajax({ type: "POST",
+                        url: "Includes/ajax/agent.aspx",
+                        success: function (response, textStatus, jqXHR) {
+                            var context = { agents: eval(response), idlead: idlead };
+                            $("#modal-form").html(template(context));
+                            $("#modal-form").modal('show');
+                        }
+                    });
+                    break;
+                }
+            case 'SubmitReassign':
+                {
+                    var params = { 'idlead': idlead, 'idagent': idagent };
+                    $.ajax({
+                        url: "Includes/ajax/leads.aspx?action=Reassign&params=" + encodeURI(params),
+                                                            data: {
+                                                                "action": 'Reassign',
+                                                                "params": { 'idlead': idlead, 'idagent': idagent }
+                                                            },
+                        processData: true,
+                        dataType: "jsonp",
+                        success: function (response) {
+                            alert(response);
+                        }
+                    });
+                    break;
+                }
+                
+        }
+       
+        
+}
 
-        Handlebars.registerHelper('action', function () {
-            return new Handlebars.SafeString("<a href='#'>" + this.action + "</a>");
-        });
+$(document).ready(function () {
+    var source = $("#entry-template").html();
+    var template = Handlebars.compile(source);
+    //        var context = { actions: [{ action: "Follow-up" }, { action: "Reassign"}] };
 
-        var oTable = $("#dataTables table").dataTable({
-            "bJQueryUI": false,
-            "bAutoWidth": false,
-            "sPaginationType": "full_numbers",
-            "sDom": "<\"table-header\"fl>t<\"table-footer\"ip>",
-            "bServerSide": false,
-            "sAjaxSource": "/Includes/ajax/leads.aspx",
-            "fnServerData": function (sSource, aoData, fnCallback) {
-                $.getJSON(sSource, aoData, function (json) {
-                    map = {};
-                    map["aaData"] = json;
-                    fnCallback(map);
-                })
-            },
-            "aoColumns": [
+    //        Handlebars.registerHelper('action', function () {
+    //            return new Handlebars.SafeString("<a  href=javascript:ProcessLead('" + this.action + "')>" + this.action + "</a>");
+    //        });
+    var context ;
+
+    var oTable = $("#dataTables table").dataTable({
+        "bJQueryUI": false,
+        "bAutoWidth": false,
+        "sPaginationType": "full_numbers",
+        "sDom": "<\"table-header\"fl>t<\"table-footer\"ip>",
+        "bServerSide": false,
+        "sAjaxSource": "/Includes/ajax/leads.aspx",
+        "fnServerData": function (sSource, aoData, fnCallback) {
+            $.getJSON(sSource, aoData, function (json) {
+                map = {};
+                map["aaData"] = json;
+                fnCallback(map);
+            })
+        },
+        "aoColumns": [
                 { "mData": "Name" },
                 { "mData": "Email" },
                 { "mData": "Phone" },
@@ -125,33 +196,34 @@
                 { "mData": "SavedSearchesCount" },
                 { "mData": null }
             ],
-            "aoColumnDefs": [
+        "aoColumnDefs": [
                 { "bSearchable": false, "aTargets": [1, 2, 3, 4, 5, 6, 7, 8] },
                 { "bSortable": false, "aTargets": [1, 2, 8] },
 		        { "sClass": "center", "aTargets": [4, 5, 6, 7] }
 	        ],
-            "fnRowCallback": function (nRow, aData, iDisplayIndex, iDisplayIndexFull) {
-                $('td:eq(0)', nRow).html('<a href="detail.aspx?id=' + aData.IdUser + '">' + aData.Name + '</a>');
-                $('td:eq(8)', nRow).html(template(context));
-            }
-        });
-
-        //responsive table
-        var resizeTables = function () {
-            if ($(window).width() < 767) { hideCol(false); }
-            else if ($(window).width() > 767) { hideCol(true); }
-        };
-
-        function hideCol(bool) {
-            for (var i = 3; i < 9; i++) {
-                oTable.fnSetColumnVis(i, bool);
-            }
+        "fnRowCallback": function (nRow, aData, iDisplayIndex, iDisplayIndexFull) {
+            $('td:eq(0)', nRow).html('<a href="detail.aspx?id=' + aData.IdUser + '">' + aData.Name + '</a>');
+            context = { actions: [{ action: "Follow-up", idlead: aData.IdLead }, { action: "Reassign", idlead: aData.IdLead}] };
+            $('td:eq(8)', nRow).html(template(context));
         }
-
-        $(window).load(resizeTables);
-        $(window).bind("resize", resizeTables);
-
     });
+
+    //responsive table
+    var resizeTables = function () {
+        if ($(window).width() < 767) { hideCol(false); }
+        else if ($(window).width() > 767) { hideCol(true); }
+    };
+
+    function hideCol(bool) {
+        for (var i = 3; i < 9; i++) {
+            oTable.fnSetColumnVis(i, bool);
+        }
+    }
+
+    $(window).load(resizeTables);
+    $(window).bind("resize", resizeTables);
+
+});
 
 
 </script> 

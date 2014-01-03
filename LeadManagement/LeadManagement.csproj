@@ -149,6 +149,7 @@
       <DependentUpon>Site.Master</DependentUpon>
     </Compile>
     <Compile Include="Utilities\LeadManagementHelper.cs" />
+    <Compile Include="Utilities\MailUtility.cs" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />

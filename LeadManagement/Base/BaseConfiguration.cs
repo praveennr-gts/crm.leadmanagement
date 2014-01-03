@@ -31,6 +31,15 @@ namespace Gabriels.CRM.LeadManagement
             get { return ConfigurationManager.ConnectionStrings["RENOPersonalizationString"].ConnectionString; }
         }
 
+        public static string SmtpHost
+        {
+            get { return ConfigurationManager.AppSettings["SmtpHost"]; }
+        }
+        public static Int32 SmtpPort
+        {
+            get { return Convert.ToInt32(ConfigurationManager.AppSettings["SmtpPort"]); }
+        }
+
 
 
     }
