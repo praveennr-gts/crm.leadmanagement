@@ -110,92 +110,49 @@
 </script>
 
 <script id="action-template" type="text/x-handlebars-template">
-    <div class="btn-group">
+    {{#each row}}
+    <div class="btn-group" data-idagent='{{idagent}}' data-idlead={{idlead}}>
         <button class="btn btn-default"><i class="icon-cog"></i> Follow-Up</button>
         <button class="btn btn-default dropdown-toggle" data-toggle="dropdown"><span class="caret"></span></button>
         <ul class="dropdown-menu">
-            <li><a href="#">Email Sent</a></li>
-            <li><a href="#">Called</a></li>
+            <li><a href="javascript:void(0)">Email Sent</a></li>
+            <li><a href="javascript:void(0)">Called</a></li>
             <li class="divider"></li>
-            <li><a href="#">Reassign</a></li>
+            <li><a class="btn-reassign" href="javascript:void(0)">Reassign</a></li>
         </ul>
     </div>
+    {{/each}}
 </script>
 
 
 
             
 <script type="text/javascript">
-    function ProcessLead(action, idlead, idagent) {
 
-        $("#modal-btn-submit").off();
-        $("#modal-btn-submit").on("click", function () {
-            //lets remove the idwebsite prefix from idagent
-            var arrIdAgentParts = $('#drdAgents').val().split('-');
-            var id = idagent;
+    var oTable;
 
-            if (arrIdAgentParts.length > 3) {
-                id = arrIdAgentParts[2] + "-" + arrIdAgentParts[3];
-            }
+    $(document).ready(function () {
+        var source = $("#action-template").html();
+        var template = Handlebars.compile(source);
+        var context;
 
-            console.log(id);
-
-            $.ajax({
-                url: "Includes/ajax/leads.aspx",
-                data: {
-                    "action": 'Reassign',
-                    "params": JSON.stringify(
-                        {
-                            'idlead': idlead,
-                            'idagent': id
-                        })
-                },
-                success: function () {
-                    $("#modal-form").modal('hide');
-                }
-            });
-        });
-        
-        switch(action) {
-            case 'Reassign':
-                {
-                    console.log(idagent);
-                    $('#drdAgents').val(idagent).trigger('chosen:updated');
-                    $("#modal-form").modal('show');
-                    break;
-                }                
-        }
-       
-        
-}
-
-$(document).ready(function () {
-    var source = $("#action-template").html();
-    var template = Handlebars.compile(source);
-    //        var context = { actions: [{ action: "Follow-up" }, { action: "Reassign"}] };
-
-    //        Handlebars.registerHelper('action', function () {
-    //            return new Handlebars.SafeString("<a  href=javascript:ProcessLead('" + this.action + "')>" + this.action + "</a>");
-    //        });
-    var context;
-
-    var oTable = $("#dataTables table").dataTable({
-        "bJQueryUI": false,
-        "bAutoWidth": false,
-        "bLengthChange": false,
-        "sPaginationType": "full_numbers",
-        "sDom": "<\"table-header\"fl>t<\"table-footer\"ip>",
-        "bServerSide": false,
-        "sAjaxSource": "/Includes/ajax/leads.aspx",
-        "fnServerData": function (sSource, aoData, fnCallback) {
-            $.getJSON(sSource, aoData, function (json) {
-                map = {};
-                map["aaData"] = json;
-                fnCallback(map);
-                $(".area-top .sparkline-box h4.blue").contents().last()[0].textContent = json.length;
-            })
-        },
-        "aoColumns": [
+        oTable = $("#dataTables table").dataTable({
+            "bJQueryUI": false,
+            "bAutoWidth": false,
+            "bLengthChange": false,
+            "sPaginationType": "full_numbers",
+            "sDom": "<\"table-header\"fl>t<\"table-footer\"ip>",
+            "bServerSide": false,
+            "sAjaxSource": "/Includes/ajax/leads.aspx",
+            "fnServerData": function (sSource, aoData, fnCallback) {
+                $.getJSON(sSource, aoData, function (json) {
+                    map = {};
+                    map["aaData"] = json;
+                    fnCallback(map);
+                    $(".area-top .sparkline-box h4.blue").contents().last()[0].textContent = json.length;
+                })
+            },
+            "aoColumns": [
                 { "mData": "Name" },
                 { "mData": "Email" },
                 { "mData": "Phone" },
@@ -206,52 +163,91 @@ $(document).ready(function () {
                 { "mData": "SavedSearchesCount" },
                 { "mData": null }
             ],
-        "aoColumnDefs": [
+            "aoColumnDefs": [
                 { "bSearchable": false, "aTargets": [1, 2, 3, 4, 5, 6, 7, 8] },
                 { "bSortable": false, "aTargets": [1, 2, 8] },
-		        { "sClass": "center", "aTargets": [5, 6, 7] }
-	        ],
-        "fnRowCallback": function (nRow, aData, iDisplayIndex, iDisplayIndexFull) {
-            $('td:eq(0)', nRow).html('<a href="detail.aspx?id=' + aData.IdUser + '">' + aData.Name + '</a>');
-            context = { actions: [{ action: "Follow-up", idlead: aData.IdLead }, { action: "Reassign", idlead: aData.IdLead, idagent: aData.ContactIdAgent}] };
-            $('td:eq(8)', nRow).html(template(context));
-            if (aData[4] == null) { $('td:eq(4)', nRow).html('[unassigned]'); }
+                { "sClass": "center", "aTargets": [5, 6, 7] }
+            ],
+            "fnRowCallback": function (nRow, aData, iDisplayIndex, iDisplayIndexFull) {
+                $('td:eq(0)', nRow).html('<a href="detail.aspx?id=' + aData.IdUser + '">' + aData.Name + '</a>');
+                context = { row: [{ idlead: aData.IdLead, idagent: aData.ContactIdAgent}] };
+                $('td:eq(8)', nRow).html(template(context));
+                if (aData.ContactNameAgent == null) { $('td:eq(4)', nRow).html('[unassigned]'); }
+            }
+        });
+
+        //responsive table
+        var resizeTables = function () {
+            if ($(window).width() < 767) { hideCol(false); }
+            else if ($(window).width() > 767) { hideCol(true); }
+        };
+
+        function hideCol(bool) {
+            for (var i = 3; i < 9; i++) {
+                oTable.fnSetColumnVis(i, bool);
+            }
         }
+
+        $(window).load(resizeTables);
+        $(window).bind("resize", resizeTables);
+
+        //Initialize Reassign Modal Template
+        initReassignTemplate();
     });
 
-    //responsive table
-    var resizeTables = function () {
-        if ($(window).width() < 767) { hideCol(false); }
-        else if ($(window).width() > 767) { hideCol(true); }
-    };
+    function initReassignTemplate() {
+        var source = $("#modal-template").html();
+        var template = Handlebars.compile(source);
 
-    function hideCol(bool) {
-        for (var i = 3; i < 9; i++) {
-            oTable.fnSetColumnVis(i, bool);
-        }
+        $.ajax({
+            type: "POST",
+            url: "Includes/ajax/agent.aspx",
+            success: function (response, textStatus, jqXHR) {
+                var context = { agents: eval(response) };
+                $("#modal-form").html(template(context));
+                $(".chzn-select").select2();
+            }
+        });
+
+        $("#dataTables").on("click", ".btn-reassign", function () {
+            var idagent = $(this).closest(".btn-group").data("idagent");
+            var idlead = $(this).closest(".btn-group").data("idlead");
+            
+            ProcessLead(idlead, idagent);
+        });
     }
 
-    $(window).load(resizeTables);
-    $(window).bind("resize", resizeTables);
+    function ProcessLead(idlead, idagent) {
+       $("#modal-btn-submit").off();
+        $("#modal-btn-submit").on("click", function () {
+            //lets remove the idwebsite prefix from idagent
+            $.ajax({
+                url: "Includes/ajax/leads.aspx",
+                data: {
+                    "action": 'Reassign',
+                    "params": JSON.stringify(
+                        {
+                            'idlead': idlead,
+                            'idagent': $("#drdAgents").val()
+                        })
+                },
+                success: function () {
+                    oTable.fnReloadAjax();
+                    $("#modal-form").modal('hide');
+                }
+            });
+        });
 
-    //Initialize Reassign Modal Template
-    initReassignTemplate();
-});
+        $('#drdAgents').val(idagent).trigger('chosen:updated');
+        $("#drdAgents").select2("val", idagent);
+        $("#modal-form").modal('show');
 
-function initReassignTemplate() {
-    var source = $("#modal-template").html();
-    var template = Handlebars.compile(source);
+    }
 
-    $.ajax({
-        type: "POST",
-        url: "Includes/ajax/agent.aspx",
-        success: function (response, textStatus, jqXHR) {
-            var context = { agents: eval(response) };
-            $("#modal-form").html(template(context));
-            $(".chzn-select").select2();
-        }
-    });  
-}
+
+
+
+
 
 </script> 
     

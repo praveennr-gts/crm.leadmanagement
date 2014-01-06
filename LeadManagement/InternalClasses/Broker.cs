@@ -123,7 +123,16 @@ namespace Gabriels.CRM.LeadManagement
                                                                      "IdListing"
                                                                  });
 
-                agents.AddRange(eneResult.Select(ENERecord => new KeyValuePair<string, string>(Convert.ToString(ENERecord["IdListing"]), Convert.ToString(ENERecord["Agent1Name"]))));
+                foreach(Dictionary<string, string> record in eneResult)
+                {
+                    string idAgent = Convert.ToString(record["IdListing"]);
+                    if(!String.IsNullOrEmpty(idAgent))
+                    {
+                        string[] parts = idAgent.Split('-');
+                        idAgent  = (parts.Length > 3) ? String.Format("{0}-{1}", parts[2], parts[3]):idAgent;
+                    }
+                    agents.Add(new KeyValuePair<string, string>(idAgent, Convert.ToString(record["Agent1Name"])));
+                }
                 agents = agents.OrderBy(A => A.Value).ToList();
             }
             return agents;
