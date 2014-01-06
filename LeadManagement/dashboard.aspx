@@ -67,7 +67,7 @@
                                 <th><div>Contact Listings</div></th>
                                 <th><div>Saved Listings</div></th>
                                 <th><div>Saved Searches</div></th>
-                                <th style="width: 40px"></th>
+                                <th style="width: 148px"></th>
                             </tr>
                         </thead>
                         <tbody></tbody>
@@ -109,13 +109,15 @@
   </div>
 </script>
 
-<script id="entry-template" type="text/x-handlebars-template">
+<script id="action-template" type="text/x-handlebars-template">
     <div class="btn-group">
-        <button class="btn btn-xs btn-default dropdown-toggle" data-toggle="dropdown"><i class="icon-cog"></i></button>
+        <button class="btn btn-default"><i class="icon-cog"></i> Follow-Up</button>
+        <button class="btn btn-default dropdown-toggle" data-toggle="dropdown"><span class="caret"></span></button>
         <ul class="dropdown-menu">
-            {{#each actions}}
-            <li><a href="#" onclick="ProcessLead('{{action}}', {{idlead}}, '{{idagent}}')">{{action}}</a></li>
-            {{/each}}
+            <li><a href="#">Email Sent</a></li>
+            <li><a href="#">Called</a></li>
+            <li class="divider"></li>
+            <li><a href="#">Reassign</a></li>
         </ul>
     </div>
 </script>
@@ -168,7 +170,7 @@
 }
 
 $(document).ready(function () {
-    var source = $("#entry-template").html();
+    var source = $("#action-template").html();
     var template = Handlebars.compile(source);
     //        var context = { actions: [{ action: "Follow-up" }, { action: "Reassign"}] };
 
