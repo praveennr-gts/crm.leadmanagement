@@ -63,7 +63,7 @@
                                 <th><div>Email</div></th>
                                 <th><div>Phone</div></th>
                                 <th><div>Last Active</div></th>
-                                <th><div>Status</div></th>
+                                <th><div>Agent Name</div></th>
                                 <th><div>Contact Listings</div></th>
                                 <th><div>Saved Listings</div></th>
                                 <th><div>Saved Searches</div></th>
@@ -170,11 +170,12 @@ $(document).ready(function () {
     //        Handlebars.registerHelper('action', function () {
     //            return new Handlebars.SafeString("<a  href=javascript:ProcessLead('" + this.action + "')>" + this.action + "</a>");
     //        });
-    var context ;
+    var context;
 
     var oTable = $("#dataTables table").dataTable({
         "bJQueryUI": false,
         "bAutoWidth": false,
+        "bLengthChange": false,
         "sPaginationType": "full_numbers",
         "sDom": "<\"table-header\"fl>t<\"table-footer\"ip>",
         "bServerSide": false,
@@ -184,6 +185,7 @@ $(document).ready(function () {
                 map = {};
                 map["aaData"] = json;
                 fnCallback(map);
+                $(".area-top .sparkline-box h4.blue").contents().last()[0].textContent = "[" + json.length + "]";
             })
         },
         "aoColumns": [
@@ -191,7 +193,7 @@ $(document).ready(function () {
                 { "mData": "Email" },
                 { "mData": "Phone" },
                 { "mData": "LastActive" },
-                { "mData": "LeadStatus" },
+                { "mData": "ContactNameAgent" },
                 { "mData": "ContactListingsCount" },
                 { "mData": "SavedListingsCount" },
                 { "mData": "SavedSearchesCount" },
@@ -200,12 +202,13 @@ $(document).ready(function () {
         "aoColumnDefs": [
                 { "bSearchable": false, "aTargets": [1, 2, 3, 4, 5, 6, 7, 8] },
                 { "bSortable": false, "aTargets": [1, 2, 8] },
-		        { "sClass": "center", "aTargets": [4, 5, 6, 7] }
+		        { "sClass": "center", "aTargets": [5, 6, 7] }
 	        ],
         "fnRowCallback": function (nRow, aData, iDisplayIndex, iDisplayIndexFull) {
             $('td:eq(0)', nRow).html('<a href="detail.aspx?id=' + aData.IdUser + '">' + aData.Name + '</a>');
             context = { actions: [{ action: "Follow-up", idlead: aData.IdLead }, { action: "Reassign", idlead: aData.IdLead}] };
             $('td:eq(8)', nRow).html(template(context));
+            if (aData[4] == null) { $('td:eq(4)', nRow).html('[unassigned]'); }
         }
     });
 

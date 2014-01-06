@@ -12,9 +12,11 @@
 #mulAccounts .select2-dropdown-open .select2-choice div b { background-position: -18px 5px; } 
  
 /* Dashboard */
+.sorting_asc, .sorting_desc { background-clip: padding-box; } /* display border on ascending & descending thead in firefox */
+
 .dropdown-menu { right: 0; left: auto; }
 
-
+/* myleads */
  .myleads {
       line-height: 20px;
     list-style: none outside none;
