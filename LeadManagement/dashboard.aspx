@@ -238,7 +238,7 @@
             });
         });
 
-        $('#drdAgents').val(idagent).trigger('chosen:updated');
+      
         $("#drdAgents").select2("val", idagent);
         $("#modal-form").modal('show');
 
