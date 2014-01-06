@@ -141,7 +141,7 @@
                     //lets remove the idwebsite prefix from idagent
                     var arrIdAgentParts = idagent.split('-');
                     if (arrIdAgentParts.length > 3) {
-                        idagent = arrIdAgentParts[2] + "-" + arrIdAgentParts[2];
+                        idagent = arrIdAgentParts[2] + "-" + arrIdAgentParts[3];
                     }
                     var params = { 'idlead': idlead, 'idagent': idagent };
                     $.ajax({
