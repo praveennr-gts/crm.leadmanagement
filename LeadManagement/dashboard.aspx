@@ -77,7 +77,9 @@
         </div>
     </div>
 </div>
-<div id="modal-form" class="modal fade"></div>
+
+<div id="modal-form" class="modal fade">&nbsp;</div>
+
 <script  id="modal-template" type="text/x-handlebars-template">
   <div class="modal-dialog">
     <div class="modal-content">
@@ -89,10 +91,10 @@
         <form class="form-horizontal fill-up separate-sections" >
           <div id="agents">
             <label>Agent</label>
-             <select class="chzn-select" id="drdAgents">
+             <select class="chzn-select" id="drdAgents" name="Agents" >
               {{#each agents}}
                 <option value="{{Key}}">{{Value}}</li>
-              {{/each}}
+              {{/each}}    
              </select>
           </div>
           <div class="divider"><span></span></div>
@@ -101,7 +103,7 @@
       </div>
       <div class="modal-footer">
         <button class="btn btn-default" data-dismiss="modal">Cancel</button>
-        <button class="btn btn-blue" onclick="ProcessLead('SubmitReassign','{{idlead}}', $('#drdAgents').val())">Reassign</button>
+        <button class="btn btn-blue" id="modal-btn-submit">Reassign</button>
       </div>
     </div>
   </div>
@@ -112,51 +114,54 @@
         <button class="btn btn-xs btn-default dropdown-toggle" data-toggle="dropdown"><i class="icon-cog"></i></button>
         <ul class="dropdown-menu">
             {{#each actions}}
-            <li><a href="#" onclick="ProcessLead('{{action}}', {{idlead}})">{{action}}</a></li>
+            <li><a href="#" onclick="ProcessLead('{{action}}', {{idlead}}, '{{idagent}}')">{{action}}</a></li>
             {{/each}}
         </ul>
     </div>
 </script>
+
+
+
             
 <script type="text/javascript">
     function ProcessLead(action, idlead, idagent) {
+
+        $("#modal-btn-submit").off();
+        $("#modal-btn-submit").on("click", function () {
+            //lets remove the idwebsite prefix from idagent
+            var arrIdAgentParts = $('#drdAgents').val().split('-');
+            var id = idagent;
+
+            if (arrIdAgentParts.length > 3) {
+                id = arrIdAgentParts[2] + "-" + arrIdAgentParts[3];
+            }
+
+            console.log(id);
+
+            $.ajax({
+                url: "Includes/ajax/leads.aspx",
+                data: {
+                    "action": 'Reassign',
+                    "params": JSON.stringify(
+                        {
+                            'idlead': idlead,
+                            'idagent': id
+                        })
+                },
+                success: function () {
+                    $("#modal-form").modal('hide');
+                }
+            });
+        });
+        
         switch(action) {
             case 'Reassign':
                 {
-                    var source = $("#modal-template").html();
-                    var template = Handlebars.compile(source);
-
-                    $.ajax({ type: "POST",
-                        url: "Includes/ajax/agent.aspx",
-                        success: function (response, textStatus, jqXHR) {
-                            var context = { agents: eval(response), idlead: idlead };
-                            $("#modal-form").html(template(context));
-                            $("#modal-form").modal('show');
-                        }
-                    });
+                    console.log(idagent);
+                    $('#drdAgents').val(idagent).trigger('chosen:updated');
+                    $("#modal-form").modal('show');
                     break;
-                }
-            case 'SubmitReassign':
-                {
-                    //lets remove the idwebsite prefix from idagent
-                    var arrIdAgentParts = idagent.split('-');
-                    if (arrIdAgentParts.length > 3) {
-                        idagent = arrIdAgentParts[2] + "-" + arrIdAgentParts[3];
-                    }
-                    var params = { 'idlead': idlead, 'idagent': idagent };
-                    $.ajax({
-                        url: "Includes/ajax/leads.aspx",
-                        data: {
-                            "action": 'Reassign',
-                            "params": JSON.stringify(params)
-                        },
-                        success: function () {
-                            $("#modal-form").modal('hide');
-                        }
-                    });
-                    break;
-                }
-                
+                }                
         }
        
         
@@ -206,7 +211,7 @@ $(document).ready(function () {
 	        ],
         "fnRowCallback": function (nRow, aData, iDisplayIndex, iDisplayIndexFull) {
             $('td:eq(0)', nRow).html('<a href="detail.aspx?id=' + aData.IdUser + '">' + aData.Name + '</a>');
-            context = { actions: [{ action: "Follow-up", idlead: aData.IdLead }, { action: "Reassign", idlead: aData.IdLead}] };
+            context = { actions: [{ action: "Follow-up", idlead: aData.IdLead }, { action: "Reassign", idlead: aData.IdLead, idagent: aData.ContactIdAgent}] };
             $('td:eq(8)', nRow).html(template(context));
             if (aData[4] == null) { $('td:eq(4)', nRow).html('[unassigned]'); }
         }
@@ -227,8 +232,24 @@ $(document).ready(function () {
     $(window).load(resizeTables);
     $(window).bind("resize", resizeTables);
 
+    //Initialize Reassign Modal Template
+    initReassignTemplate();
 });
 
+function initReassignTemplate() {
+    var source = $("#modal-template").html();
+    var template = Handlebars.compile(source);
+
+    $.ajax({
+        type: "POST",
+        url: "Includes/ajax/agent.aspx",
+        success: function (response, textStatus, jqXHR) {
+            var context = { agents: eval(response) };
+            $("#modal-form").html(template(context));
+            $(".chzn-select").select2();
+        }
+    });  
+}
 
 </script> 
     

@@ -124,6 +124,7 @@ namespace Gabriels.CRM.LeadManagement
                                                                  });
 
                 agents.AddRange(eneResult.Select(ENERecord => new KeyValuePair<string, string>(Convert.ToString(ENERecord["IdListing"]), Convert.ToString(ENERecord["Agent1Name"]))));
+                agents = agents.OrderBy(A => A.Value).ToList();
             }
             return agents;
         }
