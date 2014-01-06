@@ -29,6 +29,7 @@ namespace LeadManagement.Includes.ajax
                         if (broker.Exists())
                         {
                             Session["CRM_LoginUser"] = broker;
+                            Session["CRM_LoginUser_Agents"] = broker.GetAgents();
                             result = true;
                         }
                     }
@@ -38,6 +39,7 @@ namespace LeadManagement.Includes.ajax
                         if (agent.Exists())
                         {
                             Session["CRM_LoginUser"] = agent;
+                            Session["CRM_LoginUser_Agents"] = agent.GetAgents();
                             result = true;
                         }
                     }

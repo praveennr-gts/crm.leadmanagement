@@ -78,13 +78,12 @@
     </div>
 </div>
 <div id="modal-form" class="modal fade"></div>
-
 <script  id="modal-template" type="text/x-handlebars-template">
   <div class="modal-dialog">
     <div class="modal-content">
       <div class="modal-header">
         <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
-        <h6 id="modal-formLabel">Modal Heading</h6>
+        <h6 id="modal-formLabel">Reassign Lead</h6>
       </div>
       <div class="modal-body">
         <form class="form-horizontal fill-up separate-sections" >
@@ -97,7 +96,6 @@
              </select>
           </div>
           <div class="divider"><span></span></div>
-          <input type = "hidden" id="idagent"/>
           <input type="hidden" id="idlead"/>
         </form>
       </div>
@@ -140,6 +138,11 @@
                 }
             case 'SubmitReassign':
                 {
+                    //lets remove the idwebsite prefix from idagent
+                    var arrIdAgentParts = idagent.split('-');
+                    if (arrIdAgentParts.length > 3) {
+                        idagent = arrIdAgentParts[2] + "-" + arrIdAgentParts[2];
+                    }
                     var params = { 'idlead': idlead, 'idagent': idagent };
                     $.ajax({
                         url: "Includes/ajax/leads.aspx",
@@ -148,7 +151,7 @@
                             "params": JSON.stringify(params)
                         },
                         success: function () {
-                           $("#modal-form").modal('hide');
+                            $("#modal-form").modal('hide');
                         }
                     });
                     break;

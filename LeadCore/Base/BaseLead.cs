@@ -35,6 +35,11 @@ namespace Gabriels.CRM.LeadCore
         public string ContactIdAgent { get; set; }
 
         /// <summary>
+        /// The IdAgent that has to be contacted with the lead
+        /// </summary>
+        public string ContactNameAgent { get; set; }
+
+        /// <summary>
         /// The IdRecord (can be IdListing, IdAgent or IdBroker depending from where the lead was sent)
         /// </summary>
         public string IdRecord { get; set; }

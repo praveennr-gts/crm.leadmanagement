@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Net;
 using System.Web;
 using Gabriels.CRM.LeadCore.Exceptions;
@@ -10,10 +11,15 @@ namespace Gabriels.CRM.LeadManagement
         protected PageAction Action { get; set; }
         protected ActionParams ActionParameters { get; set; }
         protected LoginUser curLoginUser
-           
         {
             get { return (HttpContext.Current.Session["CRM_LoginUser"] != null) ? (LoginUser)(HttpContext.Current.Session["CRM_LoginUser"]) : null; }
         }
+
+        public List<KeyValuePair<string, string>> curLoginUserAgents
+        {
+            get { return (HttpContext.Current.Session["CRM_LoginUser_Agents"] != null) ? (List<KeyValuePair<string, string>>)(HttpContext.Current.Session["CRM_LoginUser_Agents"]) : null; }
+        }
+
         protected override void OnInit(EventArgs e)
         {
             base.OnInit(e);
@@ -22,6 +28,14 @@ namespace Gabriels.CRM.LeadManagement
                 //set error 500
                 HandleError((int) HttpStatusCode.InternalServerError, "Unauthorized user");
             }
+            else
+            {
+                //should we try to get them since at this point curLoginUser is not null?
+                if (curLoginUserAgents == null)
+                    Session["CRM_LoginUser_Agents"] = curLoginUser.GetAgents();
+
+            }
+           
             if (HttpContext.Current == null)
             {
                  ExceptionLogger.LogException(new CRMException("OnLoad BaseAjaxPage - No Context"));

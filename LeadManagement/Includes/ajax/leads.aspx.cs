@@ -20,9 +20,43 @@ namespace LeadManagement.Includes.ajax
                 {
                     case PageAction.ViewAll:
                         {
-                             List<Lead> myleads = curLoginUser.GetLeads();
-                             returnValue = LeadManagementHelper.Serialize(myleads.ToArray());
-                             break;
+                            List<Lead> myleads = curLoginUser.GetLeads();
+                            List<KeyValuePair<string, string>> myagents = curLoginUserAgents;
+
+                            // //SUCH A COMPLEX and NICE  CODE TO COMMENT - RENO style ;) 
+                            // List<Lead> namedLeads = new List<Lead>();
+                            // //Using LINQ I will first group my leads but ContactIdAgent, then lookup 
+                            // //the name in the curLoginUserAgents list and assign the name 
+                            // //to lead's  new property ContactNameAgent 
+
+                            // var grouppedLeads = (from l in myleads
+                            //                    group l by l.ContactIdAgent
+                            //                    into grpLead
+                            //                    select grpLead).ToList();
+                            
+                            ////look up the name for each lead
+                            //foreach(IGrouping<string, Lead> group in grouppedLeads )
+                            //{
+                            //    foreach(Lead lead in group)
+                            //    {
+                            //        //lookup the name by ContactIdAgent
+                            //        KeyValuePair<string, string> kvpIdName =
+                            //            curLoginUserAgents.FindAll(A => A.Key==lead.ContactIdAgent).FirstOrDefault();
+                            //        lead.ContactNameAgent = kvpIdName.Value;
+                            //        //get all leads back to list for serialization
+                            //        namedLeads.Add(lead);
+                            //    }
+                            //}
+
+                            foreach(Lead lead in myleads)
+                            {
+                                KeyValuePair<string, string> kvpIdName =
+                                        curLoginUserAgents.FindAll(A => A.Key==lead.ContactIdAgent).FirstOrDefault();
+                                lead.ContactNameAgent = kvpIdName.Value;
+                            }
+                            returnValue = LeadManagementHelper.Serialize(myleads.ToArray());
+                            break;
+
                         }
                         case PageAction.Detail:
                         {
