@@ -20,7 +20,7 @@
     <ul class="list-inline pull-right sparkline-box">
 
         <li class="sparkline-row">
-        <h4 class="blue"><span>Total Leads</span>[COUNT]</h4>
+        <h4 class="blue"><span>Total Leads</span>COUNT</h4>
         </li>
     </ul>
     </div>
@@ -185,7 +185,7 @@ $(document).ready(function () {
                 map = {};
                 map["aaData"] = json;
                 fnCallback(map);
-                $(".area-top .sparkline-box h4.blue").contents().last()[0].textContent = "[" + json.length + "]";
+                $(".area-top .sparkline-box h4.blue").contents().last()[0].textContent = json.length;
             })
         },
         "aoColumns": [
