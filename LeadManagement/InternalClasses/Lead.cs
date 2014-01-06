@@ -60,6 +60,7 @@ namespace Gabriels.CRM.LeadManagement
         public Lead()
         {
         }
+
         public void SetContactListings(){
              //
              if (this.IdLead > 0)

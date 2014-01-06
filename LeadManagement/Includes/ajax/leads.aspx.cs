@@ -69,8 +69,9 @@ namespace LeadManagement.Includes.ajax
                                     HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized lead");
                                 }
                                 lead.SetContactListings();
-                                lead.SetSavedEntries(EntryType.Listing, curLoginUser.WebsiteUrl);
-                                lead.SetSavedEntries(EntryType.Search, curLoginUser.WebsiteUrl);
+                                lead.SetSavedEntries(EntryType.Listing, curLoginUser.Website.WebsiteUrl);
+                                lead.SetSavedEntries(EntryType.Search, curLoginUser.Website.WebsiteUrl);
+
                 
                                 returnValue = LeadManagementHelper.Serialize(lead);
                             }

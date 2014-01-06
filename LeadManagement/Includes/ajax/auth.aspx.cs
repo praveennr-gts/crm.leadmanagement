@@ -5,7 +5,7 @@ using Gabriels.CRM.LeadCore.Utilities;
 
 namespace LeadManagement.Includes.ajax
 {
-    public partial class auth : System.Web.UI.Page
+    public class auth : System.Web.UI.Page
     {
         protected void Page_Load(object sender, EventArgs e)
         {

@@ -21,9 +21,7 @@ namespace Gabriels.CRM.LeadManagement
         List<Listing> GetListingsByIds(string Ids); 
         bool ProcessAction(PageAction Action, ActionParams Parameters);
         List<KeyValuePair<string, string>> GetAgents(); 
-
-        int IdWebsite { get;  }
-        string WebsiteUrl { get;  }
+        Website Website { get; }
     }
 
     public class Agent : LoginUser
@@ -56,19 +54,25 @@ namespace Gabriels.CRM.LeadManagement
             get { return !_EneAgent.ContainsKey("Agent1Name") ? "" : Convert.ToString(_EneAgent["Agent1Name"]); }
             set { }
         }
-       
+
+        public string AgentEmail
+        {
+            get { return !_EneAgent.ContainsKey("Agent1Email") ? "" : Convert.ToString(_EneAgent["Agent1Email"]); }
+            set { }
+        }
+
         private Dictionary<string, string> _EneAgent { get; set; }
 
-        private Website _Website;
+      
 
         public Listing GetListing(string IdListing)
         {
-            return ListingController.GetListing(IdListing, this.WebsiteUrl);
+            return ListingController.GetListing(IdListing, this._Website.WebsiteUrl);
         }
 
         public List<Listing> GetListingsByIds(string Ids)
         {
-            return ListingController.GetListingsByIds(Ids, this.WebsiteUrl);
+            return ListingController.GetListingsByIds(Ids, this._Website.WebsiteUrl);
         }
 
         public bool ProcessAction(PageAction Action, ActionParams Parameters)
@@ -84,9 +88,12 @@ namespace Gabriels.CRM.LeadManagement
             _agents.Add(new KeyValuePair<string, string>(this.IdAgent, this.AgentName));
             return _agents;
         }
-
-        public int IdWebsite { get { return _Website.IdWebsite; } }
-        public string WebsiteUrl { get { return _Website.WebsiteUrl; }         }
+        
+        private Website _Website;
+        public Website Website
+        {
+            get { return _Website; }
+        }
 
         public int IdAccountGroup
         {
@@ -107,7 +114,7 @@ namespace Gabriels.CRM.LeadManagement
         {
             this.IdAgent = IdAgent;
             _Website = Website;
-            EndecaAgentId = String.Format("{0}-a-{1}", IdWebsite, IdAgent);
+            EndecaAgentId = String.Format("{0}-a-{1}", _Website.IdWebsite, IdAgent);
             EndecaUtility.SetConnection(BaseConfiguration.ENEHostName, BaseConfiguration.ENEPort);
             _EneAgent = EndecaUtility.GetRecord(EndecaAgentId);
         }
@@ -124,7 +131,7 @@ namespace Gabriels.CRM.LeadManagement
 
         public List<Listing> GetListings()
         {
-            return ListingController.GetAgentActiveListings(this.EndecaAgentId, this.WebsiteUrl);
+            return ListingController.GetAgentActiveListings(this.EndecaAgentId, this._Website.WebsiteUrl);
         }
 
         public string GetName()

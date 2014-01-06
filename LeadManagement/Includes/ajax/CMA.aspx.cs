@@ -1,0 +1,72 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Net;
+using System.Net.Mail;
+using Gabriels.CRM.LeadManagement;
+using Nustache.Core;
+
+namespace LeadManagement.Includes.ajax
+{
+    public class CMA : BaseAjaxPage
+    {
+        protected void Page_Load(object Sender, EventArgs E)
+        {
+            //competitive market analysis
+            //example of url to call
+            //http://crm-management-local.gabriels.net/includes/ajax/cma.aspx?params={%22idlistings%22:%22205-l-660-21439326,205-l-660-21338481%22,%20%22idagent%22:%22660-4029337%22,%22idlead%22:73}
+            
+            if (String.IsNullOrEmpty(ActionParameters.idlistings) || 
+                String.IsNullOrEmpty(ActionParameters.idagent) ||
+                ActionParameters.idlead <= 0)
+            {
+                HandleError((int)HttpStatusCode.InternalServerError, "Invalid call");
+                return;
+            }
+
+            //we need to get email for agent based on the idagent passed
+            string idAgent = ActionParameters.idagent;
+            Agent agent = new Agent(idAgent, curLoginUser.Website);
+            if(!agent.Exists() )
+            {
+                HandleError((int)HttpStatusCode.InternalServerError, "Bad Agent Id");
+                return;
+            }
+            Lead lead = curLoginUser.GetLead(ActionParameters.idlead);
+            if (!lead.Valid)
+            {
+                HandleError((int) HttpStatusCode.InternalServerError, "Unauthorized lead");
+                return;
+            }
+          
+            if(String.IsNullOrEmpty(agent.AgentEmail))
+            {
+                HandleError((int)HttpStatusCode.InternalServerError, "No Email found on Agent record");
+                return;
+            }
+           
+            if (String.IsNullOrEmpty(lead.Email))
+            {
+                HandleError((int)HttpStatusCode.InternalServerError, "No Email found on Lead");
+                return;
+            }
+
+            Dictionary<string, List<Listing>> renderListings = new Dictionary<string, List<Listing>>();
+            List<Listing> listings = curLoginUser.GetListingsByIds(ActionParameters.idlistings);
+            renderListings.Add("Listings", listings);
+            string message =
+                Nustache.Core.Render.FileToString(
+                    System.Web.HttpContext.Current.Server.MapPath("~/includes/templates/IndexListing.nustache"),
+                    renderListings);
+            
+
+            //SmtpClient smtpClient = MailUtility.GetSmtpClient();
+            //MailMessage mailMessage = MailUtility.GetMailMessage(agent.AgentEmail, lead.Email, "CMA", message, lead.Name);
+            //smtpClient.Send(mailMessage);
+
+            Response.Write(message);
+           
+            
+            
+        }
+    }
+}

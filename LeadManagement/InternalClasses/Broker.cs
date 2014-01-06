@@ -25,17 +25,14 @@ namespace Gabriels.CRM.LeadManagement
             return _EneBroker.Count > 0;
         }
 
-
-        private Website _Website;
-
         public Listing GetListing(string IdListing)
         {
-            return ListingController.GetListing(IdListing, this.WebsiteUrl);
+            return ListingController.GetListing(IdListing, this._Website.WebsiteUrl);
         }
 
         public List<Listing> GetListingsByIds(string Ids)
         {
-            return ListingController.GetListingsByIds(Ids, this.WebsiteUrl);
+            return ListingController.GetListingsByIds(Ids, this._Website.WebsiteUrl);
         }
 
         public bool ProcessAction(PageAction Action, ActionParams Parameters)
@@ -57,11 +54,10 @@ namespace Gabriels.CRM.LeadManagement
            return false;
 
         }
-        public int IdWebsite { get { return _Website.IdWebsite; }
-            set { }
-        }
-        public string WebsiteUrl { get { return _Website.WebsiteUrl; }
-            set { }
+        private Website _Website;
+        public Website Website
+        {
+            get { return _Website; }
         }
 
         public int IdAccountGroup
@@ -93,7 +89,7 @@ namespace Gabriels.CRM.LeadManagement
         public Broker(int IdAccount, Website Website)
         {
             _Website = Website;
-            string EndecaAccountId = String.Format("{0}-b-{1}", this.IdWebsite, IdAccount);                       
+            string EndecaAccountId = String.Format("{0}-b-{1}", this.Website.IdWebsite, IdAccount);                       
             EndecaUtility.SetConnection(BaseConfiguration.ENEHostName, BaseConfiguration.ENEPort);
             _EneBroker = EndecaUtility.GetRecord(EndecaAccountId, "IdListing", RecordType.Broker);
         }
@@ -153,7 +149,7 @@ namespace Gabriels.CRM.LeadManagement
 
         public List<Listing> GetListings()
         {
-            return ListingController.GetBrokerActiveListings(this.EndecaBrokerId, this.WebsiteUrl);
+            return ListingController.GetBrokerActiveListings(this.EndecaBrokerId, this.Website.WebsiteUrl);
         }
 
     }
