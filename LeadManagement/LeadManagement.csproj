@@ -175,7 +175,6 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="Includes\templates\IndexListing.nustache" />
-    <None Include="Includes\templates\LeadListings.nustache" />
   </ItemGroup>
   <Import Project="$(MSBuildBinPath)\Microsoft.CSharp.targets" />
   <Import Project="$(MSBuildExtensionsPath32)\Microsoft\VisualStudio\v10.0\WebApplications\Microsoft.WebApplication.targets" />

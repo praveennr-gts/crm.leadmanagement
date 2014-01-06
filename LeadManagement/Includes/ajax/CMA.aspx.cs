@@ -62,7 +62,9 @@ namespace LeadManagement.Includes.ajax
             //SmtpClient smtpClient = MailUtility.GetSmtpClient();
             //MailMessage mailMessage = MailUtility.GetMailMessage(agent.AgentEmail, lead.Email, "CMA", message, lead.Name);
             //smtpClient.Send(mailMessage);
-
+            Response.Write("From:" + agent.AgentName + "|" + agent.AgentEmail + "<br/>");
+            Response.Write("To:" + lead.Name + "|" + lead.Email + "<br/>");
+            Response.Write("Message:" + "<br/>");
             Response.Write(message);
            
             
