@@ -55,7 +55,7 @@
             </div>
 
             <div class="box-content">
-                <div id="dataTables">
+                <div id="myLeads">
                     <table cellpadding="0" cellspacing="0" border="0">
                         <thead>
                             <tr>
@@ -75,6 +75,30 @@
                 </div>
             </div>   
         </div>
+
+        <div class="box">
+            <div class="box-header">
+                <span class="title"> My Listings</span>
+            </div>
+
+            <div class="box-content">
+                <div id="myListings">
+                    <table cellpadding="0" cellspacing="0" border="0">
+                        <thead>
+                            <tr>
+                                <th style="width: 40px"></th>
+                                <th><div>Listing Id</div></th>
+                                <th><div>Property Thumbnail</div></th>
+                                <th><div>Address</div></th>
+                                <th><div>Zip Code</div></th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>   
+        </div>
+
     </div>
 </div>
 
@@ -129,14 +153,14 @@
             
 <script type="text/javascript">
 
-    var oTable;
+    var myLeads, myListings;
 
     $(document).ready(function () {
         var source = $("#action-template").html();
         var template = Handlebars.compile(source);
         var context;
 
-        oTable = $("#dataTables table").dataTable({
+        myLeads = $("#myLeads table").dataTable({
             "bJQueryUI": false,
             "bAutoWidth": false,
             "bLengthChange": false,
@@ -176,6 +200,39 @@
             }
         });
 
+        myListings = $("#myListings table").dataTable({
+            "bJQueryUI": false,
+            "bAutoWidth": false,
+            "bLengthChange": false,
+            "sPaginationType": "full_numbers",
+            "sDom": "<\"table-header\"fl>t<\"table-footer\"ip>",
+            "bServerSide": false,
+            "sAjaxSource": "/Includes/ajax/listings.aspx",
+            "fnServerData": function (sSource, aoData, fnCallback) {
+                $.getJSON(sSource, aoData, function (json) {
+                    map = {};
+                    map["aaData"] = json;
+                    fnCallback(map);
+                })
+            },
+            "aoColumns": [
+                { "mData": null },
+                { "mData": "IdListing" },
+                { "mData": "PropertyThumbnail" },
+                { "mData": "Address" },
+                { "mData": "AddrZip" }
+            ],
+            "aoColumnDefs": [
+                { "bSearchable": false, "aTargets": [0, 2, 3, 4] },
+                { "bSortable": false, "aTargets": [0, 2, 3] }
+            ],
+            "fnRowCallback": function (nRow, aData, iDisplayIndex, iDisplayIndexFull) {
+                $('td:eq(0)', nRow).html('<input type="checkbox" class="icheck" id="' + aData.IdListing + '">');
+                $('td:eq(2)', nRow).html('<a href="' + aData.PropertyThumbnail + '" target="_blank">' + aData.PropertyThumbnail + '</a>');
+                $('td:eq(3)', nRow).html('<a href="' + aData.SeoURL + '" target="_blank">' + aData.Address + '</a>');
+            }
+        });
+
         //responsive table
         var resizeTables = function () {
             if ($(window).width() < 767) { hideCol(false); }
@@ -184,7 +241,7 @@
 
         function hideCol(bool) {
             for (var i = 3; i < 9; i++) {
-                oTable.fnSetColumnVis(i, bool);
+                myLeads.fnSetColumnVis(i, bool);
             }
         }
 
@@ -209,7 +266,7 @@
             }
         });
 
-        $("#dataTables").on("click", ".btn-reassign", function () {
+        $("#myLeads").on("click", ".btn-reassign", function () {
             var idagent = $(this).closest(".btn-group").data("idagent");
             var idlead = $(this).closest(".btn-group").data("idlead");
             
@@ -232,7 +289,7 @@
                         })
                 },
                 success: function () {
-                    oTable.fnReloadAjax();
+                    myLeads.fnReloadAjax();
                     $("#modal-form").modal('hide');
                 }
             });
