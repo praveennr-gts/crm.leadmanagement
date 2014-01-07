@@ -242,22 +242,18 @@
         });
 
         //responsive table
+        var checkRes = true;
         var resizeTables = function () {
             if ($(window).width() < 767) {
-                setCol(myLeads, [3, 4, 5, 6, 7, 8], false);
-                setCol(myListings, [2, 4], false);
+                checkRes = false;
             }
             else if ($(window).width() > 767) {
-                setCol(myLeads, [3, 4, 5, 6, 7, 8], true);
-                setCol(myListings, [2, 4], true);
+                checkRes = true
             }
-        };
 
-        function setCol(oTable, arr, bool) {
-            for (var i = 0; i < arr.length; i++) {
-                oTable.fnSetColumnVis(arr[i], bool);
-            }
-        }
+            setCol(myLeads, [3, 4, 5, 6, 7, 8], checkRes);
+            setCol(myListings, [2, 4], checkRes);
+        };
 
         $(window).load(resizeTables);
         $(window).bind("resize", resizeTables);
@@ -265,6 +261,12 @@
         //Initialize Reassign Modal Template
         initReassignTemplate();
     });
+
+    function setCol(oTable, arr, bool) {
+        for (var i = 0; i < arr.length; i++) {
+            oTable.fnSetColumnVis(arr[i], bool);
+        }
+    }
 
     function initReassignTemplate() {
         var source = $("#modal-template").html();
