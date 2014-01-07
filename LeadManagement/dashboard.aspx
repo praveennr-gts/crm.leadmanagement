@@ -64,9 +64,7 @@
                                 <th><div>Phone</div></th>
                                 <th><div>Last Active</div></th>
                                 <th><div>Agent Name</div></th>
-                                <th><div>Contact Listings</div></th>
-                                <th><div>Saved Listings</div></th>
-                                <th><div>Saved Searches</div></th>
+                                <th><div>Info</div></th>
                                 <th style="width: 148px"></th>
                             </tr>
                         </thead>
@@ -176,7 +174,31 @@
     {{/each}}
 </script>
 
-
+<script id="info-template" type="text/x-handlebars-template">
+    <ul class="action-nav-normal">
+        <li class="action-nav-button">
+        <a href="#" class="tip" title="Contact Listings">
+            <span class="icon-stack">
+              <i class="icon-home icon-stack-base icon-large"></i>
+              <i class="icon-file-alt"></i>
+            </span>
+        </a>
+        <span class="label label-black">{{ContactListingsCount}}</span>
+        </li>
+        <li class="action-nav-button">
+        <a href="#" class="tip" title="Saved Listings">
+            <i class="icon-comments-alt"></i>
+        </a>
+        <span class="label label-black">{{SavedListingsCount}}</span>
+        </li>
+        <li class="action-nav-button">
+        <a href="#" class="tip" title="Saved Searches">
+            <i class="icon-folder-open-alt"></i>
+        </a>
+        <span class="label label-black">{{SavedSearchesCount}}</span>
+        </li>
+    </ul>
+</script>
 
             
 <script type="text/javascript">
@@ -184,9 +206,11 @@
     var myLeads, myListings;
 
     $(document).ready(function () {
-        var source = $("#action-template").html();
-        var template = Handlebars.compile(source);
-        var context;
+        var infoSource = $("#info-template").html();
+        var infoTemplate = Handlebars.compile(infoSource);
+        var actionSource = $("#action-template").html();
+        var actionTemplate = Handlebars.compile(actionSource);
+        var actionContext, infoContext;
 
         myLeads = $("#myLeads table").dataTable({
             "bJQueryUI": false,
@@ -210,22 +234,26 @@
                 { "mData": "Phone" },
                 { "mData": "LastActive" },
                 { "mData": "ContactNameAgent" },
-                { "mData": "ContactListingsCount" },
-                { "mData": "SavedListingsCount" },
-                { "mData": "SavedSearchesCount" },
-                { "mData": null }
+                { "mData": null },
+            //                { "mData": "ContactListingsCount" },
+            //                { "mData": "SavedListingsCount" },
+            //                { "mData": "SavedSearchesCount" },
+                {"mData": null }
             ],
             "aoColumnDefs": [
-                { "bSearchable": false, "aTargets": [1, 2, 3, 4, 5, 6, 7, 8] },
-                { "bSortable": false, "aTargets": [1, 2, 8] },
-                { "sClass": "center", "aTargets": [5, 6, 7] }
+                { "bSearchable": false, "aTargets": [1, 2, 3, 4, 5, 6] },
+                { "bSortable": false, "aTargets": [1, 2, 5, 6] }
             ],
             "fnRowCallback": function (nRow, aData, iDisplayIndex, iDisplayIndexFull) {
                 $('td:eq(0)', nRow).html('<a href="detail.aspx?id=' + aData.IdUser + '">' + aData.Name + '</a>');
-                if ($('td', nRow).length == 9) {
-                    context = { row: [{ idlead: aData.IdLead, idagent: aData.ContactIdAgent}] };
-                    $('td:eq(8)', nRow).html(template(context));
+                if ($('td', nRow).length == 7) {
                     if (aData.ContactNameAgent == null) { $('td:eq(4)', nRow).html('[unassigned]'); }
+
+                    infoContext = { ContactListingsCount: aData.ContactListingsCount, SavedListingsCount: aData.SavedListingsCount, SavedSearchesCount: aData.SavedSearchesCount };
+                    $('td:eq(5)', nRow).html(infoTemplate(infoContext));
+
+                    actionContext = { row: [{ idlead: aData.IdLead, idagent: aData.ContactIdAgent}] };
+                    $('td:eq(6)', nRow).html(actionTemplate(actionContext));
                 }
             }
         });
@@ -272,14 +300,10 @@
         //responsive table
         var checkRes = true;
         var resizeTables = function () {
-            if ($(window).width() < 767) {
-                checkRes = false;
-            }
-            else if ($(window).width() > 767) {
-                checkRes = true
-            }
+            if ($(window).width() < 767) { checkRes = false; }
+            else if ($(window).width() > 767) { checkRes = true; }
 
-            setCol(myLeads, [3, 4, 5, 6, 7, 8], checkRes);
+            setCol(myLeads, [3, 4, 5, 6], checkRes);
             setCol(myListings, [2, 4], checkRes);
         };
 

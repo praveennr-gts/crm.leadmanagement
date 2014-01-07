@@ -1,20 +1,55 @@
 ﻿/*-------- CRM Custom Stylesheet --------*/ 
 
+ /* EXTRAS Font Awesome 3.2.1
+ * -------------------------- */
+/* Stacked and layered icon */
+.icon-stack {
+  position: relative;
+  display: inline-block;
+  width: 2em;
+  height: 2em;
+  line-height: 2em;
+  vertical-align: -35%;
+}
+.icon-stack [class^="icon-"],
+.icon-stack [class*=" icon-"] {
+  display: block;
+  text-align: center;
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  font-size: 1em;
+  line-height: inherit;
+  *line-height: 2em;
+}
+.icon-stack .icon-stack-base {
+  font-size: 2em;
+  *line-height: 1em;
+}
+
+
 /* Log In */
 #frm_login .input-group { margin-bottom: 15px; }
-#frm_login .parentFormfrm_login { height: 23px; line-height: 23px; }
-#frm_login .parentFormfrm_login:after { top: 30px; }
+    #frm_login .parentFormfrm_login { height: 23px; line-height: 23px; }
+    #frm_login .parentFormfrm_login:after { top: 30px; }
 
 #mulAccounts { padding-left: 35px; height: 36px; }
-#mulAccounts .select2-container { display: inline; }
-#mulAccounts .select2-container .select2-choice { height: 36px; line-height: 36px; }
-#mulAccounts .select2-container .select2-choice div b { background-position: 0 5px; }
-#mulAccounts .select2-dropdown-open .select2-choice div b { background-position: -18px 5px; } 
+    #mulAccounts .select2-container { display: inline; }
+    #mulAccounts .select2-container .select2-choice { height: 36px; line-height: 36px; }
+    #mulAccounts .select2-container .select2-choice div b { background-position: 0 5px; }
+    #mulAccounts .select2-dropdown-open .select2-choice div b { background-position: -18px 5px; } 
  
 /* Dashboard */
 .sorting_asc, .sorting_desc { background-clip: padding-box; } /* display border on ascending & descending thead in firefox */
 .dropdown-menu { right: 0; left: auto; }
 .thumb { max-width: 78px; max-height: 58px; }
+
+    /* Custom Font Awesome for  */
+    .action-nav-normal .action-nav-button a > span { display: inline-block; font-size: 38px; }
+    .action-nav-normal .action-nav-button a > span i { color: #808080; }
+    .action-nav-normal .action-nav-button a > span i.icon-large { font-size: 32px; }
+
+
 
 
 
@@ -28,4 +63,3 @@
   .myleads li {
      float: left;width: 12%;
  }
-
