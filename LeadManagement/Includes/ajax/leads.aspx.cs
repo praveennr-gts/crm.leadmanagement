@@ -58,7 +58,21 @@ namespace LeadManagement.Includes.ajax
                             break;
 
                         }
-                        case PageAction.Detail:
+                    case PageAction.AddLeadActivity:
+                        {
+                            Lead lead = curLoginUser.GetLead(ActionParameters.idlead);
+                            KeyValuePair<string, string> kvpIdName =
+                                       curLoginUserAgents.FindAll(A => A.Key == ActionParameters.idagent).FirstOrDefault();
+                            if (String.IsNullOrEmpty(kvpIdName.Key) || !lead.Valid || ActionParameters.activitytype <=0 )
+                            {
+                                //set error 500
+                                HandleError((int)HttpStatusCode.InternalServerError, "Invalid parameters");
+                            }
+
+                            curLoginUser.ProcessAction(PageAction.AddLeadActivity, ActionParameters);
+                            break;
+                        }
+                    case PageAction.Detail:
                         {
                             if (ActionParameters.idlead > 0)
                             {

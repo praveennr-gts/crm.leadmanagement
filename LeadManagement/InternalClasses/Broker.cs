@@ -43,6 +43,11 @@ namespace Gabriels.CRM.LeadManagement
                {
                    case PageAction.Reassign:
                    return LeadController.ReassignAgentLead(Parameters.idlead, Parameters.idagent);
+                       case PageAction.AddLeadActivity:
+                   return LeadController.AddLeadActivity(Parameters.idlead, Parameters.activitytype, Parameters.idagent,
+                                            String.IsNullOrEmpty(Parameters.idrecord) ? "" : Parameters.idrecord,
+                                            String.IsNullOrEmpty(Parameters.comments) ? "" : Parameters.comments);
+
                }
                
            }

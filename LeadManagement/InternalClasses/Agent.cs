@@ -1,11 +1,8 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Data;
-using System.Data.SqlClient;
-using System.Linq;
-using Gabriels.CRM.LeadCore;
-using Gabriels.CRM.LeadCore.Utilities;
 using Gabriels.CRM.LeadCore.Exceptions;
+using Gabriels.CRM.LeadCore.Utilities;
+
 
 
 namespace Gabriels.CRM.LeadManagement
@@ -77,6 +74,27 @@ namespace Gabriels.CRM.LeadManagement
 
         public bool ProcessAction(PageAction Action, ActionParams Parameters)
         {
+            //TODO: deside on the functionality - whether its supported by broker or agent or both - for now added in both
+            try
+            {
+                switch (Action)
+                {
+                    case PageAction.Reassign:
+                        return false;
+                    case PageAction.AddLeadActivity:
+                        return LeadController.AddLeadActivity(Parameters.idlead, Parameters.activitytype, Parameters.idagent,
+                                                 String.IsNullOrEmpty(Parameters.idrecord) ? "" : Parameters.idrecord,
+                                                 String.IsNullOrEmpty(Parameters.comments) ? "" : Parameters.comments);
+
+                }
+
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException("ProcessAction Agent ", ex));
+                return false;
+            }
+            return false;
             return false;
         }
 

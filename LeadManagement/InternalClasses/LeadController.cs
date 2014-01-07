@@ -88,6 +88,9 @@ namespace Gabriels.CRM.LeadManagement
           }
           return new Lead();
        }
+
+     
+        
         public static bool ReassignAgentLead(int IdLead, string IdAgent)
         {
             SqlParameter[] parameters = new SqlParameter[]
@@ -107,6 +110,30 @@ namespace Gabriels.CRM.LeadManagement
             }
             return false;
             
+        }
+
+        public static bool AddLeadActivity(int IdLead, int ActivityType,string IdAgent,string IdRecord,string Comments)
+        {
+            SqlParameter[] parameters = new SqlParameter[]
+                                        {
+                                            new SqlParameter("@IdLead", IdLead),
+                                            new SqlParameter("@ActivityType ", ActivityType),
+                                            new SqlParameter("@IdAgent", IdAgent ),
+                                            new SqlParameter("@IdRecord ", IdRecord ),
+                                            new SqlParameter("@Comments", Comments)
+                                        };
+            try
+            {
+                int RowsAffected = 0;
+                DbHelperSQL.RunProcedure("usp_CRM_AppendLeadActivity", parameters, out RowsAffected);
+                return (RowsAffected > 0);
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("AddLeadActivity Lead {0}{1}", IdLead, IdAgent), ex));
+            }
+            return false;
+
         }
 
         private static Lead GetLead(int LeadId)

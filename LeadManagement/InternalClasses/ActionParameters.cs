@@ -7,6 +7,9 @@
         public int idlead { get; set; }
         public string idlisting { get; set; }
         public string idlistings { get; set; }
+        public int activitytype { get; set; }
+        public string comments { get; set; }
+        public string idrecord { get; set; }
 
     }
 }

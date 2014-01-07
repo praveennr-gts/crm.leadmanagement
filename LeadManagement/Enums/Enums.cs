@@ -25,8 +25,11 @@
         Undefined,
         ViewAll,
         Detail,
-        Reassign
+        Reassign,
+        AddLeadActivity
 
     }
+
+   
 
 }

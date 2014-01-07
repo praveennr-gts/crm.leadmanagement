@@ -102,9 +102,8 @@
     </div>
 </div>
 
-<div id="modal-form" class="modal fade">&nbsp;</div>
-
-<script  id="modal-template" type="text/x-handlebars-template">
+<script  id="modal-reassign-template" type="text/x-handlebars-template">
+  <div id="modal-reassign-form" class="modal fade">
   <div class="modal-dialog">
     <div class="modal-content">
       <div class="modal-header">
@@ -121,8 +120,6 @@
               {{/each}}    
              </select>
           </div>
-          <div class="divider"><span></span></div>
-          <input type="hidden" id="idlead"/>
         </form>
       </div>
       <div class="modal-footer">
@@ -131,6 +128,37 @@
       </div>
     </div>
   </div>
+  </div>
+</script>
+
+<script id="modal-activity-template" type="text/x-handlebars-template">
+    <div id="modal-activity-form" class="modal fade">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
+                    <h6 id="modal-formLabel">New Lead Activity</h6>
+                </div>
+                <div class="modal-body">
+                    <form class="form-horizontal fill-up separate-sections" >
+                            <label>Activity Type</label>
+                            <select id="activityType">
+                                <option value="">--Select Activity--</option>
+                                <option value="10">Email Sent</option>
+                                <option value="20">Called</option>
+                            </select>         
+                            <div class="divider"></div>                   
+                            <label>Comments</label>
+                            <textarea rows="6" id="txtComments"/>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-default" data-dismiss="modal">Cancel</button>
+                    <button class="btn btn-blue" id="modal-btn-activity">Submit</button>
+                </div>
+            </div>
+        </div>
+    </div>
 </script>
 
 <script id="action-template" type="text/x-handlebars-template">
@@ -139,8 +167,8 @@
         <button class="btn btn-default"><i class="icon-cog"></i> Follow-Up</button>
         <button class="btn btn-default dropdown-toggle" data-toggle="dropdown"><span class="caret"></span></button>
         <ul class="dropdown-menu">
-            <li><a href="javascript:void(0)">Email Sent</a></li>
-            <li><a href="javascript:void(0)">Called</a></li>
+            <li><a href="javascript:void(0)" class="btn-emailsent">Email Sent</a></li>
+            <li><a href="javascript:void(0)" class="btn-called">Called</a></li>
             <li class="divider"></li>
             <li><a class="btn-reassign" href="javascript:void(0)">Reassign</a></li>
         </ul>
@@ -260,16 +288,32 @@
 
         //Initialize Reassign Modal Template
         initReassignTemplate();
+
+        //Initialize Activities Template
+        initActivitiesTemplate();
     });
+    
+    function initActivitiesTemplate() {
+        var source = $("#modal-activity-template").html();
+        var template = Handlebars.compile(source);
+        $("body").append(template());
+        $("#activityType").uniform();
 
-    function setCol(oTable, arr, bool) {
-        for (var i = 0; i < arr.length; i++) {
-            oTable.fnSetColumnVis(arr[i], bool);
-        }
+        $("#myLeads").on("click", ".btn-called", function () {
+            var idagent = $(this).closest(".btn-group").data("idagent");
+            var idlead = $(this).closest(".btn-group").data("idlead");
+            ProcessActivity(ActivityTypeEnum.CALLED, idlead, idagent);
+        });
+
+        $("#myLeads").on("click", ".btn-emailsent", function () {
+            var idagent = $(this).closest(".btn-group").data("idagent");
+            var idlead = $(this).closest(".btn-group").data("idlead");
+            ProcessActivity(ActivityTypeEnum.EMAILSENT, idlead, idagent);
+        });
     }
-
+    
     function initReassignTemplate() {
-        var source = $("#modal-template").html();
+        var source = $("#modal-reassign-template").html();
         var template = Handlebars.compile(source);
 
         $.ajax({
@@ -277,7 +321,7 @@
             url: "Includes/ajax/agent.aspx",
             success: function (response, textStatus, jqXHR) {
                 var context = { agents: eval(response) };
-                $("#modal-form").html(template(context));
+                $("body").append(template(context));
                 $(".chzn-select").select2();
             }
         });
@@ -285,9 +329,36 @@
         $("#myLeads").on("click", ".btn-reassign", function () {
             var idagent = $(this).closest(".btn-group").data("idagent");
             var idlead = $(this).closest(".btn-group").data("idlead");
-            
             ProcessLead(idlead, idagent);
         });
+    }
+
+    function ProcessActivity(activityType, idlead, idagent) {
+        $("#modal-btn-activity").off();
+        $("#modal-btn-activity").on("click", function () {
+            //lets remove the idwebsite prefix from idagent
+            $.ajax({
+                url: "Includes/ajax/leads.aspx",
+                data: {
+                    "action": 'AddLeadActivity',
+                    "params": JSON.stringify(
+                        {
+                            'idlead': idlead,
+                            'comments': $("#txtComments").val(),
+                            'idagent':idagent,
+                            'activitytype': $("#activityType").val()
+                        })
+                },
+                success: function () {
+                    $("#modal-activity-form").modal('hide');
+                }
+            });
+        });
+        console.log(activityType);
+        console.log($("#activityType").val());
+
+       $("#activityType").uniform.update("val", activityType);
+       $("#modal-activity-form").modal('show');
     }
 
     function ProcessLead(idlead, idagent) {
@@ -306,22 +377,27 @@
                 },
                 success: function () {
                     myLeads.fnReloadAjax();
-                    $("#modal-form").modal('hide');
+                    $("#modal-reassign-form").modal('hide');
                 }
             });
         });
-
       
         $("#drdAgents").select2("val", idagent);
-        $("#modal-form").modal('show');
+        $("#modal-reassign-form").modal('show');
 
     }
 
+    function setCol(oTable, arr, bool) {
+        for (var i = 0; i < arr.length; i++) {
+            oTable.fnSetColumnVis(arr[i], bool);
+        }
+    }
 
-
-
-
-
+    //ACTIVITY TYPE enumerator
+    ActivityTypeEnum = {
+        EMAILSENT: 10,
+        CALLED: 20
+    };
 </script> 
     
 </asp:Content>
