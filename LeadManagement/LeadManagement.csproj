@@ -60,7 +60,7 @@
   </ItemGroup>
   <ItemGroup>
     <Content Include="dashboard.aspx" />
-    <Content Include="detail.aspx" />
+    <Content Include="LeadDetail.aspx" />
     <Content Include="Home.aspx" />
     <Content Include="Global.asax" />
     <Content Include="Includes\ajax\agent.aspx" />
@@ -98,8 +98,8 @@
       <DependentUpon>dashboard.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
     </Compile>
-    <Compile Include="detail.aspx.cs">
-      <DependentUpon>detail.aspx</DependentUpon>
+    <Compile Include="LeadDetail.aspx.cs">
+      <DependentUpon>LeadDetail.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
     </Compile>
     <Compile Include="Home.aspx.cs">
