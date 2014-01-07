@@ -88,7 +88,7 @@
                             <tr>
                                 <th style="width: 40px"></th>
                                 <th><div>Listing Id</div></th>
-                                <th><div>Property Thumbnail</div></th>
+                                <th><div>Thumbnail</div></th>
                                 <th><div>Address</div></th>
                                 <th><div>Zip Code</div></th>
                             </tr>
@@ -194,9 +194,11 @@
             ],
             "fnRowCallback": function (nRow, aData, iDisplayIndex, iDisplayIndexFull) {
                 $('td:eq(0)', nRow).html('<a href="detail.aspx?id=' + aData.IdUser + '">' + aData.Name + '</a>');
-                context = { row: [{ idlead: aData.IdLead, idagent: aData.ContactIdAgent}] };
-                $('td:eq(8)', nRow).html(template(context));
-                if (aData.ContactNameAgent == null) { $('td:eq(4)', nRow).html('[unassigned]'); }
+                if ($('td', nRow).length == 9) {
+                    context = { row: [{ idlead: aData.IdLead, idagent: aData.ContactIdAgent}] };
+                    $('td:eq(8)', nRow).html(template(context));
+                    if (aData.ContactNameAgent == null) { $('td:eq(4)', nRow).html('[unassigned]'); }
+                }
             }
         });
 
@@ -217,36 +219,41 @@
             },
             "aoColumns": [
                 { "mData": null },
-                { "mData": "IdListing" },
-                { "mData": "PropertyThumbnail" },
+                { "mData": "IdListing", "sWidth": "150px" },
+                { "mData": "PropertyThumbnail", "sWidth": "84px" },
                 { "mData": "Address" },
-                { "mData": "AddrZip" }
+                { "mData": "AddrZip", "sWidth": "100px" }
             ],
             "aoColumnDefs": [
                 { "bSearchable": false, "aTargets": [0, 2, 3, 4] },
                 { "bSortable": false, "aTargets": [0, 2, 3] },
-                { "sWidth": "15%", "aTargets": [2] }
+                { "sClass": "center", "aTargets": [2] }
             ],
             "fnRowCallback": function (nRow, aData, iDisplayIndex, iDisplayIndexFull) {
                 $('td:eq(0)', nRow).html('<input type="checkbox" class="icheck" id="' + aData.IdListing + '">');
-                $('td:eq(2)', nRow).html('<img src="' + aData.PropertyThumbnail + '" class="thumb"' + aData.PropertyThumbnail + '>');
-                $('td:eq(3)', nRow).html('<a href="' + aData.SeoURL + '" target="_blank">' + aData.Address + '</a>');
+                if ($('td', nRow).length == 3) {
+                    $('td:eq(2)', nRow).html('<a href="' + aData.SeoURL + '" target="_blank">' + aData.Address + '</a>');
+                } else {
+                    $('td:eq(2)', nRow).html('<img src="' + aData.PropertyThumbnail + '" class="thumb">');
+                    $('td:eq(3)', nRow).html('<a href="' + aData.SeoURL + '" target="_blank">' + aData.Address + '</a>');
+                    $('td:eq(4)', nRow).html(aData.AddrZip);
+                }
             }
         });
 
         //responsive table
         var resizeTables = function () {
             if ($(window).width() < 767) {
-                hideCol(myLeads, [3, 4, 5, 6, 7, 8], false);
-                hideCol(myListings, [2, 4], false);
+                setCol(myLeads, [3, 4, 5, 6, 7, 8], false);
+                setCol(myListings, [2, 4], false);
             }
             else if ($(window).width() > 767) {
-                hideCol(myLeads, [3, 4, 5, 6, 7, 8], true);
-                hideCol(myListings, [2, 4], true);
+                setCol(myLeads, [3, 4, 5, 6, 7, 8], true);
+                setCol(myListings, [2, 4], true);
             }
         };
 
-        function hideCol(oTable, arr, bool) {
+        function setCol(oTable, arr, bool) {
             for (var i = 0; i < arr.length; i++) {
                 oTable.fnSetColumnVis(arr[i], bool);
             }
