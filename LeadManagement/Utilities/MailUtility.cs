@@ -54,29 +54,31 @@ namespace Gabriels.CRM.LeadManagement
         /// Returns a new mail message with the email address as from, possible multiple addresses as to, DisplayName (optional empty), message, sender and reply to
         /// and the subject
         /// </summary>
-        /// <param name="EmailFrom"></param>
+        /// <param name="ReplyTo"></param>
         /// <param name="EmailAddressesTo"></param>
         /// <param name="DisplayName"></param>
         /// <param name="Subject"></param>
         /// <param name="Message"></param>
+        /// <param name="IsBodyHTML"> </param>
         /// <returns></returns>
-        public static MailMessage GetMailMessage(String EmailFrom, string EmailAddressesTo, String Subject, string Message,string DisplayName = "")
+        public static MailMessage GetMailMessage(String ReplyTo, string EmailAddressesTo, String Subject, string Message, string DisplayName = "", bool IsBodyHTML=true)
         {
-            MailAddress fromAddress = new MailAddress(EmailFrom);
-            
+            MailAddress fromAddress = new MailAddress(BaseConfiguration.SmtpSenderEmail);
+            MailAddress replyToAddress = new MailAddress(ReplyTo);
             MailMessage mailMessage = new MailMessage
             {
-                From = fromAddress,
+                From = fromAddress ,
                 Sender = fromAddress,
                 Subject = Subject
             };
-            mailMessage.ReplyToList.Add(fromAddress);
+            mailMessage.ReplyToList.Add(replyToAddress);
             mailMessage.Body = Message;
             PopulateMailAddressCollection(mailMessage.To, EmailAddressesTo, DisplayName);
             // set the encoding type for email body, header and subject to UTF8
             mailMessage.BodyEncoding = System.Text.Encoding.UTF8;
             mailMessage.HeadersEncoding = System.Text.Encoding.UTF8;
             mailMessage.SubjectEncoding = System.Text.Encoding.UTF8;
+            mailMessage.IsBodyHtml = IsBodyHTML;
             return mailMessage;
         }
         /// <summary>
@@ -156,10 +158,13 @@ namespace Gabriels.CRM.LeadManagement
                 DeliveryMethod = SmtpDeliveryMethod.Network,
                 UseDefaultCredentials = false
             };
-
             // get the smtp settings
             sender.Host = BaseConfiguration.SmtpHost;
-            sender.Port = BaseConfiguration.SmtpPort;
+            if (!String.IsNullOrEmpty(BaseConfiguration.SmtpPort))
+            {
+                sender.Port = Convert.ToInt32(BaseConfiguration.SmtpPort);
+            }
+           
 
             return sender;
         }

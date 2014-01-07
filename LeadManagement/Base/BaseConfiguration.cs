@@ -35,12 +35,16 @@ namespace Gabriels.CRM.LeadManagement
         {
             get { return ConfigurationManager.AppSettings["SmtpHost"]; }
         }
-        public static Int32 SmtpPort
+
+        public static string SmtpSenderEmail
         {
-            get { return Convert.ToInt32(ConfigurationManager.AppSettings["SmtpPort"]); }
+            get { return ConfigurationManager.AppSettings["SmtpSenderEmail"]; }
         }
 
-
-
+        public static string SmtpPort
+        {
+            get { return ConfigurationManager.AppSettings["SmtpPort"]; }
+        }
+        
     }
 }

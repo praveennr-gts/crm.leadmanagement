@@ -2,6 +2,8 @@
 using System.Collections.Generic;
 using System.Net;
 using System.Net.Mail;
+using System.Web;
+using Gabriels.CRM.LeadCore.Exceptions;
 using Gabriels.CRM.LeadManagement;
 using Nustache.Core;
 
@@ -13,7 +15,8 @@ namespace LeadManagement.Includes.ajax
         {
             //competitive market analysis
             //example of url to call
-            //http://crm-management-local.gabriels.net/includes/ajax/cma.aspx?params={%22idlistings%22:%22205-l-660-21439326,205-l-660-21338481%22,%20%22idagent%22:%22660-4029337%22,%22idlead%22:73}
+            //http://crm-management-local.gabriels.net/includes/ajax/cma.aspx?email=off&params={"idlistings":"205-l-660-21439326,205-l-660-21338481", "idagent":"660-4029337","idlead":73}
+            
             
             if (String.IsNullOrEmpty(ActionParameters.idlistings) || 
                 String.IsNullOrEmpty(ActionParameters.idagent) ||
@@ -57,16 +60,37 @@ namespace LeadManagement.Includes.ajax
                 Nustache.Core.Render.FileToString(
                     System.Web.HttpContext.Current.Server.MapPath("~/includes/templates/IndexListing.nustache"),
                     renderListings);
-            
 
-            //SmtpClient smtpClient = MailUtility.GetSmtpClient();
-            //MailMessage mailMessage = MailUtility.GetMailMessage(agent.AgentEmail, lead.Email, "CMA", message, lead.Name);
-            //smtpClient.Send(mailMessage);
-            Response.Write("From:" + agent.AgentName + "|" + agent.AgentEmail + "<br/>");
-            Response.Write("To:" + lead.Name + "|" + lead.Email + "<br/>");
-            Response.Write("Message:" + "<br/>");
-            Response.Write(message);
-           
+
+            bool doSendEmail = true;
+
+            if (HttpContext.Current.Request["email"] != null)
+            {
+                doSendEmail = Convert.ToString(HttpContext.Current.Request["email"]).ToLower() != "off";
+            }
+
+            if (doSendEmail)
+            {
+                try
+                {
+                    SmtpClient smtpClient = MailUtility.GetSmtpClient();
+                    MailMessage mailMessage = MailUtility.GetMailMessage(agent.AgentEmail, lead.Email, "CMA", message,
+                                                                         lead.Name);
+                    smtpClient.Send(mailMessage);
+                }
+                catch (Exception ex)
+                {
+                    ExceptionLogger.LogException(new CRMException("CMA Send Email Exception", ex));
+                }
+            }
+            else
+            {
+                Response.Write("From:" + agent.AgentName + "|" + agent.AgentEmail + "<br/>");
+                Response.Write("To:" + lead.Name + "|" + lead.Email + "<br/>");
+                Response.Write("Message:" + "<br/>");
+                Response.Write(message);
+            }
+
             
             
         }
