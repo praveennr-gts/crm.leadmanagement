@@ -356,8 +356,7 @@
         });
         console.log(activityType);
         console.log($("#activityType").val());
-
-       $("#activityType").uniform.update("val", activityType);
+        $("#activityType").uniform($("#activityType option[value='" + activityType + "']").prop("selected", "selected")); 
        $("#modal-activity-form").modal('show');
     }
 
