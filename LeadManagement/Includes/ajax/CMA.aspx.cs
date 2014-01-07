@@ -68,7 +68,7 @@ namespace LeadManagement.Includes.ajax
             {
                 doSendEmail = Convert.ToString(HttpContext.Current.Request["email"]).ToLower() != "off";
             }
-
+            bool status = true;
             if (doSendEmail)
             {
                 try
@@ -77,11 +77,14 @@ namespace LeadManagement.Includes.ajax
                     MailMessage mailMessage = MailUtility.GetMailMessage(agent.AgentEmail, lead.Email, "CMA", message,
                                                                          lead.Name);
                     smtpClient.Send(mailMessage);
+                   
                 }
                 catch (Exception ex)
                 {
                     ExceptionLogger.LogException(new CRMException("CMA Send Email Exception", ex));
+                    status = false;
                 }
+                Response.Write(string.Format("{{ \"success\" : {0} }}", (status) ? "true" : "false"));
             }
             else
             {
