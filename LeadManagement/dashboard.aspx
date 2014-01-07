@@ -224,24 +224,31 @@
             ],
             "aoColumnDefs": [
                 { "bSearchable": false, "aTargets": [0, 2, 3, 4] },
-                { "bSortable": false, "aTargets": [0, 2, 3] }
+                { "bSortable": false, "aTargets": [0, 2, 3] },
+                { "sWidth": "15%", "aTargets": [2] }
             ],
             "fnRowCallback": function (nRow, aData, iDisplayIndex, iDisplayIndexFull) {
                 $('td:eq(0)', nRow).html('<input type="checkbox" class="icheck" id="' + aData.IdListing + '">');
-                $('td:eq(2)', nRow).html('<a href="' + aData.PropertyThumbnail + '" target="_blank">' + aData.PropertyThumbnail + '</a>');
+                $('td:eq(2)', nRow).html('<img src="' + aData.PropertyThumbnail + '" class="thumb"' + aData.PropertyThumbnail + '>');
                 $('td:eq(3)', nRow).html('<a href="' + aData.SeoURL + '" target="_blank">' + aData.Address + '</a>');
             }
         });
 
         //responsive table
         var resizeTables = function () {
-            if ($(window).width() < 767) { hideCol(false); }
-            else if ($(window).width() > 767) { hideCol(true); }
+            if ($(window).width() < 767) {
+                hideCol(myLeads, [3, 4, 5, 6, 7, 8], false);
+                hideCol(myListings, [2, 4], false);
+            }
+            else if ($(window).width() > 767) {
+                hideCol(myLeads, [3, 4, 5, 6, 7, 8], true);
+                hideCol(myListings, [2, 4], true);
+            }
         };
 
-        function hideCol(bool) {
-            for (var i = 3; i < 9; i++) {
-                myLeads.fnSetColumnVis(i, bool);
+        function hideCol(oTable, arr, bool) {
+            for (var i = 0; i < arr.length; i++) {
+                oTable.fnSetColumnVis(arr[i], bool);
             }
         }
 

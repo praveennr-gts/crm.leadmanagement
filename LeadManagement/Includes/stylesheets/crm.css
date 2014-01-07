@@ -13,8 +13,10 @@
  
 /* Dashboard */
 .sorting_asc, .sorting_desc { background-clip: padding-box; } /* display border on ascending & descending thead in firefox */
-
 .dropdown-menu { right: 0; left: auto; }
+.thumb { width: 100%; height: auto; }
+
+
 
 /* myleads */
  .myleads {
