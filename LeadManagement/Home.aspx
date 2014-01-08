@@ -34,7 +34,7 @@
                         <span class="input-group-addon" href="#">
                             <i class="icon-key"></i>
                         </span>
-                        <input type="password" placeholder="password" name="password" class="validate[required] text-input" data-prompt-position="topLeft" data-errormessage-value-missing="Password is required!" />
+                        <input type="password" placeholder="password" name="password" id="txtPassword" class="validate[required] text-input" data-prompt-position="topLeft" data-errormessage-value-missing="Password is required!" />
                     </div>
 
                     <div>
@@ -94,6 +94,12 @@
                     "json"
                 );
 
+            }
+        });
+
+        $("#txtPassword").keyup(function (event) {
+            if (event.which == 13) {
+                $("#btnLogin").click();
             }
         });
 
