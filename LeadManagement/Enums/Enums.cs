@@ -17,6 +17,8 @@
     public enum PageAction
     {
         Undefined,
+        Login, 
+        Logout,
         ViewAll,
         Detail,
         Reassign,

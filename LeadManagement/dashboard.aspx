@@ -354,7 +354,7 @@
             type: "POST",
             url: "Includes/ajax/agent.aspx",
             success: function (response, textStatus, jqXHR) {
-                var context = { agents: eval(response) };
+                var context = { agents: jQuery.parseJSON(response) };
                 $("body").append(template(context));
                 $(".chzn-select").select2();
             }

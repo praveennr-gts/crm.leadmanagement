@@ -232,7 +232,7 @@
                 },
                 success: function (LeadData) {
                     //leadContext = eval(LeadData);
-                    leadContext= eval("(" + LeadData + ")");
+                    leadContext= jQuery.parseJSON(LeadData);
                     //REALLY - http://rayfd.me/2007/03/28/why-wont-eval-eval-my-json-or-json-object-object-literal/
                     //CANNOT BELIEVE IT !!!
                     
