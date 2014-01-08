@@ -141,7 +141,7 @@
                     <form class="form-horizontal fill-up separate-sections" >
                             <label>Activity Type</label>
                             <select id="activityType">
-                                <option value="">--Select Activity--</option>
+                                <option value="-1">--Select Activity--</option>
                                 <option value="10">Email Sent</option>
                                 <option value="20">Called</option>
                             </select>         
@@ -162,7 +162,7 @@
 <script id="action-template" type="text/x-handlebars-template">
     {{#each row}}
     <div class="btn-group" data-idagent='{{idagent}}' data-idlead={{idlead}}>
-        <button class="btn btn-default"><i class="icon-cog"></i> Follow-Up</button>
+        <button class="btn btn-default dropdown-default"><i class="icon-cog"></i> Follow-Up</button>
         <button class="btn btn-default dropdown-toggle" data-toggle="dropdown"><span class="caret"></span></button>
         <ul class="dropdown-menu">
             <li><a href="javascript:void(0)" class="btn-emailsent">Email Sent</a></li>
@@ -334,6 +334,12 @@
             var idlead = $(this).closest(".btn-group").data("idlead");
             ProcessActivity(ActivityTypeEnum.EMAILSENT, idlead, idagent);
         });
+
+        $("#myLeads").on("click", ".dropdown-default", function () {
+            var idagent = $(this).closest(".btn-group").data("idagent");
+            var idlead = $(this).closest(".btn-group").data("idlead");
+            ProcessActivity(ActivityTypeEnum.DEFAULT, idlead, idagent);
+        });
     }
     
     function initReassignTemplate() {
@@ -418,6 +424,7 @@
 
     //ACTIVITY TYPE enumerator
     ActivityTypeEnum = {
+        DEFAULT:-1,
         EMAILSENT: 10,
         CALLED: 20
     };
