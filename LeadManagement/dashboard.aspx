@@ -65,7 +65,7 @@
                                 <th><div>Last Active</div></th>
                                 <th><div>Agent Name</div></th>
                                 <th><div>Info</div></th>
-                                <th style="width: 148px"></th>
+                                <th></th>
                             </tr>
                         </thead>
                         <tbody></tbody>
@@ -84,7 +84,7 @@
                     <table cellpadding="0" cellspacing="0" border="0">
                         <thead>
                             <tr>
-                                <th style="width: 40px"></th>
+                                <th></th>
                                 <th><div>Listing Id</div></th>
                                 <th><div>Thumbnail</div></th>
                                 <th><div>Address</div></th>
@@ -177,25 +177,31 @@
 <script id="info-template" type="text/x-handlebars-template">
     <ul class="action-nav-normal">
         <li class="action-nav-button">
-        <a href="#" class="tip" title="Contact Listings">
-            <span class="icon-stack">
-              <i class="icon-home icon-stack-base icon-large"></i>
-              <i class="icon-file-alt"></i>
-            </span>
-        </a>
-        <span class="label label-black">{{ContactListingsCount}}</span>
+            <a href="#" class="tip" title="Contact Listings">
+                <span class="icon-stack">
+                    <i class="icon-home icon-stack-base"></i>
+                    <i class="icon-share icon-stack-top"></i>
+                </span>
+            </a>
+            <span class="label">{{ContactListingsCount}}</span>
         </li>
         <li class="action-nav-button">
-        <a href="#" class="tip" title="Saved Listings">
-            <i class="icon-comments-alt"></i>
-        </a>
-        <span class="label label-black">{{SavedListingsCount}}</span>
+            <a href="#" class="tip" title="Saved Listings">
+                <span class="icon-stack">
+                    <i class="icon-home icon-stack-base"></i>
+                    <i class="icon-save icon-stack-top"></i>
+                </span>
+            </a>
+            <span class="label">{{SavedListingsCount}}</span>
         </li>
         <li class="action-nav-button">
-        <a href="#" class="tip" title="Saved Searches">
-            <i class="icon-folder-open-alt"></i>
-        </a>
-        <span class="label label-black">{{SavedSearchesCount}}</span>
+            <a href="#" class="tip" title="Saved Searches">
+                <span class="icon-stack">
+                    <i class="icon-search icon-stack-base"></i>
+                    <i class="icon-save icon-stack-top"></i>
+                </span>            
+            </a>
+            <span class="label">{{SavedSearchesCount}}</span>
         </li>
     </ul>
 </script>
@@ -235,14 +241,12 @@
                 { "mData": "LastActive" },
                 { "mData": "ContactNameAgent" },
                 { "mData": null },
-            //                { "mData": "ContactListingsCount" },
-            //                { "mData": "SavedListingsCount" },
-            //                { "mData": "SavedSearchesCount" },
-                {"mData": null }
+                { "mData": null, "sWidth": "146px" }
             ],
             "aoColumnDefs": [
                 { "bSearchable": false, "aTargets": [1, 2, 3, 4, 5, 6] },
-                { "bSortable": false, "aTargets": [1, 2, 5, 6] }
+                { "bSortable": false, "aTargets": [1, 2, 5, 6] },
+                { "sClass": "center", "aTargets": [5, 6] }
             ],
             "fnRowCallback": function (nRow, aData, iDisplayIndex, iDisplayIndexFull) {
                 $('td:eq(0)', nRow).html('<a href="detail.aspx?id=' + aData.IdUser + '">' + aData.Name + '</a>');
@@ -251,6 +255,7 @@
 
                     infoContext = { ContactListingsCount: aData.ContactListingsCount, SavedListingsCount: aData.SavedListingsCount, SavedSearchesCount: aData.SavedSearchesCount };
                     $('td:eq(5)', nRow).html(infoTemplate(infoContext));
+                    $('td:eq(5)', nRow).find('.tip').tooltip();
 
                     actionContext = { row: [{ idlead: aData.IdLead, idagent: aData.ContactIdAgent}] };
                     $('td:eq(6)', nRow).html(actionTemplate(actionContext));
@@ -274,7 +279,7 @@
                 })
             },
             "aoColumns": [
-                { "mData": null },
+                { "mData": null, "sWidth": "40px" },
                 { "mData": "IdListing", "sWidth": "150px" },
                 { "mData": "PropertyThumbnail", "sWidth": "84px" },
                 { "mData": "Address" },
