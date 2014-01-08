@@ -254,8 +254,7 @@
                     if (aData.ContactNameAgent == null) { $('td:eq(4)', nRow).html('[unassigned]'); }
 
                     infoContext = { ContactListingsCount: aData.ContactListingsCount, SavedListingsCount: aData.SavedListingsCount, SavedSearchesCount: aData.SavedSearchesCount };
-                    $('td:eq(5)', nRow).html(infoTemplate(infoContext));
-                    $('td:eq(5)', nRow).find('.tip').tooltip();
+                    $('td:eq(5)', nRow).html(infoTemplate(infoContext)).find('.tip').tooltip();
 
                     actionContext = { row: [{ idlead: aData.IdLead, idagent: aData.ContactIdAgent}] };
                     $('td:eq(6)', nRow).html(actionTemplate(actionContext));
