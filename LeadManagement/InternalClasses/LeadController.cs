@@ -80,17 +80,15 @@ namespace Gabriels.CRM.LeadManagement
         }
 
         public static Lead GetAgentLead (int LeadId, string IdAgent)
-       {
+        {
           Lead lead = GetLead(LeadId);
           if (lead.ContactIdAgent == IdAgent)
           {
               return lead;
           }
           return new Lead();
-       }
+        }
 
-     
-        
         public static bool ReassignAgentLead(int IdLead, string IdAgent)
         {
             SqlParameter[] parameters = new SqlParameter[]
@@ -134,6 +132,50 @@ namespace Gabriels.CRM.LeadManagement
             }
             return false;
 
+        }
+        public static List<SavedEntry> GetSavedEntries(EntryType Type, int IdUser, Website Website)
+        {
+            List<SavedEntry> entries = new List<SavedEntry>();
+            SqlParameter[] parameters = new SqlParameter[]
+                                        {
+                                            new SqlParameter("@IdUser", IdUser),
+                                            new SqlParameter("@IdWebsite", Website.IdWebsite),
+                                            new SqlParameter("@EntryType", (Type == EntryType.Listing)?"Listing":"Search")
+                                        };
+            try
+            {
+                DataSet result = DbHelperSQL.RunProcedure("usp_CRM_GetSavedEntries", parameters, (Type == EntryType.Listing) ? "Listing" : "Search");
+                entries.AddRange(from DataRow row in result.Tables[0].Rows select new SavedEntry(row, Type, Website.WebsiteUrl));
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("GetSavedEntries IdUser={0} IdWebsite={1}", IdUser, Website.IdWebsite), ex));
+
+            }
+            return entries;
+        }
+
+        public static List<Activity> GetLeadActivities(int IdLead)
+        {
+            List<Activity> activities = new List<Activity>();
+            SqlParameter[] parameters = new SqlParameter[]
+                                        {
+                                            new SqlParameter("@IdLead", IdLead)
+                                        };
+            try
+            {
+                DataSet activitiesData = DbHelperSQL.RunProcedure("usp_CRM_GetLeadActivities", parameters, "Activities");
+                if (activitiesData != null)
+                {
+                    activities.AddRange(from DataRow record in activitiesData.Tables[0].Rows select new Activity(record));
+                   
+                }
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("GetLeadActivities Lead {0}", IdLead), ex));
+            }
+            return activities;
         }
 
         private static Lead GetLead(int LeadId)

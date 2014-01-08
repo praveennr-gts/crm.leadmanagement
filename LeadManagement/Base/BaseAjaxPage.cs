@@ -77,6 +77,7 @@ namespace Gabriels.CRM.LeadManagement
         }
         protected void HandleError(int StatusCode, string Message)
         {
+            Response.ContentType = "application/json";
             if (HttpContext.Current == null)
             {
                 ExceptionLogger.LogException(new CRMException("Handle Error BaseAjaxPage - No Context"));

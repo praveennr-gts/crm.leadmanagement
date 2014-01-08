@@ -141,7 +141,7 @@
                     <form class="form-horizontal fill-up separate-sections" >
                             <label>Activity Type</label>
                             <select id="activityType">
-                                <option value="-1">--Select Activity--</option>
+                                <option value="0">--Select Activity--</option>
                                 <option value="10">Email Sent</option>
                                 <option value="20">Called</option>
                             </select>         
@@ -249,7 +249,7 @@
                 { "sClass": "center", "aTargets": [5, 6] }
             ],
             "fnRowCallback": function (nRow, aData, iDisplayIndex, iDisplayIndexFull) {
-                $('td:eq(0)', nRow).html('<a href="detail.aspx?id=' + aData.IdUser + '">' + aData.Name + '</a>');
+                $('td:eq(0)', nRow).html('<a href="LeadDetail.aspx?id=' + aData.IdLead + '">' + aData.Name + '</a>');
                 if ($('td', nRow).length == 7) {
                     if (aData.ContactNameAgent == null) { $('td:eq(4)', nRow).html('[unassigned]'); }
 
@@ -428,7 +428,7 @@
 
     //ACTIVITY TYPE enumerator
     ActivityTypeEnum = {
-        DEFAULT:-1,
+        DEFAULT:0,
         EMAILSENT: 10,
         CALLED: 20
     };

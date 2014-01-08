@@ -8,36 +8,18 @@ using Gabriels.CRM.LeadManagement;
 
 namespace LeadManagement
 {
-    public partial class detail : System.Web.UI.Page
+    public partial class LeadDetail : System.Web.UI.Page
     {
-        public Lead userLead = null;
-        protected void Page_Load(object sender, EventArgs e)
+        public int IdLead { get; set; }
+        protected void Page_Load(object Sender, EventArgs E)
         {
-            Agent agent = null;
-
-            if (HttpContext.Current.Session["CRM_LoginUser"] != null && HttpContext.Current.Session["CRM_LoginUser"] is Agent)
+            if (HttpContext.Current.Request["id"]==null)
             {
-                agent = (HttpContext.Current.Session["CRM_LoginUser"] as Agent);
+                //what to do ?
+                //redirect where?
             }
-            else
-            {
-                Response.Redirect("/home.aspx");
-            }
-            if (agent == null) return;
-
-            var leadid = HttpContext.Current.Request.QueryString["id"];
-
-            if(!string.IsNullOrEmpty(leadid))
-            {
-                SiteMaster master = (SiteMaster) Page.Master;
-                userLead = master.curLoginUser.GetLead(Convert.ToInt32(leadid));
-                if(userLead.Valid)
-                {
-                    userLead.SetContactListings();
-                }
-
-            }
-
+            IdLead = Convert.ToInt32(HttpContext.Current.Request["id"]);
+           
         }
     }
 }

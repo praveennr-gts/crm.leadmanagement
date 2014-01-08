@@ -21,6 +21,8 @@ namespace Gabriels.CRM.LeadManagement
         public int SavedSearchesCount { get; set; }
         public SavedEntry[] SavedSearches { get; set; }
         public SavedEntry[] SavedListings { get; set; }
+        public Activity[] Activities { get; set; }
+
         public bool Valid
         {
             get { return this.IdLead > 0; }
@@ -93,43 +95,37 @@ namespace Gabriels.CRM.LeadManagement
                  }
              }
         }
-        public  void SetSavedEntries(EntryType Type, string WebsiteUrl)
+
+        public void SetActivities()
+        {
+            List<Activity> lstActivities = new List<Activity>(); 
+            if(this.Valid)
+            {
+                lstActivities = LeadController.GetLeadActivities(this.IdLead);
+            }
+
+            Activities =  lstActivities.ToArray();
+        }
+
+        public  void SetSavedEntries(EntryType Type, Website Website)
         {
             List<SavedEntry> entries = new List<SavedEntry>();
-            if (this.IdLead > 0 && this.IdUser > 0 && this.IdWebsite > 0)
+            if (this.Valid && this.IdUser > 0 && this.IdWebsite > 0)
             {
-                SqlParameter[] parameters = new SqlParameter[]
-                                        {
-                                            new SqlParameter("@IdUser", this.IdUser),
-                                            new SqlParameter("@IdWebsite", this.IdWebsite),
-                                            new SqlParameter("@EntryType", (Type == EntryType.Listing)?"Listing":"Search")
-                                        };
-                try
-                {
-                    DataSet result = DbHelperSQL.RunProcedure("usp_CRM_GetSavedEntries", parameters, (Type == EntryType.Listing) ? "Listing" : "Search");
-                    entries.AddRange(from DataRow row in result.Tables[0].Rows select new SavedEntry(row, Type, WebsiteUrl));
-                }
-                catch (Exception ex)
-                {
-                    ExceptionLogger.LogException(new CRMException(String.Format("CRM Lead Saved Entries IdUser={0} IdWebsite={1}", this.IdUser, this.IdWebsite), ex));
-
-                }
-            }
-            if(Type == EntryType.Listing)
-            {
-                SavedListings = entries.ToArray();
-                SavedListingsCount = entries.Count;
-            }
-            else
-            {
-                SavedSearches = entries.ToArray();
-                SavedSearchesCount = entries.Count();
+                entries = LeadController.GetSavedEntries(Type, this.IdUser, Website);
             }
 
-        }
-        public  string Serialize()
-        {
-            return new JavaScriptSerializer().Serialize(this);
+            switch (Type)
+            {
+                case EntryType.Listing:
+                    SavedListings = entries.ToArray();
+                    SavedListingsCount = entries.Count;
+                    break;
+                default:
+                    SavedSearches = entries.ToArray();
+                    SavedSearchesCount = entries.Count();
+                    break;
+            }
         }
 
     } 

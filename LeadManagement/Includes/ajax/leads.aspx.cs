@@ -51,7 +51,8 @@ namespace LeadManagement.Includes.ajax
                             foreach(Lead lead in myleads)
                             {
                                 KeyValuePair<string, string> kvpIdName =
-                                        curLoginUserAgents.FindAll(A => A.Key==lead.ContactIdAgent).FirstOrDefault();
+                                    LeadManagementHelper.AgentLookupById(curLoginUserAgents, lead.ContactIdAgent);
+                                
                                 lead.ContactNameAgent = kvpIdName.Value;
                             }
                             returnValue = LeadManagementHelper.Serialize(myleads.ToArray());
@@ -63,7 +64,8 @@ namespace LeadManagement.Includes.ajax
                             Lead lead = curLoginUser.GetLead(ActionParameters.idlead);
                             KeyValuePair<string, string> kvpIdName =
                                        curLoginUserAgents.FindAll(A => A.Key == ActionParameters.idagent).FirstOrDefault();
-                            if (String.IsNullOrEmpty(kvpIdName.Key) || !lead.Valid || ActionParameters.activitytype <=0 )
+                            
+                            if (String.IsNullOrEmpty(kvpIdName.Key) || !lead.Valid || ActionParameters.activitytype == (int)ActivityType.Undefined)
                             {
                                 //set error 500
                                 HandleError((int)HttpStatusCode.InternalServerError, "Invalid parameters");
@@ -83,10 +85,26 @@ namespace LeadManagement.Includes.ajax
                                     HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized lead");
                                 }
                                 lead.SetContactListings();
-                                lead.SetSavedEntries(EntryType.Listing, curLoginUser.Website.WebsiteUrl);
-                                lead.SetSavedEntries(EntryType.Search, curLoginUser.Website.WebsiteUrl);
+                                lead.SetSavedEntries(EntryType.Listing, curLoginUser.Website);
+                                lead.SetSavedEntries(EntryType.Search, curLoginUser.Website);
 
-                
+                                lead.SetActivities();
+                                //here we need to look up the IdAgent -> AgentName 
+                                //TODO - refactor to create some global lookup
+                                foreach(Activity act in lead.Activities)
+                                {
+                                   if(act.Type == ActivityType.Reassigned)
+                                   {
+                                       KeyValuePair<string, string> kvpIdName =
+                                       LeadManagementHelper.AgentLookupById(curLoginUserAgents, act.IdAgent);
+                                       act.AgentName = kvpIdName.Value;
+
+                                       act.DisplayType = (!String.IsNullOrEmpty(act.AgentName))
+                                                              ? "ReAssigned to " + act.AgentName
+                                                              : act.DisplayType;
+
+                                   }
+                                }
                                 returnValue = LeadManagementHelper.Serialize(lead);
                             }
                             else

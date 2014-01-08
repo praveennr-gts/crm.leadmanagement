@@ -52,6 +52,15 @@ namespace Gabriels.CRM.LeadManagement
             return result;            
         }
 
+        public static KeyValuePair<string, string> AgentLookupById(List<KeyValuePair<string, string>> AgentLookup, string IdAgent)
+        {
+            return AgentLookup.FindAll(A => A.Key == IdAgent).FirstOrDefault();
+        }
+        public static KeyValuePair<string, string> AgentLookupByName(List<KeyValuePair<string, string>> AgentLookup, string AgentName)
+        {
+            return AgentLookup.FindAll(A => A.Value.ToLower() == AgentName.ToLower()).FirstOrDefault(); // or should I say contains
+        }
+
         public static string Serialize(Object obj)
         {
             return new JavaScriptSerializer().Serialize(obj);

@@ -8,12 +8,6 @@
         Closed,
         Dead
     }
-    public enum View
-    {
-        Result,
-        Detail
-    }
-
     public enum EntryType
     {
         Listing,
@@ -30,6 +24,15 @@
 
     }
 
-   
+    public enum ActivityType
+    {
+        Undefined = 0,
+        Reassigned = 1,
+        EmailSent = 10,
+        Called = 20
+
+    }
+
+
 
 }

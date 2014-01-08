@@ -98,6 +98,7 @@
       <DependentUpon>dashboard.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
     </Compile>
+    <Compile Include="InternalClasses\Activity.cs" />
     <Compile Include="LeadDetail.aspx.cs">
       <DependentUpon>LeadDetail.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
