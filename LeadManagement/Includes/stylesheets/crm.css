@@ -27,6 +27,8 @@
 
 #myListings .thumb { max-width: 78px; max-height: 58px; }
 
+/* Lead Detail */
+#dataLead table.dataTable thead th { cursor: default; }
 
 
 /* myleads */
