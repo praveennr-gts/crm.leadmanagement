@@ -56,7 +56,7 @@ namespace Gabriels.CRM.LeadManagement
             }
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(new CRMException("Invalid Action agentleads", ex));
+                //ExceptionLogger.LogException(new CRMException("Invalid Action agentleads", ex));
             }
 
             if (Action == PageAction.Undefined)

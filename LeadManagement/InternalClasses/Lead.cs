@@ -22,6 +22,7 @@ namespace Gabriels.CRM.LeadManagement
         public SavedEntry[] SavedSearches { get; set; }
         public SavedEntry[] SavedListings { get; set; }
         public Activity[] Activities { get; set; }
+        public ContactListing[] ContactListings { get; set; }
 
         public bool Valid
         {
@@ -59,74 +60,9 @@ namespace Gabriels.CRM.LeadManagement
             this.ContactListingsCount = (!Record.Table.Columns.Contains("ContactListingsCount")) ? 0 : Convert.ToInt32(Record["ContactListingsCount"]);
             
         }
-        public Lead()
-        {
+        public Lead(){
         }
-
-        public void SetContactListings(){
-             //
-             if (this.IdLead > 0)
-             {
-                 SqlParameter[] parameters = new SqlParameter[]
-                                        {
-                                            new SqlParameter("@IdLead", this.IdLead )
-                                        };
-                 try
-                 {
-                     DataSet listings = DbHelperSQL.RunProcedure("usp_CRM_GetContactListings", parameters, "Listings");
-                     //not sure why its many listings the idlead and idrecord is one lookup
-                     if (listings.Tables.Count > 0)
-                     {
-                         DataRowCollection rows = listings.Tables[0].Rows;
-                         //the id is unique identifier we should have one lead
-                         if (rows.Count > 0)
-                         {
-                             DataRow record = rows[0];
-                             this.IdRecord = Convert.ToString(record["IdRecord"]);
-                             this.Title = Convert.ToString(record["Title"]);
-                             this.SEOUrl = Convert.ToString(record["SEOUrl"]);
-                         }
-                         this.ContactListingsCount = rows.Count;
-                     }
-                 }
-                 catch (Exception ex)
-                 {
-                     ExceptionLogger.LogException(new CRMException(String.Format("CRM Lead GetContactListings  IdLead={0}", this.IdLead), ex));
-                 }
-             }
-        }
-
-        public void SetActivities()
-        {
-            List<Activity> lstActivities = new List<Activity>(); 
-            if(this.Valid)
-            {
-                lstActivities = LeadController.GetLeadActivities(this.IdLead);
-            }
-
-            Activities =  lstActivities.ToArray();
-        }
-
-        public  void SetSavedEntries(EntryType Type, Website Website)
-        {
-            List<SavedEntry> entries = new List<SavedEntry>();
-            if (this.Valid && this.IdUser > 0 && this.IdWebsite > 0)
-            {
-                entries = LeadController.GetSavedEntries(Type, this.IdUser, Website);
-            }
-
-            switch (Type)
-            {
-                case EntryType.Listing:
-                    SavedListings = entries.ToArray();
-                    SavedListingsCount = entries.Count;
-                    break;
-                default:
-                    SavedSearches = entries.ToArray();
-                    SavedSearchesCount = entries.Count();
-                    break;
-            }
-        }
+       
 
     } 
 }

@@ -113,7 +113,7 @@
               <div class="box-header">
                 <span class="title">User Contacted Listing</span>
                 <ul class="box-toolbar">
-                  <li><span class="label label-green">Contacted  {{ContactedListingsCount}} Listings</span></li>
+                  <li><span class="label label-green">{{ContactListingsCount}}</span></li>
                 </ul>
               </div>
               <div class="box-content">
@@ -124,12 +124,16 @@
                                             <th><div>Record ID</div></th>
                                             <th><div>Record Info</div></th>
                                             <th><div>Record URL</div></th>
+                                            <th><div>Message</div></th>
                                         </tr>
+                                        {{#each ContactListings}}
                                         <tr>
                                             <td><div>{{IdRecord}}</div></td>
-                                            <td><div>{{RecordTitle}}</div></td>
+                                            <td><div>{{Title}}</div></td>
                                             <td><div>{{SEOUrl}}</div></td>
+                                            <td><div>{{Message}}</div></td>
                                         </tr>
+                                        {{/each}}
                              </thead>
                              <tbody></tbody>
                         </table>    
@@ -215,27 +219,24 @@
     
     <script type = "text/javascript">
         $(document).ready(function () {
-            var IdLead = <%=IdLead %>
+            
+            var idLead = <%=IdLead %>;
+            
             var leadSource = $("#lead-template").html();
             var leadTemplate = Handlebars.compile(leadSource);
             var leadContext;
-            //we will grab the data  from ajax call - build the context and process the template; once done append the result to 
-            //container 
             $.ajax({
                 url: "Includes/ajax/leads.aspx",
                 data: {
                     "action": 'Detail',
                     "params": JSON.stringify(
                         {
-                            'idlead': <%=IdLead %>
+                            'idlead': idLead
                         })
                 },
-                success: function (LeadData) {
-                    //leadContext = eval(LeadData);
-                    leadContext= jQuery.parseJSON(LeadData);
-                    //REALLY - http://rayfd.me/2007/03/28/why-wont-eval-eval-my-json-or-json-object-object-literal/
-                    //CANNOT BELIEVE IT !!!
-                    
+                success: function (leadData) {
+                    leadContext= jQuery.parseJSON(leadData);
+                   
                     if(leadContext.Valid) {                        
                          $("#dataLead").html(leadTemplate(leadContext));
                     }

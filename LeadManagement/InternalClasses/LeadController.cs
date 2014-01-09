@@ -11,7 +11,7 @@ namespace Gabriels.CRM.LeadManagement
     public static class LeadController
     {
        
-        public static List<Lead> GetLeadsByAgentId(string IdAgent, int IdAccountGroup)
+       public static List<Lead> GetLeadsByAgentId(string IdAgent, int IdAccountGroup)
        {
 
            List<Lead> leads = new List<Lead>();
@@ -207,7 +207,32 @@ namespace Gabriels.CRM.LeadManagement
                 ExceptionLogger.LogException(new CRMException(String.Format("CRM Lead {0}", LeadId), ex));
             }
             return new Lead();
-        }   
+        }
+
+        public static List<ContactListing> GetContactListings(int IdLead)
+        {
+            List<ContactListing> contactListings = new List<ContactListing>();
+            if (IdLead > 0)
+            {
+                SqlParameter[] parameters = new SqlParameter[]
+                                        {
+                                            new SqlParameter("@IdLead", IdLead )
+                                        };
+                try
+                {
+                    DataSet listings = DbHelperSQL.RunProcedure("usp_CRM_GetContactListings", parameters, "ContactedListings");
+                    if (listings != null)
+                    {
+                        contactListings.AddRange(from DataRow record in listings.Tables[0].Rows select new ContactListing(record));
+                    }
+                }
+                catch (Exception ex)
+                {
+                    ExceptionLogger.LogException(new CRMException(String.Format("LeadConteroller GetContactListings  IdLead={0}", IdLead), ex));
+                }
+            }
+            return contactListings;
+        }
     }
 
 }

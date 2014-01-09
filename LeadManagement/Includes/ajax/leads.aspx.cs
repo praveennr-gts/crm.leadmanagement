@@ -84,11 +84,28 @@ namespace LeadManagement.Includes.ajax
                                     //set error 500
                                     HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized lead");
                                 }
-                                lead.SetContactListings();
-                                lead.SetSavedEntries(EntryType.Listing, curLoginUser.Website);
-                                lead.SetSavedEntries(EntryType.Search, curLoginUser.Website);
+                                lead.ContactListings = LeadController.GetContactListings(lead.IdLead).ToArray();
+                                lead.ContactListingsCount = lead.ContactListings.Length;
+                                if(lead.IsRegistered)
+                                {
+                                    lead.SavedListings =
+                                    LeadController.GetSavedEntries(EntryType.Listing, lead.IdUser, curLoginUser.Website)
+                                        .ToArray();
+                                    lead.SavedListingsCount = lead.SavedListings.Length;
 
-                                lead.SetActivities();
+                                    lead.SavedSearches =
+                                    LeadController.GetSavedEntries(EntryType.Search, lead.IdUser, curLoginUser.Website)
+                                        .ToArray();
+                                    lead.SavedSearchesCount = lead.SavedSearches.Length;
+                                }
+                                else
+                                {
+                                    lead.SavedListingsCount = 0;
+                                    lead.SavedSearchesCount = 0;
+                                }
+
+                                lead.Activities = LeadController.GetLeadActivities(lead.IdLead).ToArray();
+                               
                                 //here we need to look up the IdAgent -> AgentName 
                                 //TODO - refactor to create some global lookup
                                 foreach(Activity act in lead.Activities)
