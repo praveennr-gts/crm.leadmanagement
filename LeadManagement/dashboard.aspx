@@ -178,28 +178,19 @@
     <ul class="action-nav-normal">
         <li class="action-nav-button">
             <a href="#" class="tip" title="Contact Listings">
-                <span class="icon-stack">
-                    <i class="icon-home icon-stack-base"></i>
-                    <i class="icon-share icon-stack-top"></i>
-                </span>
+                <i class="icon-home green"></i>
             </a>
             <span class="label">{{ContactListingsCount}}</span>
         </li>
         <li class="action-nav-button">
             <a href="#" class="tip" title="Saved Listings">
-                <span class="icon-stack">
-                    <i class="icon-home icon-stack-base"></i>
-                    <i class="icon-save icon-stack-top"></i>
-                </span>
+                <i class="icon-home blue"></i>
             </a>
             <span class="label">{{SavedListingsCount}}</span>
         </li>
         <li class="action-nav-button">
             <a href="#" class="tip" title="Saved Searches">
-                <span class="icon-stack">
-                    <i class="icon-search icon-stack-base"></i>
-                    <i class="icon-save icon-stack-top"></i>
-                </span>            
+                <i class="icon-search blue"></i>
             </a>
             <span class="label">{{SavedSearchesCount}}</span>
         </li>
