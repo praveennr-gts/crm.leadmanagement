@@ -18,9 +18,9 @@
     </div>
 
     <ul class="list-inline pull-right sparkline-box">
-
         <li class="sparkline-row">
-        <h4 class="blue"><span>Total Leads</span>&nbsp;</h4>
+            <h4 class="blue"><span>Total Leads</span>&nbsp;</h4>
+            <div class="sparkline big" data-color="blue"><!--25,11,5,28,25,19,27,6,4,23,20,6--></div>
         </li>
     </ul>
     </div>
