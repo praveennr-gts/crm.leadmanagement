@@ -5,34 +5,27 @@ using System.Web;
 using Gabriels.CRM.LeadCore;
 using Gabriels.CRM.LeadCore.Exceptions;
 using Gabriels.CRM.LeadCore.Utilities;
-using Gabriels.CRM.LeadService.Entities;
-
-
 
 namespace Gabriels.CRM.LeadService
 {
     public class Lead : BaseLead
     {
-        public bool Valid(string LeadInfo)
+        public bool Valid(System.Collections.Specialized.NameValueCollection  LeadInfo)
         {
             
-            if (String.IsNullOrEmpty(LeadInfo))
+            if (!LeadInfo.HasKeys())
                 return false;
             try
             {
-                
-               var parsedData = LeadInfo.Split('&')
-                       .Select(X => X.Split('='))
-                       .ToDictionary(X => X[0], X => X[1]);
-               if (!parsedData.ContainsKey(RequestKeys.IdRecord) ||
-                    !parsedData.ContainsKey(RequestKeys.Name) ||
-                    !parsedData.ContainsKey(RequestKeys.Email)||
-                    !parsedData.ContainsKey(RequestKeys.ContactAgentId)||
-                    !parsedData.ContainsKey(RequestKeys.IdWebsite))
+                if (!LeadInfo.AllKeys.Contains(RequestKeys.IdRecord) ||
+                    !LeadInfo.AllKeys.Contains(RequestKeys.Name) ||
+                    !LeadInfo.AllKeys.Contains(RequestKeys.Email) ||
+                    !LeadInfo.AllKeys.Contains(RequestKeys.ContactAgentId) ||
+                    !LeadInfo.AllKeys.Contains(RequestKeys.IdWebsite))
                {
                     return false;
                }
-               if(!BaseConfiguration.Sites.Contains(String.Format("|" + parsedData[RequestKeys.IdWebsite] + "|")))
+                if (!BaseConfiguration.Sites.Contains(String.Format("|" + LeadInfo[RequestKeys.IdWebsite] + "|")))
                {
                     return false;
                }
@@ -43,21 +36,12 @@ namespace Gabriels.CRM.LeadService
             }
             return true;
         }
-        /// <summary>
-        /// Sets the lead data properties from requested data (form or qs)
-        /// </summary>
-        /// <param name="RequestedData"></param>
-        public void SetLead(string RequestedData)
+       /// <summary>
+       /// 
+       /// </summary>
+       /// <param name="data"></param>
+        public void SetLead(System.Collections.Specialized.NameValueCollection data)
         {
-            //Get the http request and split the data into Dictionary
-           
-                var data = RequestedData.Split('&')
-                        .Select(X => X.Split('='))
-                        .ToDictionary(X => X[0], X => X[1]);
-
-           
-            //use endeca to get all needed info to save the records in eneca
-
             RecordType = GetRecordType(data[RequestKeys.IdRecord]);
             IdWebsite = GetIdWebsite(data[RequestKeys.IdRecord]);
             IdRecord = data[RequestKeys.IdRecord];
@@ -66,29 +50,76 @@ namespace Gabriels.CRM.LeadService
                 EndecaUtility.SetConnection(IdWebsite);
                 Dictionary<string, string> eneRecord = EndecaUtility.GetRecord(data[RequestKeys.IdRecord]);
                 Title = GetTitle(eneRecord);
+                ContactIdAgent = GetAgentId(eneRecord, data[RequestKeys.ContactAgentId]);
+                ContactIdAgent = RemoveSiteAndRecordTypePrefix(ContactIdAgent);
             }
-            else
+            else if(RecordType == RecordType.Agent)
             {
                 //we don't need to query endeca for listing title and agents
                 //if the leadtype is agent (sent from agent detail or agents results page )
                 //or if the leadtype is office
                 Title = "";
+                ContactIdAgent = RemoveSiteAndRecordTypePrefix(data[RequestKeys.IdRecord]);
             }
-            ContactIdAgent = RemoveSiteAndRecordTypePrefix(data[RequestKeys.ContactAgentId]);
+            else //RecordType == RecordType.Broker
+            {
+                Title = "";
+                ContactIdAgent = "";
+            }
+
             IdAccount = GetIdAccount(data[RequestKeys.IdRecord]);
             Email = data[RequestKeys.Email];
             Name = data[RequestKeys.Name];
-            Phone = (data.ContainsKey(RequestKeys.Phone))?data[RequestKeys.Phone]:"";
-            IdUser = (data.ContainsKey(RequestKeys.IdUser)) ? Convert.ToInt32(data[RequestKeys.IdUser]) : 0; 
+            Phone = (data.AllKeys.Contains(RequestKeys.Phone))?data[RequestKeys.Phone]:"";
+            IdUser = (data.AllKeys.Contains(RequestKeys.IdUser)) ? Convert.ToInt32(data[RequestKeys.IdUser]) : 0; 
             Message = data[RequestKeys.Message];
             SEOUrl = data[RequestKeys.SEOUrl];
             
             //lets put all dates into dictionary
+
             this.RequestDateTime = SetContactDateTime(data, "|", "^");
 
         }
 
         #region Helper Methods
+        private string GetAgentId (Dictionary<string, string> Rec , string AgentName)
+        {
+            string id = "";
+            if (Rec.ContainsKey("IdAgents"))
+            {
+                id = Convert.ToString(Rec["IdAgents"]);
+            }
+            //getting the agent by passed name
+            //remove it later as reno will pass the idagent
+            if (!String.IsNullOrEmpty(id))
+            {
+                //try to split
+                string[] agentids = id.Split('^');
+                if (agentids.Length > 1)
+                {
+                    //get endeca and try to match the name
+                    List<Dictionary<string, string>> eneAgentRecords =
+                        EndecaUtility.GetRecords(String.Join(" ", agentids));
+
+                    foreach (Dictionary<string, string> agent in eneAgentRecords)
+                    {
+
+                        if (agent.ContainsKey("Agent1Name"))
+                        {
+                            if (Convert.ToString(agent["Agent1Name"]).Contains(AgentName))
+                            {
+                                return  Convert.ToString(agent["IdListing"]);
+                             
+                            }
+                        }
+                    }
+
+
+                }
+         
+            }
+            return id;
+        }
 
         private RecordType GetRecordType(string ID)
         {
@@ -140,16 +171,13 @@ namespace Gabriels.CRM.LeadService
                                           };
 
             titleParts.RemoveAll(String.IsNullOrEmpty);
-            var title = titleParts.Aggregate((I, J) => I + ", " + J);
-            return title;
+
+            return string.Join(", ", titleParts);
         }
-        private string SetContactDateTime(Dictionary<string, string> Data, string TimeDilimeter, string DateTimeDilimeter)
+        private string SetContactDateTime(System.Collections.Specialized.NameValueCollection Data, string TimeDilimeter, string DateTimeDilimeter)
         {
-            var listDateAndTime =
-                Data.Where(X => (X.Key == RequestKeys.DateTime1 || X.Key == RequestKeys.DateTime2 || X.Key == RequestKeys.DateTime3)).Where(
-                    S => !string.IsNullOrEmpty(S.Value)).Select(S=>S.Value.Replace(" ", TimeDilimeter)).ToList();
-            
-            listDateAndTime.RemoveAll(String.IsNullOrEmpty);
+            List<string> keys = new List<string> {RequestKeys.DateTime1, RequestKeys.DateTime2, RequestKeys.DateTime3};
+            List<string> listDateAndTime = (from k in keys where !String.IsNullOrEmpty(Data[k]) select Data[k].Replace(" ", TimeDilimeter)).ToList();
             return String.Join(DateTimeDilimeter, listDateAndTime);
         }
         private int GetIdWebsite(string ID)

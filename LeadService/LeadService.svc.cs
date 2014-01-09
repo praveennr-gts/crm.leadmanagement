@@ -29,9 +29,11 @@ namespace Gabriels.CRM.LeadService
         {
             //Debugger.Break();
             string postInfo = "";
+            System.Collections.Specialized.NameValueCollection postData = HttpContext.Current.Request.QueryString;
             try
             {
                 postInfo = HttpContext.Current.Request.Form.ToString();
+                
             }
             catch(Exception ex)
             {
@@ -40,10 +42,10 @@ namespace Gabriels.CRM.LeadService
             }
             
             Lead lead = new Lead();
-            if(!lead.Valid(postInfo))
+            if (!lead.Valid(postData))
                 return new ResponseMessage() { Success = false, IdLead = -1, Message = "InvalidLeadData" };
 
-            lead.SetLead(System.Web.HttpUtility.UrlDecode(postInfo));
+            lead.SetLead(postData);
 
             //TODO we may want to return the leadId for reference? Do users care about that?
 
@@ -58,9 +60,11 @@ namespace Gabriels.CRM.LeadService
         {
             //Debugger.Break();
             string postInfo = "";
+            System.Collections.Specialized.NameValueCollection postData = HttpContext.Current.Request.QueryString;
             try
             {
                 postInfo = HttpContext.Current.Request.QueryString.ToString();
+                
                 //lets leave the service if the site is not found in the list
             }
             catch (Exception ex)
@@ -69,16 +73,16 @@ namespace Gabriels.CRM.LeadService
                 return new ResponseMessage() { Success = false, IdLead=-1, Message="ParsingError"};
             }
             Lead lead = new Lead();
-            
-            if (!lead.Valid(postInfo))
+
+            if (!lead.Valid(postData))
                 return new ResponseMessage() { Success = false, IdLead = -1, Message = "InvalidLeadData" };
             try
             {
-                lead.SetLead(System.Web.HttpUtility.UrlDecode(postInfo));
+                lead.SetLead(postData);
             }
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(new CRMException("Set Lead", ex));
+                ExceptionLogger.LogException(new CRMException(String.Format("Set Lead PostInfo:{0}", postInfo), ex));
                 return new ResponseMessage() { Success = false, IdLead = -1, Message = "ParsingError" };
             }
             return LeadController.ProcessLead(lead);
