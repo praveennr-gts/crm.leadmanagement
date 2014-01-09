@@ -111,7 +111,7 @@
           <!--Contacted listings -->
           <div class="box">
               <div class="box-header">
-                <span class="title">User Contacted Listing</span>
+                <span class="title">User Contacted Listings</span>
                 <ul class="box-toolbar">
                   <li><span class="label label-green">{{ContactListingsCount}}</span></li>
                 </ul>
