@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Data;
+using Gabriels.CRM.LeadCore;
 
 namespace Gabriels.CRM.LeadManagement
 {
@@ -7,15 +8,24 @@ namespace Gabriels.CRM.LeadManagement
     {
         public string IdRecord { get; set; }
         public string Title { get; set; }
-        public string SEOUrl { get; set; }
+        public RecordType RecordType { get; set; }
+        public string ReferrerUrl { get; set; }
         public string Message { get; set; }
-        
-        public ContactListing(DataRow Record )
+        public string SEOUrl { get; set; }
+
+        public ContactListing(DataRow Record, string WebsiteUrl )
         {
-            this.IdRecord = Convert.ToString(Record["IdRecord"]);
-            this.Title = Convert.ToString(Record["Title"]);
-            this.SEOUrl = Convert.ToString(Record["SEOUrl"]);
-            this.Message = Convert.ToString(Record["Message"]);
+            IdRecord = Convert.ToString(Record["IdRecord"]);
+            Title = Convert.ToString(Record["Title"]);
+            RecordType = (RecordType) Convert.ToInt32(Record["RecordType"]);
+            ReferrerUrl = Convert.ToString(Record["ReferrerUrl"]);
+            Message = Convert.ToString(Record["Message"]);
+            switch (RecordType)
+            {
+                case RecordType.Listing:
+                    SEOUrl = String.Format("http://{0}/id/{1}", WebsiteUrl, IdRecord);
+                    break;
+            }
         }
 
 

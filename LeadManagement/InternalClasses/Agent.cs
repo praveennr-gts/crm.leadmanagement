@@ -64,7 +64,7 @@ namespace Gabriels.CRM.LeadManagement
 
         public Listing GetListing(string IdListing)
         {
-            return ListingController.GetListing(IdListing, this._Website.WebsiteUrl);
+            return ListingController.GetListing(IdListing, this._Website);
         }
 
         public List<Listing> GetListingsByIds(string Ids)
@@ -133,7 +133,8 @@ namespace Gabriels.CRM.LeadManagement
             this.IdAgent = IdAgent;
             _Website = Website;
             EndecaAgentId = String.Format("{0}-a-{1}", _Website.IdWebsite, IdAgent);
-            EndecaUtility.SetConnection(BaseConfiguration.ENEHostName, BaseConfiguration.ENEPort);
+            //EndecaUtility.SetConnection(BaseConfiguration.ENEHostName, BaseConfiguration.ENEPort);
+            EndecaUtility.SetConnection(_Website.IdWebsite);
             _EneAgent = EndecaUtility.GetRecord(EndecaAgentId);
         }
 
@@ -149,7 +150,7 @@ namespace Gabriels.CRM.LeadManagement
 
         public List<Listing> GetListings()
         {
-            return ListingController.GetAgentActiveListings(this.EndecaAgentId, this._Website.WebsiteUrl);
+            return ListingController.GetAgentActiveListings(this.EndecaAgentId, this.Website);
         }
 
         public string GetName()

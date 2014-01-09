@@ -130,7 +130,7 @@
                                         <tr>
                                             <td><div>{{IdRecord}}</div></td>
                                             <td><div>{{Title}}</div></td>
-                                            <td><div>{{SEOUrl}}</div></td>
+                                            <td><div><a href="{{SEOUrl}}">{{SEOUrl}}</a></div></td>
                                             <td><div>{{Message}}</div></td>
                                         </tr>
                                         {{/each}}

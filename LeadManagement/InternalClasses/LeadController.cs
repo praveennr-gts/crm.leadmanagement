@@ -209,7 +209,7 @@ namespace Gabriels.CRM.LeadManagement
             return new Lead();
         }
 
-        public static List<ContactListing> GetContactListings(int IdLead)
+        public static List<ContactListing> GetContactListings(int IdLead, Website Website)
         {
             List<ContactListing> contactListings = new List<ContactListing>();
             if (IdLead > 0)
@@ -223,7 +223,7 @@ namespace Gabriels.CRM.LeadManagement
                     DataSet listings = DbHelperSQL.RunProcedure("usp_CRM_GetContactListings", parameters, "ContactedListings");
                     if (listings != null)
                     {
-                        contactListings.AddRange(from DataRow record in listings.Tables[0].Rows select new ContactListing(record));
+                        contactListings.AddRange(from DataRow record in listings.Tables[0].Rows select new ContactListing(record, Website.WebsiteUrl));
                     }
                 }
                 catch (Exception ex)

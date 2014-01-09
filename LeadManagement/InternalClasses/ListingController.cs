@@ -10,13 +10,13 @@ namespace Gabriels.CRM.LeadManagement
 {
     public static class ListingController
     {
-        public static List<Listing> GetAgentActiveListings(string EndecaAgentId, string  WebsiteUrl)
+        public static List<Listing> GetAgentActiveListings(string EndecaAgentId, Website  Website)
         {
 
             List<Listing> listings = new List<Listing>();
             try
             {
-                EndecaUtility.SetConnection(BaseConfiguration.ENEHostName, BaseConfiguration.ENEPort);
+                EndecaUtility.SetConnection(Website.IdWebsite);
                 List<Dictionary<string, string>> eneResult = EndecaUtility.GetAgentActiveListings(EndecaAgentId, new List<string>
                                                                  {
                                                                      "PropertyThumbnail",
@@ -44,7 +44,7 @@ namespace Gabriels.CRM.LeadManagement
 
                                                                  });
 
-                listings.AddRange(eneResult.Select(ENERecord => new Listing(ENERecord, WebsiteUrl)));
+                listings.AddRange(eneResult.Select(ENERecord => new Listing(ENERecord, Website.WebsiteUrl)));
             }
             catch (Exception ex)
             {
@@ -56,9 +56,9 @@ namespace Gabriels.CRM.LeadManagement
 
         }
 
-        public static Listing GetListing(string IdListing, string WebsiteUrl)
+        public static Listing GetListing(string IdListing, Website Website)
         {
-            EndecaUtility.SetConnection(BaseConfiguration.ENEHostName, BaseConfiguration.ENEPort);
+            EndecaUtility.SetConnection(Website.IdWebsite);
             Dictionary<string, string> eneListing = EndecaUtility.GetRecord(IdListing, new List<string>
                                                                  {
                                                                      "PropertyThumbnail",
@@ -84,16 +84,16 @@ namespace Gabriels.CRM.LeadManagement
                                                                      "IdMLS"
 
                                                                  });
-            return new Listing(eneListing, WebsiteUrl);
+            return new Listing(eneListing, Website.WebsiteUrl);
         }
 
-        public static List<Listing> GetBrokerActiveListings(string EndecaBrokerId, string WebsiteUrl)
+        public static List<Listing> GetBrokerActiveListings(string EndecaBrokerId, Website Website)
         {
 
             List<Listing> listings = new List<Listing>();
             try
             {
-                EndecaUtility.SetConnection(BaseConfiguration.ENEHostName, BaseConfiguration.ENEPort);
+                EndecaUtility.SetConnection(Website.IdWebsite);
                 List<Dictionary<string, string>> eneResult = EndecaUtility.GetBrokerActiveListings(EndecaBrokerId, new List<string>
                                                                  {
                                                                      "PropertyThumbnail",
@@ -120,7 +120,7 @@ namespace Gabriels.CRM.LeadManagement
 
                                                                  });
 
-                listings.AddRange(eneResult.Select(ENERecord => new Listing(ENERecord, WebsiteUrl)));
+                listings.AddRange(eneResult.Select(ENERecord => new Listing(ENERecord, Website.WebsiteUrl)));
             }
             catch (Exception ex)
             {

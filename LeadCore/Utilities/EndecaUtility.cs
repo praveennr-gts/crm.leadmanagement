@@ -1,6 +1,7 @@
 ﻿ using System;
  using System.Collections.Generic;
  using System.Configuration;
+ using System.Data.SqlClient;
  using System.Linq;
  using Endeca.Navigation;
  using Gabriels.CRM.LeadCore.Exceptions;
@@ -9,7 +10,7 @@ namespace Gabriels.CRM.LeadCore.Utilities
 {
     public static class EndecaUtility
     {
-
+        #region Private Members
         /// <summary>
         /// Gets the underlying connection's MdexPort
         /// </summary>
@@ -26,6 +27,32 @@ namespace Gabriels.CRM.LeadCore.Utilities
         private static HttpENEConnection _httpEneConnection;
 
         /// <summary>
+        /// the lookup to get Pipeline info by idwebsite
+        /// </summary>
+        private static List<KeyValuePair<int, string>> PipelineInfoLookup { get; set; }
+        
+        private static List<KeyValuePair<int, string>> GetPipelineLookup()
+        {
+            List<KeyValuePair<int, string>> lookup = new List<KeyValuePair<int, string>>();
+            try
+            {
+                SqlDataReader dataReader = DbHelperSQL.ExecuteReader("usp_CRM_GetPipelineConnectionString");
+                while (dataReader.Read())
+                {
+                    lookup.Add(new KeyValuePair<int, string>(Convert.ToInt32(dataReader["IdWebSite"]), dataReader["ConnectionString"].ToString()));
+                }
+
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException("EndecaUtility Initialization GetPipelineLookup error", ex));
+            }
+
+            return lookup;
+        }
+        #endregion
+
+        /// <summary>
         /// Set the underlying connection.
         /// </summary>
         /// <param name="HostName">The MdexHostName</param>
@@ -35,6 +62,24 @@ namespace Gabriels.CRM.LeadCore.Utilities
             MdexPort = Port;
             MdexHostName = HostName;
             _httpEneConnection = new HttpENEConnection(MdexHostName, MdexPort);
+        }
+
+        /// <summary>
+        /// Set the underlying connection.
+        /// </summary>
+        /// <param name="IdWebsite">Pass IdWebsite to get Pipeline info</param>
+        public static void SetConnection(int IdWebsite)
+        {
+            if(PipelineInfoLookup == null)
+            {
+                PipelineInfoLookup = GetPipelineLookup();
+            }
+
+            KeyValuePair <int, string> websitePipeline = PipelineInfoLookup.FindAll(A => A.Key == IdWebsite).FirstOrDefault();
+            string[] pipelineInfo = websitePipeline.Value.Split(':');
+            string host = pipelineInfo[0];
+            int port = Convert.ToInt32(pipelineInfo[1]);
+            SetConnection(host, port);
         }
 
         /// <summary>

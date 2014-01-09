@@ -27,7 +27,7 @@ namespace Gabriels.CRM.LeadManagement
 
         public Listing GetListing(string IdListing)
         {
-            return ListingController.GetListing(IdListing, this._Website.WebsiteUrl);
+            return ListingController.GetListing(IdListing, this._Website);
         }
 
         public List<Listing> GetListingsByIds(string Ids)
@@ -94,8 +94,8 @@ namespace Gabriels.CRM.LeadManagement
         public Broker(int IdAccount, Website Website)
         {
             _Website = Website;
-            string EndecaAccountId = String.Format("{0}-b-{1}", this.Website.IdWebsite, IdAccount);                       
-            EndecaUtility.SetConnection(BaseConfiguration.ENEHostName, BaseConfiguration.ENEPort);
+            string EndecaAccountId = String.Format("{0}-b-{1}", this.Website.IdWebsite, IdAccount);
+            EndecaUtility.SetConnection(_Website.IdWebsite);
             _EneBroker = EndecaUtility.GetRecord(EndecaAccountId, "IdListing", RecordType.Broker);
         }
 
@@ -104,7 +104,7 @@ namespace Gabriels.CRM.LeadManagement
             List<KeyValuePair<string, string>> agents = new List<KeyValuePair<string, string>>();
             if (this.Exists())
             {
-                EndecaUtility.SetConnection(BaseConfiguration.ENEHostName, BaseConfiguration.ENEPort);
+                EndecaUtility.SetConnection(Website.IdWebsite);
                 List<Dictionary<string, string>> eneResult = EndecaUtility.GetBrokerAgents(this.EndecaBrokerId, new List<string>
                                                                  {
                                                                      "AdvertiserListingURL",
@@ -154,7 +154,7 @@ namespace Gabriels.CRM.LeadManagement
 
         public List<Listing> GetListings()
         {
-            return ListingController.GetBrokerActiveListings(this.EndecaBrokerId, this.Website.WebsiteUrl);
+            return ListingController.GetBrokerActiveListings(this.EndecaBrokerId, this.Website);
         }
 
     }
