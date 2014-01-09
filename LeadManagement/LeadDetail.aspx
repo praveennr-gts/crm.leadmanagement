@@ -14,7 +14,7 @@
       </div>
     </div>
 
-    <div class="container padded">
+    <div class="padded">
         <div class="row">
 
           <!-- Breadcrumb line -->
@@ -51,28 +51,33 @@
               </div>
               <div class="box-content">
                  <div id="detailLead">
-                    <table cellpadding="0" cellspacing="0" border="0">
-                        <thead>
+                    <table cellpadding="0" cellspacing="0" border="0" class="dataTable">
+                        <tbody>
                             <tr>
-                                <th><div>Name</div></th>                                
-                                <th><div>Email</div></th>                                
-                                <th><div>Phone</div></th> 
-                                <th><div>Message</div></th>                                     
-                                <th><div>Last Active</div></th>                                
-                                <th><div>Status</div></th>                                
-                                <th><div>Lead Type</div></th>                                            
+                                <td><div>Name</div></td>
+                                <td><div>{{Name}}</div></td>
                             </tr>
-                            <tr>                               
-                                <td><div>{{Name}}</div></td>                               
-                                <td><div>{{Email}}</div></td>                                
+                            <tr>
+                                <td><div>Email</div></td>
+                                <td><div>{{Email}}</div></td>
+                            </tr>
+                            <tr>
+                                <td><div>Phone</div></td>
                                 <td><div>{{Phone}}</div></td>
-                                <td><div>{{Message}}</div></td>                                
-                                <td><div>{{LastActive}}</div></td>                                
-                                <td><div>{{LeadStatus}}</div></td>                                
-                                <td><div>{{LeadType}}</div></td>                               
                             </tr>
-                        </thead>
-                        <tbody></tbody>
+                            <tr>
+                                <td><div>Last Active</div></td>
+                                <td><div>{{LastActive}}</div></td>
+                            </tr>
+                            <tr>
+                                <td><div>Status</div></td>
+                                <td><div>{{LeadStatus}}</div></td>
+                            </tr>
+                            <tr>
+                                <td><div>Lead Type</div></td>
+                                <td><div>{{LeadType}}</div></td>
+                            </tr>
+                        </tbody>
                     </table>
                 </div>
               </div>
@@ -85,24 +90,25 @@
               </div>
               <div class="box-content">
                    <div id="activityHistory">
-                        <table class="table table-normal">
+                        <table class="dataTable table-normal">
                             <thead>
-                                        <tr>
-                                            <th><div>Activity Type</div></th>                                           
-                                            <th><div>Id Record</div></th>
-                                            <th><div>Date Created</div></th>
-                                            <th><div>Comments</div></th>
-                                        </tr>
-                                        {{#each Activities}}
-                                        <tr>
-                                            <td><div>{{DisplayType}}</div></td>                                           
-                                            <td><div>{{IdRecord}}</div></td>
-                                            <td><div>{{DateCreated}}</div></td>
-                                            <td><div>{{Comments}}</div></td>
-                                        </tr>
-                                        {{/each}}
+                                <tr>
+                                    <th><div>Activity Type</div></th>                                           
+                                    <th><div>Id Record</div></th>
+                                    <th><div>Date Created</div></th>
+                                    <th><div>Comments</div></th>
+                                </tr>
                              </thead>
-                             <tbody></tbody>
+                             <tbody>
+                                {{#each Activities}}
+                                    <tr>
+                                        <td><div>{{DisplayType}}</div></td>                                           
+                                        <td><div>{{IdRecord}}</div></td>
+                                        <td><div>{{DateCreated}}</div></td>
+                                        <td><div>{{Comments}}</div></td>
+                                    </tr>
+                                {{/each}}
+                             </tbody>
                         </table>    
                      </div>
                 </div>  
@@ -118,24 +124,23 @@
               </div>
               <div class="box-content">
                    <div id="contactListings">
-                        <table class="table table-normal">
+                        <table class="dataTable table-normal">
                             <thead>
-                                        <tr>
-                                            <th><div>Record ID</div></th>
-                                            <th><div>Record Info</div></th>
-                                            <th><div>Record URL</div></th>
-                                            <th><div>Message</div></th>
-                                        </tr>
-                                        {{#each ContactListings}}
+                                <tr>
+                                    <th><div>Record ID</div></th>
+                                    <th><div>Record Info</div></th>
+                                    <th><div>Message</div></th>
+                                </tr>
+                             </thead>
+                             <tbody>
+                                    {{#each ContactListings}}
                                         <tr>
                                             <td><div>{{IdRecord}}</div></td>
                                             <td><div>{{Title}}</div></td>
-                                            <td><div><a href="{{SEOUrl}}">{{SEOUrl}}</a></div></td>
                                             <td><div>{{Message}}</div></td>
                                         </tr>
-                                        {{/each}}
-                             </thead>
-                             <tbody></tbody>
+                                    {{/each}}                            
+                             </tbody>
                         </table>    
                      </div>
                 </div>  
@@ -151,28 +156,29 @@
           </div>
           <div class="box-content">
                <div id="savedListings">
-                    <table class="table table-normal">
+                    <table class="dataTable table-normal">
                         <thead>
-                                    <tr>
-                                        <th><div>Section</div></th>
-                                        <th><div>Listing Info</div></th>
-                                        <th><div>Listing URL</div></th>
-                                        <th><div>Searched Location</div></th>
-                                        <th><div>Date Saved</div></th>
-                                        <th><div>Alert</div></th>
-                                    </tr>
-                                    {{#each SavedListings}}
-                                    <tr>
-                                        <th><div>{{Channel}}</div></th>
-                                        <th><div>{{Title}}</div></th>
-                                        <th><div>{{SeoURL}}</div></th>
-                                        <th><div>{{SearchLocation}}</div></th>
-                                        <th><div>{{DateCreated}}</div></th>
-                                        <th><div>{{IsAlert}}</div></th>
-                                    </tr>
-                                    {{/each}}
+                            <tr>
+                                <th><div>Section</div></th>
+                                <th><div>Listing Info</div></th>
+                                <th><div>Listing URL</div></th>
+                                <th><div>Searched Location</div></th>
+                                <th><div>Date Saved</div></th>
+                                <th><div>Alert</div></th>
+                            </tr>
                          </thead>
-                         <tbody></tbody>
+                         <tbody>
+                            {{#each SavedListings}}
+                                <tr>
+                                    <td><div>{{Channel}}</div></td>
+                                    <td><div>{{Title}}</div></td>
+                                    <td><div>{{SeoURL}}</div></td>
+                                    <td><div>{{SearchLocation}}</div></td>
+                                    <td><div>{{DateCreated}}</div></td>
+                                    <td><div>{{IsAlert}}</div></td>
+                                </tr>
+                            {{/each}}
+                         </tbody>
                     </table>    
                  </div>
             </div>
@@ -188,27 +194,28 @@
           </div>
           <div class="box-content">
                <div id="savedSearches">
-                    <table class="table table-normal">
+                    <table class="dataTable table-normal">
                         <thead>
-                                   <tr>
-                                        <th><div>Section</div></th>
-                                        <th><div>Search Title</div></th>
-                                        <th><div>Search URL</div></th>
-                                        <th><div>Search Location</div></th>
-                                        <th><div>Date Saved</div></th>
-                                        <th><div>Alert</div></th>
-                                    </tr>
-                                    {{#each SavedSearches}}
-                                     <tr>
-                                        <th><div>{{Channel}}</div></th>
-                                        <th><div>{{Title}}</div></th>
-                                        <th><div>{{SeoURL}}</div></th>
-                                        <th><div>{{DateCreated}}</div></th>
-                                        <th><div>{{IsAlert}}</div></th>
-                                    </tr>
-                                    {{/each}}
+                            <tr>
+                                <th><div>Section</div></th>
+                                <th><div>Search Title</div></th>
+                                <th><div>Search URL</div></th>
+                                <th><div>Search Location</div></th>
+                                <th><div>Date Saved</div></th>
+                                <th><div>Alert</div></th>
+                            </tr>
                          </thead>
-                         <tbody></tbody>
+                         <tbody>
+                            {{#each SavedSearches}}
+                                <tr>
+                                    <th><div>{{Channel}}</div></th>
+                                    <th><div>{{Title}}</div></th>
+                                    <th><div>{{SeoURL}}</div></th>
+                                    <th><div>{{DateCreated}}</div></th>
+                                    <th><div>{{IsAlert}}</div></th>
+                                </tr>
+                            {{/each}}                    
+                         </tbody>
                     </table>    
                  </div>
             </div>
