@@ -105,6 +105,7 @@
     </Compile>
     <Compile Include="InternalClasses\Activity.cs" />
     <Compile Include="InternalClasses\ContactListing.cs" />
+    <Compile Include="InternalClasses\LatestLeadMessage.cs" />
     <Compile Include="LeadDetail.aspx.cs">
       <DependentUpon>LeadDetail.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>

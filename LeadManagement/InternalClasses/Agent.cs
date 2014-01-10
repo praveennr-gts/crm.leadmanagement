@@ -15,12 +15,12 @@ namespace Gabriels.CRM.LeadManagement
         Lead GetLead(int IdLead);
 
         Listing GetListing(string IdListing);
+        List<LatestLeadMessage> GetLatestLeadMessage();
         List<Listing> GetListingsByIds(string Ids); 
         bool ProcessAction(PageAction Action, ActionParams Parameters);
         List<KeyValuePair<string, string>> GetAgents(); 
         Website Website { get; }
     }
-
     public class Agent : LoginUser
     {
         /// <summary>
@@ -72,6 +72,10 @@ namespace Gabriels.CRM.LeadManagement
             return ListingController.GetListingsByIds(Ids, this._Website.WebsiteUrl);
         }
 
+        public List<LatestLeadMessage> GetLatestLeadMessage()
+        {
+            return LeadController.GetAgentLatestLeadMessage(IdAgent, IdAccountGroup);
+        }
         public bool ProcessAction(PageAction Action, ActionParams Parameters)
         {
             //TODO: deside on the functionality - whether its supported by broker or agent or both - for now added in both

@@ -39,7 +39,61 @@ namespace Gabriels.CRM.LeadManagement
           
        }
 
-       public static List<Lead> GetLeadsByBrokerId(int IdAccount, int IdAccountGroup)
+
+       public static List<LatestLeadMessage> GetBrokerLatestLeadMessage(int IdAccount, int IdAccountGroup)
+        {
+            List<LatestLeadMessage> leads = new List<LatestLeadMessage>();
+            SqlParameter[] parameters = new SqlParameter[]
+                                           {
+                                               new SqlParameter("@IdAccount", IdAccount),
+                                                new SqlParameter("@IdAccountGroup", IdAccountGroup)
+                                           };
+            try
+            {
+                DataSet latestLeadMessages = DbHelperSQL.RunProcedure("usp_CRM_GetLatestLeadMessage", parameters, "LatestLeadMessages");
+                if (latestLeadMessages != null)
+                {
+                    leads.AddRange(from DataRow record in latestLeadMessages.Tables[0].Rows select new LatestLeadMessage(record));
+                }
+
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("LeadController GetBrokerLatestLeadMessage  Error {0} {1}", IdAccount, IdAccountGroup ), ex));
+
+            }
+
+            return leads;
+
+
+        }
+       public static List<LatestLeadMessage> GetAgentLatestLeadMessage(string IdAgent, int IdAccountGroup)
+        {
+            List<LatestLeadMessage> leads = new List<LatestLeadMessage>();
+            SqlParameter[] parameters = new SqlParameter[]
+                                           {
+                                               new SqlParameter("@IdAgent", IdAgent),
+                                                new SqlParameter("@IdAccountGroup", IdAccountGroup)
+                                           };
+            try
+            {
+                DataSet latestLeadMessages = DbHelperSQL.RunProcedure("usp_CRM_GetLatestLeadMessage", parameters, "LatestLeadMessages");
+                if (latestLeadMessages != null)
+                {
+                    leads.AddRange(from DataRow record in latestLeadMessages.Tables[0].Rows select new LatestLeadMessage(record));
+                }
+
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("LeadController GetAgentLatestLeadMessage  Error {0} {1}", IdAgent, IdAccountGroup), ex));
+
+            }
+
+            return leads;
+
+        }
+        public static List<Lead> GetLeadsByBrokerId(int IdAccount, int IdAccountGroup)
        {
 
            //we will need different procedure here to get all leads for broker
@@ -233,6 +287,8 @@ namespace Gabriels.CRM.LeadManagement
             }
             return contactListings;
         }
+
+      
     }
 
 }

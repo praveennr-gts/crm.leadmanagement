@@ -27,20 +27,22 @@ namespace Gabriels.CRM.LeadManagement
         public Lead(DataRow Record)
         {
             IdLead = Convert.ToInt32(Record["IdLead"]);
-            ContactIdAgent = Convert.ToString(Record["IdAgent"]);
-            IdAccount = Convert.ToInt32(Record["IdAccount"]);
-            Email = Convert.ToString(Record["Email"]);
             Name = Convert.ToString(Record["Name"]);
-            IdUser = Convert.ToInt32(Record["IdUser"]);
-            IdAccount = Convert.ToInt32(Record["IdAccount"]);
-            IdAccountGroup = Convert.ToInt32(Record["IdAccountGroup"]);
-            Phone = !string.IsNullOrEmpty(Record["Phone"].ToString()) ? Convert.ToString(Record["Phone"]) : "Not Available";
-            IdWebsite = Convert.ToInt32(Record["IdWebsite"]);
-            if (!string.IsNullOrEmpty(Record["LastActive"].ToString()))
+
+            ContactIdAgent = (Record.Table.Columns.Contains("IdAgent")) ? Convert.ToString(Record["IdAgent"]) : "";
+            IdAccount = (Record.Table.Columns.Contains("IdAccount")) ? Convert.ToInt32(Record["IdAccount"]) : 0;
+            Email = (Record.Table.Columns.Contains("Email")) ? Convert.ToString(Record["Email"]) : "";
+            IdUser = (Record.Table.Columns.Contains("IdUser")) ? Convert.ToInt32(Record["IdUser"]) : 0; 
+            IdAccountGroup = (Record.Table.Columns.Contains("IdAccountGroup")) ? Convert.ToInt32(Record["IdAccountGroup"]) : 0;
+            Phone = (Record.Table.Columns.Contains("Phone")) ? Convert.ToString(Record["Phone"]) : "";
+            Phone = !string.IsNullOrEmpty(Phone) ? Phone : "Not Available";
+            IdWebsite = (Record.Table.Columns.Contains("IdWebsite")) ? Convert.ToInt32(Record["IdWebsite"]) : 0; 
+            LastActive = (Record.Table.Columns.Contains("LastActive")) ? Convert.ToString(Record["LastActive"]) : "";
+            if (!string.IsNullOrEmpty(LastActive))
             {
                 LastActive = Convert.ToString(Convert.ToDateTime(Record["LastActive"]).ToShortDateString());
             }
-            IsRegistered = Convert.ToInt32(Record["IdUser"]) > 0 ? true : false;
+            IsRegistered = IdUser > 0 ? true : false;
             if(!IsRegistered )
             {
                 SavedListingsCount = 0;

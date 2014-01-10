@@ -138,6 +138,10 @@ namespace Gabriels.CRM.LeadManagement
             }
             return agents;
         }
+        public List<LatestLeadMessage> GetLatestLeadMessage()
+        {
+            return LeadController.GetBrokerLatestLeadMessage(IdAccount, IdAccountGroup);
+        }
 
         public List<Lead> GetLeads()
         {
