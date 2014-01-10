@@ -47,36 +47,37 @@
     </div>
 </div>
 
-<%--<div class="row">
-  <div class="col-md-6">
-    <div class="box">
-      <div class="box-header">
-        <div class="title">My calendar</div>
-      </div>
+<div class="row">
+    <div class="col-md-6">
+        <div class="box">
+            <div class="box-header">
+            <div class="title">Calendar</div>
+            </div>
 
-      <div class="box-content">
-        <div id="calendar"></div>
-      </div>
+            <div class="box-content">
+            <div id="myCalendar"></div>
+            </div>
+        </div>
     </div>
-  </div>
-</div>--%>
+
+    <div class="col-md-6">
+        <div class="box">
+            <div class="box-header">
+                <span class="title">Recent Messages</span>
+                <ul class="box-toolbar">
+                    <li><span class="label label-green" id="mesNum"></span></li>
+                </ul>
+            </div>
+            <div id="latestMessages" class="box-content" style="height: 400px; overflow-y: auto"></div>
+        </div>
+    </div>
+</div>
 
 <div class="row">
-     <div class="col-md-12">
-      <div class="box">
-      <div class="box-header">
-        <span class="title">Latest Messages</span>
-        <ul class="box-toolbar">
-          <li><span class="label label-blue">10</span></li>
-        </ul>
-      </div>
-     <div class="box-content scrollable" style="height: 100px; overflow-y: auto" id="latestMessages"></div>
-    </div>
-    </div>
     <div class="col-md-12">
         <div class="box">
             <div class="box-header">
-                <span class="title"> My Leads</span>
+                <span class="title">Web Leads</span>
             </div>
 
             <div class="box-content">
@@ -101,7 +102,7 @@
 
         <div class="box">
             <div class="box-header">
-                <span class="title"> My Listings</span>
+                <span class="title">Active Listings</span>
             </div>
 
             <div class="box-content">
@@ -121,37 +122,36 @@
                 </div>
             </div>   
         </div>
-
     </div>
 </div>
 
 <script  id="modal-reassign-template" type="text/x-handlebars-template">
-  <div id="modal-reassign-form" class="modal fade">
-  <div class="modal-dialog">
-    <div class="modal-content">
-      <div class="modal-header">
-        <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
-        <h6 id="modal-formLabel">Reassign Lead</h6>
-      </div>
-      <div class="modal-body">
-        <form class="form-horizontal fill-up separate-sections" >
-          <div id="agents">
-            <label>Agent</label>
-             <select class="chzn-select" id="drdAgents" name="Agents" >
-              {{#each agents}}
-                <option value="{{Key}}">{{Value}}</li>
-              {{/each}}    
-             </select>
-          </div>
-        </form>
-      </div>
-      <div class="modal-footer">
-        <button class="btn btn-default" data-dismiss="modal">Cancel</button>
-        <button class="btn btn-blue" id="modal-btn-submit">Reassign</button>
-      </div>
+    <div id="modal-reassign-form" class="modal fade">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
+                <h6 id="modal-formLabel">Reassign Lead</h6>
+                </div>
+                <div class="modal-body">
+                <form class="form-horizontal fill-up separate-sections" >
+                    <div id="agents">
+                    <label>Agent</label>
+                        <select class="chzn-select" id="drdAgents" name="Agents" >
+                        {{#each agents}}
+                        <option value="{{Key}}">{{Value}}</li>
+                        {{/each}}    
+                        </select>
+                    </div>
+                </form>
+                </div>
+                <div class="modal-footer">
+                <button class="btn btn-default" data-dismiss="modal">Cancel</button>
+                <button class="btn btn-blue" id="modal-btn-submit">Reassign</button>
+                </div>
+            </div>
+        </div>
     </div>
-  </div>
-  </div>
 </script>
 
 <script id="modal-activity-template" type="text/x-handlebars-template">
@@ -221,330 +221,309 @@
         </li>
     </ul>
 </script>
+
 <script id="latest-messages-template" type="text/x-handlebars-template">
-{{#each message}}
-<div class="box-section news with-icons">
-  <div class="avatar blue"><i class="icon-ok icon-2x"></i></div>
-  <div class="news-time">
-    <span>{{DateCreated}}</span> 
-  </div>
-  <div class="news-content">
-    <div class="news-title"><a href="/LeadDetail.aspx?id={{IdLead}}">{{Name}}</a></div>
-    <div class="news-text">
-      {{Message}}
+    {{#each message}}
+    <div class="box-section news with-icons">
+      <div class="avatar blue"><i class="icon-user"></i></div>
+      <div class="news-time">{{Date}}</div>
+      <div class="news-content">
+        <div class="news-title"><a href="/LeadDetail.aspx?id={{IdLead}}">{{Name}}</a></div>
+        <div class="news-text">
+          {{Message}}
+        </div>
+      </div>
     </div>
-  </div>
-</div>
-{{/each}}
+    {{/each}}
 </script>
             
-        <script type="text/javascript">
+<script type="text/javascript">
 
-            var myLeads, myListings;
+    var myLeads, myListings;
 
-            $(document).ready(function () {
-                var infoSource = $("#info-template").html();
-                var infoTemplate = Handlebars.compile(infoSource);
-                var actionSource = $("#action-template").html();
-                var actionTemplate = Handlebars.compile(actionSource);
-                var actionContext, infoContext;
+    $(document).ready(function () {
+        var infoSource = $("#info-template").html();
+        var infoTemplate = Handlebars.compile(infoSource);
+        var actionSource = $("#action-template").html();
+        var actionTemplate = Handlebars.compile(actionSource);
+        var actionContext, infoContext;
 
-                myLeads = $("#myLeads table").dataTable({
-                    "bJQueryUI": false,
-                    "bAutoWidth": false,
-                    "bLengthChange": false,
-                    "sPaginationType": "full_numbers",
-                    "sDom": "<\"table-header\"fl>t<\"table-footer\"ip>",
-                    "bServerSide": false,
-                    "sAjaxSource": "/Includes/ajax/leads.aspx",
-                    "fnServerData": function (sSource, aoData, fnCallback) {
-                        $.getJSON(sSource, aoData, function (json) {
-                            map = {};
-                            map["aaData"] = json;
-                            fnCallback(map);
-                            $(".area-top .sparkline-box h4.blue").contents().last()[0].textContent = json.length;
-                        })
-                    },
-                    "aoColumns": [
-                        { "mData": "Name" },
-                        { "mData": "Email" },
-                        { "mData": "Phone" },
-                        { "mData": "LastActive" },
-                        { "mData": "ContactNameAgent" },
-                        { "mData": null },
-                        { "mData": null, "sWidth": "146px" }
-                    ],
-                    "aoColumnDefs": [
-                        { "bSearchable": false, "aTargets": [1, 2, 3, 4, 5, 6] },
-                        { "bSortable": false, "aTargets": [1, 2, 5, 6] },
-                        { "sClass": "center", "aTargets": [5, 6] }
-                    ],
-                    "fnRowCallback": function (nRow, aData, iDisplayIndex, iDisplayIndexFull) {
-                        $('td:eq(0)', nRow).html('<a href="LeadDetail.aspx?id=' + aData.IdLead + '">' + aData.Name + '</a>');
-                        if ($('td', nRow).length == 7) {
-                            if (aData.ContactNameAgent == null) { $('td:eq(4)', nRow).html('[unassigned]'); }
+        myLeads = $("#myLeads table").dataTable({
+            "bJQueryUI": false,
+            "bAutoWidth": false,
+            "bLengthChange": false,
+            "sPaginationType": "full_numbers",
+            "sDom": "<\"table-header\"fl>t<\"table-footer\"ip>",
+            "bServerSide": false,
+            "sAjaxSource": "/Includes/ajax/leads.aspx",
+            "fnServerData": function (sSource, aoData, fnCallback) {
+                $.getJSON(sSource, aoData, function (json) {
+                    map = {};
+                    map["aaData"] = json;
+                    fnCallback(map);
+                    $(".area-top .sparkline-box h4.blue").contents().last()[0].textContent = json.length;
+                })
+            },
+            "aoColumns": [
+                { "mData": "Name" },
+                { "mData": "Email" },
+                { "mData": "Phone" },
+                { "mData": "LastActive" },
+                { "mData": "ContactNameAgent" },
+                { "mData": null },
+                { "mData": null, "sWidth": "146px" }
+            ],
+            "aoColumnDefs": [
+                { "bSearchable": false, "aTargets": [1, 2, 3, 4, 5, 6] },
+                { "bSortable": false, "aTargets": [1, 2, 5, 6] },
+                { "sClass": "center", "aTargets": [5, 6] }
+            ],
+            "fnRowCallback": function (nRow, aData, iDisplayIndex, iDisplayIndexFull) {
+                $('td:eq(0)', nRow).html('<a href="LeadDetail.aspx?id=' + aData.IdLead + '">' + aData.Name + '</a>');
+                if ($('td', nRow).length == 7) {
+                    if (aData.ContactNameAgent == null) { $('td:eq(4)', nRow).html('[unassigned]'); }
 
-                            infoContext = { ContactListingsCount: aData.ContactListingsCount, SavedListingsCount: aData.SavedListingsCount, SavedSearchesCount: aData.SavedSearchesCount };
-                            $('td:eq(5)', nRow).html(infoTemplate(infoContext)).find('.tip').tooltip();
+                    infoContext = { ContactListingsCount: aData.ContactListingsCount, SavedListingsCount: aData.SavedListingsCount, SavedSearchesCount: aData.SavedSearchesCount };
+                    $('td:eq(5)', nRow).html(infoTemplate(infoContext)).find('.tip').tooltip();
 
-                            actionContext = { row: [{ idlead: aData.IdLead, idagent: aData.ContactIdAgent}] };
-                            $('td:eq(6)', nRow).html(actionTemplate(actionContext));
-                        }
-                    }
-                });
-
-                myListings = $("#myListings table").dataTable({
-                    "bJQueryUI": false,
-                    "bAutoWidth": false,
-                    "bLengthChange": false,
-                    "sPaginationType": "full_numbers",
-                    "sDom": "<\"table-header\"fl>t<\"table-footer\"ip>",
-                    "bServerSide": false,
-                    "sAjaxSource": "/Includes/ajax/listings.aspx",
-                    "fnServerData": function (sSource, aoData, fnCallback) {
-                        $.getJSON(sSource, aoData, function (json) {
-                            map = {};
-                            map["aaData"] = json;
-                            fnCallback(map);
-                        })
-                    },
-                    "aoColumns": [
-                        { "mData": null, "sWidth": "40px" },
-                        { "mData": "IdListing", "sWidth": "150px" },
-                        { "mData": "PropertyThumbnail", "sWidth": "84px" },
-                        { "mData": "Address" },
-                        { "mData": "AddrZip", "sWidth": "100px" }
-                    ],
-                    "aoColumnDefs": [
-                        { "bSearchable": false, "aTargets": [0, 2, 3, 4] },
-                        { "bSortable": false, "aTargets": [0, 2, 3] },
-                        { "sClass": "center", "aTargets": [2] }
-                    ],
-                    "fnRowCallback": function (nRow, aData, iDisplayIndex, iDisplayIndexFull) {
-                        $('td:eq(0)', nRow).html('<input type="checkbox" class="icheck" id="' + aData.IdListing + '">');
-                        if ($('td', nRow).length == 3) {
-                            $('td:eq(2)', nRow).html('<a href="' + aData.SeoURL + '" target="_blank">' + aData.Address + '</a>');
-                        } else {
-                            $('td:eq(2)', nRow).html('<img src="' + aData.PropertyThumbnail + '" class="thumb">');
-                            $('td:eq(3)', nRow).html('<a href="' + aData.SeoURL + '" target="_blank">' + aData.Address + '</a>');
-                            $('td:eq(4)', nRow).html(aData.AddrZip);
-                        }
-                    }
-                });
-
-                //responsive table
-                var checkRes = true;
-                var resizeTables = function () {
-                    if ($(window).width() < 767) { checkRes = false; }
-                    else if ($(window).width() > 767) { checkRes = true; }
-
-                    setCol(myLeads, [3, 4, 5, 6], checkRes);
-                    setCol(myListings, [2, 4], checkRes);
-                };
-
-                $(window).load(resizeTables);
-                $(window).bind("resize", resizeTables);
-
-                //Initialize Reassign Modal Template
-                initReassignTemplate();
-
-                //Initialize Activities Template
-                initActivitiesTemplate();
-
-                //messages
-                initLatestMessagesTemplate();
-        
-
-                //FullCalendar
-                $("#calendar").fullCalendar({
-                    header: {
-                        left: "prev,next",
-                        center: "title",
-                        right: "month,agendaWeek,agendaDay"
-                    },
-                    editable: true,
-                    droppable: true,
-                    drop: function (date, allDay) {
-                        var copiedEventObject, originalEventObject;
-                        originalEventObject = $(this).data('eventObject');
-                        copiedEventObject = $.extend({}, originalEventObject);
-                        copiedEventObject.start = date;
-                        copiedEventObject.allDay = allDay;
-                        $("#calendar").fullCalendar('renderEvent', copiedEventObject, true);
-                        if ($("#drop-remove").is(":checked")) {
-                            return $(this).remove();
-                        }
-                    },
-                    events: [
-                        {
-                            title: "All Day Event",
-                            start: new Date(y, m, 1)
-                        }, {
-                            title: "Long Event",
-                            start: new Date(y, m, d - 5),
-                            end: new Date(y, m, d - 2)
-                        }, {
-                            id: 999,
-                            title: "Repeating Event",
-                            start: new Date(y, m, d - 3, 16, 0),
-                            allDay: false
-                        }, {
-                            id: 999,
-                            title: "Repeating Event",
-                            start: new Date(y, m, d + 4, 16, 0),
-                            allDay: false
-                        }, {
-                            title: "Meeting",
-                            start: new Date(y, m, d, 10, 30),
-                            allDay: false
-                        }, {
-                            title: "Lunch",
-                            start: new Date(y, m, d, 12, 0),
-                            end: new Date(y, m, d, 14, 0),
-                            allDay: false
-                        }, {
-                            title: "Birthday Party",
-                            start: new Date(y, m, d + 1, 19, 0),
-                            end: new Date(y, m, d + 1, 22, 30),
-                            allDay: false
-                        }, {
-                            title: "Click for Google",
-                            start: new Date(y, m, 28),
-                            end: new Date(y, m, 29),
-                            url: "http://google.com/"
-                        }
-                    ]
-                });
-
-                });
-            
-            function initLatestMessagesTemplate() {
-
-                var source = $("#latest-messages-template").html();
-                var template = Handlebars.compile(source);
-                $.ajax({
-                    type: "POST",
-                    url: "Includes/ajax/stats.aspx",
-                    success: function (response, textStatus, jqXHR) {
-                        var context = { message: jQuery.parseJSON(response) };
-                        $("#latestMessages").html(template(context));
-                    }
-                });
-                
-            }
-
-            function initActivitiesTemplate() {
-                var source = $("#modal-activity-template").html();
-                var template = Handlebars.compile(source);
-                $("body").append(template());
-                $("#activityType").uniform();
-
-                $("#myLeads").on("click", ".btn-called", function () {
-                    var idagent = $(this).closest(".btn-group").data("idagent");
-                    var idlead = $(this).closest(".btn-group").data("idlead");
-                    ProcessActivity(ActivityTypeEnum.CALLED, idlead, idagent);
-                });
-
-                $("#myLeads").on("click", ".btn-emailsent", function () {
-                    var idagent = $(this).closest(".btn-group").data("idagent");
-                    var idlead = $(this).closest(".btn-group").data("idlead");
-                    ProcessActivity(ActivityTypeEnum.EMAILSENT, idlead, idagent);
-                });
-
-                $("#myLeads").on("click", ".dropdown-default", function () {
-                    var idagent = $(this).closest(".btn-group").data("idagent");
-                    var idlead = $(this).closest(".btn-group").data("idlead");
-                    ProcessActivity(ActivityTypeEnum.DEFAULT, idlead, idagent);
-                });
-            }
-    
-            function initReassignTemplate() {
-                var source = $("#modal-reassign-template").html();
-                var template = Handlebars.compile(source);
-
-                $.ajax({
-                    type: "POST",
-                    url: "Includes/ajax/agent.aspx",
-                    success: function (response, textStatus, jqXHR) {
-                        var context = { agents: jQuery.parseJSON(response) };
-                        $("body").append(template(context));
-                        $(".chzn-select").select2();
-                    }
-                });
-
-                $("#myLeads").on("click", ".btn-reassign", function () {
-                    var idagent = $(this).closest(".btn-group").data("idagent");
-                    var idlead = $(this).closest(".btn-group").data("idlead");
-                    ProcessLead(idlead, idagent);
-                });
-            }
-
-            function ProcessActivity(activityType, idlead, idagent) {
-                $("#modal-btn-activity").off();
-                $("#modal-btn-activity").on("click", function () {
-                    //lets remove the idwebsite prefix from idagent
-                    $.ajax({
-                        url: "Includes/ajax/leads.aspx",
-                        data: {
-                            "action": 'AddLeadActivity',
-                            "params": JSON.stringify(
-                                {
-                                    'idlead': idlead,
-                                    'comments': $("#txtComments").val(),
-                                    'idagent':idagent,
-                                    'activitytype': $("#activityType").val()
-                                })
-                        },
-                        success: function () {
-                            $("#modal-activity-form").modal('hide');
-                        }
-                    });
-                });
-                console.log(activityType);
-                console.log($("#activityType").val());
-                $("#activityType").uniform($("#activityType option[value='" + activityType + "']").prop("selected", "selected")); 
-                $("#modal-activity-form").modal('show');
-            }
-
-            function ProcessLead(idlead, idagent) {
-                $("#modal-btn-submit").off();
-                $("#modal-btn-submit").on("click", function () {
-                    //lets remove the idwebsite prefix from idagent
-                    $.ajax({
-                        url: "Includes/ajax/leads.aspx",
-                        data: {
-                            "action": 'Reassign',
-                            "params": JSON.stringify(
-                                {
-                                    'idlead': idlead,
-                                    'idagent': $("#drdAgents").val()
-                                })
-                        },
-                        success: function () {
-                            myLeads.fnReloadAjax();
-                            $("#modal-reassign-form").modal('hide');
-                        }
-                    });
-                });
-      
-                $("#drdAgents").select2("val", idagent);
-                $("#modal-reassign-form").modal('show');
-
-            }
-
-            function setCol(oTable, arr, bool) {
-                for (var i = 0; i < arr.length; i++) {
-                    oTable.fnSetColumnVis(arr[i], bool);
+                    actionContext = { row: [{ idlead: aData.IdLead, idagent: aData.ContactIdAgent}] };
+                    $('td:eq(6)', nRow).html(actionTemplate(actionContext));
                 }
             }
+        });
 
-    //ACTIVITY TYPE enumerator
-            ActivityTypeEnum = {
-                DEFAULT:0,
-                EMAILSENT: 10,
-                CALLED: 20
-            };
-        </script> 
+        myListings = $("#myListings table").dataTable({
+            "bJQueryUI": false,
+            "bAutoWidth": false,
+            "bLengthChange": false,
+            "sPaginationType": "full_numbers",
+            "sDom": "<\"table-header\"fl>t<\"table-footer\"ip>",
+            "bServerSide": false,
+            "sAjaxSource": "/Includes/ajax/listings.aspx",
+            "fnServerData": function (sSource, aoData, fnCallback) {
+                $.getJSON(sSource, aoData, function (json) {
+                    map = {};
+                    map["aaData"] = json;
+                    fnCallback(map);
+                })
+            },
+            "aoColumns": [
+                { "mData": null, "sWidth": "40px" },
+                { "mData": "IdListing", "sWidth": "150px" },
+                { "mData": "PropertyThumbnail", "sWidth": "84px" },
+                { "mData": "Address" },
+                { "mData": "AddrZip", "sWidth": "100px" }
+            ],
+            "aoColumnDefs": [
+                { "bSearchable": false, "aTargets": [0, 2, 3, 4] },
+                { "bSortable": false, "aTargets": [0, 2, 3] },
+                { "sClass": "center", "aTargets": [2] }
+            ],
+            "fnRowCallback": function (nRow, aData, iDisplayIndex, iDisplayIndexFull) {
+                $('td:eq(0)', nRow).html('<input type="checkbox" class="icheck" id="' + aData.IdListing + '">');
+                if ($('td', nRow).length == 3) {
+                    $('td:eq(2)', nRow).html('<a href="' + aData.SeoURL + '" target="_blank">' + aData.Address + '</a>');
+                } else {
+                    $('td:eq(2)', nRow).html('<img src="' + aData.PropertyThumbnail + '" class="thumb">');
+                    $('td:eq(3)', nRow).html('<a href="' + aData.SeoURL + '" target="_blank">' + aData.Address + '</a>');
+                    $('td:eq(4)', nRow).html(aData.AddrZip);
+                }
+            }
+        });
+
+        //responsive table
+        var checkRes = true;
+        var resizeTables = function () {
+            if ($(window).width() < 767) { checkRes = false; }
+            else if ($(window).width() > 767) { checkRes = true; }
+
+            setCol(myLeads, [3, 4, 5, 6], checkRes);
+            setCol(myListings, [2, 4], checkRes);
+        };
+
+        $(window).load(resizeTables);
+        $(window).bind("resize", resizeTables);
+
+        //Initialize Reassign Modal Template
+        initReassignTemplate();
+
+        //Initialize Activities Template
+        initActivitiesTemplate();
+
+        //messages
+        initLatestMessagesTemplate();
+
+
+        //FullCalendar
+        $("#myCalendar").fullCalendar({
+            header: {
+                left: "prev,next",
+                center: "title",
+                right: "month"
+            },
+            height: 400,
+            editable: true,
+            droppable: true,
+            drop: function (date, allDay) {
+                var copiedEventObject, originalEventObject;
+                originalEventObject = $(this).data('eventObject');
+                copiedEventObject = $.extend({}, originalEventObject);
+                copiedEventObject.start = date;
+                copiedEventObject.allDay = allDay;
+                $("#myCalendar").fullCalendar('renderEvent', copiedEventObject, true);
+                if ($("#drop-remove").is(":checked")) {
+                    return $(this).remove();
+                }
+            },
+            events: [
+                {
+                    title: "CRM Beta Demo",
+                    start: new Date(2014, 0, 14)
+                }
+            ]
+        });
+
+    });
+            
+    function initLatestMessagesTemplate() {
+
+        var source = $("#latest-messages-template").html();
+        var template = Handlebars.compile(source);
+        $.ajax({
+            type: "POST",
+            url: "Includes/ajax/stats.aspx",
+            success: function (response, textStatus, jqXHR) {
+                var response = jQuery.parseJSON(response);
+                var context = { message: response };
+
+                Handlebars.registerHelper('Date', function () {
+                    var date = this.DateCreated.split(" ")[0].split("/");
+                    var month = ["", "jan", "feb", "mar=", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+                    var day = (date[1].length == 1) ? "0" + date[1] : date[1];
+                    month = month[date[0]];
+
+                    return new Handlebars.SafeString("<span>" + day + "</span>" + month);
+                });
+
+                $("#latestMessages").html(template(context)).addClass("scrollable");
+                $("#mesNum").html(response.length);
+            }
+        });
+                
+    }
+
+    function initActivitiesTemplate() {
+        var source = $("#modal-activity-template").html();
+        var template = Handlebars.compile(source);
+        $("body").append(template());
+        $("#activityType").uniform();
+
+        $("#myLeads").on("click", ".btn-called", function () {
+            var idagent = $(this).closest(".btn-group").data("idagent");
+            var idlead = $(this).closest(".btn-group").data("idlead");
+            ProcessActivity(ActivityTypeEnum.CALLED, idlead, idagent);
+        });
+
+        $("#myLeads").on("click", ".btn-emailsent", function () {
+            var idagent = $(this).closest(".btn-group").data("idagent");
+            var idlead = $(this).closest(".btn-group").data("idlead");
+            ProcessActivity(ActivityTypeEnum.EMAILSENT, idlead, idagent);
+        });
+
+        $("#myLeads").on("click", ".dropdown-default", function () {
+            var idagent = $(this).closest(".btn-group").data("idagent");
+            var idlead = $(this).closest(".btn-group").data("idlead");
+            ProcessActivity(ActivityTypeEnum.DEFAULT, idlead, idagent);
+        });
+    }
+    
+    function initReassignTemplate() {
+        var source = $("#modal-reassign-template").html();
+        var template = Handlebars.compile(source);
+
+        $.ajax({
+            type: "POST",
+            url: "Includes/ajax/agent.aspx",
+            success: function (response, textStatus, jqXHR) {
+                var context = { agents: jQuery.parseJSON(response) };
+                $("body").append(template(context));
+                $(".chzn-select").select2();
+            }
+        });
+
+        $("#myLeads").on("click", ".btn-reassign", function () {
+            var idagent = $(this).closest(".btn-group").data("idagent");
+            var idlead = $(this).closest(".btn-group").data("idlead");
+            ProcessLead(idlead, idagent);
+        });
+    }
+
+    function ProcessActivity(activityType, idlead, idagent) {
+        $("#modal-btn-activity").off();
+        $("#modal-btn-activity").on("click", function () {
+            //lets remove the idwebsite prefix from idagent
+            $.ajax({
+                url: "Includes/ajax/leads.aspx",
+                data: {
+                    "action": 'AddLeadActivity',
+                    "params": JSON.stringify(
+                        {
+                            'idlead': idlead,
+                            'comments': $("#txtComments").val(),
+                            'idagent':idagent,
+                            'activitytype': $("#activityType").val()
+                        })
+                },
+                success: function () {
+                    $("#modal-activity-form").modal('hide');
+                }
+            });
+        });
+        console.log(activityType);
+        console.log($("#activityType").val());
+        $("#activityType").uniform($("#activityType option[value='" + activityType + "']").prop("selected", "selected")); 
+        $("#modal-activity-form").modal('show');
+    }
+
+    function ProcessLead(idlead, idagent) {
+        $("#modal-btn-submit").off();
+        $("#modal-btn-submit").on("click", function () {
+            //lets remove the idwebsite prefix from idagent
+            $.ajax({
+                url: "Includes/ajax/leads.aspx",
+                data: {
+                    "action": 'Reassign',
+                    "params": JSON.stringify(
+                        {
+                            'idlead': idlead,
+                            'idagent': $("#drdAgents").val()
+                        })
+                },
+                success: function () {
+                    myLeads.fnReloadAjax();
+                    $("#modal-reassign-form").modal('hide');
+                }
+            });
+        });
+      
+        $("#drdAgents").select2("val", idagent);
+        $("#modal-reassign-form").modal('show');
+
+    }
+
+    function setCol(oTable, arr, bool) {
+        for (var i = 0; i < arr.length; i++) {
+            oTable.fnSetColumnVis(arr[i], bool);
+        }
+    }
+
+//ACTIVITY TYPE enumerator
+    ActivityTypeEnum = {
+        DEFAULT:0,
+        EMAILSENT: 10,
+        CALLED: 20
+    };
+</script> 
     
 </asp:Content>
   

@@ -14,6 +14,12 @@
 /* Dashboard */
 .sorting_asc, .sorting_desc { background-clip: padding-box; } /* display border on ascending & descending thead in firefox */
 
+#latestMessages .news { padding: 10px 15px; }
+#latestMessages .news .news-title { font-size: 14px; }
+#latestMessages .news .news-time span { font-size: 20px; }
+#latestMessages .news .avatar { width: 26px; height: 26px; line-height: 26px; }
+#latestMessages .news .avatar i { line-height: 26px; }
+
 #myLeads .dropdown-menu { right: 0; left: auto; text-align: left; }
 
 #myLeads .action-nav-normal { margin-bottom: 0; margin-top: 1px; }
