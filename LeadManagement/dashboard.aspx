@@ -377,7 +377,7 @@
             },
             events: [
                 {
-                    title: "CRM Beta Demo",
+                    title: "CRM Demo",
                     start: new Date(2014, 0, 14)
                 }
             ]
