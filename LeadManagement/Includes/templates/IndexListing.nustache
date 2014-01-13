@@ -1,12 +1,80 @@
-﻿{{#Listings}}
-<img src="{{PropertyThumbnail}}" width="100" height="100" /><br/>
-<b>Address:</b> <a href={{SeoURL}}>{{AddrDisplay}}, {{AddrCity}}, {{AddrStateAbbr}}, {{AddrZip}}, {{NameCountryISO3}}</a><br/>
-{{#Bedroom}}
-<b>Bedrooms: </b>{{Bedroom}}<br/>
-{{/Bedroom}}
-{{#BathsFull}}
-<b>Bathrooms:</b> {{BathsFull}}({{BathsPartial}})<br/>
-{{/BathsFull}}
-{{CommentsLong}}<br/>
-Posted {{DaysOnMarket}} ago<br/><br/><br/><br/>
+﻿<div style="margin:0;padding:0;background-color:#F1F1F1;width:100%!important;line-height:100%!important;">
+<center>
+
+<table border="0" cellpadding="0" cellspacing="20" height="100%" width="100%" style="margin:0;padding:0;background-color:#F1F1F1;width:100%!important;line-height:100%!important;height:100%!important">
+    <tbody>
+        <tr>
+            <td align="middle" valign="top" style="border-collapse:collapse">
+
+                <table border="0" cellpadding="0" cellspacing="0" width="550" style="border-radius:7px;background-color:#ffffff">
+                    <tbody>
+                        <tr>
+                            <td align="center" valign="top" style="border-collapse:collapse">
+
+                                <table border="0" cellpadding="0" cellspacing="0" width="500">
+                                    <tbody>
+                                        <tr>
+                                            <td valign="top" style="border-collapse:collapse;background-color:#ffffff">
+
+                                                <table border="0" cellpadding="20" cellspacing="0" width="100%">
+                                                    <tbody>
+                                                        <tr>
+                                                            <td align="left" style="border-collapse:collapse">
+
+
+{{#Listings}}
+<table border="0" cellpadding="0" cellspacing="0" style="color: #707070;font-family: 'Helvetica Neue',Helvetica,Arial,sans-serif;font-size: 12px; line-height:160%;">
+    <tbody>
+        <tr>
+            <td width="110">
+                <img src="{{PropertyThumbnail}}" width="100" height="100" />
+            </td>
+            <td valign="top">
+                <p style="margin-bottom:5px;margin-top:1px;">
+                    <b>Address:</b>
+                    <a href={{SeoURL}} style="color: #1c66c7 !important; padding-left:3px;">{{AddrDisplay}}, {{AddrCity}}, {{AddrStateAbbr}}, {{AddrZip}}, {{NameCountryISO3}}</a>
+                </p>
+                <p style="margin-bottom:5px;margin-top:1px;">
+                    {{#Bedroom}}
+                    <b>Bedrooms: </b>{{Bedroom}}<br/>
+                    {{/Bedroom}}
+                </p>
+                <p style="margin-bottom:5px;margin-top:1px;">
+                    {{#BathsFull}}
+                    <b>Bathrooms:</b> {{BathsFull}}({{BathsPartial}})<br/>
+                    {{/BathsFull}}
+                </p>
+            </td>
+        </tr>
+        <tr>
+            <td colspan="2">
+                <p style="margin-top:10px; margin-bottom:5px;">{{CommentsLong}}</p>
+                <p style="margin-top:0px; margin-bottom:25px;">Posted {{DaysOnMarket}} ago</p>
+            </td>
+        </tr>
+    </tbody>
+</table>
 {{/Listings}}
+
+                                                            </td>
+                                                        </tr>
+                                                    </tbody>
+                                                </table>
+
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+
+            </td>
+        </tr>
+    </tbody>
+</table>
+
+</center>
+</div>
