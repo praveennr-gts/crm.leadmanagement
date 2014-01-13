@@ -15,7 +15,7 @@ namespace LeadManagement.Includes.ajax
         {
             //competitive market analysis
             //example of url to call
-            //http://crm-management-local.gabriels.net/includes/ajax/cma.aspx?email=off&params={"idlistings":"205-l-660-21439326,205-l-660-21338481", "idagent":"660-4029337","idlead":73}
+            //http://crm-management-local.gabriels.net/includes/ajax/cma.aspx?email=off&params={"idlistings":"258-l-948-21292554,258-l-948-21297257", "idagent":"948-4019267","idlead":2893}
             
             
             if (String.IsNullOrEmpty(ActionParameters.idlistings) || 
