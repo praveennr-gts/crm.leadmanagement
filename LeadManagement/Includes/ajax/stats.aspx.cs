@@ -12,13 +12,18 @@ namespace LeadManagement.Includes.ajax
             String returnValue = "";
             switch (Action)
             {
-                case PageAction.ViewAll:
+                case PageAction.GetLeadMessage:
                     {
                         List<LatestLeadMessage> latestLeadMessage = curLoginUser.GetLatestLeadMessage();
                         returnValue = LeadManagementHelper.Serialize(latestLeadMessage.ToArray());
                         break;
                     }
-             
+                    case PageAction.GetLeadCount:
+                    {
+                        List<int> latestLeadCount = curLoginUser.GetLatestLeadCount();
+                        returnValue = LeadManagementHelper.Serialize(latestLeadCount.ToArray());
+                        break;
+                    }
             }
             if (!Response.IsClientConnected) return;
             returnValue = returnValue.Trim();

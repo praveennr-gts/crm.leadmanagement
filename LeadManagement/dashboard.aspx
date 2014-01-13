@@ -20,7 +20,7 @@
     <ul class="list-inline pull-right sparkline-box">
         <li class="sparkline-row">
             <h4 class="blue"><span>Total Leads</span>&nbsp;</h4>
-            <div class="sparkline big" data-color="blue"><!--25,11,5,28,25,19,27,6,4,23,20,6--></div>
+            <div class="sparkline big" data-color="blue"></div>
         </li>
     </ul>
     </div>
@@ -262,7 +262,7 @@
                     map["aaData"] = json;
                     fnCallback(map);
                     $(".area-top .sparkline-box h4.blue").contents().last()[0].textContent = json.length;
-                })
+                });
             },
             "aoColumns": [
                 { "mData": "Name" },
@@ -353,6 +353,8 @@
         //messages
         initLatestMessagesTemplate();
 
+        //getting latest lead count for stats bar
+        GetLatestLeadCounts();
 
         //FullCalendar
         $("#myCalendar").fullCalendar({
@@ -384,7 +386,23 @@
         });
 
     });
-            
+
+    function GetLatestLeadCounts() {
+        var source = $("#latest-messages-template").html();
+        var template = Handlebars.compile(source);
+        $.ajax({
+            type: "POST",
+            url: "Includes/ajax/stats.aspx",
+            data: {
+                "action": 'GetLeadCount'
+            },
+            success: function (response, textStatus, jqXHR) {
+                var response = jQuery.parseJSON(response);
+                $(".area-top .sparkline-box div.sparkline").sparkline(response, {type: 'bar'});
+            }
+        });
+    }
+
     function initLatestMessagesTemplate() {
 
         var source = $("#latest-messages-template").html();
@@ -392,13 +410,16 @@
         $.ajax({
             type: "POST",
             url: "Includes/ajax/stats.aspx",
+            data: {
+                "action": 'GetLeadMessage'
+            },
             success: function (response, textStatus, jqXHR) {
                 var response = jQuery.parseJSON(response);
                 var context = { message: response };
 
                 Handlebars.registerHelper('Date', function () {
                     var date = this.DateCreated.split(" ")[0].split("/");
-                    var month = ["", "jan", "feb", "mar=", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+                    var month = ["", "jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
                     var day = (date[1].length == 1) ? "0" + date[1] : date[1];
                     month = month[date[0]];
 

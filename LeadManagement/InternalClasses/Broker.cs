@@ -30,6 +30,11 @@ namespace Gabriels.CRM.LeadManagement
             return ListingController.GetListing(IdListing, this._Website);
         }
 
+        public List<int> GetLatestLeadCount()
+        {
+            return LeadController.GetBrokerLatestLeadCount(this.IdAccount, this.IdAccountGroup);
+        }
+
         public List<Listing> GetListingsByIds(string Ids)
         {
             return ListingController.GetListingsByIds(Ids, this._Website.WebsiteUrl);
@@ -41,7 +46,7 @@ namespace Gabriels.CRM.LeadManagement
            {
                switch (Action)
                {
-                   case PageAction.Reassign:
+                   case PageAction.ReassignLead:
                    return LeadController.ReassignAgentLead(Parameters.idlead, Parameters.idagent);
                        case PageAction.AddLeadActivity:
                    return LeadController.AddLeadActivity(Parameters.idlead, Parameters.activitytype, Parameters.idagent,

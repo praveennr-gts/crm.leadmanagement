@@ -21,9 +21,10 @@
         Logout,
         ViewAll,
         Detail,
-        Reassign,
-        AddLeadActivity
-
+        ReassignLead,
+        AddLeadActivity,
+        GetLeadCount, 
+        GetLeadMessage
     }
 
     public enum ActivityType

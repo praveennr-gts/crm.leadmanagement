@@ -130,7 +130,7 @@ namespace LeadManagement.Includes.ajax
                             }
                             break;
                         }
-                    case PageAction.Reassign:
+                    case PageAction.ReassignLead:
                         {
                             Lead lead = curLoginUser.GetLead(ActionParameters.idlead);
                             if (!lead.Valid)
@@ -138,7 +138,7 @@ namespace LeadManagement.Includes.ajax
                                 //set error 500
                                 HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized lead");
                             }
-                            bool result = curLoginUser.ProcessAction(PageAction.Reassign, ActionParameters);
+                            bool result = curLoginUser.ProcessAction(PageAction.ReassignLead, ActionParameters);
                             returnValue = LeadManagementHelper.Serialize(result);
                             break;
                         }

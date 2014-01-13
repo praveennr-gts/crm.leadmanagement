@@ -10,7 +10,8 @@ namespace Gabriels.CRM.LeadManagement
 {
     public static class LeadController
     {
-       
+
+       #region GetLeadsById
        public static List<Lead> GetLeadsByAgentId(string IdAgent, int IdAccountGroup)
        {
 
@@ -38,62 +39,7 @@ namespace Gabriels.CRM.LeadManagement
            return leads;
           
        }
-
-
-       public static List<LatestLeadMessage> GetBrokerLatestLeadMessage(int IdAccount, int IdAccountGroup)
-        {
-            List<LatestLeadMessage> leads = new List<LatestLeadMessage>();
-            SqlParameter[] parameters = new SqlParameter[]
-                                           {
-                                               new SqlParameter("@IdAccount", IdAccount),
-                                                new SqlParameter("@IdAccountGroup", IdAccountGroup)
-                                           };
-            try
-            {
-                DataSet latestLeadMessages = DbHelperSQL.RunProcedure("usp_CRM_GetLatestLeadMessage", parameters, "LatestLeadMessages");
-                if (latestLeadMessages != null)
-                {
-                    leads.AddRange(from DataRow record in latestLeadMessages.Tables[0].Rows select new LatestLeadMessage(record));
-                }
-
-            }
-            catch (Exception ex)
-            {
-                ExceptionLogger.LogException(new CRMException(String.Format("LeadController GetBrokerLatestLeadMessage  Error {0} {1}", IdAccount, IdAccountGroup ), ex));
-
-            }
-
-            return leads;
-
-
-        }
-       public static List<LatestLeadMessage> GetAgentLatestLeadMessage(string IdAgent, int IdAccountGroup)
-        {
-            List<LatestLeadMessage> leads = new List<LatestLeadMessage>();
-            SqlParameter[] parameters = new SqlParameter[]
-                                           {
-                                               new SqlParameter("@IdAgent", IdAgent),
-                                                new SqlParameter("@IdAccountGroup", IdAccountGroup)
-                                           };
-            try
-            {
-                DataSet latestLeadMessages = DbHelperSQL.RunProcedure("usp_CRM_GetLatestLeadMessage", parameters, "LatestLeadMessages");
-                if (latestLeadMessages != null)
-                {
-                    leads.AddRange(from DataRow record in latestLeadMessages.Tables[0].Rows select new LatestLeadMessage(record));
-                }
-
-            }
-            catch (Exception ex)
-            {
-                ExceptionLogger.LogException(new CRMException(String.Format("LeadController GetAgentLatestLeadMessage  Error {0} {1}", IdAgent, IdAccountGroup), ex));
-
-            }
-
-            return leads;
-
-        }
-        public static List<Lead> GetLeadsByBrokerId(int IdAccount, int IdAccountGroup)
+       public static List<Lead> GetLeadsByBrokerId(int IdAccount, int IdAccountGroup)
        {
 
            //we will need different procedure here to get all leads for broker
@@ -123,7 +69,121 @@ namespace Gabriels.CRM.LeadManagement
            return leads;
 
        }
-        public static Lead GetBrokerLead(int LeadId, int IdAccount)
+       #endregion
+
+       #region LatestLeadMessages
+       public static List<LatestLeadMessage> GetBrokerLatestLeadMessage(int IdAccount, int IdAccountGroup)
+        {
+            List<LatestLeadMessage> leads = new List<LatestLeadMessage>();
+            SqlParameter[] parameters = new SqlParameter[]
+                                           {
+                                               new SqlParameter("@IdAccount", IdAccount),
+                                                new SqlParameter("@IdAccountGroup", IdAccountGroup)
+                                           };
+            try
+            {
+                DataSet latestLeadMessages = DbHelperSQL.RunProcedure("usp_CRM_GetLatestLeadMessage", parameters, "LatestLeadMessages");
+                if (latestLeadMessages != null)
+                {
+                    leads.AddRange(from DataRow record in latestLeadMessages.Tables[0].Rows select new LatestLeadMessage(record));
+                }
+
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("LeadController GetBrokerLatestLeadMessage  Error {0} {1}", IdAccount, IdAccountGroup ), ex));
+
+            }
+
+            return leads;
+
+
+        }
+       public static List<LatestLeadMessage> GetAgentLatestLeadMessage(string IdAgent, int IdAccountGroup)
+       {
+           List<LatestLeadMessage> leads = new List<LatestLeadMessage>();
+           SqlParameter[] parameters = new SqlParameter[]
+                                           {
+                                               new SqlParameter("@IdAgent", IdAgent),
+                                                new SqlParameter("@IdAccountGroup", IdAccountGroup)
+                                           };
+           try
+           {
+               DataSet latestLeadMessages = DbHelperSQL.RunProcedure("usp_CRM_GetLatestLeadMessage", parameters, "LatestLeadMessages");
+               if (latestLeadMessages != null)
+               {
+                   leads.AddRange(from DataRow record in latestLeadMessages.Tables[0].Rows select new LatestLeadMessage(record));
+               }
+
+           }
+           catch (Exception ex)
+           {
+               ExceptionLogger.LogException(new CRMException(String.Format("LeadController GetAgentLatestLeadMessage  Error {0} {1}", IdAgent, IdAccountGroup), ex));
+
+           }
+
+           return leads;
+
+       }
+       #endregion
+
+       #region LatestLeadCount
+       public static List<int> GetBrokerLatestLeadCount(int IdAccount, int IdAccountGroup)
+       {
+           List<int> leadcounts = new List<int>();
+           SqlParameter[] parameters = new SqlParameter[]
+                                           {
+                                               new SqlParameter("@IdAccount", IdAccount),
+                                                new SqlParameter("@IdAccountGroup", IdAccountGroup)
+                                           };
+           try
+           {
+               DataSet latestLeadCounts = DbHelperSQL.RunProcedure("usp_Reporting_GetLastestLeadCount", parameters, "LatestLeadCounts");
+               if (latestLeadCounts != null)
+               {
+                   leadcounts.AddRange(from DataRow record in latestLeadCounts.Tables[0].Rows select (Convert.ToInt32(record["ReportCount"])));
+               }
+
+           }
+           catch (Exception ex)
+           {
+               ExceptionLogger.LogException(new CRMException(String.Format("LeadController GetBrokerLatestLeadCount  Error {0} {1}", IdAccount, IdAccountGroup), ex));
+
+           }
+
+           return leadcounts;
+
+       }
+       public static List<int> GetAgentLatestLeadCount(string IdAgent, int IdAccountGroup)
+       {
+           List<int> leadcounts = new List<int>();
+           SqlParameter[] parameters = new SqlParameter[]
+                                           {
+                                               new SqlParameter("@IdAgent", IdAgent),
+                                                new SqlParameter("@IdAccountGroup", IdAccountGroup)
+                                           };
+           try
+           {
+               DataSet latestLeadCounts = DbHelperSQL.RunProcedure("usp_Reporting_GetLastestLeadCount", parameters, "LatestLeadCounts");
+               if (latestLeadCounts != null)
+               {
+                   leadcounts.AddRange(from DataRow record in latestLeadCounts.Tables[0].Rows select (Convert.ToInt32(record["ReportCount"])));
+               }
+
+           }
+           catch (Exception ex)
+           {
+               ExceptionLogger.LogException(new CRMException(String.Format("LeadController GetAgentLatestLeadCount  Error {0} {1}", IdAgent, IdAccountGroup), ex));
+
+           }
+
+           return leadcounts;
+
+       }
+       #endregion
+
+       #region GetUserLead
+       public static Lead GetBrokerLead(int LeadId, int IdAccount)
         {
             Lead lead = GetLead(LeadId);
             if (lead.IdAccount == IdAccount)
@@ -132,8 +192,7 @@ namespace Gabriels.CRM.LeadManagement
             }
             return new Lead();
         }
-
-        public static Lead GetAgentLead (int LeadId, string IdAgent)
+       public static Lead GetAgentLead (int LeadId, string IdAgent)
         {
           Lead lead = GetLead(LeadId);
           if (lead.ContactIdAgent == IdAgent)
@@ -142,8 +201,9 @@ namespace Gabriels.CRM.LeadManagement
           }
           return new Lead();
         }
+       #endregion
 
-        public static bool ReassignAgentLead(int IdLead, string IdAgent)
+       public static bool ReassignAgentLead(int IdLead, string IdAgent)
         {
             SqlParameter[] parameters = new SqlParameter[]
                                         {
@@ -163,8 +223,7 @@ namespace Gabriels.CRM.LeadManagement
             return false;
             
         }
-
-        public static bool AddLeadActivity(int IdLead, int ActivityType,string IdAgent,string IdRecord,string Comments)
+       public static bool AddLeadActivity(int IdLead, int ActivityType,string IdAgent,string IdRecord,string Comments)
         {
             SqlParameter[] parameters = new SqlParameter[]
                                         {
@@ -187,7 +246,8 @@ namespace Gabriels.CRM.LeadManagement
             return false;
 
         }
-        public static List<SavedEntry> GetSavedEntries(EntryType Type, int IdUser, Website Website)
+       
+       public static List<SavedEntry> GetSavedEntries(EntryType Type, int IdUser, Website Website)
         {
             List<SavedEntry> entries = new List<SavedEntry>();
             SqlParameter[] parameters = new SqlParameter[]
@@ -208,8 +268,7 @@ namespace Gabriels.CRM.LeadManagement
             }
             return entries;
         }
-
-        public static List<Activity> GetLeadActivities(int IdLead)
+       public static List<Activity> GetLeadActivities(int IdLead)
         {
             List<Activity> activities = new List<Activity>();
             SqlParameter[] parameters = new SqlParameter[]
@@ -231,8 +290,7 @@ namespace Gabriels.CRM.LeadManagement
             }
             return activities;
         }
-
-        private static Lead GetLead(int LeadId)
+       private static Lead GetLead(int LeadId)
         {
             //get the lead by idlead
             //set it and call get savedentries for searches and listings
@@ -262,8 +320,7 @@ namespace Gabriels.CRM.LeadManagement
             }
             return new Lead();
         }
-
-        public static List<ContactListing> GetContactListings(int IdLead, Website Website)
+       public static List<ContactListing> GetContactListings(int IdLead, Website Website)
         {
             List<ContactListing> contactListings = new List<ContactListing>();
             if (IdLead > 0)

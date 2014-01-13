@@ -66,11 +66,6 @@ namespace Gabriels.CRM.LeadCore
         public string Phone { get; set; }
 
         /// <summary>
-        /// User Message
-        /// </summary>
-        public string Message { get; set; }
-
-        /// <summary>
         /// Record Title
         /// </summary>
         public string Title { get; set; }

@@ -10,6 +10,10 @@ namespace Gabriels.CRM.LeadService
 {
     public class Lead : BaseLead
     {
+        /// <summary>
+        /// User Message
+        /// </summary>
+        public string Message { get; set; }
         public bool Valid(System.Collections.Specialized.NameValueCollection  LeadInfo)
         {
             
@@ -43,7 +47,8 @@ namespace Gabriels.CRM.LeadService
         public void SetLead(System.Collections.Specialized.NameValueCollection data)
         {
             RecordType = GetRecordType(data[RequestKeys.IdRecord]);
-            IdWebsite = GetIdWebsite(data[RequestKeys.IdRecord]);
+            IdWebsite = Convert.ToInt32(data[RequestKeys.IdWebsite]);
+            //IdWebsite = GetIdWebsite(data[RequestKeys.IdRecord]);
             IdRecord = data[RequestKeys.IdRecord];
             if(RecordType == RecordType.Listing)
             {
@@ -113,8 +118,6 @@ namespace Gabriels.CRM.LeadService
                             }
                         }
                     }
-
-
                 }
          
             }
@@ -180,16 +183,16 @@ namespace Gabriels.CRM.LeadService
             List<string> listDateAndTime = (from k in keys where !String.IsNullOrEmpty(Data[k]) select Data[k].Replace(" ", TimeDilimeter)).ToList();
             return String.Join(DateTimeDilimeter, listDateAndTime);
         }
-        private int GetIdWebsite(string ID)
-        {
-            int idWebsite = 0;
-            string[] idListingParts = ID.Split('-');
-            if(idListingParts.Length > 0)
-            {
-                idWebsite =  Convert.ToInt32(idListingParts[0]);
-            }
-            return idWebsite;
-        }
+        //private int GetIdWebsite(string ID)
+        //{
+        //    int idWebsite = 0;
+        //    string[] idListingParts = ID.Split('-');
+        //    if(idListingParts.Length > 0)
+        //    {
+        //        idWebsite =  Convert.ToInt32(idListingParts[0]);
+        //    }
+        //    return idWebsite;
+        //}
         private int GetIdAccount(string ID)
         {
             int idAccount = 0;
