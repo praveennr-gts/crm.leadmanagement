@@ -90,7 +90,7 @@
                                 <th><div>Phone</div></th>
                                 <th><div>Last Active</div></th>
                                 <th><div>Agent Name</div></th>
-                                <th><div>Info</div></th>
+                                <th><div>My Portfolio</div></th>
                                 <th></th>
                             </tr>
                         </thead>
