@@ -11,6 +11,11 @@ namespace Gabriels.CRM.LeadService
 {
     public static class BaseConfiguration
     {
+        public const int SharedListingIdClient = 10;
+        public static List<int> BackFillIds { get { return new List<int> {20, 30, 40};}
+
+        }
+
         public static string CRMConnectionString
         {
             get { return ConfigurationManager.ConnectionStrings["CRMConnectionString"].ConnectionString; }
