@@ -1,12 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Runtime.Serialization;
-using System.Xml.Serialization;
-using System.Runtime.Serialization.Json;
-using Gabriels.CRM.LeadCore.Utilities;
-
-
 
 namespace Gabriels.CRM.LeadManagement
 {
@@ -24,8 +17,15 @@ namespace Gabriels.CRM.LeadManagement
         
         public string Address { get { return !_EneListing.ContainsKey("Address") ? "" : Convert.ToString(_EneListing["Address"]); } set { }
         }
-        
-        public string AddrDisplay { get { return !_EneListing.ContainsKey("AddrDisplay") ? "" : Convert.ToString(_EneListing["AddrDisplay"]); } set { }
+        public string Price
+        {
+            get
+            {
+                return !_EneListing.ContainsKey("Price")
+                           ? ""
+                           : String.Format("{0:C}", Convert.ToDouble(_EneListing["Price"]));
+            }
+            set { }
         }
         
         public string AddrStateAbbr { get { return !_EneListing.ContainsKey("AddrStateAbbr") ? "" : Convert.ToString(_EneListing["AddrStateAbbr"]); } set { }

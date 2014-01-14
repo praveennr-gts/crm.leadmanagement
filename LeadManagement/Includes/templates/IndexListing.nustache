@@ -28,7 +28,7 @@
         <tr>
             <td colspan="2">
                 <p style="margin-bottom:10px;margin-top:20px;font-weight:bold;">
-                    <a href="{{SeoURL}}" target="_blank" style="font-size:13px;color:#1c66c7 !important;">{{AddrDisplay}}, {{AddrCity}}, {{AddrStateAbbr}}, {{AddrZip}}, {{NameCountryISO3}}</a>
+                    <a href="{{SeoURL}}" target="_blank" style="font-size:13px;color:#1c66c7 !important;">{{Address}}, {{AddrCity}}, {{AddrStateAbbr}}, {{AddrZip}}, {{NameCountryISO3}}</a>
                 </p>    
             </td>
         </tr>
@@ -48,14 +48,16 @@
                     {{/BathsFull}}
                 </p>
                 <p style="margin-bottom:3px;margin-top:0px;">
-                    <b>Price: </b> $999,000
+                  {{#Price}}
+                  <b>Price: </b> {{Price}}
+                  {{/Price}}
                 </p>
                 <p style="margin-bottom:3px;margin-top:0px;">
                     <span style="vertical-align:top;">
                         <!--<img src="../../includes/images/map-it.png" width="11" height="19" />-->
                         <img src="https://cdn3.iconfinder.com/data/icons/places/100/map_pin_4-512.png" width="19" height="19" />
                     </span>
-                    <a href="https://maps.google.com/?q={{AddrDisplay}}+{{AddrCity}}+{{AddrStateAbbr}}+{{AddrZip}}+{{NameCountryISO3}}" target="_blank" style="font-weight:bold;color:#707070 !important;text-decoration:none;"> Map it</a>
+                    <a href="https://maps.google.com/?q={{Address}}+{{AddrCity}}+{{AddrStateAbbr}}+{{AddrZip}}+{{NameCountryISO3}}" target="_blank" style="font-weight:bold;color:#707070 !important;text-decoration:none;"> Map it</a>
                 </p>
             </td>
         </tr>

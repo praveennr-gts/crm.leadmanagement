@@ -23,7 +23,6 @@ namespace Gabriels.CRM.LeadManagement
                                                                      "RecordType",
                                                                      "Address",
                                                                      "AddrCity",
-                                                                     "AddrDisplay",
                                                                      "AddrStateAbbr",
                                                                      "AddrZip",
                                                                      "NameCountryISO3",
@@ -40,7 +39,8 @@ namespace Gabriels.CRM.LeadManagement
                                                                      "IdClient",
                                                                      "IdBroker",
                                                                      "IdAgents", 
-                                                                     "IdMLS"
+                                                                     "IdMLS",
+                                                                     "Price"
 
                                                                  });
 
@@ -64,7 +64,6 @@ namespace Gabriels.CRM.LeadManagement
                                                                      "PropertyThumbnail",
                                                                      "RecordType",
                                                                      "Address",
-                                                                     "AddrDisplay",
                                                                      "AddrStateAbbr",
                                                                      "AddrZip",
                                                                      "NameCountryISO3",
@@ -81,7 +80,8 @@ namespace Gabriels.CRM.LeadManagement
                                                                      "IdClient",
                                                                      "IdBroker",
                                                                      "IdAgents", 
-                                                                     "IdMLS"
+                                                                     "IdMLS",
+                                                                     "Price"
 
                                                                  });
             return new Listing(eneListing, Website.WebsiteUrl);
@@ -99,7 +99,6 @@ namespace Gabriels.CRM.LeadManagement
                                                                      "PropertyThumbnail",
                                                                      "RecordType",
                                                                      "Address",
-                                                                     "AddrDisplay",
                                                                      "AddrStateAbbr",
                                                                      "AddrZip",
                                                                      "NameCountryISO3",
@@ -116,8 +115,8 @@ namespace Gabriels.CRM.LeadManagement
                                                                      "IdClient",
                                                                      "IdBroker",
                                                                      "IdAgents", 
-                                                                     "IdMLS"
-
+                                                                     "IdMLS",
+                                                                     "Price"
                                                                  });
 
                 listings.AddRange(eneResult.Select(ENERecord => new Listing(ENERecord, Website.WebsiteUrl)));
