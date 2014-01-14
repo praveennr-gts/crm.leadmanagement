@@ -16,37 +16,13 @@ namespace LeadManagement.Includes.ajax
         protected void Page_Load(object Sender, EventArgs E)
         {
             String returnValue = "";
+            bool result = false;
             switch (Action)
                 {
                     case PageAction.ViewAll:
                         {
                             List<Lead> myleads = curLoginUser.GetLeads();
                             List<KeyValuePair<string, string>> myagents = curLoginUserAgents;
-
-                            // //SUCH A COMPLEX and NICE  CODE TO COMMENT - RENO style ;) 
-                            // List<Lead> namedLeads = new List<Lead>();
-                            // //Using LINQ I will first group my leads but ContactIdAgent, then lookup 
-                            // //the name in the curLoginUserAgents list and assign the name 
-                            // //to lead's  new property ContactNameAgent 
-
-                            // var grouppedLeads = (from l in myleads
-                            //                    group l by l.ContactIdAgent
-                            //                    into grpLead
-                            //                    select grpLead).ToList();
-                            
-                            ////look up the name for each lead
-                            //foreach(IGrouping<string, Lead> group in grouppedLeads )
-                            //{
-                            //    foreach(Lead lead in group)
-                            //    {
-                            //        //lookup the name by ContactIdAgent
-                            //        KeyValuePair<string, string> kvpIdName =
-                            //            curLoginUserAgents.FindAll(A => A.Key==lead.ContactIdAgent).FirstOrDefault();
-                            //        lead.ContactNameAgent = kvpIdName.Value;
-                            //        //get all leads back to list for serialization
-                            //        namedLeads.Add(lead);
-                            //    }
-                            //}
 
                             foreach(Lead lead in myleads)
                             {
@@ -60,6 +36,7 @@ namespace LeadManagement.Includes.ajax
 
                         }
                     case PageAction.AddLeadActivity:
+                    case PageAction.AddLeadNotes:
                         {
                             Lead lead = curLoginUser.GetLead(ActionParameters.idlead);
                             KeyValuePair<string, string> kvpIdName =
@@ -71,9 +48,11 @@ namespace LeadManagement.Includes.ajax
                                 HandleError((int)HttpStatusCode.InternalServerError, "Invalid parameters");
                             }
 
-                            curLoginUser.ProcessAction(PageAction.AddLeadActivity, ActionParameters);
+                            result= curLoginUser.ProcessAction(PageAction.AddLeadActivity, ActionParameters);
+                            returnValue = LeadManagementHelper.Serialize(result);
                             break;
                         }
+
                     case PageAction.Detail:
                         {
                             if (ActionParameters.idlead > 0)
@@ -138,7 +117,7 @@ namespace LeadManagement.Includes.ajax
                                 //set error 500
                                 HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized lead");
                             }
-                            bool result = curLoginUser.ProcessAction(PageAction.ReassignLead, ActionParameters);
+                            result = curLoginUser.ProcessAction(PageAction.ReassignLead, ActionParameters);
                             returnValue = LeadManagementHelper.Serialize(result);
                             break;
                         }

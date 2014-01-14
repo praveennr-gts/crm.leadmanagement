@@ -17,12 +17,22 @@ namespace Gabriels.CRM.LeadManagement
         {
 
             this.Type = (ActivityType)Convert.ToInt32(Record["ActivityType"]);
-            
-            this.DisplayType = (this.Type != ActivityType.Undefined) ? this.Type.ToString() : "";
-            if(this.Type == ActivityType.EmailSent)
+            switch (this.Type)
             {
-                this.DisplayType = "Email Sent";
+                case ActivityType.Undefined:
+                    this.DisplayType = "";
+                    break;
+                case ActivityType.EmailSent:
+                    this.DisplayType = "Email Sent";
+                    break;
+                case ActivityType.AddNote:
+                    this.DisplayType = "Notes Added";
+                    break;
+                default:
+                    this.DisplayType = this.Type.ToString();
+                    break;
             }
+
             this.IdRecord = Convert.ToString(Record["IdRecord"]);
             this.IdAgent = Convert.ToString(Record["IdAgent"]);
             this.AgentName = ""; //we will lookup the agent name from the currLoginUserAgents session lookup

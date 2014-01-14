@@ -23,6 +23,7 @@
         Detail,
         ReassignLead,
         AddLeadActivity,
+        AddLeadNotes,
         GetLeadCount, 
         GetLeadMessage
     }
@@ -32,7 +33,8 @@
         Undefined = 0,
         Reassigned = 1,
         EmailSent = 10,
-        Called = 20
+        Called = 20, 
+        AddNote = 30
 
     }
 

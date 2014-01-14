@@ -11,6 +11,7 @@ namespace LeadManagement
     public partial class LeadDetail : System.Web.UI.Page
     {
         public int IdLead { get; set; }
+
         protected void Page_Load(object Sender, EventArgs E)
         {
             if (HttpContext.Current.Request["id"]==null)

@@ -160,19 +160,21 @@
             <div class="modal-content">
                 <div class="modal-header">
                     <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
-                    <h6 id="modal-formLabel">New Lead Activity</h6>
+                    <h6 id="modal-formLabel">{{Title}}</h6>
                 </div>
                 <div class="modal-body">
-                    <form class="form-horizontal fill-up separate-sections" >
+                    <form id="frm_activity" class="form-horizontal fill-up separate-sections" >
+                    {{#if ShowActivityTypeDropdown}}
                             <label>Activity Type</label>
                             <select id="activityType">
                                 <option value="0">--Select Activity--</option>
                                 <option value="10">Email Sent</option>
-                                <option value="20">Called</option>
-                            </select>         
+                                <option value="20">Called</option>                                
+                            </select>
+                    {{/if}}                 
                             <div class="divider"></div>                   
-                            <label>Comments</label>
-                            <textarea rows="6" id="txtComments"/>
+                            <label>{{CommentsLabel}}</label>
+                            <textarea rows="6" id="txtComments" class="validate[required] textarea" data-prompt-position="topLeft" data-errormessage-value-missing="Your {{CommentsLabel}}  Required!"/>
                     </form>
                 </div>
                 <div class="modal-footer">
@@ -187,13 +189,14 @@
 <script id="action-template" type="text/x-handlebars-template">
     {{#each row}}
     <div class="btn-group" data-idagent='{{idagent}}' data-idlead={{idlead}}>
-        <button class="btn btn-default dropdown-default"><i class="icon-cog"></i> Follow-Up</button>
+        <button class="btn btn-default dropdown-default activity" data-type='0'><i class="icon-cog"></i> Follow-Up</button>
         <button class="btn btn-default dropdown-toggle" data-toggle="dropdown"><span class="caret"></span></button>
         <ul class="dropdown-menu">
-            <li><a href="javascript:void(0)" class="btn-emailsent">Email Sent</a></li>
-            <li><a href="javascript:void(0)" class="btn-called">Called</a></li>
+            <li><a href="javascript:void(0)" class="activity" data-type='10'>Email Sent</a></li>
+            <li><a href="javascript:void(0)" class="activity" data-type='20'>Called</a></li>
             <li class="divider"></li>
-            <li><a class="btn-reassign" href="javascript:void(0)">Reassign</a></li>
+            <li><a class="btn-reassign" href="javascript:void(0)" >Reassign</a></li>
+            <li><a class="activity" href="javascript:void(0)" data-type='30'>Add Note</a></li>
         </ul>
     </div>
     {{/each}}
@@ -434,30 +437,81 @@
     }
 
     function initActivitiesTemplate() {
-        var source = $("#modal-activity-template").html();
-        var template = Handlebars.compile(source);
-        $("body").append(template());
-        $("#activityType").uniform();
 
-        $("#myLeads").on("click", ".btn-called", function () {
+        $("#myLeads").on("click", ".activity", function () {
             var idagent = $(this).closest(".btn-group").data("idagent");
             var idlead = $(this).closest(".btn-group").data("idlead");
             ProcessActivity(ActivityTypeEnum.CALLED, idlead, idagent);
         });
 
-        $("#myLeads").on("click", ".btn-emailsent", function () {
-            var idagent = $(this).closest(".btn-group").data("idagent");
-            var idlead = $(this).closest(".btn-group").data("idlead");
-            ProcessActivity(ActivityTypeEnum.EMAILSENT, idlead, idagent);
-        });
+        //TODO: QUESTION TO BRIAN - each element that opens an activity template is having activity class to it and 
+        //TODO: data-type is passing activitytype. But having sep. buttons somehow more descriptive
+        
+//        $("#myLeads").on("click", ".btn-called", function () {
+//            var idagent = $(this).closest(".btn-group").data("idagent");
+//            var idlead = $(this).closest(".btn-group").data("idlead");
+//            AppendActivityTemplate(ActivityTypeEnum.CALLED);
+//            ProcessActivity(ActivityTypeEnum.CALLED, idlead, idagent);
+//        });
 
-        $("#myLeads").on("click", ".dropdown-default", function () {
-            var idagent = $(this).closest(".btn-group").data("idagent");
-            var idlead = $(this).closest(".btn-group").data("idlead");
-            ProcessActivity(ActivityTypeEnum.DEFAULT, idlead, idagent);
-        });
+//        $("#myLeads").on("click", ".btn-emailsent", function () {
+//            var idagent = $(this).closest(".btn-group").data("idagent");
+//            var idlead = $(this).closest(".btn-group").data("idlead");
+//            AppendActivityTemplate(ActivityTypeEnum.EMAILSENT);
+//            ProcessActivity(ActivityTypeEnum.EMAILSENT, idlead, idagent);
+//        });
+
+//        $("#myLeads").on("click", ".btn-add-note", function () {
+//            var idagent = $(this).closest(".btn-group").data("idagent");
+//            var idlead = $(this).closest(".btn-group").data("idlead");
+//            AppendActivityTemplate(ActivityTypeEnum.ADDNOTE);
+//            ProcessActivity(ActivityTypeEnum.ADDNOTE, idlead, idagent);
+//        });
+//        
+//        $("#myLeads").on("click", ".dropdown-default", function () {
+//            var idagent = $(this).closest(".btn-group").data("idagent");
+//            var idlead = $(this).closest(".btn-group").data("idlead");
+//            AppendActivityTemplate(ActivityTypeEnum.DEFAULT);
+//            ProcessActivity(ActivityTypeEnum.DEFAULT, idlead, idagent);
+//        });
+
+        
     }
-    
+
+    function AppendActivityTemplate(activityTypeEnum) {
+        var source = $("#modal-activity-template").html();
+        var template = null;
+        var context = { Title: '', CommentsLabel: '', ShowActivityTypeDropdown: false };
+
+        if ($('#modal-activity-form')) {
+            //TODO:QUESTION TO BRIAN - how to make the form not cache the result of previous transformation - this way? fishy...
+            $('#modal-activity-form').remove();
+        }
+       
+       
+        switch(activityTypeEnum) {
+            case ActivityTypeEnum.ADDNOTE:
+                {
+                    template = Handlebars.compile(source);
+                    context.Title = "Add Notes";
+                    context.CommentsLabel = "Notes";
+                    context.ShowActivityTypeDropdown = false;
+                    $("body").append(template(context));
+                    break;
+                }
+            default:
+                {
+                    template = Handlebars.compile(source);
+                    context.Title = "New Lead Activity";
+                    context.CommentsLabel = "Comments";
+                    context.ShowActivityTypeDropdown = true;
+                    $("body").append(template(context));
+                    $("#activityType").uniform();
+                    break;
+                }
+        }
+    }
+
     function initReassignTemplate() {
         var source = $("#modal-reassign-template").html();
         var template = Handlebars.compile(source);
@@ -477,12 +531,22 @@
             var idlead = $(this).closest(".btn-group").data("idlead");
             ProcessLead(idlead, idagent);
         });
+        
     }
 
     function ProcessActivity(activityType, idlead, idagent) {
+
+        $("#frm_activity textarea").off();
+        
+        $("#frm_activity textarea").on("click", function () {
+            $("#frm_activity").validationEngine('hide');
+        });
+        
         $("#modal-btn-activity").off();
         $("#modal-btn-activity").on("click", function () {
-            //lets remove the idwebsite prefix from idagent
+            
+         if ($("#frm_activity").validationEngine("validate")){
+
             $.ajax({
                 url: "Includes/ajax/leads.aspx",
                 data: {
@@ -491,18 +555,23 @@
                         {
                             'idlead': idlead,
                             'comments': $("#txtComments").val(),
-                            'idagent':idagent,
-                            'activitytype': $("#activityType").val()
+                            'idagent': idagent,
+                            'activitytype': (activityType==ActivityTypeEnum.ADDNOTE)? ActivityTypeEnum.ADDNOTE: $("#activityType").val()
                         })
                 },
-                success: function () {
+                    success: function () {
+                    myLeads.fnReloadAjax();
                     $("#modal-activity-form").modal('hide');
                 }
             });
+        }
+       
         });
-        console.log(activityType);
-        console.log($("#activityType").val());
-        $("#activityType").uniform($("#activityType option[value='" + activityType + "']").prop("selected", "selected")); 
+        
+        //if the control was loaded in Activity modal 
+        if ($("#activityType")) {
+            $("#activityType").uniform($("#activityType option[value='" + activityType + "']").prop("selected", "selected"));  
+        }
         $("#modal-activity-form").modal('show');
     }
 
@@ -542,7 +611,8 @@
     ActivityTypeEnum = {
         DEFAULT:0,
         EMAILSENT: 10,
-        CALLED: 20
+        CALLED: 20,
+        ADDNOTE: 30
     };
 </script> 
     
