@@ -233,7 +233,7 @@
       <div class="news-content">
         <div class="news-title"><a href="/LeadDetail.aspx?id={{IdLead}}">{{Name}}</a></div>
         <div class="news-text">
-          {{Message}}
+          {{{Message}}}
         </div>
       </div>
     </div>
