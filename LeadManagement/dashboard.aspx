@@ -441,44 +441,14 @@
         $("#myLeads").on("click", ".activity", function () {
             var idagent = $(this).closest(".btn-group").data("idagent");
             var idlead = $(this).closest(".btn-group").data("idlead");
-            ProcessActivity(ActivityTypeEnum.CALLED, idlead, idagent);
+            var activityType = $(this).data("type");
+            AppendActivityTemplate(activityType);
+            ProcessActivity(activityType, idlead, idagent);
         });
-
-        //TODO: QUESTION TO BRIAN - each element that opens an activity template is having activity class to it and 
-        //TODO: data-type is passing activitytype. But having sep. buttons somehow more descriptive
-        
-//        $("#myLeads").on("click", ".btn-called", function () {
-//            var idagent = $(this).closest(".btn-group").data("idagent");
-//            var idlead = $(this).closest(".btn-group").data("idlead");
-//            AppendActivityTemplate(ActivityTypeEnum.CALLED);
-//            ProcessActivity(ActivityTypeEnum.CALLED, idlead, idagent);
-//        });
-
-//        $("#myLeads").on("click", ".btn-emailsent", function () {
-//            var idagent = $(this).closest(".btn-group").data("idagent");
-//            var idlead = $(this).closest(".btn-group").data("idlead");
-//            AppendActivityTemplate(ActivityTypeEnum.EMAILSENT);
-//            ProcessActivity(ActivityTypeEnum.EMAILSENT, idlead, idagent);
-//        });
-
-//        $("#myLeads").on("click", ".btn-add-note", function () {
-//            var idagent = $(this).closest(".btn-group").data("idagent");
-//            var idlead = $(this).closest(".btn-group").data("idlead");
-//            AppendActivityTemplate(ActivityTypeEnum.ADDNOTE);
-//            ProcessActivity(ActivityTypeEnum.ADDNOTE, idlead, idagent);
-//        });
-//        
-//        $("#myLeads").on("click", ".dropdown-default", function () {
-//            var idagent = $(this).closest(".btn-group").data("idagent");
-//            var idlead = $(this).closest(".btn-group").data("idlead");
-//            AppendActivityTemplate(ActivityTypeEnum.DEFAULT);
-//            ProcessActivity(ActivityTypeEnum.DEFAULT, idlead, idagent);
-//        });
-
-        
     }
 
-    function AppendActivityTemplate(activityTypeEnum) {
+
+   function AppendActivityTemplate(activityTypeEnum) {
         var source = $("#modal-activity-template").html();
         var template = null;
         var context = { Title: '', CommentsLabel: '', ShowActivityTypeDropdown: false };
