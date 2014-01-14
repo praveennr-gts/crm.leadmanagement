@@ -20,7 +20,7 @@
     <ul class="list-inline pull-right sparkline-box">
         <li class="sparkline-row">
             <h4 class="blue"><span>Total Leads</span>&nbsp;</h4>
-            <div class="sparkline big" data-color="blue"></div>
+            <div class="sparkline"></div>
         </li>
     </ul>
     </div>
@@ -68,7 +68,7 @@
                     <li><span class="label label-green" id="mesNum"></span></li>
                 </ul>
             </div>
-            <div id="latestMessages" class="box-content" style="height: 400px; overflow-y: auto"></div>
+            <div id="latestMessages" class="box-content scrollable" style="height: 400px; overflow-y: auto"></div>
         </div>
     </div>
 </div>
@@ -388,8 +388,8 @@
     });
 
     function GetLatestLeadCounts() {
-        var source = $("#latest-messages-template").html();
-        var template = Handlebars.compile(source);
+//        var source = $("#latest-messages-template").html();
+//        var template = Handlebars.compile(source);
         $.ajax({
             type: "POST",
             url: "Includes/ajax/stats.aspx",
@@ -398,7 +398,7 @@
             },
             success: function (response, textStatus, jqXHR) {
                 var response = jQuery.parseJSON(response);
-                $(".area-top .sparkline-box div.sparkline").sparkline(response, {type: 'bar'});
+                $(".area-top .sparkline-box div.sparkline").sparkline(response, {type: 'bar', height: '29px', barColor: '#6e97aa', barWidth: '5'});
             }
         });
     }
@@ -426,7 +426,7 @@
                     return new Handlebars.SafeString("<span>" + day + "</span>" + month);
                 });
 
-                $("#latestMessages").html(template(context)).addClass("scrollable");
+                $("#latestMessages").html(template(context));
                 $("#mesNum").html(response.length);
             }
         });
