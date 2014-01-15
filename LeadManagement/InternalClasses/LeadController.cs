@@ -342,6 +342,38 @@ namespace Gabriels.CRM.LeadManagement
                     ExceptionLogger.LogException(new CRMException(String.Format("LeadConteroller GetContactListings  IdLead={0}", IdLead), ex));
                 }
             }
+            if (contactListings.Count > 0)
+            {
+                //get the propertyThumbnail from endeca - what if listing is epxired
+                
+                try
+                {
+                    EndecaUtility.SetConnection(Website.IdWebsite);
+                    List<Dictionary<string, string>> eneRecords = EndecaUtility.GetRecords(contactListings.Select(Cl => Cl.IdRecord).ToList(),
+                                             new List<string> { "PropertyThumbnail, IdListing" });
+                    if(eneRecords.Count>0)
+                    {
+                           foreach(Dictionary<string, string> record in eneRecords)
+                           {
+                               ContactListing cL = contactListings.FirstOrDefault(L => L.IdRecord == Convert.ToString(record["IdListing"]));
+                               if (cL != null)
+                                   cL.PropertyThumbnail = (!String.IsNullOrEmpty(record["PropertyThumbnail"]))
+                                                              ? Convert.ToString(record["PropertyThumbnail"])
+                                                              : "";
+                           }
+                    }
+                  
+
+                }
+                catch(Exception ex)
+                {
+                    ExceptionLogger.LogException(
+                        new CRMException("LeadController Get Property Thumbnail for contacted listings", ex));
+                }
+
+
+            }
+
             return contactListings;
         }
 

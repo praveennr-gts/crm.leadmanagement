@@ -31,8 +31,6 @@
 
 #myLeads .action-nav-normal .label { display: inline-block; position: relative; top: -2px; right: 5px; color: #808080; padding: 0 0 0 5px; font-size: 14px; }
 
-#myListings .thumb { width: 78px; height: 58px; }
-
 /* Lead Detail */
 #toolBar.action-nav-normal .action-nav-button a { padding: 19px; min-height: 20px; }
 
@@ -49,3 +47,7 @@
   .myleads li {
      float: left;width: 12%;
  }
+ 
+ /* Common Style */
+ 
+ .thumb { width: 78px; height: 58px; }

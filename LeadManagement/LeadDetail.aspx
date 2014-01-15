@@ -231,6 +231,7 @@
                         <thead>
                             <tr>
                                 <th><div></div></th>
+                                <th><div></div></th>
                                 <th><div>Address</div></th>
                                 <th><div>Message</div></th>
                             </tr>
@@ -239,6 +240,7 @@
                                 {{#each ContactListings}}
                                     <tr>
                                         <td><div>{{IdRecord}}</div></td>
+                                        <td><div>{{#if PropertyThumbnail}}<img src="{{PropertyThumbnail}}" class="thumb" />{{/if}}</div></td>
                                         <td><div><a href="{{SEOUrl}}" target="_blank" style="color:#1c66c7; text-decoration:underline;">{{Title}}</a></div></td>
                                         <td><div>{{Message}}</div></td>
                                     </tr>
