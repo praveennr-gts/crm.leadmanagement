@@ -34,6 +34,8 @@
 #myListings .thumb { width: 78px; height: 58px; }
 
 /* Lead Detail */
+#toolBar.action-nav-normal .action-nav-button a { padding: 19px; min-height: 20px; }
+
 #dataLead table.dataTable thead th { cursor: default; }
 
 
