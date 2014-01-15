@@ -1,7 +1,7 @@
 ﻿/*-------- CRM Custom Stylesheet --------*/ 
 
 /* Log In */
-#frm_login .input-group { margin-bottom: 15px; }
+#frm_login > div.div-group { margin-bottom: 0px !important; }
     #frm_login .parentFormfrm_login { height: 23px; line-height: 23px; }
     #frm_login .parentFormfrm_login:after { top: 30px; }
 
@@ -22,7 +22,7 @@
 
 #myLeads .dropdown-menu { right: 0; left: auto; text-align: left; }
 
-#myLeads .action-nav-normal { margin-bottom: 0; margin-top: 1px; }
+#myLeads .action-nav-normal { margin-bottom: 0; margin-top: 1px; min-width: 160px; }
 #myLeads .action-nav-normal .action-nav-button { margin-bottom: 0; }
 #myLeads .action-nav-normal .action-nav-button a { display: inline-block; padding: 0; }
 #myLeads .action-nav-normal .action-nav-button a > i { font-size: 20px; }

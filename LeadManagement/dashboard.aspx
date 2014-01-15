@@ -3,126 +3,119 @@
 
 <asp:Content ID="Content1" runat="server" ContentPlaceHolderID="MainContent">
 
-<div class="row">
-    <div class="area-top clearfix">
-    <div class="pull-left header">
-        <h3 class="title">
-        <i class="icon-dashboard"></i>
-        Dashboard
-        </h3>
-        <h5>
-        <span>
-            Welcome <b><%=Master.curLoginUser.GetName() %></b><br/>
-        </span>
-        </h5>
-    </div>
+<div class="container">
+    <div class="row">
+        <div class="area-top clearfix">
+            <div class="pull-left header">
+                <h3 class="title"><i class="icon-dashboard"></i>Dashboard</h3>
+                <h5><span>Welcome <b><%=Master.curLoginUser.GetName() %></b><br/></span></h5>
+            </div>
 
-    <ul class="list-inline pull-right sparkline-box">
-        <li class="sparkline-row">
-            <h4 class="blue"><span>Total Leads</span>&nbsp;</h4>
-            <div class="sparkline"></div>
-        </li>
-    </ul>
+            <ul class="list-inline pull-right sparkline-box">
+                <li class="sparkline-row">
+                    <h4 class="blue"><span>Total Leads</span>&nbsp;</h4>
+                    <div class="sparkline"></div>
+                </li>
+            </ul>
+        </div>
     </div>
 </div>
 
-<div class="padded">
+<div class="container padded">
     <div class="row">
 
         <!-- Breadcrumb line -->
-
         <div id="breadcrumbs">
-        <div class="breadcrumb-button blue">
-            <a href="/home.aspx"><span class="breadcrumb-label"><i class="icon-home"></i> Home</span></a>
-            <span class="breadcrumb-arrow"><span></span></span>
-        </div>      
+            <div class="breadcrumb-button blue">
+                <a href="/home.aspx"><span class="breadcrumb-label"><i class="icon-home"></i> Home</span></a>
+                <span class="breadcrumb-arrow"><span></span></span>
+            </div>      
 
-        <div class="breadcrumb-button">
-            <span class="breadcrumb-label">
-            <i class="icon-dashboard"></i> Dashboard
-            </span>
-            <span class="breadcrumb-arrow"><span></span></span>
-        </div>
+            <div class="breadcrumb-button">
+                <span class="breadcrumb-label">
+                <i class="icon-dashboard"></i> Dashboard
+                </span>
+                <span class="breadcrumb-arrow"><span></span></span>
+            </div>
         </div>
     </div>
 </div>
 
-<div class="row">
-    <div class="col-md-6">
-        <div class="box">
-            <div class="box-header">
-            <div class="title">Calendar</div>
-            </div>
-
-            <div class="box-content">
-            <div id="myCalendar"></div>
-            </div>
-        </div>
-    </div>
-
-    <div class="col-md-6">
-        <div class="box">
-            <div class="box-header">
-                <span class="title">Recent Messages</span>
-                <ul class="box-toolbar">
-                    <li><span class="label label-green" id="mesNum"></span></li>
-                </ul>
-            </div>
-            <div id="latestMessages" class="box-content scrollable" style="height: 400px; overflow-y: auto"></div>
-        </div>
-    </div>
-</div>
-
-<div class="row">
-    <div class="col-md-12">
-        <div class="box">
-            <div class="box-header">
-                <span class="title">Web Leads</span>
-            </div>
-
-            <div class="box-content">
-                <div id="myLeads">
-                    <table cellpadding="0" cellspacing="0" border="0">
-                        <thead>
-                            <tr>
-                                <th><div>Name</div></th>
-                                <th><div>Email</div></th>
-                                <th><div>Phone</div></th>
-                                <th><div>Last Active</div></th>
-                                <th><div>Agent Name</div></th>
-                                <th><div>My Portfolio</div></th>
-                                <th></th>
-                            </tr>
-                        </thead>
-                        <tbody></tbody>
-                    </table>
+<div class="container">
+    <div class="row">
+        <div class="col-md-6">
+            <div class="box">
+                <div class="box-header">
+                <div class="title">Calendar</div>
                 </div>
-            </div>   
+
+                <div class="box-content">
+                <div id="myCalendar"></div>
+                </div>
+            </div>
         </div>
 
-        <div class="box">
-            <div class="box-header">
-                <span class="title">Active Listings</span>
-            </div>
-
-            <div class="box-content">
-                <div id="myListings">
-                    <table cellpadding="0" cellspacing="0" border="0">
-                        <thead>
-                            <tr>
-                                <th></th>
-                                <th><div>Listing Id</div></th>
-                                <th><div>Thumbnail</div></th>
-                                <th><div>Address</div></th>
-                                <th><div>Zip Code</div></th>
-                            </tr>
-                        </thead>
-                        <tbody></tbody>
-                    </table>
+        <div class="col-md-6">
+            <div class="box">
+                <div class="box-header">
+                    <span class="title">Recent Messages</span>
+                    <ul class="box-toolbar">
+                        <li><span class="label label-green" id="mesNum"></span></li>
+                    </ul>
                 </div>
-            </div>   
+                <div id="latestMessages" class="box-content scrollable" style="height: 400px; overflow-y: auto"></div>
+            </div>
         </div>
     </div>
+
+    <div class="box">
+        <div class="box-header">
+            <span class="title">Web Leads</span>
+        </div>
+
+        <div class="box-content">
+            <div id="myLeads">
+                <table cellpadding="0" cellspacing="0" border="0">
+                    <thead>
+                        <tr>
+                            <th><div>Name</div></th>
+                            <th><div>Email</div></th>
+                            <th><div>Phone</div></th>
+                            <th><div>Last Active</div></th>
+                            <th><div>Agent Name</div></th>
+                            <th><div>My Portfolio</div></th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>   
+    </div>
+
+    <div class="box">
+        <div class="box-header">
+            <span class="title">Active Listings</span>
+        </div>
+
+        <div class="box-content">
+            <div id="myListings">
+                <table cellpadding="0" cellspacing="0" border="0">
+                    <thead>
+                        <tr>
+                            <th></th>
+                            <th><div>Listing Id</div></th>
+                            <th><div>Thumbnail</div></th>
+                            <th><div>Address</div></th>
+                            <th><div>Zip Code</div></th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>   
+    </div>
+
 </div>
 
 <script  id="modal-reassign-template" type="text/x-handlebars-template">
