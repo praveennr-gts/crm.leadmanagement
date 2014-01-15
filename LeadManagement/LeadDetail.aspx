@@ -1,6 +1,8 @@
 ﻿<%@ Page Language="C#" AutoEventWireup="true" CodeBehind="LeadDetail.aspx.cs" Inherits="LeadManagement.LeadDetail" MasterPageFile="Site.Master" %>
 <%@ MasterType virtualpath="~/Site.master" %>
+
 <asp:Content ID="Content1" runat="server" ContentPlaceHolderID="MainContent">
+
 <div class="container">
     <div class="row">
       <div class="area-top clearfix">
@@ -10,7 +12,6 @@
       </div>
     </div>
 </div>
-
 
 <div class="container padded">
     <div class="row">
@@ -32,6 +33,42 @@
                 <i class="icon-book"></i> Lead
                 </span>
                 <span class="breadcrumb-arrow"><span></span></span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container">
+    <div class="row">
+        <div class="col-md-7">
+            <div class="row">
+                <div class="col-md-3">
+                    <div class="well relative">
+                    <span class="triangle-button red"><i class="icon-pencil"></i></span>
+                    Edit Details
+                    </div>
+                </div>
+          
+                <div class="col-md-3">
+                    <div class="well relative">
+                    <span class="triangle-button green"><i class="icon-table"></i></span>
+                    Log Activity
+                    </div>
+                </div>
+          
+                <div class="col-md-3">
+                    <div class="well relative">
+                    <span class="triangle-button blue"><i class="icon-hand-right"></i></span>
+                    Reassign
+                    </div>
+                </div>
+          
+                <div class="col-md-3">
+                    <div class="well relative">
+                    <span class="triangle-button orange"><i class="icon-plus-sign"></i></span>
+                    Add Note
+                    </div>
+                </div>
             </div>
         </div>
     </div>
@@ -220,13 +257,13 @@
     </script>
     
     <script type = "text/javascript">
-        $(document).ready(function () {
-            
-            var idLead = <%=IdLead %>;
-            
+
+        $(document).ready(function () {         
+            var idLead = <%=IdLead %>;          
             var leadSource = $("#lead-template").html();
             var leadTemplate = Handlebars.compile(leadSource);
             var leadContext;
+
             $.ajax({
                 url: "Includes/ajax/leads.aspx",
                 data: {
