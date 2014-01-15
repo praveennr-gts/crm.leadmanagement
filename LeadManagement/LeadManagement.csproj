@@ -185,6 +185,7 @@
     <Content Include="packages.config" />
   </ItemGroup>
   <ItemGroup>
+    <None Include="Includes\modal\modal-activity.tpl" />
     <None Include="Includes\templates\IndexListing.nustache" />
   </ItemGroup>
   <Import Project="$(MSBuildBinPath)\Microsoft.CSharp.targets" />
