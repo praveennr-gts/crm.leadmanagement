@@ -1,6 +1,8 @@
 ﻿/*-------- CRM Custom Stylesheet --------*/ 
 
+/* Common Style */
 #breadcrumbs .breadcrumb-button:first-child .breadcrumb-label { cursor: default; }
+.thumb { width: 78px; height: 58px; }
 
 /* Log In */
 #frm_login > div.div-group { margin-bottom: 0px !important; }
@@ -52,6 +54,3 @@
      float: left;width: 12%;
  }
  
- /* Common Style */
- 
- .thumb { width: 78px; height: 58px; }
