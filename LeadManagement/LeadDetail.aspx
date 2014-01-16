@@ -90,13 +90,13 @@
                         <div class="col-lg-6">
                             <div class="form-group">
                                 <label>Name:</label>
-                                <input type="text" placeholder="Your name" data-prompt-position="topLeft" data-errormessage-value-missing="Your name is required!" />
+                                <input type="text" placeholder="Your name" name="username" class="validate[required]" data-prompt-position="topLeft" data-errormessage-value-missing="Your name is required!" />
                             </div>
                         </div>
                         <div class="col-lg-6">
                             <div class="form-group">
                                 <label>Email:</label>
-                                <input type="text" placeholder="Your email" data-prompt-position="topLeft" data-validation-engine="validate[required,custom[email]]" data-errormessage-value-missing="Email is required!" data-errormessage-custom-error="Please use this format: someone@nowhere.com"  />   
+                                <input type="email" placeholder="Your email" name="email" class="validate[required,custom[email]]" data-prompt-position="topLeft" data-errormessage-value-missing="Your email is required!" />   
                             </div>         
                         </div>
                     </div>
@@ -134,14 +134,13 @@
                             </div>          
                         </div>
                     </div>
-
-                    <div class="modal-footer">
-                        <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
-                        <button type="button" class="btn btn-blue" id="btnSave">Save changes</button>
-                    </div>
                 </form>
             </div>
 
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-blue" id="btnSave">Save changes</button>
+            </div>
         </div><!-- /.modal-content -->
     </div><!-- /.modal-dialog -->
 </div><!-- /.modal -->
@@ -357,9 +356,18 @@
             }
         });
 
-//        $("#btnSave").click(function () {
-//            $("#userDetails").validationEngine("validate");
-//        });
+        $("#btnSave").click(function () {
+            if ($("#userDetails").validationEngine("validate")) {
+                return false;
+            } else {
+                $("#userDetails").validationEngine("updatePromptsPosition");
+            }
+        });
+
+        $('#modal-edit').on('hide.bs.modal', function (e) {
+            $("#userDetails").validationEngine("hideAll");
+        });
+
     });
 
 </script>

@@ -42,7 +42,7 @@
                             <i class="icon-home"></i>
                         </span>
                         <div id="mulAccounts">
-                            <select class="chzn-select" name="account" data-prompt-position="topLeft" data-errormessage-value-missing="Account is required!">
+                            <select class="chzn-select" name="account" class="validate[required]" data-prompt-position="topLeft" data-errormessage-value-missing="Account is required!">
                                 <%=sp_AccountList %>
                             </select>
                         </div>
@@ -52,14 +52,14 @@
                         <span class="input-group-addon" href="#">
                             <i class="icon-user"></i>
                         </span>
-                        <input type="text" placeholder="username" name="username" class="validate[required] text-input" data-prompt-position="topLeft" data-errormessage-value-missing="Username is required!" />
+                        <input type="text" placeholder="username" name="username" class="validate[required]" data-prompt-position="topLeft" data-errormessage-value-missing="Username is required!" />
                     </div>
 
                     <div class="input-group addon-left">
                         <span class="input-group-addon" href="#">
                             <i class="icon-key"></i>
                         </span>
-                        <input type="password" placeholder="password" name="password" id="txtPassword" class="validate[required] text-input" data-prompt-position="topLeft" data-errormessage-value-missing="Password is required!" />
+                        <input type="password" placeholder="password" name="password" id="txtPassword" class="validate[required]" data-prompt-position="topLeft" data-errormessage-value-missing="Password is required!" />
                     </div>
 
                     <div class="div-group">
