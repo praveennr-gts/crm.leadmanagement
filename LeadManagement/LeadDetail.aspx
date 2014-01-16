@@ -24,13 +24,13 @@
             </div>
       
             <div class="breadcrumb-button">
-                <a href="/leadmanager.aspx"><span class="breadcrumb-label"><i class="icon-dashboard"></i> Leads</span></a>
+                <a href="/leadmanager.aspx"><span class="breadcrumb-label"><i class="icon-user"></i> Leads</span></a>
                 <span class="breadcrumb-arrow"><span></span></span>
             </div>
 
             <div class="breadcrumb-button">
                 <span class="breadcrumb-label">
-                <i class="icon-book"></i> Lead
+                <i class="icon-book"></i> Lead Detail
                 </span>
                 <span class="breadcrumb-arrow"><span></span></span>
             </div>
