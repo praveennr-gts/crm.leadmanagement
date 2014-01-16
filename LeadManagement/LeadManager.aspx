@@ -53,8 +53,8 @@
                     <thead>
                         <tr>
                             <th><div>Name</div></th>
-                            <th><div>Email</div></th>
                             <th><div>Phone</div></th>
+                            <th><div>Lead Status</div></th>
                             <th><div>Last Active</div></th>
                             <th><div>Agent Name</div></th>
                             <th><div>My Portfolio</div></th>
@@ -198,8 +198,8 @@
             },
             "aoColumns": [
                 { "mData": "Name" },
-                { "mData": "Email" },
                 { "mData": "Phone" },
+                { "mData": "LeadStatus" },
                 { "mData": "LastActive" },
                 { "mData": "ContactNameAgent" },
                 { "mData": null },
@@ -207,8 +207,9 @@
             ],
             "aoColumnDefs": [
                 { "bSearchable": false, "aTargets": [1, 2, 3, 4, 5, 6] },
-                { "bSortable": false, "aTargets": [1, 2, 5, 6] },
-                { "sClass": "center", "aTargets": [5, 6] }
+                { "bSortable": false, "aTargets": [1, 5, 6] },
+                { "sClass": "center", "aTargets": [5, 6] },
+                { "sClass": "minWid", "aTargets": [2, 3, 4] }
             ],
             "fnRowCallback": function (nRow, aData, iDisplayIndex, iDisplayIndexFull) {
                 $('td:eq(0)', nRow).html('<a href="LeadDetail.aspx?id=' + aData.IdLead + '">' + aData.Name + '</a>');
@@ -244,7 +245,7 @@
 
         //getting latest lead count for stats bar
         GetLatestLeadCounts();
-   });
+    });
 
     function GetLatestLeadCounts() {
         //        var source = $("#latest-messages-template").html();
