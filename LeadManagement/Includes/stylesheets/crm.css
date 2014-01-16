@@ -27,16 +27,13 @@
 /* Leads */
 #myLeads .dropdown-menu { right: 0; left: auto; text-align: left; }
 
-#myLeads .action-nav-normal { margin-bottom: 0; margin-top: 1px; min-width: 150px; }
+#myLeads .action-nav-normal { margin-bottom: 0; margin-top: 1px; }
 #myLeads .action-nav-normal .action-nav-button { margin-bottom: 0; }
 #myLeads .action-nav-normal .action-nav-button a { display: inline-block; padding: 0; }
 #myLeads .action-nav-normal .action-nav-button a > i { font-size: 20px; }
 #myLeads .action-nav-normal .action-nav-button .green { color: #6EB056; }
 #myLeads .action-nav-normal .action-nav-button .blue { color: #3C91BC; }
 #myLeads .action-nav-normal .label { display: inline-block; position: relative; top: -2px; right: 5px; color: #808080; padding: 0 0 0 5px; font-size: 14px; }
-
-#myLeads .minWid { min-width: 107px; }
-#myLeads tbody .minWid { text-align: center; } 
 
 /* Lead Detail */
 #toolBar.action-nav-normal .action-nav-button a { padding: 19px; min-height: 20px; }

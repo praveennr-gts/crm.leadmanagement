@@ -54,7 +54,7 @@
                         <tr>
                             <th><div>Name</div></th>
                             <th><div>Phone</div></th>
-                            <th><div>Lead Status</div></th>
+                            <th><div>Status</div></th>
                             <th><div>Last Active</div></th>
                             <th><div>Agent Name</div></th>
                             <th><div>My Portfolio</div></th>
@@ -198,18 +198,17 @@
             },
             "aoColumns": [
                 { "mData": "Name" },
-                { "mData": "Phone" },
-                { "mData": "LeadStatus" },
-                { "mData": "LastActive" },
+                { "mData": "Phone", "sWidth": "146px" },
+                { "mData": "LeadStatus", "sWidth": "78px" },
+                { "mData": "LastActive", "sWidth": "103px" },
                 { "mData": "ContactNameAgent" },
-                { "mData": null },
+                { "mData": null, "sWidth": "188px" },
                 { "mData": null, "sWidth": "146px" }
             ],
             "aoColumnDefs": [
                 { "bSearchable": false, "aTargets": [1, 2, 3, 4, 5, 6] },
                 { "bSortable": false, "aTargets": [1, 5, 6] },
-                { "sClass": "center", "aTargets": [5, 6] },
-                { "sClass": "minWid", "aTargets": [2, 3, 4] }
+                { "sClass": "center", "aTargets": [2, 5, 6] }
             ],
             "fnRowCallback": function (nRow, aData, iDisplayIndex, iDisplayIndexFull) {
                 $('td:eq(0)', nRow).html('<a href="LeadDetail.aspx?id=' + aData.IdLead + '">' + aData.Name + '</a>');
