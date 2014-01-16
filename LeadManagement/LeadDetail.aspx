@@ -19,12 +19,12 @@
         <!-- Breadcrumb line -->
         <div id="breadcrumbs">         
             <div class="breadcrumb-button blue">
-                <a href="/home.aspx"><span class="breadcrumb-label"><i class="icon-home"></i>Home</span></a>
+                <span class="breadcrumb-label"><i class="icon-inbox"></i> Home</span>
                 <span class="breadcrumb-arrow"><span></span></span>
             </div>
       
-            <div class="breadcrumb-button blue">
-                <a href="/dashboard.aspx"><span class="breadcrumb-label"><i class="icon-dashboard"></i> Leads</span></a>
+            <div class="breadcrumb-button">
+                <a href="/leadmanager.aspx"><span class="breadcrumb-label"><i class="icon-dashboard"></i> Leads</span></a>
                 <span class="breadcrumb-arrow"><span></span></span>
             </div>
 

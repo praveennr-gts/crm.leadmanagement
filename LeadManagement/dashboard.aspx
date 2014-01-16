@@ -20,7 +20,7 @@
         <!-- Breadcrumb line -->
         <div id="breadcrumbs">
             <div class="breadcrumb-button blue">
-                <a href="/home.aspx"><span class="breadcrumb-label"><i class="icon-home"></i> Home</span></a>
+                <span class="breadcrumb-label"><i class="icon-inbox"></i> Home</span>
                 <span class="breadcrumb-arrow"><span></span></span>
             </div>      
 
