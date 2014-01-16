@@ -24,7 +24,7 @@
             </div>
       
             <div class="breadcrumb-button blue">
-                <a href="/dashboard.aspx"><span class="breadcrumb-label"><i class="icon-dashboard"></i> Dashboard</span></a>
+                <a href="/dashboard.aspx"><span class="breadcrumb-label"><i class="icon-dashboard"></i> Leads</span></a>
                 <span class="breadcrumb-arrow"><span></span></span>
             </div>
 
