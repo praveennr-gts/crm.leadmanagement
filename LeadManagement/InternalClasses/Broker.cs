@@ -40,28 +40,33 @@ namespace Gabriels.CRM.LeadManagement
             return ListingController.GetListingsByIds(Ids, this._Website.WebsiteUrl);
         }
 
-        public bool ProcessAction(PageAction Action, ActionParams Parameters)
+        public ProcessActionResult ProcessAction(PageAction Action, ActionParams Parameters)
         {
            try
            {
+               bool status = false;
+               string message = "";
                switch (Action)
                {
                    case PageAction.ReassignLead:
-                   return LeadController.ReassignAgentLead(Parameters.idlead, Parameters.idagent);
+                   status =  LeadController.ReassignAgentLead(Parameters.idlead, Parameters.idagent);
+                       message = (status) ? "" : "Error Reassinging the Lead";
+                       return new ProcessActionResult(status, message);
                        case PageAction.AddLeadActivity:
-                   return LeadController.AddLeadActivity(Parameters.idlead, Parameters.activitytype, Parameters.idagent,
+                       status = LeadController.AddLeadActivity(Parameters.idlead, Parameters.activitytype, Parameters.idagent,
                                             String.IsNullOrEmpty(Parameters.idrecord) ? "" : Parameters.idrecord,
                                             String.IsNullOrEmpty(Parameters.comments) ? "" : Parameters.comments);
-
+                       message = (status) ? "" : "Error Adding Lead Activity";
+                       return new ProcessActionResult(status, message);
                }
                
            }
            catch (Exception ex)
            {
                ExceptionLogger.LogException(new CRMException("Reassing Lead ", ex));
-               return false;
+               return new ProcessActionResult( false, "Error Reassing the Lead");
            }
-           return false;
+           return new ProcessActionResult(false, "Error Process Action");
 
         }
         private Website _Website;

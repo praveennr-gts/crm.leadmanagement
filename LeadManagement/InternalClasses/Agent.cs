@@ -7,6 +7,23 @@ using Gabriels.CRM.LeadCore.Utilities;
 
 namespace Gabriels.CRM.LeadManagement
 {
+
+    public class ProcessActionResult
+    {
+        public bool Status { get; set; }
+        public string Message { get; set; }
+        
+
+        public ProcessActionResult(bool Status,  string Message)
+        {
+            this.Status = Status;
+            this.Message = Message;
+         
+        }
+
+        //we can add more properties say error enum to find a matching prompt on js to display
+    }
+
     public interface LoginUser
     {
         string GetName();
@@ -17,8 +34,8 @@ namespace Gabriels.CRM.LeadManagement
         Listing GetListing(string IdListing);
         List<LatestLeadMessage> GetLatestLeadMessage();
         List<int>  GetLatestLeadCount();
-        List<Listing> GetListingsByIds(string Ids); 
-        bool ProcessAction(PageAction Action, ActionParams Parameters);
+        List<Listing> GetListingsByIds(string Ids);
+        ProcessActionResult ProcessAction(PageAction Action, ActionParams Parameters);
         List<KeyValuePair<string, string>> GetAgents(); 
         Website Website { get; }
     }
@@ -82,7 +99,7 @@ namespace Gabriels.CRM.LeadManagement
         {
             return LeadController.GetAgentLatestLeadMessage(IdAgent, IdAccountGroup);
         }
-        public bool ProcessAction(PageAction Action, ActionParams Parameters)
+        public ProcessActionResult ProcessAction(PageAction Action, ActionParams Parameters)
         {
             //TODO: deside on the functionality - whether its supported by broker or agent or both - for now added in both
             try
@@ -90,22 +107,24 @@ namespace Gabriels.CRM.LeadManagement
                 switch (Action)
                 {
                     case PageAction.ReassignLead:
-                        return false;
+                        return new ProcessActionResult(false,  "UnauthorizedAction");
                     case PageAction.AddLeadActivity:
-                        return LeadController.AddLeadActivity(Parameters.idlead, Parameters.activitytype, Parameters.idagent,
+                        bool status =  LeadController.AddLeadActivity(Parameters.idlead, Parameters.activitytype, Parameters.idagent,
                                                  String.IsNullOrEmpty(Parameters.idrecord) ? "" : Parameters.idrecord,
                                                  String.IsNullOrEmpty(Parameters.comments) ? "" : Parameters.comments);
+                        
+                        string message = (!status)? "Error Adding Lead Activity" : "";
 
+                        return new ProcessActionResult(status, message);
                 }
 
             }
             catch (Exception ex)
             {
                 ExceptionLogger.LogException(new CRMException("ProcessAction Agent ", ex));
-                return false;
+                return new ProcessActionResult(false, "Error Processing Action");
             }
-            return false;
-            return false;
+            return new ProcessActionResult(false, "");
         }
 
         public List<KeyValuePair<string, string>> GetAgents()

@@ -355,7 +355,9 @@
                             'activitytype': (activityType == ActivityTypeEnum.ADDNOTE) ? ActivityTypeEnum.ADDNOTE : $("#activityType").val()
                         })
                     },
-                    success: function () {
+                    success: function (data) {
+                        var response = jQuery.parseJSON(data);
+                        ShowActionStatus(response.Status, activityType);
                         myLeads.fnReloadAjax();
                         $("#modal-activity-form").modal('hide');
                     }
@@ -378,16 +380,22 @@
             $.ajax({
                 url: "Includes/ajax/leads.aspx",
                 data: {
-                    "action": 'Reassign',
+                    "action": 'ReassignLead',
                     "params": JSON.stringify(
                         {
                             'idlead': idlead,
                             'idagent': $("#drdAgents").val()
                         })
                 },
-                success: function () {
+                success: function (data) {
+                    var response = jQuery.parseJSON(data);
+                    //show the status 
+                    ShowActionStatus(response.Status, ActivityTypeEnum.REASSIGNLEAD);
+                    
                     myLeads.fnReloadAjax();
                     $("#modal-reassign-form").modal('hide');
+
+
                 }
             });
         });
@@ -395,6 +403,44 @@
         $("#drdAgents").select2("val", idagent);
         $("#modal-reassign-form").modal('show');
 
+    }
+    
+    function ShowActionStatus(status, activityType) {
+        var error = { title: '', text: '' };
+        var success = { title: '', text: '' };
+
+        switch (activityType) {
+            case ActivityTypeEnum.REASSIGNLEAD:
+                {
+                    success.title = "Reassign Success";
+                    success.text = "The lead has been successfully reasigned!";
+                    error.title = "Reassign Error";
+                    error.text = "Reassign lead failed. Please, try again.";
+                    break;
+                }
+            case ActivityTypeEnum.EMAILSENT:
+            case ActivityTypeEnum.CALLED:
+                {
+                    success.title = "Add Lead Activity Success";
+                    success.text = "The activity has been successfully added!";
+                    error.title = "Add Lead Activity Error";
+                    error.text = "Add activity failed. Please, try again.";
+                    break;
+                }
+            case ActivityTypeEnum.ADDNOTE:
+                {
+                    success.title = "Add Notes Success";
+                    success.text = "The notes has been successfully added!";
+                    error.title = "Add Notes Error";
+                    error.text = "Add Notes failed. Please, try again.";
+                    break;
+                }
+        }
+        if (status) {
+            Growl.success(success);
+        } else {
+            Growl.error(error);
+        }
     }
 
     function setCol(oTable, arr, bool) {
@@ -406,10 +452,12 @@
     //ACTIVITY TYPE enumerator
     ActivityTypeEnum = {
         DEFAULT: 0,
+        REASSIGNLEAD:1,
         EMAILSENT: 10,
         CALLED: 20,
         ADDNOTE: 30
     };
+
 </script> 
     
 </asp:Content>

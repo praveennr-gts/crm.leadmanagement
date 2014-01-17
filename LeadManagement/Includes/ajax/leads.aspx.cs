@@ -48,8 +48,8 @@ namespace LeadManagement.Includes.ajax
                                 HandleError((int)HttpStatusCode.InternalServerError, "Invalid parameters");
                             }
 
-                            result= curLoginUser.ProcessAction(PageAction.AddLeadActivity, ActionParameters);
-                            returnValue = LeadManagementHelper.Serialize(result);
+                            ProcessActionResult actionResult = curLoginUser.ProcessAction(PageAction.AddLeadActivity, ActionParameters);
+                            returnValue = LeadManagementHelper.Serialize(actionResult);
                             break;
                         }
 
@@ -117,8 +117,8 @@ namespace LeadManagement.Includes.ajax
                                 //set error 500
                                 HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized lead");
                             }
-                            result = curLoginUser.ProcessAction(PageAction.ReassignLead, ActionParameters);
-                            returnValue = LeadManagementHelper.Serialize(result);
+                            ProcessActionResult actionResult = curLoginUser.ProcessAction(PageAction.ReassignLead, ActionParameters);
+                            returnValue = LeadManagementHelper.Serialize(actionResult);
                             break;
                         }
 

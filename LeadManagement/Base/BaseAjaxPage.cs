@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Net;
 using System.Web;
 using Gabriels.CRM.LeadCore.Exceptions;
+using Gabriels.CRM.LeadManagement;
 
 namespace Gabriels.CRM.LeadManagement
 {
@@ -87,7 +88,10 @@ namespace Gabriels.CRM.LeadManagement
             Context.Response.ClearHeaders();
 
             Context.Response.StatusCode = StatusCode;
-            Context.Response.Write(Convert.ToString(String.Format("Error{0}:{1}", StatusCode,  Message)));
+
+            //Context.Response.Write(Convert.ToString(String.Format("Error{0}:{1}", StatusCode,  Message)));
+            ProcessActionResult actionResult = new ProcessActionResult(false, Message);
+            Context.Response.Write(LeadManagementHelper.Serialize(actionResult));
             Context.Response.End();
         }
     }
