@@ -358,7 +358,7 @@
             if ($("#userDetails").validationEngine("validate")) {
                 return false;
             } else {
-                $("#userDetails").validationEngine("updatePromptsPosition");
+                $("#userDetails").validationEngine("updatePromptsPosition"); //fix the shifting issue of validateEngine
             }
         });
 

@@ -68,70 +68,11 @@
     </div>
 </div>
 
-<script  id="modal-reassign-template" type="text/x-handlebars-template">
-    <div id="modal-reassign-form" class="modal fade">
-        <div class="modal-dialog">
-            <div class="modal-content">
-                <div class="modal-header">
-                <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
-                <h6 id="modal-formLabel">Reassign Lead</h6>
-                </div>
-                <div class="modal-body">
-                <form class="form-horizontal fill-up separate-sections" >
-                    <div id="agents">
-                    <label>Agent</label>
-                        <select class="chzn-select" id="drdAgents" name="Agents" >
-                        {{#each agents}}
-                        <option value="{{Key}}">{{Value}}</li>
-                        {{/each}}    
-                        </select>
-                    </div>
-                </form>
-                </div>
-                <div class="modal-footer">
-                <button class="btn btn-default" data-dismiss="modal">Cancel</button>
-                <button class="btn btn-blue" id="modal-btn-submit">Reassign</button>
-                </div>
-            </div>
-        </div>
-    </div>
-</script>
-
-<script id="modal-activity-template" type="text/x-handlebars-template">
-    <div id="modal-activity-form" class="modal fade">
-        <div class="modal-dialog">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
-                    <h6 id="modal-formLabel">{{Title}}</h6>
-                </div>
-                <div class="modal-body">
-                    <form id="frm_activity" class="form-horizontal fill-up separate-sections" >
-                    {{#if ShowActivityTypeDropdown}}
-                            <label>Activity Type</label>
-                            <select id="activityType">
-                                <option value="0">--Select Activity--</option>
-                                <option value="10">Email Sent</option>
-                                <option value="20">Called</option>                                
-                            </select>
-                    {{/if}}                 
-                            <div class="divider"></div>                   
-                            <label>{{CommentsLabel}}</label>
-                            <textarea rows="6" id="txtComments" class="validate[required] textarea" data-prompt-position="topLeft" data-errormessage-value-missing="Your {{CommentsLabel}}  Required!"/>
-                    </form>
-                </div>
-                <div class="modal-footer">
-                    <button class="btn btn-default" data-dismiss="modal">Cancel</button>
-                    <button class="btn btn-blue" id="modal-btn-activity">Submit</button>
-                </div>
-            </div>
-        </div>
-    </div>
-</script>
+<div id="modal-wrapper"></div>
 
 <script id="action-template" type="text/x-handlebars-template">
     {{#each row}}
-    <div class="btn-group" data-idagent='{{idagent}}' data-idlead={{idlead}}>
+    <div class="btn-group" data-idagent="{{idagent}}" data-idlead="{{idlead}}">
         <button class="btn btn-default dropdown-default activity" data-type='0'><i class="icon-cog"></i> Follow-Up</button>
         <button class="btn btn-default dropdown-toggle" data-toggle="dropdown"><span class="caret"></span></button>
         <ul class="dropdown-menu">
@@ -145,7 +86,7 @@
     {{/each}}
 </script>
 
-<script id="info-template" type="text/x-handlebars-template">
+<script id="portfolio-template" type="text/x-handlebars-template">
     <ul class="action-nav-normal">
         <li class="action-nav-button">
             <a href="#" class="tip" title="Contact Listings">
@@ -167,14 +108,14 @@
         </li>
     </ul>
 </script>
-
-           
+          
 <script type="text/javascript">
 
     var myLeads;
+    var modalWrapper = $("#modal-wrapper");
 
     $(document).ready(function () {
-        var infoSource = $("#info-template").html();
+        var infoSource = $("#portfolio-template").html();
         var infoTemplate = Handlebars.compile(infoSource);
         var actionSource = $("#action-template").html();
         var actionTemplate = Handlebars.compile(actionSource);
@@ -246,9 +187,13 @@
         GetLatestLeadCounts();
     });
 
+    function setCol(oTable, arr, bool) {
+        for (var i = 0; i < arr.length; i++) {
+            oTable.fnSetColumnVis(arr[i], bool);
+        }
+    }
+
     function GetLatestLeadCounts() {
-        //        var source = $("#latest-messages-template").html();
-        //        var template = Handlebars.compile(source);
         $.ajax({
             type: "POST",
             url: "Includes/ajax/stats.aspx",
@@ -263,61 +208,24 @@
     }
 
     function initActivitiesTemplate() {
-
         $("#myLeads").on("click", ".activity", function () {
             var idagent = $(this).closest(".btn-group").data("idagent");
             var idlead = $(this).closest(".btn-group").data("idlead");
             var activityType = $(this).data("type");
-            AppendActivityTemplate(activityType);
             ProcessActivity(activityType, idlead, idagent);
         });
     }
 
-
-    function AppendActivityTemplate(activityTypeEnum) {
-        var source = $("#modal-activity-template").html();
-        var template = null;
-        var context = { Title: '', CommentsLabel: '', ShowActivityTypeDropdown: false };
-
-        if ($('#modal-activity-form')) {
-            //TODO:QUESTION TO BRIAN - how to make the form not cache the result of previous transformation - this way? fishy...
-            $('#modal-activity-form').remove();
-        }
-
-
-        switch (activityTypeEnum) {
-            case ActivityTypeEnum.ADDNOTE:
-                {
-                    template = Handlebars.compile(source);
-                    context.Title = "Add Notes";
-                    context.CommentsLabel = "Notes";
-                    context.ShowActivityTypeDropdown = false;
-                    $("body").append(template(context));
-                    break;
-                }
-            default:
-                {
-                    template = Handlebars.compile(source);
-                    context.Title = "New Lead Activity";
-                    context.CommentsLabel = "Comments";
-                    context.ShowActivityTypeDropdown = true;
-                    $("body").append(template(context));
-                    $("#activityType").uniform();
-                    break;
-                }
-        }
-    }
-
     function initReassignTemplate() {
-        var source = $("#modal-reassign-template").html();
-        var template = Handlebars.compile(source);
-
         $.ajax({
             type: "POST",
             url: "Includes/ajax/agent.aspx",
             success: function (response, textStatus, jqXHR) {
                 var context = { agents: jQuery.parseJSON(response) };
-                $("body").append(template(context));
+                $("body").loadFromTemplate({
+                    template: 'modal-reassign',
+                    data: context
+                });
                 $(".chzn-select").select2();
             }
         });
@@ -331,46 +239,71 @@
     }
 
     function ProcessActivity(activityType, idlead, idagent) {
+        var context = { Title: '', CommentsLabel: '', ShowActivityTypeDropdown: false };
 
-        $("#frm_activity textarea").off();
+        switch (activityType) {
+            case ActivityTypeEnum.ADDNOTE:
+                {
+                    context.Title = "Add Notes";
+                    context.CommentsLabel = "Notes";
+                    context.ShowActivityTypeDropdown = false;
+                    break;
+                }
+            default:
+                {
+                    context.Title = "New Lead Activity";
+                    context.CommentsLabel = "Comments";
+                    context.ShowActivityTypeDropdown = true;
+                    $("#activityType").uniform();
+                    break;
+                }
+        }
 
-        $("#frm_activity textarea").on("click", function () {
-            $("#frm_activity").validationEngine('hide');
-        });
+        //reload updated handlebars template
+        modalWrapper.loadFromTemplate({
+            template: 'modal-activity',
+            data: context,
+            render_method: "html",
+            callback: function () {
+                $("#frm_activity textarea").off();
 
-        $("#modal-btn-activity").off();
-        $("#modal-btn-activity").on("click", function () {
+                $("#frm_activity textarea").on("click", function () {
+                    $("#frm_activity").validationEngine('hide');
+                });
 
-            if ($("#frm_activity").validationEngine("validate")) {
+                $("#modal-btn-activity").off();
+                $("#modal-btn-activity").on("click", function () {
 
-                $.ajax({
-                    url: "Includes/ajax/leads.aspx",
-                    data: {
-                        "action": 'AddLeadActivity',
-                        "params": JSON.stringify(
-                        {
-                            'idlead': idlead,
-                            'comments': $("#txtComments").val(),
-                            'idagent': idagent,
-                            'activitytype': (activityType == ActivityTypeEnum.ADDNOTE) ? ActivityTypeEnum.ADDNOTE : $("#activityType").val()
-                        })
-                    },
-                    success: function (data) {
-                        var response = jQuery.parseJSON(data);
-                        ShowActionStatus(response.Status, activityType);
-                        myLeads.fnReloadAjax();
-                        $("#modal-activity-form").modal('hide');
+                    if ($("#frm_activity").validationEngine("validate")) {
+                        $.ajax({
+                            url: "Includes/ajax/leads.aspx",
+                            data: {
+                                "action": 'AddLeadActivity',
+                                "params": JSON.stringify(
+                                    {
+                                        'idlead': idlead,
+                                        'comments': $("#txtComments").val(),
+                                        'idagent': idagent,
+                                        'activitytype': (activityType == ActivityTypeEnum.ADDNOTE) ? ActivityTypeEnum.ADDNOTE : $("#activityType").val()
+                                    })
+                            },
+                            success: function (data) {
+                                var response = jQuery.parseJSON(data);
+                                ShowActionStatus(response.Status, activityType);
+                                myLeads.fnReloadAjax();
+                                $("#modal-activity-form").modal('hide');
+                            }
+                        });
                     }
                 });
+
+                //if the control was loaded in Activity modal 
+                if ($("#activityType")) {
+                    $("#activityType").uniform($("#activityType option[value='" + activityType + "']").prop("selected", "selected"));
+                }
+                $("#modal-activity-form").modal('show');                
             }
-
-        });
-
-        //if the control was loaded in Activity modal 
-        if ($("#activityType")) {
-            $("#activityType").uniform($("#activityType option[value='" + activityType + "']").prop("selected", "selected"));
-        }
-        $("#modal-activity-form").modal('show');
+        })
     }
 
     function ProcessLead(idlead, idagent) {
@@ -450,7 +383,7 @@
     }
 
     //ACTIVITY TYPE enumerator
-    ActivityTypeEnum = {
+    var ActivityTypeEnum = {
         DEFAULT: 0,
         REASSIGNLEAD:1,
         EMAILSENT: 10,
