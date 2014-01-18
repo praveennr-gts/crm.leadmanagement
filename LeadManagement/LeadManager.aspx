@@ -68,8 +68,6 @@
     </div>
 </div>
 
-<div id="modal-wrapper"></div>
-
 <script id="action-template" type="text/x-handlebars-template">
     {{#each row}}
     <div class="btn-group" data-idagent="{{idagent}}" data-idlead="{{idlead}}">
@@ -79,7 +77,7 @@
             <li><a href="javascript:void(0)" class="activity" data-type='10'>Email Sent</a></li>
             <li><a href="javascript:void(0)" class="activity" data-type='20'>Called</a></li>
             <li class="divider"></li>
-            <li><a class="btn-reassign" href="javascript:void(0)" >Reassign</a></li>
+            <li><a href="javascript:void(0)" class="activity" data-type='1' >Reassign</a></li>
             <li><a class="activity" href="javascript:void(0)" data-type='30'>Add Note</a></li>
         </ul>
     </div>
@@ -110,15 +108,11 @@
 </script>
           
 <script type="text/javascript">
-
     var myLeads;
-    var modalWrapper = $("#modal-wrapper");
 
     $(document).ready(function () {
-        var infoSource = $("#portfolio-template").html();
-        var infoTemplate = Handlebars.compile(infoSource);
-        var actionSource = $("#action-template").html();
-        var actionTemplate = Handlebars.compile(actionSource);
+        var infoTemplate = Handlebars.compile($("#portfolio-template").html());
+        var actionTemplate = Handlebars.compile($("#action-template").html());
         var actionContext, infoContext;
 
         myLeads = $("#myLeads table").dataTable({
@@ -177,11 +171,7 @@
         $(window).load(resizeTables);
         $(window).bind("resize", resizeTables);
 
-        //Initialize Reassign Modal Template
-        initReassignTemplate();
-
-        //Initialize Activities Template
-        initActivitiesTemplate();
+        initLeadAction();
 
         //getting latest lead count for stats bar
         GetLatestLeadCounts();
@@ -207,173 +197,61 @@
         });
     }
 
-    function initActivitiesTemplate() {
-        $("#myLeads").on("click", ".activity", function () {
-            var idagent = $(this).closest(".btn-group").data("idagent");
-            var idlead = $(this).closest(".btn-group").data("idlead");
-            var activityType = $(this).data("type");
-            ProcessActivity(activityType, idlead, idagent);
-        });
-    }
-
-    function initReassignTemplate() {
+    function initLeadAction() {
         $.ajax({
             type: "POST",
             url: "Includes/ajax/agent.aspx",
             success: function (response, textStatus, jqXHR) {
-                var context = { agents: jQuery.parseJSON(response) };
-                $("body").loadFromTemplate({
-                    template: 'modal-reassign',
-                    data: context
-                });
-                $(".chzn-select").select2();
+                var context = { title: "Reassign Leads", agents: jQuery.parseJSON(response) };
+                ModalManager.loadModal('modal-reassign', context);
             }
         });
 
-        $("#myLeads").on("click", ".btn-reassign", function () {
-            var idagent = $(this).closest(".btn-group").data("idagent");
-            var idlead = $(this).closest(".btn-group").data("idlead");
-            ProcessLead(idlead, idagent);
+        $("#myLeads").on("click", ".activity", function () {
+            var row = $(this).closest(".btn-group");
+            ProcessActivity($(this).data("type"), row.data("idlead"), row.data("idagent"));
         });
-
     }
 
     function ProcessActivity(activityType, idlead, idagent) {
-        var context = { Title: '', CommentsLabel: '', ShowActivityTypeDropdown: false };
+        var context = {};
+        var modal = null;
 
-        switch (activityType) {
-            case ActivityTypeEnum.ADDNOTE:
-                {
-                    context.Title = "Add Notes";
-                    context.CommentsLabel = "Notes";
-                    context.ShowActivityTypeDropdown = false;
-                    break;
-                }
-            default:
-                {
-                    context.Title = "New Lead Activity";
-                    context.CommentsLabel = "Comments";
-                    context.ShowActivityTypeDropdown = true;
-                    $("#activityType").uniform();
-                    break;
-                }
-        }
-
-        //reload updated handlebars template
-        modalWrapper.loadFromTemplate({
-            template: 'modal-activity',
-            data: context,
-            render_method: "html",
-            callback: function () {
-                $("#frm_activity textarea").off();
-
-                $("#frm_activity textarea").on("click", function () {
-                    $("#frm_activity").validationEngine('hide');
-                });
-
-                $("#modal-btn-activity").off();
-                $("#modal-btn-activity").on("click", function () {
-
-                    if ($("#frm_activity").validationEngine("validate")) {
-                        $.ajax({
-                            url: "Includes/ajax/leads.aspx",
-                            data: {
-                                "action": 'AddLeadActivity',
-                                "params": JSON.stringify(
-                                    {
-                                        'idlead': idlead,
-                                        'comments': $("#txtComments").val(),
-                                        'idagent': idagent,
-                                        'activitytype': (activityType == ActivityTypeEnum.ADDNOTE) ? ActivityTypeEnum.ADDNOTE : $("#activityType").val()
-                                    })
-                            },
-                            success: function (data) {
-                                var response = jQuery.parseJSON(data);
-                                ShowActionStatus(response.Status, activityType);
-                                myLeads.fnReloadAjax();
-                                $("#modal-activity-form").modal('hide');
-                            }
-                        });
-                    }
-                });
-
-                //if the control was loaded in Activity modal 
-                if ($("#activityType")) {
-                    $("#activityType").uniform($("#activityType option[value='" + activityType + "']").prop("selected", "selected"));
-                }
-                $("#modal-activity-form").modal('show');                
-            }
-        })
-    }
-
-    function ProcessLead(idlead, idagent) {
-        $("#modal-btn-submit").off();
-        $("#modal-btn-submit").on("click", function () {
-            //lets remove the idwebsite prefix from idagent
-            $.ajax({
-                url: "Includes/ajax/leads.aspx",
-                data: {
-                    "action": 'ReassignLead',
-                    "params": JSON.stringify(
-                        {
-                            'idlead': idlead,
-                            'idagent': $("#drdAgents").val()
-                        })
-                },
-                success: function (data) {
-                    var response = jQuery.parseJSON(data);
-                    //show the status 
-                    ShowActionStatus(response.Status, ActivityTypeEnum.REASSIGNLEAD);
-                    
-                    myLeads.fnReloadAjax();
-                    $("#modal-reassign-form").modal('hide');
-
-
-                }
-            });
-        });
-
-        $("#drdAgents").select2("val", idagent);
-        $("#modal-reassign-form").modal('show');
-
-    }
-    
-    function ShowActionStatus(status, activityType) {
-        var error = { title: '', text: '' };
-        var success = { title: '', text: '' };
-
-        switch (activityType) {
+        switch (activityType)
+        {
             case ActivityTypeEnum.REASSIGNLEAD:
-                {
-                    success.title = "Reassign Success";
-                    success.text = "The lead has been successfully reasigned!";
-                    error.title = "Reassign Error";
-                    error.text = "Reassign lead failed. Please, try again.";
-                    break;
-                }
-            case ActivityTypeEnum.EMAILSENT:
-            case ActivityTypeEnum.CALLED:
-                {
-                    success.title = "Add Lead Activity Success";
-                    success.text = "The activity has been successfully added!";
-                    error.title = "Add Lead Activity Error";
-                    error.text = "Add activity failed. Please, try again.";
-                    break;
-                }
+                modal = ModalManager.getModal(
+                    "modal-reassign",
+                    { "idagent": idagent },
+                    {
+                        "url": "Includes/ajax/leads.aspx",
+                        "action": 'ReassignLead',
+                        "params": { "idlead": idlead },
+                        "callback": function () { myLeads.fnReloadAjax(); }
+                    }
+                );
+                break;
             case ActivityTypeEnum.ADDNOTE:
+                context = {title: 'Add Notes', commentsLabel: "Notes", showActivityTypeDropdown: false};
+                break;
+            default:
+                context = {title: 'Add Activity', commentsLabel: "Comments", showActivityTypeDropdown: true};
+                break;
+        }
+        
+        modal = modal || ModalManager.loadModal(
+                'modal-activity',
+                context,
+                {},
                 {
-                    success.title = "Add Notes Success";
-                    success.text = "The notes has been successfully added!";
-                    error.title = "Add Notes Error";
-                    error.text = "Add Notes failed. Please, try again.";
-                    break;
+                    "url": "Includes/ajax/leads.aspx",
+                    "action": 'AddLeadActivity',
+                    "params": { "idlead": idlead, "idagent": idagent },
+                    "callback": function () { myLeads.fnReloadAjax(); }
                 }
-        }
-        if (status) {
-            Growl.success(success);
-        } else {
-            Growl.error(error);
-        }
+        );
+
+        modal.modal("show");     
     }
 
     function setCol(oTable, arr, bool) {
@@ -381,16 +259,6 @@
             oTable.fnSetColumnVis(arr[i], bool);
         }
     }
-
-    //ACTIVITY TYPE enumerator
-    var ActivityTypeEnum = {
-        DEFAULT: 0,
-        REASSIGNLEAD:1,
-        EMAILSENT: 10,
-        CALLED: 20,
-        ADDNOTE: 30
-    };
-
 </script> 
     
 </asp:Content>

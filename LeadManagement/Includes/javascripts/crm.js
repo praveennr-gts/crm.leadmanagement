@@ -21,121 +21,35 @@ $.fn.deserializeJSON = function (json) {
     }
 };
 
-
-//Loads handlebars template via ajax -- replaced by a plugin below
-//(function ($) {
-//    $.fn.getTemplateAjax = function (context, path) {
-//        var source;
-//        var template;
-//        var callback = $.proxy(function (data) {
-//                source = data;
-//                template = Handlebars.compile(source);
-//                $(this).html(template(context));
-//            }, this);
-
-//        $.ajax({
-//            url: "/includes/modal/" + path,
-//            cache: true,
-//            dataType: "text",
-//            success: callback
-//        });
-
-//        return this;
-//    }
-//}(jQuery));
-
-
-/**
-* [loadFromTemplate jQuery plugin that loads content from Handlebars template]
-* @param {Object}   params   [All options of the plugin]
-* params.path = My templates folder
-* params.extension = My template extension
-* params.template = My template file name or string with the HTML
-* params.data = JSON data location (array)
-* more info https://github.com/CKGrafico/jQuery_HandlebarsJS
-*/
+//Loads handlebars template via ajax -- Brian / Yan
 (function ($) {
-    // Objeto de templates
     var handlebars_templates = {};
 
-    $.fn.loadFromTemplate = function (params) {
+    $.fn.getTemplateAjax = function (params) {
+        options = $.extend({}, $.fn.getTemplateAjax.dafaults, params);
 
-        var end = false;
+        var template = handlebars_templates[params.template];
 
-        // Extend default options with custom options
-        options = $.extend({}, $.fn.loadFromTemplate.dafaults, params);
-
-        // Private methods of the plugin
-        var methods = {
-            // Get json data
-            getData: function () {
-                if (typeof options.data == "object") {
-                    methods.renderData.call(this, options.data);
-                } else {
-                    var _this = this;
-                    $.getJSON(options.data, function (data) {
-                        methods.renderData.call(_this, data);
-                    });
+        if (!template) {
+            $.ajax({
+                url: options.path + params.template + options.extension,
+                dataType: "text",
+                async: false,
+                success: function (data) {
+                    handlebars_templates[params.template] = template = Handlebars.compile(data);
                 }
-            },
-            // get final HTML and append to the element
-            renderData: function (data) {
-                var html = handlebars_templates[options.template](data);
-                if (options.render_method == 'html') {
-                    this.html(html).each(options.callbackPerEach);
-                } else {
-                    this.append(html).each(options.callbackPerEach);
-                }
-                methods.doCallback.call(this);
-            },
-            // Compile Handlebars Template
-            compileTemplate: function () {
-                var $template = $(options.template);
-                if ($template.length) {
-                    handlebars_templates[options.template] = Handlebars.compile(options.template);
-                    methods.getData.call(this);
-                } else {
-                    var _this = this;
-                    $.get(options.path + options.template + options.extension, function (results) {
-                        handlebars_templates[options.template] = Handlebars.compile(results);
-                        methods.getData.call(_this);
-                    });
-                }
-            },
-            doCallback: function () {
-                // Do the calback if necessary
-                if (!end) {
-                    end = true;
-                    if (options.callback) {
-                        options.callback.call(this);
-                    } else if (typeof params == "function") {
-                        params.call(this);
-                    }
-                }
-
-            }
-        };
-        if (typeof handlebars_templates[options.template] == "function") {
-            // If the template is preloaded data compiled
-            methods.getData.call(this);
-        } else {
-            // If the themplate isn't compiled I compile
-            methods.compileTemplate.call(this);
+            });
         }
-        // returns the elements we have passed to the plugin
-        // it allows you to chain multiple functions and plugins together on one jQuery element.
-        return this;
+
+        return template(params.data);
     };
 
-    $.fn.loadFromTemplate.dafaults = {
-        template: "template",
-        data: "data.json",
+    $.fn.getTemplateAjax.dafaults = {
         path: "/includes/modal/",
-        render_method: 'append',
         extension: ".tpl",
-        callback: $.noop,
-        callbackPerEach: $.noop
+        callback: $.noop
     };
+
 } (jQuery));
 
 
@@ -316,4 +230,116 @@ $.fn.dataTableExt.oApi.fnReloadAjax = function (oSettings, sNewSource, fnCallbac
             fnCallback(oSettings);
         }
     }, oSettings);
+};
+
+$.fn.serializeObject = function () {
+    var o = {};
+    var a = this.serializeArray();
+    $.each(a, function () {
+        if (o[this.name] !== undefined) {
+            if (!o[this.name].push) {
+                o[this.name] = [o[this.name]];
+            }
+            o[this.name].push(this.value || '');
+        } else {
+            o[this.name] = this.value || '';
+        }
+    });
+    return o;
+};
+
+$.fn.deserializeJSON = function (json) {
+    for (var key in json) {
+        var o = this.find("[name='" + key + "']");
+        if (o) o.val(json[key]);
+    }
+};
+
+var ModalManager = {
+    modals: {},
+
+    // Load existing modals
+    getModal: function (name, defaults, configuration) {
+        //remove all event listener on .btn-once -- for reusable modal only.
+        var modal = this.modals[name];
+
+        if (modal) {
+            modal.find(".btn-once").off();
+            this.setupModal(modal, defaults, configuration);
+        }
+
+        return modal;
+    },
+
+    // Load modal from template
+    loadModal: function (name, context, defaults, configuration) {
+        var modalHtml = $.fn.getTemplateAjax({ template: name, data: context });
+        var modal = $(modalHtml);
+
+        if (name in this.modals)
+            this.modals[name].remove();
+
+        this.modals[name] = modal;
+        $("body").append(modal);
+
+        modal.find(".chzn-select").select2();
+        modal.find(".uniform").uniform();
+
+        this.setupModal(modal, defaults, configuration);
+
+        return modal;
+    },
+
+    setupModal: function (modal, defaults, configuration) {
+
+        if (defaults) {
+            modal.deserializeJSON(defaults);
+            modal.find(".chzn-select").trigger("change")
+            modal.find(".uniform").uniform();
+        }
+
+        if (configuration) {
+            var form = modal.find("form:first");
+
+            form.on("click", "input,textarea", function () {
+                $(this).validationEngine('hide');
+            });
+
+            modal.on("click", ".btn-submit", function () {
+                if (form.validationEngine("validate")) {
+                    var data = $.extend(form.serializeObject(), configuration.params);
+
+                    $.ajax({
+                        url: configuration.url,
+                        data: {
+                            "action": configuration.action,
+                            "params": JSON.stringify(data)
+                        },
+                        success: function (result) {
+                            var response = jQuery.parseJSON(result);
+
+                            if (response.Status)
+                                Growl.success({ title: "Success", text: modal.data("title") + " succeeded" });
+                            else
+                                Growl.error({ title: "Error", text: modal.data("title") + " failed. Please retry." });
+
+                            configuration.callback();
+
+                            modal.modal('hide');
+                        }
+                    });
+                }
+            });
+        }
+    }
+}
+
+// ********* Global Variables **********//
+//ACTIVITY TYPE enumerator
+var ActivityTypeEnum = {
+    DEFAULT: 0,
+    REASSIGNLEAD:1,
+    EMAILSENT: 10,
+    CALLED: 20,
+    ADDNOTE: 30
 };
