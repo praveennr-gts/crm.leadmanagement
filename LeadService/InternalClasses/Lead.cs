@@ -30,17 +30,8 @@ namespace Gabriels.CRM.LeadService
                {
                     return false;
                }
-                if (IsBackfillListing(LeadInfo[RequestKeys.IdRecord]))
-                {
-                    //backfill liststins with idclient 20, 30 and 40 leads are ignore 
-                    return false;
-                }
-                IdWebsite = GetIdWebsite(LeadInfo[RequestKeys.IdRecord]);
-                if (IdWebsite == BaseConfiguration.SharedListingIdClient)
-                {
-                    IdWebsite = Convert.ToInt32(LeadInfo[RequestKeys.IdWebsite]);
-                }
 
+               IdWebsite = Convert.ToInt32(LeadInfo[RequestKeys.IdWebsite]);
                if (!BaseConfiguration.Sites.Contains(String.Format("|" + IdWebsite + "|")))
                {
                     return false;
@@ -58,16 +49,10 @@ namespace Gabriels.CRM.LeadService
        /// <param name="data"></param>
         public void SetLead(System.Collections.Specialized.NameValueCollection data)
         {
-           RecordType = GetRecordType(data[RequestKeys.IdRecord]);
-           //we should get idwebsite from the listing record and use passed IdWebsite from service
-           //only if this is SharedListing(idclient 10)
-           IdWebsite = GetIdWebsite(data[RequestKeys.IdRecord]);
-           if (IdWebsite == BaseConfiguration.SharedListingIdClient)
-           {
-               IdWebsite = Convert.ToInt32(data[RequestKeys.IdWebsite]);
-           }
-           
-            //IdWebsite = GetIdWebsite(data[RequestKeys.IdRecord]);
+            RecordType = GetRecordType(data[RequestKeys.IdRecord]);
+            //we should get idwebsite from the listing record and use passed IdWebsite from service
+            //only if this is SharedListing(idclient 10)
+            IdWebsite = Convert.ToInt32(data[RequestKeys.IdWebsite]);
             IdRecord = data[RequestKeys.IdRecord];
             if(RecordType == RecordType.Listing)
             {
@@ -202,27 +187,6 @@ namespace Gabriels.CRM.LeadService
             List<string> listDateAndTime = (from k in keys where !String.IsNullOrEmpty(Data[k]) select Data[k].Replace(" ", TimeDilimeter)).ToList();
             return String.Join(DateTimeDilimeter, listDateAndTime);
         }
-        private int GetIdWebsite(string ID)
-        {
-            int idWebsite = 0;
-            string[] idListingParts = ID.Split('-');
-            if (idListingParts.Length > 0)
-            {
-                idWebsite = Convert.ToInt32(idListingParts[0]);
-            }
-            return idWebsite;
-        }
-        private bool IsBackfillListing(string ID)
-        {
-            int idClient = 0;
-            string[] idListingParts = ID.Split('-');
-            if (idListingParts.Length > 0)
-            {
-                idClient = Convert.ToInt32(idListingParts[0]);
-            }
-            return BaseConfiguration.BackFillIds.Contains(idClient);
-        }
-        
         private int GetIdAccount(string ID)
         {
             int idAccount = 0;
