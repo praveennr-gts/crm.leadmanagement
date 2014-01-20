@@ -11,5 +11,12 @@
         public string comments { get; set; }
         public string idrecord { get; set; }
 
+        //edit/add lead
+        public string name { get; set; }
+        public string email { get; set; }
+        public string phone { get; set; }
+        public string leadstatus { get; set; }
+        public string leadtype { get; set; }
+
     }
 }

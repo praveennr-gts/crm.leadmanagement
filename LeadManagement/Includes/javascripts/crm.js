@@ -294,7 +294,7 @@ var ModalManager = {
 
         if (defaults) {
             modal.deserializeJSON(defaults);
-            modal.find(".chzn-select").trigger("change")
+            modal.find(".chzn-select").trigger("change");
             modal.find(".uniform").uniform();
         }
 
@@ -343,3 +343,6 @@ var ActivityTypeEnum = {
     CALLED: 20,
     ADDNOTE: 30
 };
+
+
+

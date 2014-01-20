@@ -203,6 +203,88 @@ namespace Gabriels.CRM.LeadManagement
         }
        #endregion
 
+       public static bool CreateLead(int IdAccount, int IdAccountGroup, string Name, string Email, string Phone, string IdAgent, string Comments, string LStatus, string LType)
+       {
+           Status leadStatus = Status.Undefined;
+           LeadType leadType = LeadType.Undefined;
+           try
+           {
+               leadStatus = (Status)Enum.Parse(typeof(Status), LStatus, true);
+               leadType = (LeadType)Enum.Parse(typeof(LeadType), LType, true);
+           }
+           catch (Exception ex)
+           {
+               //we do nothing here
+           }
+           if (leadStatus == Status.Undefined || leadType == LeadType.Undefined)
+           {
+               return false;
+           }
+
+           SqlParameter[] parameters = new SqlParameter[]
+                                        {
+                                            new SqlParameter("@IdAccount", IdAccount),
+                                            new SqlParameter("@IdAccountGroup", IdAccountGroup),
+                                            new SqlParameter("@Name", Name),
+                                            new SqlParameter("@Email", Email),
+                                            new SqlParameter("@Phone", Phone),
+                                            new SqlParameter("@IdAgent", IdAgent),
+                                            new SqlParameter("@Comments", Comments),
+                                            new SqlParameter("@IdLeadStatus", (int)leadStatus),
+                                            new SqlParameter("@IdLeadType", (int)leadType)
+                                        };
+           try
+           {
+               int RowsAffected = 0;
+               DbHelperSQL.RunProcedure("usp_CRM_CreateLead", parameters, out RowsAffected);
+               return (RowsAffected > 0);
+           }
+           catch (Exception ex)
+           {
+               ExceptionLogger.LogException(new CRMException(String.Format("UpdateLead Lead {0}{1}{2}{3}", IdAccount, Name, Email, Phone), ex));
+           }
+           return false;
+       }
+       public static bool UpdateLead(int IdLead, string Name, string Email, string Phone, string LStatus, string LType)
+       {
+            //validate status and type
+            Status leadStatus = Status.Undefined;
+            LeadType leadType = LeadType.Undefined;
+            try
+            {
+                leadStatus = (Status)Enum.Parse(typeof(Status), LStatus, true);
+                leadType = (LeadType)Enum.Parse(typeof(LeadType), LType, true);
+            }
+            catch (Exception ex)
+            {
+                //we do nothing here
+            }
+            if (leadStatus == Status.Undefined || leadType == LeadManagement.LeadType.Undefined)
+            {
+                return false;
+            }
+
+           SqlParameter[] parameters = new SqlParameter[]
+                                        {
+                                            new SqlParameter("@IdLead", IdLead),
+                                            new SqlParameter("@Name", Name),
+                                            new SqlParameter("@Email", Email),
+                                            new SqlParameter("@Phone", Phone),
+                                            new SqlParameter("@IdLeadStatus", (int)leadStatus),
+                                            new SqlParameter("@IdLeadType", (int)leadType)
+                                        };
+           try
+           {
+               int RowsAffected = 0;
+               DbHelperSQL.RunProcedure("usp_CRM_UpdateLead", parameters, out RowsAffected);
+               return (RowsAffected > 0);
+           }
+           catch (Exception ex)
+           {
+               ExceptionLogger.LogException(new CRMException(String.Format("UpdateLead Lead {0}{1}{2}{3}", IdLead, Name, Email,Phone), ex));
+           }
+           return false;
+       }
        public static bool ReassignAgentLead(int IdLead, string IdAgent)
         {
             SqlParameter[] parameters = new SqlParameter[]
@@ -246,7 +328,6 @@ namespace Gabriels.CRM.LeadManagement
             return false;
 
         }
-       
        public static List<SavedEntry> GetSavedEntries(EntryType Type, int IdUser, Website Website)
         {
             List<SavedEntry> entries = new List<SavedEntry>();

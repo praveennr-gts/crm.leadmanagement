@@ -28,6 +28,12 @@ namespace Gabriels.CRM.LeadManagement
                 case ActivityType.AddNote:
                     this.DisplayType = "Notes Added";
                     break;
+                case ActivityType.LeadUpdated:
+                    this.DisplayType = "Lead Updated";
+                    break;
+                case ActivityType.LeadEntered:
+                    this.DisplayType = "Lead Entered";
+                    break;
                 default:
                     this.DisplayType = this.Type.ToString();
                     break;

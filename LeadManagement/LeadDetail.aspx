@@ -43,28 +43,28 @@
         <div id="toolBar" class="col-md-6 action-nav-normal action-nav-line">
             <div class="row action-nav-row">
                 <div class="col-sm-3 action-nav-button">
-                    <a data-toggle="modal" href="#modal-edit">                      
+                    <a href="javascript:void(0);" id="btnEdit">                      
                         <span>Edit Details</span>
                     </a>
                     <span class="triangle-button red"><i class="icon-pencil"></i></span>
                 </div>
           
                 <div class="col-sm-3 action-nav-button">
-                    <a href="#">
+                    <a href="javascript:void(0);" class="activity" data-type='0'>
                         <span>Log Activity</span>
                     </a>
                     <span class="triangle-button green"><i class="icon-table"></i></span>
                 </div>
           
                 <div class="col-sm-3 action-nav-button">
-                    <a href="#">
+                    <a href="javascript:void(0);" class="activity" data-type='1'>
                         <span>Reassign</span>
                     </a>
                     <span class="triangle-button blue"><i class="icon-hand-right"></i></span>
                 </div>
           
                 <div class="col-sm-3 action-nav-button">
-                    <a href="#">
+                    <a href="javascript:void(0);" class="activity" data-type='30'>
                         <span>Add Note</span>
                     </a>
                     <span class="triangle-button orange"><i class="icon-plus-sign"></i></span>
@@ -76,74 +76,7 @@
 
 <div class="container" id="dataLead"></div><!--end container-->
 
-<div id="modal-edit" class="modal fade">
-    <div class="modal-dialog">
-        <div class="modal-content">
-            <div class="modal-header">
-                <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
-                <h6 class="modal-title">User Details</h6>
-            </div>
 
-            <div class="modal-body">
-                <form id="userDetails" class="fill-up">
-                    <div class="row">
-                        <div class="col-lg-6">
-                            <div class="form-group">
-                                <label>Name:</label>
-                                <input type="text" placeholder="Your name" name="username" class="validate[required]" data-prompt-position="topLeft" data-errormessage-value-missing="Your name is required!" />
-                            </div>
-                        </div>
-                        <div class="col-lg-6">
-                            <div class="form-group">
-                                <label>Email:</label>
-                                <input type="email" placeholder="Your email" name="email" class="validate[required,custom[email]]" data-prompt-position="topLeft" data-errormessage-value-missing="Your email is required!" />   
-                            </div>         
-                        </div>
-                    </div>
-
-                    <div class="divider"><span></span></div>
-
-                    <div class="row">
-                        <div class="col-lg-6">
-                            <div class="form-group">
-                                <label>Phone:</label>
-                                <input type="text" placeholder="Your phone number" />
-                            </div>
-                        </div>
-                        <div class="col-lg-6">
-                            <div class="form-group">
-                                <label>Last Active:</label>
-                                <div style="height:26px; line-height:26px;">12/24/2013</div>     
-                            </div>                 
-                        </div>
-                    </div>
-
-                    <div class="divider"><span></span></div>
-
-                    <div class="row">
-                        <div class="col-lg-6">
-                            <div class="form-group">
-                                <label>Status</label>
-                                <select class="uniform" name="colors"><option value="default">Default</option></select>
-                            </div>
-                        </div>
-                        <div class="col-lg-6">     
-                            <div class="form-group">
-                                <label>Lead Type</label>
-                                <select class="uniform" name="colors"><option value="default">Default</option></select>
-                            </div>          
-                        </div>
-                    </div>
-                </form>
-            </div>
-
-            <div class="modal-footer">
-                <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
-                <button type="button" class="btn btn-blue" id="btnSave">Save changes</button>
-            </div>
-        </div><!-- /.modal-content -->
-    </div><!-- /.modal-dialog -->
-</div><!-- /.modal -->
 
 <script  id="lead-template" type="text/x-handlebars-template">
         <!--User Info -->
@@ -326,12 +259,19 @@
 </script>
     
 <script type = "text/javascript">
+ var leadContext;
 
-    $(document).ready(function () {         
+    $(document).ready(function () {
+
+        loadLeadData();
+        initLeadAction();
+        
+    });
+    function loadLeadData() {
+        
         var idLead = <%=IdLead %>;          
         var leadSource = $("#lead-template").html();
         var leadTemplate = Handlebars.compile(leadSource);
-        var leadContext;
 
         $.ajax({
             url: "Includes/ajax/leads.aspx",
@@ -343,7 +283,7 @@
                     })
             },
             success: function (leadData) {
-                leadContext= jQuery.parseJSON(leadData);
+                leadContext = jQuery.parseJSON(leadData);
                    
                 if(leadContext.Valid) {                        
                         $("#dataLead").html(leadTemplate(leadContext));
@@ -354,20 +294,86 @@
             }
         });
 
-        $("#btnSave").click(function () {
-            if ($("#userDetails").validationEngine("validate")) {
-                return false;
-            } else {
-                $("#userDetails").validationEngine("updatePromptsPosition"); //fix the shifting issue of validateEngine
+    }
+   
+    function initLeadAction() {
+        $.ajax({
+            type: "POST",
+            url: "Includes/ajax/agent.aspx",
+            success: function (response, textStatus, jqXHR) {
+                var context = { title: "Reassign Leads", agents: jQuery.parseJSON(response) };
+                ModalManager.loadModal('modal-reassign', context);
             }
         });
-
-        $('#modal-edit').on('hide.bs.modal', function (e) {
-            $("#userDetails").validationEngine("hideAll");
+        
+        ModalManager.loadModal('modal-lead', {"title": "Edit Details"});
+        
+         $("#toolBar").on("click", "#btnEdit", function () {
+             ProcessLead();
         });
 
-    });
+         $("#toolBar").on("click", ".activity", function () {
+             console.log($(this).data("type"));
+             ProcessActivity($(this).data("type"), leadContext.IdLead, leadContext.ContactIdAgent);
+        }); 
+        
+    }
+    
+    function ProcessLead() {
+        var modal = ModalManager.getModal(
+                'modal-lead',
+                leadContext,
+                {
+                    "url": "Includes/ajax/leads.aspx",
+                    "action": 'UpdateLead',
+                    "params": { "idlead": leadContext.IdLead },
+                    "callback": function () {  loadLeadData(); }
+                }
+        );
+        
+        modal.modal("show");
+    }
 
+    function ProcessActivity(activitytype, idlead, idagent) {
+        var context = {};
+        var modal = null;
+
+        switch (activitytype)
+        {
+            case ActivityTypeEnum.REASSIGNLEAD:
+                modal = ModalManager.getModal(
+                    "modal-reassign",
+                    { "idagent": idagent },
+                    {
+                        "url": "Includes/ajax/leads.aspx",
+                        "action": 'ReassignLead',
+                        "params": { "idlead": idlead},
+                        "callback": function () { loadLeadData(); }
+                    }
+                );
+                break;
+            case ActivityTypeEnum.ADDNOTE:
+                context = {title: 'Add Notes', commentsLabel: "Notes", showActivityTypeDropdown: false};
+                break;
+            default:
+                context = {title: 'Add Activity', commentsLabel: "Comments", showActivityTypeDropdown: true };
+                break;
+        }
+        
+        modal = modal || ModalManager.loadModal(
+                'modal-activity',
+                context,
+                {"activitytype" : activitytype},
+                {
+                    "url": "Includes/ajax/leads.aspx",
+                    "action": 'AddLeadActivity',
+                    "params": { "idlead": idlead, "idagent": idagent},
+                    "callback": function () { loadLeadData(); }
+                }
+        );
+
+        modal.modal("show");     
+    }
 </script>
 
 </asp:Content>

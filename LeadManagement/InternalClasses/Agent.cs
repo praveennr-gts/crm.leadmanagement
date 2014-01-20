@@ -18,10 +18,10 @@ namespace Gabriels.CRM.LeadManagement
         {
             this.Status = Status;
             this.Message = Message;
-         
+            //we can add more properties say error enum to find a matching prompt on js to display
         }
 
-        //we can add more properties say error enum to find a matching prompt on js to display
+        
     }
 
     public interface LoginUser
@@ -30,7 +30,6 @@ namespace Gabriels.CRM.LeadManagement
         List<Lead> GetLeads();
         List<Listing> GetListings();
         Lead GetLead(int IdLead);
-
         Listing GetListing(string IdListing);
         List<LatestLeadMessage> GetLatestLeadMessage();
         List<int>  GetLatestLeadCount();
@@ -104,16 +103,26 @@ namespace Gabriels.CRM.LeadManagement
             //TODO: deside on the functionality - whether its supported by broker or agent or both - for now added in both
             try
             {
+                bool status = false;
+                string message = "";
                 switch (Action)
                 {
+                    case PageAction.CreateLead:
+                        status = LeadController.CreateLead(IdAccount, IdAccountGroup, Parameters.name, Parameters.email, Parameters.phone, IdAgent, Parameters.comments, Parameters.leadstatus, Parameters.leadtype);
+                        message = (status) ? "" : "Error Creating Lead";
+                        return new ProcessActionResult(status, message);
+                    case PageAction.UpdateLead:
+                        status = LeadController.UpdateLead(Parameters.idlead, Parameters.name, Parameters.email, Parameters.phone, Parameters.leadstatus, Parameters.leadtype);
+                       message = (status) ? "" : "Error Editing Lead";
+                        return new ProcessActionResult(status, message);
                     case PageAction.ReassignLead:
                         return new ProcessActionResult(false,  "UnauthorizedAction");
                     case PageAction.AddLeadActivity:
-                        bool status =  LeadController.AddLeadActivity(Parameters.idlead, Parameters.activitytype, Parameters.idagent,
+                        status =  LeadController.AddLeadActivity(Parameters.idlead, Parameters.activitytype, Parameters.idagent,
                                                  String.IsNullOrEmpty(Parameters.idrecord) ? "" : Parameters.idrecord,
                                                  String.IsNullOrEmpty(Parameters.comments) ? "" : Parameters.comments);
                         
-                        string message = (!status)? "Error Adding Lead Activity" : "";
+                        message = (!status)? "Error Adding Lead Activity" : "";
 
                         return new ProcessActionResult(status, message);
                 }

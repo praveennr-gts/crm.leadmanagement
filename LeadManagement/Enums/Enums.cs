@@ -2,12 +2,16 @@
 {
     public enum Status
     {
-        New,
-        Warm, 
-        Hot, 
-        Closed,
-        Dead
+        Undefined = 0,
+        New = 10
     }
+
+    public enum LeadType
+    {
+        Undefined = 0,
+        Web = 10
+    }
+
     public enum EntryType
     {
         Listing,
@@ -16,8 +20,8 @@
 
     public enum PageAction
     {
-        Undefined,
-        Login, 
+        Undefined ,
+        Login , 
         Logout,
         ViewAll,
         Detail,
@@ -25,7 +29,9 @@
         AddLeadActivity,
         AddLeadNotes,
         GetLeadCount, 
-        GetLeadMessage
+        GetLeadMessage,
+        UpdateLead, 
+        CreateLead
     }
 
     public enum ActivityType
@@ -34,8 +40,9 @@
         Reassigned = 1,
         EmailSent = 10,
         Called = 20, 
-        AddNote = 30
-
+        AddNote = 30,
+        LeadEntered = 1000,
+        LeadUpdated = 1010
     }
 
 

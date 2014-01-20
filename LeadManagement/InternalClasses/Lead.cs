@@ -8,8 +8,8 @@ namespace Gabriels.CRM.LeadManagement
     public class Lead : BaseLead
     {
         public string LastActive { get; set; }
-        public Status LeadStatus { get; set; }
-        public LeadType LeadType { get; set; }
+        public int LeadStatus { get; set; }
+        public int LeadType { get; set; }
         public bool IsRegistered { get; set; }
         public int ContactListingsCount { get; set; }
         public int SavedListingsCount { get; set; }
@@ -36,7 +36,9 @@ namespace Gabriels.CRM.LeadManagement
             IdAccountGroup = (Record.Table.Columns.Contains("IdAccountGroup")) ? Convert.ToInt32(Record["IdAccountGroup"]) : 0;
             Phone = (Record.Table.Columns.Contains("Phone")) ? Convert.ToString(Record["Phone"]) : "";
             Phone = !string.IsNullOrEmpty(Phone) ? Phone : "Not Available";
-            IdWebsite = (Record.Table.Columns.Contains("IdWebsite")) ? Convert.ToInt32(Record["IdWebsite"]) : 0; 
+            IdWebsite = (Record.Table.Columns.Contains("IdWebsite")) ? Convert.ToInt32(Record["IdWebsite"]) : 0;
+            LeadStatus = (Record.Table.Columns.Contains("IdLeadStatus")) ? Convert.ToInt32(Record["IdLeadStatus"]) : 0;
+            LeadType = (Record.Table.Columns.Contains("IdLeadType")) ? Convert.ToInt32(Record["IdLeadType"]) : 0; 
             LastActive = (Record.Table.Columns.Contains("LastActive")) ? Convert.ToString(Record["LastActive"]) : "";
             if (!string.IsNullOrEmpty(LastActive))
             {

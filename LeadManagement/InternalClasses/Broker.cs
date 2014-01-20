@@ -48,16 +48,24 @@ namespace Gabriels.CRM.LeadManagement
                string message = "";
                switch (Action)
                {
+                   case PageAction.CreateLead:
+                       status = LeadController.CreateLead(IdAccount, IdAccountGroup, Parameters.name,  Parameters.email, Parameters.phone, "", Parameters.comments, Parameters.leadstatus, Parameters.leadtype);
+                       message = (status) ? "" : "Error Creating Lead";
+                       return new ProcessActionResult(status, message);
+                   case PageAction.UpdateLead:
+                     status = LeadController.UpdateLead(Parameters.idlead, Parameters.name, Parameters.email, Parameters.phone, Parameters.leadstatus, Parameters.leadtype);
+                     message = (status) ? "" : "Error Editing Lead";
+                     return new ProcessActionResult(status, message);
                    case PageAction.ReassignLead:
                    status =  LeadController.ReassignAgentLead(Parameters.idlead, Parameters.idagent);
                        message = (status) ? "" : "Error Reassinging the Lead";
                        return new ProcessActionResult(status, message);
-                       case PageAction.AddLeadActivity:
+                   case PageAction.AddLeadActivity:
                        status = LeadController.AddLeadActivity(Parameters.idlead, Parameters.activitytype, Parameters.idagent,
                                             String.IsNullOrEmpty(Parameters.idrecord) ? "" : Parameters.idrecord,
                                             String.IsNullOrEmpty(Parameters.comments) ? "" : Parameters.comments);
                        message = (status) ? "" : "Error Adding Lead Activity";
-                       return new ProcessActionResult(status, message);
+                   return new ProcessActionResult(status, message);
                }
                
            }

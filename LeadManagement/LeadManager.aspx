@@ -21,6 +21,21 @@
     </div>
 </div>
 
+<div class="container">
+    <div class="row">
+        <div id="toolBar" class="col-md-6 action-nav-normal action-nav-line">
+            <div class="row action-nav-row">
+                <div class="col-sm-3 action-nav-button">
+                    <a href="javascript:void(0);" id="btnAdd">                      
+                        <span>Add Lead</span>
+                    </a>
+                    <span class="triangle-button red"><i class="icon-pencil"></i></span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
 <div class="container padded">
     <div class="row">
 
@@ -78,7 +93,7 @@
             <li><a href="javascript:void(0)" class="activity" data-type='20'>Called</a></li>
             <li class="divider"></li>
             <li><a href="javascript:void(0)" class="activity" data-type='1' >Reassign</a></li>
-            <li><a class="activity" href="javascript:void(0)" data-type='30'>Add Note</a></li>
+            <li><a href="javascript:void(0)" class="activity" data-type='30'>Add Note</a></li>
         </ul>
     </div>
     {{/each}}
@@ -207,17 +222,38 @@
             }
         });
 
+        ModalManager.loadModal('modal-lead', { "title": "Add Lead"});
+
+        $("#toolBar").on("click", "#btnAdd", function () {
+            ProcessLead();
+        });
+
         $("#myLeads").on("click", ".activity", function () {
             var row = $(this).closest(".btn-group");
             ProcessActivity($(this).data("type"), row.data("idlead"), row.data("idagent"));
         });
     }
 
-    function ProcessActivity(activityType, idlead, idagent) {
+      function ProcessLead() {
+        var modal = ModalManager.getModal(
+                'modal-lead',
+                { "Name": "", "Email": "", "Phone": "", "Comments": "", "LastActive": getTodayDate() },
+                {
+                    "url": "Includes/ajax/leads.aspx",
+                    "action": 'CreateLead',
+                    "params": { },
+                    "callback": function () { myLeads.fnReloadAjax(); }
+                }
+        );
+
+       modal.modal("show");
+    }
+
+    function ProcessActivity(activitytype, idlead, idagent) {
         var context = {};
         var modal = null;
 
-        switch (activityType)
+        switch (activitytype)
         {
             case ActivityTypeEnum.REASSIGNLEAD:
                 modal = ModalManager.getModal(
@@ -232,7 +268,7 @@
                 );
                 break;
             case ActivityTypeEnum.ADDNOTE:
-                context = {title: 'Add Notes', commentsLabel: "Notes", showActivityTypeDropdown: false};
+                context = { title: 'Add Notes', commentsLabel: "Notes", showActivityTypeDropdown: false};
                 break;
             default:
                 context = {title: 'Add Activity', commentsLabel: "Comments", showActivityTypeDropdown: true};
@@ -242,7 +278,7 @@
         modal = modal || ModalManager.loadModal(
                 'modal-activity',
                 context,
-                {},
+                { "activitytype": activitytype },
                 {
                     "url": "Includes/ajax/leads.aspx",
                     "action": 'AddLeadActivity',
@@ -258,6 +294,14 @@
         for (var i = 0; i < arr.length; i++) {
             oTable.fnSetColumnVis(arr[i], bool);
         }
+    }
+
+    function getTodayDate() {
+        var today = new Date();
+        var dd = today.getDate();
+        var mm = today.getMonth() + 1; //January is 0!
+        var yyyy = today.getFullYear();
+        return mm + '/' + dd + '/' + yyyy;
     }
 </script> 
     

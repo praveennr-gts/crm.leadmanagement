@@ -110,6 +110,8 @@ namespace LeadManagement.Includes.ajax
                             break;
                         }
                     case PageAction.ReassignLead:
+                    case PageAction.UpdateLead:
+                    
                         {
                             Lead lead = curLoginUser.GetLead(ActionParameters.idlead);
                             if (!lead.Valid)
@@ -117,13 +119,18 @@ namespace LeadManagement.Includes.ajax
                                 //set error 500
                                 HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized lead");
                             }
-                            ProcessActionResult actionResult = curLoginUser.ProcessAction(PageAction.ReassignLead, ActionParameters);
+                            ProcessActionResult actionResult = curLoginUser.ProcessAction(Action, ActionParameters);
+                            returnValue = LeadManagementHelper.Serialize(actionResult);
+                            break;
+                        }
+                    case PageAction.CreateLead:
+                        {
+                            ProcessActionResult actionResult = curLoginUser.ProcessAction(Action, ActionParameters);
                             returnValue = LeadManagementHelper.Serialize(actionResult);
                             break;
                         }
 
-
-            }
+                }
             if (!Response.IsClientConnected) return;
             returnValue = returnValue.Trim();
             Response.Write(returnValue);
