@@ -274,7 +274,7 @@
                 context = {title: 'Add Activity', commentsLabel: "Comments", showActivityTypeDropdown: true};
                 break;
         }
-        
+
         modal = modal || ModalManager.loadModal(
                 'modal-activity',
                 context,

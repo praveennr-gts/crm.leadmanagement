@@ -277,8 +277,7 @@ var ModalManager = {
         if (defaults) {
             modal.deserializeJSON(defaults);
             modal.find(".chzn-select").trigger("change");
-            if (defaults.activitytype) { modal.find(".uniform").val(defaults.activitytype); }
-            modal.find(".uniform").uniform();
+            $.uniform.update();
         }
 
         if (configuration) {
