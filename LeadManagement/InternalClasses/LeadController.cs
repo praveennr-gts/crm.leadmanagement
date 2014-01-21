@@ -245,9 +245,9 @@ namespace Gabriels.CRM.LeadManagement
            }
            return false;
        }
-       public static bool UpdateLead(int IdLead, string Name, string Email, string Phone, string LStatus, string LType)
+       public static bool UpdateLead(int IdLead, string Name, string Email, string Phone, string Comments, string LStatus, string LType)
        {
-            //validate status and type
+            //validate status and type - not sure
             Status leadStatus = Status.Undefined;
             LeadType leadType = LeadType.Undefined;
             try
@@ -270,6 +270,7 @@ namespace Gabriels.CRM.LeadManagement
                                             new SqlParameter("@Name", Name),
                                             new SqlParameter("@Email", Email),
                                             new SqlParameter("@Phone", Phone),
+                                            new SqlParameter("@Comments", Comments),
                                             new SqlParameter("@IdLeadStatus", (int)leadStatus),
                                             new SqlParameter("@IdLeadType", (int)leadType)
                                         };
