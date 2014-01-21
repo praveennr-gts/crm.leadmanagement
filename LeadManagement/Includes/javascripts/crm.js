@@ -374,6 +374,3 @@ var ActivityTypeEnum = {
 
 
 
-
-
-
