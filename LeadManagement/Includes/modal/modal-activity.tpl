@@ -15,9 +15,8 @@
                         <option value="20">Called</option>
                     </select>
                     {{else}}
-                      <input type="hidden" name="activityType" />
+                    <input type="hidden" name="activityType" />
                     {{/if}}
-                    <div class="divider"></div>
                     <label>{{commentsLabel}}</label>
                     <textarea rows="6" name="comments" class="validate[required] textarea" data-prompt-position="topLeft" data-errormessage-value-missing="Your {{CommentsLabel}}  Required!"/>
                 </form>

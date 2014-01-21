@@ -313,7 +313,6 @@
         });
 
          $("#toolBar").on("click", ".activity", function () {
-             console.log($(this).data("type"));
              ProcessActivity($(this).data("type"), leadContext.IdLead, leadContext.ContactIdAgent);
         }); 
         

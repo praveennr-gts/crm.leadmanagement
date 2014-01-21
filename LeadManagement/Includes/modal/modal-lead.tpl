@@ -35,7 +35,7 @@
                         <div class="col-lg-6">
                             <div class="form-group">
                                 <label>Last Active:</label>
-                                <input type="text" disabled="true" name ="LastActive" style="height:26px; line-height:26px;" />
+                                <input type="text" disabled="true" name ="LastActive" />
                             </div>                 
                         </div>
                     </div>
@@ -62,10 +62,12 @@
                     </div>
                   
                   <div class ="row">
-                    <div class="form-group">
-                      <label>Comments</label>
-                      <textarea name="Comments">&nbsp;</textarea>
-                    </div>
+                      <div class="col-lg-12">
+                          <div class="form-group">
+                              <label>Comments</label>
+                              <textarea name="Comments">&nbsp;</textarea>
+                          </div>
+                      </div>
                   </div>
                   
                 </form>

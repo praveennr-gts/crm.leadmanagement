@@ -236,34 +236,12 @@ $.fn.dataTableExt.oApi.fnReloadAjax = function (oSettings, sNewSource, fnCallbac
     }, oSettings);
 };
 
-$.fn.serializeObject = function () {
-    var o = {};
-    var a = this.serializeArray();
-    $.each(a, function () {
-        if (o[this.name] !== undefined) {
-            if (!o[this.name].push) {
-                o[this.name] = [o[this.name]];
-            }
-            o[this.name].push(this.value || '');
-        } else {
-            o[this.name] = this.value || '';
-        }
-    });
-    return o;
-};
-
-$.fn.deserializeJSON = function (json) {
-    for (var key in json) {
-        var o = this.find("[name='" + key + "']");
-        if (o) o.val(json[key]);
-    }
-};
 
 var ModalManager = {
-    modals: { },
+    modals: {},
 
     // Load existing modals
-    getModal: function(name, defaults, configuration) {
+    getModal: function (name, defaults, configuration) {
         //remove all event listener on .btn-once -- for reusable modal only.
         var modal = this.modals[name];
 
@@ -276,7 +254,7 @@ var ModalManager = {
     },
 
     // Load modal from template
-    loadModal: function(name, context, defaults, configuration) {
+    loadModal: function (name, context, defaults, configuration) {
         var modalHtml = $.fn.getTemplateAjax({ template: name, data: context });
         var modal = $(modalHtml);
 
@@ -294,22 +272,23 @@ var ModalManager = {
         return modal;
     },
 
-    setupModal: function(modal, defaults, configuration) {
+    setupModal: function (modal, defaults, configuration) {
 
         if (defaults) {
             modal.deserializeJSON(defaults);
             modal.find(".chzn-select").trigger("change");
+            if (defaults.activitytype) { modal.find(".uniform").val(defaults.activitytype); }
             modal.find(".uniform").uniform();
         }
 
         if (configuration) {
             var form = modal.find("form:first");
 
-            form.on("click", "input,textarea", function() {
+            form.on("click", "input,textarea", function () {
                 $(this).validationEngine('hide');
             });
 
-            modal.on("click", ".btn-submit", function() {
+            modal.on("click", ".btn-submit", function () {
                 if (form.validationEngine("validate")) {
                     var data = $.extend(form.serializeObject(), configuration.params);
 
@@ -319,7 +298,7 @@ var ModalManager = {
                             "action": configuration.action,
                             "params": JSON.stringify(data)
                         },
-                        success: function(result) {
+                        success: function (result) {
                             var response = jQuery.parseJSON(result);
 
                             if (response.Status)

@@ -290,12 +290,6 @@
         modal.modal("show");     
     }
 
-    function setCol(oTable, arr, bool) {
-        for (var i = 0; i < arr.length; i++) {
-            oTable.fnSetColumnVis(arr[i], bool);
-        }
-    }
-
     function getTodayDate() {
         var today = new Date();
         var dd = today.getDate();
