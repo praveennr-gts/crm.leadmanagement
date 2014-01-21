@@ -268,8 +268,8 @@
         
     });
     function loadLeadData() {
-        
-        var idLead = <%=IdLead %>;          
+
+        var idLead = $.parseQuery()["id"];
         var leadSource = $("#lead-template").html();
         var leadTemplate = Handlebars.compile(leadSource);
 

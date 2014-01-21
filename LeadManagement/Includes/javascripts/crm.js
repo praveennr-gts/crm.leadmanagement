@@ -21,6 +21,10 @@ $.fn.deserializeJSON = function (json) {
     }
 };
 
+//Extention to get url parameters
+
+
+
 //Loads handlebars template via ajax -- Brian / Yan
 (function ($) {
     var handlebars_templates = {};
@@ -256,10 +260,10 @@ $.fn.deserializeJSON = function (json) {
 };
 
 var ModalManager = {
-    modals: {},
+    modals: { },
 
     // Load existing modals
-    getModal: function (name, defaults, configuration) {
+    getModal: function(name, defaults, configuration) {
         //remove all event listener on .btn-once -- for reusable modal only.
         var modal = this.modals[name];
 
@@ -272,7 +276,7 @@ var ModalManager = {
     },
 
     // Load modal from template
-    loadModal: function (name, context, defaults, configuration) {
+    loadModal: function(name, context, defaults, configuration) {
         var modalHtml = $.fn.getTemplateAjax({ template: name, data: context });
         var modal = $(modalHtml);
 
@@ -290,7 +294,7 @@ var ModalManager = {
         return modal;
     },
 
-    setupModal: function (modal, defaults, configuration) {
+    setupModal: function(modal, defaults, configuration) {
 
         if (defaults) {
             modal.deserializeJSON(defaults);
@@ -301,11 +305,11 @@ var ModalManager = {
         if (configuration) {
             var form = modal.find("form:first");
 
-            form.on("click", "input,textarea", function () {
+            form.on("click", "input,textarea", function() {
                 $(this).validationEngine('hide');
             });
 
-            modal.on("click", ".btn-submit", function () {
+            modal.on("click", ".btn-submit", function() {
                 if (form.validationEngine("validate")) {
                     var data = $.extend(form.serializeObject(), configuration.params);
 
@@ -315,7 +319,7 @@ var ModalManager = {
                             "action": configuration.action,
                             "params": JSON.stringify(data)
                         },
-                        success: function (result) {
+                        success: function(result) {
                             var response = jQuery.parseJSON(result);
 
                             if (response.Status)
@@ -332,7 +336,53 @@ var ModalManager = {
             });
         }
     }
-}
+};
+
+/**
+* Copyright (c) 2010 Conrad Irwin <conrad@rapportive.com> MIT license.
+* Based loosely on original: Copyright (c) 2008 mkmanning MIT license.
+* https://github.com/rapportive-oss/jquery-parsequery/blob/master/jquery.parsequery.js
+* Parses CGI query strings into javascript objects.
+*
+**/
+(function ($) {
+    $.parseQuery = function (options) {
+
+        var config = { query: window.location.search || "" },
+            params = {};
+
+        if (typeof options === 'string') {
+            options = { query: options };
+        }
+        $.extend(config, $.parseQuery, options);
+        config.query = config.query.replace(/^\?/, '');
+
+        if (config.query.length > 0) {
+            $.each(config.query.split(config.separator), function (i, param) {
+                var pair = param.split('='),
+                    key = config.decode(pair.shift(), null).toString(),
+                    value = config.decode(pair.length ? pair.join('=') : null, key);
+
+                if (config.array_keys.test ? config.array_keys.test(key) : config.array_keys(key)) {
+                    params[key] = params[key] || [];
+                    params[key].push(value);
+                } else {
+                    params[key] = value;
+                }
+            });
+        }
+        return params;
+    };
+    $.parseQuery.decode = $.parseQuery.default_decode = function (string) {
+        return decodeURIComponent((string || "").replace(/\+/g, ' '));
+    };
+    $.parseQuery.array_keys = function () {
+        return false;
+    };
+    $.parseQuery.separator = "&";
+} (jQuery));
+
+
 
 // ********* Global Variables **********//
 //ACTIVITY TYPE enumerator
@@ -343,6 +393,9 @@ var ActivityTypeEnum = {
     CALLED: 20,
     ADDNOTE: 30
 };
+
+
+
 
 
 
