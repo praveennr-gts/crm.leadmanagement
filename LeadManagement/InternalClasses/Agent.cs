@@ -112,7 +112,7 @@ namespace Gabriels.CRM.LeadManagement
                         message = (status) ? "" : "Error Creating Lead";
                         return new ProcessActionResult(status, message);
                     case PageAction.UpdateLead:
-                        status = LeadController.UpdateLead(Parameters.idlead, Parameters.name, Parameters.email, Parameters.phone, Parameters.leadstatus, Parameters.leadtype);
+                        status = LeadController.UpdateLead(Parameters.idlead, Parameters.name, Parameters.email, Parameters.phone, Parameters.comments, Parameters.leadstatus, Parameters.leadtype);
                        message = (status) ? "" : "Error Editing Lead";
                         return new ProcessActionResult(status, message);
                     case PageAction.ReassignLead:
