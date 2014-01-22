@@ -67,7 +67,7 @@
     var myListings;
 
     $(document).ready(function () {
-    
+
         myListings = $("#myListings table").dataTable({
             "bJQueryUI": false,
             "bAutoWidth": false,
@@ -100,7 +100,11 @@
                 if ($('td', nRow).length == 3) {
                     $('td:eq(2)', nRow).html('<a href="' + aData.SeoURL + '" target="_blank">' + aData.Address + '</a>');
                 } else {
-                    $('td:eq(2)', nRow).html('<img src="' + aData.PropertyThumbnail + '" class="thumb">');
+                    if (aData.PropertyThumbnail == "") {
+                        $('td:eq(2)', nRow).html('<div class="no-image"><i class="icon-picture icon-4x"></i></div>');
+                    } else {
+                        $('td:eq(2)', nRow).html('<img src="' + aData.PropertyThumbnail + '" class="thumb">');
+                    }
                     $('td:eq(3)', nRow).html('<a href="' + aData.SeoURL + '" target="_blank">' + aData.Address + '</a>');
                     $('td:eq(4)', nRow).html(aData.AddrZip);
                 }

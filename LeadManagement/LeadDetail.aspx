@@ -170,7 +170,13 @@
                             <tbody>
                                 {{#each ContactListings}}
                                     <tr>
-                                        <td style="width:84px; text-align:center;"><div><img src="{{PropertyThumbnail}}" class="thumb" /></div></td>
+                                        <td style="width:84px; text-align:center;">
+                                            {{#if PropertyThumbnail}}
+                                            <img src="{{PropertyThumbnail}}" class="thumb" />
+                                            {{else}}
+                                            <div class="no-image"><i class="icon-picture icon-4x"></i></div>
+                                            {{/if}}
+                                        </td>
                                         <td><div><a href="{{SEOUrl}}" target="_blank" style="color:#1c66c7; text-decoration:underline;">{{Title}}</a></div></td>
                                         <td><div>{{Message}}</div></td>
                                     </tr>
