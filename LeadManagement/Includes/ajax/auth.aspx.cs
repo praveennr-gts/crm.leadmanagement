@@ -1,36 +1,21 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Web;
+using Gabriels.CRM.LeadCore.Exceptions;
 using Gabriels.CRM.LeadManagement;
 using Gabriels.CRM.LeadCore.Utilities;
 
 namespace LeadManagement.Includes.ajax
 {
-    public class auth : System.Web.UI.Page
+    public class auth : BasePage
     {
         protected void Page_Load(object sender, EventArgs e)
         {
             bool result = false;
-            #region Login Or Logout
-            PageAction pageAction = PageAction.Login;
-            try
-            {
-                if (HttpContext.Current.Request["action"] != null)
-                {
-                    pageAction = (PageAction)Enum.Parse(typeof(PageAction), HttpContext.Current.Request["action"], true);
-                }
-                else
-                {
-                    pageAction = PageAction.Login;
-                }
-            }
-            catch (Exception ex)
-            {
 
-            }
-            #endregion
-
-            switch (pageAction)
+            switch (Action)
             {
+               
                 case PageAction.Logout:
                     //we will redirect user on site.master in js to home.aspx
                     Session.Clear();
@@ -39,9 +24,9 @@ namespace LeadManagement.Includes.ajax
                 case PageAction.Login:
                     try
                     {
-                        int idAccountGroup = int.Parse(Request["account"].ToString());
-                        string username = Request["username"].ToString().ToLower();
-                        string password = Request["password"].ToString();
+                        int idAccountGroup = ActionParameters.account;
+                        string username = ActionParameters.username.ToLower();
+                        string password = ActionParameters.username.ToLower();
 
                         int idAccount = int.Parse(username.Split('-')[0]);
 
@@ -78,9 +63,9 @@ namespace LeadManagement.Includes.ajax
                     }
                     break;
             }
-            
 
-            Response.Write(string.Format("{{ \"success\" : {0} }}", (result)?"true":"false"));
+
+            Response.Write(string.Format("{{ \"success\" : {0} }}", (result) ? "true" : "false"));
         }
     }
 }

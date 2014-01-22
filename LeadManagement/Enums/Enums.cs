@@ -23,6 +23,8 @@
         Undefined ,
         Login , 
         Logout,
+        GetAccounts, 
+        GetAgents, 
         ViewAll,
         Detail,
         ReassignLead,

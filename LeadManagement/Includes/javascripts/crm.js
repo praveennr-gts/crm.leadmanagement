@@ -241,20 +241,20 @@ var ModalManager = {
     modals: {},
 
     // Load existing modals
-    getModal: function (name, defaults, configuration) {
+    getModal: function (name, defaults, callback) {
         //remove all event listener on .btn-once -- for reusable modal only.
         var modal = this.modals[name];
 
         if (modal) {
             modal.find(".btn-once").off();
-            this.setupModal(modal, defaults, configuration);
+            this.setupModal(modal, defaults, callback);
         }
 
         return modal;
     },
 
     // Load modal from template
-    loadModal: function (name, context, defaults, configuration) {
+    loadModal: function (name, context, defaults, callback) {
         var modalHtml = $.fn.getTemplateAjax({ template: name, data: context });
         var modal = $(modalHtml);
 
@@ -267,12 +267,12 @@ var ModalManager = {
         modal.find(".chzn-select").select2();
         modal.find(".uniform").uniform();
 
-        this.setupModal(modal, defaults, configuration);
+        this.setupModal(modal, defaults, callback);
 
         return modal;
     },
 
-    setupModal: function (modal, defaults, configuration) {
+    setupModal: function (modal, defaults, callback) {
 
         if (defaults) {
             modal.deserializeJSON(defaults);
@@ -280,40 +280,32 @@ var ModalManager = {
             $.uniform.update();
         }
 
-        if (configuration) {
+        if (callback) {
             var form = modal.find("form:first");
 
-            form.on("click", "input,textarea", function () {
+            modal.off(".modalManager");
+
+            modal.on("click.modalManager", "input,textarea", function () {
                 $(this).validationEngine('hide');
             });
 
-            modal.on("click", ".btn-submit", function () {
+            modal.on("click.modalManager", ".btn-submit", function () {
                 if (form.validationEngine("validate")) {
-                    var data = $.extend(form.serializeObject(), configuration.params);
+                    var data = form.serializeObject();
 
-                    $.ajax({
-                        url: configuration.url,
-                        data: {
-                            "action": configuration.action,
-                            "params": JSON.stringify(data)
-                        },
-                        success: function (result) {
-                            var response = jQuery.parseJSON(result);
+                    callback(data, function(result)
+                    {
+                        if (result.Status)
+                            Growl.success({ title: "Success", text: modal.data("title") + " succeeded" });
+                        else
+                            Growl.error({ title: "Error", text: modal.data("title") + " failed. Please retry." });
 
-                            if (response.Status)
-                                Growl.success({ title: "Success", text: modal.data("title") + " succeeded" });
-                            else
-                                Growl.error({ title: "Error", text: modal.data("title") + " failed. Please retry." });
-
-                            configuration.callback();
-
-                            modal.modal('hide');
-                        }
+                        modal.modal('hide');
                     });
                 }
             });
         }
-    }
+    },
 };
 
 /**
@@ -372,5 +364,74 @@ var ActivityTypeEnum = {
     ADDNOTE: 30
 };
 
+var api = new function () {
+    // service url will change depending on web / mobile
+    var host = "";
+    var accessToken = "";
 
+    this.getAccounts = function(callback) {
+        apiRequest("/includes/ajax/misc.aspx", "GetAccounts", { }, callback);
+    };
+    this.logoutUser = function(callback) {
+        apiRequest("/includes/ajax/auth.aspx", "Logout", { }, callback);
+    };
+    this.loginUser = function(formData, callback) {
+        apiRequest("/includes/ajax/auth.aspx", "Login", formData, callback);
+    };
 
+    this.getLeadDetail = function (idLead, callback) {
+        apiRequest("/includes/ajax/leads.aspx", "Detail", { "idlead": idLead }, callback);
+    };
+
+    this.getAgents = function(callback) {
+        apiRequest("/includes/ajax/user.aspx", "ViewAll",{}, callback);
+    };
+    
+    this.getLeadMessage = function (callback) {
+        apiRequest("/includes/ajax/stats.aspx", "GetLeadMessage", {}, callback);
+    };
+
+    this.getLeadCount = function(callback) {
+         apiRequest("/includes/ajax/stats.aspx", "GetLeadCount", {}, callback);
+    };
+    
+     this.createLead = function (formData, callback) {
+        apiRequest("/includes/ajax/leads.aspx", "CreateLead", formData, callback);
+    };
+
+    this.updateLead = function (idLead, formData, callback) {
+        params = $.extend({}, { "idlead": idLead }, formData);
+        apiRequest("/includes/ajax/leads.aspx", "UpdateLead", params, callback);
+    };
+
+    this.reassignLead = function (idLead, formData, callback) {
+        params = $.extend({}, { "idlead": idLead }, formData);
+        apiRequest("/includes/ajax/leads.aspx", "ReassignLead", params, callback);
+    };
+
+    this.addLeadActivity = function(idLead, idAgent, formData, callback) {
+    
+        params = $.extend({}, { "idlead": idLead, "idagent":idAgent }, formData);
+        apiRequest("/includes/ajax/leads.aspx", "AddLeadActivity", params, callback);
+    };
+
+    function apiRequest(url, action, params, callback) {
+        // Add UI Loading Logic -- e.g. Add Spinning
+        $.ajax({
+            url: host + url,
+            method: "POST",
+            dataType: "json",
+            data: {
+                "action": action,
+                "params": JSON.stringify(params),
+                "accessToken": accessToken
+            }
+        }).success(function (result) {
+            callback(result);
+        }).complete(function () {
+            // Add UI Unloading Logic - e.g. Remove Spinning
+        });
+    }
+
+    ;
+}

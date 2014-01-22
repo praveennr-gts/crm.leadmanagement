@@ -17,15 +17,10 @@ namespace Gabriels.CRM.LeadManagement
 
     public static class LeadManagementHelper
     {
-        public static Dictionary<int,string> GetActiveAccountGroups()
+        public static List<KeyValuePair< int, string>> GetActiveAccountGroups()
         {
-            Dictionary<int, string> dict = new Dictionary<int, string>();
             DataSet ds = DbHelperSQL.Query("SELECT IdAccountGroup, Description FROM dbo.Cache_AccountGroup");
-
-            foreach (DataRow row in ds.Tables[0].Rows)
-                dict.Add(int.Parse(row["IdAccountGroup"].ToString()), row["Description"].ToString());
-
-            return dict;
+            return (from DataRow row in ds.Tables[0].Rows select new KeyValuePair<int, string>(int.Parse(row["IdAccountGroup"].ToString()), row["Description"].ToString())).ToList();
         }
 
         public static Website GetAccountWebsite(int idAccountGroup, int idAccount)

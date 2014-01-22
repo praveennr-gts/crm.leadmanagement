@@ -42,9 +42,8 @@
                             <i class="icon-home"></i>
                         </span>
                         <div id="mulAccounts">
-                            <select class="chzn-select" name="account" class="validate[required]" data-prompt-position="topLeft" data-errormessage-value-missing="Account is required!">
-                                <%=sp_AccountList %>
-                            </select>
+                            <select class="chzn-select" id="account" name="account"class="validate[required]" data-prompt-position="topLeft" data-errormessage-value-missing="Account is required!">
+                             </select>
                         </div>
                     </div>
 
@@ -83,6 +82,21 @@
 <script type="text/javascript">
 
     $(document).ready(function () {
+        //get account groups
+        api.getAccounts(function (result) {
+            if (result.length > 0) {
+                for (var i = 0; i < result.length; i++) {
+                    var opt = new Option(result[i].Value, result[i].Key);
+                    if (i == 0) {
+                        opt.selected = true;
+                    }
+                    $('#account').append(opt);
+                }
+
+                $("#account").trigger("change");
+
+            }
+        });
 
         //check cookie
         if ($.cookie('cookie')) {
@@ -94,31 +108,26 @@
 
         $("#btnLogin").click(function () {
             if ($("#frm_login").validationEngine("validate")) {
-
-                var data = $("#frm_login").serializeObject();
-                var posting = $.post("/Includes/ajax/auth.aspx",
-                    data,
-                    function (result) {
-                        if (result.success) {
-                            //save cookie
-                            if ($("input[name='remember']").is(':checked')) {
-                                var cookie = new Array();
-                                cookie[0] = $("select[name='account']").val();
-                                cookie[1] = $("input[name='username']").val();
-                                $.cookie("cookie", JSON.stringify(cookie));
-                            } else {
-                                $.removeCookie('cookie');
-                            }
-                            window.location = "/Dashboard.aspx";
+                var formData = $("#frm_login").serializeObject();
+                api.loginUser(formData, function (result) {
+                    if (result.success) {
+                        //save cookie
+                        if ($("input[name='remember']").is(':checked')) {
+                            var cookie = new Array();
+                            cookie[0] = $("select[name='account']").val();
+                            cookie[1] = $("input[name='username']").val();
+                            $.cookie("cookie", JSON.stringify(cookie));
                         } else {
-                            Growl.error({
-                                title: "Login Error",
-                                text: "User authentication failed. Please retry."
-                            });
+                            $.removeCookie('cookie');
                         }
-                    },
-                    "json"
-                );
+                        window.location = "/Dashboard.aspx";
+                    } else {
+                        Growl.error({
+                            title: "Login Error",
+                            text: "User authentication failed. Please retry."
+                        });
+                    }
+                });
 
             }
         });

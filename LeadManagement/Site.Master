@@ -86,9 +86,8 @@
     $(document).ready(function () {
 
         $("#Logout").on("click", function () {
-            var posting = $.post("/Includes/ajax/auth.aspx",
-                { "action": "Logout" },
-                function (result) {
+
+            api.logoutUser(function (result) {
                     if (result.success) {
                         window.location = "/home.aspx";
                     } else {
@@ -96,10 +95,8 @@
                             title: "Logot Error",
                             text: "User Logout failed. Please retry."
                         });
-                    }
-                },
-                "json"
-            );
+                    }   
+            });
         });
 
         //highlight the current page on side navigation

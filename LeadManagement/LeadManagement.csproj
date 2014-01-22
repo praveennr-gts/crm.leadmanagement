@@ -60,6 +60,7 @@
   </ItemGroup>
   <ItemGroup>
     <Content Include="dashboard.aspx" />
+    <Content Include="Includes\ajax\misc.aspx" />
     <Content Include="Includes\ajax\stats.aspx" />
     <Content Include="Includes\javascripts\handlebars-v1.3.0.js">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
@@ -67,7 +68,7 @@
     <Content Include="LeadDetail.aspx" />
     <Content Include="Home.aspx" />
     <Content Include="Global.asax" />
-    <Content Include="Includes\ajax\agent.aspx" />
+    <Content Include="Includes\ajax\user.aspx" />
     <Content Include="Includes\ajax\auth.aspx" />
     <Content Include="Includes\ajax\CMA.aspx" />
     <Content Include="Includes\ajax\leads.aspx" />
@@ -100,8 +101,15 @@
     <Compile Include="Base\BaseAjaxPage.cs">
       <SubType>ASPXCodeBehind</SubType>
     </Compile>
+    <Compile Include="Base\BasePage.cs">
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
     <Compile Include="dashboard.aspx.cs">
       <DependentUpon>dashboard.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Includes\ajax\misc.aspx.cs">
+      <DependentUpon>misc.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
     </Compile>
     <Compile Include="Includes\ajax\stats.aspx.cs">
@@ -120,8 +128,8 @@
       <SubType>ASPXCodeBehind</SubType>
     </Compile>
     <Compile Include="Enums\Enums.cs" />
-    <Compile Include="Includes\ajax\agent.aspx.cs">
-      <DependentUpon>agent.aspx</DependentUpon>
+    <Compile Include="Includes\ajax\user.aspx.cs">
+      <DependentUpon>user.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
     </Compile>
     <Compile Include="Includes\ajax\auth.aspx.cs">

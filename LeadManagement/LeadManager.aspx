@@ -199,29 +199,18 @@
     }
 
     function GetLatestLeadCounts() {
-        $.ajax({
-            type: "POST",
-            url: "Includes/ajax/stats.aspx",
-            data: {
-                "action": 'GetLeadCount'
-            },
-            success: function (response, textStatus, jqXHR) {
-                var response = jQuery.parseJSON(response);
-                $(".area-top .sparkline-box div.sparkline").sparkline(response, { type: 'bar', height: '29px', barColor: '#6e97aa', barWidth: '5' });
-            }
+        api.getLeadCount(function (result) {
+            $(".area-top .sparkline-box div.sparkline").sparkline(result, { type: 'bar', height: '29px', barColor: '#6e97aa', barWidth: '5' });
         });
     }
 
     function initLeadAction() {
-        $.ajax({
-            type: "POST",
-            url: "Includes/ajax/agent.aspx",
-            success: function (response, textStatus, jqXHR) {
-                var context = { title: "Reassign Leads", agents: jQuery.parseJSON(response) };
-                ModalManager.loadModal('modal-reassign', context);
-            }
-        });
 
+        api.getAgents(function (result) {
+            var context = { "title": "Reassing Leads", "agents": result };
+            ModalManager.loadModal('modal-reassign', context);
+        });
+        
         ModalManager.loadModal('modal-lead', { "title": "Add Lead"});
 
         $("#toolBar").on("click", "#btnAdd", function () {
@@ -234,60 +223,57 @@
         });
     }
 
-      function ProcessLead() {
+    function ProcessLead() {
+
         var modal = ModalManager.getModal(
                 'modal-lead',
                 { "Name": "", "Email": "", "Phone": "", "Comments": "", "LastActive": getTodayDate() },
-                {
-                    "url": "Includes/ajax/leads.aspx",
-                    "action": 'CreateLead',
-                    "params": { },
-                    "callback": function () { myLeads.fnReloadAjax(); }
-                }
-        );
-
-       modal.modal("show");
+                function (formData, modalComplete) {
+                    api.createLead(formData, function (result) {
+                        modalComplete(result);
+                        myLeads.fnReloadAjax();
+                    });
+                }); 
+        
+        modal.modal("show");
     }
 
     function ProcessActivity(activitytype, idlead, idagent) {
-        var context = {};
+        var context = { };
         var modal = null;
 
-        switch (activitytype)
-        {
-            case ActivityTypeEnum.REASSIGNLEAD:
-                modal = ModalManager.getModal(
-                    "modal-reassign",
-                    { "idagent": idagent },
-                    {
-                        "url": "Includes/ajax/leads.aspx",
-                        "action": 'ReassignLead',
-                        "params": { "idlead": idlead },
-                        "callback": function () { myLeads.fnReloadAjax(); }
-                    }
-                );
-                break;
-            case ActivityTypeEnum.ADDNOTE:
-                context = { title: 'Add Notes', commentsLabel: "Notes", showActivityTypeDropdown: false};
-                break;
-            default:
-                context = {title: 'Add Activity', commentsLabel: "Comments", showActivityTypeDropdown: true};
-                break;
+        switch (activitytype) {
+        case ActivityTypeEnum.REASSIGNLEAD:
+            modal = ModalManager.getModal(
+                "modal-reassign",
+                { "idagent": idagent },
+                function(formData, modalComplete) {
+                    api.reassignLead(idlead, formData, function(result) {
+                        modalComplete(result);
+                        myLeads.fnReloadAjax();
+                    });
+                });
+            break;
+        case ActivityTypeEnum.ADDNOTE:
+            context = { title: 'Add Notes', commentsLabel: "Notes", showActivityTypeDropdown: false };
+            break;
+        default:
+            context = { title: 'Add Activity', commentsLabel: "Comments", showActivityTypeDropdown: true };
+            break;
         }
 
         modal = modal || ModalManager.loadModal(
-                'modal-activity',
-                context,
-                { "activitytype": activitytype },
-                {
-                    "url": "Includes/ajax/leads.aspx",
-                    "action": 'AddLeadActivity',
-                    "params": { "idlead": idlead, "idagent": idagent },
-                    "callback": function () { myLeads.fnReloadAjax(); }
-                }
-        );
-
-        modal.modal("show");     
+            'modal-activity',
+            context,
+            { "activitytype": activitytype },
+            function(formData, modalComplete) {
+                api.addLeadActivity(idlead, idagent, formData, function(result) {
+                    modalComplete(result);
+                    myLeads.fnReloadAjax();
+                });
+            });
+        
+        modal.modal("show");
     }
 
     function getTodayDate() {

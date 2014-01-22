@@ -120,30 +120,23 @@
 
         var source = $("#latest-messages-template").html();
         var template = Handlebars.compile(source);
-        $.ajax({
-            type: "POST",
-            url: "Includes/ajax/stats.aspx",
-            data: {
-                "action": 'GetLeadMessage'
-            },
-            success: function (response, textStatus, jqXHR) {
-                var response = jQuery.parseJSON(response);
-                var context = { message: response };
 
-                Handlebars.registerHelper('Date', function () {
+        api.getLeadMessage(function (result) {
+            var context = { message: result };
+            Handlebars.registerHelper('Date', function () {
                     var date = this.DateCreated.split(" ")[0].split("/");
                     var month = ["", "jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
                     var day = (date[1].length == 1) ? "0" + date[1] : date[1];
                     month = month[date[0]];
-
+                
                     return new Handlebars.SafeString("<span>" + day + "</span>" + month);
                 });
 
                 $("#latestMessages").html(template(context));
-                $("#mesNum").html(response.length);
-            }
-        });
+                $("#mesNum").html(result.length);
                 
+        });
+ 
     }
 
 </script> 

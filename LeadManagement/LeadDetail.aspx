@@ -279,42 +279,26 @@
         var leadSource = $("#lead-template").html();
         var leadTemplate = Handlebars.compile(leadSource);
 
-        $.ajax({
-            url: "Includes/ajax/leads.aspx",
-            data: {
-                "action": 'Detail',
-                "params": JSON.stringify(
-                    {
-                        'idlead': idLead
-                    })
-            },
-            success: function (leadData) {
-                leadContext = jQuery.parseJSON(leadData);
-                   
-                if(leadContext.Valid) {                        
-                        $("#dataLead").html(leadTemplate(leadContext));
-                }
-                else {
-                    $("#dataLead").html("Invalid Lead");
-                }
-            }
+        api.getLeadDetail(idLead, function (result) {
+            leadContext = result;
+            if (result.Valid)                
+                $("#dataLead").html(leadTemplate(result));    
+            else
+                $("#dataLead").html("Invalid Lead");
         });
 
     }
-   
+
     function initLeadAction() {
-        $.ajax({
-            type: "POST",
-            url: "Includes/ajax/agent.aspx",
-            success: function (response, textStatus, jqXHR) {
-                var context = { title: "Reassign Leads", agents: jQuery.parseJSON(response) };
-                ModalManager.loadModal('modal-reassign', context);
-            }
-        });
         
+        api.getAgents(function (result) {
+            var context = { "title": "Reassing Leads", "agents": result };
+            ModalManager.loadModal('modal-reassign', context);
+        });
+       
         ModalManager.loadModal('modal-lead', {"title": "Edit Details"});
         
-         $("#toolBar").on("click", "#btnEdit", function () {
+        $("#toolBar").on("click", "#btnEdit", function () {
              ProcessLead();
         });
 
@@ -327,12 +311,12 @@
     function ProcessLead() {
         var modal = ModalManager.getModal(
                 'modal-lead',
-                leadContext,
-                {
-                    "url": "Includes/ajax/leads.aspx",
-                    "action": 'UpdateLead',
-                    "params": { "idlead": leadContext.IdLead },
-                    "callback": function () {  loadLeadData(); }
+                { "Name": leadContext.Name, "Email": leadContext.Email, "Phone": leadContext.Phone, "Comments": "", "LastActive": leadContext.LastActive },
+                function (formData, modalComplete) {
+                    api.updateLead(leadContext.IdLead, formData, function (result) {
+                        modalComplete(result);
+                        loadLeadData();
+                    });
                 }
         );
         
@@ -349,13 +333,12 @@
                 modal = ModalManager.getModal(
                     "modal-reassign",
                     { "idagent": idagent },
-                    {
-                        "url": "Includes/ajax/leads.aspx",
-                        "action": 'ReassignLead',
-                        "params": { "idlead": idlead},
-                        "callback": function () { loadLeadData(); }
-                    }
-                );
+                    function (formData, modalComplete) {
+                    api.reassignLead(leadContext.IdLead, formData, function (result) {
+                        modalComplete(result);
+                        loadLeadData();
+                    });
+                });
                 break;
             case ActivityTypeEnum.ADDNOTE:
                 context = {title: 'Add Notes', commentsLabel: "Notes", showActivityTypeDropdown: false};
@@ -364,18 +347,17 @@
                 context = {title: 'Add Activity', commentsLabel: "Comments", showActivityTypeDropdown: true };
                 break;
         }
-        
+
         modal = modal || ModalManager.loadModal(
                 'modal-activity',
                 context,
-                {"activitytype" : activitytype},
-                {
-                    "url": "Includes/ajax/leads.aspx",
-                    "action": 'AddLeadActivity',
-                    "params": { "idlead": idlead, "idagent": idagent},
-                    "callback": function () { loadLeadData(); }
-                }
-        );
+                { "activitytype": activitytype },
+                function (formData, modalComplete) {
+                     api.addLeadActivity(idlead, idagent, formData, function(result) {
+                         modalComplete(result);
+                         loadLeadData();
+                     });
+                 });
 
         modal.modal("show");     
     }

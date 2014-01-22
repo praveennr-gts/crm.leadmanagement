@@ -6,7 +6,7 @@ using Gabriels.CRM.LeadManagement;
 
 namespace LeadManagement.Includes.ajax
 {
-    public partial class agent : BaseAjaxPage
+    public class user : BaseAjaxPage
     {
         protected void Page_Load(object Sender, EventArgs E)
         {
@@ -16,10 +16,10 @@ namespace LeadManagement.Includes.ajax
                 case PageAction.ViewAll:
                     {
                         List<KeyValuePair<string, string>> myagents = curLoginUserAgents;
-                        //List<KeyValuePair<string, string>> myagents = curLoginUser.GetAgents();
                         returnValue = LeadManagementHelper.Serialize(myagents.ToArray());
                         break;
                     }
+              
                 case PageAction.Detail:
                     {
                        break;

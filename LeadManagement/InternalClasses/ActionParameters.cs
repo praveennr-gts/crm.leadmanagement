@@ -18,5 +18,10 @@
         public string leadstatus { get; set; }
         public string leadtype { get; set; }
 
+        //login
+        public int account { get; set; }
+        public string username { get; set; }
+        public string password { get; set; }
+
     }
 }

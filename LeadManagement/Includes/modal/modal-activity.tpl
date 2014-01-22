@@ -9,13 +9,13 @@
                 <form id="frm_activity" class="form-horizontal fill-up separate-sections" >
                     {{#if showActivityTypeDropdown}}
                     <label>Activity Type</label>
-                    <select name="activityType" class="uniform">
+                    <select name="activitytype" class="uniform">
                         <option value="0">--Select Activity--</option>
                         <option value="10">Email Sent</option>
                         <option value="20">Called</option>
                     </select>
                     {{else}}
-                    <input type="hidden" name="activityType" />
+                    <input type="hidden" name="activitytype" />
                     {{/if}}
                     <label>{{commentsLabel}}</label>
                     <textarea rows="6" name="comments" class="validate[required] textarea" data-prompt-position="topLeft" data-errormessage-value-missing="Your {{CommentsLabel}}  Required!"/>
