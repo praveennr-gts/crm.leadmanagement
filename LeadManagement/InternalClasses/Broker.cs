@@ -12,77 +12,14 @@ namespace Gabriels.CRM.LeadManagement
 {
     public class Broker : LoginUser
     {
-        public string IdBroker { get; set; }
+        #region Fields and Properties
+
         private Dictionary<string, string> _EneBroker { get; set; }
-
-        /// <summary>
-        /// calls Endeca and checks if Agent exists in Endeca
-        /// </summary>
-        /// <param name="ID"></param>
-        /// <returns></returns>
-        public bool Exists()
-        {
-            return _EneBroker.Count > 0;
-        }
-
-        public Listing GetListing(string IdListing)
-        {
-            return ListingController.GetListing(IdListing, this._Website);
-        }
-
-        public List<int> GetLatestLeadCount()
-        {
-            return LeadController.GetBrokerLatestLeadCount(this.IdAccount, this.IdAccountGroup);
-        }
-
-        public List<Listing> GetListingsByIds(string Ids)
-        {
-            return ListingController.GetListingsByIds(Ids, this._Website.WebsiteUrl);
-        }
-
-        public ProcessActionResult ProcessAction(PageAction Action, ActionParams Parameters)
-        {
-           try
-           {
-               bool status = false;
-               string message = "";
-               switch (Action)
-               {
-                   case PageAction.CreateLead:
-                       status = LeadController.CreateLead(IdAccount, IdAccountGroup, Parameters.name,  Parameters.email, Parameters.phone, "", Parameters.comments, Parameters.leadstatus, Parameters.leadtype);
-                       message = (status) ? "" : "Error Creating Lead";
-                       return new ProcessActionResult(status, message);
-                   case PageAction.UpdateLead:
-                     status = LeadController.UpdateLead(Parameters.idlead, Parameters.name, Parameters.email, Parameters.phone, Parameters.comments,  Parameters.leadstatus, Parameters.leadtype);
-                     message = (status) ? "" : "Error Editing Lead";
-                     return new ProcessActionResult(status, message);
-                   case PageAction.ReassignLead:
-                   status =  LeadController.ReassignAgentLead(Parameters.idlead, Parameters.idagent);
-                       message = (status) ? "" : "Error Reassinging the Lead";
-                       return new ProcessActionResult(status, message);
-                   case PageAction.AddLeadActivity:
-                       status = LeadController.AddLeadActivity(Parameters.idlead, Parameters.activitytype, Parameters.idagent,
-                                            String.IsNullOrEmpty(Parameters.idrecord) ? "" : Parameters.idrecord,
-                                            String.IsNullOrEmpty(Parameters.comments) ? "" : Parameters.comments);
-                       message = (status) ? "" : "Error Adding Lead Activity";
-                   return new ProcessActionResult(status, message);
-               }
-               
-           }
-           catch (Exception ex)
-           {
-               ExceptionLogger.LogException(new CRMException("Reassing Lead ", ex));
-               return new ProcessActionResult( false, "Error Reassing the Lead");
-           }
-           return new ProcessActionResult(false, "Error Process Action");
-
-        }
         private Website _Website;
         public Website Website
         {
             get { return _Website; }
         }
-
         public int IdAccountGroup
         {
             get { return !_EneBroker.ContainsKey("IdAccountGroup") ? -1 : Convert.ToInt32(_EneBroker["IdAccountGroup"]); }
@@ -93,30 +30,95 @@ namespace Gabriels.CRM.LeadManagement
             get { return !_EneBroker.ContainsKey("IdAccount") ? -1 : Convert.ToInt32(_EneBroker["IdAccount"]); }
             set { }
         }
-
-        public string BrokerName
+        public UserType UserType
+        {
+            get { return UserType.Broker; }
+        }
+        public string Name
         {
             get { return !_EneBroker.ContainsKey("BrokerName") ? "" : Convert.ToString(_EneBroker["BrokerName"]); }
-            set { }
         }
+        public string IdUser
+        {
+            get { return String.Format("{0}-{1}", IdAccount.ToString(), "admin"); }
 
-        /// <summary>
-        /// EndecaBrokerId
-        /// </summary>
+        }
         public string EndecaBrokerId
         {
             get { return !_EneBroker.ContainsKey("IdListing") ? "" : Convert.ToString(_EneBroker["IdListing"]); }
-            set { }
         }
+        
+        #endregion
 
+        #region Constructor
         public Broker(int IdAccount, Website Website)
         {
+            
             _Website = Website;
             string EndecaAccountId = String.Format("{0}-b-{1}", this.Website.IdWebsite, IdAccount);
             EndecaUtility.SetConnection(_Website.IdWebsite);
             _EneBroker = EndecaUtility.GetRecord(EndecaAccountId, "IdListing", RecordType.Broker);
         }
+        #endregion
 
+        #region Methods
+        public bool Exists()
+        {
+            return _EneBroker.Count > 0;
+        }
+        #region ProcessAction
+        public ProcessActionResult ProcessAction(PageAction Action, ActionParams Parameters)
+        {
+            try
+            {
+                bool status = false;
+                string message = "";
+                switch (Action)
+                {
+                    case PageAction.CreateLead:
+                        status = LeadController.CreateLead(IdAccount, IdAccountGroup, Parameters.name, Parameters.email, Parameters.phone, "", Parameters.comments, Parameters.leadstatus, Parameters.leadtype);
+                        message = (status) ? "" : "Error Creating Lead";
+                        return new ProcessActionResult(status, message);
+                    case PageAction.UpdateLead:
+                        status = LeadController.UpdateLead(Parameters.idlead, Parameters.name, Parameters.email, Parameters.phone, Parameters.comments, Parameters.leadstatus, Parameters.leadtype);
+                        message = (status) ? "" : "Error Editing Lead";
+                        return new ProcessActionResult(status, message);
+                    case PageAction.ReassignLead:
+                        status = LeadController.ReassignAgentLead(Parameters.idlead, Parameters.idagent);
+                        message = (status) ? "" : "Error Reassinging the Lead";
+                        return new ProcessActionResult(status, message);
+                    case PageAction.AddLeadActivity:
+                        status = LeadController.AddLeadActivity(Parameters.idlead, Parameters.activitytype, Parameters.idagent,
+                                             String.IsNullOrEmpty(Parameters.idrecord) ? "" : Parameters.idrecord,
+                                             String.IsNullOrEmpty(Parameters.comments) ? "" : Parameters.comments);
+                        message = (status) ? "" : "Error Adding Lead Activity";
+                        return new ProcessActionResult(status, message);
+                }
+
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException("Reassing Lead ", ex));
+                return new ProcessActionResult(false, "Error Reassing the Lead");
+            }
+            return new ProcessActionResult(false, "Error Process Action");
+
+        }
+        #endregion
+
+        public List<int> GetLatestLeadCount()
+        {
+            return LeadController.GetBrokerLatestLeadCount(this.IdAccount, this.IdAccountGroup);
+        }
+        public List<LatestLeadMessage> GetLatestLeadMessage()
+        {
+            return LeadController.GetBrokerLatestLeadMessage(IdAccount, IdAccountGroup);
+        }
+       
+        public List<Listing> GetListingsByIds(string Ids)
+        {
+            return ListingController.GetListingsByIds(Ids, this._Website.WebsiteUrl);
+        }
         public List<KeyValuePair<string, string>> GetAgents()
         {
             List<KeyValuePair<string, string>> agents = new List<KeyValuePair<string, string>>();
@@ -156,11 +158,6 @@ namespace Gabriels.CRM.LeadManagement
             }
             return agents;
         }
-        public List<LatestLeadMessage> GetLatestLeadMessage()
-        {
-            return LeadController.GetBrokerLatestLeadMessage(IdAccount, IdAccountGroup);
-        }
-
         public List<Lead> GetLeads()
         {
             return LeadController.GetLeadsByBrokerId(this.IdAccount, this.IdAccountGroup);
@@ -169,16 +166,15 @@ namespace Gabriels.CRM.LeadManagement
         {
             return LeadController.GetBrokerLead(IdLead, this.IdAccount);
         }
-        public string GetName()
+        public Listing GetListing(string IdListing)
         {
-            return this.BrokerName;
+            return ListingController.GetListing(IdListing, this._Website);
         }
-
         public List<Listing> GetListings()
         {
             return ListingController.GetBrokerActiveListings(this.EndecaBrokerId, this.Website);
         }
-
+        #endregion
     }
 
 }

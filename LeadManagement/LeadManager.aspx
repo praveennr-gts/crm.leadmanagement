@@ -8,7 +8,7 @@
         <div class="area-top clearfix">
             <div class="pull-left header">
                 <h3 class="title"><i class="icon-user"></i>Leads</h3>
-                <h5><span>Welcome <b><%=Master.curLoginUser.GetName() %></b><br/></span></h5>
+                <h5><span>Welcome <b><%=Master.curLoginUser.Name %></b><br/></span></h5>
             </div>
 
             <ul class="list-inline pull-right sparkline-box">

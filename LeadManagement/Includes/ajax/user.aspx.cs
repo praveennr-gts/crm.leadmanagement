@@ -22,7 +22,21 @@ namespace LeadManagement.Includes.ajax
               
                 case PageAction.Detail:
                     {
-                       break;
+                        //IdAccount: IdAccount
+                        //IdUser: IdAgent / IdBroker
+                        //UserType: 0 - Agent / 1 - Broker
+                        //Name: Agent Name / Broker Name
+
+                        var currUserDetailDataObject =
+                            new
+                                {
+                                    IdAccount = curLoginUser.IdAccount,
+                                    IdUser = curLoginUser.IdUser,
+                                    UserType = Enum.GetName(typeof(UserType), curLoginUser.UserType),
+                                    Name = curLoginUser.Name
+                                };
+                        returnValue = LeadManagementHelper.Serialize(currUserDetailDataObject);
+                        break;
                     }
             }
             if (!Response.IsClientConnected) return;

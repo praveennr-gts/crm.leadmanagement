@@ -18,6 +18,12 @@
         Search
     }
 
+    public enum UserType
+    {
+        Broker = 1, 
+        Agent = 2
+    }
+
     public enum PageAction
     {
         Undefined ,
