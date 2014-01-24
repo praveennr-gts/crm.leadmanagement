@@ -125,28 +125,25 @@
 <script type="text/javascript">
     var myLeads;
 
-    $(document).ready(function () {
-        var infoTemplate = Handlebars.compile($("#portfolio-template").html());
-        var actionTemplate = Handlebars.compile($("#action-template").html());
-        var actionContext, infoContext;
+     $(document).ready(function () {
+         var infoTemplate = Handlebars.compile($("#portfolio-template").html());
+         var actionTemplate = Handlebars.compile($("#action-template").html());
+         var actionContext, infoContext;
 
-        myLeads = $("#myLeads table").dataTable({
-            "bJQueryUI": false,
-            "bAutoWidth": false,
-            "bLengthChange": false,
-            "sPaginationType": "full_numbers",
-            "sDom": "<\"table-header\"fl>t<\"table-footer\"ip>",
-            "bServerSide": false,
-            "sAjaxSource": "/Includes/ajax/leads.aspx",
-            "fnServerData": function (sSource, aoData, fnCallback) {
-                $.getJSON(sSource, aoData, function (json) {
-                    map = {};
-                    map["aaData"] = json;
-                    fnCallback(map);
-                    $(".area-top .sparkline-box h4.blue").contents().last()[0].textContent = json.length;
-                });
-            },
-            "aoColumns": [
+         myLeads = $("#myLeads table").dataTable({
+             "bJQueryUI": false,
+             "bAutoWidth": false,
+             "bLengthChange": false,
+             "sPaginationType": "full_numbers",
+             "sDom": "<\"table-header\"fl>t<\"table-footer\"ip>",
+             "sAjaxSource": "",
+             "fnServerData": function (sSource, aoData, fnCallback) {
+                 api.getLeads(function (result) {
+                     fnCallback({ "aaData": result });
+                     $(".area-top .sparkline-box h4.blue").contents().last()[0].textContent = result.length;
+                 });
+             },
+             "aoColumns": [
                 { "mData": "Name" },
                 { "mData": "Phone", "sWidth": "146px" },
                 { "mData": "LeadStatus", "sWidth": "78px" },
@@ -155,42 +152,42 @@
                 { "mData": null, "sWidth": "188px" },
                 { "mData": null, "sWidth": "146px" }
             ],
-            "aoColumnDefs": [
+             "aoColumnDefs": [
                 { "bSearchable": false, "aTargets": [1, 2, 3, 4, 5, 6] },
                 { "bSortable": false, "aTargets": [1, 5, 6] },
                 { "sClass": "center", "aTargets": [2, 5, 6] }
             ],
-            "fnRowCallback": function (nRow, aData, iDisplayIndex, iDisplayIndexFull) {
-                $('td:eq(0)', nRow).html('<a href="LeadDetail.aspx?id=' + aData.IdLead + '">' + aData.Name + '</a>');
-                if ($('td', nRow).length == 7) {
-                    if (aData.ContactNameAgent == null) { $('td:eq(4)', nRow).html('[unassigned]'); }
+             "fnRowCallback": function (nRow, aData, iDisplayIndex, iDisplayIndexFull) {
+                 $('td:eq(0)', nRow).html('<a href="LeadDetail.aspx?id=' + aData.IdLead + '">' + aData.Name + '</a>');
+                 if ($('td', nRow).length == 7) {
+                     if (aData.ContactNameAgent == null) { $('td:eq(4)', nRow).html('[unassigned]'); }
 
-                    infoContext = { ContactListingsCount: aData.ContactListingsCount, SavedListingsCount: aData.SavedListingsCount, SavedSearchesCount: aData.SavedSearchesCount };
-                    $('td:eq(5)', nRow).html(infoTemplate(infoContext)).find('.tip').tooltip();
+                     infoContext = { ContactListingsCount: aData.ContactListingsCount, SavedListingsCount: aData.SavedListingsCount, SavedSearchesCount: aData.SavedSearchesCount };
+                     $('td:eq(5)', nRow).html(infoTemplate(infoContext)).find('.tip').tooltip();
 
-                    actionContext = { row: [{ idlead: aData.IdLead, idagent: aData.ContactIdAgent}] };
-                    $('td:eq(6)', nRow).html(actionTemplate(actionContext));
-                }
-            }
-        });
+                     actionContext = { row: [{ idlead: aData.IdLead, idagent: aData.ContactIdAgent}] };
+                     $('td:eq(6)', nRow).html(actionTemplate(actionContext));
+                 }
+             }
+         });
 
-        //responsive table
-        var checkRes = true;
-        var resizeTables = function () {
-            if ($(window).width() < 767) { checkRes = false; }
-            else if ($(window).width() > 767) { checkRes = true; }
+         //responsive table
+         var checkRes = true;
+         var resizeTables = function () {
+             if ($(window).width() < 767) { checkRes = false; }
+             else if ($(window).width() > 767) { checkRes = true; }
 
-            setCol(myLeads, [3, 4, 5, 6], checkRes);
-        };
+             setCol(myLeads, [3, 4, 5, 6], checkRes);
+         };
 
-        $(window).load(resizeTables);
-        $(window).bind("resize", resizeTables);
+         $(window).load(resizeTables);
+         $(window).bind("resize", resizeTables);
 
-        initLeadAction();
+         initLeadAction();
 
-        //getting latest lead count for stats bar
-        GetLatestLeadCounts();
-    });
+         //getting latest lead count for stats bar
+         GetLatestLeadCounts();
+     });
 
     function setCol(oTable, arr, bool) {
         for (var i = 0; i < arr.length; i++) {

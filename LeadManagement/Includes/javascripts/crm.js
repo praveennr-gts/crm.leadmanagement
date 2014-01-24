@@ -368,7 +368,7 @@ var api = new function () {
     // service url will change depending on web / mobile
     var host = "";
     var accessToken = "";
-
+    
     this.getAccounts = function(callback) {
         apiRequest("/includes/ajax/misc.aspx", "GetAccounts", { }, callback);
     };
@@ -377,6 +377,11 @@ var api = new function () {
     };
     this.loginUser = function(formData, callback) {
         apiRequest("/includes/ajax/auth.aspx", "Login", formData, callback);
+    };
+
+    this.getLeads = function(callback)
+    {
+        apiRequest("/includes/ajax/leads.aspx", "ViewAll", { }, callback);
     };
 
     this.getLeadDetail = function (idLead, callback) {
