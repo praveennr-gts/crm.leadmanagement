@@ -57,21 +57,21 @@
     <ul class="nav navbar-collapse collapse navbar-collapse-primary">
         <li>
             <span class="glow"></span>
-            <a href="../Dashboard.aspx">
+            <a data-ref="Dashboard">
                 <i class="icon-dashboard icon-2x"></i>
                 <span>Dashboard</span>
             </a>
         </li>
         <li>
             <span class="glow"></span>
-            <a href="../LeadManager.aspx">
+            <a data-ref="LeadManager">
                 <i class="icon-user icon-2x"></i>
                 <span>Leads</span>
             </a>
         </li>
         <li>
             <span class="glow"></span>
-            <a href="../ListingManager.aspx">
+            <a data-ref="ListingManager">
                 <i class="icon-home icon-2x"></i>
                 <span>Listings</span>
             </a>
@@ -104,6 +104,11 @@
         $(".primary-sidebar ul li").each(function () {
             var a = $.trim($(this).text());
             if (a == activeOpt) { $(this).addClass("active"); }
+        });
+
+        $(".primary-sidebar li a").click(function () {
+            var view = $(this).data("ref");
+            NavigationManager.navigateTo(view);
         });
     });
 </script>
