@@ -58,7 +58,7 @@
 
 </div>
 
-<script id="latest-messages-template" type="text/template">
+<!--<script id="latest-messages-template" type="text/template">
     {{#message}}
     <div class="box-section news with-icons">
       <div class="avatar blue"><i class="icon-user"></i></div>
@@ -71,4 +71,4 @@
       </div>
     </div>
     {{/message}}
-</script>
+</script>-->
