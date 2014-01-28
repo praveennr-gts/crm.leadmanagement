@@ -25,7 +25,7 @@ $.fn.deserializeJSON = function (json) {
 
 
 
-//Loads handlebars template via ajax -- Brian / Yan
+//Loads mustache template via ajax -- Brian / Yan
 (function ($) {
     var mustache_templates = {};
 
@@ -243,8 +243,8 @@ var ModalManager = {
     // Load existing modals
     getModal: function (name, defaults, callback) {
         //remove all event listener on .btn-once -- for reusable modal only.
+        
         var modal = this.modals[name];
-
         if (modal) {
             modal.find(".btn-once").off();
             this.setupModal(modal, defaults, callback);
@@ -358,7 +358,7 @@ var ModalManager = {
 //ACTIVITY TYPE enumerator
 var ActivityTypeEnum = {
     DEFAULT: 0,
-    REASSIGNLEAD:1,
+    REASSIGNLEAD: 1 ,
     EMAILSENT: 10,
     CALLED: 20,
     ADDNOTE: 30

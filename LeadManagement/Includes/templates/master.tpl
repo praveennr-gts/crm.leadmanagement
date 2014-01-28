@@ -115,12 +115,16 @@
 </div>
 {{/LoginUser}}
 
-<script type="text/javascript">
-    $(document).ready(function () {
-        var view = new app["{{View}}"];
-        view.render();
-    });        
-</script>
+    <script type="text/javascript">
+        var app = app || { };
+        
+        app.curUserDisplayName = "{{LoginUser}}";
+        
+        $(document).ready(function () {
+            var view = new app["{{View}}"];
+            view.render();
+        });
+    </script>
 
 </body>
 </html>

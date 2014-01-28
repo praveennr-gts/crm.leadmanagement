@@ -10,11 +10,11 @@
                     <div>
                         <label>Agent</label>
                         <select class="chzn-select" name="idagent" >
-                            {{#each agents}}
+                            {{#agents}}
                             <option value="{{Key}}">
                               {{Value}}
                             </option>
-                            {{/each}}
+                            {{/agents}}
                         </select>
                     </div>
                 </form>

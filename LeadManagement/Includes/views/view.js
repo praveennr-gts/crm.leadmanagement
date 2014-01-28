@@ -1,25 +1,26 @@
 ﻿var app = app || {};
 
-var UtilityManager = new function () {    
-    this.formatView = function (view) {
+var UtilityManager = new function() {
+    this.formatView = function(view) {
         view.$(".chzn-select").select2();
         view.$('.icheck').iCheck({
             checkboxClass: 'icheckbox_flat-aero',
             radioClass: 'iradio_flat-aero'
         });
     };
-}
+};
 
 var NavigationManager = new function () {
-    this.navigateTo = function (view) {
+    this.navigateTo = function(view) {
         window.location = "/" + view;
-    }
-}
+    };
+};
 
 app.HomeView = Backbone.View.extend({
     el: "#mainContentView",
 
     initialization: function () {
+        
     },
 
     render: function () {
@@ -78,5 +79,176 @@ app.HomeView = Backbone.View.extend({
 
     enterDetect: function (e) {
         if (e.which == 13) this.processLogin();
+    }
+});
+
+app.LeadManagerView = Backbone.View.extend({
+    el: "#mainContentView",
+    myLeads: {},
+    checkRes: true,
+    
+    initialization: function () {
+
+    },
+    render: function () {
+        this.$el.html($.fn.getTemplateAjax({ template: "LeadManager", data: { LoginUser: app.curUserDisplayName} }));
+        //TODO: add all needed code here to initialize controls
+        UtilityManager.formatView(this);
+
+        myLeads = $("#myLeads table").dataTable({
+            "bJQueryUI": false,
+            "bAutoWidth": false,
+            "bLengthChange": false,
+            "sPaginationType": "full_numbers",
+            "sDom": "<\"table-header\"fl>t<\"table-footer\"ip>",
+            "bServerSide": false,
+            "sAjaxSource": "ajax/leads.aspx",
+            "fnServerData": function (sSource, aoData, fnCallback) {
+                $.getJSON(sSource, aoData, function (json) {
+                    map = {};
+                    map["aaData"] = json;
+                    fnCallback(map);
+                    $(".area-top .sparkline-box h4.blue").contents().last()[0].textContent = json.length;
+                });
+            },
+            "aoColumns": [
+                { "mData": "Name" },
+                { "mData": "Phone", "sWidth": "146px" },
+                { "mData": "LeadStatus", "sWidth": "78px" },
+                { "mData": "LastActive", "sWidth": "103px" },
+                { "mData": "ContactNameAgent" },
+                { "mData": null, "sWidth": "188px" },
+                { "mData": null, "sWidth": "146px" }
+            ],
+            "aoColumnDefs": [
+                { "bSearchable": false, "aTargets": [1, 2, 3, 4, 5, 6] },
+                { "bSortable": false, "aTargets": [1, 5, 6] },
+                { "sClass": "center", "aTargets": [2, 5, 6] }
+            ],
+
+            "fnRowCallback": function (nRow, aData, iDisplayIndex, iDisplayIndexFull) {
+                $('td:eq(0)', nRow).html('<a href="LeadDetail/id=' + aData.IdLead + '">' + aData.Name + '</a>');
+                if ($('td', nRow).length == 7) {
+                    if (aData.ContactNameAgent == null) { $('td:eq(4)', nRow).html('[unassigned]'); }
+
+                    var infoContext = { ContactListingsCount: aData.ContactListingsCount, SavedListingsCount: aData.SavedListingsCount, SavedSearchesCount: aData.SavedSearchesCount };
+                    var infohtml = $.fn.getTemplateAjax({ path: "/includes/templates/misc/", template: "portfolio", data: infoContext });
+                    $('td:eq(5)', nRow).html(infohtml).find('.tip').tooltip();
+
+                    var actionContext = { row: [{ idlead: aData.IdLead, idagent: aData.ContactIdAgent}] };
+                    var actionhtml = $.fn.getTemplateAjax({ path: "/includes/templates/misc/", template: "action", data: actionContext });
+                    $('td:eq(6)', nRow).html(actionhtml);
+                }
+            }
+        });
+
+        this.initLeadAction();
+        this.GetLatestLeadCounts();
+
+        return this;
+    },
+    events: {
+        "resize": "resizeTables",
+        "click #toolBar #btnAdd": "ProcessLead",
+        "click #myLeads .activity": "ProcessActivity"
+    },
+    GetLatestLeadCounts: function () {
+        api.getLeadCount(function (result) {
+            $(".area-top .sparkline-box div.sparkline").sparkline(result, { type: 'bar', height: '29px', barColor: '#6e97aa', barWidth: '5' });
+        });
+    },
+    initLeadAction: function () {
+
+        api.getAgents(function (result) {
+            var context = { "title": "Reassing Leads", "agents": result };
+            ModalManager.loadModal('modal-reassign', context);
+        });
+
+        ModalManager.loadModal('modal-lead', { "title": "Add Lead" });
+    },
+    ProcessActivity: function (e) {
+        // to pass the parameters we use we must find out the target of the event 
+        // only then we will be able to look for the associated with that target object
+        // data         
+        var me = e.target;
+        
+        var idlead = $(me).closest(".btn-group").data("idlead");
+        var activitytype = $(me).data("type");
+        var idagent = $(me).closest(".btn-group").data("idagent");
+        
+        //TODO: Leaving it for you to play but it's not working !
+
+        //var idlead = $(this).closest(".btn-group").data("idlead");
+        //var activitytype = $(this).data("type");
+        //var idagent = $(this).closest(".btn-group").data("idagent");
+
+        var context = {};
+        var modal = null;
+
+        switch (activitytype) {
+
+            case ActivityTypeEnum.REASSIGNLEAD:
+                modal = ModalManager.getModal(
+                "modal-reassign",
+                { "idagent": idagent },
+                function (formData, modalComplete) {
+                    api.reassignLead(idlead, formData, function (result) {
+                        modalComplete(result);
+                        myLeads.fnReloadAjax();
+                    });
+                });
+                break;
+            case ActivityTypeEnum.ADDNOTE:
+                context = { title: 'Add Notes', commentsLabel: "Notes", showActivityTypeDropdown: false };
+                break;
+            default:
+                context = { title: 'Add Activity', commentsLabel: "Comments", showActivityTypeDropdown: true };
+                break;
+        }
+        modal = modal || ModalManager.loadModal(
+                    'modal-activity',
+                    context,
+                    { "activitytype": activitytype },
+                    function (formData, modalComplete) {
+                        api.addLeadActivity(idlead, idagent, formData, function (result) {
+                            modalComplete(result);
+                            myLeads.fnReloadAjax();
+                        });
+                    });
+
+        modal.modal("show");
+
+    },
+    ProcessLead: function () {
+        var modal = ModalManager.getModal(
+                'modal-lead',
+                { "Name": "", "Email": "", "Phone": "", "Comments": "", "LastActive": this.getTodayDate() },
+                function (formData, modalComplete) {
+                    api.createLead(formData, function (result) {
+                        modalComplete(result);
+                        myLeads.fnReloadAjax();
+                    });
+                });
+
+        modal.modal("show");
+    },
+
+    resizeTables: function () {
+        if ($(window).width() < 767) { checkRes = false; }
+        else if ($(window).width() > 767) { checkRes = true; }
+
+        setCol(myLeads, [3, 4, 5, 6], checkRes);
+    },
+    setCol: function (oTable, arr, bool) {
+        for (var i = 0; i < arr.length; i++) {
+            oTable.fnSetColumnVis(arr[i], bool);
+        }
+    },
+    getTodayDate: function () {
+        var today = new Date();
+        var dd = today.getDate();
+        var mm = today.getMonth() + 1; //January is 0!
+        var yyyy = today.getFullYear();
+        return mm + '/' + dd + '/' + yyyy;
     }
 });
