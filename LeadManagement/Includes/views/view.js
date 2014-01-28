@@ -20,9 +20,8 @@ var NavigationManager = new function () {
     };
 };
 
-var ResponsiveManager = function (obj) {
-    var checkRes = true;
-    var target = obj;
+var ResponsiveManager = function (target, arr) {
+    var checkRes = true;   
     
     this.resizeTables = function () {
         if ($(window).width() < 767) {
@@ -30,8 +29,6 @@ var ResponsiveManager = function (obj) {
         } else if ($(window).width() > 767) {
             checkRes = true;
         }
-
-        var arr = [3, 4, 5, 6];
         
         for (var i = 0; i < arr.length; i++) {
             target.fnSetColumnVis(arr[i], checkRes);
@@ -113,22 +110,6 @@ app.DashboardView = Backbone.View.extend({
 
         //initialize message template
         api.getLeadMessage(function (result) {
-            var source = '{{#message}}' +
-            '<div class="box-section news with-icons">' +
-                '<div class="avatar blue"><i class="icon-user"></i></div>' +
-                '<div class="news-time">{{#large}}{{{DateCreated}}}{{/large}}</div>' +
-                '<div class="news-content">' +
-                '<div class="news-title"><a href="/LeadDetail.aspx?id={{IdLead}}">{{Name}}</a></div>' +
-                '<div class="news-text">' +
-                    '{{{Message}}}' +
-                '</div>' +
-                '</div>' +
-            '</div>' +
-            '{{/message}}';
-            //Question for Brian: is there a better to retrive html content from template? something like below:
-            //var source = this.$("#latest-messages-template").innerHTML();
-            //console.log(source);
-
             var context = {
                 message: result,
                 large: function () {
@@ -142,7 +123,8 @@ app.DashboardView = Backbone.View.extend({
                     }
                 }
             };
-            $("#latestMessages").html(Mustache.render(source, context));
+
+            $("#latestMessages").html($.fn.getTemplateAjax({ path: "/includes/templates/misc/", template: "message", data: context }));
             $("#mesNum").html(result.length);
         });
 
@@ -237,7 +219,7 @@ app.LeadManagerView = Backbone.View.extend({
             }
         });
         
-        var resMgr = new ResponsiveManager(this.oTable);
+        var resMgr = new ResponsiveManager(this.oTable, [3,4,5,6]);
         $(window).bind("resize", function () { resMgr.resizeTables(); });
         resMgr.resizeTables();
 
@@ -341,5 +323,59 @@ app.LeadManagerView = Backbone.View.extend({
         var mm = today.getMonth() + 1; //January is 0!
         var yyyy = today.getFullYear();
         return mm + '/' + dd + '/' + yyyy;
+    }
+});
+
+app.ListingManagerView = Backbone.View.extend({
+    el: "#mainContentView",
+
+    render: function () {
+        this.$el.html($.fn.getTemplateAjax({ template: "ListingManager", data: { LoginUser: app.curUserDisplayName} }));
+
+        this.myListings = $("#myListings table").dataTable({
+            "bJQueryUI": false,
+            "bAutoWidth": false,
+            "bLengthChange": false,
+            "sPaginationType": "full_numbers",
+            "sDom": "<\"table-header\"fl>t<\"table-footer\"ip>",
+            "sAjaxSource": "",
+            "fnServerData": function (sSource, aoData, fnCallback) {
+                api.getListings(function (result) {
+                    fnCallback({ "aaData": result });
+                });
+            },
+            "aoColumns": [
+                { "mData": null, "sWidth": "40px" },
+                { "mData": "IdListing", "sWidth": "150px" },
+                { "mData": "PropertyThumbnail", "sWidth": "84px" },
+                { "mData": "Address" },
+                { "mData": "AddrZip", "sWidth": "100px" }
+            ],
+            "aoColumnDefs": [
+                { "bSearchable": false, "aTargets": [0, 2, 3, 4] },
+                { "bSortable": false, "aTargets": [0, 2, 3] },
+                { "sClass": "center", "aTargets": [2] }
+            ],
+            "fnRowCallback": function (nRow, aData, iDisplayIndex, iDisplayIndexFull) {
+                $('td:eq(0)', nRow).html('<input type="checkbox" class="icheck" id="' + aData.IdListing + '">');
+                if ($('td', nRow).length == 3) {
+                    $('td:eq(2)', nRow).html('<a href="' + aData.SeoURL + '" target="_blank">' + aData.Address + '</a>');
+                } else {
+                    if (aData.PropertyThumbnail == "") {
+                        $('td:eq(2)', nRow).html('<div class="no-image"><i class="icon-picture icon-4x"></i></div>');
+                    } else {
+                        $('td:eq(2)', nRow).html('<img src="' + aData.PropertyThumbnail + '" class="thumb">');
+                    }
+                    $('td:eq(3)', nRow).html('<a href="' + aData.SeoURL + '" target="_blank">' + aData.Address + '</a>');
+                    $('td:eq(4)', nRow).html(aData.AddrZip);
+                }
+            }
+        });
+
+        var resMgr = new ResponsiveManager(this.myListings, [2, 4]);
+        $(window).bind("resize", function () { resMgr.resizeTables(); });
+        resMgr.resizeTables();
+
+        return this;
     }
 });
