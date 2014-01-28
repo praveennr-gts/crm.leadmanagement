@@ -34,7 +34,7 @@ namespace LeadManagement
             {
                 config["LoginUser"] = curLoginUser.Name;
                 config["View"] = context.Request["view"] + "View";
-                config["Id"] = context.Request["id"] + "";
+                config["Option"] = string.Format("{{idLead: '{0}'}}", context.Request["id"]);
             };
 
             context.Response.Write(

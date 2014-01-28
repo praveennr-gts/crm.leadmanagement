@@ -379,3 +379,32 @@ app.ListingManagerView = Backbone.View.extend({
         return this;
     }
 });
+
+
+app.LeadDetailView = Backbone.View.extend({
+    el: "#mainContentView",
+
+    initialize: function (option) {
+        this.idLead = option.idLead;
+        console.log(this.idLead);
+    },
+
+    render: function () {
+
+        this.$el.html($.fn.getTemplateAjax({ template: "LeadDetail" }));
+
+        api.getLeadDetail(this.idLead, function (result) {
+            if (result.Valid) {
+                var leadhtml = $.fn.getTemplateAjax({ path: "/includes/templates/misc/", template: "lead", data: result });
+                $("#dataLead").html(leadhtml);
+            }
+            else {
+                $("#dataLead").html("Invalid Lead");
+            }
+
+        });
+
+        return this;
+    },
+    events: {}
+});

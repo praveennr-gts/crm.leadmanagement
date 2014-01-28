@@ -213,6 +213,7 @@
     <None Include="Includes\templates\listingmanager.tpl" />
     <None Include="Includes\templates\master.tpl" />
     <None Include="Includes\templates\misc\action.tpl" />
+    <None Include="Includes\templates\misc\lead.tpl" />
     <None Include="Includes\templates\misc\message.tpl" />
     <None Include="Includes\templates\misc\portfolio.tpl" />
     <None Include="InternalTemplates\IndexListing.nustache" />

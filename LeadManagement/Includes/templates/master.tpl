@@ -8,13 +8,13 @@
   <meta content="IE=edge,chrome=1" http-equiv="X-UA-Compatible">
   <!-- Use title if it's in the page YAML frontmatter -->
   <title>Gabriels Lead Management System</title>
-  <link href="Includes/stylesheets/application.css" media="screen" rel="stylesheet" type="text/css" />
-  <link href="Includes/stylesheets/crm.css" media="screen" rel="stylesheet" type="text/css" />
-  <script src="Includes/javascripts/application.js" type="text/javascript"></script> 
-  <script src="Includes/javascripts/mustache.js" type="text/javascript"></script> 
-  <script src="Includes/javascripts/crm.js" type="text/javascript"></script>
-  <script src="Includes/javascripts/backbone-min.js" type="text/javascript"></script>  
-  <script src="Includes/views/view.js" type="text/javascript"></script>
+  <link href="/Includes/stylesheets/application.css" media="screen" rel="stylesheet" type="text/css" />
+  <link href="/Includes/stylesheets/crm.css" media="screen" rel="stylesheet" type="text/css" />
+  <script src="/Includes/javascripts/application.js" type="text/javascript"></script> 
+  <script src="/Includes/javascripts/mustache.js" type="text/javascript"></script> 
+  <script src="/Includes/javascripts/crm.js" type="text/javascript"></script>
+  <script src="/Includes/javascripts/backbone-min.js" type="text/javascript"></script>  
+  <script src="/Includes/views/view.js" type="text/javascript"></script>
 </head>
 
 <body>
@@ -116,14 +116,14 @@
 {{/LoginUser}}
 
     <script type="text/javascript">
-        var app = app || { };
-        
-        app.curUserDisplayName = "{{LoginUser}}";
-        
-        $(document).ready(function () {
-            var view = new app["{{View}}"];
-            view.render();
-        });
+      var app = app || { };
+
+      app.curUserDisplayName = "{{LoginUser}}";
+      
+      $(document).ready(function () {
+      var view = new app["{{View}}"]({{{Option}}});
+      view.render();
+      });
     </script>
 
 </body>
