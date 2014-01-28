@@ -14,12 +14,35 @@ var NavigationManager = new function () {
     this.navigateTo = function(view) {
         window.location = "/" + view;
     };
+
+    this.navigateToDetail = function(view, id) {
+        window.location = "/" + view + "/" + id;
+    };
+};
+
+var ResponsiveManager = function (obj) {
+    var checkRes = true;
+    var target = obj;
+    
+    this.resizeTables = function () {
+        if ($(window).width() < 767) {
+            checkRes = false;
+        } else if ($(window).width() > 767) {
+            checkRes = true;
+        }
+
+        var arr = [3, 4, 5, 6];
+        
+        for (var i = 0; i < arr.length; i++) {
+            target.fnSetColumnVis(arr[i], checkRes);
+        }       
+    };
 };
 
 app.HomeView = Backbone.View.extend({
     el: "#mainContentView",
 
-    initialization: function () {
+    initialize: function () {
         
     },
 
@@ -158,31 +181,28 @@ app.DashboardView = Backbone.View.extend({
 
 app.LeadManagerView = Backbone.View.extend({
     el: "#mainContentView",
-    myLeads: {},
-    checkRes: true,
-    
-    initialization: function () {
+    oTable: null,
 
+    initialize: function () {
+        this.initLeadAction();
     },
+
     render: function () {
         this.$el.html($.fn.getTemplateAjax({ template: "LeadManager", data: { LoginUser: app.curUserDisplayName} }));
         //TODO: add all needed code here to initialize controls
         UtilityManager.formatView(this);
 
-        myLeads = $("#myLeads table").dataTable({
+        this.oTable = this.$("#myLeads table").dataTable({
             "bJQueryUI": false,
             "bAutoWidth": false,
             "bLengthChange": false,
             "sPaginationType": "full_numbers",
             "sDom": "<\"table-header\"fl>t<\"table-footer\"ip>",
-            "bServerSide": false,
-            "sAjaxSource": "ajax/leads.aspx",
+            "sAjaxSource": "",
             "fnServerData": function (sSource, aoData, fnCallback) {
-                $.getJSON(sSource, aoData, function (json) {
-                    map = {};
-                    map["aaData"] = json;
-                    fnCallback(map);
-                    $(".area-top .sparkline-box h4.blue").contents().last()[0].textContent = json.length;
+                api.getLeads(function (result) {
+                    fnCallback({ "aaData": result });
+                    $(".area-top .sparkline-box h4.blue").contents().last()[0].textContent = result.length;
                 });
             },
             "aoColumns": [
@@ -199,9 +219,10 @@ app.LeadManagerView = Backbone.View.extend({
                 { "bSortable": false, "aTargets": [1, 5, 6] },
                 { "sClass": "center", "aTargets": [2, 5, 6] }
             ],
-
             "fnRowCallback": function (nRow, aData, iDisplayIndex, iDisplayIndexFull) {
-                $('td:eq(0)', nRow).html('<a href="LeadDetail/id=' + aData.IdLead + '">' + aData.Name + '</a>');
+                //TODO: Refactor Into NavigateManager
+                $('td:eq(0)', nRow).html('<a class="btn-lead-detail" data-id="' + aData.IdLead + '">' + aData.Name + '</a>');
+
                 if ($('td', nRow).length == 7) {
                     if (aData.ContactNameAgent == null) { $('td:eq(4)', nRow).html('[unassigned]'); }
 
@@ -215,62 +236,66 @@ app.LeadManagerView = Backbone.View.extend({
                 }
             }
         });
+        
+        var resMgr = new ResponsiveManager(this.oTable);
+        $(window).bind("resize", function () { resMgr.resizeTables(); });
+        resMgr.resizeTables();
 
-        this.initLeadAction();
-        this.GetLatestLeadCounts();
+        this.getLatestLeadCounts();
 
         return this;
     },
     events: {
-        "resize": "resizeTables",
-        "click #toolBar #btnAdd": "ProcessLead",
-        "click #myLeads .activity": "ProcessActivity"
+        "click #toolBar #btnAdd": "processLead",
+        "click #myLeads .activity": "processActivity",
+        "click .btn-lead-detail": "navigateToDetail"
     },
-    GetLatestLeadCounts: function () {
+
+    navigateToDetail: function (e) {
+        var id = $(e.target).data("id");
+        NavigationManager.navigateToDetail("LeadDetail", id);
+    },
+
+    getLatestLeadCounts: function () {
         api.getLeadCount(function (result) {
             $(".area-top .sparkline-box div.sparkline").sparkline(result, { type: 'bar', height: '29px', barColor: '#6e97aa', barWidth: '5' });
         });
     },
-    initLeadAction: function () {
 
+    initLeadAction: function () {
         api.getAgents(function (result) {
             var context = { "title": "Reassing Leads", "agents": result };
             ModalManager.loadModal('modal-reassign', context);
         });
-
         ModalManager.loadModal('modal-lead', { "title": "Add Lead" });
     },
-    ProcessActivity: function (e) {
+
+    processActivity: function (e) {
         // to pass the parameters we use we must find out the target of the event 
         // only then we will be able to look for the associated with that target object
         // data         
         var me = e.target;
-        
+
         var idlead = $(me).closest(".btn-group").data("idlead");
         var activitytype = $(me).data("type");
         var idagent = $(me).closest(".btn-group").data("idagent");
-        
-        //TODO: Leaving it for you to play but it's not working !
-
-        //var idlead = $(this).closest(".btn-group").data("idlead");
-        //var activitytype = $(this).data("type");
-        //var idagent = $(this).closest(".btn-group").data("idagent");
 
         var context = {};
         var modal = null;
+        var myTable = this.oTable;
 
         switch (activitytype) {
 
             case ActivityTypeEnum.REASSIGNLEAD:
                 modal = ModalManager.getModal(
-                "modal-reassign",
-                { "idagent": idagent },
-                function (formData, modalComplete) {
-                    api.reassignLead(idlead, formData, function (result) {
-                        modalComplete(result);
-                        myLeads.fnReloadAjax();
+                    "modal-reassign",
+                    { "idagent": idagent },
+                    function (formData, modalComplete) {
+                        api.reassignLead(idlead, formData, function (result) {
+                            modalComplete(result);
+                            myTable.fnReloadAjax();
+                        });
                     });
-                });
                 break;
             case ActivityTypeEnum.ADDNOTE:
                 context = { title: 'Add Notes', commentsLabel: "Notes", showActivityTypeDropdown: false };
@@ -286,38 +311,30 @@ app.LeadManagerView = Backbone.View.extend({
                     function (formData, modalComplete) {
                         api.addLeadActivity(idlead, idagent, formData, function (result) {
                             modalComplete(result);
-                            myLeads.fnReloadAjax();
+                            myTable.fnReloadAjax();
                         });
                     });
 
         modal.modal("show");
 
     },
-    ProcessLead: function () {
+
+    processLead: function () {
+        var myTable = this.oTable;
+
         var modal = ModalManager.getModal(
                 'modal-lead',
                 { "Name": "", "Email": "", "Phone": "", "Comments": "", "LastActive": this.getTodayDate() },
                 function (formData, modalComplete) {
                     api.createLead(formData, function (result) {
                         modalComplete(result);
-                        myLeads.fnReloadAjax();
+                        myTable.fnReloadAjax();
                     });
                 });
 
         modal.modal("show");
     },
 
-    resizeTables: function () {
-        if ($(window).width() < 767) { checkRes = false; }
-        else if ($(window).width() > 767) { checkRes = true; }
-
-        setCol(myLeads, [3, 4, 5, 6], checkRes);
-    },
-    setCol: function (oTable, arr, bool) {
-        for (var i = 0; i < arr.length; i++) {
-            oTable.fnSetColumnVis(arr[i], bool);
-        }
-    },
     getTodayDate: function () {
         var today = new Date();
         var dd = today.getDate();

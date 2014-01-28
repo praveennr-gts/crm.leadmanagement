@@ -63,9 +63,6 @@
     <Content Include="ajax\misc.aspx" />
     <Content Include="ajax\stats.aspx" />
     <Content Include="Includes\javascripts\backbone-min.js" />
-    <Content Include="Includes\javascripts\handlebars-v1.3.0.js">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </Content>
     <Content Include="Includes\javascripts\mustache.js" />
     <Content Include="Includes\views\view.js" />
     <Content Include="LeadDetail.aspx" />
@@ -215,6 +212,8 @@
     <None Include="Includes\templates\leadmanager.tpl" />
     <None Include="Includes\templates\listingmanager.tpl" />
     <None Include="Includes\templates\master.tpl" />
+    <None Include="Includes\templates\misc\action.tpl" />
+    <None Include="Includes\templates\misc\portfolio.tpl" />
     <None Include="InternalTemplates\IndexListing.nustache" />
     <Content Include="packages.config" />
     <Content Include="RequestHandler.ashx" />
