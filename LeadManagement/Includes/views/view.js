@@ -82,6 +82,80 @@ app.HomeView = Backbone.View.extend({
     }
 });
 
+app.DashboardView = Backbone.View.extend({
+    el: "#mainContentView",
+
+    render: function () {
+        this.$el.html($.fn.getTemplateAjax({ template: "Dashboard", data: { LoginUser: app.curUserDisplayName} }));
+
+        //initialize message template
+        api.getLeadMessage(function (result) {
+            var source = '{{#message}}' +
+            '<div class="box-section news with-icons">' +
+                '<div class="avatar blue"><i class="icon-user"></i></div>' +
+                '<div class="news-time">{{#large}}{{{DateCreated}}}{{/large}}</div>' +
+                '<div class="news-content">' +
+                '<div class="news-title"><a href="/LeadDetail.aspx?id={{IdLead}}">{{Name}}</a></div>' +
+                '<div class="news-text">' +
+                    '{{{Message}}}' +
+                '</div>' +
+                '</div>' +
+            '</div>' +
+            '{{/message}}';
+            //Question for Brian: is there a better to retrive html content from template? something like below:
+            //var source = this.$("#latest-messages-template").innerHTML();
+            //console.log(source);
+
+            var context = {
+                message: result,
+                large: function () {
+                    return function (text, render) {
+                        var date = render(text).split(" ")[0].split("/");
+                        var month = ["", "jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+                        var day = (date[1].length == 1) ? "0" + date[1] : date[1];
+                        month = month[date[0]];
+
+                        return "<span>" + day + "</span>" + month;
+                    }
+                }
+            };
+            $("#latestMessages").html(Mustache.render(source, context));
+            $("#mesNum").html(result.length);
+        });
+
+        //initialize calendar
+        $("#myCalendar").fullCalendar({
+            header: {
+                left: "prev,next",
+                center: "title",
+                right: "month"
+            },
+            height: 400,
+            editable: true,
+            droppable: true,
+            drop: function (date, allDay) {
+                var copiedEventObject, originalEventObject;
+                originalEventObject = $(this).data('eventObject');
+                copiedEventObject = $.extend({}, originalEventObject);
+                copiedEventObject.start = date;
+                copiedEventObject.allDay = allDay;
+                $("#myCalendar").fullCalendar('renderEvent', copiedEventObject, true);
+                if ($("#drop-remove").is(":checked")) {
+                    return $(this).remove();
+                }
+            },
+            events: [
+                {
+                    title: "CRM Demo",
+                    start: new Date(2014, 0, 14)
+                }
+            ]
+        });
+
+        return this;
+    }
+});
+
 app.LeadManagerView = Backbone.View.extend({
     el: "#mainContentView",
     myLeads: {},
