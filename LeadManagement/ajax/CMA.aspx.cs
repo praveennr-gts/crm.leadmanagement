@@ -58,7 +58,7 @@ namespace LeadManagement.Includes.ajax
             renderListings.Add("Listings", listings);
             string message =
                 Nustache.Core.Render.FileToString(
-                    System.Web.HttpContext.Current.Server.MapPath("~/includes/templates/IndexListing.nustache"),
+                    System.Web.HttpContext.Current.Server.MapPath("~/InternalTemplates/IndexListing.nustache"),
                     renderListings);
 
 

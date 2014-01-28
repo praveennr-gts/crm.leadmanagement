@@ -36,9 +36,6 @@ namespace LeadManagement
                     if (curLoginUserAgents == null)
                         Session["CRM_LoginUser_Agents"] = curLoginUser.GetAgents();
                 }
-                    
-           
-
         }
 
         protected void Page_Load(object sender, EventArgs e)

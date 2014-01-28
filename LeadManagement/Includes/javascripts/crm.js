@@ -27,12 +27,12 @@ $.fn.deserializeJSON = function (json) {
 
 //Loads handlebars template via ajax -- Brian / Yan
 (function ($) {
-    var handlebars_templates = {};
+    var mustache_templates = {};
 
     $.fn.getTemplateAjax = function (params) {
         options = $.extend({}, $.fn.getTemplateAjax.dafaults, params);
 
-        var template = handlebars_templates[params.template];
+        var template = mustache_templates[params.template];
 
         if (!template) {
             $.ajax({
@@ -40,16 +40,16 @@ $.fn.deserializeJSON = function (json) {
                 dataType: "text",
                 async: false,
                 success: function (data) {
-                    handlebars_templates[params.template] = template = Handlebars.compile(data);
+                    mustache_templates[params.template] = template = data;
                 }
             });
         }
 
-        return template(params.data);
+        return Mustache.render(template, params.data);
     };
 
     $.fn.getTemplateAjax.dafaults = {
-        path: "/includes/modal/",
+        path: "/includes/templates/",
         extension: ".tpl",
         callback: $.noop
     };
@@ -255,7 +255,7 @@ var ModalManager = {
 
     // Load modal from template
     loadModal: function (name, context, defaults, callback) {
-        var modalHtml = $.fn.getTemplateAjax({ template: name, data: context });
+        var modalHtml = $.fn.getTemplateAjax({ template: name, data: context, path: "/includes/modals/"});
         var modal = $(modalHtml);
 
         if (name in this.modals)
@@ -370,54 +370,59 @@ var api = new function () {
     var accessToken = "";
     
     this.getAccounts = function(callback) {
-        apiRequest("/includes/ajax/misc.aspx", "GetAccounts", { }, callback);
+        apiRequest("/ajax/misc.aspx", "GetAccounts", { }, callback);
     };
     this.logoutUser = function(callback) {
-        apiRequest("/includes/ajax/auth.aspx", "Logout", { }, callback);
+        apiRequest("/ajax/auth.aspx", "Logout", { }, callback);
     };
     this.loginUser = function(formData, callback) {
-        apiRequest("/includes/ajax/auth.aspx", "Login", formData, callback);
+        apiRequest("/ajax/auth.aspx", "Login", formData, callback);
     };
 
     this.getLeads = function(callback)
     {
-        apiRequest("/includes/ajax/leads.aspx", "ViewAll", { }, callback);
+        apiRequest("/ajax/leads.aspx", "ViewAll", { }, callback);
     };
 
+    this.getListings = function(callback)
+    {
+        apiRequest("/ajax/listings.aspx", "ViewAll", {}, callback);
+    }
+
     this.getLeadDetail = function (idLead, callback) {
-        apiRequest("/includes/ajax/leads.aspx", "Detail", { "idlead": idLead }, callback);
+        apiRequest("/ajax/leads.aspx", "Detail", { "idlead": idLead }, callback);
     };
 
     this.getAgents = function(callback) {
-        apiRequest("/includes/ajax/user.aspx", "ViewAll",{}, callback);
+        apiRequest("/ajax/user.aspx", "ViewAll",{}, callback);
     };
     
     this.getLeadMessage = function (callback) {
-        apiRequest("/includes/ajax/stats.aspx", "GetLeadMessage", {}, callback);
+        apiRequest("/ajax/stats.aspx", "GetLeadMessage", {}, callback);
     };
 
     this.getLeadCount = function(callback) {
-         apiRequest("/includes/ajax/stats.aspx", "GetLeadCount", {}, callback);
+         apiRequest("/ajax/stats.aspx", "GetLeadCount", {}, callback);
     };
     
      this.createLead = function (formData, callback) {
-        apiRequest("/includes/ajax/leads.aspx", "CreateLead", formData, callback);
+        apiRequest("/ajax/leads.aspx", "CreateLead", formData, callback);
     };
 
     this.updateLead = function (idLead, formData, callback) {
         params = $.extend({}, { "idlead": idLead }, formData);
-        apiRequest("/includes/ajax/leads.aspx", "UpdateLead", params, callback);
+        apiRequest("/ajax/leads.aspx", "UpdateLead", params, callback);
     };
 
     this.reassignLead = function (idLead, formData, callback) {
         params = $.extend({}, { "idlead": idLead }, formData);
-        apiRequest("/includes/ajax/leads.aspx", "ReassignLead", params, callback);
+        apiRequest("/ajax/leads.aspx", "ReassignLead", params, callback);
     };
 
     this.addLeadActivity = function(idLead, idAgent, formData, callback) {
     
         params = $.extend({}, { "idlead": idLead, "idagent":idAgent }, formData);
-        apiRequest("/includes/ajax/leads.aspx", "AddLeadActivity", params, callback);
+        apiRequest("/ajax/leads.aspx", "AddLeadActivity", params, callback);
     };
 
     function apiRequest(url, action, params, callback) {

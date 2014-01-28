@@ -64,7 +64,7 @@
 </div>
 
 <script id="latest-messages-template" type="text/x-handlebars-template">
-    {{#each message}}
+    {{#message}}
     <div class="box-section news with-icons">
       <div class="avatar blue"><i class="icon-user"></i></div>
       <div class="news-time">{{Date}}</div>
@@ -75,7 +75,7 @@
         </div>
       </div>
     </div>
-    {{/each}}
+    {{/message}}
 </script>
             
 <script type="text/javascript">
@@ -119,22 +119,12 @@
    function initLatestMessagesTemplate() {
 
         var source = $("#latest-messages-template").html();
-        var template = Handlebars.compile(source);
 
         api.getLeadMessage(function (result) {
             var context = { message: result };
-            Handlebars.registerHelper('Date', function () {
-                    var date = this.DateCreated.split(" ")[0].split("/");
-                    var month = ["", "jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
-                    var day = (date[1].length == 1) ? "0" + date[1] : date[1];
-                    month = month[date[0]];
-                
-                    return new Handlebars.SafeString("<span>" + day + "</span>" + month);
-                });
 
-                $("#latestMessages").html(template(context));
-                $("#mesNum").html(result.length);
-                
+            $("#latestMessages").html(Mustache.render(source, context));
+            $("#mesNum").html(result.length);                
         });
  
     }

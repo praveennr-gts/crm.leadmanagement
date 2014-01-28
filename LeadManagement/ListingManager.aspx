@@ -74,14 +74,11 @@
             "bLengthChange": false,
             "sPaginationType": "full_numbers",
             "sDom": "<\"table-header\"fl>t<\"table-footer\"ip>",
-            "bServerSide": false,
-            "sAjaxSource": "/Includes/ajax/listings.aspx",
+            "sAjaxSource": "",
             "fnServerData": function (sSource, aoData, fnCallback) {
-                $.getJSON(sSource, aoData, function (json) {
-                    map = {};
-                    map["aaData"] = json;
-                    fnCallback(map);
-                })
+                api.getListings(function (result) {
+                    fnCallback({ "aaData": result });
+                });
             },
             "aoColumns": [
                 { "mData": null, "sWidth": "40px" },
