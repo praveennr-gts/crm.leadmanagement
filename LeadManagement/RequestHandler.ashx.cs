@@ -25,15 +25,19 @@ namespace LeadManagement
 
             LoginUser curLoginUser = (context.Session["CRM_LoginUser"] != null) ? (LoginUser)(context.Session["CRM_LoginUser"]) : null;
 
+            config["View"] = context.Request["view"] + "View";
+
             if (curLoginUser == null)
             {
-                config["LoginUser"] = "";
-                config["View"] = "HomeView";
+                if (config["View"] != "HomeView")
+                {
+                    context.Response.Redirect(DEFAULT_LOGIN_PAGE, true);
+                    return;
+                }
             }
             else
             {
-                config["LoginUser"] = curLoginUser.Name;
-                config["View"] = context.Request["view"] + "View";
+                config["LoginUser"] = curLoginUser.Name;                
                 config["Option"] = string.Format("{{idLead: '{0}'}}", context.Request["id"]);
             };
 
