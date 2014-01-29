@@ -1,11 +1,17 @@
 ﻿var app = app || {};
 
-var UtilityManager = new function() {
-    this.formatView = function(view) {
+var UtilityManager = new function () {
+    this.formatView = function (view) {
         view.$(".chzn-select").select2();
         view.$('.icheck').iCheck({
             checkboxClass: 'icheckbox_flat-aero',
             radioClass: 'iradio_flat-aero'
+        });
+
+        var activeOpt = $.trim($("#breadcrumbs > div:eq(1)").text());
+        $(".primary-sidebar ul li").each(function () {
+            var a = $.trim($(this).text());
+            if (a == activeOpt) { $(this).addClass("active"); }
         });
     };
 };
@@ -108,6 +114,7 @@ app.DashboardView = Backbone.View.extend({
     render: function () {
         this.$el.html($.fn.getTemplateAjax({ template: "Dashboard", data: { LoginUser: app.curUserDisplayName} }));
 
+        UtilityManager.formatView(this);
         //initialize message template
         api.getLeadMessage(function (result) {
             var context = {
@@ -341,6 +348,8 @@ app.ListingManagerView = Backbone.View.extend({
     render: function () {
         this.$el.html($.fn.getTemplateAjax({ template: "ListingManager", data: { LoginUser: app.curUserDisplayName} }));
 
+        UtilityManager.formatView(this);
+
         this.myListings = $("#myListings table").dataTable({
             "bJQueryUI": false,
             "bAutoWidth": false,
@@ -400,7 +409,11 @@ app.LeadDetailView = Backbone.View.extend({
     },
     render: function () {
         this.$el.html($.fn.getTemplateAjax({ template: "LeadDetail" }));
+
+        UtilityManager.formatView(this);
+
         this.loadLeadData();
+
         return this;
     },
     events: {

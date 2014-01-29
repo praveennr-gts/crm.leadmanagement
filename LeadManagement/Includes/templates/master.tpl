@@ -99,13 +99,6 @@
             });
         });
 
-        //highlight the current page on side navigation
-        var activeOpt = $.trim($("#breadcrumbs > div:eq(1)").text());
-        $(".primary-sidebar ul li").each(function () {
-            var a = $.trim($(this).text());
-            if (a == activeOpt) { $(this).addClass("active"); }
-        });
-
         $(".primary-sidebar li a").click(function () {
             var view = $(this).data("ref");
             NavigationManager.navigateTo(view);
