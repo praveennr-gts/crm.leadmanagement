@@ -158,6 +158,15 @@ app.DashboardView = Backbone.View.extend({
         });
 
         return this;
+    },
+
+    events: {
+        "click .btn-lead-detail": "navigateToDetail"
+    },
+
+    navigateToDetail: function (e) {
+        var id = $(e.target).data("id");
+        NavigationManager.navigateToDetail("LeadDetail", id);        
     }
 });
 
