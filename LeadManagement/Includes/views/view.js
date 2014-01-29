@@ -386,14 +386,34 @@ app.LeadDetailView = Backbone.View.extend({
 
     initialize: function (option) {
         this.idLead = option.idLead;
-        console.log(this.idLead);
+        this.initLeadAction();
+
     },
-
     render: function () {
-
         this.$el.html($.fn.getTemplateAjax({ template: "LeadDetail" }));
-
+        this.loadLeadData();
+        return this;
+    },
+    events: {
+        "click #toolBar #btnEdit": "processLead",
+        "click #toolBar .activity": "processActivity"
+    },
+    initLeadAction: function () {
+        api.getAgents(function (result) {
+            var context = { "title": "Reassing Leads", "agents": result };
+            ModalManager.loadModal('modal-reassign', context);
+        });
+        ModalManager.loadModal('modal-lead', { "title": "Edit Details" });
+    },
+    loadLeadData: function () {
+        //TODO: REVIEW 
+        //TODO: BRIAN - the leadContext is a view property; to assign the value of ajax returned resutl
+        //TODO: I first passed the context of view (me) and then assign the value (line#413  me.leadContext = result;)
+        //TODO: but if i don't assign it back to view the value is null after we exit this function
+        
+        var me = this;
         api.getLeadDetail(this.idLead, function (result) {
+            me.leadContext = result;
             if (result.Valid) {
                 var leadhtml = $.fn.getTemplateAjax({ path: "/includes/templates/misc/", template: "lead", data: result });
                 $("#dataLead").html(leadhtml);
@@ -403,8 +423,66 @@ app.LeadDetailView = Backbone.View.extend({
             }
 
         });
-
-        return this;
+        this.leadContext = me.leadContext;
     },
-    events: {}
+    processLead: function (e) {
+        var name = this.leadContext.Name;
+        var email = this.leadContext.Email;
+        var phone = this.leadContext.Phone;
+        var lastActive = this.leadContext.LastActive;
+        var me = this;
+        var modal = ModalManager.getModal(
+                'modal-lead',
+                { "Name": name, "Email": email, "Phone": phone, "Comments": "", "LastActive": lastActive },
+                function (formData, modalComplete) {
+                    api.updateLead(me.idLead, formData, function (result) {
+                        modalComplete(result);
+                        me.loadLeadData();
+                    });
+                }
+        );
+        modal.modal("show");
+    },
+    processActivity: function (e) {
+        var context = {};
+        var modal = null;
+        var activitytype = $(e.target).closest(".activity").data("type");
+        var idLead = this.idLead;
+        var idAgent = this.leadContext.ContactIdAgent;
+        var me = this;
+
+        switch (activitytype) {
+            case ActivityTypeEnum.REASSIGNLEAD:
+                modal = ModalManager.getModal(
+                    "modal-reassign",
+                    { "idagent": idAgent },
+                    function (formData, modalComplete) {
+                        api.reassignLead(idLead, formData, function (result) {
+                            modalComplete(result);
+                            me.loadLeadData();
+                        });
+                    });
+                break;
+            case ActivityTypeEnum.ADDNOTE:
+                context = { title: 'Add Notes', commentsLabel: "Notes", showActivityTypeDropdown: false };
+                break;
+            default:
+                context = { title: 'Add Activity', commentsLabel: "Comments", showActivityTypeDropdown: true };
+                break;
+        }
+
+        modal = modal || ModalManager.loadModal(
+                'modal-activity',
+                context,
+                { "activitytype": activitytype },
+                function (formData, modalComplete) {
+                    api.addLeadActivity(idLead, idAgent, formData, function (result) {
+                        modalComplete(result);
+                        me.loadLeadData();
+                    });
+                });
+
+        modal.modal("show");
+
+    }
 });
