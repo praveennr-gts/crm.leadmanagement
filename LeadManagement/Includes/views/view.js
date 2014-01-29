@@ -423,6 +423,7 @@ app.LeadDetailView = Backbone.View.extend({
             }
 
         });
+        //TODO: assign it back to this (view)
         this.leadContext = me.leadContext;
     },
     processLead: function (e) {
