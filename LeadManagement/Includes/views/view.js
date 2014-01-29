@@ -418,7 +418,11 @@ app.LeadDetailView = Backbone.View.extend({
     },
     events: {
         "click #toolBar #btnEdit": "processLead",
-        "click #toolBar .activity": "processActivity"
+        "click #toolBar .activity": "processActivity",
+        "click .btn-lead-manager": "navigateToLeadManager"
+    },
+    navigateToLeadManager: function (e) {
+        NavigationManager.navigateTo("LeadManager");
     },
     initLeadAction: function () {
         api.getAgents(function (result) {

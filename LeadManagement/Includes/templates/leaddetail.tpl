@@ -19,7 +19,7 @@
             </div>
       
             <div class="breadcrumb-button">
-                <a href="/leadmanager.aspx"><span class="breadcrumb-label"><i class="icon-user"></i> Leads</span></a>
+                <a class="btn-lead-manager"><span class="breadcrumb-label"><i class="icon-user"></i> Leads</span></a>
                 <span class="breadcrumb-arrow"><span></span></span>
             </div>
 
