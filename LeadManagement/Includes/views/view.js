@@ -405,12 +405,8 @@ app.LeadDetailView = Backbone.View.extend({
         });
         ModalManager.loadModal('modal-lead', { "title": "Edit Details" });
     },
+    
     loadLeadData: function () {
-        //TODO: REVIEW 
-        //TODO: BRIAN - the leadContext is a view property; to assign the value of ajax returned resutl
-        //TODO: I first passed the context of view (me) and then assign the value (line#413  me.leadContext = result;)
-        //TODO: but if i don't assign it back to view the value is null after we exit this function
-        
         var me = this;
         api.getLeadDetail(this.idLead, function (result) {
             me.leadContext = result;
@@ -423,9 +419,8 @@ app.LeadDetailView = Backbone.View.extend({
             }
 
         });
-        //TODO: assign it back to this (view)
-        this.leadContext = me.leadContext;
     },
+
     processLead: function (e) {
         var name = this.leadContext.Name;
         var email = this.leadContext.Email;
@@ -444,6 +439,7 @@ app.LeadDetailView = Backbone.View.extend({
         );
         modal.modal("show");
     },
+
     processActivity: function (e) {
         var context = {};
         var modal = null;
