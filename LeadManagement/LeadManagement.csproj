@@ -69,7 +69,7 @@
     <Content Include="Includes\js\libs\jquery.js" />
     <Content Include="Includes\js\libs\mustache.js" />
     <Content Include="Includes\js\libs\require.js" />
-    <Content Include="Includes\js\main.js" />
+    <Content Include="Includes\js\remote\api.js" />
     <Content Include="Includes\js\views\common.js" />
     <Content Include="Includes\js\views\dashboardview.js" />
     <Content Include="Includes\js\views\homeview.js" />
@@ -178,9 +178,6 @@
     <Content Include="Includes\fonts\FontAwesome.otf" />
   </ItemGroup>
   <ItemGroup>
-    <None Include="Includes\modals\modal-reassign.tpl" />
-    <None Include="Includes\modals\modal-activity.tpl" />
-    <None Include="Includes\modals\modal-lead.tpl" />
     <None Include="Includes\templates\dashboard.tpl" />
     <None Include="Includes\templates\home.tpl" />
     <None Include="Includes\templates\leaddetail.tpl" />
@@ -191,6 +188,9 @@
     <None Include="Includes\templates\misc\lead.tpl" />
     <None Include="Includes\templates\misc\message.tpl" />
     <None Include="Includes\templates\misc\portfolio.tpl" />
+    <None Include="Includes\templates\modals\modal-activity.tpl" />
+    <None Include="Includes\templates\modals\modal-lead.tpl" />
+    <None Include="Includes\templates\modals\modal-reassign.tpl" />
     <None Include="InternalTemplates\IndexListing.nustache" />
     <Content Include="packages.config" />
     <Content Include="RequestHandler.ashx" />
