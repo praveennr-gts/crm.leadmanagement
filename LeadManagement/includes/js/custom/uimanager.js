@@ -16,7 +16,7 @@
         });
     };
 
-    UIManager.setupNavbar = function(){
+    UIManager.setupNavbar = function (view) {
         $("#Logout").on("click", function () {
             api.logoutUser(function (result) {
                 if (result.success) {
@@ -33,11 +33,29 @@
         $(".primary-sidebar li a").click(function () {
             var view = $(this).data("ref");
             UIManager.navigateTo(view);
-        });         
-    }    
+        });
 
-    UIManager.navigateTo = function(view) {
-        window.location = "/" + view;
+        UIManager.subview = view;
+    }
+
+    UIManager.masterView = null;
+    UIManager.subview = null;
+
+    UIManager.navigateTo = function (view) {
+        //TODO: modify - new config should be taken to maintain mobile vs browser 
+        //window.location = "/" + view;
+
+        view = view + "View";
+        if (UIManager.masterView) {
+            UIManager.subview.remove();
+            UIManager.masterView.render({ view: view , LoginUser: "Irina" });
+        }
+        else {
+            require(["./views/masterview"], function (View) {
+                var options = { view: view };
+                UIManager.masterView = new View(options);
+            });
+        }
     };
 
     UIManager.navigateToDetail = function(view, id) {

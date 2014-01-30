@@ -35,6 +35,7 @@ namespace LeadManagement
                     context.Response.Redirect(DEFAULT_LOGIN_PAGE, true);
                     return;
                 }
+                config["options"] = "{}";
             }
             else
             {
@@ -53,9 +54,11 @@ namespace LeadManagement
 
             context.Response.Write(
                 Nustache.Core.Render.FileToString(
-                    System.Web.HttpContext.Current.Server.MapPath("~/Includes/templates/master.tpl"),
+                    System.Web.HttpContext.Current.Server.MapPath("index.html"),
                     config)
             );
+            
+           
         }
     }
 }
