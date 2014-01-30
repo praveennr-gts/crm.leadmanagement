@@ -35,7 +35,7 @@ define(["uimanager", "api", "backbone"], function(UIManager, api)
             api.getLeadDetail(this.idLead, function (result) {
                 me.leadContext = result;
                 if (result.Valid) {
-                    var leadhtml = $.fn.getTemplateAjax({ path: "/includes/templates/misc/", template: "lead", data: result });
+                    var leadhtml = UIManager.getTemplate({ path: "/includes/templates/misc/", template: "lead", data: result });
                     $("#dataLead").html(leadhtml);
                 }
                 else {
