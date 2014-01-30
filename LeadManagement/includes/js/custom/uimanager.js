@@ -1,0 +1,154 @@
+﻿define(["mustache"], function(Mustache)
+{
+    var UIManager = {};
+
+    UIManager.formatView = function (view) {
+        view.$(".chzn-select").select2();
+        view.$('.icheck').iCheck({
+            checkboxClass: 'icheckbox_flat-aero',
+            radioClass: 'iradio_flat-aero'
+        });
+
+        var activeOpt = $.trim($("#breadcrumbs > div:eq(1)").text());
+        $(".primary-sidebar ul li").each(function () {
+            var a = $.trim($(this).text());
+            if (a == activeOpt) { $(this).addClass("active"); }
+        });
+    };
+
+    UIManager.setupNavbar = function(){
+        $("#Logout").on("click", function () {
+            api.logoutUser(function (result) {
+                if (result.success) {
+                    window.location = "/home.aspx";
+                } else {
+                    Growl.error({
+                        title: "Logot Error",
+                        text: "User Logout failed. Please retry."
+                    });
+                }
+            });
+        });
+
+        $(".primary-sidebar li a").click(function () {
+            var view = $(this).data("ref");
+            UIManager.navigateTo(view);
+        });         
+    }    
+
+    UIManager.navigateTo = function(view) {
+        window.location = "/" + view;
+    };
+
+    UIManager.navigateToDetail = function(view, id) {
+        window.location = "/" + view + "/" + id;
+    };
+    
+    UIManager.resizeTables = function (target, arr) {        
+        for (var i = 0; i < arr.length; i++) {
+            target.fnSetColumnVis(arr[i], ($(window).width() > 767));
+        }       
+    };
+
+    UIManager.getTemplate = function(params){
+        return getTemplateAjax(params);
+    }
+
+    var modals = {};
+
+    // Load existing modals
+    UIManager.getModal = function (name, defaults, callback) {
+        //remove all event listener on .btn-once -- for reusable modal only.
+        
+        var modal = modals[name];
+        if (modal) {
+            modal.find(".btn-once").off();
+            setupModal(modal, defaults, callback);
+        }
+
+        return modal;
+    };
+
+    // Load modal from template
+    UIManager.loadModal = function (name, context, defaults, callback) {
+        var modalHtml = getTemplateAjax({ template: name, data: context, path: "/includes/templates/modals/"});
+        var modal = $(modalHtml);
+
+        if (name in modals)
+            modals[name].remove();
+
+        modals[name] = modal;
+        $("body").append(modal);
+
+        modal.find(".chzn-select").select2();
+        modal.find(".uniform").uniform();
+
+        setupModal(modal, defaults, callback);
+
+        return modal;
+    };
+
+    function setupModal (modal, defaults, callback) {
+
+        if (defaults) {
+            modal.deserializeJSON(defaults);
+            modal.find(".chzn-select").trigger("change");
+            $.uniform.update();
+        }
+
+        if (callback) {
+            var form = modal.find("form:first");
+
+            modal.off(".modalManager");
+
+            modal.on("click.modalManager", "input,textarea", function () {
+                $(this).validationEngine('hide');
+            });
+
+            modal.on("click.modalManager", ".btn-submit", function () {
+                if (form.validationEngine("validate")) {
+                    var data = form.serializeObject();
+
+                    callback(data, function(result)
+                    {
+                        if (result.Status)
+                            Growl.success({ title: "Success", text: modal.data("title") + " succeeded" });
+                        else
+                            Growl.error({ title: "Error", text: modal.data("title") + " failed. Please retry." });
+
+                        modal.modal('hide');
+                    });
+                }
+            });
+        }
+    };
+
+    var mustache_templates = {};
+
+    var defaults = {
+        path: "/includes/templates/",
+        extension: ".tpl",
+        callback: $.noop
+    };
+
+    function getTemplateAjax (params) {
+        options = $.extend({}, defaults, params);
+
+        var template = mustache_templates[params.template];
+
+        if (!template) {
+            $.ajax({
+                url: options.path + params.template + options.extension,
+                dataType: "text",
+                async: false,
+                success: function (data) {
+                    mustache_templates[params.template] = template = data;
+                }
+            });
+        };
+
+        return Mustache.render(template, params.data);
+    };
+
+    return UIManager;
+});

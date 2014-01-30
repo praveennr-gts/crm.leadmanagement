@@ -1,0 +1,110 @@
+define(["uimanager", "api", "backbone"], function(UIManager, api)
+{
+    return Backbone.View.extend({
+        el: "#mainContentView",
+
+        initialize: function (options) {
+            this.idLead = options.idLead;
+            this.initLeadAction();
+            this.render(options)
+        },
+
+        render: function (options) {
+            this.$el.html(UIManager.getTemplate({ template: "LeadDetail", data: options}));
+
+            UIManager.formatView(this);
+
+            this.loadLeadData();
+
+            return this;
+        },
+        events: {
+            "click #toolBar #btnEdit": "processLead",
+            "click #toolBar .activity": "processActivity"
+        },
+        initLeadAction: function () {
+            api.getAgents(function (result) {
+                var context = { "title": "Reassing Leads", "agents": result };
+                UIManager.loadModal('modal-reassign', context);
+            });
+            UIManager.loadModal('modal-lead', { "title": "Edit Details" });
+        },
+        
+        loadLeadData: function () {
+            var me = this;
+            api.getLeadDetail(this.idLead, function (result) {
+                me.leadContext = result;
+                if (result.Valid) {
+                    var leadhtml = $.fn.getTemplateAjax({ path: "/includes/templates/misc/", template: "lead", data: result });
+                    $("#dataLead").html(leadhtml);
+                }
+                else {
+                    $("#dataLead").html("Invalid Lead");
+                }
+
+            });
+        },
+
+        processLead: function (e) {
+            var name = this.leadContext.Name;
+            var email = this.leadContext.Email;
+            var phone = this.leadContext.Phone;
+            var lastActive = this.leadContext.LastActive;
+            var me = this;
+            var modal = UIManager.getModal(
+                    'modal-lead',
+                    { "Name": name, "Email": email, "Phone": phone, "Comments": "", "LastActive": lastActive },
+                    function (formData, modalComplete) {
+                        api.updateLead(me.idLead, formData, function (result) {
+                            modalComplete(result);
+                            me.loadLeadData();
+                        });
+                    }
+            );
+            modal.modal("show");
+        },
+
+        processActivity: function (e) {
+            var context = {};
+            var modal = null;
+            var activitytype = $(e.target).closest(".activity").data("type");
+            var idLead = this.idLead;
+            var idAgent = this.leadContext.ContactIdAgent;
+            var me = this;
+
+            switch (activitytype) {
+                case ActivityTypeEnum.REASSIGNLEAD:
+                    modal = UIManager.getModal(
+                        "modal-reassign",
+                        { "idagent": idAgent },
+                        function (formData, modalComplete) {
+                            api.reassignLead(idLead, formData, function (result) {
+                                modalComplete(result);
+                                me.loadLeadData();
+                            });
+                        });
+                    break;
+                case ActivityTypeEnum.ADDNOTE:
+                    context = { title: 'Add Notes', commentsLabel: "Notes", showActivityTypeDropdown: false };
+                    break;
+                default:
+                    context = { title: 'Add Activity', commentsLabel: "Comments", showActivityTypeDropdown: true };
+                    break;
+            }
+
+            modal = modal || UIManager.loadModal(
+                    'modal-activity',
+                    context,
+                    { "activitytype": activitytype },
+                    function (formData, modalComplete) {
+                        api.addLeadActivity(idLead, idAgent, formData, function (result) {
+                            modalComplete(result);
+                            me.loadLeadData();
+                        });
+                    });
+
+            modal.modal("show");
+
+        }
+    });
+});
