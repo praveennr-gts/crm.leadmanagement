@@ -59,14 +59,23 @@
     <Reference Include="System.Web.ApplicationServices" />
   </ItemGroup>
   <ItemGroup>
-    <Content Include="dashboard.aspx" />
     <Content Include="ajax\misc.aspx" />
     <Content Include="ajax\stats.aspx" />
-    <Content Include="Includes\javascripts\backbone-min.js" />
-    <Content Include="Includes\javascripts\mustache.js" />
-    <Content Include="Includes\views\view.js" />
-    <Content Include="LeadDetail.aspx" />
-    <Content Include="Home.aspx" />
+    <Content Include="Includes\css\application.css" />
+    <Content Include="Includes\css\crm.css" />
+    <Content Include="Includes\js\custom\crm.js" />
+    <Content Include="Includes\js\libs\application.js" />
+    <Content Include="Includes\js\libs\backbone-min.js" />
+    <Content Include="Includes\js\libs\jquery.js" />
+    <Content Include="Includes\js\libs\mustache.js" />
+    <Content Include="Includes\js\libs\require.js" />
+    <Content Include="Includes\js\main.js" />
+    <Content Include="Includes\js\views\common.js" />
+    <Content Include="Includes\js\views\dashboardview.js" />
+    <Content Include="Includes\js\views\homeview.js" />
+    <Content Include="Includes\js\views\leaddetailview.js" />
+    <Content Include="Includes\js\views\leadmanagerview.js" />
+    <Content Include="Includes\js\views\listingmanagerview.js" />
     <Content Include="Global.asax" />
     <Content Include="ajax\user.aspx" />
     <Content Include="ajax\auth.aspx" />
@@ -83,13 +92,10 @@
     <Content Include="Includes\images\select2-spinner.gif" />
     <Content Include="Includes\images\select2.png" />
     <Content Include="Includes\images\select2x2.png" />
-    <Content Include="Includes\javascripts\application.js" />
-    <Content Include="Includes\javascripts\crm.js" />
-    <Content Include="Includes\stylesheets\application.css" />
-    <Content Include="Includes\stylesheets\crm.css" />
-    <Content Include="LeadManager.aspx" />
-    <Content Include="ListingManager.aspx" />
-    <Content Include="Web.config" />
+    <Content Include="index.html" />
+    <Content Include="Web.config">
+      <SubType>Designer</SubType>
+    </Content>
     <Content Include="Web.Debug.config">
       <DependentUpon>Web.config</DependentUpon>
     </Content>
@@ -104,10 +110,6 @@
     <Compile Include="Base\BasePage.cs">
       <SubType>ASPXCodeBehind</SubType>
     </Compile>
-    <Compile Include="dashboard.aspx.cs">
-      <DependentUpon>dashboard.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
     <Compile Include="ajax\misc.aspx.cs">
       <DependentUpon>misc.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
@@ -119,14 +121,6 @@
     <Compile Include="InternalClasses\Activity.cs" />
     <Compile Include="InternalClasses\ContactListing.cs" />
     <Compile Include="InternalClasses\LatestLeadMessage.cs" />
-    <Compile Include="LeadDetail.aspx.cs">
-      <DependentUpon>LeadDetail.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="Home.aspx.cs">
-      <DependentUpon>Home.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
     <Compile Include="Enums\Enums.cs" />
     <Compile Include="ajax\user.aspx.cs">
       <DependentUpon>user.aspx</DependentUpon>
@@ -161,34 +155,15 @@
     <Compile Include="InternalClasses\Listing.cs" />
     <Compile Include="InternalClasses\ListingController.cs" />
     <Compile Include="InternalClasses\SavedEntry.cs" />
-    <Compile Include="LeadManager.aspx.cs">
-      <DependentUpon>LeadManager.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="ListingManager.aspx.cs">
-      <DependentUpon>ListingManager.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="RequestHandler.ashx.cs">
       <DependentUpon>RequestHandler.ashx</DependentUpon>
-    </Compile>
-    <Compile Include="Site.Master.cs">
-      <DependentUpon>Site.Master</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="Site.Master.designer.cs">
-      <DependentUpon>Site.Master</DependentUpon>
     </Compile>
     <Compile Include="Utilities\LeadManagementHelper.cs" />
     <Compile Include="Utilities\MailUtility.cs" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />
-    <Folder Include="ErrorLog\" />
-  </ItemGroup>
-  <ItemGroup>
-    <Content Include="Site.Master" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\LeadCore\LeadCore.csproj">

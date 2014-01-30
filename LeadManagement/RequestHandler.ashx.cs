@@ -13,6 +13,7 @@ namespace LeadManagement
     public class RequestHandlerashx : IHttpHandler, IReadOnlySessionState
     {
         protected string DEFAULT_LOGIN_PAGE = "/Home";
+        protected string DEFAULT_LANDING_PAGE = "/Dashboard";
 
         public bool IsReusable
         {
@@ -25,11 +26,11 @@ namespace LeadManagement
 
             LoginUser curLoginUser = (context.Session["CRM_LoginUser"] != null) ? (LoginUser)(context.Session["CRM_LoginUser"]) : null;
 
-            config["View"] = context.Request["view"] + "View";
+            config["view"] = context.Request["view"] + "View";
 
             if (curLoginUser == null)
             {
-                if (config["View"] != "HomeView")
+                if (config["view"] != "HomeView")
                 {
                     context.Response.Redirect(DEFAULT_LOGIN_PAGE, true);
                     return;
@@ -37,8 +38,17 @@ namespace LeadManagement
             }
             else
             {
-                config["LoginUser"] = curLoginUser.Name;                
-                config["Option"] = string.Format("{{idLead: '{0}'}}", context.Request["id"]);
+                if (config["view"] == "HomeView")
+                {
+                    context.Response.Redirect(DEFAULT_LANDING_PAGE, true);
+                    return;
+                }
+                    
+                config["LoginUser"] = curLoginUser.Name;
+                config["options"] = LeadManagementHelper.Serialize(new Dictionary<string, string>(){
+                    {"idLead", context.Request["id"]},
+                    {"curUser", curLoginUser.Name}
+                });
             };
 
             context.Response.Write(
