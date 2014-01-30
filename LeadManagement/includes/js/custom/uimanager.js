@@ -1,4 +1,4 @@
-﻿define(["mustache"], function(Mustache)
+﻿define(["mustache", "api"], function(Mustache, api)
 {
     var UIManager = {};
 
@@ -20,7 +20,7 @@
         $("#Logout").on("click", function () {
             api.logoutUser(function (result) {
                 if (result.success) {
-                    window.location = "/home.aspx";
+                    window.location = "/home";
                 } else {
                     Growl.error({
                         title: "Logot Error",
