@@ -1,6 +1,6 @@
-define(function(){
+define(['module'], function(module){
     // service url will change depending on web / mobile
-    var host = "";
+    var host = module.config().host;
     var accessToken = "";
     var api = {};
 

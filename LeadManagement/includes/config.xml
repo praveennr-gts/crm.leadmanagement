@@ -1,0 +1,36 @@
+<?xml version='1.0' encoding='utf-8'?>
+<widget id="net.gabriels.leadmanagement" version="0.0.1" xmlns="http://www.w3.org/ns/widgets" xmlns:gap="http://phonegap.com/ns/1.0">
+    <name>LeadManagement</name>
+    <description>
+        Lead Management Mobile Application From Gabriels Technology Solution
+    </description>
+    <author email="cyzhang@gabriels.net" href="http://www.gabriels.net">
+        GTS - CRM Team
+    </author>
+	
+	<icon src="icon/72x72.png" width="72" height="72"/>
+	
+    <feature name="http://api.phonegap.com/1.0/device" />
+	<feature name="http://api.phonegap.com/1.0/notification"/> 
+	
+	<preference name="orientation" value="default" />
+	<preference name="fullscreen" value="true" />
+    <preference name="target-device" value="universal" />    
+    <preference name="webviewbounce" value="true" />
+    <preference name="prerendered-icon" value="true" />
+    <preference name="stay-in-webview" value="false" />
+    <preference name="ios-statusbarstyle" value="black-opaque" />
+    <preference name="detect-data-types" value="true" />
+    <preference name="exit-on-suspend" value="false" />
+    <preference name="show-splash-screen-spinner" value="true" />
+    <preference name="auto-hide-splash-screen" value="true" />
+    <preference name="disable-cursor" value="false" />
+    <preference name="android-minSdkVersion" value="7" />
+    <preference name="android-installLocation" value="auto" />
+	
+	<access origin="*" />
+	
+    <plugin name="Storage" value="org.apache.cordova.Storage" />
+	
+    <preference name="permissions" value="none" />   
+</widget>

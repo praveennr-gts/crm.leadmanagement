@@ -1,5 +1,7 @@
-﻿define(["mustache", "api"], function(Mustache, api)
+﻿define(["mustache", "api", "module"], function(Mustache, api, module)
 {
+    var tplBaseUrl = module.config().tplBaseUrl;
+
     var UIManager = {};
 
     UIManager.formatView = function (view) {
@@ -17,24 +19,27 @@
     };
 
     UIManager.setupNavbar = function (view) {
-        $("#Logout").on("click", function () {
-            api.logoutUser(function (result) {
-                if (result.success) {
-                    window.location = "/home";
-                } else {
-                    Growl.error({
-                        title: "Logot Error",
-                        text: "User Logout failed. Please retry."
-                    });
-                }
+        if (!UIManager.subview) // Master page first render
+        {
+            $("#Logout").on("click", function () {
+                api.logoutUser(function (result) {
+                    if (result.success) {
+                        UIManager.navigateTo("Home");
+                    } else {
+                        Growl.error({
+                            title: "Logot Error",
+                            text: "User Logout failed. Please retry."
+                        });
+                    }
+                });
             });
-        });
 
-        $(".primary-sidebar li a").click(function () {
-            var view = $(this).data("ref");
-            UIManager.navigateTo(view);
-        });
-
+            $(".primary-sidebar li a").click(function () {
+                var view = $(this).data("ref");
+                UIManager.navigateTo(view);
+            });
+        }
+        
         UIManager.subview = view;
     }
 
@@ -89,7 +94,7 @@
 
     // Load modal from template
     UIManager.loadModal = function (name, context, defaults, callback) {
-        var modalHtml = getTemplateAjax({ template: name, data: context, path: "/includes/templates/modals/"});
+        var modalHtml = getTemplateAjax({ template: name, data: context, path: "modals/"});
         var modal = $(modalHtml);
 
         if (name in modals)
@@ -144,7 +149,7 @@
     var mustache_templates = {};
 
     var defaults = {
-        path: "/includes/templates/",
+        path: "",
         extension: ".tpl",
         callback: $.noop
     };
@@ -156,7 +161,7 @@
 
         if (!template) {
             $.ajax({
-                url: options.path + params.template + options.extension,
+                url: tplBaseUrl + options.path + params.template + options.extension,
                 dataType: "text",
                 async: false,
                 success: function (data) {

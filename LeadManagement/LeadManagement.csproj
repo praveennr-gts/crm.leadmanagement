@@ -63,9 +63,12 @@
     <Content Include="ajax\stats.aspx" />
     <Content Include="Includes\css\application.css" />
     <Content Include="Includes\css\crm.css" />
+    <Content Include="Includes\icon\72x72.png" />
+    <Content Include="Includes\index.html" />
+    <Content Include="Includes\js\custom\extension.js" />
+    <Content Include="Includes\js\custom\uimanager.js" />
     <Content Include="Includes\js\libs\application.js" />
-    <Content Include="Includes\js\libs\backbone-min.js" />
-    <Content Include="Includes\js\libs\jquery.js" />
+    <Content Include="Includes\js\libs\backbone.js" />
     <Content Include="Includes\js\libs\mustache.js" />
     <Content Include="Includes\js\libs\require.js" />
     <Content Include="Includes\js\remote\api.js" />
@@ -91,7 +94,6 @@
     <Content Include="Includes\images\select2.png" />
     <Content Include="Includes\images\select2x2.png" />
     <Content Include="Includes\js\views\masterview.js" />
-    <Content Include="index.html" />
     <Content Include="Web.config">
       <SubType>Designer</SubType>
     </Content>
@@ -163,7 +165,6 @@
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />
-    <Folder Include="Includes\js\custom\" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\LeadCore\LeadCore.csproj">
@@ -180,6 +181,7 @@
   <ItemGroup>
     <None Include="Includes\templates\dashboard.tpl" />
     <None Include="Includes\templates\home.tpl" />
+    <None Include="Includes\templates\index.tpl" />
     <None Include="Includes\templates\leaddetail.tpl" />
     <None Include="Includes\templates\leadmanager.tpl" />
     <None Include="Includes\templates\listingmanager.tpl" />
