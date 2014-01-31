@@ -19,26 +19,23 @@
     };
 
     UIManager.setupNavbar = function (view) {
-        if (!UIManager.subview) // Master page first render
-        {
-            $("#Logout").on("click", function () {
-                api.logoutUser(function (result) {
-                    if (result.success) {
-                        UIManager.navigateTo("Home");
-                    } else {
-                        Growl.error({
-                            title: "Logot Error",
-                            text: "User Logout failed. Please retry."
-                        });
-                    }
-                });
+        $("#Logout").on("click", function () {
+            api.logoutUser(function (result) {
+                if (result.success) {
+                    UIManager.navigateTo("Home");
+                } else {
+                    Growl.error({
+                        title: "Logot Error",
+                        text: "User Logout failed. Please retry."
+                    });
+                }
             });
+        });
 
-            $(".primary-sidebar li a").click(function () {
-                var view = $(this).data("ref");
-                UIManager.navigateTo(view);
-            });
-        }
+        $(".primary-sidebar li a").click(function () {
+            var view = $(this).data("ref");
+            UIManager.navigateTo(view);
+        });
 
         UIManager.subview = view;
     };
@@ -156,7 +153,7 @@
 
     var defaults = {
         path: "",
-        extension: ".tpl",
+        extension: ".txt",
         callback: $.noop
     };
 

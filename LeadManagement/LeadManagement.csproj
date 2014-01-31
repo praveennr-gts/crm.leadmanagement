@@ -179,20 +179,20 @@
     <Content Include="Includes\fonts\FontAwesome.otf" />
   </ItemGroup>
   <ItemGroup>
-    <None Include="Includes\templates\dashboard.tpl" />
-    <None Include="Includes\templates\home.tpl" />
-    <None Include="Includes\templates\index.tpl" />
-    <None Include="Includes\templates\leaddetail.tpl" />
-    <None Include="Includes\templates\leadmanager.tpl" />
-    <None Include="Includes\templates\listingmanager.tpl" />
-    <None Include="Includes\templates\master.tpl" />
-    <None Include="Includes\templates\misc\action.tpl" />
-    <None Include="Includes\templates\misc\lead.tpl" />
-    <None Include="Includes\templates\misc\message.tpl" />
-    <None Include="Includes\templates\misc\portfolio.tpl" />
-    <None Include="Includes\templates\modals\modal-activity.tpl" />
-    <None Include="Includes\templates\modals\modal-lead.tpl" />
-    <None Include="Includes\templates\modals\modal-reassign.tpl" />
+    <Content Include="Includes\templates\dashboard.txt" />
+    <Content Include="Includes\templates\home.txt" />
+    <Content Include="Includes\templates\index.txt" />
+    <Content Include="Includes\templates\leaddetail.txt" />
+    <Content Include="Includes\templates\leadmanager.txt" />
+    <Content Include="Includes\templates\listingmanager.txt" />
+    <Content Include="Includes\templates\master.txt" />
+    <Content Include="Includes\templates\misc\action.txt" />
+    <Content Include="Includes\templates\misc\lead.txt" />
+    <Content Include="Includes\templates\misc\message.txt" />
+    <Content Include="Includes\templates\misc\portfolio.txt" />
+    <Content Include="Includes\templates\modals\modal-activity.txt" />
+    <Content Include="Includes\templates\modals\modal-lead.txt" />
+    <Content Include="Includes\templates\modals\modal-reassign.txt" />
     <None Include="InternalTemplates\IndexListing.nustache" />
     <Content Include="packages.config" />
     <Content Include="RequestHandler.ashx" />

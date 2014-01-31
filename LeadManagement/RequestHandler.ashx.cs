@@ -51,7 +51,7 @@ namespace LeadManagement
 
             context.Response.Write(
                 Nustache.Core.Render.FileToString(
-                    System.Web.HttpContext.Current.Server.MapPath("~/includes/templates/index.tpl"),
+                    System.Web.HttpContext.Current.Server.MapPath("~/includes/templates/index.txt"),
                     new Dictionary<string, string>(){
                         {"options", LeadManagementHelper.Serialize(config)}
                     })
