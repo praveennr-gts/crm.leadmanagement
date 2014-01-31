@@ -1,7 +1,7 @@
-﻿define(["mustache", "api", "module"], function(Mustache, api, module)
-{
+﻿define(["mustache", "api", "module"], function (Mustache, api, module) {
     var tplBaseUrl = module.config().tplBaseUrl;
-
+    var env = module.config().env;
+    console.log("tplBaseUrl" + tplBaseUrl);
     var UIManager = {};
 
     UIManager.formatView = function (view) {
@@ -39,41 +39,48 @@
                 UIManager.navigateTo(view);
             });
         }
-        
+
         UIManager.subview = view;
-    }
+    };
 
     UIManager.masterView = null;
     UIManager.subview = null;
 
     UIManager.navigateTo = function (view) {
-        //TODO: modify - new config should be taken to maintain mobile vs browser 
-        //window.location = "/" + view;
-
-        view = view + "View";
-        if (UIManager.masterView) {
-            UIManager.subview.remove();
-            UIManager.masterView.render({ view: view , LoginUser: "Irina" });
-        }
-        else {
-            require(["./views/masterview"], function (View) {
-                var options = { view: view };
-                UIManager.masterView = new View(options);
-            });
-        }
-    };
-
-    UIManager.navigateToDetail = function(view, id) {
-        window.location = "/" + view + "/" + id;
-    };
-    
-    UIManager.resizeTables = function (target, arr) {        
-        for (var i = 0; i < arr.length; i++) {
-            target.fnSetColumnVis(arr[i], ($(window).width() > 767));
+        if (env == "browser") {
+            window.location = "/" + view;
+        } else {
+            view = view + "View";
+            if (UIManager.masterView) {
+                UIManager.subview.remove();
+                UIManager.masterView.render({ view: view, curUser: "Irina" });
+            }
+            else {
+                require(["./views/masterview"], function (View) {
+                    var options = { view: view };
+                    UIManager.masterView = new View(options);
+                });
+            }   
         }       
     };
 
-    UIManager.getTemplate = function(params){
+    UIManager.navigateToDetail = function (view, id) {
+        if (env == "browser") {
+            window.location = "/" + view + "/" + id;
+
+        } else {
+            //TODO: include logic for mobile navigation logic
+        }
+        
+    };
+
+    UIManager.resizeTables = function (target, arr) {
+        for (var i = 0; i < arr.length; i++) {
+            target.fnSetColumnVis(arr[i], ($(window).width() > 767));
+        }
+    };
+
+    UIManager.getTemplate = function (params) {
         return getTemplateAjax(params);
     }
 
@@ -82,7 +89,7 @@
     // Load existing modals
     UIManager.getModal = function (name, defaults, callback) {
         //remove all event listener on .btn-once -- for reusable modal only.
-        
+
         var modal = modals[name];
         if (modal) {
             modal.find(".btn-once").off();
@@ -94,7 +101,7 @@
 
     // Load modal from template
     UIManager.loadModal = function (name, context, defaults, callback) {
-        var modalHtml = getTemplateAjax({ template: name, data: context, path: "modals/"});
+        var modalHtml = getTemplateAjax({ template: name, data: context, path: "modals/" });
         var modal = $(modalHtml);
 
         if (name in modals)
@@ -111,7 +118,7 @@
         return modal;
     };
 
-    function setupModal (modal, defaults, callback) {
+    function setupModal(modal, defaults, callback) {
 
         if (defaults) {
             modal.deserializeJSON(defaults);
@@ -132,8 +139,7 @@
                 if (form.validationEngine("validate")) {
                     var data = form.serializeObject();
 
-                    callback(data, function(result)
-                    {
+                    callback(data, function (result) {
                         if (result.Status)
                             Growl.success({ title: "Success", text: modal.data("title") + " succeeded" });
                         else
@@ -154,7 +160,7 @@
         callback: $.noop
     };
 
-    function getTemplateAjax (params) {
+    function getTemplateAjax(params) {
         options = $.extend({}, defaults, params);
 
         var template = mustache_templates[params.template];

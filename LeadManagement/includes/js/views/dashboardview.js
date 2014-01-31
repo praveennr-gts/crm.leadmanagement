@@ -28,7 +28,7 @@ define(["uimanager", "api", "backbone"], function(UIManager, api)
                     }
                 };
 
-                $("#latestMessages").html(UIManager.getTemplate({ path: "/includes/templates/misc/", template: "message", data: context }));
+                $("#latestMessages").html(UIManager.getTemplate({ path: "misc/", template: "message", data: context }));
                 $("#mesNum").html(result.length);
             });
 

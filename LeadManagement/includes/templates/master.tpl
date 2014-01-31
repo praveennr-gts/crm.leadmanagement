@@ -26,7 +26,7 @@
     </div><!-- /.navbar-collapse -->
 </nav>
 
-{{#LoginUser}}
+{{#curUser}}
 <div class="sidebar-background">
   <div class="primary-sidebar-background"></div>
 </div>
@@ -62,11 +62,11 @@
 <div class="main-content" id="mainContentView">
     
 </div>
-{{/LoginUser}}
+{{/curUser}}
 
-{{^LoginUser}}
+{{^curUser}}
 <div class="container" id="mainContentView">
     
 </div>
-{{/LoginUser}}
+{{/curUser}}
 

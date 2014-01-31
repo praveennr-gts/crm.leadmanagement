@@ -18,33 +18,41 @@
 <body id="pageContent">
  
     <script type="text/javascript">
-        //this code can be packed in some global MasterManager maybe? lets review
+      //this code can be packed in some global MasterManager maybe? lets review
 
-        var require = {
-            baseUrl: "/Includes/js",
+      var require = {
+      baseUrl: "/Includes/js",
 
-            paths: {
-                'backbone': 'libs/backbone',
-                'mustache': 'libs/mustache',
-                'uimanager': 'custom/uimanager',
-                'api': 'remote/api'
-            },
+      paths: {
+      'backbone': 'libs/backbone',
+      'mustache': 'libs/mustache',
+      'uimanager': 'custom/uimanager',
+      'api': 'remote/api'
+      },
 
-            shim: {
-                'backbone': {
-                    exports: 'Backbone'
-                }
-            },            
+      shim: {
+      'backbone': {
+      exports: 'Backbone'
+      }
+      },
+      config: {
+      'api' : {
+      'host' : ''
+      },
+      'uimanager': {
+      'env': "browser",
+      'tplBaseUrl' : '/includes/templates/'
+      }
+      },
+      callback: function () {
+        $(document).ready(function () {
 
-            callback: function () {
-                $(document).ready(function () {
-                    require(["uimanager"], function (UIManager) {                        
-                        UIManager.navigateTo('Home');
-                    });
-   
-                });
-            }
-        };
+          require(["views/masterview"], function (View) {
+            var view = new View({{{options}}});
+          });
+        });
+      }
+      };
     </script>
 
 <script src="/includes/js/libs/require.js"></script>

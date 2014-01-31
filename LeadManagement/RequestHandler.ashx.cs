@@ -35,7 +35,6 @@ namespace LeadManagement
                     context.Response.Redirect(DEFAULT_LOGIN_PAGE, true);
                     return;
                 }
-                config["options"] = "{}";
             }
             else
             {
@@ -45,20 +44,18 @@ namespace LeadManagement
                     return;
                 }
                     
-                config["LoginUser"] = curLoginUser.Name;
-                config["options"] = LeadManagementHelper.Serialize(new Dictionary<string, string>(){
-                    {"idLead", context.Request["id"]},
-                    {"curUser", curLoginUser.Name}
-                });
+                config["curUser"] = curLoginUser.Name;
+                config["idLead"] = context.Request["id"];
             };
+
 
             context.Response.Write(
                 Nustache.Core.Render.FileToString(
-                    System.Web.HttpContext.Current.Server.MapPath("index.html"),
-                    config)
-            );
-            
-           
+                    System.Web.HttpContext.Current.Server.MapPath("~/includes/templates/index.tpl"),
+                    new Dictionary<string, string>(){
+                        {"options", LeadManagementHelper.Serialize(config)}
+                    })
+               );                     
         }
     }
 }

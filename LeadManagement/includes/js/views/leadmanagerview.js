@@ -48,11 +48,11 @@ define(["uimanager", "api", "backbone"], function(UIManager, api)
                         if (aData.ContactNameAgent == null) { $('td:eq(4)', nRow).html('[unassigned]'); }
 
                         var infoContext = { ContactListingsCount: aData.ContactListingsCount, SavedListingsCount: aData.SavedListingsCount, SavedSearchesCount: aData.SavedSearchesCount };
-                        var infohtml = UIManager.getTemplate({ path: "/includes/templates/misc/", template: "portfolio", data: infoContext });
+                        var infohtml = UIManager.getTemplate({ path: "misc/", template: "portfolio", data: infoContext });
                         $('td:eq(5)', nRow).html(infohtml).find('.tip').tooltip();
 
                         var actionContext = { row: [{ idlead: aData.IdLead, idagent: aData.ContactIdAgent}] };
-                        var actionhtml = UIManager.getTemplate({ path: "/includes/templates/misc/", template: "action", data: actionContext });
+                        var actionhtml = UIManager.getTemplate({ path: "misc/", template: "action", data: actionContext });
                         $('td:eq(6)', nRow).html(actionhtml);
                     }
                 }
