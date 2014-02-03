@@ -9,6 +9,7 @@ namespace Gabriels.CRM.LeadManagement
     public static class AuthenticationManager
     {
         private static List<KeyValuePair<string, string>> _loginUsers = new List<KeyValuePair<string, string>>();
+
         public static LoginUser GetLoginUser(string Token)
         {
             LoginUser user = null;
@@ -18,8 +19,11 @@ namespace Gabriels.CRM.LeadManagement
                 {
                     user = (HttpContext.Current.Session["CRM_LoginUser"] != null) ? (LoginUser)(HttpContext.Current.Session["CRM_LoginUser"]) : null;
                 }
-                else if (!String.IsNullOrEmpty(Token))
+                if(user==null && !String.IsNullOrEmpty(Token))
                 {
+                        //lets try and get user from the static collection
+                        //user can be null in 1. if the page was requested from iphone
+                        //if page was idle for sometime in the browser 
 
                     KeyValuePair<string, string> kvuser = new KeyValuePair<string, string>();
                     //try to find a user by  token
@@ -65,7 +69,6 @@ namespace Gabriels.CRM.LeadManagement
 
 
         }
-
         public static string SetLoginUser(ActionParams ActionParameters)
         {
             string token = "";
@@ -117,6 +120,23 @@ namespace Gabriels.CRM.LeadManagement
 
             return token;
         }
+        public static void Remove(string Token)
+        {
+            try
+            {
+                if (HttpContext.Current != null) { HttpContext.Current.Session.Clear(); }
+                
+                if (Exists(Token))
+                {
+                    _loginUsers.RemoveAll(KvpUser => KvpUser.Key == Token);
+                }
+            }
+            catch (Exception ex)
+            {
+                //TODO: error handler - may happen if context is null
+            }
+
+        }
 
         private static bool Exists(string UserName, Website Website)
         {
@@ -149,24 +169,6 @@ namespace Gabriels.CRM.LeadManagement
                 user = _loginUsers.FirstOrDefault(KvpUser => KvpUser.Value == value);
             }
             return user.Key;
-
-        }
-
-        public static void Remove(string Token)
-        {
-            try
-            {
-                if (HttpContext.Current != null) { HttpContext.Current.Session.Clear(); }
-                
-                if (Exists(Token))
-                {
-                    _loginUsers.RemoveAll(KvpUser => KvpUser.Key == Token);
-                }
-            }
-            catch (Exception ex)
-            {
-                //TODO: error handler - may happen if context is null
-            }
 
         }
 

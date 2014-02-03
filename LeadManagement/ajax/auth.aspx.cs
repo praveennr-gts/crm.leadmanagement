@@ -78,7 +78,7 @@ namespace LeadManagement.Includes.ajax
 
             }
 
-            Response.Write(string.Format("{{ \"success\" : {0}, token : \"{1}\" }}", (result) ? "true" : "false", token));
+            Response.Write(string.Format("{{ \"success\" : {0}, \"token\" : \"{1}\" }}", (result) ? "true" : "false", token));
         }
     }
 }
