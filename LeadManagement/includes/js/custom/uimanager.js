@@ -1,7 +1,6 @@
 ﻿define(["mustache", "api", "module"], function (Mustache, api, module) {
     var tplBaseUrl = module.config().tplBaseUrl;
     var env = module.config().env;
-    console.log("tplBaseUrl" + tplBaseUrl);
     var UIManager = {};
 
     UIManager.formatView = function (view) {
@@ -38,6 +37,7 @@
         });
 
         UIManager.subview = view;
+        
     };
 
     UIManager.masterView = null;
@@ -57,8 +57,8 @@
                     var options = { view: view };
                     UIManager.masterView = new View(options);
                 });
-            }   
-        }       
+            }
+        }
     };
 
     UIManager.navigateToDetail = function (view, id) {
@@ -68,7 +68,7 @@
         } else {
             //TODO: include logic for mobile navigation logic
         }
-        
+
     };
 
     UIManager.resizeTables = function (target, arr) {

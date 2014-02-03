@@ -1,5 +1,4 @@
-define(["uimanager", "api", "backbone"], function(UIManager, api)
-{
+define(["uimanager", "api", "backbone"], function (UIManager, api) {
     return Backbone.View.extend({
         el: "#mainContentView",
 
@@ -8,7 +7,7 @@ define(["uimanager", "api", "backbone"], function(UIManager, api)
         },
 
         render: function (options) {
-            this.$el.html(UIManager.getTemplate({ template: "Home", data: options}));
+            this.$el.html(UIManager.getTemplate({ template: "Home", data: options }));
 
             UIManager.formatView(this);
 
@@ -38,6 +37,7 @@ define(["uimanager", "api", "backbone"], function(UIManager, api)
         processLogin: function () {
             if ($("#frm_login").validationEngine("validate")) {
                 var formData = $("#frm_login").serializeObject();
+                
                 api.loginUser(formData, function (result) {
                     if (result.success) {
                         //save cookie
@@ -50,6 +50,7 @@ define(["uimanager", "api", "backbone"], function(UIManager, api)
                         }
 
                         UIManager.navigateTo("Dashboard");
+                       
                     } else {
                         Growl.error({
                             title: "Login Error",
@@ -57,6 +58,14 @@ define(["uimanager", "api", "backbone"], function(UIManager, api)
                         });
                     }
                 });
+
+                //if you call UIManager.navigateTo("Dashboard"); here it works
+                
+
+                
+                    
+               
+
 
             }
         },

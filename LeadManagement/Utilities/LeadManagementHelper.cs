@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Web;
 using Gabriels.CRM.LeadCore.Utilities;
 using System.Data;
 using System.Data.SqlClient;
@@ -14,7 +13,7 @@ namespace Gabriels.CRM.LeadManagement
         public int IdWebsite;
         public string WebsiteUrl;
     }
-
+    
     public static class LeadManagementHelper
     {
         public static List<KeyValuePair< int, string>> GetActiveAccountGroups()

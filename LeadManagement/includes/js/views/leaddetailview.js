@@ -1,16 +1,15 @@
-define(["uimanager", "api", "backbone"], function(UIManager, api)
-{
+define(["uimanager", "api", "backbone"], function (UIManager, api) {
     return Backbone.View.extend({
         el: "#mainContentView",
 
         initialize: function (options) {
             this.idLead = options.idLead;
             this.initLeadAction();
-            this.render(options)
+            this.render(options);
         },
 
         render: function (options) {
-            this.$el.html(UIManager.getTemplate({ template: "LeadDetail", data: options}));
+            this.$el.html(UIManager.getTemplate({ template: "LeadDetail", data: options }));
 
             UIManager.formatView(this);
 
@@ -29,7 +28,7 @@ define(["uimanager", "api", "backbone"], function(UIManager, api)
             });
             UIManager.loadModal('modal-lead', { "title": "Edit Details" });
         },
-        
+
         loadLeadData: function () {
             var me = this;
             api.getLeadDetail(this.idLead, function (result) {

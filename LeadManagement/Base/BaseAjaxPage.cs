@@ -11,7 +11,7 @@ namespace Gabriels.CRM.LeadManagement
     {
         protected LoginUser curLoginUser
         {
-            get { return (HttpContext.Current.Session["CRM_LoginUser"] != null) ? (LoginUser)(HttpContext.Current.Session["CRM_LoginUser"]) : null; }
+            get { return AuthenticationManager.GetLoginUser(ActionParameters.token); }
         }
 
         protected List<KeyValuePair<string, string>> curLoginUserAgents

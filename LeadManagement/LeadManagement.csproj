@@ -160,6 +160,7 @@
     <Compile Include="RequestHandler.ashx.cs">
       <DependentUpon>RequestHandler.ashx</DependentUpon>
     </Compile>
+    <Compile Include="Utilities\AuthenticationManager.cs" />
     <Compile Include="Utilities\LeadManagementHelper.cs" />
     <Compile Include="Utilities\MailUtility.cs" />
   </ItemGroup>

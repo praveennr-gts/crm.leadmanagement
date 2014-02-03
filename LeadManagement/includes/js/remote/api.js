@@ -1,4 +1,4 @@
-define(['module'], function(module){
+define(['module'], function (module) {
     // service url will change depending on web / mobile
     var host = module.config().host;
     var accessToken = "";
@@ -8,6 +8,7 @@ define(['module'], function(module){
         apiRequest("/ajax/misc.aspx", "GetAccounts", {}, callback);
     };
     api.logoutUser = function (callback) {
+        accessToken = "";
         apiRequest("/ajax/auth.aspx", "Logout", {}, callback);
     };
     api.loginUser = function (formData, callback) {
@@ -18,9 +19,9 @@ define(['module'], function(module){
         apiRequest("/ajax/leads.aspx", "ViewAll", {}, callback);
     };
 
-    api.getListings = function (callback) {
-        apiRequest("/ajax/listings.aspx", "ViewAll", {}, callback);
-    }
+    api.getListings = function(callback) {
+        apiRequest("/ajax/listings.aspx", "ViewAll", { }, callback);
+    };
 
     api.getLeadDetail = function (idLead, callback) {
         apiRequest("/ajax/leads.aspx", "Detail", { "idlead": idLead }, callback);
@@ -67,9 +68,12 @@ define(['module'], function(module){
             data: {
                 "action": action,
                 "params": JSON.stringify(params),
-                "accessToken": accessToken
+                "token": accessToken
             }
         }).success(function (result) {
+            if (result.token) {
+                accessToken = result.token;
+            }
             callback(result);
         }).complete(function () {
             // Add UI Unloading Logic - e.g. Remove Spinning
