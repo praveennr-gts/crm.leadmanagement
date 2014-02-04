@@ -48,7 +48,7 @@
             view = view + "View";
             if (UIManager.masterView) {
                 UIManager.subview.remove();
-                UIManager.masterView.render({ view: view, curUser: api.getUserName() });             
+                UIManager.masterView.render({ view: view, curUser: api.getUserName() });
             }
             else {
                 require(["./views/masterview"], function (View) {
@@ -63,7 +63,9 @@
 
     UIManager.navigateToDetail = function (view, id) {
         if (isMobile) {
-            //TODO: include logic for mobile navigation logic
+            view = view + "View";
+            UIManager.subview.remove();
+            UIManager.masterView.render({ view: view, curUser: api.getUserName(), idLead: id });
         } else {
             window.location = "/" + view + "/" + id;
         }
