@@ -11,7 +11,7 @@ namespace Gabriels.CRM.LeadManagement
     {
         protected LoginUser curLoginUser
         {
-            get { return AuthenticationManager.GetLoginUser(ActionParameters.token); }
+            get { return AuthenticationManager.GetLoginUser(); }
         }
 
         protected List<KeyValuePair<string, string>> curLoginUserAgents

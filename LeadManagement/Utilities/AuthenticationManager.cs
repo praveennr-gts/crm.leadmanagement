@@ -10,62 +10,72 @@ namespace Gabriels.CRM.LeadManagement
     {
         private static List<KeyValuePair<string, string>> _loginUsers = new List<KeyValuePair<string, string>>();
 
-        public static LoginUser GetLoginUser(string Token)
+        public static LoginUser GetLoginUser()
         {
             LoginUser user = null;
+            string Token = "";
+
             try
             {
-                if (HttpContext.Current != null)
+                if (HttpContext.Current != null) 
                 {
-                    user = (HttpContext.Current.Session["CRM_LoginUser"] != null) ? (LoginUser)(HttpContext.Current.Session["CRM_LoginUser"]) : null;
-                }
-                //if( user==null && !String.IsNullOrEmpty(Token))
-                if (!String.IsNullOrEmpty(Token)) //mobile request
-                {
+                    if (HttpContext.Current.Request["token"] != null)
+                    {
+                        Token = HttpContext.Current.Request["token"];
+                    }
+                    if (!String.IsNullOrEmpty(Token)) //mobile request
+                    {
                         //lets try and get user from the static collection
                         //user can be null in 1. if the page was requested from iphone
                         //if page was idle for sometime in the browser 
 
-                    KeyValuePair<string, string> kvuser = new KeyValuePair<string, string>();
-                    //try to find a user by  token
-                    kvuser = _loginUsers.FirstOrDefault(KvpUser => KvpUser.Key == Token);
-                    if (!kvuser.Equals(default(KeyValuePair<string, string>)))
-                    {
-                        //user is found - lets create a loginuser 
-                        string username = kvuser.Value.Split('|')[0];
-
-                        Website website = new Website()
-                                              {
-                                                  IdWebsite = int.Parse(kvuser.Value.Split('|')[1]),
-                                                  WebsiteUrl = kvuser.Value.Split('|')[2]
-                                              };
-
-                        if (username.Split('-')[1] == "admin")
+                        KeyValuePair<string, string> kvuser = new KeyValuePair<string, string>();
+                        //try to find a user by  token
+                        kvuser = _loginUsers.FirstOrDefault(KvpUser => KvpUser.Key == Token);
+                        if (!kvuser.Equals(default(KeyValuePair<string, string>)))
                         {
-                            int idAccount = Convert.ToInt32(username.Split('-')[0]);
-                            Broker broker = new Broker(idAccount, website);
-                            if (broker.Exists())
+                            //user is found - lets create a loginuser 
+                            string username = kvuser.Value.Split('|')[0];
+
+                            Website website = new Website()
                             {
-                                user = (LoginUser) broker;
+                                IdWebsite = int.Parse(kvuser.Value.Split('|')[1]),
+                                WebsiteUrl = kvuser.Value.Split('|')[2]
+                            };
+
+                            if (username.Split('-')[1] == "admin")
+                            {
+                                int idAccount = Convert.ToInt32(username.Split('-')[0]);
+                                Broker broker = new Broker(idAccount, website);
+                                if (broker.Exists())
+                                {
+                                    user = (LoginUser)broker;
+                                }
+                            }
+                            else
+                            {
+                                Agent agent = new Agent(username, website);
+                                if (agent.Exists())
+                                {
+                                    user = (LoginUser)agent;
+                                }
                             }
                         }
-                        else
-                        {
-                            Agent agent = new Agent(username, website);
-                            if (agent.Exists())
-                            {
-                                user = (LoginUser) agent;
-                            }
-                        }
+
                     }
+                    else //browser request - lets try and return user from session
+                    {
+                        user = (HttpContext.Current.Session["CRM_LoginUser"] != null) ? (LoginUser)(HttpContext.Current.Session["CRM_LoginUser"]) : null;
 
+                    }
+                    
                 }
-
             }
             catch(Exception ex)
             {
                 //TODO: error authenticating
             }
+
             return user;
 
 

@@ -195,7 +195,6 @@
     <Content Include="Includes\templates\modals\modal-lead.txt" />
     <Content Include="Includes\templates\modals\modal-reassign.txt" />
     <None Include="InternalTemplates\IndexListing.nustache" />
-    <Content Include="packages.config" />
     <Content Include="RequestHandler.ashx" />
   </ItemGroup>
   <Import Project="$(MSBuildBinPath)\Microsoft.CSharp.targets" />

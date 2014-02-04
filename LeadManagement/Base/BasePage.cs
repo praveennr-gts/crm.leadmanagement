@@ -10,7 +10,7 @@ namespace Gabriels.CRM.LeadManagement
     {
         protected PageAction Action { get; set; }
         protected ActionParams ActionParameters { get; set; }
-      
+        
         protected override void OnInit(EventArgs e)
         {
             base.OnInit(e);
@@ -21,6 +21,7 @@ namespace Gabriels.CRM.LeadManagement
                 HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized action");
                 return;
             }
+            
             Action = PageAction.Undefined;
             try
             {

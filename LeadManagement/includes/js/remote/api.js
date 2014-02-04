@@ -72,7 +72,7 @@ define(['module'], function (module) {
                 "token": accessToken
             }
         }).success(function (result) {
-            if (result.token && isMobile) {
+            if (result.token ) {
                 accessToken = result.token;
             }
             callback(result);
