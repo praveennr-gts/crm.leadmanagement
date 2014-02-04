@@ -1,6 +1,6 @@
 ﻿define(["mustache", "api", "module"], function (Mustache, api, module) {
     var tplBaseUrl = module.config().tplBaseUrl;
-    var env = module.config().env;
+    var isMobile = module.config().isMobile;
     var UIManager = {};
 
     UIManager.formatView = function (view) {
@@ -44,9 +44,7 @@
     UIManager.subview = null;
 
     UIManager.navigateTo = function (view) {
-        if (env == "browser") {
-            window.location = "/" + view;
-        } else {
+        if (isMobile) {
             view = view + "View";
             if (UIManager.masterView) {
                 UIManager.subview.remove();
@@ -58,15 +56,16 @@
                     UIManager.masterView = new View(options);
                 });
             }
+        } else {
+            window.location = "/" + view;
         }
     };
 
     UIManager.navigateToDetail = function (view, id) {
-        if (env == "browser") {
-            window.location = "/" + view + "/" + id;
-
-        } else {
+        if (isMobile) {
             //TODO: include logic for mobile navigation logic
+        } else {
+            window.location = "/" + view + "/" + id;
         }
 
     };

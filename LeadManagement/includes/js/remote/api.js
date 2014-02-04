@@ -1,6 +1,7 @@
 define(['module'], function (module) {
     // service url will change depending on web / mobile
     var host = module.config().host;
+    var isMobile = module.config().isMobile;
     var accessToken = "";
     var api = {};
 
@@ -19,8 +20,8 @@ define(['module'], function (module) {
         apiRequest("/ajax/leads.aspx", "ViewAll", {}, callback);
     };
 
-    api.getListings = function(callback) {
-        apiRequest("/ajax/listings.aspx", "ViewAll", { }, callback);
+    api.getListings = function (callback) {
+        apiRequest("/ajax/listings.aspx", "ViewAll", {}, callback);
     };
 
     api.getLeadDetail = function (idLead, callback) {
@@ -71,7 +72,7 @@ define(['module'], function (module) {
                 "token": accessToken
             }
         }).success(function (result) {
-            if (result.token) {
+            if (result.token && isMobile) {
                 accessToken = result.token;
             }
             callback(result);

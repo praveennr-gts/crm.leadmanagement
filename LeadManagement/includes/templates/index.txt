@@ -37,10 +37,11 @@
       },
       config: {
       'api' : {
-      'host' : ''
+      'host' : '',
+	  'isMobile': false,
       },
       'uimanager': {
-      'env': "browser",
+      'isMobile': false,
       'tplBaseUrl' : '/includes/templates/'
       }
       },

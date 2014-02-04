@@ -19,7 +19,8 @@ namespace Gabriels.CRM.LeadManagement
                 {
                     user = (HttpContext.Current.Session["CRM_LoginUser"] != null) ? (LoginUser)(HttpContext.Current.Session["CRM_LoginUser"]) : null;
                 }
-                if(user==null && !String.IsNullOrEmpty(Token))
+                //if( user==null && !String.IsNullOrEmpty(Token))
+                if (!String.IsNullOrEmpty(Token)) //mobile request
                 {
                         //lets try and get user from the static collection
                         //user can be null in 1. if the page was requested from iphone
