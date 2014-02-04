@@ -4,14 +4,28 @@ define(['module'], function (module) {
     var isMobile = module.config().isMobile;
     var accessToken = "";
     var api = {};
+    var userDetail = {};
+
+    api.getUserName = function () {
+        return userDetail.Name;
+    };
+
+    api.getUserDetail = function (callback) {
+        apiRequest("/ajax/user.aspx", "Detail", {}, function (result) {
+            userDetail = result;
+            callback();
+        });
+    };
 
     api.getAccounts = function (callback) {
         apiRequest("/ajax/misc.aspx", "GetAccounts", {}, callback);
     };
+
     api.logoutUser = function (callback) {
         accessToken = "";
         apiRequest("/ajax/auth.aspx", "Logout", {}, callback);
     };
+
     api.loginUser = function (formData, callback) {
         apiRequest("/ajax/auth.aspx", "Login", formData, callback);
     };

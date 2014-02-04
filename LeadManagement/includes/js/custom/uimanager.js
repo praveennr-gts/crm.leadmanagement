@@ -37,7 +37,7 @@
         });
 
         UIManager.subview = view;
-        
+
     };
 
     UIManager.masterView = null;
@@ -48,7 +48,7 @@
             view = view + "View";
             if (UIManager.masterView) {
                 UIManager.subview.remove();
-                UIManager.masterView.render({ view: view, curUser: "Irina" });
+                UIManager.masterView.render({ view: view, curUser: api.getUserName() });             
             }
             else {
                 require(["./views/masterview"], function (View) {

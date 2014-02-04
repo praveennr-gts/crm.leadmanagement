@@ -37,7 +37,7 @@ define(["uimanager", "api", "backbone"], function (UIManager, api) {
         processLogin: function () {
             if ($("#frm_login").validationEngine("validate")) {
                 var formData = $("#frm_login").serializeObject();
-                
+
                 api.loginUser(formData, function (result) {
                     if (result.success) {
                         //save cookie
@@ -48,9 +48,8 @@ define(["uimanager", "api", "backbone"], function (UIManager, api) {
                         } else {
                             $.removeCookie('cookie');
                         }
+                        api.getUserDetail(function () { UIManager.navigateTo("Dashboard") });
 
-                        UIManager.navigateTo("Dashboard");
-                       
                     } else {
                         Growl.error({
                             title: "Login Error",
@@ -60,11 +59,11 @@ define(["uimanager", "api", "backbone"], function (UIManager, api) {
                 });
 
                 //if you call UIManager.navigateTo("Dashboard"); here it works
-                
 
-                
-                    
-               
+
+
+
+
 
 
             }
