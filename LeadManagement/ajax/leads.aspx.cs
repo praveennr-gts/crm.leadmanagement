@@ -22,12 +22,12 @@ namespace LeadManagement.Includes.ajax
                     case PageAction.ViewAll:
                         {
                             List<Lead> myleads = curLoginUser.GetLeads();
-                            List<KeyValuePair<string, string>> myagents = curLoginUserAgents;
+                            List<KeyValuePair<string, string>> myagents = curLoginUser.Agents;
 
                             foreach(Lead lead in myleads)
                             {
                                 KeyValuePair<string, string> kvpIdName =
-                                    LeadManagementHelper.AgentLookupById(curLoginUserAgents, lead.ContactIdAgent);
+                                    LeadManagementHelper.AgentLookupById(curLoginUser.Agents, lead.ContactIdAgent);
                                 
                                 lead.ContactNameAgent = kvpIdName.Value;
                             }
@@ -40,7 +40,7 @@ namespace LeadManagement.Includes.ajax
                         {
                             Lead lead = curLoginUser.GetLead(ActionParameters.idlead);
                             KeyValuePair<string, string> kvpIdName =
-                                       curLoginUserAgents.FindAll(A => A.Key == ActionParameters.idagent).FirstOrDefault();
+                                       curLoginUser.Agents.FindAll(A => A.Key == ActionParameters.idagent).FirstOrDefault();
                             
                             if (String.IsNullOrEmpty(kvpIdName.Key) || !lead.Valid || ActionParameters.activitytype == (int)ActivityType.Undefined)
                             {
@@ -92,7 +92,7 @@ namespace LeadManagement.Includes.ajax
                                    if(act.Type == ActivityType.Reassigned)
                                    {
                                        KeyValuePair<string, string> kvpIdName =
-                                       LeadManagementHelper.AgentLookupById(curLoginUserAgents, act.IdAgent);
+                                       LeadManagementHelper.AgentLookupById(curLoginUser.Agents, act.IdAgent);
                                        act.AgentName = kvpIdName.Value;
 
                                        act.DisplayType = (!String.IsNullOrEmpty(act.AgentName))

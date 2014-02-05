@@ -16,6 +16,8 @@ namespace Gabriels.CRM.LeadManagement
 
         private Dictionary<string, string> _EneBroker { get; set; }
         private Website _Website;
+        private List<KeyValuePair<string, string>> _Agents { get; set; }
+        private string _Token { get; set; }
         public Website Website
         {
             get { return _Website; }
@@ -34,6 +36,17 @@ namespace Gabriels.CRM.LeadManagement
         {
             get { return UserType.Broker; }
         }
+
+        public List<KeyValuePair<string, string>> Agents
+        {
+            get { return _Agents ?? (_Agents = GetAgents()); }
+        }
+
+        public string Token
+        {
+            get { return _Token; }
+        }
+
         public string Name
         {
             get { return !_EneBroker.ContainsKey("BrokerName") ? "" : Convert.ToString(_EneBroker["BrokerName"]); }
@@ -58,6 +71,7 @@ namespace Gabriels.CRM.LeadManagement
             string EndecaAccountId = String.Format("{0}-b-{1}", this.Website.IdWebsite, IdAccount);
             EndecaUtility.SetConnection(_Website.IdWebsite);
             _EneBroker = EndecaUtility.GetRecord(EndecaAccountId, "IdListing", RecordType.Broker);
+            _Token = Guid.NewGuid().ToString().Replace("-", "");
         }
         #endregion
 
@@ -119,7 +133,26 @@ namespace Gabriels.CRM.LeadManagement
         {
             return ListingController.GetListingsByIds(Ids, this._Website.WebsiteUrl);
         }
-        public List<KeyValuePair<string, string>> GetAgents()
+        
+        public List<Lead> GetLeads()
+        {
+            return LeadController.GetLeadsByBrokerId(this.IdAccount, this.IdAccountGroup);
+        }
+        public Lead GetLead(int IdLead)
+        {
+            return LeadController.GetBrokerLead(IdLead, this.IdAccount);
+        }
+        public Listing GetListing(string IdListing)
+        {
+            return ListingController.GetListing(IdListing, this._Website);
+        }
+        public List<Listing> GetListings()
+        {
+            return ListingController.GetBrokerActiveListings(this.EndecaBrokerId, this.Website);
+        }
+        #endregion
+        #region HelperMethod
+        private List<KeyValuePair<string, string>> GetAgents()
         {
             List<KeyValuePair<string, string>> agents = new List<KeyValuePair<string, string>>();
             if (this.Exists())
@@ -144,35 +177,19 @@ namespace Gabriels.CRM.LeadManagement
                                                                      "IdListing"
                                                                  });
 
-                foreach(Dictionary<string, string> record in eneResult)
+                foreach (Dictionary<string, string> record in eneResult)
                 {
                     string idAgent = Convert.ToString(record["IdListing"]);
-                    if(!String.IsNullOrEmpty(idAgent))
+                    if (!String.IsNullOrEmpty(idAgent))
                     {
                         string[] parts = idAgent.Split('-');
-                        idAgent  = (parts.Length > 3) ? String.Format("{0}-{1}", parts[2], parts[3]):idAgent;
+                        idAgent = (parts.Length > 3) ? String.Format("{0}-{1}", parts[2], parts[3]) : idAgent;
                     }
                     agents.Add(new KeyValuePair<string, string>(idAgent, Convert.ToString(record["Agent1Name"])));
                 }
                 agents = agents.OrderBy(A => A.Value).ToList();
             }
             return agents;
-        }
-        public List<Lead> GetLeads()
-        {
-            return LeadController.GetLeadsByBrokerId(this.IdAccount, this.IdAccountGroup);
-        }
-        public Lead GetLead(int IdLead)
-        {
-            return LeadController.GetBrokerLead(IdLead, this.IdAccount);
-        }
-        public Listing GetListing(string IdListing)
-        {
-            return ListingController.GetListing(IdListing, this._Website);
-        }
-        public List<Listing> GetListings()
-        {
-            return ListingController.GetBrokerActiveListings(this.EndecaBrokerId, this.Website);
         }
         #endregion
     }

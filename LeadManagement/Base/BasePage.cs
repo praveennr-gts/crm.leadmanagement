@@ -10,24 +10,33 @@ namespace Gabriels.CRM.LeadManagement
     {
         protected PageAction Action { get; set; }
         protected ActionParams ActionParameters { get; set; }
-        
+
+
+        protected LoginUser curLoginUser
+        {
+            get
+            {
+                string token = Request["token"];
+                return (!String.IsNullOrEmpty(token)) ?
+                    AuthenticationManager.GetLoginUser(token)
+                    : ((Session["CRM_LoginUser"] != null) ? (LoginUser)(Session["CRM_LoginUser"]) : null);
+            }
+            set
+            {
+                Session["CRM_LoginUser"] = value;
+            }
+
+        }
         protected override void OnInit(EventArgs e)
         {
             base.OnInit(e);
-           
-            if (HttpContext.Current == null)
-            {
-                ExceptionLogger.LogException(new CRMException("OnLoad BaseAjaxPage - No Context"));
-                HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized action");
-                return;
-            }
-            
+
             Action = PageAction.Undefined;
             try
             {
-                if (HttpContext.Current.Request["action"] != null)
+                if (Request["action"] != null)
                 {
-                    Action = (PageAction)Enum.Parse(typeof(PageAction), HttpContext.Current.Request["action"], true);
+                    Action = (PageAction)Enum.Parse(typeof(PageAction), Request["action"], true);
                 }
                 else
                 {
@@ -48,20 +57,17 @@ namespace Gabriels.CRM.LeadManagement
             try
             {
                 ActionParameters =
-                            (ActionParams)LeadManagementHelper.Deserialize(Convert.ToString(HttpContext.Current.Request["params"]), typeof(ActionParams));
+                            (ActionParams)LeadManagementHelper.Deserialize(Convert.ToString(Request["params"]), typeof(ActionParams));
             }
             catch (Exception ex)
             {
                 ExceptionLogger.LogException(new CRMException("Casting ActionParams", ex));
             }
         }
+
         protected void HandleError(int StatusCode, string Message)
         {
             Response.ContentType = "application/json";
-            if (HttpContext.Current == null)
-            {
-                ExceptionLogger.LogException(new CRMException("Handle Error BaseAjaxPage - No Context"));
-            }
             Context.Response.Clear();
             Context.Response.ClearContent();
             Context.Response.ClearHeaders();
@@ -73,5 +79,6 @@ namespace Gabriels.CRM.LeadManagement
             Context.Response.Write(LeadManagementHelper.Serialize(actionResult));
             Context.Response.End();
         }
+
     }
 }

@@ -24,20 +24,17 @@
 
         var require = {
             baseUrl: "js",
-
             paths: {
                 'backbone': 'libs/backbone',
                 'mustache': 'libs/mustache',
                 'uimanager': 'custom/uimanager',
                 'api': 'remote/api'
             },
-
             shim: {
                 'backbone': {
                     exports: 'Backbone'
                 }
             },
-
             config: {
               'api' : {
                 'host' : 'http://crm.cms-staging.gabriels.net',
@@ -48,7 +45,6 @@
                 'tplBaseUrl': 'templates/'
               }
             },
-
             callback: function () {
                 $(document).ready(function () {
                     require(["uimanager"], function (UIManager) {                        

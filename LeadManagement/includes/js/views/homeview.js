@@ -48,7 +48,7 @@ define(["uimanager", "api", "backbone"], function (UIManager, api) {
                         } else {
                             $.removeCookie('cookie');
                         }
-                        api.getUserDetail(function () { UIManager.navigateTo("Dashboard") });
+                        api.getUserDetail(function () { UIManager.navigateTo("Dashboard"); });
 
                     } else {
                         Growl.error({

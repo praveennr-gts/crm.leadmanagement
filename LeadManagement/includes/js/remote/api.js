@@ -3,6 +3,7 @@ define(['module'], function (module) {
     var host = module.config().host;
     var isMobile = module.config().isMobile;
     var accessToken = "";
+    var authData = {};
     var api = {};
     var userDetail = {};
 
@@ -27,7 +28,18 @@ define(['module'], function (module) {
     };
 
     api.loginUser = function (formData, callback) {
-        apiRequest("/ajax/auth.aspx", "Login", formData, callback);
+        apiRequest("/ajax/auth.aspx", "Login", formData, function (result) {
+            if (result.success) {
+                if (isMobile)
+                    accessToken = result.token;
+
+                // TODO: this should be refactored into local storage.
+                authData = formData;
+                
+            }
+
+            callback(result);
+        });
     };
 
     api.getLeads = function (callback) {
@@ -69,7 +81,6 @@ define(['module'], function (module) {
     };
 
     api.addLeadActivity = function (idLead, idAgent, formData, callback) {
-
         params = $.extend({}, { "idlead": idLead, "idagent": idAgent }, formData);
         apiRequest("/ajax/leads.aspx", "AddLeadActivity", params, callback);
     };
@@ -86,10 +97,17 @@ define(['module'], function (module) {
                 "token": accessToken
             }
         }).success(function (result) {
-            if (result.token && isMobile) {
-                accessToken = result.token;
-            }
             callback(result);
+        }).error(function (err) {
+            if (isMobile && err.status == 503) {
+                //unauthorized user - the authentication failed
+                api.loginUser(authData, function (result) {
+                    if (result.success) {
+                        //then try to call one more time the current request
+                        apiRequest(url, action, params, callback);
+                    }
+                });
+            }
         }).complete(function () {
             // Add UI Unloading Logic - e.g. Remove Spinning
         });

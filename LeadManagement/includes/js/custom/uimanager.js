@@ -48,6 +48,7 @@
             view = view + "View";
             if (UIManager.masterView) {
                 UIManager.subview.remove();
+                console.log(api.getUserName());
                 UIManager.masterView.render({ view: view, curUser: api.getUserName() });
             }
             else {

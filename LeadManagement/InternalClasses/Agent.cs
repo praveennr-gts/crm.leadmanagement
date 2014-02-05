@@ -26,11 +26,14 @@ namespace Gabriels.CRM.LeadManagement
 
     public interface LoginUser
     {
+        string Token { get; }
         string Name { get; }
         string IdUser { get; }
         int IdAccount { get;  }
         UserType UserType { get; }
+        List<KeyValuePair<string, string>> Agents { get; }
 
+    
         List<Lead> GetLeads();
         List<Listing> GetListings();
         Lead GetLead(int IdLead);
@@ -39,19 +42,26 @@ namespace Gabriels.CRM.LeadManagement
         List<int>  GetLatestLeadCount();
         List<Listing> GetListingsByIds(string Ids);
         ProcessActionResult ProcessAction(PageAction Action, ActionParams Parameters);
-        List<KeyValuePair<string, string>> GetAgents(); 
-        Website Website { get; }
-        
 
+        bool Exists();
+        
+        Website Website { get; }        
     }
     public class Agent : LoginUser
     {
         #region Fields and Properties
         private Dictionary<string, string> _EneAgent { get; set; }
         private Website _Website;
+        private List<KeyValuePair<string, string>> _Agents { get; set; }
+        private string _Token { get; set; }
 
-       
         public string IdAgent { get; set; }
+
+        public string Token
+        {
+            get { return _Token; }
+        }
+
         public string Name
         {
             get { return !_EneAgent.ContainsKey("Agent1Name") ? "" : Convert.ToString(_EneAgent["Agent1Name"]); }
@@ -62,6 +72,12 @@ namespace Gabriels.CRM.LeadManagement
         {
             get { return UserType.Agent; }
         }
+
+        public List<KeyValuePair<string, string>> Agents
+        {
+            get { return _Agents ?? (_Agents = GetAgents()); }
+        }
+
         public string AgentEmail
         {
             get { return !_EneAgent.ContainsKey("Agent1Email") ? "" : Convert.ToString(_EneAgent["Agent1Email"]); }
@@ -91,6 +107,8 @@ namespace Gabriels.CRM.LeadManagement
         {
             _EneAgent = EneAgent;
             _Website = Website;
+            _Token = Guid.NewGuid().ToString().Replace("-", "");
+            
         }
 
         public Agent(string IdAgent, Website Website)
@@ -101,6 +119,8 @@ namespace Gabriels.CRM.LeadManagement
             //EndecaUtility.SetConnection(BaseConfiguration.ENEHostName, BaseConfiguration.ENEPort);
             EndecaUtility.SetConnection(_Website.IdWebsite);
             _EneAgent = EndecaUtility.GetRecord(EndecaAgentId);
+            _Token = Guid.NewGuid().ToString().Replace("-", "");
+           
         }
         #endregion
 
@@ -162,15 +182,7 @@ namespace Gabriels.CRM.LeadManagement
         {
             return LeadController.GetAgentLatestLeadMessage(IdAgent, IdAccountGroup);
         }
-
-        public List<KeyValuePair<string, string>> GetAgents()
-        {
-            List<KeyValuePair<string, string>> _agents = new List<KeyValuePair<string, string>>();
-            if (!this.Exists()) return _agents;
-
-            _agents.Add(new KeyValuePair<string, string>(this.IdAgent, this.Name));
-            return _agents;
-        }
+       
         public List<Lead> GetLeads()
         {
             return LeadController.GetLeadsByAgentId(this.IdAgent, this.IdAccountGroup);
@@ -193,6 +205,16 @@ namespace Gabriels.CRM.LeadManagement
             return ListingController.GetListingsByIds(Ids, this._Website.WebsiteUrl);
         }
 
+        #endregion
+
+        #region HelperMethods
+        private List<KeyValuePair<string, string>> GetAgents()
+        {
+            List<KeyValuePair<string, string>> _agents = new List<KeyValuePair<string, string>>();
+            if (!this.Exists()) return _agents;
+            _agents.Add(new KeyValuePair<string, string>(this.IdAgent, this.Name));
+            return _agents;
+        }
         #endregion
 
     }

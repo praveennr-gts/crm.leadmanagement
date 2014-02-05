@@ -15,7 +15,7 @@ namespace LeadManagement.Includes.ajax
             {
                 case PageAction.ViewAll:
                     {
-                        List<KeyValuePair<string, string>> myagents = curLoginUserAgents;
+                        List<KeyValuePair<string, string>> myagents = curLoginUser.Agents;
                         returnValue = LeadManagementHelper.Serialize(myagents.ToArray());
                         break;
                     }
