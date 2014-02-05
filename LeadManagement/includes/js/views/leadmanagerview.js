@@ -121,7 +121,7 @@ define(["uimanager", "api", "backbone"], function (UIManager, api) {
                                 modalComplete(result);
 
                                 var aData = result.Data;
-                                //myTable.fnUpdate(aData, nRow);
+                                myTable.fnUpdate(aData, nRow);
                                 loadRowData(aData, nRow);
                             });
                         });
