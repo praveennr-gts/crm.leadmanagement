@@ -189,6 +189,7 @@ namespace Gabriels.CRM.LeadManagement
             if (lead.IdAccount == IdAccount)
             {
                 return lead;
+
             }
             return new Lead();
         }
@@ -203,10 +204,12 @@ namespace Gabriels.CRM.LeadManagement
         }
        #endregion
 
-       public static bool CreateLead(int IdAccount, int IdAccountGroup, string Name, string Email, string Phone, string IdAgent, string Comments, string LStatus, string LType)
+       public static int CreateLead(int IdAccount, int IdAccountGroup, string Name, string Email, string Phone, string IdAgent, string Comments, string LStatus, string LType)
        {
            Status leadStatus = Status.Undefined;
            LeadType leadType = LeadType.Undefined;
+           int idLead = -1;
+
            try
            {
                leadStatus = (Status)Enum.Parse(typeof(Status), LStatus, true);
@@ -218,7 +221,7 @@ namespace Gabriels.CRM.LeadManagement
            }
            if (leadStatus == Status.Undefined || leadType == LeadType.Undefined)
            {
-               return false;
+               return idLead;
            }
 
            SqlParameter[] parameters = new SqlParameter[]
@@ -235,15 +238,17 @@ namespace Gabriels.CRM.LeadManagement
                                         };
            try
            {
-               int RowsAffected = 0;
-               DbHelperSQL.RunProcedure("usp_CRM_CreateLead", parameters, out RowsAffected);
-               return (RowsAffected > 0);
+               DataSet result = DbHelperSQL.RunProcedure("usp_CRM_CreateLead", parameters, "lead");
+               if (result.Tables[0].Rows.Count > 0)
+               {
+                   idLead = Convert.ToInt32(result.Tables[0].Rows[0]["IdLead"]);
+               }
            }
            catch (Exception ex)
            {
                ExceptionLogger.LogException(new CRMException(String.Format("UpdateLead Lead {0}{1}{2}{3}", IdAccount, Name, Email, Phone), ex));
            }
-           return false;
+           return idLead;
        }
        public static bool UpdateLead(int IdLead, string Name, string Email, string Phone, string Comments, string LStatus, string LType)
        {

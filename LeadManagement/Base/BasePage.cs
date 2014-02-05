@@ -75,7 +75,7 @@ namespace Gabriels.CRM.LeadManagement
             Context.Response.StatusCode = StatusCode;
 
             //Context.Response.Write(Convert.ToString(String.Format("Error{0}:{1}", StatusCode,  Message)));
-            ProcessActionResult actionResult = new ProcessActionResult(false, Message);
+            ProcessActionResult actionResult = new ProcessActionResult(){Status = false, Message = Message};
             Context.Response.Write(LeadManagementHelper.Serialize(actionResult));
             Context.Response.End();
         }

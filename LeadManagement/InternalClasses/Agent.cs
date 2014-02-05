@@ -12,16 +12,7 @@ namespace Gabriels.CRM.LeadManagement
     {
         public bool Status { get; set; }
         public string Message { get; set; }
-        
-
-        public ProcessActionResult(bool Status,  string Message)
-        {
-            this.Status = Status;
-            this.Message = Message;
-            //we can add more properties say error enum to find a matching prompt on js to display
-        }
-
-        
+        public Object Data { get; set; }
     }
 
     public interface LoginUser
@@ -137,15 +128,19 @@ namespace Gabriels.CRM.LeadManagement
                 switch (Action)
                 {
                     case PageAction.CreateLead:
-                        status = LeadController.CreateLead(IdAccount, IdAccountGroup, Parameters.name, Parameters.email, Parameters.phone, IdAgent, Parameters.comments, Parameters.leadstatus, Parameters.leadtype);
+                        int idLead = LeadController.CreateLead(IdAccount, IdAccountGroup, Parameters.name, Parameters.email, Parameters.phone, IdAgent, Parameters.comments, Parameters.leadstatus, Parameters.leadtype);
+                        if (idLead > 0)
+                        { 
+                            status = true;
+                        }
                         message = (status) ? "" : "Error Creating Lead";
-                        return new ProcessActionResult(status, message);
+                        return new ProcessActionResult(){Status=status, Message= message, Data = GetLead(idLead)};
                     case PageAction.UpdateLead:
                         status = LeadController.UpdateLead(Parameters.idlead, Parameters.name, Parameters.email, Parameters.phone, Parameters.comments, Parameters.leadstatus, Parameters.leadtype);
                         message = (status) ? "" : "Error Editing Lead";
-                        return new ProcessActionResult(status, message);
+                        return new ProcessActionResult(){Status=status, Message= message, Data = GetLead(Parameters.idlead)};
                     case PageAction.ReassignLead:
-                        return new ProcessActionResult(false, "UnauthorizedAction");
+                        return new ProcessActionResult(){Status=false, Message= "UnauthorizedAction"};
                     case PageAction.AddLeadActivity:
                         status = LeadController.AddLeadActivity(Parameters.idlead, Parameters.activitytype, Parameters.idagent,
                                                  String.IsNullOrEmpty(Parameters.idrecord) ? "" : Parameters.idrecord,
@@ -153,16 +148,16 @@ namespace Gabriels.CRM.LeadManagement
 
                         message = (!status) ? "Error Adding Lead Activity" : "";
 
-                        return new ProcessActionResult(status, message);
+                        return new ProcessActionResult() { Status = status, Message = message, Data = GetLead(Parameters.idlead) };
                 }
 
             }
             catch (Exception ex)
             {
                 ExceptionLogger.LogException(new CRMException("ProcessAction Agent ", ex));
-                return new ProcessActionResult(false, "Error Processing Action");
+                return new ProcessActionResult() { Status = false, Message = "Error Processing Action" };
             }
-            return new ProcessActionResult(false, "");
+            return new ProcessActionResult() { Status = false, Message = "" };
         }
         #endregion
 
@@ -189,7 +184,9 @@ namespace Gabriels.CRM.LeadManagement
         }
         public Lead GetLead(int IdLead)
         {
-            return LeadController.GetAgentLead(IdLead, this.IdAgent);
+            Lead lead = LeadController.GetAgentLead(IdLead, this.IdAgent);
+            lead.ContactNameAgent = this.Name;
+            return lead;
         }
 
         public Listing GetListing(string IdListing)

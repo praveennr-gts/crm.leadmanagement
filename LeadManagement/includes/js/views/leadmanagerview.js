@@ -1,5 +1,23 @@
-define(["uimanager", "api", "backbone"], function(UIManager, api)
-{
+define(["uimanager", "api", "backbone"], function (UIManager, api) {
+    function loadRowData(nRow, aData) {
+        //TODO: Refactor Into NavigateManager
+        $('td:eq(0)', nRow).html('<a class="btn-lead-detail" data-id="' + aData.IdLead + '">' + aData.Name + '</a>');
+
+        if ($('td', nRow).length == 7) {
+            if (aData.ContactNameAgent == null) {
+                $('td:eq(4)', nRow).html('[unassigned]');
+            }
+
+            var infoContext = { ContactListingsCount: aData.ContactListingsCount, SavedListingsCount: aData.SavedListingsCount, SavedSearchesCount: aData.SavedSearchesCount };
+            var infohtml = UIManager.getTemplate({ path: "misc/", template: "portfolio", data: infoContext });
+            $('td:eq(5)', nRow).html(infohtml).find('.tip').tooltip();
+
+            var actionContext = { row: [{ idlead: aData.IdLead, idagent: aData.ContactIdAgent }] };
+            var actionhtml = UIManager.getTemplate({ path: "misc/", template: "action", data: actionContext });
+            $('td:eq(6)', nRow).html(actionhtml);
+        }
+    };
+
     return Backbone.View.extend({
         el: "#mainContentView",
 
@@ -10,7 +28,7 @@ define(["uimanager", "api", "backbone"], function(UIManager, api)
 
         render: function (options) {
             this.$el.html(UIManager.getTemplate({ template: "LeadManager", data: options }));
-            
+
             UIManager.formatView(this);
 
             var oTable = this.$("#myLeads table").dataTable({
@@ -41,24 +59,11 @@ define(["uimanager", "api", "backbone"], function(UIManager, api)
                     { "sClass": "center", "aTargets": [2, 5, 6] }
                 ],
                 "fnRowCallback": function (nRow, aData, iDisplayIndex, iDisplayIndexFull) {
-                    //TODO: Refactor Into NavigateManager
-                    $('td:eq(0)', nRow).html('<a class="btn-lead-detail" data-id="' + aData.IdLead + '">' + aData.Name + '</a>');
-
-                    if ($('td', nRow).length == 7) {
-                        if (aData.ContactNameAgent == null) { $('td:eq(4)', nRow).html('[unassigned]'); }
-
-                        var infoContext = { ContactListingsCount: aData.ContactListingsCount, SavedListingsCount: aData.SavedListingsCount, SavedSearchesCount: aData.SavedSearchesCount };
-                        var infohtml = UIManager.getTemplate({ path: "misc/", template: "portfolio", data: infoContext });
-                        $('td:eq(5)', nRow).html(infohtml).find('.tip').tooltip();
-
-                        var actionContext = { row: [{ idlead: aData.IdLead, idagent: aData.ContactIdAgent}] };
-                        var actionhtml = UIManager.getTemplate({ path: "misc/", template: "action", data: actionContext });
-                        $('td:eq(6)', nRow).html(actionhtml);
-                    }
+                    loadRowData(nRow, aData);
                 }
             });
-            
-            var onResize = function () {UIManager.resizeTables(oTable, [3,4,5,6]);};
+
+            var onResize = function () { UIManager.resizeTables(oTable, [3, 4, 5, 6]); };
             $(window).bind("resize", onResize);
             onResize();
 
@@ -95,12 +100,12 @@ define(["uimanager", "api", "backbone"], function(UIManager, api)
             // to pass the parameters we use we must find out the target of the event 
             // only then we will be able to look for the associated with that target object
             // data         
-            var me = e.target;
+            var ele = e.target;
 
-            var idlead = $(me).closest(".btn-group").data("idlead");
-            var activitytype = $(me).data("type");
-            var idagent = $(me).closest(".btn-group").data("idagent");
-
+            var idlead = $(ele).closest(".btn-group").data("idlead");
+            var activitytype = $(ele).data("type");
+            var idagent = $(ele).closest(".btn-group").data("idagent");
+            var nRow = $(ele).closest("tr")[0];
             var context = {};
             var modal = null;
             var myTable = $("#myLeads table").dataTable();
@@ -114,7 +119,10 @@ define(["uimanager", "api", "backbone"], function(UIManager, api)
                         function (formData, modalComplete) {
                             api.reassignLead(idlead, formData, function (result) {
                                 modalComplete(result);
-                                myTable.fnReloadAjax();
+
+                                var aData = result.Data;
+                                //myTable.fnUpdate(aData, nRow);
+                                loadRowData(aData, nRow);
                             });
                         });
                     break;
@@ -132,7 +140,9 @@ define(["uimanager", "api", "backbone"], function(UIManager, api)
                         function (formData, modalComplete) {
                             api.addLeadActivity(idlead, idagent, formData, function (result) {
                                 modalComplete(result);
-                                myTable.fnReloadAjax();
+                                var aData = result.Data;
+                                myTable.fnUpdate(aData, nRow);
+                                loadRowData(aData, nRow);
                             });
                         });
 
@@ -142,14 +152,14 @@ define(["uimanager", "api", "backbone"], function(UIManager, api)
 
         processLead: function () {
             var myTable = $("#myLeads table").dataTable();
-            
             var modal = UIManager.getModal(
                     'modal-lead',
                     { "Name": "", "Email": "", "Phone": "", "Comments": "", "LastActive": this.getTodayDate() },
                     function (formData, modalComplete) {
                         api.createLead(formData, function (result) {
                             modalComplete(result);
-                            myTable.fnReloadAjax();
+                            var aData = result.Data;
+                            myTable.fnAddData(aData);
                         });
                     });
 

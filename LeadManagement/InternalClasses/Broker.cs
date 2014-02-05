@@ -90,33 +90,37 @@ namespace Gabriels.CRM.LeadManagement
                 switch (Action)
                 {
                     case PageAction.CreateLead:
-                        status = LeadController.CreateLead(IdAccount, IdAccountGroup, Parameters.name, Parameters.email, Parameters.phone, "", Parameters.comments, Parameters.leadstatus, Parameters.leadtype);
+                        int idLead = LeadController.CreateLead(IdAccount, IdAccountGroup, Parameters.name, Parameters.email, Parameters.phone, "", Parameters.comments, Parameters.leadstatus, Parameters.leadtype);
+                       if (idLead > 0)
+                        { 
+                            status = true;
+                        }
                         message = (status) ? "" : "Error Creating Lead";
-                        return new ProcessActionResult(status, message);
+                        return new ProcessActionResult(){Status=status, Message= message, Data = GetLead(idLead)};
                     case PageAction.UpdateLead:
                         status = LeadController.UpdateLead(Parameters.idlead, Parameters.name, Parameters.email, Parameters.phone, Parameters.comments, Parameters.leadstatus, Parameters.leadtype);
                         message = (status) ? "" : "Error Editing Lead";
-                        return new ProcessActionResult(status, message);
+                        return new ProcessActionResult() { Status = status, Message = message, Data = GetLead(Parameters.idlead) };
                     case PageAction.ReassignLead:
                         status = LeadController.ReassignAgentLead(Parameters.idlead, Parameters.idagent);
                         message = (status) ? "" : "Error Reassinging the Lead";
-                        return new ProcessActionResult(status, message);
+                        return new ProcessActionResult() { Status = status, Message = message, Data = GetLead(Parameters.idlead) };
                     case PageAction.AddLeadActivity:
                         status = LeadController.AddLeadActivity(Parameters.idlead, Parameters.activitytype, Parameters.idagent,
                                              String.IsNullOrEmpty(Parameters.idrecord) ? "" : Parameters.idrecord,
                                              String.IsNullOrEmpty(Parameters.comments) ? "" : Parameters.comments);
                         message = (status) ? "" : "Error Adding Lead Activity";
-                        return new ProcessActionResult(status, message);
+                        return new ProcessActionResult() { Status = status, Message = message, Data = GetLead(Parameters.idlead) };
                 }
 
             }
             catch (Exception ex)
             {
                 ExceptionLogger.LogException(new CRMException("Reassing Lead ", ex));
-                return new ProcessActionResult(false, "Error Reassing the Lead");
+                return new ProcessActionResult() { Status = false, Message = "Error Reassing the Lead" };
+               
             }
-            return new ProcessActionResult(false, "Error Process Action");
-
+            return new ProcessActionResult() { Status = false, Message = "Error Process Action" };
         }
         #endregion
 
@@ -140,7 +144,12 @@ namespace Gabriels.CRM.LeadManagement
         }
         public Lead GetLead(int IdLead)
         {
-            return LeadController.GetBrokerLead(IdLead, this.IdAccount);
+             Lead lead = LeadController.GetBrokerLead(IdLead, this.IdAccount);
+             KeyValuePair<string, string> kvpIdName =
+                                     LeadManagementHelper.AgentLookupById(this.Agents, lead.ContactIdAgent);
+
+             lead.ContactNameAgent = kvpIdName.Value;
+             return lead;
         }
         public Listing GetListing(string IdListing)
         {
