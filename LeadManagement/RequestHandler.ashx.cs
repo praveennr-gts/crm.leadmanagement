@@ -26,11 +26,12 @@ namespace LeadManagement
 
             LoginUser curLoginUser = (context.Session["CRM_LoginUser"] != null) ? (LoginUser)(context.Session["CRM_LoginUser"]) : null;
 
-            config["view"] = context.Request["view"] + "View";
+            // all view names will be lowercase. 02/06/2014 / Brian 
+            config["view"] = (context.Request["view"] + "View").ToLower();
 
             if (curLoginUser == null)
             {
-                if (config["view"] != "HomeView")
+                if (config["view"] != "homeview")
                 {
                     context.Response.Redirect(DEFAULT_LOGIN_PAGE, true);
                     return;
@@ -38,7 +39,7 @@ namespace LeadManagement
             }
             else
             {
-                if (config["view"] == "HomeView")
+                if (config["view"] == "homeview")
                 {
                     context.Response.Redirect(DEFAULT_LANDING_PAGE, true);
                     return;

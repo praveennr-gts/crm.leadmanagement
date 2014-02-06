@@ -45,10 +45,12 @@
 
     UIManager.navigateTo = function (view) {
         if (isMobile) {
-            view = view + "View";
+            view = view + "view";
+            // required for mobile, as it is case sensitive.
+            view = view.toLowerCase();
+            
             if (UIManager.masterView) {
                 UIManager.subview.remove();
-                console.log(api.getUserName());
                 UIManager.masterView.render({ view: view, curUser: api.getUserName() });
             }
             else {
@@ -64,7 +66,10 @@
 
     UIManager.navigateToDetail = function (view, id) {
         if (isMobile) {
-            view = view + "View";
+            view = view + "view";    
+            // required for mobile, as it is case sensitive.
+            view = view.toLowerCase();
+                                
             UIManager.subview.remove();
             UIManager.masterView.render({ view: view, curUser: api.getUserName(), idLead: id });
         } else {
@@ -162,20 +167,20 @@
     function getTemplateAjax(params) {
         options = $.extend({}, defaults, params);
 
-        var template = mustache_templates[params.template];
+        var template = mustache_templates[options.template];
 
         if (!template) {
             $.ajax({
-                url: tplBaseUrl + options.path + params.template + options.extension,
+                url: tplBaseUrl + options.path + options.template + options.extension,
                 dataType: "text",
                 async: false,
                 success: function (data) {
-                    mustache_templates[params.template] = template = data;
+                    mustache_templates[options.template] = template = data;
                 }
             });
         };
 
-        return Mustache.render(template, params.data);
+        return Mustache.render(template, options.data);
     };
 
     return UIManager;

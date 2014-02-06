@@ -9,7 +9,7 @@ define(["uimanager", "api", "backbone"], function(UIManager, api)
         },
 
         render: function (options) {
-            this.$el.html(UIManager.getTemplate({ template: "Dashboard", data: options }));
+            this.$el.html(UIManager.getTemplate({ template: "dashboard", data: options }));
 
             UIManager.formatView(this);
             //initialize message template

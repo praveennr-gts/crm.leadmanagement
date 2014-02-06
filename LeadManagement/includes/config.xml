@@ -11,7 +11,6 @@
 	<icon src="icon/72x72.png" width="72" height="72"/>
 	
     <feature name="http://api.phonegap.com/1.0/device" />
-	<feature name="http://api.phonegap.com/1.0/notification"/> 
 	
 	<preference name="orientation" value="default" />
 	<preference name="fullscreen" value="true" />
@@ -31,6 +30,7 @@
 	<access origin="*" />
 	
     <plugin name="Storage" value="org.apache.cordova.Storage" />
+    <gap:plugin name="com.phonegap.plugins.pushplugin" />
 	
     <preference name="permissions" value="none" />   
 </widget>
