@@ -73,6 +73,7 @@
     <Content Include="Includes\js\libs\mustache.js" />
     <Content Include="Includes\js\libs\require.js" />
     <Content Include="Includes\js\remote\api.js" />
+    <Content Include="Includes\js\remote\browser.js" />
     <Content Include="Includes\js\remote\mobile.js" />
     <Content Include="Includes\js\views\dashboardview.js" />
     <Content Include="Includes\js\views\homeview.js" />

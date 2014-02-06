@@ -1,4 +1,4 @@
-define(["uimanager", "api", "backbone", "mobile"], function (UIManager, api) {
+define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mobile) {
     return Backbone.View.extend({
         el: "#mainContentView",
 

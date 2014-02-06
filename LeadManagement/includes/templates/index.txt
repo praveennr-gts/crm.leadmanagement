@@ -25,18 +25,19 @@
       baseUrl: "/Includes/js",
 
       paths: {
-      'backbone': 'libs/backbone',
-      'mustache': 'libs/mustache',
-      'uimanager': 'custom/uimanager',
-      'api': 'remote/api',
-      'mobile' : 'remote/browser'
+        'backbone': 'libs/backbone',
+        'mustache': 'libs/mustache',
+        'uimanager': 'custom/uimanager',
+        'api': 'remote/api',
+        'mobile' : 'remote/browser'
       },
 
       shim: {
-      'backbone': {
-      exports: 'Backbone'
-      }
+        'backbone': {
+          exports: 'Backbone'
+        }
       },
+
       config: {
         'api' : {
     		  'host' : '',
@@ -47,21 +48,22 @@
     		  'tplBaseUrl' : '/includes/templates/'
         }
       },
+
       callback: function () {
         $(document).ready(function () {
-			if (localTesting)
-			{
-                    require(["uimanager"], function (UIManager) {                        
-                        UIManager.navigateTo('home');
-                    });
-			}else{
-				  require(["views/masterview"], function (View) {
-					var view = new View({{{options}}});
-				  });
-			}
+    			if (localTesting)
+    			{
+            require(["uimanager"], function (UIManager) {                        
+              UIManager.navigateTo('home');
+            });
+    			} else {
+            require(["views/masterview"], function (View) {
+              var view = new View({{{options}}});
+            });
+          }
         });
       }
-      };
+    };
     </script>
 
 <script src="/includes/js/libs/require.js"></script>
