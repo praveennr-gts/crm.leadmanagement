@@ -122,21 +122,22 @@
                         <tr>
                             <th><div>Section</div></th>
                             <th><div>Listing Info</div></th>
-                            <th><div>Listing URL</div></th>
                             <th><div>Searched Location</div></th>
-                            <th><div>Date Saved</div></th>
-                            <th><div>Alert</div></th>
+                            <th><div>Date Saved</div></th>                            
                         </tr>
                         </thead>
                         <tbody>
                         {{#SavedListings}}
                             <tr>
                                 <td><div>{{Channel}}</div></td>
-                                <td><div>{{Title}}</div></td>
-                                <td><div>{{SeoURL}}</div></td>
+                                {{#SeoURL}}
+                                <td><div><a href="{{SeoURL}}">{{Title}}</a></div></td>
+                                {{/SeoURL}}
+                                {{^SeoURL}}
+                                 <td><div>{{Title}}</div></td>
+                                {{/SeoURL}}
                                 <td><div>{{SearchLocation}}</div></td>
-                                <td><div>{{DateCreated}}</div></td>
-                                <td><div>{{IsAlert}}</div></td>
+                                <td><div>{{DateCreated}}</div></td>                                
                             </tr>
                           {{/SavedListings}}
                         </tbody>
@@ -160,20 +161,22 @@
                         <tr>
                             <th><div>Section</div></th>
                             <th><div>Search Title</div></th>
-                            <th><div>Search URL</div></th>
-                            <th><div>Search Location</div></th>
-                            <th><div>Date Saved</div></th>
-                            <th><div>Alert</div></th>
+                            <th><div>Searched Location</div></th>
+                            <th><div>Date Saved</div></th>                            
                         </tr>
                         </thead>
                         <tbody>
                         {{#SavedSearches}}
                             <tr>
-                                <th><div>{{Channel}}</div></th>
-                                <th><div>{{Title}}</div></th>
-                                <th><div>{{SeoURL}}</div></th>
-                                <th><div>{{DateCreated}}</div></th>
-                                <th><div>{{IsAlert}}</div></th>
+                                <td><div>{{Channel}}</div></td>
+                                {{#SeoURL}}
+                                <td><div><a href="{{SeoURL}}">{{Title}}</a></div></td>
+                                {{/SeoURL}}
+                                {{^SeoURL}}
+                                <td><div>{{Title}}</div></td>
+                                {{/SeoURL}}
+                                <td><div>{{SearchLocation}}</div></td>
+                                <td><div>{{DateCreated}}</div></td>                                
                             </tr>
                           {{/SavedSearches}}
                         </tbody>
