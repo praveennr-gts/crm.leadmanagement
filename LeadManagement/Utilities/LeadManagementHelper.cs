@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using Gabriels.CRM.LeadCore.Exceptions;
 using Gabriels.CRM.LeadCore.Utilities;
 using System.Data;
 using System.Data.SqlClient;
@@ -16,6 +17,69 @@ namespace Gabriels.CRM.LeadManagement
     
     public static class LeadManagementHelper
     {
+        #region PushNotification
+        public static ProcessActionResult RegisterPushNotification(LoginUser User, ActionParams Parameters)
+        {
+            ProcessActionResult result = new ProcessActionResult();
+            if (String.IsNullOrEmpty(Parameters.platform) || String.IsNullOrEmpty(Parameters.idregistration))
+                result = new ProcessActionResult() {Status = false, Message = "Invalid Parameters"};
+
+            SqlParameter[] parameters = new SqlParameter[]{
+                new SqlParameter("@IdAccount", User.IdAccount),
+                new SqlParameter("@IdUser", User.IdUser),
+                new SqlParameter("@Platform", Parameters.platform),
+                new SqlParameter("@IdRegistration", Parameters.idregistration)
+            };
+
+            try
+            {
+                int rowsAffected = 0;
+                DbHelperSQL.RunProcedure("usp_Mobile_RegisterPushNotification", parameters, out rowsAffected);
+                if(rowsAffected > 0)
+                {
+                    result = new ProcessActionResult() {Status = true};
+                }
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("RegisterPushNotification for {0} - {1}", User.IdUser, Parameters.idregistration), ex));
+                result = new ProcessActionResult() {Status = false, Message = "DBError"};
+                
+            }
+            return result;   
+        }
+
+        public static ProcessActionResult UnRegisterPushNotification(LoginUser User, ActionParams Parameters)
+        {
+            ProcessActionResult result = new ProcessActionResult();
+            if (String.IsNullOrEmpty(Parameters.platform) || String.IsNullOrEmpty(Parameters.idregistration))
+                result = new ProcessActionResult() { Status = false, Message = "Invalid Parameters" };
+
+            SqlParameter[] parameters = new SqlParameter[]{
+                new SqlParameter("@Platform", Parameters.platform),
+                new SqlParameter("@IdRegistration", Parameters.idregistration)
+            };
+            try
+            {
+                int rowsAffected = 0;
+                DbHelperSQL.RunProcedure("usp_Mobile_UnRegisterPushNotification", parameters, out rowsAffected);
+                if (rowsAffected > 0)
+                {
+                    result = new ProcessActionResult() { Status = true };
+                }
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("UnRegisterPushNotification for {0}", Parameters.idregistration), ex));
+                result = new ProcessActionResult() { Status = false, Message = "DBError" };
+
+            }
+            return result;
+        }
+
+        #endregion
+
+
         public static List<KeyValuePair< int, string>> GetActiveAccountGroups()
         {
             DataSet ds = DbHelperSQL.Query("SELECT IdAccountGroup, Description FROM dbo.Cache_AccountGroup");

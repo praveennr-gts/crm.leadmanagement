@@ -24,5 +24,11 @@
         public string password { get; set; }
         public string token { get; set; }
 
+
+        //push notifications
+
+        public string platform { get; set; }
+        public string idregistration { get; set; }
+
     }
 }

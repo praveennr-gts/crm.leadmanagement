@@ -39,7 +39,10 @@
         GetLeadCount, 
         GetLeadMessage,
         UpdateLead, 
-        CreateLead
+        CreateLead,
+
+        RegisterPushNotification,
+        UnRegisterPushNotification
     }
 
     public enum ActivityType

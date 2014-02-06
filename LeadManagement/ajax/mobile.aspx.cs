@@ -1,17 +1,36 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Web;
-using System.Web.UI;
-using System.Web.UI.WebControls;
+using Gabriels.CRM.LeadManagement;
 
 namespace LeadManagement.ajax
 {
-    public partial class mobile : System.Web.UI.Page
+    public class Mobile : BaseAjaxPage
     {
-        protected void Page_Load(object sender, EventArgs e)
+        protected void Page_Load(object Sender, EventArgs E)
         {
+            string returnValue = "";
+            
+            switch (Action)
+            {
+                case PageAction.RegisterPushNotification:
+                    {
+                        ProcessActionResult result = LeadManagementHelper.RegisterPushNotification(curLoginUser, ActionParameters);
+                        returnValue = LeadManagementHelper.Serialize(result);
+                        break;
+                }
+
+                case PageAction.UnRegisterPushNotification:
+                    {
+                        ProcessActionResult result = LeadManagementHelper.UnRegisterPushNotification(curLoginUser, ActionParameters);
+                        returnValue = LeadManagementHelper.Serialize(result);
+                        break;
+                }
+            }
+            if (!Response.IsClientConnected) return;
+            returnValue = returnValue.Trim();
+            Response.Write(returnValue);
 
         }
+
+        
     }
 }
