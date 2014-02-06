@@ -12,10 +12,16 @@ define(["uimanager", "api", "backbone"], function (UIManager, api) {
             var infohtml = UIManager.getTemplate({ path: "misc/", template: "portfolio", data: infoContext });
             $('td:eq(5)', nRow).html(infohtml).find('.tip').tooltip();
 
-            var actionContext = { row: [{ idlead: aData.IdLead, idagent: aData.ContactIdAgent }] };
+            var actionContext = { row: [{ idlead: aData.IdLead, idagent: aData.ContactIdAgent}] };
             var actionhtml = UIManager.getTemplate({ path: "misc/", template: "action", data: actionContext });
             $('td:eq(6)', nRow).html(actionhtml);
         }
+    };
+
+    function getLatestLeadCounts() {
+        api.getLeadCount(function (result) {
+            $(".area-top .sparkline-box div.sparkline").sparkline(result, { type: 'bar', height: '29px', barColor: '#6e97aa', barWidth: '5' });
+        });
     };
 
     return Backbone.View.extend({
@@ -67,8 +73,7 @@ define(["uimanager", "api", "backbone"], function (UIManager, api) {
             $(window).bind("resize", onResize);
             onResize();
 
-            this.getLatestLeadCounts();
-
+            getLatestLeadCounts();
             return this;
         },
         events: {
@@ -80,12 +85,6 @@ define(["uimanager", "api", "backbone"], function (UIManager, api) {
         navigateToDetail: function (e) {
             var id = $(e.target).data("id");
             UIManager.navigateToDetail("LeadDetail", id);
-        },
-
-        getLatestLeadCounts: function () {
-            api.getLeadCount(function (result) {
-                $(".area-top .sparkline-box div.sparkline").sparkline(result, { type: 'bar', height: '29px', barColor: '#6e97aa', barWidth: '5' });
-            });
         },
 
         initLeadAction: function () {
@@ -160,6 +159,8 @@ define(["uimanager", "api", "backbone"], function (UIManager, api) {
                             modalComplete(result);
                             var aData = result.Data;
                             myTable.fnAddData(aData);
+                            $(".area-top .sparkline-box h4.blue").contents().last()[0].textContent = parseInt($(".area-top .sparkline-box h4.blue").contents().last()[0].textContent) + 1;
+                            getLatestLeadCounts();
                         });
                     });
 

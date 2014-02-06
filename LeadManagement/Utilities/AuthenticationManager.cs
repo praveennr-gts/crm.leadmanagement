@@ -8,8 +8,6 @@ namespace Gabriels.CRM.LeadManagement
    
     public static class AuthenticationManager
     {   
-        //TODO: refactor this into <token, LoginUser> collection
-        // Archive existing code for fallback options
         private static List<LoginUser> _loginUsers = new List<LoginUser>();
 
         public static LoginUser GetLoginUser(string Token)
