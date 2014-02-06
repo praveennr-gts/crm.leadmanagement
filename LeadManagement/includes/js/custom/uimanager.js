@@ -9,7 +9,7 @@
             checkboxClass: 'icheckbox_flat-aero',
             radioClass: 'iradio_flat-aero'
         });
-
+        
         var activeOpt = $.trim($("#breadcrumbs > div:eq(1)").text());
         $(".primary-sidebar ul li").each(function () {
             var a = $.trim($(this).text());

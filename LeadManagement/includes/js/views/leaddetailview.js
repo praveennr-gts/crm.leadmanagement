@@ -1,4 +1,4 @@
-define(["uimanager", "api", "backbone"], function (UIManager, api) {
+define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mobile) {
     return Backbone.View.extend({
         el: "#mainContentView",
 
@@ -10,20 +10,26 @@ define(["uimanager", "api", "backbone"], function (UIManager, api) {
 
         render: function (options) {
             this.$el.html(UIManager.getTemplate({ template: "leaddetail", data: options }));
-
             UIManager.formatView(this);
-
             this.loadLeadData();
-
             return this;
         },
-        
         events: {
             "click #toolBar #btnEdit": "processLead",
-            "click #toolBar .activity": "processActivity"
-            "click .nav-link" : "onNavLink"
+            "click #toolBar .activity": "processActivity",
+            "click #detailLead .btn-add-contact": "addToContacts"
         },
-
+        
+        addToContacts: function () {           
+            var name = this.leadContext.Name;
+            var email = this.leadContext.Email;
+            var phone = this.leadContext.Phone;
+            console.log(this.leadContext);
+            var contactProperties = { "displayName": name, "name": name, phoneNumbers: [phone], emails: [email] };
+            console.log(contactProperties);
+            console.log(mobile);
+            mobile.addToContact(contactProperties);
+        },
         initLeadAction: function () {
             api.getAgents(function (result) {
                 var context = { "title": "Reassing Leads", "agents": result };
