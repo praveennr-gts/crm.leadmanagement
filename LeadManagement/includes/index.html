@@ -21,32 +21,6 @@
 <body id="pageContent">
  
     <script type="text/javascript">
-        //this code can be packed in some global MasterManager maybe? lets review
-        function onNotificationGCM(e) {
-          switch( e.event )
-          {
-              case 'registered':
-                  if ( e.regid.length > 0 )
-                  {
-                      console.log("Regid " + e.regid);
-                  }
-              break;
-   
-              case 'message':
-                // this is the actual push notification. its format depends on the data model from the push server
-                console.log('message = '+e.message+' msgcnt = '+e.msgcnt);
-              break;
-   
-              case 'error':
-                console.log('GCM error = '+e.msg);
-              break;
-   
-              default:
-                console.log('An unknown GCM event has occurred');
-                break;
-          }
-        };
-
         var require = {
             baseUrl: "js",
             paths: {
@@ -79,19 +53,9 @@
                 });
 
                 $(document).on('deviceready', function(){
-                    var pushNotification = window.plugins.pushNotification;
-                    
-                    var successHandler = function(result)
-                    {
-                      console.log('Callback Success! Result = '+result);
-                    };
-
-                    var errorHandler = function(error)
-                    {
-                      console.log(error);
-                    };
-
-                    pushNotification.register(successHandler, errorHandler,{"senderID":"420277817321","ecb":"onNotificationGCM"});
+                    require(["mobile"], function (UIManager) {                        
+                        mobile.onDeviceReady();
+                    });                      
                 });
             }
         };

@@ -1,4 +1,4 @@
-define(["uimanager", "api", "backbone"], function (UIManager, api) {
+define(["uimanager", "api", "backbone", "mobile"], function (UIManager, api) {
     return Backbone.View.extend({
         el: "#mainContentView",
 
@@ -38,12 +38,10 @@ define(["uimanager", "api", "backbone"], function (UIManager, api) {
 
                 api.loginUser(formData, function (result) {
                     if (result.success) {
-                        //save cookie
                         var cookie = ($("input[name='remember']").is(':checked')) ? (this.$("form").serializeObject()) : null;
                         api.saveData('cookie', cookie);
-
                         api.getUserDetail(function () { UIManager.navigateTo("Dashboard"); });
-
+                        mobile.updatePushNotification(true);
                     } else {
                         Growl.error({
                             title: "Login Error",
@@ -51,15 +49,6 @@ define(["uimanager", "api", "backbone"], function (UIManager, api) {
                         });
                     }
                 });
-
-                //if you call UIManager.navigateTo("Dashboard"); here it works
-
-
-
-
-
-
-
             }
         },
 

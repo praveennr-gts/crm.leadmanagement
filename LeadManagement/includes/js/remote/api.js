@@ -3,9 +3,21 @@ define(['module'], function (module) {
     var host = module.config().host;
     var isMobile = module.config().isMobile;
     var accessToken = "";
-    var authData = {};
     var api = {};
     var userDetail = {};
+
+    api.updatePushNotification = function(platform, id, register)
+    {
+        var params = { "platform": platform, "idregistration": id };
+        apiRequest("/ajax/mobile.aspx", 
+            (register) ? "RegisterPushNotification" : "UnRegisterPushNotification", 
+            params, 
+            function(result)
+            {
+            console.log("registerPushNotification result : " + result.status);
+            }
+        );
+    };
 
     api.saveData = function (k, v) {
         if (v = JSON.stringify(v))
@@ -41,12 +53,9 @@ define(['module'], function (module) {
     api.loginUser = function (formData, callback) {
         apiRequest("/ajax/auth.aspx", "Login", formData, function (result) {
             if (result.success) {
-                if (isMobile)
-                    accessToken = result.token;
+                if (isMobile) accessToken = result.token;
 
-                // TODO: this should be refactored into local storage.
-                authData = formData;
-
+                api.saveData("authData", formData);
             }
 
             callback(result);
@@ -82,17 +91,17 @@ define(['module'], function (module) {
     };
 
     api.updateLead = function (idLead, formData, callback) {
-        params = $.extend({}, { "idlead": idLead }, formData);
+        var params = $.extend({}, { "idlead": idLead }, formData);
         apiRequest("/ajax/leads.aspx", "UpdateLead", params, callback);
     };
 
     api.reassignLead = function (idLead, formData, callback) {
-        params = $.extend({}, { "idlead": idLead }, formData);
+        var params = $.extend({}, { "idlead": idLead }, formData);
         apiRequest("/ajax/leads.aspx", "ReassignLead", params, callback);
     };
 
     api.addLeadActivity = function (idLead, idAgent, formData, callback) {
-        params = $.extend({}, { "idlead": idLead, "idagent": idAgent }, formData);
+        var params = $.extend({}, { "idlead": idLead, "idagent": idAgent }, formData);
         apiRequest("/ajax/leads.aspx", "AddLeadActivity", params, callback);
     };
 
@@ -112,7 +121,7 @@ define(['module'], function (module) {
         }).error(function (err) {
             if (isMobile && err.status == 503) {
                 //unauthorized user - the authentication failed
-                api.loginUser(authData, function (result) {
+                api.loginUser(api.loadData("authData"), function (result) {
                     if (result.success) {
                         //then try to call one more time the current request
                         apiRequest(url, action, params, callback);
