@@ -17,10 +17,13 @@ define(["uimanager", "api", "backbone"], function (UIManager, api) {
 
             return this;
         },
+        
         events: {
             "click #toolBar #btnEdit": "processLead",
             "click #toolBar .activity": "processActivity"
+            "click .nav-link" : "onNavLink"
         },
+
         initLeadAction: function () {
             api.getAgents(function (result) {
                 var context = { "title": "Reassing Leads", "agents": result };
@@ -104,6 +107,11 @@ define(["uimanager", "api", "backbone"], function (UIManager, api) {
 
             modal.modal("show");
 
+        },
+
+        onNavLink: function(e){
+            var view = $(e.target).data("ref");
+            UIManager.navigateTo(view);
         }
     });
 });

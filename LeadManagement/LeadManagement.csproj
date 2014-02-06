@@ -80,7 +80,7 @@
     <Content Include="Global.asax" />
     <Content Include="ajax\user.aspx" />
     <Content Include="ajax\auth.aspx" />
-    <Content Include="ajax\CMA.aspx" />
+    <Content Include="ajax\email.aspx" />
     <Content Include="ajax\leads.aspx" />
     <Content Include="ajax\listings.aspx" />
     <Content Include="Includes\fonts\fontawesome-webfont.svg" />
@@ -131,8 +131,8 @@
       <DependentUpon>auth.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
     </Compile>
-    <Compile Include="ajax\CMA.aspx.cs">
-      <DependentUpon>CMA.aspx</DependentUpon>
+    <Compile Include="ajax\email.aspx.cs">
+      <DependentUpon>email.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
     </Compile>
     <Compile Include="ajax\leads.aspx.cs">

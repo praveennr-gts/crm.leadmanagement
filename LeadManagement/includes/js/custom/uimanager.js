@@ -37,7 +37,6 @@
         });
 
         UIManager.subview = view;
-
     };
 
     UIManager.masterView = null;
@@ -69,7 +68,7 @@
             view = view + "view";    
             // required for mobile, as it is case sensitive.
             view = view.toLowerCase();
-                                
+
             UIManager.subview.remove();
             UIManager.masterView.render({ view: view, curUser: api.getUserName(), idLead: id });
         } else {

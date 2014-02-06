@@ -45,21 +45,21 @@
     <ul class="nav navbar-collapse collapse navbar-collapse-primary">
         <li>
             <span class="glow"></span>
-            <a data-ref="Dashboard">
+            <a data-ref="dashboard">
                 <i class="icon-dashboard icon-2x"></i>
                 <span>Dashboard</span>
             </a>
         </li>
         <li>
             <span class="glow"></span>
-            <a data-ref="LeadManager">
+            <a data-ref="leadmanager">
                 <i class="icon-user icon-2x"></i>
                 <span>Leads</span>
             </a>
         </li>
         <li>
             <span class="glow"></span>
-            <a data-ref="ListingManager">
+            <a data-ref="listingmanager">
                 <i class="icon-home icon-2x"></i>
                 <span>Listings</span>
             </a>

@@ -28,7 +28,8 @@
       'backbone': 'libs/backbone',
       'mustache': 'libs/mustache',
       'uimanager': 'custom/uimanager',
-      'api': 'remote/api'
+      'api': 'remote/api',
+      'mobile' : 'remote/mobile'
       },
 
       shim: {

@@ -11,8 +11,6 @@
             var myview = "views/" + options.view;
 
             require([myview], function (View) {
-                console.log("in master required");
-
                 UIManager.setupNavbar(new View(options));
             });
 
