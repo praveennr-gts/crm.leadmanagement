@@ -7,6 +7,17 @@ define(['module'], function (module) {
     var api = {};
     var userDetail = {};
 
+    api.saveData = function (k, v) {
+        if (v = JSON.stringify(v))
+            (localStorage) ? localStorage.setItem(k, v) : $.cookie(k, v);
+        else
+            (localStorage) ? localStorage.removeItem(k) : $.removeCookie(k);
+    };
+
+    api.loadData = function (k) {
+        return JSON.parse(localStorage.getItem(k)) || JSON.parse($.cookie(k) || 'null');
+    };
+
     api.getUserName = function () {
         return userDetail.Name;
     };
@@ -35,7 +46,7 @@ define(['module'], function (module) {
 
                 // TODO: this should be refactored into local storage.
                 authData = formData;
-                
+
             }
 
             callback(result);

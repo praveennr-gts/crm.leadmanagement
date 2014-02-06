@@ -9,8 +9,6 @@ define(["uimanager", "api", "backbone"], function (UIManager, api) {
         render: function (options) {
             this.$el.html(UIManager.getTemplate({ template: "home", data: options }));
 
-            UIManager.formatView(this);
-
             //get account groups
             api.getAccounts(function (result) {
                 for (var i = 0; i < result.length; i++)
@@ -20,11 +18,11 @@ define(["uimanager", "api", "backbone"], function (UIManager, api) {
             });
 
             //check cookie
-            if ($.cookie('cookie')) {
-                var cookie = JSON.parse($.cookie("cookie"));
+            var cookie = api.loadData('cookie');
+            if (cookie)
                 this.$("form").deserializeJSON(cookie);
-                $("input[name='remember']").iCheck("check");
-            }
+
+            UIManager.formatView(this);
 
             return this;
         },
@@ -41,13 +39,9 @@ define(["uimanager", "api", "backbone"], function (UIManager, api) {
                 api.loginUser(formData, function (result) {
                     if (result.success) {
                         //save cookie
-                        //possible refactor into localstorage //Add StorageManager Class
-                        if ($("input[name='remember']").is(':checked')) {
-                            var cookie = this.$("form").serializeObject();
-                            $.cookie("cookie", JSON.stringify(cookie));
-                        } else {
-                            $.removeCookie('cookie');
-                        }
+                        var cookie = ($("input[name='remember']").is(':checked')) ? (this.$("form").serializeObject()) : null;
+                        api.saveData('cookie', cookie);
+
                         api.getUserDetail(function () { UIManager.navigateTo("Dashboard"); });
 
                     } else {
