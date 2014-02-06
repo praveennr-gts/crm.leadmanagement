@@ -30,6 +30,8 @@
 	<access origin="*" />
 	
     <plugin name="Storage" value="org.apache.cordova.Storage" />
+
+    <gap:plugin name="org.apache.cordova.contacts" />
     <gap:plugin name="com.phonegap.plugins.pushplugin" />
 	
     <preference name="permissions" value="none" />   
