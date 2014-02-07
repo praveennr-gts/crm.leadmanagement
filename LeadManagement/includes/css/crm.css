@@ -6,6 +6,8 @@
 .no-image { width: 78px; height: 58px; background-color: #EAEAEA; }
     .no-image > .icon-picture { line-height: 58px; color: #FAFAFA; }
 
+.collapsing { -webkit-transition: height 0.35s ease; transition: height 0.35s ease; } /* overwrite the default transition duration for better performance on mobile device */
+
 /* Log In */
 #frm_login > div.div-group { margin-bottom: 0px !important; }
     #frm_login .parentFormfrm_login { height: 23px; line-height: 23px; }
