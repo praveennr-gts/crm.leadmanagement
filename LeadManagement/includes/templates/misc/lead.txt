@@ -120,9 +120,8 @@
                 <table class="dataTable table-normal">
                     <thead>
                         <tr>
-                            <th><div>Section</div></th>
+                            <th><div></div></th>
                             <th><div>Listing Info</div></th>
-                            <th><div>Searched Location</div></th>
                             <th><div>Date Saved</div></th>                            
                         </tr>
                         </thead>
@@ -131,12 +130,11 @@
                             <tr>
                                 <td><div>{{Channel}}</div></td>
                                 {{#SeoURL}}
-                                <td><div><a href="{{SeoURL}}">{{Title}}</a></div></td>
+                                <td><div><a href="{{SeoURL}}">{{DisplayTitle}}</a></div></td>
                                 {{/SeoURL}}
                                 {{^SeoURL}}
-                                 <td><div>{{Title}}</div></td>
-                                {{/SeoURL}}
-                                <td><div>{{SearchLocation}}</div></td>
+                                 <td><div>{{DisplayTitle}}</div></td>
+                                {{/SeoURL}}                                
                                 <td><div>{{DateCreated}}</div></td>                                
                             </tr>
                           {{/SavedListings}}
@@ -159,9 +157,8 @@
                 <table class="dataTable table-normal">
                     <thead>
                         <tr>
-                            <th><div>Section</div></th>
-                            <th><div>Search Title</div></th>
-                            <th><div>Searched Location</div></th>
+                            <th><div></div></th>
+                            <th><div>Search Title</div></th>                            
                             <th><div>Date Saved</div></th>                            
                         </tr>
                         </thead>
@@ -170,12 +167,11 @@
                             <tr>
                                 <td><div>{{Channel}}</div></td>
                                 {{#SeoURL}}
-                                <td><div><a href="{{SeoURL}}">{{Title}}</a></div></td>
+                                <td><div><a href="{{SeoURL}}">{{DisplayTitle}}</a></div></td>
                                 {{/SeoURL}}
                                 {{^SeoURL}}
-                                <td><div>{{Title}}</div></td>
-                                {{/SeoURL}}
-                                <td><div>{{SearchLocation}}</div></td>
+                                <td><div>{{DisplayTitle}}</div></td>
+                                {{/SeoURL}}                                
                                 <td><div>{{DateCreated}}</div></td>                                
                             </tr>
                           {{/SavedSearches}}

@@ -6,16 +6,43 @@ using System.Linq;
 
 namespace Gabriels.CRM.LeadManagement
 {
-    public class SavedEntry 
+    /// <summary>
+    /// Saved Listings or Searches retrieved for registered users
+    /// </summary>
+    public class SavedEntry
     {
-        
+        #region Fields
+        /// <summary>
+        /// the section - sales, rentals, etc of the saved search or listing
+        /// </summary>
         public string Channel { get; set; }
+        /// <summary>
+        /// the seo of listing or search
+        /// </summary>
         public string SeoURL { get; set; }
+        /// <summary>
+        /// Date when entry was created
+        /// </summary>
         public string DateCreated { get; set; }
+        /// <summary>
+        /// if the listing or search are email alerts
+        /// </summary>
         public bool IsAlert { get; set; }
+        /// <summary>
+        /// searched location(applies to searches only)
+        /// </summary>
         public string SearchLocation { get; set; }
+        /// <summary>
+        /// saved by user 
+        /// </summary>
         public string Title { get; set; }
+        /// <summary>
+        /// combines title and searched location when applicable
+        /// </summary>
+        public string DisplayTitle { get; set; }
+        #endregion
 
+        #region Constructor
         public SavedEntry(DataRow Record, EntryType Type, string WebsiteUrl)
         {
             
@@ -36,7 +63,11 @@ namespace Gabriels.CRM.LeadManagement
                 //very often the searchlocation is null even for saved searches. 
                 this.SearchLocation = "";
             }
-           
+            DisplayTitle = (String.IsNullOrEmpty(SearchLocation)
+                                ? Title
+                                : String.Format("{0} - {1}", Title, SearchLocation));
+
         }
+        #endregion
     }
 }
