@@ -36,6 +36,10 @@ var LeadStatusEnum = {
     New : 10
 };
 
+var LeadTypeEnum = {
+    Undefined: 0,
+    Web : 10
+};
 
 function getEnumName(oEnum, value) {
     for (var k in oEnum) {

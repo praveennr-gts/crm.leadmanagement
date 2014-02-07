@@ -18,19 +18,19 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
             "click #toolBar #btn_edit": "processLead",
             "click #toolBar .activity": "processActivity",
             "click #btn_addContact": "addToContacts",
-            "click #btn_call" : "makeCall"
+            "click #btn_call": "makeCall"
         },
-        
-        addToContacts: function () {           
+
+        addToContacts: function () {
             var name = this.leadContext.Name;
             var email = this.leadContext.Email;
             var phone = this.leadContext.Phone;
             console.log(this.leadContext);
-            var contactProperties = { "displayName": name, "name": name, "phoneNumbers": [phone], "emails": [email]};
+            var contactProperties = { "displayName": name, "name": name, "phoneNumbers": [phone], "emails": [email] };
             mobile.addToContact(contactProperties);
         },
 
-        makeCall: function(){
+        makeCall: function () {
             var phone = this.leadContext.Phone;
             mobile.makeCall(phone);
         },
@@ -47,6 +47,12 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
             var me = this;
             api.getLeadDetail(this.idLead, function (result) {
                 me.leadContext = result;
+                if (result.LeadStatus) {
+                    result.LeadStatus = getEnumName(LeadStatusEnum, result.LeadStatus);
+                }
+                if (result.LeadType) {
+                    result.LeadType = getEnumName(LeadTypeEnum, result.LeadType);
+                }
                 if (result.Valid) {
                     var leadhtml = UIManager.getTemplate({ path: "misc/", template: "lead", data: result });
                     $("#dataLead").html(leadhtml);
@@ -120,7 +126,7 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
 
         },
 
-        onNavLink: function(e){
+        onNavLink: function (e) {
             var view = $(e.target).data("ref");
             UIManager.navigateTo(view);
         }
