@@ -1,5 +1,10 @@
 <?xml version='1.0' encoding='utf-8'?>
-<widget id="net.gabriels.leadmanagement" version="0.0.1" xmlns="http://www.w3.org/ns/widgets" xmlns:gap="http://phonegap.com/ns/1.0">
+<widget xmlns   = "http://www.w3.org/ns/widgets"
+    xmlns:gap   = "http://phonegap.com/ns/1.0"
+    id          = "net.gabriels.leadmanagement"
+    versionCode = "10" 
+    version     = "0.0.1" >
+
     <name>LeadManagement</name>
     <description>
         Lead Management Mobile Application From Gabriels Technology Solution
@@ -10,8 +15,8 @@
 	
 	<icon src="icon/72x72.png" width="72" height="72"/>
 	
-    <feature name="http://api.phonegap.com/1.0/device" />
-	
+    <preference name="phonegap-version" value="3.3.0" />
+
 	<preference name="orientation" value="default" />
 	<preference name="fullscreen" value="true" />
     <preference name="target-device" value="universal" />    
@@ -29,10 +34,6 @@
 	
 	<access origin="*" />
 	
-    <plugin name="Storage" value="org.apache.cordova.Storage" />
-
     <gap:plugin name="org.apache.cordova.contacts" />
     <gap:plugin name="com.phonegap.plugins.pushplugin" />
-	
-    <preference name="permissions" value="none" />   
 </widget>

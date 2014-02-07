@@ -36,6 +36,11 @@
             UIManager.navigateTo(view);
         });
 
+        if (isMobile)
+            view.$(".show-browser").remove();
+        else
+            view.$(".show-mobile").remove();
+
         UIManager.subview = view;
     };
 

@@ -14,7 +14,7 @@ define(['module'], function (module) {
             params, 
             function(result)
             {
-            console.log("registerPushNotification result : " + result.status);
+            console.log("registerPushNotification result : " + result.Status);
             }
         );
     };

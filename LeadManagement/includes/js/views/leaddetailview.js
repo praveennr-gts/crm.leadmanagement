@@ -15,9 +15,10 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
             return this;
         },
         events: {
-            "click #toolBar #btnEdit": "processLead",
+            "click #toolBar #btn_edit": "processLead",
             "click #toolBar .activity": "processActivity",
-            "click #detailLead .btn-add-contact": "addToContacts"
+            "click #btn_addContact": "addToContacts",
+            "click #btn_call" : "makeCall"
         },
         
         addToContacts: function () {           
@@ -25,11 +26,15 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
             var email = this.leadContext.Email;
             var phone = this.leadContext.Phone;
             console.log(this.leadContext);
-            var contactProperties = { "displayName": name, "name": name, phoneNumbers: [phone], emails: [email] };
-            console.log(contactProperties);
-            console.log(mobile);
+            var contactProperties = { "displayName": name, "name": name, "phoneNumbers": [phone], "emails": [email]};
             mobile.addToContact(contactProperties);
         },
+
+        makeCall: function(){
+            var phone = this.leadContext.Phone;
+            mobile.makeCall(phone);
+        },
+
         initLeadAction: function () {
             api.getAgents(function (result) {
                 var context = { "title": "Reassing Leads", "agents": result };

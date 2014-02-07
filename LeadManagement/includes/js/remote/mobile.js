@@ -4,7 +4,7 @@ define(['module', 'api'], function (module, api) {
     var platform = '';
     var idRegistration = '';
 
-    function onNotificationGCM(e) {
+    mobile.onNotificationGCM = function(e) {
       switch( e.event )
       {
           case 'registered':
@@ -31,6 +31,13 @@ define(['module', 'api'], function (module, api) {
       }
     };
 
+    mobile.makeCall = function(number)
+    {
+      // TODO: Update this pseudo code
+      // validate number
+      // Make phone call to number
+    }
+
     mobile.updatePushNotification = function(register)
     {        
         if ((platform) && (idRegistration))
@@ -54,20 +61,53 @@ define(['module', 'api'], function (module, api) {
     }
 
     mobile.addToContact = function (params) {
-
+/*
         var myContact = navigator.contacts.create(params);
         myContact.note = "CRM Lead Management Contact";
         myContact.save(onsuccess, onerror);
 
         console.log("The contact, " + myContact.displayName + ", note: " + myContact.note);
-        console.log(params);
+        console.log(params);*/
+            console.log("in AddToContact");
+
+            try
+            {
+              var contact = navigator.contacts.create({"displayName": "Dooney Evans"});
+
+              console.log(contact);
+
+              var contactName = {
+                  formatted: "Dooney Evans",
+                  familyName: "Evans",
+                  givenName: "Dooney",
+                  middleName: ""
+              };
+
+              contact.name = contactName;
+
+              var phoneNumbers = [1];
+              phoneNumbers[0] = new ContactField('work', '512-555-1234', true);
+              contact.phoneNumbers = phoneNumbers;
+
+              contact.save(
+                  function() { alert("Contact saved.");},
+                  function(e) { alert("Contact save failed: " + e.code); }
+              );
+              console.log("you have saved the contact");
+            }catch(err)
+            {
+              console.log("error: " + err);              
+            }
+                    
     };
+
     function onsuccess() {
         alert("Save Success");
 
     };
+
     function onerror(contactError) {
-        alert(contactError.code);
+        console.log(contactError);
     };
 
     return mobile;

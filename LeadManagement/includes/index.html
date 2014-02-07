@@ -11,7 +11,6 @@
   <link href="css/application.css" media="screen" rel="stylesheet" type="text/css" />
   <link href="css/crm.css" media="screen" rel="stylesheet" type="text/css" />
   
-  <script src="phonegap.js"></script>
   <script type="text/javascript" src="PushNotification.js"></script>
 
   <script src="js/libs/application.js" type="text/javascript"></script>
@@ -53,16 +52,24 @@
                 });
 
                 $(document).on('deviceready', function(){
-                    require(["mobile"], function (UIManager) {                        
+                    console.log("device ready triggered.");
+                    require(["mobile"], function (mobile) {                        
                         mobile.onDeviceReady();
-                    });                      
+                    });
                 });
             }
         };
     </script>
 
 <script src="js/libs/require.js"></script>
-
+<script type="text/javascript">
+  function onNotificationGCM(e)
+  {
+    console.log("triggered on wrapper");
+    require(["mobile"], function (mobile) {                        
+        mobile.onNotificationGCM(e);
+    });    
+  }
 </script>
 </body>
 </html>

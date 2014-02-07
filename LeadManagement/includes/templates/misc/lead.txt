@@ -17,7 +17,7 @@
                         </tr>
                         <tr>
                             <td><div>Phone</div></td>
-                            <td><div><a href="javascript:void(0);" class="btn-add-contact">{{Phone}}</a></div></td>
+                            <td><div>{{Phone}}</div></td>
                         </tr>
                         <tr>
                             <td><div>Last Active</div></td>
