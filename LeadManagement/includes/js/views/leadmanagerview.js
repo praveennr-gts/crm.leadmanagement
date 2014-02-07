@@ -1,8 +1,10 @@
 define(["uimanager", "api", "backbone"], function (UIManager, api) {
     function loadRowData(nRow, aData) {
         //TODO: Refactor Into NavigateManager
+        
         $('td:eq(0)', nRow).html('<a class="btn-lead-detail" data-id="' + aData.IdLead + '">' + aData.Name + '</a>');
-
+        $('td:eq(2)', nRow).html(getEnumName(LeadStatusEnum, aData.LeadStatus));
+        
         if ($('td', nRow).length == 7) {
             if (aData.ContactNameAgent == null) {
                 $('td:eq(4)', nRow).html('[unassigned]');
@@ -41,13 +43,16 @@ define(["uimanager", "api", "backbone"], function (UIManager, api) {
                 "bJQueryUI": false,
                 "bAutoWidth": false,
                 "bLengthChange": false,
+                "oLanguage": { "sLoadingRecords": "<i class='icon-spinner icon-spin'></i><span> Loading...</span>",
+                    "sEmptyTable": "<i class='icon-spinner icon-spin'></i><span> Loading...</span>"
+                },
                 "sPaginationType": "full_numbers",
                 "sDom": "<\"table-header\"fl>t<\"table-footer\"ip>",
                 "sAjaxSource": "",
                 "fnServerData": function (sSource, aoData, fnCallback) {
                     api.getLeads(function (result) {
                         fnCallback({ "aaData": result });
-                        $(".area-top .sparkline-box h4.blue").contents().last()[0].textContent = result.length;
+                        $(".box-header .box-toolbar .label-green").html(result.length);
                     });
                 },
                 "aoColumns": [
@@ -159,7 +164,7 @@ define(["uimanager", "api", "backbone"], function (UIManager, api) {
                             modalComplete(result);
                             var aData = result.Data;
                             myTable.fnAddData(aData);
-                            $(".area-top .sparkline-box h4.blue").contents().last()[0].textContent = parseInt($(".area-top .sparkline-box h4.blue").contents().last()[0].textContent) + 1;
+                            $(".box-header .box-toolbar .label-green").html(parseInt($(".box-header .box-toolbar .label-green").html()) + 1);
                             getLatestLeadCounts();
                         });
                     });

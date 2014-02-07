@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Net;
+using System.Threading;
 using Gabriels.CRM.LeadManagement;
 
 namespace LeadManagement.Includes.ajax
@@ -28,6 +29,7 @@ namespace LeadManagement.Includes.ajax
                                 lead.ContactNameAgent = kvpIdName.Value;
                             }
                             returnValue = LeadManagementHelper.Serialize(myleads.ToArray());
+                            
                             break;
 
                         }
@@ -127,7 +129,10 @@ namespace LeadManagement.Includes.ajax
                         }
 
                 }
+
             if (!Response.IsClientConnected) return;
+            // TODO: enable for loader testing and then remove it!
+            // Thread.Sleep((int)TimeSpan.FromSeconds(3).TotalMilliseconds);
             returnValue = returnValue.Trim();
             Response.Write(returnValue);
         }

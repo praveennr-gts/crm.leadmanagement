@@ -17,6 +17,9 @@ define(["uimanager", "api", "backbone"], function(UIManager, api)
                 "bJQueryUI": false,
                 "bAutoWidth": false,
                 "bLengthChange": false,
+                "oLanguage": { "sLoadingRecords": "<i class='icon-spinner icon-spin'></i><span> Loading...</span>",
+                    "sEmptyTable": "<i class='icon-spinner icon-spin'></i><span> Loading...</span>"
+                },
                 "sPaginationType": "full_numbers",
                 "sDom": "<\"table-header\"fl>t<\"table-footer\"ip>",
                 "sAjaxSource": "",

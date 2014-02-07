@@ -22,6 +22,7 @@ $.fn.deserializeJSON = function (json) {
     }
 };
 
+
 var ActivityTypeEnum = {
     DEFAULT: 0,
     REASSIGNLEAD: 1,
@@ -29,6 +30,32 @@ var ActivityTypeEnum = {
     CALLED: 20,
     ADDNOTE: 30
 };
+
+var LeadStatusEnum = {
+    Undefined : 0,
+    New : 10
+};
+
+
+function getEnumName(oEnum, value) {
+    for (var k in oEnum) {
+        if (oEnum[k] == value) {
+            return k;
+        }
+    }
+    return "";
+};
+
+function getEnumValue (oEnum, key) {
+    for (var k in oEnum) {
+        if (k == key) {
+            return oEnum[k];
+        }
+    }
+    return 0;
+};
+
+
 
 /*!
 * jQuery Cookie Plugin v1.4.0

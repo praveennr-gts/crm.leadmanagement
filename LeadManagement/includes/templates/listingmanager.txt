@@ -2,8 +2,7 @@
     <div class="row">
         <div class="area-top clearfix">
             <div class="pull-left header">
-                <h3 class="title"><i class="icon-home"></i>Listings</h3>
-                <h5><span>Welcome <b>{{curUser}}</b><br/></span></h5>
+                <h3 class="title"><i class="icon-home"></i>Listings</h3>                
             </div>
         </div>
     </div>
