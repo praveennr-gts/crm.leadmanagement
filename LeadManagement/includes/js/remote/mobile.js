@@ -33,6 +33,26 @@ define(['module', 'api'], function (module, api) {
         // TODO: Update this pseudo code
         // validate number
         // Make phone call to number
+
+        //TODO: should we try to remove all dashes and spaces from the phone number?
+        var valid = false;
+       
+        var regexUsaPhone = /^\(?([0-9]{3})\)?[-. ]?([0-9]{3})[-. ]?([0-9]{4})$/;
+        var regexIntPhone = /^\+(?:[0-9] ?){6,14}[0-9]$/;
+        if (regexUsaPhone.test(number) || regexIntPhone.test(number)) {
+            valid = true;
+        }
+        console.log("valid:" + valid);
+        //return;
+        if (valid) {
+            window.location.href = 'tel:' + number;
+        } else {
+            //what should we do - we should really disable the phone button and show the phone for manual 
+            //calling  
+            Growl.error({ title: "Error", text: "Invalid Phone Number." });
+        }
+
+
     };
 
     mobile.updatePushNotification = function (register) {
@@ -41,14 +61,14 @@ define(['module', 'api'], function (module, api) {
     };
 
 
-    mobile.onDeviceReady = function() {
+    mobile.onDeviceReady = function () {
         var pushNotification = window.plugins.pushNotification;
 
-        var successHandler = function(result) {
+        var successHandler = function (result) {
             console.log('Callback Success! Result = ' + result);
         };
 
-        var errorHandler = function(error) {
+        var errorHandler = function (error) {
             console.log(error);
         };
 
