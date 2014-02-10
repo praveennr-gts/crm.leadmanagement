@@ -29,7 +29,7 @@ namespace LeadManagement.Includes.ajax
                 try
                 {
                     LoginUser user = AuthenticationManager.SetLoginUser(ActionParameters);
-                    if(user!=null)
+                    if(user!=null && user.Exists())
                     {
                         token = user.Token;
                         curLoginUser = user;

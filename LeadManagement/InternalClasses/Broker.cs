@@ -71,7 +71,11 @@ namespace Gabriels.CRM.LeadManagement
             string EndecaAccountId = String.Format("{0}-b-{1}", this.Website.IdWebsite, IdAccount);
             EndecaUtility.SetConnection(_Website.IdWebsite);
             _EneBroker = EndecaUtility.GetRecord(EndecaAccountId, "IdListing", RecordType.Broker);
-            _Token = Guid.NewGuid().ToString().Replace("-", "");
+            if(_EneBroker.Count > 0 )
+            {
+                _Token = Guid.NewGuid().ToString().Replace("-", "");
+            }
+            
         }
         #endregion
 
