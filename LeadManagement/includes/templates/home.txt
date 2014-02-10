@@ -40,7 +40,7 @@
                     </div>
 
                     <div class="div-group">
-                        <a class="btn btn-block" id="btnLogin">
+                        <a class="btn btn-blue btn-block" id="btnLogin">
                             Login <i class="icon-signin"></i>
                         </a>
                     </div>
