@@ -1,6 +1,34 @@
 ﻿/*-------- CRM Custom Stylesheet --------*/ 
 
 /* Common Style */
+.navbar-inverse { 	
+    background: #004587; /* Old browsers */
+	background: -moz-linear-gradient(top,  #004587 0%, #004587 23%, #002c61 100%); /* FF3.6+ */
+	background: -webkit-gradient(linear, left top, left bottom, color-stop(0%,#004587), color-stop(23%,#004587), color-stop(100%,#002c61)); /* Chrome,Safari4+ */
+	background: -webkit-linear-gradient(top,  #004587 0%,#004587 23%,#002c61 100%); /* Chrome10+,Safari5.1+ */
+	background: -o-linear-gradient(top,  #004587 0%,#004587 23%,#002c61 100%); /* Opera 11.10+ */
+	background: -ms-linear-gradient(top,  #004587 0%,#004587 23%,#002c61 100%); /* IE10+ */
+	background: linear-gradient(to bottom,  #004587 0%,#004587 23%,#002c61 100%); /* W3C */
+	filter: progid:DXImageTransform.Microsoft.gradient( startColorstr='#004587', endColorstr='#002c61',GradientType=0 ); /* IE6-9 */ 
+    border-bottom: medium none;
+    }
+.navbar-inverse > div { margin: 1px; border: 1px solid #1F63A4; }
+.navbar-inverse .navbar-brand, .navbar-inverse .navbar-nav > li > a, .primary-sidebar .nav > li > a { color: #DEDEDE; }
+.navbar-inverse .navbar-toggle { border-color: #085093; background-color: rgba(7, 82, 152, 0.25); }
+.navbar-inverse .navbar-toggle:hover, .navbar-inverse .navbar-toggle:focus { border-color: #004482; background-color: rgba(51, 51, 51, 0.55); }
+.navbar-inverse .navbar-collapse, .navbar-inverse .navbar-form { border-color: #001F3C; } 
+
+.sidebar-background, .sidebar-background .primary-sidebar-background, .primary-sidebar { background: #002c61; }
+.primary-sidebar .nav > li.active > a { color: #FFF; }
+.primary-sidebar .nav > li > a:hover, .primary-sidebar .nav > li > a:focus { background-color: rgba(51, 51, 51, 0.55); color: #FFF; }
+.primary-sidebar .nav > li a:after {         
+    background: -webkit-gradient(linear, 0% 50%, 100% 50%, color-stop(0%, transparent), color-stop(35%, rgba(64, 110, 143, 0.8)), color-stop(50%, #1F63A4), color-stop(65%, rgba(52, 99, 132, 0.8)), color-stop(100%, transparent));
+    background: -webkit-linear-gradient(left, transparent 0%, rgba(64, 110, 143, 0.8) 35%, #1F63A4 50%, rgba(52, 99, 132, 0.8) 65%, transparent 100%);
+    background: -moz-linear-gradient(left, transparent 0%, rgba(64, 110, 143, 0.8) 35%, #1F63A4 50%, rgba(52, 99, 132, 0.8) 65%, transparent 100%);
+    background: -o-linear-gradient(left, transparent 0%, rgba(64, 110, 143, 0.8) 35%, #1F63A4 50%, rgba(52, 99, 132, 0.8) 65%, transparent 100%);
+    background: linear-gradient(left, transparent 0%, rgba(64, 110, 143, 0.8) 35%, #1F63A4 50%, rgba(52, 99, 132, 0.8) 65%, transparent 100%); 
+   }
+
 #breadcrumbs .breadcrumb-button:first-child .breadcrumb-label { cursor: default; }
 .thumb { width: 78px; height: 58px; }
 .no-image { width: 78px; height: 58px; background-color: #EAEAEA; }
@@ -9,6 +37,19 @@
 .collapsing { -webkit-transition: height 0s ease; transition: height 0s ease; } /* overwrite the default transition duration for better performance on mobile device */
 
 /* Log In */
+.login.box .box-header, #btnLogin { 
+    background: #3793ce; /* Old browsers */
+    background: -moz-linear-gradient(top,  #3793ce 24%, #2674a7 100%); /* FF3.6+ */
+    background: -webkit-gradient(linear, left top, left bottom, color-stop(24%,#3793ce), color-stop(100%,#2674a7)); /* Chrome,Safari4+ */
+    background: -webkit-linear-gradient(top,  #3793ce 24%,#2674a7 100%); /* Chrome10+,Safari5.1+ */
+    background: -o-linear-gradient(top,  #3793ce 24%,#2674a7 100%); /* Opera 11.10+ */
+    background: -ms-linear-gradient(top,  #3793ce 24%,#2674a7 100%); /* IE10+ */
+    background: linear-gradient(to bottom,  #3793ce 24%,#2674a7 100%); /* W3C */
+    filter: progid:DXImageTransform.Microsoft.gradient( startColorstr='#3793ce', endColorstr='#2674a7',GradientType=0 ); /* IE6-9 */
+}
+.login.box .box-header > div { margin: 1px; border: 1px solid #5AABE0; }
+.login.box .box-header .title { color: #FFF; font-size: 14px; text-transform: uppercase; text-shadow: none; }
+
 #frm_login > div.div-group { margin-bottom: 0px !important; }
     #frm_login .parentFormfrm_login { height: 23px; line-height: 23px; }
     #frm_login .parentFormfrm_login:after { top: 30px; }

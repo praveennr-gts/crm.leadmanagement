@@ -3,7 +3,9 @@
         <div class="login box" style="margin-top: 80px;">
 
             <div class="box-header">
-                <span class="title">Login</span>
+                <div class="clearfix">
+                    <span class="title">Login</span>
+                </div>
             </div>
 
             <div class="box-content padded">
@@ -38,7 +40,7 @@
                     </div>
 
                     <div class="div-group">
-                        <a class="btn btn-blue btn-block" id="btnLogin">
+                        <a class="btn btn-block" id="btnLogin">
                             Login <i class="icon-signin"></i>
                         </a>
                     </div>
