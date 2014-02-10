@@ -21,9 +21,12 @@ define(["uimanager", "api", "backbone"], function (UIManager, api) {
     };
 
     function getLatestLeadCounts() {
+        //Disabled by Brian - 02/07/2013
+        /*
         api.getLeadCount(function (result) {
             $(".area-top .sparkline-box div.sparkline").sparkline(result, { type: 'bar', height: '29px', barColor: '#6e97aa', barWidth: '5' });
         });
+        */
     };
 
     return Backbone.View.extend({
@@ -52,7 +55,7 @@ define(["uimanager", "api", "backbone"], function (UIManager, api) {
                 "fnServerData": function (sSource, aoData, fnCallback) {
                     api.getLeads(function (result) {
                         fnCallback({ "aaData": result });
-                        $(".box-header .box-toolbar .label-green").html(result.length);
+                        $("#lbl_count").html(result.length);
                     });
                 },
                 "aoColumns": [

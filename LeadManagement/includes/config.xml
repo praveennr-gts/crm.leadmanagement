@@ -16,6 +16,7 @@
 	<icon src="icon/72x72.png" width="72" height="72"/>
 	
     <preference name="phonegap-version" value="3.3.0" />
+    <preference name="permissions" value="none"/>
 
 	<preference name="orientation" value="default" />
 	<preference name="fullscreen" value="true" />
@@ -34,6 +35,12 @@
 	
 	<access origin="*" />
 	
+    <gap:plugin name="org.apache.cordova.console" />
     <gap:plugin name="org.apache.cordova.contacts" />
+    <gap:plugin name="org.apache.cordova.device" />
+
     <gap:plugin name="com.phonegap.plugins.pushplugin" />
+
+    <gap:platform name="ios" />
+    <gap:platform name="android" />    
 </widget>

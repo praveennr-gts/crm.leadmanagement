@@ -1,6 +1,8 @@
 define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mobile) {
     return Backbone.View.extend({
         el: "#mainContentView",
+        
+        leadContext: null,
 
         initialize: function (options) {
             this.idLead = options.idLead;
@@ -14,20 +16,18 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
             this.loadLeadData();
             return this;
         },
+
         events: {
             "click #toolBar #btn_edit": "processLead",
             "click #toolBar .activity": "processActivity",
+            "click .navLink" : "onNavLink",
             "click #btn_addContact": "addToContacts",
             "click #btn_call": "makeCall"
         },
-
+        
         addToContacts: function () {
-            var name = this.leadContext.Name;
-            var email = this.leadContext.Email;
-            var phone = this.leadContext.Phone;
-            console.log(this.leadContext);
-            var contactProperties = { "displayName": name, "name": name, "phoneNumbers": [phone], "emails": [email] };
-            mobile.addToContact(contactProperties);
+            var params = {"name": this.leadContext.Name, "phone": this.leadContext.Phone, "email": this.leadContext.Email};
+            mobile.addToContact(params);
         },
 
         makeCall: function () {
