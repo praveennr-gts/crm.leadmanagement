@@ -1,7 +1,7 @@
 define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mobile) {
     return Backbone.View.extend({
         el: "#mainContentView",
-        
+
         leadContext: null,
 
         initialize: function (options) {
@@ -20,13 +20,13 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
         events: {
             "click #toolBar #btn_edit": "processLead",
             "click #toolBar .activity": "processActivity",
-            "click .navLink" : "onNavLink",
+            "click .navLink": "onNavLink",
             "click #btn_addContact": "addToContacts",
             "click #btn_call": "makeCall"
         },
-        
+
         addToContacts: function () {
-            var params = {"name": this.leadContext.Name, "phone": this.leadContext.Phone, "email": this.leadContext.Email};
+            var params = { "name": this.leadContext.Name, "phone": this.leadContext.Phone, "email": this.leadContext.Email };
             mobile.addToContact(params);
         },
 
@@ -52,6 +52,12 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
                 }
                 if (result.LeadType) {
                     result.LeadType = getEnumName(LeadTypeEnum, result.LeadType);
+                }
+                if (result.Phone) {
+                    var regexPhoneUsa = /^\(?([0-9]{3})\)?[-. ]?([0-9]{3})[-. ]?([0-9]{4})$/;
+                    if (regexPhoneUsa.test(result.Phone)) {
+                        result.Phone = result.Phone.replace(regexPhoneUsa, "($1) $2-$3");
+                    }
                 }
                 if (result.Valid) {
                     var leadhtml = UIManager.getTemplate({ path: "misc/", template: "lead", data: result });
