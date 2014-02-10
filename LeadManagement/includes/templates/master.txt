@@ -5,15 +5,15 @@
     <div class="navbar-header">
         <a class="navbar-brand" href="#">Lead Management</a> 
    
-        <button type="button" class="navbar-toggle" data-toggle="collapse" data-target=".navbar-collapse-primary">
+        <a class="navbar-toggle" data-toggle="collapse" data-target=".navbar-collapse-primary">
           <span class="sr-only">Toggle Side Navigation</span>
           <i class="icon-th-list"></i>
-        </button>
+        </a>
 
-        <button type="button" class="navbar-toggle" data-toggle="collapse" data-target=".navbar-collapse-top">
+        <a class="navbar-toggle" data-toggle="collapse" data-target=".navbar-collapse-top">
             <span class="sr-only">Toggle Top Navigation</span>
             <i class="icon-align-justify"></i>
-        </button>   
+        </a>   
     </div>
 
     <!-- Collect the nav links, forms, and other content for toggling -->
