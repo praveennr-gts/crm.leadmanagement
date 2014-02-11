@@ -48,7 +48,6 @@
                         <thead>
                             <tr>
                                 <th><div>Activity Type</div></th>                                           
-                                <th><div>Id Record</div></th>
                                 <th><div>Date Created</div></th>
                                 <th><div>Comments</div></th>
                             </tr>
@@ -57,7 +56,6 @@
                             {{#Activities}}
                                 <tr>
                                     <td><div>{{DisplayType}}</div></td>                                           
-                                    <td><div>{{IdRecord}}</div></td>
                                     <td><div>{{DateCreated}}</div></td>
                                     <td><div>{{Comments}}</div></td>
                                 </tr>

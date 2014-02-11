@@ -25,7 +25,11 @@ namespace Gabriels.CRM.LeadManagement
             switch (RecordType)
             {
                 case RecordType.Listing:
-                    SEOUrl = String.Format("http://{0}/id/{1}", WebsiteUrl, IdRecord);
+                    string[] parts = IdRecord.Split('-');
+                    SEOUrl = parts.Length > 3 ? 
+                        String.Format("http://{0}/id/{1}-{2}", WebsiteUrl, parts[2], parts[3]) : 
+                        String.Format("http://{0}/id/{1}", WebsiteUrl, IdRecord);
+                    
                     break;
             }
         }

@@ -112,9 +112,9 @@ define(['module'], function (module) {
         var comments = "";
 
         if (api.getUserType() == "Agent") {
-            comments = getTodayDate() + " " + getCurrentTime() + " " + api.getUserName() + " called from mobile";
+            comments = api.getUserName() + " called from mobile";
         } else {
-            comments = getTodayDate() + " " + getCurrentTime() + " " + " called from mobile";
+            comments = " called from mobile";
         }
 
         api.addLeadActivity(idLead, idAgent, { comments: comments, activitytype: ActivityTypeEnum.CALLED }, callback);
