@@ -120,15 +120,15 @@
                 <table class="dataTable table-normal">
                     <thead>
                         <tr>
-                            <th><div></div></th>
+                            <th width="60"><div></div></th>
                             <th><div>Listing Info</div></th>
-                            <th><div>Date Saved</div></th>                            
+                            <th width="160"><div>Date Saved</div></th>                            
                         </tr>
                         </thead>
                         <tbody>
                         {{#SavedListings}}
                             <tr>
-                                <td><div>{{Channel}}</div></td>
+                                <td><div><span class="label label-{{Channel}}">{{Channel}}</span></div></td>
                                 {{#SeoURL}}
                                 <td><div><a href="{{SeoURL}}">{{DisplayTitle}}</a></div></td>
                                 {{/SeoURL}}
@@ -157,15 +157,15 @@
                 <table class="dataTable table-normal">
                     <thead>
                         <tr>
-                            <th><div></div></th>
+                            <th width="60"><div></div></th>
                             <th><div>Search Title</div></th>                            
-                            <th><div>Date Saved</div></th>                            
+                            <th width="160"><div>Date Saved</div></th>                            
                         </tr>
                         </thead>
                         <tbody>
                         {{#SavedSearches}}
                             <tr>
-                                <td><div>{{Channel}}</div></td>
+                                <td><div><span class="label label-{{Channel}}">{{Channel}}</span></div></td>
                                 {{#SeoURL}}
                                 <td><div><a href="{{SeoURL}}">{{DisplayTitle}}</a></div></td>
                                 {{/SeoURL}}

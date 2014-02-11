@@ -107,6 +107,8 @@
 
 #dataLead table.dataTable thead th { cursor: default; }
 
+.label-sales { background-color: #AA433A; text-transform: uppercase; }
+.label-rentals { background-color: #CF6E20; text-transform: uppercase; }
 
 /* myleads */
  .myleads {
