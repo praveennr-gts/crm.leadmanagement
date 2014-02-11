@@ -41,7 +41,7 @@
                     <a href="javascript:void(0);" id="btn_call" data-type='30'>
                         <span>Call</span>
                     </a>
-                    <span class="triangle-button orange"><i class="icon-phone"></i></span>
+                    <span class="triangle-button green"><i class="icon-phone"></i></span>
                 </div>
 
                 <div class="col-sm-3 action-nav-button">
@@ -55,14 +55,14 @@
                     <a href="javascript:void(0);" id="btn_addContact" data-type='30'>
                         <span>Add Contact</span>
                     </a>
-                    <span class="triangle-button orange"><i class="icon-book"></i></span>
+                    <span class="triangle-button blue"><i class="icon-book"></i></span>
                 </div>                                
 
                 <div class="col-sm-3 action-nav-button">
                     <a href="javascript:void(0);" class="activity" data-type='0'>
                         <span>Log Activity</span>
                     </a>
-                    <span class="triangle-button green"><i class="icon-table"></i></span>
+                    <span class="triangle-button orange"><i class="icon-table"></i></span>
                 </div>
           
                 <div class="col-sm-3 action-nav-button show-browser">
@@ -76,7 +76,7 @@
                     <a href="javascript:void(0);" class="activity" data-type='30'>
                         <span>Add Note</span>
                     </a>
-                    <span class="triangle-button orange"><i class="icon-plus-sign"></i></span>
+                    <span class="triangle-button green"><i class="icon-plus-sign"></i></span>
                 </div>
             </div>
         </div>
