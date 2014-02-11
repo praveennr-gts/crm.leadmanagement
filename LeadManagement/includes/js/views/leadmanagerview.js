@@ -1,11 +1,7 @@
-define(["uimanager", "api", "backbone"], function (UIManager, api) {
+define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mobile) {
     function loadRowData(nRow, aData) {
         //TODO: Refactor Into NavigateManager
-        
-        $('td:eq(0)', nRow).html('<a class="btn-lead-detail" data-id="' + aData.IdLead + '">' + aData.Name + '</a>');
-        $('td:eq(2)', nRow).html(getEnumName(LeadStatusEnum, aData.LeadStatus));
-        
-        if ($('td', nRow).length == 7) {
+            $('td:eq(0)', nRow).html('<a class="btn-lead-detail" data-id="' + aData.IdLead + '">' + aData.Name + '</a>');
             if (aData.ContactNameAgent == null) {
                 $('td:eq(4)', nRow).html('[unassigned]');
             }
@@ -17,14 +13,13 @@ define(["uimanager", "api", "backbone"], function (UIManager, api) {
             var actionContext = { row: [{ idlead: aData.IdLead, idagent: aData.ContactIdAgent}] };
             var actionhtml = UIManager.getTemplate({ path: "misc/", template: "action", data: actionContext });
             $('td:eq(6)', nRow).html(actionhtml);
-        }
     };
 
     function getLatestLeadCounts() {
         //Disabled by Brian - 02/07/2013
         /*
         api.getLeadCount(function (result) {
-            $(".area-top .sparkline-box div.sparkline").sparkline(result, { type: 'bar', height: '29px', barColor: '#6e97aa', barWidth: '5' });
+        $(".area-top .sparkline-box div.sparkline").sparkline(result, { type: 'bar', height: '29px', barColor: '#6e97aa', barWidth: '5' });
         });
         */
     };
@@ -33,13 +28,83 @@ define(["uimanager", "api", "backbone"], function (UIManager, api) {
         el: "#mainContentView",
 
         initialize: function (options) {
-            this.initLeadAction();
             this.render(options);
         },
-
+        
         render: function (options) {
-            this.$el.html(UIManager.getTemplate({ template: "leadmanager", data: options }));
+            if (options.isMobile) {
 
+                this.renderMobile(options);
+                
+            }
+            else {
+                
+                this.renderBrowser(options);
+            }
+            
+            return this;
+        },
+        
+        events: {
+            "click #toolBar #btnAdd": "processLead",
+            "click #myLeads .activity": "processActivity",
+            "click .btn-lead-detail": "navigateToDetail",
+            "click .btn-call-mobile": "makeCall"
+        },
+
+        renderBrowser: function (options) {
+
+            this.$el.html(UIManager.getTemplate({ template: "leadmanager", data: options }));
+            
+            UIManager.formatView(this);
+            var oTable = this.$("#myLeads table").dataTable({
+                "bJQueryUI": false,
+                "bAutoWidth": false,
+                "bLengthChange": false,
+                "oLanguage": { "sLoadingRecords": "<i class='icon-spinner icon-spin'></i><span> Loading...</span>",
+                    "sEmptyTable": "<i class='icon-spinner icon-spin'></i><span> Loading...</span>"
+                },
+                "sPaginationType": "full_numbers",
+                "sDom": "<\"table-header\"fl>t<\"table-footer\"ip>",
+                "sAjaxSource": "",
+                "fnServerData": function (sSource, aoData, fnCallback) {
+                    api.getLeads(function (result) {
+                        fnCallback({ "aaData": result });
+                        $("#lbl_count").html(result.length);
+                    });
+                },
+                "aoColumns": [
+                { "mData": "Name" },
+                { "mData": "Phone", "sWidth": "146px" },
+                { "mData": "LeadStatus", "sWidth": "78px" },
+                { "mData": "LastActive", "sWidth": "103px" },
+                { "mData": "ContactNameAgent" },
+                { "mData": null, "sWidth": "188px" },
+                { "mData": null, "sWidth": "146px" }
+            ],
+                "aoColumnDefs": [
+                { "bSearchable": false, "aTargets": [1, 2, 3, 4, 5, 6] },
+                { "bSortable": false, "aTargets": [1, 5, 6] },
+                { "sClass": "center", "aTargets": [2, 5, 6] }
+            ],
+                "fnRowCallback": function (nRow, aData, iDisplayIndex, iDisplayIndexFull) {
+                    
+                    //We are referencing module not a view function here as we are reusing it when the row is updated
+                    //for browser only
+                    loadRowData(nRow, aData);
+                }
+            });
+
+            var onResize = function () { UIManager.resizeTables(oTable, [3, 4, 5, 6]); };
+            $(window).bind("resize", onResize);
+            onResize();
+            this.initLeadAction();
+            getLatestLeadCounts();
+
+        },
+        renderMobile: function (options) {
+
+            this.$el.html(UIManager.getTemplate({ template: "leadmanager", data: options }));
             UIManager.formatView(this);
 
             var oTable = this.$("#myLeads table").dataTable({
@@ -60,38 +125,29 @@ define(["uimanager", "api", "backbone"], function (UIManager, api) {
                 },
                 "aoColumns": [
                     { "mData": "Name" },
-                    { "mData": "Phone", "sWidth": "146px" },
-                    { "mData": "LeadStatus", "sWidth": "78px" },
-                    { "mData": "LastActive", "sWidth": "103px" },
-                    { "mData": "ContactNameAgent" },
-                    { "mData": null, "sWidth": "188px" },
                     { "mData": null, "sWidth": "146px" }
+
                 ],
                 "aoColumnDefs": [
-                    { "bSearchable": false, "aTargets": [1, 2, 3, 4, 5, 6] },
-                    { "bSortable": false, "aTargets": [1, 5, 6] },
-                    { "sClass": "center", "aTargets": [2, 5, 6] }
+                    { "bSearchable": false, "aTargets": [1] },
+                    { "bSortable": false, "aTargets": [1] }
                 ],
                 "fnRowCallback": function (nRow, aData, iDisplayIndex, iDisplayIndexFull) {
-                    loadRowData(nRow, aData);
+
+                    $('td:eq(0)', nRow).html('<a class="btn-lead-detail" data-id="' + aData.IdLead + '">' + aData.Name + '</a>');
+                    var mobileActionContext = { row: [{ idlead: aData.IdLead, phone: aData.Phone, isMobile: true}] };
+                    var mobileactionhtml = UIManager.getTemplate({ path: "misc/", template: "action", data: mobileActionContext });
+                    $('td:eq(1)', nRow).html(mobileactionhtml);
                 }
             });
 
-            var onResize = function () { UIManager.resizeTables(oTable, [3, 4, 5, 6]); };
-            $(window).bind("resize", onResize);
-            onResize();
+            UIManager.loadModal('modal-lead', { "title": "Add Lead" });
 
-            getLatestLeadCounts();
-            return this;
-        },
-        events: {
-            "click #toolBar #btnAdd": "processLead",
-            "click #myLeads .activity": "processActivity",
-            "click .btn-lead-detail": "navigateToDetail"
         },
 
         navigateToDetail: function (e) {
             var id = $(e.target).data("id");
+            console.log(id);
             UIManager.navigateToDetail("LeadDetail", id);
         },
 
@@ -103,6 +159,12 @@ define(["uimanager", "api", "backbone"], function (UIManager, api) {
             UIManager.loadModal('modal-lead', { "title": "Add Lead" });
         },
 
+        makeCall: function (e) {
+            var phone = $(e.target).data("phone");
+            console.log(phone);
+            mobile.makeCall(phone);
+        },
+        
         processActivity: function (e) {
             // to pass the parameters we use we must find out the target of the event 
             // only then we will be able to look for the associated with that target object

@@ -9,7 +9,7 @@
             checkboxClass: 'icheckbox_flat-aero',
             radioClass: 'iradio_flat-aero'
         });
-        
+
         var activeOpt = $.trim($("#breadcrumbs > div:eq(1)").text());
         $(".primary-sidebar ul li").each(function () {
             var a = $.trim($(this).text());
@@ -52,14 +52,14 @@
             view = view + "view";
             // required for mobile, as it is case sensitive.
             view = view.toLowerCase();
-            
+
             if (UIManager.masterView) {
                 UIManager.subview.remove();
-                UIManager.masterView.render({ view: view, curUser: api.getUserName() });
+                UIManager.masterView.render({ view: view, curUser: api.getUserName(), isMobile: true });
             }
             else {
                 require(["./views/masterview"], function (View) {
-                    var options = { view: view };
+                    var options = { view: view, isMobile: true };
                     UIManager.masterView = new View(options);
                 });
             }
@@ -70,12 +70,12 @@
 
     UIManager.navigateToDetail = function (view, id) {
         if (isMobile) {
-            view = view + "view";    
+            view = view + "view";
             // required for mobile, as it is case sensitive.
             view = view.toLowerCase();
 
             UIManager.subview.remove();
-            UIManager.masterView.render({ view: view, curUser: api.getUserName(), idLead: id });
+            UIManager.masterView.render({ view: view, curUser: api.getUserName(), idLead: id, isMobile: true });
         } else {
             window.location = "/" + view + "/" + id;
         }
@@ -83,14 +83,16 @@
     };
 
     UIManager.resizeTables = function (target, arr) {
+
         for (var i = 0; i < arr.length; i++) {
             target.fnSetColumnVis(arr[i], ($(window).width() > 767));
         }
+
     };
 
-    UIManager.getTemplate = function (params) {
+    UIManager.getTemplate = function(params) {
         return getTemplateAjax(params);
-    }
+    };
 
     var modals = {};
 

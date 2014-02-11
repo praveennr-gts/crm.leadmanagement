@@ -1,17 +1,20 @@
-define(["uimanager", "api", "backbone"], function(UIManager, api)
-{
+define(["uimanager", "api", "backbone"], function (UIManager, api) {
     return Backbone.View.extend({
         el: "#mainContentView",
 
-        initialize: function(options)
-        {
+        initialize: function (options) {
             this.render(options);
         },
 
         render: function (options) {
+            if (typeof (options.isMobile) == "undefined") {
+                options.isMobile = false;
+            }
             this.$el.html(UIManager.getTemplate({ template: "listingmanager", data: options }));
 
             UIManager.formatView(this);
+            
+            
 
             var myListings = $("#myListings table").dataTable({
                 "bJQueryUI": false,
