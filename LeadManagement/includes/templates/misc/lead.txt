@@ -17,7 +17,7 @@
                         </tr>
                         <tr>
                             <td><div>Phone</div></td>
-                            <td><div>{{Phone}}</div></td>
+                            <td><div>{{PhoneDisplay}}</div></td>
                         </tr>
                         <tr>
                             <td><div>Last Active</div></td>

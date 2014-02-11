@@ -56,8 +56,9 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
                 if (result.Phone) {
                     var regexPhoneUsa = /^\(?([0-9]{3})\)?[-. ]?([0-9]{3})[-. ]?([0-9]{4})$/;
                     if (regexPhoneUsa.test(result.Phone)) {
-                        result.Phone = result.Phone.replace(regexPhoneUsa, "($1) $2-$3");
-                    }
+                        result.PhoneDisplay = result.Phone.replace(regexPhoneUsa, "($1) $2-$3");
+                    }else
+                        result.PhoneDisplay = result.Phone;
                 }
                 if (result.Valid) {
                     var leadhtml = UIManager.getTemplate({ path: "misc/", template: "lead", data: result });
