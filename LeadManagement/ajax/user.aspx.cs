@@ -24,7 +24,7 @@ namespace LeadManagement.Includes.ajax
                     {
                         //IdAccount: IdAccount
                         //IdUser: IdAgent / IdBroker
-                        //UserType: 0 - Agent / 1 - Broker
+                        //UserType:  Agent /  Broker
                         //Name: Agent Name / Broker Name
 
                         var currUserDetailDataObject =

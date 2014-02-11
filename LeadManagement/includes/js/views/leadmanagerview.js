@@ -1,18 +1,19 @@
 define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mobile) {
     function loadRowData(nRow, aData) {
         //TODO: Refactor Into NavigateManager
-            $('td:eq(0)', nRow).html('<a class="btn-lead-detail" data-id="' + aData.IdLead + '">' + aData.Name + '</a>');
-            if (aData.ContactNameAgent == null) {
-                $('td:eq(4)', nRow).html('[unassigned]');
-            }
+        $('td:eq(0)', nRow).html('<a class="btn-lead-detail" data-id="' + aData.IdLead + '">' + aData.Name + '</a>');
+        if (aData.ContactNameAgent == null) {
+            $('td:eq(4)', nRow).html('[unassigned]');
+        }
 
-            var infoContext = { ContactListingsCount: aData.ContactListingsCount, SavedListingsCount: aData.SavedListingsCount, SavedSearchesCount: aData.SavedSearchesCount };
-            var infohtml = UIManager.getTemplate({ path: "misc/", template: "portfolio", data: infoContext });
-            $('td:eq(5)', nRow).html(infohtml).find('.tip').tooltip();
+        var infoContext = { ContactListingsCount: aData.ContactListingsCount, SavedListingsCount: aData.SavedListingsCount, SavedSearchesCount: aData.SavedSearchesCount };
+        console.log(infoContext);
+        var infohtml = UIManager.getTemplate({ path: "misc/", template: "portfolio", data: infoContext });
+        $('td:eq(5)', nRow).html(infohtml).find('.tip').tooltip();
 
-            var actionContext = { row: [{ idlead: aData.IdLead, idagent: aData.ContactIdAgent}] };
-            var actionhtml = UIManager.getTemplate({ path: "misc/", template: "action", data: actionContext });
-            $('td:eq(6)', nRow).html(actionhtml);
+        var actionContext = { row: [{ idlead: aData.IdLead, idagent: aData.ContactIdAgent, isMobile: false}] };
+        var actionhtml = UIManager.getTemplate({ path: "misc/", template: "action", data: actionContext });
+        $('td:eq(6)', nRow).html(actionhtml);
     };
 
     function getLatestLeadCounts() {
@@ -28,23 +29,23 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
         el: "#mainContentView",
 
         initialize: function (options) {
+
             this.render(options);
         },
-        
+
         render: function (options) {
             if (options.isMobile) {
 
                 this.renderMobile(options);
-                
             }
             else {
-                
+
                 this.renderBrowser(options);
             }
-            
+
             return this;
         },
-        
+
         events: {
             "click #toolBar #btnAdd": "processLead",
             "click #myLeads .activity": "processActivity",
@@ -54,8 +55,11 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
 
         renderBrowser: function (options) {
 
+            this.initLeadAction();
+            getLatestLeadCounts();
+
             this.$el.html(UIManager.getTemplate({ template: "leadmanager", data: options }));
-            
+
             UIManager.formatView(this);
             var oTable = this.$("#myLeads table").dataTable({
                 "bJQueryUI": false,
@@ -88,7 +92,6 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
                 { "sClass": "center", "aTargets": [2, 5, 6] }
             ],
                 "fnRowCallback": function (nRow, aData, iDisplayIndex, iDisplayIndexFull) {
-                    
                     //We are referencing module not a view function here as we are reusing it when the row is updated
                     //for browser only
                     loadRowData(nRow, aData);
@@ -98,8 +101,6 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
             var onResize = function () { UIManager.resizeTables(oTable, [3, 4, 5, 6]); };
             $(window).bind("resize", onResize);
             onResize();
-            this.initLeadAction();
-            getLatestLeadCounts();
 
         },
         renderMobile: function (options) {
@@ -135,7 +136,7 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
                 "fnRowCallback": function (nRow, aData, iDisplayIndex, iDisplayIndexFull) {
 
                     $('td:eq(0)', nRow).html('<a class="btn-lead-detail" data-id="' + aData.IdLead + '">' + aData.Name + '</a>');
-                    var mobileActionContext = { row: [{ idlead: aData.IdLead, phone: aData.Phone, isMobile: true}] };
+                    var mobileActionContext = { row: [{ idlead: aData.IdLead, idagent: aData.ContactIdAgent, phone: aData.Phone, isMobile: true}] };
                     var mobileactionhtml = UIManager.getTemplate({ path: "misc/", template: "action", data: mobileActionContext });
                     $('td:eq(1)', nRow).html(mobileactionhtml);
                 }
@@ -161,16 +162,21 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
 
         makeCall: function (e) {
             var phone = $(e.target).data("phone");
-            console.log(phone);
+            var idlead = $(e.target).data("id");
+            var idagent = $(e.target).data("idagent");
+
+            api.logCall(idlead, idagent, function (result){
+                    UIManager.promptResult(result, "Add Acctivity");                
+            });
+
             mobile.makeCall(phone);
         },
-        
+
         processActivity: function (e) {
             // to pass the parameters we use we must find out the target of the event 
             // only then we will be able to look for the associated with that target object
             // data         
             var ele = e.target;
-
             var idlead = $(ele).closest(".btn-group").data("idlead");
             var activitytype = $(ele).data("type");
             var idagent = $(ele).closest(".btn-group").data("idagent");
@@ -223,7 +229,7 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
             var myTable = $("#myLeads table").dataTable();
             var modal = UIManager.getModal(
                     'modal-lead',
-                    { "Name": "", "Email": "", "Phone": "", "Comments": "", "LastActive": this.getTodayDate() },
+                    { "Name": "", "Email": "", "Phone": "", "Comments": "", "LastActive": getTodayDate() },
                     function (formData, modalComplete) {
                         api.createLead(formData, function (result) {
                             modalComplete(result);
@@ -235,14 +241,9 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
                     });
 
             modal.modal("show");
-        },
-
-        getTodayDate: function () {
-            var today = new Date();
-            var dd = today.getDate();
-            var mm = today.getMonth() + 1; //January is 0!
-            var yyyy = today.getFullYear();
-            return mm + '/' + dd + '/' + yyyy;
         }
+
+
+
     });
 });

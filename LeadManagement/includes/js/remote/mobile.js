@@ -4,83 +4,80 @@ define(['module', 'api'], function (module, api) {
     var platform = '';
     var idRegistration = '';
 
-    mobile.onNotificationGCM = function(e) {
-      switch( e.event )
-      {
-          case 'registered':
-              if ( e.regid.length > 0 )
-              {
-                platform = 'G';
-                idRegistration = e.regid;
-                console.log("Regid " + e.regid);
-              }
-          break;
+    mobile.onNotificationGCM = function (e) {
+        switch (e.event) {
+            case 'registered':
+                if (e.regid.length > 0) {
+                    platform = 'G';
+                    idRegistration = e.regid;
+                    console.log("Regid " + e.regid);
+                }
+                break;
 
-          case 'message':
-            // this is the actual push notification. its format depends on the data model from the push server
-            console.log('message = '+e.message+' msgcnt = '+e.msgcnt);
-          break;
+            case 'message':
+                // this is the actual push notification. its format depends on the data model from the push server
+                console.log('message = ' + e.message + ' msgcnt = ' + e.msgcnt);
+                break;
 
-          case 'error':
-            console.log('GCM error = '+e.msg);
-          break;
+            case 'error':
+                console.log('GCM error = ' + e.msg);
+                break;
 
-          default:
-            console.log('An unknown GCM event has occurred');
-            break;
-      }
+            default:
+                console.log('An unknown GCM event has occurred');
+                break;
+        }
     };
 
     mobile.makeCall = function (number) {
-            /*
-            var regexUsaPhone = /^\(?([0-9]{3})\)?[-. ]?([0-9]{3})[-. ]?([0-9]{4})$/;
-            var regexIntPhone = /^\+(?:[0-9] ?){6,14}[0-9]$/;
-            if (regexUsaPhone.test(number) || regexIntPhone.test(number)) {
-                valid = true;
-            }
+        /*
+        var regexUsaPhone = /^\(?([0-9]{3})\)?[-. ]?([0-9]{3})[-. ]?([0-9]{4})$/;
+        var regexIntPhone = /^\+(?:[0-9] ?){6,14}[0-9]$/;
+        if (regexUsaPhone.test(number) || regexIntPhone.test(number)) {
+        valid = true;
+        }
 
-            if (regexIntPhone.test("+" + number)) {
-                valid = true;
-                number = "+" + number;
-            }
-            */
-            
-            var reg = /^[\d+\-\+]+$/;
+        if (regexIntPhone.test("+" + number)) {
+        valid = true;
+        number = "+" + number;
+        }
+        */
 
-            console.log("phone validation: " + reg.test(number));
+        var reg = /^[\d+\-\+]+$/;
 
-            if (reg.test(number))
-                window.location.href = 'tel:' + number;
-            else
-                Growl.error({ title: "Error", text: "Invalid Phone Number." });
+        console.log("phone validation: " + reg.test(number));
+        //should we call it here or should we call it from the module - we can pass 
+        if (reg.test(number)) {
+            window.location.href = 'tel:' + number;
+        } else {
+            Growl.error({ title: "Error", text: "Invalid Phone Number." });
+        }
+
     };
 
 
-    mobile.updatePushNotification = function(register)
-    {        
+    mobile.updatePushNotification = function (register) {
         if ((platform) && (idRegistration))
             api.updatePushNotification(platform, idRegistration, register);
     };
 
-    mobile.onDeviceReady = function(){
+    mobile.onDeviceReady = function () {
         var pushNotification = window.plugins.pushNotification;
-        
-        var successHandler = function(result)
-        {
-          console.log('Callback Success! Result = '+result);
+
+        var successHandler = function (result) {
+            console.log('Callback Success! Result = ' + result);
         };
 
-        var errorHandler = function(error)
-        {
-          console.log(error);
+        var errorHandler = function (error) {
+            console.log(error);
         };
 
-        pushNotification.register(successHandler, errorHandler,{"senderID":"420277817321","ecb":"onNotificationGCM"});
+        pushNotification.register(successHandler, errorHandler, { "senderID": "420277817321", "ecb": "onNotificationGCM" });
     };
 
     mobile.addToContact = function (params) {
-        try{
-            var contact = navigator.contacts.create({"displayName": params.name});
+        try {
+            var contact = navigator.contacts.create({ "displayName": params.name });
 
             var contactName = {
                 formatted: params.name,
@@ -102,21 +99,21 @@ define(['module', 'api'], function (module, api) {
             contact.note = "CRM Lead Management Contact";
 
             contact.save(
-              function() { 
-                console.log("Contact saved."); 
-                Growl.success({ title: "Success", text: "Contact save succeeded." });                            
+              function () {
+                  console.log("Contact saved.");
+                  Growl.success({ title: "Success", text: "Contact save succeeded." });
               },
-              function(e) { 
-                console.log("Contact save failed: " + e.code); 
-                Growl.error({ title: "Error", text: "Contact save failed." });              
+              function (e) {
+                  console.log("Contact save failed: " + e.code);
+                  Growl.error({ title: "Error", text: "Contact save failed." });
               }
             );
 
             console.log("you have saved the contact");
         }
-        catch (e){
+        catch (e) {
             alert(e);
-        }                              
+        }
     };
 
     return mobile;

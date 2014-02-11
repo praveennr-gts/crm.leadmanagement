@@ -6,15 +6,13 @@ define(['module'], function (module) {
     var api = {};
     var userDetail = {};
 
-    api.updatePushNotification = function(platform, id, register)
-    {
+    api.updatePushNotification = function (platform, id, register) {
         var params = { "platform": platform, "idregistration": id };
-        apiRequest("/ajax/mobile.aspx", 
-            (register) ? "RegisterPushNotification" : "UnRegisterPushNotification", 
-            params, 
-            function(result)
-            {
-            console.log("registerPushNotification result : " + result.Status);
+        apiRequest("/ajax/mobile.aspx",
+            (register) ? "RegisterPushNotification" : "UnRegisterPushNotification",
+            params,
+            function (result) {
+                console.log("registerPushNotification result : " + result.Status);
             }
         );
     };
@@ -32,6 +30,10 @@ define(['module'], function (module) {
 
     api.getUserName = function () {
         return userDetail.Name;
+    };
+
+    api.getUserType = function () {
+        return userDetail.UserType;
     };
 
     api.getUserDetail = function (callback) {
@@ -103,6 +105,20 @@ define(['module'], function (module) {
     api.addLeadActivity = function (idLead, idAgent, formData, callback) {
         var params = $.extend({}, { "idlead": idLead, "idagent": idAgent }, formData);
         apiRequest("/ajax/leads.aspx", "AddLeadActivity", params, callback);
+    };
+
+    api.logCall = function (idLead, idAgent, callback) {
+        
+        var comments = "";
+
+        if (api.getUserType() == "Agent") {
+            comments = getTodayDate() + " " + getCurrentTime() + " " + api.getUserName() + " called from mobile";
+        } else {
+            comments = getTodayDate() + " " + getCurrentTime() + " " + " called from mobile";
+        }
+
+        api.addLeadActivity(idLead, idAgent, { comments: comments, activitytype: ActivityTypeEnum.CALLED }, callback);
+
     };
 
     function apiRequest(url, action, params, callback) {

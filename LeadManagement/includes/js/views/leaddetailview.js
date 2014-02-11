@@ -32,6 +32,14 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
 
         makeCall: function () {
             var phone = this.leadContext.Phone;
+            var idLead = this.idLead;
+            var idAgent = this.leadContext.ContactIdAgent;
+            var me = this;
+
+            api.logCall(idLead, idAgent, function (result) {
+                UIManager.promptResult(result, "Add Acctivity", function (result) { me.loadLeadData(); });
+            });
+
             mobile.makeCall(phone);
         },
 
@@ -57,7 +65,7 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
                     var regexPhoneUsa = /^\(?([0-9]{3})\)?[-. ]?([0-9]{3})[-. ]?([0-9]{4})$/;
                     if (regexPhoneUsa.test(result.Phone)) {
                         result.PhoneDisplay = result.Phone.replace(regexPhoneUsa, "($1) $2-$3");
-                    }else
+                    } else
                         result.PhoneDisplay = result.Phone;
                 }
                 if (result.Valid) {

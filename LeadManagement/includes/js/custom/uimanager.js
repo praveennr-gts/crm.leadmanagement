@@ -90,7 +90,7 @@
 
     };
 
-    UIManager.getTemplate = function(params) {
+    UIManager.getTemplate = function (params) {
         return getTemplateAjax(params);
     };
 
@@ -128,6 +128,14 @@
         return modal;
     };
 
+    UIManager.promptResult = function (result, title, callback) {
+        if (result.Status) {
+            Growl.success({ title: "Success", text: title + " succeeded" });
+            callback && callback(result);
+        } else
+            Growl.error({ title: "Error", text: title + " failed. Please retry." });
+    }
+
     function setupModal(modal, defaults, callback) {
 
         if (defaults) {
@@ -150,11 +158,7 @@
                     var data = form.serializeObject();
 
                     callback(data, function (result) {
-                        if (result.Status)
-                            Growl.success({ title: "Success", text: modal.data("title") + " succeeded" });
-                        else
-                            Growl.error({ title: "Error", text: modal.data("title") + " failed. Please retry." });
-
+                        UIManager.promptResult(result, modal.data("title"));
                         modal.modal('hide');
                     });
                 }

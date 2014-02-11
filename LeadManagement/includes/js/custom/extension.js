@@ -59,6 +59,27 @@ function getEnumValue (oEnum, key) {
     return 0;
 };
 
+  
+
+function getTodayDate  () {
+            var today = new Date();
+            var dd = today.getDate();
+            var mm = today.getMonth() + 1; //January is 0!
+            var yyyy = today.getFullYear();
+    return mm + "/" + dd + "/" + yyyy;
+};
+
+function getCurrentTime  () {
+            var today = new Date();
+            var hh = today.getHours();
+            var period = "AM";
+            if (hh > 12) {
+                period = "PM";
+                hh = hh - 12;
+            }
+            var mm = today.getMinutes();
+    return hh + ":" + mm + " " + period;
+};
 
 
 /*!

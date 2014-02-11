@@ -1,8 +1,8 @@
 ﻿{{#row}}
 	{{#isMobile}}
 		<div class="btn-group" >
-			<a href="javascript:void(0)" data-phone = "{{phone}}" class="icon-phone btn-call-mobile"></a>  
-			<a href="javascript:void(0)" data-id="{{idlead}}" class="icon-book btn-lead-detail" ></a>  
+			<a href="javascript:void(0)" data-phone = "{{phone}}" data-id="{{idlead}}" data-idagent="{{idagent}}" class="icon-phone btn-call-mobile icon-4x"></a>  
+			<a href="javascript:void(0)" data-id="{{idlead}}" class="icon-book btn-lead-detail icon-4x" ></a>  
 		</div>
 	{{/isMobile}}
 	{{^isMobile}}
