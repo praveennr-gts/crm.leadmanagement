@@ -1,10 +1,8 @@
-define(["uimanager", "api", "backbone"], function(UIManager, api)
-{
+define(["uimanager", "api", "backbone"], function (UIManager, api) {
     return Backbone.View.extend({
         el: "#mainContentView",
 
-        initialize: function(options)
-        {
+        initialize: function (options) {
             this.render(options);
         },
 
@@ -16,7 +14,7 @@ define(["uimanager", "api", "backbone"], function(UIManager, api)
             api.getLeadMessage(function (result) {
                 var context = {
                     message: result,
-                    large: function () {
+                    wrapped: function () {
                         return function (text, render) {
                             var date = render(text).split(" ")[0].split("/");
                             var month = ["", "jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
@@ -70,7 +68,7 @@ define(["uimanager", "api", "backbone"], function(UIManager, api)
 
         navigateToDetail: function (e) {
             var id = $(e.target).data("id");
-            UIManager.navigateToDetail("LeadDetail", id);        
+            UIManager.navigateToDetail("LeadDetail", id);
         }
     });
 });
