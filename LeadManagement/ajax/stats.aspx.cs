@@ -30,7 +30,7 @@ namespace LeadManagement.Includes.ajax
                         List<KeyValuePair<Status, int>> leadStatusCount = curLoginUser.GetLeadStatusCount();
                         var result = leadStatusCount.Select(Kvp => new
                                                                                 {
-                                                                                    IdLeadStatus = (int) Kvp.Key, Name = Enum.GetName(typeof (Status), Kvp.Key), CNT = Kvp.Value
+                                                                                    idleadstatus = (int) Kvp.Key, name = Enum.GetName(typeof (Status), Kvp.Key), count = Kvp.Value
                                                                                 }).ToList();
                         returnValue = LeadManagementHelper.Serialize(result.ToArray());
                         break;
