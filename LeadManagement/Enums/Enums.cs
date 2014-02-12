@@ -3,7 +3,12 @@
     public enum Status
     {
         Undefined = 0,
-        New = 10
+        New = 10,
+        Pending = 20,
+        Future = 30, 
+        Active = 40,
+        Closed = 50,
+        Removed = 100
     }
 
     public enum LeadType
@@ -27,22 +32,30 @@
     public enum PageAction
     {
         Undefined ,
+        //auth
         Login , 
         Logout,
+
         GetAccounts, 
         GetAgents, 
+
         ViewAll,
         Detail,
+
         ReassignLead,
         AddLeadActivity,
         AddLeadNotes,
-        GetLeadCount, 
-        GetLeadMessage,
         UpdateLead, 
         CreateLead,
 
+        
         RegisterPushNotification,
-        UnRegisterPushNotification
+        UnRegisterPushNotification,
+
+        //stats
+        GetLeadStatusCount,
+        GetLeadCount,
+        GetLeadMessage
     }
 
     public enum ActivityType

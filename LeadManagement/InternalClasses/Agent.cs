@@ -31,6 +31,7 @@ namespace Gabriels.CRM.LeadManagement
         Listing GetListing(string IdListing);
         List<LatestLeadMessage> GetLatestLeadMessage();
         List<int>  GetLatestLeadCount();
+        List<KeyValuePair<Status, int>> GetLeadStatusCount();
         List<Listing> GetListingsByIds(string Ids);
         ProcessActionResult ProcessAction(PageAction Action, ActionParams Parameters);
 
@@ -173,6 +174,12 @@ namespace Gabriels.CRM.LeadManagement
         {
             return LeadController.GetAgentLatestLeadCount(this.IdAgent, this.IdAccountGroup);
         }
+
+        public List<KeyValuePair<Status, int>> GetLeadStatusCount()
+        {
+            return LeadController.GetLeadStatusCount(IdAccountGroup,  IdAccount, IdAgent);
+        }
+
         public List<LatestLeadMessage> GetLatestLeadMessage()
         {
             return LeadController.GetAgentLatestLeadMessage(IdAgent, IdAccountGroup);

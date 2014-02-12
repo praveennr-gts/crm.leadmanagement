@@ -127,7 +127,7 @@ namespace Gabriels.CRM.LeadManagement
        }
        #endregion
 
-       #region LatestLeadCount
+       #region Stats
        public static List<int> GetBrokerLatestLeadCount(int IdAccount, int IdAccountGroup)
        {
            List<int> leadcounts = new List<int>();
@@ -180,7 +180,34 @@ namespace Gabriels.CRM.LeadManagement
            return leadcounts;
 
        }
-       #endregion
+
+       public static List<KeyValuePair<Status, int>>  GetLeadStatusCount(int IdAccountGroup, int IdAccount , string IdAgent = null )
+       {
+           List<KeyValuePair<Status, int>> result = new List<KeyValuePair<Status, int>>();
+           SqlParameter[] parameters = new SqlParameter[]
+                                           {
+                                               new SqlParameter("@IdAgent", IdAgent),
+                                                new SqlParameter("@IdAccountGroup", IdAccountGroup),
+                                                new SqlParameter( "@IdAccount", IdAccount)
+                                           };
+           try
+           {
+               DataSet leadStatusCount = DbHelperSQL.RunProcedure("usp_Reporting_GetLeadStatusCount", parameters, "LeadStatusCount");
+               if (leadStatusCount != null)
+               {
+                   result.AddRange(from DataRow record in leadStatusCount.Tables[0].Rows select (new KeyValuePair<Status, int>((Status)Convert.ToInt32(record["IdLeadStatus"]), Convert.ToInt32(record["CNT"]))));
+               }
+
+           }
+           catch (Exception ex)
+           {
+               ExceptionLogger.LogException(new CRMException(String.Format("LeadController GetLeadStatusCount  Error Agent:{0} IdAccount:{1} IdAccountGroup:{2} ", IdAgent ?? "", IdAccount, IdAccountGroup), ex));
+           }
+
+           return result;
+       }
+
+        #endregion
 
        #region GetUserLead
        public static Lead GetBrokerLead(int LeadId, int IdAccount)
