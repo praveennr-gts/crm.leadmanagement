@@ -71,7 +71,7 @@
 }
 
 #breadcrumbs .breadcrumb-button.blue { text-shadow: none; }
-
+#breadcrumbs .breadcrumb-button .breadcrumb-arrow { height: 35px; }
 #breadcrumbs .breadcrumb-button.blue .breadcrumb-arrow span { 
     background-color: #3793ce;
     background: -moz-linear-gradient(135deg, #2674a7, #3793ce);
@@ -79,8 +79,6 @@
     background: -o-linear-gradient(135deg, #2674a7, #3793ce);
     background: -webkit-gradient(linear, right bottom, left top, from(#2674a7), to(#3793ce));
 }
-
-#breadcrumbs .breadcrumb-button.blue .breadcrumb-label { border-top: medium none; border-bottom: medium none; }
 
 .sorting_asc, .sorting_desc { background-clip: padding-box; } /* display border on ascending & descending thead in firefox */
 

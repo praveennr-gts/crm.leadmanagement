@@ -8,6 +8,7 @@
     </div>
 </div>
 
+{{^isMobile}}
 <div class="container padded">
     <div class="row">
 
@@ -27,6 +28,7 @@
         </div>
     </div>
 </div>
+{{/isMobile}}
 
 <div class="container">
     
