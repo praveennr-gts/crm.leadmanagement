@@ -1,4 +1,4 @@
-define(['module', 'api'], function (module, api) {
+define(['module', 'api', 'uimanager'], function (module, api, UIManager) {
     var mobile = {};
 
     var platform = '';
@@ -14,10 +14,12 @@ define(['module', 'api'], function (module, api) {
                 }
                 break;
 
-            case 'message':
-                // this is the actual push notification. its format depends on the data model from the push server
-                console.log('message = ' + e.message + ' msgcnt = ' + e.msgcnt);
-                break;
+          case 'message':
+            // this is the actual push notification. its format depends on the data model from the push server
+            console.log(JSON.stringify(e.payload));
+            if (e.payload)
+                UIManager.navigateToDetail('leaddetail', e.payload.id);
+          break;
 
             case 'error':
                 console.log('GCM error = ' + e.msg);
