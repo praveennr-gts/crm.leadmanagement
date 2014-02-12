@@ -83,6 +83,9 @@ define(['module'], function (module) {
     api.getLeadMessage = function (callback) {
         apiRequest("/ajax/stats.aspx", "GetLeadMessage", {}, callback);
     };
+    api.getLeadStatusCount = function (callback) {
+        apiRequest("/ajax/stats.aspx", "GetLeadStatusCount", {}, callback);
+    };
 
     api.getLeadCount = function (callback) {
         apiRequest("/ajax/stats.aspx", "GetLeadCount", {}, callback);

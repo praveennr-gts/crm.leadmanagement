@@ -39,7 +39,7 @@ define(["uimanager", "api", "backbone"], function (UIManager, api) {
                     { "mData": "AddrZip", "sWidth": "100px" }
                 ],
                 "aoColumnDefs": [
-                    { "bSearchable": false, "aTargets": [0, 2, 3, 4] },
+                    { "bSearchable": false, "aTargets": [0, 2, 4] },
                     { "bSortable": false, "aTargets": [0, 2, 3] },
                     { "sClass": "center", "aTargets": [2] }
                 ],

@@ -22,12 +22,61 @@ define(["uimanager", "api", "backbone"], function (UIManager, api) {
                             month = month[date[0]];
 
                             return "<span>" + day + "</span>" + month;
-                        }
+                        };
                     }
                 };
 
                 $("#latestMessages").html(UIManager.getTemplate({ path: "misc/", template: "message", data: context }));
                 $("#mesNum").html(result.length);
+            });
+
+            api.getLeadStatusCount(function (result) {
+                var context = { records: result };
+                $("#leadStatusCount").html(UIManager.getTemplate({ path: "misc/", template: "leadstatuscount", data: context }));
+            });
+
+            api.getLeadCount(function (result) {
+                var oData = [];
+                $.each(result, function (ind, ele) {
+                    var o = { "x": ele.Key, "y": ele.Value };                    
+                    oData.push(o);
+                });               
+
+                var tt = document.createElement('div'),
+                leftOffset = -($('html').css('padding-left').replace('px', '') + $('body').css('margin-left').replace('px', '')),
+                topOffset = -32;
+                tt.className = 'ex-tooltip';
+                document.body.appendChild(tt);
+
+                var data = {
+                    "xScale": "time",
+                    "yScale": "linear",
+                    "main": [
+                    {
+                        "className": ".pizza",
+                        "data": oData
+                    }
+                ]
+                };
+                var opts = {
+                    paddingLeft: 15,
+                    paddingRight: 0,
+                    axisPaddingTop: 5,
+                    axisPaddingLeft: 5,
+                    dataFormatX: function (x) { return d3.time.format('%Y-%m-%d').parse(x); },
+                    tickFormatX: function (x) { return d3.time.format('%a')(x); },
+                    mouseover: function (d, i) {
+                        var pos = $(this).offset();
+                        $(tt).text(d3.time.format('%A')(d.x) + ': ' + d.y)
+                .css({ top: topOffset + pos.top, left: pos.left + leftOffset })
+                .show();
+                    },
+                    "mouseout": function (x) { $(tt).hide(); }
+                };
+
+                if ($("#xchart-sine").length > 0) {
+                    new xChart('line-dotted', data, '#xchart-sine', opts);
+                }
             });
 
             //initialize calendar

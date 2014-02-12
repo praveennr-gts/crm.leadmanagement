@@ -32,15 +32,48 @@
 {{/isMobile}}
 
 <div class="container">
+   
+	<div class="col-md-9">
+
+		<div class="box">
+		  <div class="box-header">
+			<div class="title">Charts</div>
+		  </div>
+
+		  <div class="box-content padded">
+			<div class="row">
+			  <div style="margin-top: 5px;" class="col-md-4 separate-sections">
+
+				<div class="row" id="leadStatusCount">
+				 
+				</div>
+			  </div>
+			  <div class="col-md-8">
+			      <div id="xchart-sine" class="sine-chart"></div>
+			  
+			  </div>
+			</div>
+		  </div>
+		</div>
+
+  </div>
+	
+	
+	
+	
+	
+	
+
+    
     <div class="row">
         <div class="col-md-6">
             <div class="box">
                 <div class="box-header">
-                <div class="title">Calendar</div>
+                    <div class="title">Calendar</div>
                 </div>
 
                 <div class="box-content">
-                <div id="myCalendar"></div>
+                    <div id="myCalendar"></div>
                 </div>
             </div>
         </div>

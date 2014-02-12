@@ -128,52 +128,27 @@ namespace Gabriels.CRM.LeadManagement
        #endregion
 
        #region Stats
-       public static List<int> GetBrokerLatestLeadCount(int IdAccount, int IdAccountGroup)
+       public static List<KeyValuePair<string, int>> GetLatestLeadCount (int IdAccount, int IdAccountGroup, string IdAgent = null)
        {
-           List<int> leadcounts = new List<int>();
-           SqlParameter[] parameters = new SqlParameter[]
-                                           {
-                                               new SqlParameter("@IdAccount", IdAccount),
-                                                new SqlParameter("@IdAccountGroup", IdAccountGroup)
-                                           };
-           try
-           {
-               DataSet latestLeadCounts = DbHelperSQL.RunProcedure("usp_Reporting_GetLastestLeadCount", parameters, "LatestLeadCounts");
-               if (latestLeadCounts != null)
-               {
-                   leadcounts.AddRange(from DataRow record in latestLeadCounts.Tables[0].Rows select (Convert.ToInt32(record["ReportCount"])));
-               }
-
-           }
-           catch (Exception ex)
-           {
-               ExceptionLogger.LogException(new CRMException(String.Format("LeadController GetBrokerLatestLeadCount  Error {0} {1}", IdAccount, IdAccountGroup), ex));
-
-           }
-
-           return leadcounts;
-
-       }
-       public static List<int> GetAgentLatestLeadCount(string IdAgent, int IdAccountGroup)
-       {
-           List<int> leadcounts = new List<int>();
+           List<KeyValuePair<string, int>> leadcounts = new  List<KeyValuePair<string, int>> ();
            SqlParameter[] parameters = new SqlParameter[]
                                            {
                                                new SqlParameter("@IdAgent", IdAgent),
-                                                new SqlParameter("@IdAccountGroup", IdAccountGroup)
+                                               new SqlParameter("@IdAccount", IdAccount),
+                                               new SqlParameter("@IdAccountGroup", IdAccountGroup)
                                            };
            try
            {
                DataSet latestLeadCounts = DbHelperSQL.RunProcedure("usp_Reporting_GetLastestLeadCount", parameters, "LatestLeadCounts");
                if (latestLeadCounts != null)
                {
-                   leadcounts.AddRange(from DataRow record in latestLeadCounts.Tables[0].Rows select (Convert.ToInt32(record["ReportCount"])));
+                   leadcounts.AddRange(from DataRow record in latestLeadCounts.Tables[0].Rows select new KeyValuePair<string, int>(DateTime.Parse(record["ReportDate"].ToString()).ToString("yyyy-MM-dd"), Convert.ToInt32(record["ReportCount"])));
                }
 
            }
            catch (Exception ex)
            {
-               ExceptionLogger.LogException(new CRMException(String.Format("LeadController GetAgentLatestLeadCount  Error {0} {1}", IdAgent, IdAccountGroup), ex));
+               ExceptionLogger.LogException(new CRMException(String.Format("LeadController GeLatestLeadCount  Error {0} {1} {2}",  IdAgent ?? "", IdAccount, IdAccountGroup), ex));
 
            }
 

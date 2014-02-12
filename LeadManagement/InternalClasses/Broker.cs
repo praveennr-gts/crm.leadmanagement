@@ -128,9 +128,9 @@ namespace Gabriels.CRM.LeadManagement
         }
         #endregion
 
-        public List<int> GetLatestLeadCount()
+        public List<KeyValuePair<string,int>> GetLatestLeadCount()
         {
-            return LeadController.GetBrokerLatestLeadCount(this.IdAccount, this.IdAccountGroup);
+            return LeadController.GetLatestLeadCount(IdAccount, IdAccountGroup);
         }
 
         public List<KeyValuePair<Status, int>> GetLeadStatusCount()
