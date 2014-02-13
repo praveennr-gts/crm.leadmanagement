@@ -3,24 +3,25 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
         el: "#mainContentView",
 
         initialize: function (options) {
-            this.render(options);
+            var data = api.persistLogin();
+
+            if (data)
+                this.processLogin(data);
+            else
+                this.render(options);
         },
 
         render: function (options) {
             this.$el.html(UIManager.getTemplate({ template: "home", data: options }));
-
-            //get account groups
+            
             api.getAccounts(function (result) {
                 for (var i = 0; i < result.length; i++)
                     this.$('#account').append(new Option(result[i].Value, result[i].Key));
-
-                this.$("#account").trigger("change");
+                                
+                this.$("form").deserializeJSON(api.loadData('authData') || {});
+                
+                this.$("#account").trigger("change");       
             });
-
-            //check cookie
-            var cookie = api.loadData('cookie');
-            if (cookie)
-                this.$("form").deserializeJSON(cookie);
 
             UIManager.formatView(this);
 
@@ -28,32 +29,37 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
         },
 
         events: {
-            "click #btnLogin": "processLogin",
+            "click #btnLogin": "onLoginClicked",
             "keyup #txtPassword": "enterDetect"
         },
 
-        processLogin: function () {
-            if ($("#frm_login").validationEngine("validate")) {
-                var formData = $("#frm_login").serializeObject();
-
-                api.loginUser(formData, function (result) {
-                    if (result.success) {
-                        var cookie = ($("input[name='remember']").is(':checked')) ? (this.$("form").serializeObject()) : null;
-                        api.saveData('cookie', cookie);
-                        api.getUserDetail(function () { UIManager.navigateTo("Dashboard"); });
-                        mobile.updatePushNotification(true);
-                    } else {
-                        Growl.error({
-                            title: "Login Error",
-                            text: "User authentication failed. Please retry."
-                        });
-                    }
-                });
+        onLoginClicked: function()
+        {
+            if (this.$("form").validationEngine("validate")) {
+                var formData = this.$("form").serializeObject();
+                formData.saveData = ($("input[name='remember']").is(':checked'));
+                this.processLogin(formData);
             }
         },
 
+        processLogin: function (data) {            
+            api.loginUser(data, function (result) {
+                if (result.success) {
+                    api.getUserDetail(function () { 
+                        UIManager.navigateTo("Dashboard"); 
+                        mobile.registerPushNotification();
+                    });                        
+                } else {
+                    Growl.error({
+                        title: "Login Error",
+                        text: "User authentication failed. Please retry."
+                    });
+                }
+            });
+        },
+
         enterDetect: function (e) {
-            if (e.which == 13) this.processLogin();
+            if (e.which == 13) this.onLoginClicked();
         }
     });
 });

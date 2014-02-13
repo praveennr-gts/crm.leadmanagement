@@ -47,17 +47,28 @@ define(['module'], function (module) {
         apiRequest("/ajax/misc.aspx", "GetAccounts", {}, callback);
     };
 
+    api.persistLogin = function()
+    {
+        return ((api.loadData("persistLogin") == 1) && (isMobile))? api.loadData('authData') : null;
+    };
+
     api.logoutUser = function (callback) {
         accessToken = "";
         apiRequest("/ajax/auth.aspx", "Logout", {}, callback);
+
+        if (isMobile) api.saveData("persistLogin", 0);
     };
 
     api.loginUser = function (formData, callback) {
         apiRequest("/ajax/auth.aspx", "Login", formData, function (result) {
             if (result.success) {
-                if (isMobile) accessToken = result.token;
+                if (isMobile) 
+                {
+                    api.saveData("persistLogin", 1);
+                    accessToken = result.token;
+                }
 
-                api.saveData("authData", formData);
+                if (formData.saveData || isMobile) api.saveData("authData", formData);  
             }
 
             callback(result);

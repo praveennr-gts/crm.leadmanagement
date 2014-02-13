@@ -34,10 +34,12 @@
                         <input type="password" placeholder="password" name="password" id="txtPassword" class="validate[required]" data-prompt-position="topLeft" data-errormessage-value-missing="Password is required!" />
                     </div>
 
+                    {{^isMobile}}
                     <div class="div-group">
-                        <input type="checkbox" class="icheck" name="remember" />
+                        <input type="checkbox" class="icheck" name="remember" checked />
                         <label for="remember">Remember me</label>
                     </div>
+                    {{/isMobile}}
 
                     <div class="div-group">
                         <a class="btn btn-blue btn-block" id="btnLogin">

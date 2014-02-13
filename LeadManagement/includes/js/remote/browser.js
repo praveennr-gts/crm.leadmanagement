@@ -7,5 +7,7 @@ define(['module', 'api'], function (module, api) {
 
     mobile.makeCall = function (params) { };
 
+	mobile.registerPushNotification = function() {};
+	
     return mobile;
 });

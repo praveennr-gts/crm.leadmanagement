@@ -1,15 +1,16 @@
 define(['module', 'api', 'uimanager'], function (module, api, UIManager) {
     var mobile = {};
 
-    var platform = '';
     var idRegistration = '';
+    var platform = '';
 
     mobile.onNotificationGCM = function (e) {
         switch (e.event) {
             case 'registered':
                 if (e.regid.length > 0) {
-                    platform = 'G';
                     idRegistration = e.regid;
+                    platform = 'G';
+                    api.updatePushNotification(platform, idRegistration, true);                    
                     console.log("Regid " + e.regid);
                 }
                 break;
@@ -57,25 +58,34 @@ define(['module', 'api', 'uimanager'], function (module, api, UIManager) {
 
     };
 
+    mobile.onDeviceReady = function () {
 
-    mobile.updatePushNotification = function (register) {
-        if ((platform) && (idRegistration))
-            api.updatePushNotification(platform, idRegistration, register);
     };
 
-    mobile.onDeviceReady = function () {
+    mobile.registerPushNotification = function()
+    {
         var pushNotification = window.plugins.pushNotification;
 
-        var successHandler = function (result) {
-            console.log('Callback Success! Result = ' + result);
+        switch (device.platform)
+        {
+            case "Android":                
+                var successHandler = function (result) {
+                    console.log('Callback Success! Result = ' + result);
+                };
+                var errorHandler = function (error) {
+                    console.log(error);
+                };
+                pushNotification.register(successHandler, errorHandler, { "senderID": "420277817321", "ecb": "onNotificationGCM" });
+                break;
+            case "iOS":
+                pushNotification.registerDevice({alert:true, badge:true, sound:true}, function(status) {
+                    console.log(JSON.stringify(status));
+                });
+                break;
+            default:
+                break;                
         };
-
-        var errorHandler = function (error) {
-            console.log(error);
-        };
-
-        pushNotification.register(successHandler, errorHandler, { "senderID": "420277817321", "ecb": "onNotificationGCM" });
-    };
+    }
 
     mobile.addToContact = function (params) {
         try {
