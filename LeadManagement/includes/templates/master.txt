@@ -1,4 +1,95 @@
-﻿<nav class="navbar navbar-default navbar-inverse navbar-static-top" role="navigation">
+﻿{{#isMobile}}
+<div style="position:fixed; width:100%; z-index:100;">
+<nav class="navbar navbar-default navbar-inverse navbar-static-top" role="navigation">
+<div class="clearfix">
+    <!-- Brand and toggle get grouped for better mobile display -->
+{{#curUser}} 
+    <div class="navbar-header">
+        <a class="navbar-brand" href="#">Lead Management</a> 
+   
+        <a class="navbar-toggle" data-toggle="collapse" data-target=".navbar-collapse-primary">
+          <span class="sr-only">Toggle Side Navigation</span>
+          <i class="icon-th-list"></i>
+        </a>
+
+        <a class="navbar-toggle" data-toggle="collapse" data-target=".navbar-collapse-top">
+            <span class="sr-only">Toggle Top Navigation</span>
+            <i class="icon-align-justify"></i>
+        </a>   
+    </div>
+
+    <!-- Collect the nav links, forms, and other content for toggling -->
+    <div class="collapse navbar-collapse navbar-collapse-top">
+        <div class="navbar-right">
+            <ul class="nav navbar-nav navbar-left">
+                <li class="dropdown">
+                    <a href="javascript:void(0);" id="Logout"><i class="icon-off"></i> <span>Logout</span></a>
+                </li>
+            </ul>
+        </div>
+    </div><!-- /.navbar-collapse -->
+{{/curUser}}    
+
+{{^curUser}}
+    <div class="navbar-header">
+        <a class="navbar-brand" href="#">Lead Management</a>
+    </div>
+{{/curUser}}
+</div>
+</nav>
+
+{{#curUser}}
+<div class="sidebar-background">
+  <div class="primary-sidebar-background"></div>
+</div>
+
+<div class="primary-sidebar" style="position:relative; z-index:1000;">
+
+    <!-- Main nav -->
+    <ul class="nav navbar-collapse collapse navbar-collapse-primary">
+        <li>
+            <span class="glow"></span>
+            <a data-ref="dashboard">
+                <i class="icon-dashboard icon-2x"></i>
+                <span>Dashboard</span>
+            </a>
+        </li>
+        <li>
+            <span class="glow"></span>
+            <a data-ref="leadmanager">
+                <i class="icon-user icon-2x"></i>
+                <span>Leads</span>
+            </a>
+        </li>
+        <li>
+            <span class="glow"></span>
+            <a data-ref="listingmanager">
+                <i class="icon-home icon-2x"></i>
+                <span>Listings</span>
+            </a>
+        </li>
+    </ul>
+</div>
+
+</div>
+
+<div class="main-content" id="mainContentView" style="padding-top:60px;">
+    
+</div>
+{{/curUser}}
+
+{{^curUser}}
+</div>
+
+<div class="container" id="mainContentView" style="padding-top:60px;">
+    
+</div>
+{{/curUser}}
+
+{{/isMobile}}
+
+{{^isMobile}}
+<nav class="navbar navbar-default navbar-inverse navbar-static-top" role="navigation">
 <div class="clearfix">
     <!-- Brand and toggle get grouped for better mobile display -->
 {{#curUser}} 
@@ -80,3 +171,4 @@
 </div>
 {{/curUser}}
 
+{{/isMobile}}
