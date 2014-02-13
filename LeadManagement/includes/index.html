@@ -32,7 +32,7 @@
                 'mustache': 'libs/mustache',
                 'uimanager': 'custom/uimanager',
                 'api': 'remote/api',
-                'mobile' : 'remote/mobile'                
+                'mobile': 'remote/mobile'
             },
             shim: {
                 'backbone': {
@@ -40,27 +40,31 @@
                 }
             },
             config: {
-              'api' : {
-                'host' : 'http://crm.cms-staging.gabriels.net',
-                'isMobile': true
-              },
-              'uimanager': {
-                  'isMobile': true,
-                  'tplBaseUrl': 'templates/'
+                'api': {
+                    'host': 'http://crm.cms-staging.gabriels.net',
+                    'isMobile': true
+                },
+                'uimanager': {
+                    'isMobile': true,
+                    'tplBaseUrl': 'templates/'
                 }
             },
             callback: function () {
                 $(document).ready(function () {
-                    require(["uimanager"], function (UIManager) {                        
+                    require(["uimanager"], function (UIManager) {
                         UIManager.navigateTo('home');
                     });
                 });
 
-                $(document).on('deviceready', function(){
+                $(document).on('deviceready', function () {
                     console.log("device ready triggered.");
-                    require(["mobile"], function (mobile) {                        
+                    require(["mobile"], function (mobile) {
                         mobile.onDeviceReady();
                     });
+                });
+
+                $(document).on('backbutton', function () {
+                    return false;
                 });
             }
         };
