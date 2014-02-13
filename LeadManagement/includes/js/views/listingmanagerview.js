@@ -13,9 +13,7 @@ define(["uimanager", "api", "backbone"], function (UIManager, api) {
             this.$el.html(UIManager.getTemplate({ template: "listingmanager", data: options }));
 
             UIManager.formatView(this);
-            
-            
-
+                    
             var myListings = $("#myListings table").dataTable({
                 "bJQueryUI": false,
                 "bAutoWidth": false,
@@ -24,7 +22,7 @@ define(["uimanager", "api", "backbone"], function (UIManager, api) {
                     "sEmptyTable": "<i class='icon-spinner icon-spin'></i><span> Loading...</span>"
                 },
                 "sPaginationType": "full_numbers",
-                "sDom": "<\"table-header\"fl>t<\"table-footer\"ip>",
+                "sDom": "<\"table-header\">t<\"table-footer\"ip>",
                 "sAjaxSource": "",
                 "fnServerData": function (sSource, aoData, fnCallback) {
                     api.getListings(function (result) {
@@ -45,8 +43,8 @@ define(["uimanager", "api", "backbone"], function (UIManager, api) {
                 ],
                 "fnRowCallback": function (nRow, aData, iDisplayIndex, iDisplayIndexFull) {
                     $('td:eq(0)', nRow).html('<input type="checkbox" class="icheck" id="' + aData.IdListing + '">');
-                    if ($('td', nRow).length == 3) {
-                        $('td:eq(2)', nRow).html('<a href="' + aData.SeoURL + '" target="_blank">' + aData.Address + '</a>');
+                    if ($('td', nRow).length == 2) {
+                        $('td:eq(1)', nRow).html('<a href="' + aData.SeoURL + '" target="_blank">' + aData.Address + '</a>');
                     } else {
                         if (aData.PropertyThumbnail == "") {
                             $('td:eq(2)', nRow).html('<div class="no-image"><i class="icon-picture icon-4x"></i></div>');
@@ -59,7 +57,9 @@ define(["uimanager", "api", "backbone"], function (UIManager, api) {
                 }
             });
 
-            var onResize = function () { UIManager.resizeTables(myListings, [2, 4]); };
+            $("#myListings .table-header").append("<button class='btn btn-gold' style='margin:15px 0px;'><i class='icon-filter'></i> Filter Listings</button>")
+
+            var onResize = function () { UIManager.resizeTables(myListings, [1, 2, 4]); };
             $(window).bind("resize", onResize);
             onResize();
 
