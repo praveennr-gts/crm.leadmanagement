@@ -122,3 +122,7 @@
      float: left;width: 12%;
  }
  
+
+@media (max-width: 991px) {
+  .action-nav-normal .action-nav-button { display: inline-block; width: 49.999%; float: left; }
+}
