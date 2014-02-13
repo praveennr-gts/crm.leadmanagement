@@ -109,6 +109,25 @@
         return modal;
     };
 
+    UIManager.loadWizzard = function (name, context, defaults, callback) {
+        var modalHtml = getTemplateAjax({ template: name, data: context, path: "modals/" });
+        var modal = $(modalHtml);
+
+        if (name in modals)
+            modals[name].remove();
+
+        modals[name] = modal;
+        $("body").append(modal);
+
+        modal.find(".chzn-select").select2();
+        modal.find(".uniform").uniform();
+
+        //setupModal(modal, defaults, callback);
+
+        return modal;
+    };
+
+
     // Load modal from template
     UIManager.loadModal = function (name, context, defaults, callback) {
         var modalHtml = getTemplateAjax({ template: name, data: context, path: "modals/" });

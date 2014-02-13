@@ -12,14 +12,16 @@ namespace Gabriels.CRM.LeadManagement
     {
 
        #region GetLeadsById
-       public static List<Lead> GetLeadsByAgentId(string IdAgent, int IdAccountGroup)
+       public static List<Lead> GetLeadsByAgentId(string IdAgent, int IdAccountGroup, int Mode, string IdLeads)
        {
 
            List<Lead> leads = new List<Lead>();
            SqlParameter[] parameters = new SqlParameter[]
                                            {
                                                new SqlParameter("@IdAgent", IdAgent),
-                                                new SqlParameter("@IdAccountGroup", IdAccountGroup)
+                                               new SqlParameter("@IdAccountGroup", IdAccountGroup),
+                                               new SqlParameter("@Mode", Mode), 
+                                               new SqlParameter("@IdLeads", IdLeads )
                                            };
            try
            {
@@ -39,7 +41,7 @@ namespace Gabriels.CRM.LeadManagement
            return leads;
           
        }
-       public static List<Lead> GetLeadsByBrokerId(int IdAccount, int IdAccountGroup)
+       public static List<Lead> GetLeadsByBrokerId(int IdAccount, int IdAccountGroup, int Mode, string IdLeads)
        {
 
            //we will need different procedure here to get all leads for broker
@@ -48,8 +50,10 @@ namespace Gabriels.CRM.LeadManagement
            List<Lead> leads = new List<Lead>();
            SqlParameter[] parameters = new SqlParameter[]
                                            {
-                                               new SqlParameter("@IdAccount", IdAccount),
-                                                new SqlParameter("@IdAccountGroup", IdAccountGroup)
+                                               new  SqlParameter("@IdAccount", IdAccount),
+                                               new SqlParameter("@IdAccountGroup", IdAccountGroup),
+                                               new SqlParameter("@Mode", Mode), 
+                                               new SqlParameter("@IdLeads", IdLeads )
                                            };
            try
            {

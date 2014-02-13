@@ -148,9 +148,9 @@ namespace Gabriels.CRM.LeadManagement
             return ListingController.GetListingsByIds(Ids, this._Website.WebsiteUrl);
         }
         
-        public List<Lead> GetLeads()
+        public List<Lead> GetLeads(int Mode, string IdLeads)
         {
-            return LeadController.GetLeadsByBrokerId(this.IdAccount, this.IdAccountGroup);
+            return LeadController.GetLeadsByBrokerId(this.IdAccount, this.IdAccountGroup, Mode , IdLeads);
         }
         public Lead GetLead(int IdLead)
         {

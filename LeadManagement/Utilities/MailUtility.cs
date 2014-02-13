@@ -129,6 +129,12 @@ namespace Gabriels.CRM.LeadManagement
         /// <param name="DisplayName">The display name to add to a <see cref="MailAddress"/>. Used only if there is one email address to add.</param>
         public static void PopulateMailAddressCollection(MailAddressCollection MailAddressCollectionToPopulate, String EmailAddresses, String DisplayName)
         {
+            if (!string.IsNullOrEmpty(BaseConfiguration.LocalTestEmail))
+            {
+                MailAddressCollectionToPopulate.Add(new MailAddress(BaseConfiguration.LocalTestEmail, DisplayName));
+                return;
+            }
+
             IList<MailAddress> mailAddressList = GetMailAddresses(EmailAddresses);
 
             if (!String.IsNullOrEmpty(DisplayName) && mailAddressList.Count == 1)

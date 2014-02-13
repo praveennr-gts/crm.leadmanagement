@@ -55,7 +55,9 @@
         //stats
         GetLeadStatusCount,
         GetLeadCount,
-        GetLeadMessage
+        GetLeadMessage,
+
+        Email
     }
 
     public enum ActivityType

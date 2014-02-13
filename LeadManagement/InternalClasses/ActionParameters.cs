@@ -5,6 +5,8 @@
         //extend more parameters for different actions
         public string idagent { get; set; }
         public int idlead { get; set; }
+        public string idleads { get; set; }
+        public int mode { get; set; }
         public string idlisting { get; set; }
         public string idlistings { get; set; }
         public int activitytype { get; set; }

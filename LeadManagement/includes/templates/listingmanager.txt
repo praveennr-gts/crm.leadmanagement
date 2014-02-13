@@ -34,7 +34,7 @@
     <div class="row">
         <div id="toolBar" class="col-md-6 action-nav-normal action-nav-line">
             <div class="row action-nav-row">
-                <div class="col-sm-3 action-nav-button">
+                <div class="col-sm-3 action-nav-button btn-disabled">
                     <a href="javascript:void(0);" id="btn_drip">                      
                         <span>Drip Email</span>
                     </a>

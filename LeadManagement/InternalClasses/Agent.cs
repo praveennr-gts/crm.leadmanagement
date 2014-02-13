@@ -24,8 +24,8 @@ namespace Gabriels.CRM.LeadManagement
         UserType UserType { get; }
         List<KeyValuePair<string, string>> Agents { get; }
 
-    
-        List<Lead> GetLeads();
+
+        List<Lead> GetLeads(int Mode = 1, string IdLeads = null);
         List<Listing> GetListings();
         Lead GetLead(int IdLead);
         Listing GetListing(string IdListing);
@@ -185,9 +185,9 @@ namespace Gabriels.CRM.LeadManagement
             return LeadController.GetAgentLatestLeadMessage(IdAgent, IdAccountGroup);
         }
        
-        public List<Lead> GetLeads()
+        public List<Lead> GetLeads(int Mode = 1, string IdLeads = null)
         {
-            return LeadController.GetLeadsByAgentId(this.IdAgent, this.IdAccountGroup);
+            return LeadController.GetLeadsByAgentId(this.IdAgent, this.IdAccountGroup, Mode, IdLeads);
         }
         public Lead GetLead(int IdLead)
         {

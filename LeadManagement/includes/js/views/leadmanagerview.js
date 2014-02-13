@@ -30,7 +30,6 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
         el: "#mainContentView",
 
         initialize: function (options) {
-
             this.render(options);
         },
 
@@ -73,7 +72,7 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
                 "sDom": "<\"table-header\"fl>t<\"table-footer\"ip>",
                 "sAjaxSource": "",
                 "fnServerData": function (sSource, aoData, fnCallback) {
-                    api.getLeads(function (result) {
+                    api.getLeads({}, function (result) {
                         fnCallback({ "aaData": result });
                         $("#lbl_count").html(result.length);
                     });
@@ -120,7 +119,7 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
                 "sDom": "<\"table-header\"fl>t<\"table-footer\"ip>",
                 "sAjaxSource": "",
                 "fnServerData": function (sSource, aoData, fnCallback) {
-                    api.getLeads(function (result) {
+                    api.getLeads({},function (result) {
                         fnCallback({ "aaData": result });
                         $("#lbl_count").html(result.length);
                     });

@@ -15,45 +15,19 @@ namespace LeadManagement.Includes.ajax
         {
             //competitive market analysis
             //example of url to call
-            //http://crm-management-local.gabriels.net/includes/ajax/cma.aspx?email=off&params={"idlistings":"258-l-948-21292554,258-l-948-21297257", "idagent":"948-4019267","idlead":2893}
+            //http://crm-management-local.gabriels.net/includes/ajax/cma.aspx?email=off&params={"idlistings":"258-l-948-21292554,258-l-948-21297257", "idagent":"948-4019267","idleads":"2893,..."}
             
             
             if (String.IsNullOrEmpty(ActionParameters.idlistings) || 
-                String.IsNullOrEmpty(ActionParameters.idagent) ||
-                ActionParameters.idlead <= 0)
+                String.IsNullOrEmpty(ActionParameters.idleads) )
             {
                 HandleError((int)HttpStatusCode.InternalServerError, "Invalid call");
                 return;
             }
-
-            //we need to get email for agent based on the idagent passed
-            string idAgent = ActionParameters.idagent;
-            Agent agent = new Agent(idAgent, curLoginUser.Website);
-            if(!agent.Exists() )
-            {
-                HandleError((int)HttpStatusCode.InternalServerError, "Bad Agent Id");
-                return;
-            }
-            Lead lead = curLoginUser.GetLead(ActionParameters.idlead);
-            if (!lead.Valid)
-            {
-                HandleError((int) HttpStatusCode.InternalServerError, "Unauthorized lead");
-                return;
-            }
-          
-            if(String.IsNullOrEmpty(agent.AgentEmail))
-            {
-                HandleError((int)HttpStatusCode.InternalServerError, "No Email found on Agent record");
-                return;
-            }
-           
-            if (String.IsNullOrEmpty(lead.Email))
-            {
-                HandleError((int)HttpStatusCode.InternalServerError, "No Email found on Lead");
-                return;
-            }
-
+            List<Lead> leads = curLoginUser.GetLeads(0, ActionParameters.idleads);
+            
             Dictionary<string, List<Listing>> renderListings = new Dictionary<string, List<Listing>>();
+            
             List<Listing> listings = curLoginUser.GetListingsByIds(ActionParameters.idlistings);
             renderListings.Add("Listings", listings);
             string message =
@@ -64,27 +38,14 @@ namespace LeadManagement.Includes.ajax
 
             bool doSendEmail = true;
 
-            if (HttpContext.Current.Request["email"] != null)
+            if (Request["email"] != null)
             {
                 doSendEmail = Convert.ToString(HttpContext.Current.Request["email"]).ToLower() != "off";
             }
-            bool status = true;
+           
             if (doSendEmail)
             {
-                try
-                {
-                    SmtpClient smtpClient = MailUtility.GetSmtpClient();
-                    MailMessage mailMessage = MailUtility.GetMailMessage(agent.AgentEmail, lead.Email, "CMA", message,
-                                                                         lead.Name);
-                    smtpClient.Send(mailMessage);
-                   
-                }
-                catch (Exception ex)
-                {
-                    ExceptionLogger.LogException(new CRMException("CMA Send Email Exception", ex));
-                    status = false;
-                }
-                Response.Write(string.Format("{{ \"success\" : {0} }}", (status) ? "true" : "false"));
+                SendEmail(message, leads);
             }
             else
             {
@@ -97,5 +58,27 @@ namespace LeadManagement.Includes.ajax
             
             
         }
+       private void SendEmail(string Message, IEnumerable<Lead> Recipients  )
+       {
+           bool status = true;
+           foreach(Lead lead in Recipients)
+           {
+               try
+               {
+                   SmtpClient smtpClient = MailUtility.GetSmtpClient();
+                   MailMessage mailMessage = MailUtility.GetMailMessage("leadmanagement@gabriels.net", lead.Email, "CMA", Message,
+                                                                        lead.Name);
+                   smtpClient.Send(mailMessage);
+
+               }
+               catch (Exception ex)
+               {
+                   ExceptionLogger.LogException(new CRMException(string.Format("CMA Send Email Exception for lead {0}", lead.IdLead), ex));
+                   status = false;
+               }
+           }
+           ProcessActionResult result = new ProcessActionResult() {Status = status};
+           Response.Write(LeadManagementHelper.Serialize( result));
+       }
     }
-}
+} 

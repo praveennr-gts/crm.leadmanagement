@@ -23,6 +23,10 @@ namespace Gabriels.CRM.LeadManagement
         {
             get { return ConfigurationManager.AppSettings["SmtpPort"]; }
         }
-        
+
+        public static string LocalTestEmail
+        {
+            get { return ConfigurationManager.AppSettings["LocalTestEmail"]; }
+        }
     }
 }

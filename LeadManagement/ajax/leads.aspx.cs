@@ -18,16 +18,20 @@ namespace LeadManagement.Includes.ajax
                 {
                     case PageAction.ViewAll:
                         {
-                            List<Lead> myleads = curLoginUser.GetLeads();
-                            List<KeyValuePair<string, string>> myagents = curLoginUser.Agents;
-
-                            foreach(Lead lead in myleads)
+                            List<Lead> myleads = curLoginUser.GetLeads(ActionParameters.mode, ActionParameters.idleads);
+                            if(ActionParameters.mode>0)
                             {
-                                KeyValuePair<string, string> kvpIdName =
-                                    LeadManagementHelper.AgentLookupById(curLoginUser.Agents, lead.ContactIdAgent);
+                               List<KeyValuePair<string, string>> myagents = curLoginUser.Agents;
+
+                                foreach(Lead lead in myleads)
+                                {
+                                    KeyValuePair<string, string> kvpIdName =
+                                        LeadManagementHelper.AgentLookupById(curLoginUser.Agents, lead.ContactIdAgent);
                                 
-                                lead.ContactNameAgent = kvpIdName.Value;
+                                    lead.ContactNameAgent = kvpIdName.Value;
+                                } 
                             }
+                            
                             returnValue = LeadManagementHelper.Serialize(myleads.ToArray());
                             
                             break;

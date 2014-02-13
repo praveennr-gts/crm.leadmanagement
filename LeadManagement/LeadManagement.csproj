@@ -98,6 +98,7 @@
     <Content Include="Includes\images\select2x2.png" />
     <Content Include="Includes\js\views\masterview.js" />
     <Content Include="Includes\templates\misc\leadstatuscount.txt" />
+    <Content Include="Includes\templates\modals\modal-drip-email.txt" />
     <Content Include="Includes\templates\modals\wizard-listing-picker.txt" />
     <Content Include="Web.config">
       <SubType>Designer</SubType>

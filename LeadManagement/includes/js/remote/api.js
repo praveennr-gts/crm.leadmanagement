@@ -75,8 +75,9 @@ define(['module'], function (module) {
         });
     };
 
-    api.getLeads = function (callback) {
-        apiRequest("/ajax/leads.aspx", "ViewAll", {}, callback);
+    api.getLeads = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/leads.aspx", "ViewAll", params, callback);
     };
 
     api.getListings = function (callback) {
@@ -110,7 +111,12 @@ define(['module'], function (module) {
         var params = $.extend({}, { "idlead": idLead }, formData);
         apiRequest("/ajax/leads.aspx", "UpdateLead", params, callback);
     };
-
+    api.emailLeads = function (formData, callback) {
+        if (typeof (formData.idleads) != "string")
+            formData.idleads = formData.idleads.join(",");
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/email.aspx", "Email", params, callback);
+    };
     api.reassignLead = function (idLead, formData, callback) {
         var params = $.extend({}, { "idlead": idLead }, formData);
         apiRequest("/ajax/leads.aspx", "ReassignLead", params, callback);
@@ -122,7 +128,7 @@ define(['module'], function (module) {
     };
 
     api.logCall = function (idLead, idAgent, callback) {
-        
+
         var comments = "";
 
         if (api.getUserType() == "Agent") {
