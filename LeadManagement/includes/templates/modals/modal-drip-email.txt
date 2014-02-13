@@ -11,8 +11,8 @@
                         <label>Lead</label>
                         <select class="chzn-select" multiple = "multiple" name="idleads" >
                             {{#leads}}
-                            <option value="{{Key}}">
-                                {{Value}}
+                            <option value="{{Email}}">
+                                {{Name}}
                             </option>
                             {{/leads}}
                         </select>

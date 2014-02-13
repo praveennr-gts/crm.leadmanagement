@@ -95,7 +95,7 @@
     };
 
     var modals = {};
-
+    var wizards = {};
     // Load existing modals
     UIManager.getModal = function (name, defaults, callback) {
         //remove all event listener on .btn-once -- for reusable modal only.
@@ -109,24 +109,18 @@
         return modal;
     };
 
-    UIManager.loadWizzard = function (name, context, defaults, callback) {
-        var modalHtml = getTemplateAjax({ template: name, data: context, path: "modals/" });
-        var modal = $(modalHtml);
+    // Load wizard from template
+    UIManager.loadWizard = function (name, context) {
+        var wizardHtml = getTemplateAjax({ template: name, data: context, path: "modals/" });
+        var wizard = $(wizardHtml);
+        if (name in wizards) {
+            wizards[name].remove();
 
-        if (name in modals)
-            modals[name].remove();
+        }
+        wizards[name] = wizard;
+        $("body").append(wizard);
 
-        modals[name] = modal;
-        $("body").append(modal);
-
-        modal.find(".chzn-select").select2();
-        modal.find(".uniform").uniform();
-
-        //setupModal(modal, defaults, callback);
-
-        return modal;
     };
-
 
     // Load modal from template
     UIManager.loadModal = function (name, context, defaults, callback) {
@@ -147,13 +141,13 @@
         return modal;
     };
 
-    UIManager.promptResult = function (result, title, callback) {
+    UIManager.promptResult = function(result, title, callback) {
         if (result.Status) {
             Growl.success({ title: "Success", text: title + " succeeded" });
             callback && callback(result);
         } else
             Growl.error({ title: "Error", text: title + " failed. Please retry." });
-    }
+    };
 
     function setupModal(modal, defaults, callback) {
 

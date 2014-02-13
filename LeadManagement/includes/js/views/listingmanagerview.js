@@ -4,7 +4,6 @@ define(["uimanager", "api", "backbone"], function (UIManager, api) {
     function loadRowData(nRow, aData) {
         var checked = "";
         if (selectedListings.length > 0) {
-
             if ($.inArray(aData.IdListing, selectedListings) > -1) {
                 checked = " checked ";
             }
@@ -95,7 +94,7 @@ define(["uimanager", "api", "backbone"], function (UIManager, api) {
         initDripEmail: function () {
             api.getLeads({ "mode": 0 }, function (result) {
                 var context = { "title": "Email", "leads": result };
-                UIManager.loadModal('wizard-listing-picker', context);
+                UIManager.loadModal('modal-drip-email', context);
             });
         },
         dripEmail: function (e) {
@@ -107,19 +106,18 @@ define(["uimanager", "api", "backbone"], function (UIManager, api) {
             //i can check the array of selected idlistings 
             var modal = null;
             modal = UIManager.getModal(
-                        "wizard-listing-picker",
-                        { "idlistings": selectedListings.join(",") },
+                        "modal-drip-email",
+                        {"idlistings": selectedListings.join(",")},
                         function (formData, modalComplete) {
                             api.emailLeads(formData, function (result) {
                                 modalComplete(result);
                             });
                         });
 
-            //modal.modal("show");
-            modal.wizzard.show();
+            modal.modal("show");
         },
         toggleCheck: function (e) {
-
+            
             var eleCheck = e.target;
             var id = eleCheck.id;
             var selCount = parseInt($(".sel-counter").html());
