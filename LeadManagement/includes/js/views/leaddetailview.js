@@ -11,7 +11,6 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
         },
 
         render: function (options) {
-            console.log(options);
             this.$el.html(UIManager.getTemplate({ template: "leaddetail", data: options }));
             UIManager.formatView(this);
             this.loadLeadData();
