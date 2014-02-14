@@ -24,6 +24,7 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
             });
 
             UIManager.formatView(this);
+            UIManager.setHistory(options);
 
             return this;
         },

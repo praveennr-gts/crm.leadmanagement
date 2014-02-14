@@ -2,6 +2,11 @@
     var tplBaseUrl = module.config().tplBaseUrl;
     var isMobile = module.config().isMobile;
     var UIManager = {};
+    var navHistory = [];
+
+    UIManager.setHistory = function (options) {
+        navHistory.push(options);
+    };
 
     UIManager.formatView = function (view) {
         view.$(".chzn-select").select2();
@@ -22,6 +27,7 @@
             api.logoutUser(function (result) {
                 if (result.success) {
                     UIManager.navigateTo("Home");
+                    navHistory = [];
                 } else {
                     Growl.error({
                         title: "Logot Error",
@@ -52,17 +58,22 @@
             view = view + "view";
             // required for mobile, as it is case sensitive.
             view = view.toLowerCase();
+            var options;
 
             if (UIManager.masterView) {
                 UIManager.subview.remove();
-                UIManager.masterView.render({ view: view, curUser: api.getUserName(), isMobile: true });
+                options = { view: view, curUser: api.getUserName(), isMobile: true };
+                UIManager.masterView.render(options);
+                navHistory.push(options);
             }
             else {
                 require(["./views/masterview"], function (View) {
-                    var options = { view: view, isMobile: true };
+                    options = { view: view, isMobile: true };
                     UIManager.masterView = new View(options);
+                    //navHistory.push(options);
                 });
             }
+            console.log(navHistory);
         } else {
             window.location = "/" + view;
         }
@@ -73,13 +84,28 @@
             view = view + "view";
             // required for mobile, as it is case sensitive.
             view = view.toLowerCase();
+            var options;
 
             UIManager.subview.remove();
-            UIManager.masterView.render({ view: view, curUser: api.getUserName(), idLead: id, isMobile: true });
+            options = { view: view, curUser: api.getUserName(), idLead: id, isMobile: true };
+            UIManager.masterView.render(options);
+            navHistory.push(options);
         } else {
             window.location = "/" + view + "/" + id;
         }
+        console.log(navHistory);
+    };
 
+    UIManager.navigateBack = function () {
+        if (navHistory.length > 0) {
+            navHistory.pop();
+            var options = navHistory[navHistory.length - 1];
+
+            UIManager.subview.remove();
+            UIManager.masterView.render(options);
+            console.log(navHistory);
+
+        }
     };
 
     UIManager.resizeTables = function (target, arr) {
@@ -141,7 +167,7 @@
         return modal;
     };
 
-    UIManager.promptResult = function(result, title, callback) {
+    UIManager.promptResult = function (result, title, callback) {
         if (result.Status) {
             Growl.success({ title: "Success", text: title + " succeeded" });
             callback && callback(result);

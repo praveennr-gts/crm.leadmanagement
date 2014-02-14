@@ -6,7 +6,7 @@
             this.render(options);
         },
 
-        render: function (options) {            
+        render: function (options) {
             this.$el.html(UIManager.getTemplate({ template: "master", data: options }));
             var myview = "views/" + options.view;
 
@@ -16,6 +16,14 @@
 
             UIManager.formatView(this);
             return this;
+        },
+
+        events: {
+            "click .go-back": "goBack"
+        },
+
+        goBack: function () {
+            UIManager.navigateBack();
         }
     });
 });
