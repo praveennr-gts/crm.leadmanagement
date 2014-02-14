@@ -54,6 +54,7 @@ define(['module'], function (module) {
 
     api.logoutUser = function (callback) {
         accessToken = "";
+        userDetail = {};
         apiRequest("/ajax/auth.aspx", "Logout", {}, callback);
 
         if (isMobile) api.saveData("persistLogin", 0);
