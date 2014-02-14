@@ -121,31 +121,19 @@
     };
 
     var modals = {};
-    var wizards = {};
     // Load existing modals
     UIManager.getModal = function (name, defaults, callback) {
         //remove all event listener on .btn-once -- for reusable modal only.
 
         var modal = modals[name];
         if (modal) {
-            modal.find(".btn-once").off();
-            setupModal(modal, defaults, callback);
+            if (name.indexOf("modal") > -1) {
+                modal.find(".btn-once").off();
+                setupModal(modal, defaults, callback);
+            }
         }
 
         return modal;
-    };
-
-    // Load wizard from template
-    UIManager.loadWizard = function (name, context) {
-        var wizardHtml = getTemplateAjax({ template: name, data: context, path: "modals/" });
-        var wizard = $(wizardHtml);
-        if (name in wizards) {
-            wizards[name].remove();
-
-        }
-        wizards[name] = wizard;
-        $("body").append(wizard);
-
     };
 
     // Load modal from template
@@ -162,7 +150,12 @@
         modal.find(".chzn-select").select2();
         modal.find(".uniform").uniform();
 
-        setupModal(modal, defaults, callback);
+        if (name.indexOf("modal") > -1) {
+            setupModal(modal, defaults, callback);
+        } else {
+            modal = modal.wizard();
+            modals[name] = modal;          
+        }
 
         return modal;
     };
@@ -176,7 +169,6 @@
     };
 
     function setupModal(modal, defaults, callback) {
-
         if (defaults) {
             modal.deserializeJSON(defaults);
             modal.find(".chzn-select").trigger("change");

@@ -22,9 +22,56 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
             "click #toolBar .activity": "processActivity",
             "click .navLink": "onNavLink",
             "click #btn_addContact": "addToContacts",
-            "click #btn_call": "makeCall"
+            "click #btn_call": "makeCall",
+            "click .listing-picker": "showListingPicker"
         },
+        showListingPicker: function () {
+            var options = {};
+            UIManager.loadWizard("wizard-listing-picker", {});
 
+            var wizard = $("#wizard-listing-picker").wizard(options);
+            wizard.show();
+            var locationCard = wizard.cards["location"];
+            locationCard.on("loaded", function () {
+                
+            });
+            var listingCard = wizard.cards["listings"];
+            listingCard.on("loaded", function () {
+
+                var myListings = $("#myListings table").dataTable({
+                    "bJQueryUI": false,
+                    "bAutoWidth": false,
+                    "bLengthChange": false,
+                    "oLanguage": { "sLoadingRecords": "<i class='icon-spinner icon-spin'></i><span> Loading...</span>",
+                        "sEmptyTable": "<i class='icon-spinner icon-spin'></i><span> Loading...</span>"
+                    },
+                    "sPaginationType": "full_numbers",
+                    "sDom": "<\"table-header\"fl>t<\"table-footer\"ip>",
+                    "sAjaxSource": "",
+                    "fnServerData": function (sSource, aoData, fnCallback) {
+                        api.getListings(function (result) {
+                            fnCallback({ "aaData": result });
+                        });
+                    },
+                    "aoColumns": [
+                    { "mData": null, "sWidth": "40px" },
+                    { "mData": "Address" }
+
+                ],
+                    "aoColumnDefs": [
+                    { "bSearchable": false, "aTargets": [1] },
+                    { "bSortable": false, "aTargets": [1] },
+                    { "sClass": "center", "aTargets": [1] }
+                ],
+                    "fnRowCallback": function (nRow, aData, iDisplayIndex, iDisplayIndexFull) {
+                        $('td:eq(0)', nRow).html('<input type="checkbox" class="icheck" id="' + aData.IdListing + '">');
+                        $('td:eq(1)', nRow).html('<a href="' + aData.SeoURL + '" target="_blank">' + aData.Address + ", " + aData.AddrZip + '</a>');
+
+                    }
+                });
+
+            });
+        },
         addToContacts: function () {
             var params = { "name": this.leadContext.Name, "phone": this.leadContext.Phone, "email": this.leadContext.Email };
             mobile.addToContact(params);

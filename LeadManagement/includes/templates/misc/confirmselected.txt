@@ -1,0 +1,8 @@
+﻿Listings:
+{{#listings}}
+ <div>Listing Id:{{id}} Address: {{address}}</div>
+{{/listings}}
+Leads:
+{{#leads}}
+<div>{{Name}}</div>
+{{/leads}}

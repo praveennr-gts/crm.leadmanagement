@@ -1,14 +1,18 @@
 define(["uimanager", "api", "backbone"], function (UIManager, api) {
 
     var selectedListings = [];
+    var leads = [];
+
     function loadRowData(nRow, aData) {
         var checked = "";
-        if (selectedListings.length > 0) {
-            if ($.inArray(aData.IdListing, selectedListings) > -1) {
-                checked = " checked ";
-            }
+
+        var found = $.grep(selectedListings, function (e) { return e.id == aData.IdListing; });
+
+        if (found.length > 0) {
+            checked = " checked ";
         }
-        $('td:eq(0)', nRow).html('<input type="checkbox" ' + checked + ' class="icheck" id="' + aData.IdListing + '" />');
+
+        $('td:eq(0)', nRow).html('<input type="checkbox" ' + checked + ' class="icheck" id="' + aData.IdListing + '" data-address="' + aData.Address + '"/>');
 
         if ($('td', nRow).length == 2) {
             $('td:eq(1)', nRow).html('<a href="' + aData.SeoURL + '" target="_blank">' + aData.Address + '</a>');
@@ -83,19 +87,109 @@ define(["uimanager", "api", "backbone"], function (UIManager, api) {
             onResize();
 
             this.initDripEmail();
+            this.initWizzard();
             UIManager.formatView(this);
 
             return this;
         },
         events: {
             "click .icheck": "toggleCheck",
-            "click #btn_drip": "dripEmail"
+            "click #btn_drip": "dripEmailWizzard"
+        },
+        initWizzard: function () {
+            var options = {};
+
+            api.getLeads({ "mode": 0 }, function (result) {
+                leads = result;
+                var context = { "leads": leads };
+                UIManager.loadModal("wizard-listing-picker", context);
+            });
+
+
+        },
+
+
+
+        dripEmailWizzard: function (e) {
+            var modal = null;
+            modal = UIManager.getModal("wizard-listing-picker", {}, null);
+
+            var wizardModal = modal;
+
+            wizardModal.reset();
+
+            wizardModal.on("submit", function (wizard) {
+                var form = $(".wizard-modal form");
+                var data = form.serializeObject();
+                $.each(data, function (key, value) {
+                    if (typeof (value) == "object")
+                        value = value.join(",");
+                });
+                console.log(data.idlistings);
+                var idlistings = [];
+                $.each(selectedListings, function (ind, ele) {
+                    idlistings.push(ele.id);
+                });
+
+                data = $.extend(data, { "idlistings": idlistings.join(",") });
+                api.emailLeads(data, function (result) {
+                    if (result.Status) {
+                        wizard.submitSuccess();
+                        wizard.hideButtons();
+                        wizard.updateProgressBar(0);
+                    } else {
+                        wizard.submitFailure();
+                        wizard.hideButtons();
+                    }
+                    UIManager.promptResult(result, "drip email");
+
+                    wizardModal.reset();
+
+                    //TODO: clear all input //reset form
+
+                    wizard.hide();
+                });
+            });
+
+
+            $.each(wizardModal.cards, function (ind, card) {
+
+                card.on("validate", function (card) {
+                    var select = card.el.find("select");
+                    var label = card.el.find("label");
+                    var values = select.val();
+                    if (values == null) {
+                        card.wizard.errorPopover($(label), "Please " + card.title);
+                        return false;
+                    }
+                    return true;
+                });
+            });
+
+            wizardModal.on("reset", function (wizard) {
+                $.each(wizard.cards, function (ind, card) {
+                    card.el.find("label").popover("hide");
+                });
+
+                $("#confirm").html();
+                //TODO: how to reset controls
+            });
+
+            wizardModal.cards["confirm"].on("selected", function (card) {
+                var selectedLeads = $("select[name='idleads']").val();
+                leads = $.grep(leads, function (lead) { return ($.inArray(lead.IdLead.toString(), selectedLeads) > -1); });
+                $("#confirm").html(UIManager.getTemplate({ path: "misc/", template: "confirmselected", data: { "listings": selectedListings, "leads": leads} }));
+            });
+
+            wizardModal.show();
+
         },
         initDripEmail: function () {
             api.getLeads({ "mode": 0 }, function (result) {
                 var context = { "title": "Email", "leads": result };
                 UIManager.loadModal('modal-drip-email', context);
             });
+
         },
         dripEmail: function (e) {
             var ele = e.target;
@@ -107,7 +201,7 @@ define(["uimanager", "api", "backbone"], function (UIManager, api) {
             var modal = null;
             modal = UIManager.getModal(
                         "modal-drip-email",
-                        {"idlistings": selectedListings.join(",")},
+                        { "idlistings": selectedListings.join(",") },
                         function (formData, modalComplete) {
                             api.emailLeads(formData, function (result) {
                                 modalComplete(result);
@@ -117,41 +211,25 @@ define(["uimanager", "api", "backbone"], function (UIManager, api) {
             modal.modal("show");
         },
         toggleCheck: function (e) {
-            
             var eleCheck = e.target;
+            var address = $(e.target).data("address");
             var id = eleCheck.id;
-            var selCount = parseInt($(".sel-counter").html());
+
             if (eleCheck.checked) {
                 //increment the counters - more than one button may be there so 
-                //using class 
-                $(".sel-counter").html(selCount + 1);
-                selectedListings[selectedListings.length] = id;
-                if (selCount == 1) {
-                    $(".action-nav-button").removeClass("btn-disabled");
-                }
+                //using class                 
+                selectedListings[selectedListings.length] = { "id": id, "address": address };
+                $(".sel-counter").html(selectedListings.length);
+                $(".action-nav-button").removeClass("btn-disabled");
             } else {
-                $(".sel-counter").html(selCount - 1);
                 selectedListings = $.grep(selectedListings, function (value) {
                     return value != id;
                 });
-                if (selCount == 1) {
+                $(".sel-counter").html(selectedListings.length);
+                if (selectedListings.length == 0) {
                     $(".action-nav-button").addClass("btn-disabled");
-
                 }
             }
-            //trying to see if we can get to the data table settings to mofidy the data
-            // var myTable = $("#myLeads table").dataTable();
-
-            //console.log($(myTable).DataTable.settings[0].aoData);
-
-            //            $.each($(myTable).DataTable.settings[0].aoData, function (ind, data) {
-            //                if (data._aData.IdListing == id) {
-            //                    data._aData.checked = eleCheck.checked;
-            //                    return;
-            //                }
-
-            // });
-
 
         }
     });

@@ -1,20 +1,26 @@
 ﻿<div class="wizard" id="wizard-listing-picker"  data-title="Select Listings">
-	<div class="wizard-card" data-cardname="location">
-		<h3>Location</h3>
+	<div class="wizard-card" data-cardname="leads" >
+	    <h3>Select Leads</h3>
+		<div>
+		    <label id="select_leads">Lead</label>
+            <select class="chzn-select" multiple = "multiple" name="idleads" id="idleads" data-placeholder="enter lead names">
+                {{#leads}}
+                <option value="{{IdLead}}">
+                    {{Name}}
+                </option>
+                {{/leads}}
+            </select>
+        </div>
 	</div>
-    <div class="wizard-card" data-cardname="listings">
-        <h3>Listings</h3>
-        <div id="myListings">
-            <table>
-                <thead>
-                    <tr>
-                        <th></th>
-                        <th><div>Address</div></th>
-                    </tr>
-                </thead>
-                <tbody></tbody>
-            </table>
-		</div>     
+    <div class="wizard-card" data-cardname="templates">
+        <h3>Select Template</h3>
+		<label id="select_leads">Lead</label>
+        <select class="uniform"  name="idtemplate" >
+            <option value="1">Default</option>
+        </select>
     </div>
-
+	<div class="wizard-card" data-cardname="confirm">
+	    <h3>Confirm</h3>
+	    <div id="confirm"></div>
+		
 </div>

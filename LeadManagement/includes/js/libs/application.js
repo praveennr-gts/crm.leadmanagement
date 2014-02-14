@@ -46177,7 +46177,7 @@ function fqdn_or_ip(el) {
 
 
 $(function() {
-    $.fn.wizard.logging = true;
+    $.fn.wizard.logging = false;
 
 
 
