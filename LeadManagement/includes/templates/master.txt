@@ -6,7 +6,7 @@
 {{#curUser}} 
     <div class="navbar-header">
         <a class="navbar-brand" href="#">Lead Management</a> 
-        <a class="go-back" href="javascript:void(0);">BACK</a>
+        <a class="go-back" href="javascript:void(0);" style="color:#FFF; font-size: 12px;">BACK</a>
 
         <a class="navbar-toggle" data-toggle="collapse" data-target=".navbar-collapse-primary">
           <span class="sr-only">Toggle Side Navigation</span>
