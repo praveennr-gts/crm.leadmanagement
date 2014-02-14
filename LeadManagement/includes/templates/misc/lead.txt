@@ -76,10 +76,10 @@
             </div>
             <div class="box-content">
                 <div id="contactListings">
-                    <table class="dataTable table-normal">
+                    <table class="dataTable table-normal" style="table-layout:fixed;">
                         <thead>
                             <tr>
-                                <th style="width:84px;"><div></div></th>
+                                <th style="width:100px;"><div></div></th>
                                 <th><div>Address</div></th>
                                 <th><div>Message</div></th>
                             </tr>
@@ -87,7 +87,7 @@
                             <tbody>
                                 {{#ContactListings}}
                                     <tr>
-                                        <td style="width:84px; text-align:center;">
+                                        <td style="text-align:center;">
                                             {{#PropertyThumbnail}}
                                             <img src="{{PropertyThumbnail}}" class="thumb" />
                                           {{/PropertyThumbnail}}
@@ -96,7 +96,7 @@
                                           {{/PropertyThumbnail}}
                                         </td>
                                         <td><div><a href="{{SEOUrl}}" target="_blank" style="color:#1c66c7; text-decoration:underline;">{{Title}}</a></div></td>
-                                        <td><div>{{Message}}</div></td>
+                                        <td><div style="word-wrap:break-word;">{{Message}}</div></td>
                                     </tr>
                               {{/ContactListings}}
                             </tbody>
