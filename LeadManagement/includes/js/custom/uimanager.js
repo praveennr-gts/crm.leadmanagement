@@ -73,7 +73,6 @@
                     //navHistory.push(options);
                 });
             }
-            console.log(navHistory);
         } else {
             window.location = "/" + view;
         }
@@ -93,18 +92,16 @@
         } else {
             window.location = "/" + view + "/" + id;
         }
-        console.log(navHistory);
     };
 
-    UIManager.navigateBack = function () {
-        if (navHistory.length > 0) {
+    UIManager.navigateBack = function () {        
+        if (navHistory.length > 1) 
+        {
             navHistory.pop();
             var options = navHistory[navHistory.length - 1];
 
             UIManager.subview.remove();
             UIManager.masterView.render(options);
-            console.log(navHistory);
-
         }
     };
 

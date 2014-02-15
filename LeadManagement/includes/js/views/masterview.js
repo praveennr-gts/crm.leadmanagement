@@ -16,14 +16,6 @@
 
             UIManager.formatView(this);
             return this;
-        },
-
-        events: {
-            "click .go-back": "goBack"
-        },
-
-        goBack: function () {
-            UIManager.navigateBack();
         }
     });
 });
