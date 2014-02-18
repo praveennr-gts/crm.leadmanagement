@@ -66,6 +66,7 @@
             </div>  
         </div>
 
+        {{^isMobile}}
         <!--Contacted listings -->
         <div class="box">
             <div class="box-header">
@@ -104,6 +105,46 @@
                     </div>
             </div>  
         </div>
+        {{/isMobile}}
+
+        {{#isMobile}}
+        <!--Contacted listings -->
+        <div class="box">
+            <div class="box-header">
+            <span class="title">User Contacted Listings</span>
+            <ul class="box-toolbar">
+                <li><span class="label label-green">{{ContactListingsCount}}</span></li>
+            </ul>
+            </div>
+            <div class="box-content">
+                <div id="contactListings">
+                    <table class="dataTable table-normal" style="table-layout:fixed;">
+                        <tbody>
+                        {{#ContactListings}}
+                            <tr>
+                                <td colspan="3" style="padding:10px;">
+                                    {{#Title}}
+                                    <div style="color:#5F7D8F; height:19px;">
+                                        <a href="{{SEOUrl}}" target="_blank" style="color:#5F7D8F; font-weight:600">{{Title}}</a>                                                  </div>
+                                    {{/Title}}
+                                    <div style="width:78px; text-align:center; margin-top:5px; float:left; margin-right:8px;">
+                                        {{#PropertyThumbnail}}
+                                            <img src="{{PropertyThumbnail}}" class="thumb" />
+                                        {{/PropertyThumbnail}}
+                                        {{^PropertyThumbnail}}
+                                            <div class="no-image"><i class="icon-picture icon-4x"></i></div>
+                                        {{/PropertyThumbnail}}
+                                    </div>
+                                    <div style="word-wrap:break-word; margin-top:5px;">{{Message}}</div>
+                                </td>
+                            </tr>
+                        {{/ContactListings}}
+                        </tbody>
+                    </table>    
+                    </div>
+            </div>  
+        </div>
+        {{/isMobile}}
       
         <!--Saved listings -->
         <div class="box">

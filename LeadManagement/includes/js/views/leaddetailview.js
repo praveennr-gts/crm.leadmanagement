@@ -13,7 +13,7 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
         render: function (options) {
             this.$el.html(UIManager.getTemplate({ template: "leaddetail", data: options }));
             UIManager.formatView(this);
-            this.loadLeadData();
+            this.loadLeadData(options.isMobile);
             return this;
         },
 
@@ -33,7 +33,7 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
             wizard.show();
             var locationCard = wizard.cards["location"];
             locationCard.on("loaded", function () {
-                
+
             });
             var listingCard = wizard.cards["listings"];
             listingCard.on("loaded", function () {
@@ -98,7 +98,7 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
             UIManager.loadModal('modal-lead', { "title": "Edit Details" });
         },
 
-        loadLeadData: function () {
+        loadLeadData: function (isMobile) {
             var me = this;
             api.getLeadDetail(this.idLead, function (result) {
                 me.leadContext = result;
@@ -116,6 +116,7 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
                         result.PhoneDisplay = result.Phone;
                 }
                 if (result.Valid) {
+                    result.isMobile = isMobile;
                     var leadhtml = UIManager.getTemplate({ path: "misc/", template: "lead", data: result });
                     $("#dataLead").html(leadhtml);
                 }
