@@ -94,12 +94,14 @@
     };
 
     UIManager.navigateBack = function () {
-        if (navHistory.length > 1) {
-            navHistory.pop();
-            var options = navHistory[navHistory.length - 1];
+        if (navHistory.length > 1) {            
+            var options = navHistory[navHistory.length - 2];
 
-            UIManager.subview.remove();
-            UIManager.masterView.render(options);
+            if (options.view != "home") {
+                navHistory.pop();
+                UIManager.subview.remove();
+                UIManager.masterView.render(options);
+            }
         }
     };
 
@@ -116,7 +118,7 @@
     };
 
     var modals = {};
-    
+
 
     // Load existing modals
     UIManager.getModal = function (name, defaults, callback) {
@@ -155,7 +157,7 @@
         return wizardModal;
 
     };
-    
+
     // Load modal from template
     UIManager.loadModal = function (name, context, defaults, callback) {
         var modalHtml = getTemplateAjax({ template: name, data: context, path: "modals/" });
