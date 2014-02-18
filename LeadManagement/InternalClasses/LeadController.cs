@@ -160,9 +160,9 @@ namespace Gabriels.CRM.LeadManagement
 
        }
 
-       public static List<KeyValuePair<Status, int>>  GetLeadStatusCount(int IdAccountGroup, int IdAccount , string IdAgent = null )
+       public static List<KeyValuePair<string, int>>  GetLeadStatusCount(int IdAccountGroup, int IdAccount , string IdAgent = null )
        {
-           List<KeyValuePair<Status, int>> result = new List<KeyValuePair<Status, int>>();
+           List<KeyValuePair<string, int>> result = new List<KeyValuePair<string, int>>();
            SqlParameter[] parameters = new SqlParameter[]
                                            {
                                                new SqlParameter("@IdAgent", IdAgent),
@@ -174,7 +174,7 @@ namespace Gabriels.CRM.LeadManagement
                DataSet leadStatusCount = DbHelperSQL.RunProcedure("usp_Reporting_GetLeadStatusCount", parameters, "LeadStatusCount");
                if (leadStatusCount != null)
                {
-                   result.AddRange(from DataRow record in leadStatusCount.Tables[0].Rows select (new KeyValuePair<Status, int>((Status)Convert.ToInt32(record["IdLeadStatus"]), Convert.ToInt32(record["CNT"]))));
+                   result.AddRange(from DataRow record in leadStatusCount.Tables[0].Rows select (new KeyValuePair<string, int>(Convert.ToString(record["Name"]), Convert.ToInt32(record["CNT"]))));
                }
 
            }

@@ -38,9 +38,9 @@ define(["uimanager", "api", "backbone"], function (UIManager, api) {
             api.getLeadCount(function (result) {
                 var oData = [];
                 $.each(result, function (ind, ele) {
-                    var o = { "x": ele.Key, "y": ele.Value };                    
+                    var o = { "x": ele.Key, "y": ele.Value };
                     oData.push(o);
-                });               
+                });
 
                 var tt = document.createElement('div'),
                 leftOffset = -($('html').css('padding-left').replace('px', '') + $('body').css('margin-left').replace('px', '')),
@@ -65,6 +65,8 @@ define(["uimanager", "api", "backbone"], function (UIManager, api) {
                     axisPaddingLeft: 5,
                     dataFormatX: function (x) { return d3.time.format('%Y-%m-%d').parse(x); },
                     tickFormatX: function (x) { return d3.time.format('%a')(x); },
+                    tickFormatY: function (y) { if (y == parseInt(y)) { return y; }
+                                                return ""; },
                     mouseover: function (d, i) {
                         var pos = $(this).offset();
                         $(tt).text(d3.time.format('%A')(d.x) + ': ' + d.y)

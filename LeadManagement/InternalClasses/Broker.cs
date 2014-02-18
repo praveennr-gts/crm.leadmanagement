@@ -133,7 +133,7 @@ namespace Gabriels.CRM.LeadManagement
             return LeadController.GetLatestLeadCount(IdAccount, IdAccountGroup);
         }
 
-        public List<KeyValuePair<Status, int>> GetLeadStatusCount()
+        public List<KeyValuePair<string, int>> GetLeadStatusCount()
         {
             return LeadController.GetLeadStatusCount(IdAccountGroup, IdAccount);
         }

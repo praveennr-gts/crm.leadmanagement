@@ -27,10 +27,10 @@ namespace LeadManagement.Includes.ajax
                     }
                 case PageAction.GetLeadStatusCount:
                     {
-                        List<KeyValuePair<Status, int>> leadStatusCount = curLoginUser.GetLeadStatusCount();
+                        List<KeyValuePair<string, int>> leadStatusCount = curLoginUser.GetLeadStatusCount();
                         var result = leadStatusCount.Select(Kvp => new
                                                                                 {
-                                                                                    idleadstatus = (int) Kvp.Key, name = Enum.GetName(typeof (Status), Kvp.Key), count = Kvp.Value
+                                                                                    name = Kvp.Key, count = Kvp.Value
                                                                                 }).ToList();
                         returnValue = LeadManagementHelper.Serialize(result.ToArray());
                         break;
