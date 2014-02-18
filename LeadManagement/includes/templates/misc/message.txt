@@ -6,9 +6,11 @@
         <div class="news-text">
             {{{Message}}}
         </div>
+		{{#Title}}
         <div class="news-list">
-            <span class="label label-blue">Listing</span>649 Hunter Creek Road, ASPEN, CO, 81611
+            <span class="label label-blue">Listing</span><a href="{{SEOUrl}}">{{Title}}</a>
         </div>
+		{{/Title}}
     </div>
 </div>
 {{/message}}
