@@ -76,7 +76,7 @@ namespace Gabriels.CRM.LeadManagement
        #endregion
 
        #region LatestLeadMessages
-       public static List<LatestLeadMessage> GetBrokerLatestLeadMessage(int IdAccount, int IdAccountGroup)
+       public static List<LatestLeadMessage> GetBrokerLatestLeadMessage(int IdAccount, int IdAccountGroup, Website Website)
         {
             List<LatestLeadMessage> leads = new List<LatestLeadMessage>();
             SqlParameter[] parameters = new SqlParameter[]
@@ -89,7 +89,7 @@ namespace Gabriels.CRM.LeadManagement
                 DataSet latestLeadMessages = DbHelperSQL.RunProcedure("usp_CRM_GetLatestLeadMessage", parameters, "LatestLeadMessages");
                 if (latestLeadMessages != null)
                 {
-                    leads.AddRange(from DataRow record in latestLeadMessages.Tables[0].Rows select new LatestLeadMessage(record));
+                    leads.AddRange(from DataRow record in latestLeadMessages.Tables[0].Rows select new LatestLeadMessage(record, Website));
                 }
 
             }
@@ -103,7 +103,7 @@ namespace Gabriels.CRM.LeadManagement
 
 
         }
-       public static List<LatestLeadMessage> GetAgentLatestLeadMessage(string IdAgent, int IdAccountGroup)
+       public static List<LatestLeadMessage> GetAgentLatestLeadMessage(string IdAgent, int IdAccountGroup, Website Website)
        {
            List<LatestLeadMessage> leads = new List<LatestLeadMessage>();
            SqlParameter[] parameters = new SqlParameter[]
@@ -116,7 +116,7 @@ namespace Gabriels.CRM.LeadManagement
                DataSet latestLeadMessages = DbHelperSQL.RunProcedure("usp_CRM_GetLatestLeadMessage", parameters, "LatestLeadMessages");
                if (latestLeadMessages != null)
                {
-                   leads.AddRange(from DataRow record in latestLeadMessages.Tables[0].Rows select new LatestLeadMessage(record));
+                   leads.AddRange(from DataRow record in latestLeadMessages.Tables[0].Rows select new LatestLeadMessage(record, Website));
                }
 
            }

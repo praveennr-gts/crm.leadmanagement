@@ -140,7 +140,7 @@ namespace Gabriels.CRM.LeadManagement
 
         public List<LatestLeadMessage> GetLatestLeadMessage()
         {
-            return LeadController.GetBrokerLatestLeadMessage(IdAccount, IdAccountGroup);
+            return LeadController.GetBrokerLatestLeadMessage(IdAccount, IdAccountGroup, Website);
         }
        
         public List<Listing> GetListingsByIds(string Ids)
