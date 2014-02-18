@@ -112,8 +112,11 @@
 .label-sales { background-color: #AA433A; text-transform: uppercase; }
 .label-rentals { background-color: #CF6E20; text-transform: uppercase; }
 
+/* Listings */
+#confirm ul li { list-style-position: inside; }
+
 /* myleads */
- .myleads {
+/* .myleads {
       line-height: 20px;
     list-style: none outside none;
     margin: 0;
@@ -121,7 +124,7 @@
  
   .myleads li {
      float: left;width: 12%;
- }
+ }*/
  
 
 @media (max-width: 991px) {
