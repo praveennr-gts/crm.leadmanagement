@@ -1,12 +1,14 @@
 define(["uimanager", "api", "backbone"], function (UIManager, api) {
 
-    var selectedListings = [];
+    var selectedListingIds = [];
     var leads = [];
+    var listingsLookup = [];
+    var templates = [{ id: "1", name: "Default"}];
 
     function loadRowData(nRow, aData) {
         var checked = "";
 
-        var found = $.grep(selectedListings, function (e) { return e.id == aData.IdListing; });
+        var found = $.grep(selectedListingIds, function (e) { return e == aData.IdListing; });
 
         if (found.length > 0) {
             checked = " checked ";
@@ -27,8 +29,6 @@ define(["uimanager", "api", "backbone"], function (UIManager, api) {
         }
 
     }
-
-
 
     return Backbone.View.extend({
         el: "#mainContentView",
@@ -58,9 +58,8 @@ define(["uimanager", "api", "backbone"], function (UIManager, api) {
                 "sAjaxSource": "",
                 "fnServerData": function (sSource, aoData, fnCallback) {
                     api.getListings(function (result) {
+                        listingsLookup = result;
                         fnCallback({ "aaData": result });
-                        console.log("in getlistings");
-
                     });
                 },
                 "aoColumns": [
@@ -93,26 +92,27 @@ define(["uimanager", "api", "backbone"], function (UIManager, api) {
         },
         events: {
             "click .icheck": "toggleCheck",
-            "click #btn_drip": "dripEmailWizzard"
+            "click #btn_drip": "dripEmailWizzard",
+            "click #btn_checkAll": "toggleCheckAll"
+        },
+        popoverHide: function (e) {
+            console.log("change");
         },
         initWizzard: function () {
             var options = {};
 
             api.getLeads({ "mode": 0 }, function (result) {
                 leads = result;
-                var context = { "leads": leads };
+                var context = { "leads": leads, templates: templates };
                 UIManager.loadWizard("wizard-listing-picker", context);
             });
         },
 
         dripEmailWizzard: function (e) {
-            if (selectedListings.length == 0) return;
+            if (selectedListingIds.length == 0) return;
+            console.log("resetting");
 
-            var modal = null;
-            modal = UIManager.getWizard("wizard-listing-picker");
-            var wizardModal = modal;
-
-            wizardModal.reset();
+            var wizardModal = UIManager.getWizard("wizard-listing-picker"); ;
 
             wizardModal.on("submit", function (wizard) {
                 var form = $(".wizard-modal form");
@@ -123,7 +123,7 @@ define(["uimanager", "api", "backbone"], function (UIManager, api) {
                 });
                 console.log(data.idlistings);
                 var idlistings = [];
-                $.each(selectedListings, function (ind, ele) {
+                $.each(selectedListingIds, function (ind, ele) {
                     idlistings.push(ele.id);
                 });
 
@@ -166,18 +166,49 @@ define(["uimanager", "api", "backbone"], function (UIManager, api) {
                 $.each(wizard.cards, function (ind, card) {
                     card.el.find("label").popover("hide");
                 });
-                $("#confirm").html();
 
-                //TODO: how to reset controls
+                $("#confirm").html();
+                wizard.el.deserializeJSON({ idleads: "", idtemplates: "1" });
+                wizard.el.find(".chzn-select").trigger("change");
+                $.uniform.update();
+
             });
 
             wizardModal.cards["confirm"].on("selected", function (card) {
-                var selectedLeads = $("select[name='idleads']").val();
-                leads = $.grep(leads, function (lead) { return ($.inArray(lead.IdLead.toString(), selectedLeads) > -1); });
-                $("#confirm").html(UIManager.getTemplate({ path: "misc/", template: "confirmselected", data: { "listings": selectedListings, "leads": leads} }));
+                var selectedLeadIds = $("select[name='idleads']").val();
+                var selectedLeads = $.grep(leads, function (lead) { return ($.inArray(lead.IdLead.toString(), selectedLeadIds) > -1); });
+
+                var selectedTemplateIds = $("select[name='idtemplates']").val();
+                var selectedTemplates = $.grep(templates, function (template) { return ($.inArray(template.id, selectedTemplateIds) > -1); });
+
+                var selectedListings = $.grep(listingsLookup, function (listing) { return ($.inArray(listing.IdListing, selectedListingIds) > -1); });
+                console.log(selectedListings);
+                
+                $("#confirm").html(UIManager.getTemplate({ path: "misc/", template: "confirmselected", data: { "listings": selectedListings, "leads": selectedLeads, "templates": selectedTemplates} }));
             });
 
+
             wizardModal.show();
+
+        },
+        toggleCheckAll: function (e) {
+            var eleCheck = e.target;
+            selectedListingIds = [];
+            if (eleCheck.checked) {
+                $.each(listingsLookup, function (ind, ele) {
+                    //console.log({ "id": ele.IdListing, "address": ele.Address });
+                    selectedListingIds.push(ele.IdListing);
+                });
+                $(".sel-counter").html(selectedListingIds.length);
+                $(".action-nav-button").removeClass("btn-disabled");
+                $(".icheck").attr('checked', 'checked');
+            }
+            else {
+                //reset an array
+                $(".sel-counter").html(selectedListingIds.length);
+                $(".action-nav-button").addClass("btn-disabled");
+                $(".icheck").removeAttr('checked');
+            }
 
         },
         toggleCheck: function (e) {
@@ -186,17 +217,15 @@ define(["uimanager", "api", "backbone"], function (UIManager, api) {
             var id = eleCheck.id;
 
             if (eleCheck.checked) {
-                //increment the counters - more than one button may be there so 
-                //using class                 
-                selectedListings[selectedListings.length] = { "id": id, "address": address };
-                $(".sel-counter").html(selectedListings.length);
+                selectedListingIds.push(id);
+                $(".sel-counter").html(selectedListingIds.length);
                 $(".action-nav-button").removeClass("btn-disabled");
             } else {
-                selectedListings = $.grep(selectedListings, function (value) {
+                selectedListingIds = $.grep(selectedListingIds, function (value) {
                     return value != id;
                 });
-                $(".sel-counter").html(selectedListings.length);
-                if (selectedListings.length == 0) {
+                $(".sel-counter").html(selectedListingIds.length);
+                if (selectedListingIds.length == 0) {
                     $(".action-nav-button").addClass("btn-disabled");
                 }
             }

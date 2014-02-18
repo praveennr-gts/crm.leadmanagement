@@ -1,8 +1,12 @@
 ﻿Listings:
 {{#listings}}
- <div>Listing Id:{{id}} Address: {{address}}</div>
+ <div>Listing Id:{{IdListing}} Address: {{Address}}, {{AddrZip}}</div> 
 {{/listings}}
 Leads:
 {{#leads}}
 <div>{{Name}}</div>
 {{/leads}}
+Templates:
+{{#templates}}
+<div>{{name}}</div>
+{{/templates}}

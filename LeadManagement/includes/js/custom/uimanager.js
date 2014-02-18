@@ -126,10 +126,9 @@
 
         var modal = modals[name];
         if (modal) {
-            if (name.indexOf("modal") > -1) {
-                modal.find(".btn-once").off();
-                setupModal(modal, defaults, callback);
-            }
+            modal.find(".btn-once").off();
+            setupModal(modal, defaults, callback);
+          
         }
 
         return modal;
@@ -137,7 +136,10 @@
 
     // Load existing wizards
     UIManager.getWizard = function (name) {
+        console.log(name);
         var wizardModal = modals[name];
+        
+        wizardModal.reset();
         return wizardModal;
     };
     // Load wizard from template and set it up
@@ -147,7 +149,7 @@
         var wizardModal = $(wizardModalHtml);
 
         $("body").append(wizardModal);
-
+        
         wizardModal.find(".chzn-select").select2();
         wizardModal.find(".uniform").uniform();
 
@@ -171,14 +173,8 @@
 
         modal.find(".chzn-select").select2();
         modal.find(".uniform").uniform();
-
-        if (name.indexOf("modal") > -1) {
-            setupModal(modal, defaults, callback);
-        } else {
-            modal = modal.wizard();
-            modals[name] = modal;
-        }
-
+        setupModal(modal, defaults, callback);
+        
         return modal;
     };
 
