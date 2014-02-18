@@ -94,9 +94,8 @@
         }
     };
 
-    UIManager.navigateBack = function () {        
-        if (navHistory.length > 1) 
-        {
+    UIManager.navigateBack = function () {
+        if (navHistory.length > 1) {
             navHistory.pop();
             var options = navHistory[navHistory.length - 1];
 
@@ -118,6 +117,8 @@
     };
 
     var modals = {};
+    
+
     // Load existing modals
     UIManager.getModal = function (name, defaults, callback) {
         //remove all event listener on .btn-once -- for reusable modal only.
@@ -133,6 +134,29 @@
         return modal;
     };
 
+    // Load existing wizards
+    UIManager.getWizard = function (name) {
+        var wizardModal = modals[name];
+        return wizardModal;
+    };
+    // Load wizard from template and set it up
+    UIManager.loadWizard = function (name, context) {
+
+        var wizardModalHtml = getTemplateAjax({ template: name, data: context, path: "modals/" });
+        var wizardModal = $(wizardModalHtml);
+
+        $("body").append(wizardModal);
+
+        wizardModal.find(".chzn-select").select2();
+        wizardModal.find(".uniform").uniform();
+
+        wizardModal = wizardModal.wizard();
+        modals[name] = wizardModal;
+
+        return wizardModal;
+
+    };
+    
     // Load modal from template
     UIManager.loadModal = function (name, context, defaults, callback) {
         var modalHtml = getTemplateAjax({ template: name, data: context, path: "modals/" });
@@ -151,7 +175,7 @@
             setupModal(modal, defaults, callback);
         } else {
             modal = modal.wizard();
-            modals[name] = modal;          
+            modals[name] = modal;
         }
 
         return modal;

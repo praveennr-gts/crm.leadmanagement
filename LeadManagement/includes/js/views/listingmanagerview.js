@@ -86,7 +86,7 @@ define(["uimanager", "api", "backbone"], function (UIManager, api) {
             $(window).bind("resize", onResize);
             onResize();
 
-            this.initDripEmail();
+            //this.initDripEmail();
             this.initWizzard();
             UIManager.formatView(this);
 
@@ -97,22 +97,18 @@ define(["uimanager", "api", "backbone"], function (UIManager, api) {
             "click #btn_drip": "dripEmailWizzard"
         },
         initWizzard: function () {
-            var options = {};
+                        var options = {};
 
-            api.getLeads({ "mode": 0 }, function (result) {
-                leads = result;
-                var context = { "leads": leads };
-                UIManager.loadModal("wizard-listing-picker", context);
-            });
-
-
+                        api.getLeads({ "mode": 0 }, function (result) {
+                            leads = result;
+                            var context = { "leads": leads };
+                            UIManager.loadWizard("wizard-listing-picker", context);
+                        });
         },
-
-
 
         dripEmailWizzard: function (e) {
             var modal = null;
-            modal = UIManager.getModal("wizard-listing-picker", {}, null);
+            modal = UIManager.getWizard("wizard-listing-picker");
 
             var wizardModal = modal;
 
