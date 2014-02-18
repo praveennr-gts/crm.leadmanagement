@@ -70,7 +70,6 @@
                 require(["./views/masterview"], function (View) {
                     options = { view: view, isMobile: true };
                     UIManager.masterView = new View(options);
-                    //navHistory.push(options);
                 });
             }
         } else {

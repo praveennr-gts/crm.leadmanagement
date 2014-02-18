@@ -61,11 +61,15 @@
                     require(["mobile"], function (mobile) {
                         mobile.onDeviceReady();
                     });
+
+                    $(document).on('backbutton', function () {
+                        require(["uimanager"], function (UIManager) {
+                            console.log("hi");
+                            UIManager.navigateBack();
+                        });
+                    });
                 });
 
-                $(document).on('backbutton', function () {
-                    return false;
-                });
             }
         };
     </script>
