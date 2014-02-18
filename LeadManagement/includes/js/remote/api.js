@@ -77,7 +77,7 @@ define(['module'], function (module) {
     };
 
     api.getLeads = function (formData, callback) {
-        var params = $.extend({}, formData);
+        var params = $.extend({"mode": 1}, formData);
         apiRequest("/ajax/leads.aspx", "ViewAll", params, callback);
     };
 

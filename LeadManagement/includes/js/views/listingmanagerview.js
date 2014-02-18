@@ -176,14 +176,16 @@ define(["uimanager", "api", "backbone"], function (UIManager, api) {
 
             wizardModal.cards["confirm"].on("selected", function (card) {
                 var selectedLeadIds = $("select[name='idleads']").val();
-                var selectedLeads = $.grep(leads, function (lead) { return ($.inArray(lead.IdLead.toString(), selectedLeadIds) > -1); });
-
+                //TODO: uncomment for multiselect and coment the following after that line
+                //var selectedLeads = $.grep(leads, function (lead) { return ($.inArray(lead.IdLead.toString(), selectedLeadIds) > -1); });
+                var selectedLeads = $.grep(leads, function (lead) { return (lead.IdLead.toString() == selectedLeadIds); });
+                console.log(selectedLeads);
                 var selectedTemplateIds = $("select[name='idtemplates']").val();
                 var selectedTemplates = $.grep(templates, function (template) { return ($.inArray(template.id, selectedTemplateIds) > -1); });
-
+                console.log(selectedTemplates);
                 var selectedListings = $.grep(listingsLookup, function (listing) { return ($.inArray(listing.IdListing, selectedListingIds) > -1); });
                 console.log(selectedListings);
-                
+
                 $("#confirm").html(UIManager.getTemplate({ path: "misc/", template: "confirmselected", data: { "listings": selectedListings, "leads": selectedLeads, "templates": selectedTemplates} }));
             });
 

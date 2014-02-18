@@ -4,11 +4,8 @@
     var UIManager = {};
     var navHistory = [];
 
-    UIManager.setHistory = function (options) {
-        navHistory.push(options);
-    };
-
     UIManager.formatView = function (view) {
+        view.$(".uniform").uniform();
         view.$(".chzn-select").select2();
         view.$('.icheck').iCheck({
             checkboxClass: 'icheckbox_flat-aero',
@@ -94,7 +91,7 @@
     };
 
     UIManager.navigateBack = function () {
-        if (navHistory.length > 1) {            
+        if (navHistory.length > 1) {
             var options = navHistory[navHistory.length - 2];
 
             if (options.view != "home") {
@@ -128,7 +125,7 @@
         if (modal) {
             modal.find(".btn-once").off();
             setupModal(modal, defaults, callback);
-          
+
         }
 
         return modal;
@@ -138,7 +135,7 @@
     UIManager.getWizard = function (name) {
         console.log(name);
         var wizardModal = modals[name];
-        
+
         wizardModal.reset();
         return wizardModal;
     };
@@ -149,11 +146,12 @@
         var wizardModal = $(wizardModalHtml);
 
         $("body").append(wizardModal);
-        
+
         wizardModal.find(".chzn-select").select2();
         wizardModal.find(".uniform").uniform();
 
         wizardModal = wizardModal.wizard();
+        wizardModal.el.find("form").addClass("fill-up");
         modals[name] = wizardModal;
 
         return wizardModal;
@@ -174,7 +172,7 @@
         modal.find(".chzn-select").select2();
         modal.find(".uniform").uniform();
         setupModal(modal, defaults, callback);
-        
+
         return modal;
     };
 

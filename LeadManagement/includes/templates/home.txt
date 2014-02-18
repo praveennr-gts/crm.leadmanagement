@@ -9,13 +9,13 @@
             </div>
 
             <div class="box-content padded">
-                <form id="frm_login" class="separate-sections">
+                <form id="frm_login" class="form-horizontal fill-up separate-sections">
                     <div class="input-group addon-left">
                         <span class="input-group-addon" href="#">
                             <i class="icon-home"></i>
                         </span>
                         <div id="mulAccounts">
-                            <select class="chzn-select" id="account" name="account"class="validate[required]" data-prompt-position="topLeft" data-errormessage-value-missing="Account is required!">
+                            <select id="account" name="account" class="uniform validate[required]" data-prompt-position="topLeft" data-errormessage-value-missing="Account is required!">
                              </select>
                         </div>
                     </div>

@@ -17,14 +17,10 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
             api.getAccounts(function (result) {
                 for (var i = 0; i < result.length; i++)
                     this.$('#account').append(new Option(result[i].Value, result[i].Key));
-                                
-                this.$("form").deserializeJSON(api.loadData('authData') || {});
                 
-                this.$("#account").trigger("change");       
-            });
-
-            UIManager.formatView(this);
-            UIManager.setHistory(options);
+                this.$("form").deserializeJSON(api.loadData('authData') || {});
+                UIManager.formatView(this);
+            });            
 
             return this;
         },
@@ -34,8 +30,7 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
             "keyup #txtPassword": "enterDetect"
         },
 
-        onLoginClicked: function()
-        {
+        onLoginClicked: function () {
             if (this.$("form").validationEngine("validate")) {
                 var formData = this.$("form").serializeObject();
                 formData.saveData = ($("input[name='remember']").is(':checked'));
@@ -43,13 +38,13 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
             }
         },
 
-        processLogin: function (data) {            
+        processLogin: function (data) {
             api.loginUser(data, function (result) {
                 if (result.success) {
-                    api.getUserDetail(function () { 
-                        UIManager.navigateTo("Dashboard"); 
+                    api.getUserDetail(function () {
+                        UIManager.navigateTo("Dashboard");
                         mobile.registerPushNotification();
-                    });                        
+                    });
                 } else {
                     Growl.error({
                         title: "Login Error",

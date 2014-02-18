@@ -3,14 +3,14 @@
 	    <h3>Select Leads</h3>
 		<div>
 		    <label id="select_leads">Lead</label>
-            <select class="chzn-select" multiple = "multiple" name="idleads" id="idleads" data-placeholder="enter lead names">
-                {{#leads}}
-                <option value="{{IdLead}}">
-                    {{Name}}
-                </option>
-                {{/leads}}
-            </select>
-        </div>
+		    <select class="uniform" name="idleads" id="idleads" data-placeholder="enter lead names">
+		        {{#leads}}
+		        <option value="{{IdLead}}">
+		            {{Name}}
+		        </option>
+		        {{/leads}}
+		    </select>
+		</div>
 	</div>
     <div class="wizard-card" data-cardname="templates">
         <h3>Select Template</h3>
