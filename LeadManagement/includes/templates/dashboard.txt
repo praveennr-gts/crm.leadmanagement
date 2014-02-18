@@ -37,7 +37,7 @@
 
 		<div class="box">
 		  <div class="box-header">
-			<div class="title">Charts</div>
+			<div class="title">Lead Charts</div>
 		  </div>
 
 		  <div class="box-content padded">
@@ -49,6 +49,7 @@
 				</div>
 			  </div>
 			  <div class="col-md-8">
+                  <h6 style="margin-top:0;">History</h6>
 			      <div id="xchart-sine" class="sine-chart"></div>
 			  
 			  </div>

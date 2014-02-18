@@ -129,4 +129,5 @@
 
 @media (max-width: 991px) {
   .action-nav-normal .action-nav-button { display: inline-block; width: 49.999%; float: left; }
+  #leadStatusCount .col-md-6 { width: 33.33%; float: left; }
 }
