@@ -86,7 +86,6 @@ define(["uimanager", "api", "backbone"], function (UIManager, api) {
             $(window).bind("resize", onResize);
             onResize();
 
-            //this.initDripEmail();
             this.initWizzard();
             UIManager.formatView(this);
 
@@ -97,19 +96,20 @@ define(["uimanager", "api", "backbone"], function (UIManager, api) {
             "click #btn_drip": "dripEmailWizzard"
         },
         initWizzard: function () {
-                        var options = {};
+            var options = {};
 
-                        api.getLeads({ "mode": 0 }, function (result) {
-                            leads = result;
-                            var context = { "leads": leads };
-                            UIManager.loadWizard("wizard-listing-picker", context);
-                        });
+            api.getLeads({ "mode": 0 }, function (result) {
+                leads = result;
+                var context = { "leads": leads };
+                UIManager.loadWizard("wizard-listing-picker", context);
+            });
         },
 
         dripEmailWizzard: function (e) {
+            if (selectedListings.length == 0) return;
+
             var modal = null;
             modal = UIManager.getWizard("wizard-listing-picker");
-
             var wizardModal = modal;
 
             wizardModal.reset();
@@ -166,8 +166,8 @@ define(["uimanager", "api", "backbone"], function (UIManager, api) {
                 $.each(wizard.cards, function (ind, card) {
                     card.el.find("label").popover("hide");
                 });
-
                 $("#confirm").html();
+
                 //TODO: how to reset controls
             });
 
@@ -179,32 +179,6 @@ define(["uimanager", "api", "backbone"], function (UIManager, api) {
 
             wizardModal.show();
 
-        },
-        initDripEmail: function () {
-            api.getLeads({ "mode": 0 }, function (result) {
-                var context = { "title": "Email", "leads": result };
-                UIManager.loadModal('modal-drip-email', context);
-            });
-
-        },
-        dripEmail: function (e) {
-            var ele = e.target;
-            console.log($(ele).closest(".action-nav-button"));
-            console.log($(ele).closest(".action-nav-button").hasClass("btn-disabled"));
-            if ($(ele).hasClass("btn-disabled")) return;
-            //why it doesnt check the class I am not sure
-            //i can check the array of selected idlistings 
-            var modal = null;
-            modal = UIManager.getModal(
-                        "modal-drip-email",
-                        { "idlistings": selectedListings.join(",") },
-                        function (formData, modalComplete) {
-                            api.emailLeads(formData, function (result) {
-                                modalComplete(result);
-                            });
-                        });
-
-            modal.modal("show");
         },
         toggleCheck: function (e) {
             var eleCheck = e.target;
