@@ -18,9 +18,12 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
                 for (var i = 0; i < result.length; i++)
                     this.$('#account').append(new Option(result[i].Value, result[i].Key));
                 
-                this.$("form").deserializeJSON(api.loadData('authData') || {});
-                UIManager.formatView(this);
+                this.$("form").deserializeJSON(api.loadData('authData') || {});     
+
+                $.uniform.update();
             });            
+
+            UIManager.formatView(this);
 
             return this;
         },

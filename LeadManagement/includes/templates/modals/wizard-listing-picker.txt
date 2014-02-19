@@ -4,6 +4,7 @@
 		<div>
 		    <label id="select_leads">Lead</label>
 		    <select class="uniform" name="idleads" id="idleads" data-placeholder="enter lead names">
+		    	<option>--Select Lead--</option>
 		        {{#leads}}
 		        <option value="{{IdLead}}">
 		            {{Name}}
@@ -15,7 +16,7 @@
     <div class="wizard-card" data-cardname="templates">
         <h3>Select Template</h3>
 		<label id="select_leads">Templates</label>
-        <select class="uniform"  name="idtemplates" >
+        <select class="uniform"  name="idtemplates" >        	
             {{#templates}}
             <option value="{{id}}">{{name}}</option>
 			{{/templates}}

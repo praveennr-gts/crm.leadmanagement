@@ -121,14 +121,13 @@ define(['module', 'api', 'uimanager'], function (module, api, UIManager) {
             contact.save(
               function () {
                   console.log("Contact saved.");
-                  Growl.success({ title: "Success", text: "Contact save succeeded." });
+                  Growl.success({ title: "Success", text: "Add to phonebook succeeded." });
               },
               function (e) {
                   console.log("Contact save failed: " + e.code);
-                  Growl.error({ title: "Error", text: "Contact save failed." });
+                  Growl.error({ title: "Error", text: "Add to phonebook failed." });
               }
             );
-
             console.log("you have saved the contact");
         }
         catch (e) {

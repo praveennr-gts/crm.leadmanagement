@@ -114,12 +114,18 @@ define(["uimanager", "api", "backbone"], function (UIManager, api) {
         },
 
         events: {
-            "click .btn-lead-detail": "navigateToDetail"
+            "click .btn-lead-detail": "navigateToDetail",
+            "click .title" : "openListingUrl"
         },
 
         navigateToDetail: function (e) {
             var id = $(e.target).data("id");
             UIManager.navigateToDetail("LeadDetail", id);
+        },
+
+        openListingUrl : function(e) 
+        {
+            UIManager.openExternalUrl($(e.target).data("url"));
         }
     });
 });

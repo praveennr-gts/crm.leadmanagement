@@ -54,7 +54,7 @@ define(["uimanager", "api", "backbone"], function (UIManager, api) {
                     "sEmptyTable": "<i class='icon-spinner icon-spin'></i><span> Loading...</span>"
                 },
                 "sPaginationType": "full_numbers",
-                "sDom": "<\"table-header\">t<\"table-footer\"ip>",
+                "sDom": "<\"table-header\"fl>t<\"table-footer\"ip>",
                 "sAjaxSource": "",
                 "fnServerData": function (sSource, aoData, fnCallback) {
                     api.getListings(function (result) {
@@ -79,7 +79,7 @@ define(["uimanager", "api", "backbone"], function (UIManager, api) {
                 }
             });
 
-            $("#myListings .table-header").append("<button class='btn btn-gold' style='margin:15px 0px;'><i class='icon-filter'></i> Filter Listings</button>")
+            // $("#myListings .table-header").append("<button class='btn btn-gold' style='margin:15px 0px;'><i class='icon-filter'></i> Filter Listings</button>")
 
             var onResize = function () { UIManager.resizeTables(myListings, [1, 2, 4]); };
             $(window).bind("resize", onResize);
@@ -90,14 +90,13 @@ define(["uimanager", "api", "backbone"], function (UIManager, api) {
 
             return this;
         },
+
         events: {
             "click .icheck": "toggleCheck",
             "click #btn_drip": "dripEmailWizzard",
             "click #btn_checkAll": "toggleCheckAll"
         },
-        popoverHide: function (e) {
-            console.log("change");
-        },
+
         initWizzard: function () {
             var options = {};
 
@@ -141,8 +140,6 @@ define(["uimanager", "api", "backbone"], function (UIManager, api) {
 
                     wizardModal.reset();
 
-                    //TODO: clear all input //reset form
-
                     wizard.hide();
                 });
             });
@@ -179,12 +176,12 @@ define(["uimanager", "api", "backbone"], function (UIManager, api) {
                 //TODO: uncomment for multiselect and coment the following after that line
                 //var selectedLeads = $.grep(leads, function (lead) { return ($.inArray(lead.IdLead.toString(), selectedLeadIds) > -1); });
                 var selectedLeads = $.grep(leads, function (lead) { return (lead.IdLead.toString() == selectedLeadIds); });
-                console.log(selectedLeads);
+                //console.log(selectedLeads);
                 var selectedTemplateIds = $("select[name='idtemplates']").val();
                 var selectedTemplates = $.grep(templates, function (template) { return ($.inArray(template.id, selectedTemplateIds) > -1); });
-                console.log(selectedTemplates);
+                //console.log(selectedTemplates);
                 var selectedListings = $.grep(listingsLookup, function (listing) { return ($.inArray(listing.IdListing, selectedListingIds) > -1); });
-                console.log(selectedListings);
+                //console.log(selectedListings);
 
                 $("#confirm").html(UIManager.getTemplate({ path: "misc/", template: "confirmselected", data: { "listings": selectedListings, "leads": selectedLeads, "templates": selectedTemplates} }));
             });
@@ -198,40 +195,41 @@ define(["uimanager", "api", "backbone"], function (UIManager, api) {
             selectedListingIds = [];
             if (eleCheck.checked) {
                 $.each(listingsLookup, function (ind, ele) {
-                    //console.log({ "id": ele.IdListing, "address": ele.Address });
                     selectedListingIds.push(ele.IdListing);
                 });
-                $(".sel-counter").html(selectedListingIds.length);
-                $(".action-nav-button").removeClass("btn-disabled");
-                $(".icheck").attr('checked', 'checked');
+                $(".icheck").prop('checked', true);
             }
-            else {
-                //reset an array
-                $(".sel-counter").html(selectedListingIds.length);
-                $(".action-nav-button").addClass("btn-disabled");
-                $(".icheck").removeAttr('checked');
-            }
+            else
+                $(".icheck").prop('checked', false);
 
+            $(".icheck").iCheck('update');
+
+            this.updateCount();
         },
+
         toggleCheck: function (e) {
             var eleCheck = e.target;
             var address = $(e.target).data("address");
             var id = eleCheck.id;
 
-            if (eleCheck.checked) {
-                selectedListingIds.push(id);
-                $(".sel-counter").html(selectedListingIds.length);
-                $(".action-nav-button").removeClass("btn-disabled");
-            } else {
+            (eleCheck.checked) ? selectedListingIds.push(id) : 
                 selectedListingIds = $.grep(selectedListingIds, function (value) {
                     return value != id;
                 });
-                $(".sel-counter").html(selectedListingIds.length);
-                if (selectedListingIds.length == 0) {
-                    $(".action-nav-button").addClass("btn-disabled");
-                }
-            }
 
+            this.updateCount();
+        },
+
+        updateCount: function(){
+            $(".sel-counter").html(selectedListingIds.length);
+            if (selectedListingIds.length > 0)
+            {
+                $(".action-nav-button").removeClass("btn-disabled");
+                $(".sel-counter").removeClass("label-default").addClass("label-success");
+            }else{
+                $(".action-nav-button").addClass("btn-disabled");
+                $(".sel-counter").addClass("label-default").removeClass("label-success");
+            }
         }
     });
 

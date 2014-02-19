@@ -102,6 +102,11 @@
         }
     };
 
+    UIManager.openExternalUrl = function(url)
+    {
+        window.open(url, (isMobile) ? '_system' : '_blank');
+    }
+
     UIManager.resizeTables = function (target, arr) {
 
         for (var i = 0; i < arr.length; i++) {

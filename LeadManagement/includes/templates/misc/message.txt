@@ -8,7 +8,7 @@
         </div>
 		{{#Title}}
         <div class="news-list">
-            <span class="label label-blue">Listing</span><a href="{{SEOUrl}}" target="_blank" class="title">{{Title}}</a>
+            <span class="label label-blue">Listing</span><a href="javascript:void(0)" data-url="{{SEOUrl}}" class="title">{{Title}}</a>
         </div>
 		{{/Title}}
     </div>

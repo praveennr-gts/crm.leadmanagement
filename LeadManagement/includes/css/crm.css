@@ -56,11 +56,18 @@
     #frm_login .parentFormfrm_login:after { top: 30px; }
 
 #mulAccounts { padding-left: 35px; height: 36px; }
+ /*
     #mulAccounts .select2-container { display: inline; }
     #mulAccounts .select2-container .select2-choice { height: 36px; line-height: 36px; }
     #mulAccounts .select2-container .select2-choice div b { background-position: 0 5px; }
     #mulAccounts .select2-dropdown-open .select2-choice div b { background-position: -18px 5px; } 
- 
+ */
+
+/* Added by Brian Zhang - TODO: Review by Yan */
+#mulAccounts div.selector {height:36px; margin-top: -3px;}
+#mulAccounts div.selector * {margin-top: 3px;}
+#mulAccounts div.selector:after {top:4px;}
+
 /* Dashboard */
 #breadcrumbs .breadcrumb-button.blue {
     background-image: -webkit-gradient(linear, 50% 0%, 50% 100%, color-stop(0%, #3793ce), color-stop(100%, #2674a7));
@@ -88,9 +95,9 @@
 #latestMessages .news .news-time span { font-size: 20px; }
 #latestMessages .news .news-content { margin-left: 1px; margin-right: 35px; }
 #latestMessages .news .news-text { margin-top: 3px; }
-#latestMessages .news .news-list { margin-top: 12px; color: #949494; font-size: 10px; font-weight: 600; height: 20px; }
+#latestMessages .news .news-list { margin-top: 12px; color: #949494; font-size: 10px; font-weight: 600; height: 20px; white-space: nowrap; overflow: hidden; }
 #latestMessages .news .news-list .label { margin-right: 8px; } 
-#latestMessages .news .news-list .title { display: inline-block; overflow: hidden; text-decoration: underline; text-overflow: ellipsis; white-space: nowrap; width: 82%; }
+#latestMessages .news .news-list .title { display: inline-block; text-decoration: underline; }
 
 /* Leads */
 #myLeads .dropdown-menu { right: 0; left: auto; text-align: left; }
@@ -114,7 +121,6 @@
 
 /* Listings */
 #confirm ul li { list-style-position: inside; }
-
 /* myleads */
 /* .myleads {
       line-height: 20px;
