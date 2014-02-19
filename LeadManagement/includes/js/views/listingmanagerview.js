@@ -10,6 +10,7 @@ define(["uimanager", "api", "backbone"], function (UIManager, api) {
         initialize: function (options) {
             this.render(options);
         },
+        
         render: function (options) {
 
             this.$el.html(UIManager.getTemplate({ template: "listingmanager", data: options }));
@@ -53,7 +54,7 @@ define(["uimanager", "api", "backbone"], function (UIManager, api) {
                     { "sClass": "center", "aTargets": [2] }
                 ],
                 "fnRowCallback": function (nRow, aData, iDisplayIndex, iDisplayIndexFull) {
-                    loadRowData(nRow, aData);
+                    loadRowData(nRow, aData, options.isMobile);
                 }
             });
 
@@ -69,8 +70,10 @@ define(["uimanager", "api", "backbone"], function (UIManager, api) {
             return this;
         },
 
-        loadRowData: function (nRow, aData) {
-            $(nRow).addClass("checkRow");
+        loadRowData: function (nRow, aData, isMobile) {
+            if (isMobile) 
+                $(nRow).addClass("checkRow");
+            
             var checked = "";
             var found = $.grep(this.selectedListingIds, function (e) { return e == aData.IdListing; });
 
@@ -81,14 +84,17 @@ define(["uimanager", "api", "backbone"], function (UIManager, api) {
             $('td:eq(0)', nRow).html('<input type="checkbox" ' + checked + ' class="icheck" id="' + aData.IdListing + '" data-address="' + aData.Address + '"/>');
 
             if ($('td', nRow).length == 2) {
-                $('td:eq(1)', nRow).html('<a href="' + aData.SeoURL + '" target="_blank">' + aData.Address + '</a>');
+                (isMobile) ? $('td:eq(1)', nRow).html(aData.Address) :
+                    $('td:eq(1)', nRow).html('<a style="text-decoration:underline" class="text-info" href="' + aData.SeoURL + '" target="_blank">' + aData.Address + '</a>');
             } else {
                 if (aData.PropertyThumbnail == "") {
                     $('td:eq(2)', nRow).html('<div class="no-image"><i class="icon-picture icon-4x"></i></div>');
                 } else {
                     $('td:eq(2)', nRow).html('<img src="' + aData.PropertyThumbnail + '" class="thumb">');
                 }
-                $('td:eq(3)', nRow).html('<a href="' + aData.SeoURL + '" target="_blank">' + aData.Address + '</a>');
+
+                $('td:eq(3)', nRow).html('<a style="text-decoration:underline" class="text-info" href="' + aData.SeoURL + '" target="_blank">' + aData.Address + '</a>');                   
+                
                 $('td:eq(4)', nRow).html(aData.AddrZip);
             }
 
