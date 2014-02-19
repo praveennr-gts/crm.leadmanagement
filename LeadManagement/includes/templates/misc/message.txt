@@ -1,4 +1,5 @@
-﻿{{#message}}
+﻿{{^isMobile}}
+{{#message}}
 <div class="box-section news with-icons">
     <div class="news-time">{{#wrapped}}{{{DateCreated}}}{{/wrapped}}</div>
     <div class="news-content">
@@ -8,9 +9,29 @@
         </div>
 		{{#Title}}
         <div class="news-list">
-            <span class="label label-blue">Listing</span><a href="javascript:void(0)" data-url="{{SEOUrl}}" class="title">{{Title}}</a>
+            <span class="label label-blue">Listing</span><a href="javascript:void(0)" data-url="{{SEOUrl}}" class="listing-title">{{Title}}</a>
         </div>
 		{{/Title}}
     </div>
 </div>
 {{/message}}
+{{/isMobile}}
+
+{{#isMobile}}
+{{#message}}
+<div class="box-section news with-icons mobile">
+    <div class="news-time">{{#wrapped}}{{{DateCreated}}}{{/wrapped}}</div>
+    <div class="news-content">
+        <div class="news-title"><a class="btn-lead-detail" data-id="{{IdLead}}">{{Name}}<span class="label label-blue">View details</span></a></div>
+        <div class="news-text">
+            {{{Message}}}
+        </div>
+		{{#Title}}
+        <div class="news-list">
+            <span class="label label-mobile">Listing</span><a href="javascript:void(0)" data-url="{{SEOUrl}}" class="listing-title">{{Title}}</a>
+        </div>
+		{{/Title}}
+    </div>
+</div>
+{{/message}}
+{{/isMobile}}

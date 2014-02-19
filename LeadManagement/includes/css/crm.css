@@ -99,7 +99,13 @@
 #latestMessages .news .news-text { margin-top: 3px; }
 #latestMessages .news .news-list { margin-top: 12px; color: #949494; font-size: 10px; font-weight: 600; height: 20px; white-space: nowrap; overflow: hidden; }
 #latestMessages .news .news-list .label { margin-right: 8px; } 
-#latestMessages .news .news-list .title { display: inline-block; text-decoration: underline; }
+#latestMessages .news .news-list .listing-title { display: inline-block; text-decoration: underline; }
+
+#latestMessages .news.mobile .news-title .btn-lead-detail { display: inline-block; height: 21px; width: 100%; }
+#latestMessages .news.mobile .news-title .label { margin-left: 8px; }
+#latestMessages .news.mobile .news-list .label-mobile { background-color: #DEDEDE; }
+#latestMessages .news.mobile .news-list .listing-title { text-decoration: none; }
+
 
 /* Leads */
 #myLeads .dropdown-menu { right: 0; left: auto; text-align: left; }
@@ -123,17 +129,9 @@
 
 /* Listings */
 #confirm ul li { list-style-position: inside; }
-/* myleads */
-/* .myleads {
-      line-height: 20px;
-    list-style: none outside none;
-    margin: 0;
- }
- 
-  .myleads li {
-     float: left;width: 12%;
- }*/
- 
+
+
+
 
 @media (max-width: 991px) {
   .action-nav-normal .action-nav-button { display: inline-block; width: 49.999%; float: left; }

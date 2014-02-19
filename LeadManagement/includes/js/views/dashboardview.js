@@ -23,9 +23,10 @@ define(["uimanager", "api", "backbone"], function (UIManager, api) {
 
                             return "<span>" + day + "</span>" + month;
                         };
-                    }
+                    },
+                    isMobile: options.isMobile
                 };
-
+                
                 $("#latestMessages").html(UIManager.getTemplate({ path: "misc/", template: "message", data: context }));
                 $("#mesNum").html(result.length);
             });
@@ -65,8 +66,10 @@ define(["uimanager", "api", "backbone"], function (UIManager, api) {
                     axisPaddingLeft: 5,
                     dataFormatX: function (x) { return d3.time.format('%Y-%m-%d').parse(x); },
                     tickFormatX: function (x) { return d3.time.format('%a')(x); },
-                    tickFormatY: function (y) { if (y == parseInt(y)) { return y; }
-                                                return ""; },
+                    tickFormatY: function (y) {
+                        if (y == parseInt(y)) { return y; }
+                        return "";
+                    },
                     mouseover: function (d, i) {
                         var pos = $(this).offset();
                         $(tt).text(d3.time.format('%A')(d.x) + ': ' + d.y)
@@ -115,7 +118,7 @@ define(["uimanager", "api", "backbone"], function (UIManager, api) {
 
         events: {
             "click .btn-lead-detail": "navigateToDetail",
-            "click .title" : "openListingUrl"
+            "click .listing-title": "openListingUrl"
         },
 
         navigateToDetail: function (e) {
@@ -123,8 +126,7 @@ define(["uimanager", "api", "backbone"], function (UIManager, api) {
             UIManager.navigateToDetail("LeadDetail", id);
         },
 
-        openListingUrl : function(e) 
-        {
+        openListingUrl: function (e) {
             UIManager.openExternalUrl($(e.target).data("url"));
         }
     });
