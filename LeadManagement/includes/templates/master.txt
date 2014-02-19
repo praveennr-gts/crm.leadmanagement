@@ -1,5 +1,5 @@
 ﻿{{#isMobile}}
-<div style="position:fixed; width:100%; z-index:100;">
+<div style="position:fixed; top:0; left:0; width:100%; z-index:100;">
 <nav class="navbar navbar-default navbar-inverse navbar-static-top" role="navigation">
 <div class="clearfix">
     <!-- Brand and toggle get grouped for better mobile display -->
