@@ -60,19 +60,19 @@ define(["uimanager", "api", "backbone"], function (UIManager, api) {
                 ]
                 };
                 var opts = {
-                    paddingLeft: 15,
+                    paddingLeft: 25,
                     paddingRight: 0,
                     axisPaddingTop: 5,
                     axisPaddingLeft: 5,
                     dataFormatX: function (x) { return d3.time.format('%Y-%m-%d').parse(x); },
-                    tickFormatX: function (x) { return d3.time.format('%a')(x); },
+                    tickFormatX: function (x) { return d3.time.format('%m/%d')(x) + ", " + d3.time.format('%a')(x); },
                     tickFormatY: function (y) {
                         if (y == parseInt(y)) { return y; }
                         return "";
                     },
                     mouseover: function (d, i) {
                         var pos = $(this).offset();
-                        $(tt).text(d3.time.format('%A')(d.x) + ': ' + d.y)
+                        $(tt).text(d3.time.format('%m/%d')(d.x) + ", " + d3.time.format('%a')(d.x) + ' : ' + d.y)
                 .css({ top: topOffset + pos.top, left: pos.left + leftOffset })
                 .show();
                     },
