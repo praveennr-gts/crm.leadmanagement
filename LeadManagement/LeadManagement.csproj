@@ -205,7 +205,9 @@
     <Content Include="Includes\templates\modals\modal-activity.txt" />
     <Content Include="Includes\templates\modals\modal-lead.txt" />
     <Content Include="Includes\templates\modals\modal-reassign.txt" />
-    <None Include="InternalTemplates\IndexListing.nustache" />
+    <Content Include="InternalTemplates\IndexListing.nustache">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
     <Content Include="RequestHandler.ashx" />
   </ItemGroup>
   <Import Project="$(MSBuildBinPath)\Microsoft.CSharp.targets" />

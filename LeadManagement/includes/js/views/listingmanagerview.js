@@ -70,8 +70,8 @@ define(["uimanager", "api", "backbone"], function (UIManager, api) {
         },
 
         loadRowData: function (nRow, aData) {
+            $(nRow).addClass("checkRow");
             var checked = "";
-
             var found = $.grep(this.selectedListingIds, function (e) { return e == aData.IdListing; });
 
             if (found.length > 0) {
@@ -95,8 +95,9 @@ define(["uimanager", "api", "backbone"], function (UIManager, api) {
         },
 
         events: {
-            "click .icheck": "toggleCheck",
-            "click #btn_drip": "dripEmailWizzard",
+            "click .icheck" : "toggleCheck",
+            "click .checkRow" : "toggleCheckRow",
+            "click #btn_drip" : "dripEmailWizzard",
             "click #btn_checkAll": "toggleCheckAll"
         },
 
@@ -221,8 +222,13 @@ define(["uimanager", "api", "backbone"], function (UIManager, api) {
                 });
 
             this.updateCount();
+            e.stopPropagation();
         },
-
+        toggleCheckRow: function (e) {
+            var nRow = $(e.target).closest("tr")[0];
+            var eleCheck = $(nRow).find(".icheck");
+            eleCheck.trigger("click");
+        },
         updateCount: function () {
             $(".sel-counter").html(this.selectedListingIds.length);
             if (this.selectedListingIds.length > 0) {
