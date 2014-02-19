@@ -140,8 +140,6 @@
     UIManager.getWizard = function (name) {
         console.log(name);
         var wizardModal = modals[name];
-
-        wizardModal.reset();
         return wizardModal;
     };
     // Load wizard from template and set it up
@@ -160,7 +158,6 @@
         modals[name] = wizardModal;
 
         return wizardModal;
-
     };
 
     // Load modal from template

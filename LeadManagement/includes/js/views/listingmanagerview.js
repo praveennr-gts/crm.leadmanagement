@@ -1,43 +1,15 @@
 define(["uimanager", "api", "backbone"], function (UIManager, api) {
 
-    var selectedListingIds = [];
-    var leads = [];
-    var listingsLookup = [];
-    var templates = [{ id: "1", name: "Default"}];
-
-    function loadRowData(nRow, aData) {
-        var checked = "";
-
-        var found = $.grep(selectedListingIds, function (e) { return e == aData.IdListing; });
-
-        if (found.length > 0) {
-            checked = " checked ";
-        }
-
-        $('td:eq(0)', nRow).html('<input type="checkbox" ' + checked + ' class="icheck" id="' + aData.IdListing + '" data-address="' + aData.Address + '"/>');
-
-        if ($('td', nRow).length == 2) {
-            $('td:eq(1)', nRow).html('<a href="' + aData.SeoURL + '" target="_blank">' + aData.Address + '</a>');
-        } else {
-            if (aData.PropertyThumbnail == "") {
-                $('td:eq(2)', nRow).html('<div class="no-image"><i class="icon-picture icon-4x"></i></div>');
-            } else {
-                $('td:eq(2)', nRow).html('<img src="' + aData.PropertyThumbnail + '" class="thumb">');
-            }
-            $('td:eq(3)', nRow).html('<a href="' + aData.SeoURL + '" target="_blank">' + aData.Address + '</a>');
-            $('td:eq(4)', nRow).html(aData.AddrZip);
-        }
-
-    }
-
     return Backbone.View.extend({
         el: "#mainContentView",
-
+        selectedListingIds: [],
+        leads: [],
+        listingsLookup: [],
+        templates: [{ id: "1", name: "Default"}],
 
         initialize: function (options) {
             this.render(options);
         },
-
         render: function (options) {
 
             this.$el.html(UIManager.getTemplate({ template: "listingmanager", data: options }));
@@ -46,6 +18,13 @@ define(["uimanager", "api", "backbone"], function (UIManager, api) {
             $('#myListings tr').click(function () {
                 $(this).toggleClass('row_selected');
             });
+
+            var loadRowData = $.proxy(this.loadRowData, this);
+            var callback = $.proxy(function (result, fnCallback) {
+                this.listingsLookup = result;
+                fnCallback({ "aaData": result });
+            }, this);
+
             var myListings = $("#myListings table").dataTable({
                 "bJQueryUI": false,
                 "bAutoWidth": false,
@@ -58,8 +37,7 @@ define(["uimanager", "api", "backbone"], function (UIManager, api) {
                 "sAjaxSource": "",
                 "fnServerData": function (sSource, aoData, fnCallback) {
                     api.getListings(function (result) {
-                        listingsLookup = result;
-                        fnCallback({ "aaData": result });
+                        callback(result, fnCallback);
                     });
                 },
                 "aoColumns": [
@@ -79,7 +57,7 @@ define(["uimanager", "api", "backbone"], function (UIManager, api) {
                 }
             });
 
-            // $("#myListings .table-header").append("<button class='btn btn-gold' style='margin:15px 0px;'><i class='icon-filter'></i> Filter Listings</button>")
+            //$("#myListings .table-header").append("<button class='btn btn-gold' style='margin:15px 0px;'><i class='icon-filter'></i> Filter Listings</button>")
 
             var onResize = function () { UIManager.resizeTables(myListings, [1, 2, 4]); };
             $(window).bind("resize", onResize);
@@ -91,6 +69,31 @@ define(["uimanager", "api", "backbone"], function (UIManager, api) {
             return this;
         },
 
+        loadRowData: function (nRow, aData) {
+            var checked = "";
+
+            var found = $.grep(this.selectedListingIds, function (e) { return e == aData.IdListing; });
+
+            if (found.length > 0) {
+                checked = " checked ";
+            }
+
+            $('td:eq(0)', nRow).html('<input type="checkbox" ' + checked + ' class="icheck" id="' + aData.IdListing + '" data-address="' + aData.Address + '"/>');
+
+            if ($('td', nRow).length == 2) {
+                $('td:eq(1)', nRow).html('<a href="' + aData.SeoURL + '" target="_blank">' + aData.Address + '</a>');
+            } else {
+                if (aData.PropertyThumbnail == "") {
+                    $('td:eq(2)', nRow).html('<div class="no-image"><i class="icon-picture icon-4x"></i></div>');
+                } else {
+                    $('td:eq(2)', nRow).html('<img src="' + aData.PropertyThumbnail + '" class="thumb">');
+                }
+                $('td:eq(3)', nRow).html('<a href="' + aData.SeoURL + '" target="_blank">' + aData.Address + '</a>');
+                $('td:eq(4)', nRow).html(aData.AddrZip);
+            }
+
+        },
+
         events: {
             "click .icheck": "toggleCheck",
             "click #btn_drip": "dripEmailWizzard",
@@ -100,102 +103,103 @@ define(["uimanager", "api", "backbone"], function (UIManager, api) {
         initWizzard: function () {
             var options = {};
 
-            api.getLeads({ "mode": 0 }, function (result) {
-                leads = result;
-                var context = { "leads": leads, templates: templates };
-                UIManager.loadWizard("wizard-listing-picker", context);
-            });
+            //we are using proxy to be able to set the view's properties in the 
+            //callback wich otherwise will run in window's context and will have 
+            //no reference to the context of the view ('this' will no longer refer to 
+            //view but to the window object
+
+            api.getLeads({ "mode": 0 }, $.proxy(function (result) {
+                this.leads = result;
+                var context = { "leads": this.leads, templates: this.templates };
+                var wizardModal = UIManager.loadWizard("wizard-listing-picker", context);
+                wizardModal.on("submit", function (wizard) {
+                    var form = $(".wizard-modal form");
+                    var data = form.serializeObject();
+
+                    $.each(data, function (key, value) {
+                        if (typeof (value) == "object")
+                            value = value.join(",");
+                    });
+
+                    data = $.extend(data, { "idlistings": wizardModal.selectedListingIds.join(",") });
+                    api.emailLeads(data, function (oResult) {
+                        if (oResult.Status) {
+                            wizard.submitSuccess();
+                            wizard.hideButtons();
+                            wizard.updateProgressBar(0);
+                        } else {
+                            wizard.submitFailure();
+                            wizard.hideButtons();
+                        }
+                        UIManager.promptResult(oResult, "drip email");
+
+                        wizard.reset();
+                        wizard.hide();
+                    });
+                });
+
+
+                $.each(wizardModal.cards, function (ind, card) {
+                    card.on("validate", function (elecard) {
+                        var select = elecard.el.find("select");
+                        var errorlabel = elecard.el.find(".error");
+                        var values = select.val();
+                        console.log(values);
+                        if (values == null || values == 0 || values == "") {
+                            elecard.wizard.errorPopover($(errorlabel), $(errorlabel).data("prompt"));
+                            return false;
+                        }
+                        return true;
+                    });
+                });
+
+                wizardModal.on("reset", function (wizard) {
+                    $.each(wizard.cards, function (ind, card) {
+                        card.el.find(".error").popover("hide");
+                    });
+
+                    $("#confirm").html();
+                    wizard.el.deserializeJSON({ idleads: "", idtemplates: "1" });
+                    wizard.el.find(".chzn-select").trigger("change");
+                    $.uniform.update();
+
+                });
+
+                wizardModal.cards["confirm"].on("selected", function (card) {
+                    var selectedLeadIds = $("select[name='idleads']").val();
+                    //TODO: uncomment for multiselect and coment the following after that line
+                    //var selectedLeads = $.grep(wizardModal.leads, function (lead) { return ($.inArray(lead.IdLead.toString(), selectedLeadIds) > -1); });
+                    var selectedLeads = $.grep(wizardModal.leads, function (lead) { return (lead.IdLead.toString() == selectedLeadIds); });
+                    var selectedTemplateIds = $("select[name='idtemplates']").val();
+                    var selectedTemplates = $.grep(wizardModal.templates, function (template) { return ($.inArray(template.id, selectedTemplateIds) > -1); });
+                    console.log(wizardModal.listingsLookup);
+                    console.log(wizardModal.selectedListingIds);
+                    var selectedListings = $.grep(wizardModal.listingsLookup, function (listing) { return ($.inArray(listing.IdListing, wizardModal.selectedListingIds) > -1); });
+                    console.log(selectedListings);
+                    $("#confirm").html(UIManager.getTemplate({ path: "misc/", template: "confirmselected", data: { "listings": selectedListings, "leads": selectedLeads, "templates": selectedTemplates} }));
+                });
+
+            }, this));
         },
 
         dripEmailWizzard: function (e) {
-            if (selectedListingIds.length == 0) return;
-            console.log("resetting");
-
-            var wizardModal = UIManager.getWizard("wizard-listing-picker"); ;
-
-            wizardModal.on("submit", function (wizard) {
-                var form = $(".wizard-modal form");
-                var data = form.serializeObject();
-                $.each(data, function (key, value) {
-                    if (typeof (value) == "object")
-                        value = value.join(",");
-                });
-                console.log(data.idlistings);
-                var idlistings = [];
-                $.each(selectedListingIds, function (ind, ele) {
-                    idlistings.push(ele.id);
-                });
-
-                data = $.extend(data, { "idlistings": idlistings.join(",") });
-                api.emailLeads(data, function (result) {
-                    if (result.Status) {
-                        wizard.submitSuccess();
-                        wizard.hideButtons();
-                        wizard.updateProgressBar(0);
-                    } else {
-                        wizard.submitFailure();
-                        wizard.hideButtons();
-                    }
-                    UIManager.promptResult(result, "drip email");
-
-                    wizardModal.reset();
-
-                    wizard.hide();
-                });
-            });
-
-
-            $.each(wizardModal.cards, function (ind, card) {
-
-                card.on("validate", function (card) {
-                    var select = card.el.find("select");
-                    var label = card.el.find("label");
-                    var values = select.val();
-                    if (values == null) {
-                        card.wizard.errorPopover($(label), "Please " + card.title);
-                        return false;
-                    }
-                    return true;
-                });
-            });
-
-            wizardModal.on("reset", function (wizard) {
-                $.each(wizard.cards, function (ind, card) {
-                    card.el.find("label").popover("hide");
-                });
-
-                $("#confirm").html();
-                wizard.el.deserializeJSON({ idleads: "", idtemplates: "1" });
-                wizard.el.find(".chzn-select").trigger("change");
-                $.uniform.update();
-
-            });
-
-            wizardModal.cards["confirm"].on("selected", function (card) {
-                var selectedLeadIds = $("select[name='idleads']").val();
-                //TODO: uncomment for multiselect and coment the following after that line
-                //var selectedLeads = $.grep(leads, function (lead) { return ($.inArray(lead.IdLead.toString(), selectedLeadIds) > -1); });
-                var selectedLeads = $.grep(leads, function (lead) { return (lead.IdLead.toString() == selectedLeadIds); });
-                //console.log(selectedLeads);
-                var selectedTemplateIds = $("select[name='idtemplates']").val();
-                var selectedTemplates = $.grep(templates, function (template) { return ($.inArray(template.id, selectedTemplateIds) > -1); });
-                //console.log(selectedTemplates);
-                var selectedListings = $.grep(listingsLookup, function (listing) { return ($.inArray(listing.IdListing, selectedListingIds) > -1); });
-                //console.log(selectedListings);
-
-                $("#confirm").html(UIManager.getTemplate({ path: "misc/", template: "confirmselected", data: { "listings": selectedListings, "leads": selectedLeads, "templates": selectedTemplates} }));
-            });
-
-
-            wizardModal.show();
-
+            if (this.selectedListingIds.length == 0) return;
+            var wizard = UIManager.getWizard("wizard-listing-picker");
+            //pass all settings to the wizard
+            wizard.leads = this.leads;
+            wizard.templates = this.templates;
+            wizard.listingsLookup = this.listingsLookup;
+            wizard.selectedListingIds = this.selectedListingIds;
+            wizard.show();
         },
+
         toggleCheckAll: function (e) {
             var eleCheck = e.target;
-            selectedListingIds = [];
+            this.selectedListingIds = [];
+            var me = this;
             if (eleCheck.checked) {
-                $.each(listingsLookup, function (ind, ele) {
-                    selectedListingIds.push(ele.IdListing);
+                $.each(me.listingsLookup, function (ind, ele) {
+                    me.selectedListingIds.push(ele.IdListing);
                 });
                 $(".icheck").prop('checked', true);
             }
@@ -203,30 +207,28 @@ define(["uimanager", "api", "backbone"], function (UIManager, api) {
                 $(".icheck").prop('checked', false);
 
             $(".icheck").iCheck('update');
-
+            console.log(this.selectedListingIds);
             this.updateCount();
         },
 
         toggleCheck: function (e) {
             var eleCheck = e.target;
-            var address = $(e.target).data("address");
             var id = eleCheck.id;
 
-            (eleCheck.checked) ? selectedListingIds.push(id) : 
-                selectedListingIds = $.grep(selectedListingIds, function (value) {
+            (eleCheck.checked) ? this.selectedListingIds.push(id) :
+                this.selectedListingIds = $.grep(this.selectedListingIds, function (value) {
                     return value != id;
                 });
 
             this.updateCount();
         },
 
-        updateCount: function(){
-            $(".sel-counter").html(selectedListingIds.length);
-            if (selectedListingIds.length > 0)
-            {
+        updateCount: function () {
+            $(".sel-counter").html(this.selectedListingIds.length);
+            if (this.selectedListingIds.length > 0) {
                 $(".action-nav-button").removeClass("btn-disabled");
                 $(".sel-counter").removeClass("label-default").addClass("label-success");
-            }else{
+            } else {
                 $(".action-nav-button").addClass("btn-disabled");
                 $(".sel-counter").addClass("label-default").removeClass("label-success");
             }
