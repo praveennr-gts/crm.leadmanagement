@@ -14,6 +14,12 @@ namespace Gabriels.CRM.LeadService
         /// User Message
         /// </summary>
         public string Message { get; set; }
+
+        /// <summary>
+        /// either ContactAgentId (for listing) or IdRecord for agent or broker
+        /// </summary>
+        public string EneContactId { get; set; }
+
         public bool Valid(System.Collections.Specialized.NameValueCollection  LeadInfo)
         {
             
@@ -59,8 +65,16 @@ namespace Gabriels.CRM.LeadService
                 EndecaUtility.SetConnection(IdWebsite);
                 Dictionary<string, string> eneRecord = EndecaUtility.GetRecord(data[RequestKeys.IdRecord]);
                 Title = GetTitle(eneRecord);
-                ContactIdAgent = GetAgentId(eneRecord, data[RequestKeys.ContactAgentId]);
+
+                //TODO: IMPORTANT!!!
+                //TODO: DO NOT USE THE GETAGENTID call for the next production push
+                //TODO: JUST USE data[RequestKeys.ContactAgentId] instead
+                //ContactIdAgent = data[RequestKeys.ContactAgentId];
+
+                EneContactId = ContactIdAgent = GetAgentId(eneRecord, data[RequestKeys.ContactAgentId]);
                 ContactIdAgent = RemoveSiteAndRecordTypePrefix(ContactIdAgent);
+
+
             }
             else if(RecordType == RecordType.Agent)
             {
@@ -68,11 +82,13 @@ namespace Gabriels.CRM.LeadService
                 //if the leadtype is agent (sent from agent detail or agents results page )
                 //or if the leadtype is office
                 Title = "";
+                EneContactId = data[RequestKeys.IdRecord];
                 ContactIdAgent = RemoveSiteAndRecordTypePrefix(data[RequestKeys.IdRecord]);
             }
             else //RecordType == RecordType.Broker
             {
                 Title = "";
+                EneContactId = data[RequestKeys.IdRecord];
                 ContactIdAgent = "";
             }
 
@@ -91,6 +107,7 @@ namespace Gabriels.CRM.LeadService
         }
 
         #region Helper Methods
+
         private string GetAgentId (Dictionary<string, string> Rec , string AgentName)
         {
             string id = "";
@@ -98,6 +115,7 @@ namespace Gabriels.CRM.LeadService
             {
                 id = Convert.ToString(Rec["IdAgents"]);
             }
+            
             //getting the agent by passed name
             //remove it later as reno will pass the idagent
             if (!String.IsNullOrEmpty(id))

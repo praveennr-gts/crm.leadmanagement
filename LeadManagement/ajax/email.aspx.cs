@@ -4,6 +4,7 @@ using System.Net;
 using System.Net.Mail;
 using System.Web;
 using Gabriels.CRM.LeadCore.Exceptions;
+using Gabriels.CRM.LeadCore.Utilities;
 using Gabriels.CRM.LeadManagement;
 using Nustache.Core;
 
@@ -65,9 +66,10 @@ namespace LeadManagement.Includes.ajax
            {
                try
                {
-                   SmtpClient smtpClient = MailUtility.GetSmtpClient();
-                   MailMessage mailMessage = MailUtility.GetMailMessage("leadmanagement@gabriels.net", lead.Email, "CMA", Message,
-                                                                        lead.Name);
+                   
+                   SmtpClient smtpClient = MailUtility.GetSmtpClient(BaseConfiguration.SmtpPort, BaseConfiguration.SmtpHost);
+                   MailMessage mailMessage = MailUtility.GetMailMessage("leadmanagement@gabriels.net", lead.Email,BaseConfiguration.SmtpSenderEmail,  "CMA", Message,
+                       lead.Name, LocalTestEmail:BaseConfiguration.LocalTestEmail);
                    smtpClient.Send(mailMessage);
 
                }

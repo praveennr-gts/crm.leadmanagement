@@ -52,5 +52,25 @@ namespace Gabriels.CRM.LeadService
             return result;
 
         }
+
+        public static string SmtpHost
+        {
+            get { return ConfigurationManager.AppSettings["SmtpHost"]; }
+        }
+
+        public static string SmtpSenderEmail
+        {
+            get { return ConfigurationManager.AppSettings["SmtpSenderEmail"]; }
+        }
+
+        public static string SmtpPort
+        {
+            get { return ConfigurationManager.AppSettings["SmtpPort"]; }
+        }
+
+        public static string LocalTestEmail
+        {
+            get { return ConfigurationManager.AppSettings["LocalTestEmail"]; }
+        }
     }
 }

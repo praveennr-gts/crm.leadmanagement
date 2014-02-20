@@ -60,10 +60,11 @@ namespace Gabriels.CRM.LeadManagement
         /// <param name="Subject"></param>
         /// <param name="Message"></param>
         /// <param name="IsBodyHTML"> </param>
+        /// <param name="LocalTestEmail"> </param>
         /// <returns></returns>
-        public static MailMessage GetMailMessage(String ReplyTo, string EmailAddressesTo, String Subject, string Message, string DisplayName = "", bool IsBodyHTML=true)
+        public static MailMessage GetMailMessage(String ReplyTo, string EmailAddressesTo, string EmailFrom, String Subject, string Message, string DisplayName = "", bool IsBodyHTML=true, string LocalTestEmail = "")
         {
-            MailAddress fromAddress = new MailAddress(BaseConfiguration.SmtpSenderEmail);
+            MailAddress fromAddress = new MailAddress(EmailFrom);
             MailAddress replyToAddress = new MailAddress(ReplyTo);
             MailMessage mailMessage = new MailMessage
             {
@@ -73,7 +74,7 @@ namespace Gabriels.CRM.LeadManagement
             };
             mailMessage.ReplyToList.Add(replyToAddress);
             mailMessage.Body = Message;
-            PopulateMailAddressCollection(mailMessage.To, EmailAddressesTo, DisplayName);
+            PopulateMailAddressCollection(mailMessage.To, EmailAddressesTo, DisplayName, LocalTestEmail);
             // set the encoding type for email body, header and subject to UTF8
             mailMessage.BodyEncoding = System.Text.Encoding.UTF8;
             mailMessage.HeadersEncoding = System.Text.Encoding.UTF8;
@@ -127,11 +128,15 @@ namespace Gabriels.CRM.LeadManagement
         /// <param name="MailAddressCollectionToPopulate">The collection to populate</param>
         /// <param name="EmailAddresses">The email address(es) to add to the collection.</param>
         /// <param name="DisplayName">The display name to add to a <see cref="MailAddress"/>. Used only if there is one email address to add.</param>
-        public static void PopulateMailAddressCollection(MailAddressCollection MailAddressCollectionToPopulate, String EmailAddresses, String DisplayName)
+        public static void PopulateMailAddressCollection(MailAddressCollection MailAddressCollectionToPopulate, String EmailAddresses, String DisplayName, string LocalTestEmail = "")
         {
-            if (!string.IsNullOrEmpty(BaseConfiguration.LocalTestEmail))
+            if (!string.IsNullOrEmpty(LocalTestEmail))
             {
-                MailAddressCollectionToPopulate.Add(new MailAddress(BaseConfiguration.LocalTestEmail, DisplayName));
+                // assume one email addr. throw away multiple email address.
+                MailAddressCollectionToPopulate.Add(EmailAddresses.IndexOf("@gabriels.net") > 0
+                                                        ? new MailAddress(EmailAddresses, DisplayName)
+                                                        : new MailAddress(LocalTestEmail, DisplayName));
+
                 return;
             }
 
@@ -156,21 +161,19 @@ namespace Gabriels.CRM.LeadManagement
         /// Gets the default SMTP client for sending mail
         /// </summary>
         /// <returns>SmtpClient object</returns>
-        public static SmtpClient GetSmtpClient()
+        public static SmtpClient GetSmtpClient(string SmtpPort, string SmtpHost)
         {
-            // init smtp client
             SmtpClient sender = new SmtpClient
             {
                 DeliveryMethod = SmtpDeliveryMethod.Network,
                 UseDefaultCredentials = false
             };
             // get the smtp settings
-            sender.Host = BaseConfiguration.SmtpHost;
-            if (!String.IsNullOrEmpty(BaseConfiguration.SmtpPort))
+            sender.Host = SmtpHost;
+            if (!String.IsNullOrEmpty(SmtpPort))
             {
-                sender.Port = Convert.ToInt32(BaseConfiguration.SmtpPort);
+                sender.Port = Convert.ToInt32(SmtpPort);
             }
-           
 
             return sender;
         }

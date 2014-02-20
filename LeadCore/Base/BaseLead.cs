@@ -80,6 +80,8 @@ namespace Gabriels.CRM.LeadCore
         /// </summary>
         public string SEOUrl { get; set; }
 
+
+        
         #endregion
         public BaseLead()
         {

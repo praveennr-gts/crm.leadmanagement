@@ -20,6 +20,23 @@ namespace Gabriels.CRM.LeadService
     [ServiceBehavior(ConcurrencyMode = ConcurrencyMode.Multiple, InstanceContextMode = InstanceContextMode.PerCall)]
     public class LeadService : ILeadService
     {
+        //Current production 3.1.0
+        //http://crm.service.gabriels.net/LeadService.svc/rest/crmsubmitlead?
+        //callback=jQuery17203581513259079675_1392927518589&
+        //RecordId=180-l-1182-cq2v5e&
+        //UserName=todd&
+        //UserEmail=tjerro%40gabriels.net&
+        //UserMessage=Please%2C+ignore+this+lead&
+        //UserPhone=2127410700&
+        //PreferredContactMethod=&
+        //DateTime1=&DateTime2=&DateTime3=&
+        //Referrer=http%3A%2F%2Fwww.sothebysrealty.com%2Feng%2Fsales%2Fdetail%2F180-l-1182-cq2v5e%2Fthe-penthouse-at-the-pierre-hotel-upper-east-side-new-york-ny-10065&
+        //RecipientAgentId=Elizabeth+Lee+Sample&
+        //RecordType=Listing&
+        //IdWebsite=180&
+        //IdUser=0&_=1392927654199
+
+
 
         /// <summary>
         /// Method used for posting leads.
