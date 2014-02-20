@@ -65,7 +65,8 @@ define(["uimanager", "api", "backbone"], function (UIManager, api) {
                     axisPaddingTop: 5,
                     axisPaddingLeft: 5,
                     dataFormatX: function (x) { return d3.time.format('%Y-%m-%d').parse(x); },
-                    tickFormatX: function (x) { return d3.time.format('%m/%d')(x) + ", " + d3.time.format('%a')(x); },
+                    //tickFormatX: function (x) { return d3.time.format('%m/%d')(x) + ", " + d3.time.format('%a')(x); },
+                    tickFormatX: function (x) { return d3.time.format('%m/%d')(x); },
                     tickFormatY: function (y) {
                         if (y == parseInt(y)) { return y; }
                         return "";
