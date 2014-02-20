@@ -17,6 +17,14 @@ namespace Gabriels.CRM.LeadManagement
         
         public string Address { get { return !_EneListing.ContainsKey("Address") ? "" : Convert.ToString(_EneListing["Address"]); } set { }
         }
+
+        public string AddressFormatted
+        {
+            get
+            {
+                return (String.IsNullOrEmpty(Address) ? "": Address.Replace("#", "")); }
+        }
+
         public string Price
         {
             get

@@ -26,18 +26,17 @@ namespace LeadManagement.Includes.ajax
             }
             List<Lead> leads = curLoginUser.GetLeads(0, ActionParameters.idleads);
 
-            Dictionary<string, Object> renderListings = new Dictionary<string, Object>();
+            Dictionary<string, List<Listing>> renderListings = new Dictionary<string, List<Listing>>();
             
             List<Listing> listings = curLoginUser.GetListingsByIds(ActionParameters.idlistings);
             renderListings.Add("Listings", listings);
-            renderListings.Add("FormatAddr", (Lambda)((s) => s.Replace("#","")));
             string message =
                 Nustache.Core.Render.FileToString(
                     System.Web.HttpContext.Current.Server.MapPath("~/InternalTemplates/IndexListing.nustache"),
                     renderListings);
 
 
-            bool doSendEmail = false;
+            bool doSendEmail = true;
 
             if (Request["email"] != null)
             {

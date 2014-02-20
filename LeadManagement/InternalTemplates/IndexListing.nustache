@@ -57,7 +57,7 @@
                         <!--<img src="../../includes/images/map-it.png" width="11" height="19" />-->
                         <img src="https://cdn3.iconfinder.com/data/icons/places/100/map_pin_4-512.png" width="19" height="19" />
                     </span>
-                    <a href="https://maps.google.com/?q={{#FormatAddr}}{{Address}}{{/FormatAddr}}+{{AddrCity}}+{{AddrStateAbbr}}+{{AddrZip}}+{{NameCountryISO3}}" target="_blank" style="font-weight:bold;color:#707070 !important;text-decoration:none;"> Map it</a>
+                    <a href="https://maps.google.com/?q={{AddressFormatted}}+{{AddrCity}}+{{AddrStateAbbr}}+{{AddrZip}}+{{NameCountryISO3}}" target="_blank" style="font-weight:bold;color:#707070 !important;text-decoration:none;"> Map it</a>
                 </p>
             </td>
         </tr>
