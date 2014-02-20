@@ -73,7 +73,7 @@ define(["uimanager", "api", "backbone"], function (UIManager, api) {
                     },
                     mouseover: function (d, i) {
                         var pos = $(this).offset();
-                        $(tt).text(d3.time.format('%m/%d')(d.x) + ", " + d3.time.format('%a')(d.x) + ' : ' + d.y)
+                        $(tt).text(d3.time.format('%m/%d')(d.x) + ' : ' + d.y)
                 .css({ top: topOffset + pos.top, left: pos.left + leftOffset })
                 .show();
                     },
