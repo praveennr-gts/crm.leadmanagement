@@ -1,16 +1,17 @@
 define(["uimanager", "api", "backbone"], function (UIManager, api) {
-
     return Backbone.View.extend({
         el: "#mainContentView",
-        selectedListingIds: [],
-        leads: [],
-        listingsLookup: [],
-        templates: [{ id: "1", name: "Default"}],
-
+        
         initialize: function (options) {
+           
+            this.selectedListingIds = [];
+            this.leads = [];
+            this.listingsLookup = [];
+            this.templates = [{ id: "1", name: "Default"}];
+
             this.render(options);
         },
-        
+
         render: function (options) {
 
             this.$el.html(UIManager.getTemplate({ template: "listingmanager", data: options }));
@@ -71,10 +72,11 @@ define(["uimanager", "api", "backbone"], function (UIManager, api) {
         },
 
         loadRowData: function (nRow, aData, isMobile) {
-            if (isMobile) 
+            if (isMobile)
                 $(nRow).addClass("checkRow");
-            
+
             var checked = "";
+            
             var found = $.grep(this.selectedListingIds, function (e) { return e == aData.IdListing; });
 
             if (found.length > 0) {
@@ -93,17 +95,17 @@ define(["uimanager", "api", "backbone"], function (UIManager, api) {
                     $('td:eq(2)', nRow).html('<img src="' + aData.PropertyThumbnail + '" class="thumb">');
                 }
 
-                $('td:eq(3)', nRow).html('<a style="text-decoration:underline" class="text-info" href="' + aData.SeoURL + '" target="_blank">' + aData.Address + '</a>');                   
-                
+                $('td:eq(3)', nRow).html('<a style="text-decoration:underline" class="text-info" href="' + aData.SeoURL + '" target="_blank">' + aData.Address + '</a>');
+
                 $('td:eq(4)', nRow).html(aData.AddrZip);
             }
 
         },
 
         events: {
-            "click .icheck" : "toggleCheck",
-            "click .checkRow" : "toggleCheckRow",
-            "click #btn_drip" : "dripEmailWizzard",
+            "click .icheck": "toggleCheck",
+            "click .checkRow": "toggleCheckRow",
+            "click #btn_drip": "dripEmailWizzard",
             "click #btn_checkAll": "toggleCheckAll"
         },
 
@@ -151,7 +153,7 @@ define(["uimanager", "api", "backbone"], function (UIManager, api) {
                         var select = elecard.el.find("select");
                         var errorlabel = elecard.el.find(".error");
                         var values = select.val();
-                        console.log(values);
+                        
                         if (values == null || values == 0 || values == "") {
                             elecard.wizard.errorPopover($(errorlabel), $(errorlabel).data("prompt"));
                             return false;
@@ -179,10 +181,8 @@ define(["uimanager", "api", "backbone"], function (UIManager, api) {
                     var selectedLeads = $.grep(wizardModal.leads, function (lead) { return (lead.IdLead.toString() == selectedLeadIds); });
                     var selectedTemplateIds = $("select[name='idtemplates']").val();
                     var selectedTemplates = $.grep(wizardModal.templates, function (template) { return ($.inArray(template.id, selectedTemplateIds) > -1); });
-                    console.log(wizardModal.listingsLookup);
-                    console.log(wizardModal.selectedListingIds);
                     var selectedListings = $.grep(wizardModal.listingsLookup, function (listing) { return ($.inArray(listing.IdListing, wizardModal.selectedListingIds) > -1); });
-                    console.log(selectedListings);
+                
                     $("#confirm").html(UIManager.getTemplate({ path: "misc/", template: "confirmselected", data: { "listings": selectedListings, "leads": selectedLeads, "templates": selectedTemplates} }));
                 });
 
@@ -214,7 +214,7 @@ define(["uimanager", "api", "backbone"], function (UIManager, api) {
                 $(".icheck").prop('checked', false);
 
             $(".icheck").iCheck('update');
-            console.log(this.selectedListingIds);
+           
             this.updateCount();
         },
 

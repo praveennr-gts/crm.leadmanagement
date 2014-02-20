@@ -2,9 +2,8 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
     return Backbone.View.extend({
         el: "#mainContentView",
 
-        leadContext: null,
-
         initialize: function (options) {
+            this.leadContext = null;
             this.idLead = options.idLead;
             this.initLeadAction();
             this.render(options);
