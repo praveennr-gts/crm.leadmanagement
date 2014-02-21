@@ -32,6 +32,11 @@ define(['module', 'api', 'uimanager'], function (module, api, UIManager) {
         }
     };
 
+    mobile.onNotificationAPN = function (e) {
+        if (e.id)
+          UIManager.navigateToDetail('leaddetail', e.id);
+    };
+
     mobile.makeCall = function (number) {
         /*
         var regexUsaPhone = /^\(?([0-9]{3})\)?[-. ]?([0-9]{3})[-. ]?([0-9]{4})$/;
@@ -67,28 +72,28 @@ define(['module', 'api', 'uimanager'], function (module, api, UIManager) {
         var pushNotification = window.plugins.pushNotification;
 
         console.log("in push notification registration");
-
         console.log(device.platform);
-        
+
+        var errorHandler = function (error) {
+            console.log(error);
+        };
+
         switch (device.platform)
         {
             case "Android":                
                 var successHandler = function (result) {
                     console.log('Callback Success! Result = ' + result);
                 };
-                var errorHandler = function (error) {
-                    console.log(error);
-                };
                 pushNotification.register(successHandler, errorHandler, { "senderID": "420277817321", "ecb": "onNotificationGCM" });
                 break;
             case "iOS":
-                console.log("iOS detected");
-                pushNotification.registerDevice({alert:true, badge:true, sound:true}, function(status) {
-                    console.log(JSON.stringify(status));
-                });
-                pushNotification.getPendingNotifications(function(notifications) {
-                    console.log(JSON.stringify(['getPendingNotifications', notifications]));
-                });
+                var tokenHandler = function(result){
+                    console.log('device token = ' + result);
+                    idRegistration = result;
+                    platform = 'A';
+                    api.updatePushNotification(platform, idRegistration, true);
+                };
+                pushNotification.register(tokenHandler, errorHandler, { "badge": "true", "sound": "true", "alert": "true", "ecb": "onNotificationAPN" });
                 break;
             default:
                 break;                
