@@ -130,6 +130,7 @@
 #confirm ul li { list-style-position: inside; }
 
 .wizard-steps { width: 30%; }
+.wizard-close { display: inline-block; } /* fix the click delay issue on mobile */
 
 
 @media (max-width: 991px) {
