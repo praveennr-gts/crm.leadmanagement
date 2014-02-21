@@ -33,30 +33,32 @@
 
 <div class="container">
    
-	<div class="col-md-9">
+   <div class="row">
+    	<div class="col-md-9">
 
-		<div class="box">
-		  <div class="box-header">
-			<div class="title">Lead Summary</div>
-		  </div>
+    		<div class="box">
+    		  <div class="box-header">
+    			<div class="title">Lead Summary</div>
+    		  </div>
 
-		  <div class="box-content padded">
-			<div class="row">
-			  <div style="margin-top: 5px;" class="col-md-4 separate-sections">
-                <h6 style="margin-top:0;">Lead Status Subtotal</h6>
-				<div class="row" id="leadStatusCount">
-				 
-				</div>
-			  </div>
-			  <div class="col-md-8">
-                  <h6 style="margin-top:0;">Last 7 Days Trend</h6>
-			      <div id="xchart-sine" class="sine-chart"></div>
-			  
-			  </div>
-			</div>
-		  </div>
-		</div>
+    		  <div class="box-content padded">
+    			<div class="row">
+    			  <div style="margin-top: 5px;" class="col-md-4 separate-sections">
+                    <h6 style="margin-top:0;">Lead Status Subtotal</h6>
+    				<div class="row" id="leadStatusCount">
+    				 
+    				</div>
+    			  </div>
+    			  <div class="col-md-8">
+                      <h6 style="margin-top:0;">Last 7 Days Trend</h6>
+    			      <div id="xchart-sine" class="sine-chart"></div>
+    			  
+    			  </div>
+    			</div>
+    		  </div>
+    		</div>
 
+      </div>
   </div>
 	
 	

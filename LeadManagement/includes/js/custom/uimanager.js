@@ -60,7 +60,7 @@
             if (UIManager.masterView) {
                 UIManager.subview.remove();
                 options = { view: view, curUser: api.getUserName(), isMobile: true };
-                UIManager.masterView.render(options);
+                UIManager.masterView.render(options);                
                 navHistory.push(options);
             }
             else {
@@ -103,7 +103,7 @@
     };
 
     UIManager.openExternalUrl = function(url) {
-        window.open(url, (isMobile) ? '_system' : '_blank');
+        if (!isMobile) window.open(url, '_blank');
     };
 
     UIManager.resizeTables = function (target, arr) {
@@ -129,7 +129,6 @@
         if (modal) {
             modal.find(".btn-once").off();
             setupModal(modal, defaults, callback);
-
         }
 
         return modal;
