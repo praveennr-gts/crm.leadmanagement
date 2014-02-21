@@ -99,6 +99,7 @@
     <Content Include="Includes\js\views\masterview.js" />
     <Content Include="Includes\templates\misc\leadstatuscount.txt" />
     <Content Include="Includes\templates\misc\confirmselected.txt" />
+    <Content Include="Includes\templates\modals\modal-add-contact.txt" />
     <Content Include="Includes\templates\modals\modal-drip-email.txt" />
     <Content Include="Includes\templates\modals\wizard-listing-picker.txt" />
     <Content Include="Web.config">

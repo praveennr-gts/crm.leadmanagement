@@ -24,6 +24,7 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
             "click #btn_call": "makeCall",
             "click .listing-picker": "showListingPicker"
         },
+
         showListingPicker: function () {
             var options = {};
             UIManager.loadWizard("wizard-listing-picker", {});
@@ -71,10 +72,7 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
 
             });
         },
-        addToContacts: function () {
-            var params = { "name": this.leadContext.Name, "phone": this.leadContext.Phone, "email": this.leadContext.Email };
-            mobile.addToContact(params);
-        },
+
 
         makeCall: function () {
             var phone = this.leadContext.Phone;
@@ -98,9 +96,9 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
         },
 
         loadLeadData: function (isMobile) {
-            var me = this;
-            api.getLeadDetail(this.idLead, function (result) {
-                me.leadContext = result;
+            api.getLeadDetail(this.idLead, $.proxy(function (result) {
+                this.leadContext = result;
+
                 if (result.LeadStatus) {
                     result.LeadStatus = getEnumName(LeadStatusEnum, result.LeadStatus);
                 }
@@ -117,13 +115,14 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
                 if (result.Valid) {
                     result.isMobile = isMobile;
                     var leadhtml = UIManager.getTemplate({ path: "misc/", template: "lead", data: result });
+                    UIManager.loadModal('modal-add-contact', { "title": "Add To PhoneBook", "name": this.leadContext.Name, "phone": this.leadContext.Phone, "email": this.leadContext.Email });
                     $("#dataLead").html(leadhtml);
                 }
                 else {
                     $("#dataLead").html("Invalid Lead");
                 }
 
-            });
+            }, this));
         },
 
         processLead: function (e) {
@@ -143,6 +142,16 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
                     }
             );
             modal.modal("show");
+        },
+
+        addToContacts: function () {
+            var params = { "name": this.leadContext.Name, "phone": this.leadContext.Phone, "email": this.leadContext.Email };
+            modal = UIManager.getModal("modal-add-contact");
+            modal.modal("show");
+            modal.on("click.modalManager", ".btn-submit", function () {
+                modal.modal('hide');
+                mobile.addToContact(params);
+            });
         },
 
         processActivity: function (e) {
