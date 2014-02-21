@@ -79,7 +79,10 @@ define(["uimanager", "api", "backbone"], function (UIManager, api) {
             $(window).bind("resize", onResize);
             onResize();
 
+            this.initWizzard();
+            UIManager.formatView(this);        
         },
+        
         renderMobile: function (options) {
 
             this.$el.html(UIManager.getTemplate({ template: "listingmanager", data: options }));
