@@ -129,7 +129,7 @@
 /* Listings */
 #confirm ul li { list-style-position: inside; }
 
-
+.wizard-steps { width: 30%; }
 
 
 @media (max-width: 991px) {

@@ -227,6 +227,12 @@ define(["uimanager", "api", "backbone"], function (UIManager, api) {
                         }
                         return true;
                     });
+
+                    card.el.find("select").on("change", function () {
+                        if (card.validate()) {
+                            card.el.find(".error").popover("hide");
+                        }
+                    });
                 });
 
                 wizardModal.on("reset", function (wizard) {
