@@ -55,15 +55,25 @@
         <div class="box-content">
             <div id="myListings">
                 <table cellpadding="0" cellspacing="0" border="0">
-                    <thead>
+                    {{#isMobile}}
+                    <thead class="show-mobile">
                         <tr>
                             <th></th>
-                            <th><div>Listing Id</div></th>
-                            <th><div>Thumbnail</div></th>
                             <th><div>Address</div></th>
-                            <th><div>Zip Code</div></th>
                         </tr>
                     </thead>
+					{{/isMobile}}
+                    {{^isMobile}}
+                    <thead class="show-browser">
+                        <th><input type="checkbox" id="btn_checkAll" /></th>
+                        <th><div>Thumbnail</div></th>
+                        <th><div>Address</div></th>
+						<th><div>Property Type</div></th>
+						<th><div>Price</div></th>
+						<th><div>Beds</div></th>
+						<th><div>Baths</div></th>
+                    </thead>
+					{{/isMobile}}
                     <tbody></tbody>
                 </table>
             </div>

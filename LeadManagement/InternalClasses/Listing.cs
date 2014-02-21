@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace Gabriels.CRM.LeadManagement
 {
@@ -18,6 +19,15 @@ namespace Gabriels.CRM.LeadManagement
         public string Address { get { return !_EneListing.ContainsKey("Address") ? "" : Convert.ToString(_EneListing["Address"]); } set { }
         }
 
+        public string AddressDisplay
+        {
+            get { 
+                
+                List<string> parts = new List<string> {Address, AddrCity, AddrStateAbbr, AddrZip};
+                return String.Join( ", ", parts.Where(Part => !string.IsNullOrWhiteSpace(Part)).Distinct().ToArray());
+                
+            }
+        }
         public string AddressFormatted
         {
             get
@@ -29,9 +39,9 @@ namespace Gabriels.CRM.LeadManagement
         {
             get
             {
-                return !_EneListing.ContainsKey("Price")
-                           ? ""
-                           : String.Format("{0:C}", Convert.ToDouble(_EneListing["Price"]));
+                return _EneListing.ContainsKey("PriceDisplay")
+                           ? Convert.ToString(_EneListing["PriceDisplay"])
+                           : (!_EneListing.ContainsKey("Price"))? "" : String.Format("{0:C}", Convert.ToDouble(_EneListing["Price"]));
             }
             set { }
         }
@@ -67,8 +77,8 @@ namespace Gabriels.CRM.LeadManagement
         public string BuiltYear { get { return !_EneListing.ContainsKey("BuiltYear") ? "" : Convert.ToString(_EneListing["BuiltYear"]); } set { }
         }
         
-        public string CommentsLong { get { return !_EneListing.ContainsKey("CommentsLong") ? "" : Convert.ToString(_EneListing["CommentsLong"]); } set { }
-        }
+        //public string CommentsLong { get { return !_EneListing.ContainsKey("CommentsLong") ? "" : Convert.ToString(_EneListing["CommentsLong"]); } set { }
+        //}
         
         public string DaysOnMarket { get { return !_EneListing.ContainsKey("DaysOnMarket") ? "" : Convert.ToString(_EneListing["DaysOnMarket"]); } set { }
         }

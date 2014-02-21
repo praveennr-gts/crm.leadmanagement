@@ -69,8 +69,9 @@ namespace Gabriels.CRM.LeadService
                 //TODO: IMPORTANT!!!
                 //TODO: DO NOT USE THE GETAGENTID call for the next production push
                 //TODO: JUST USE data[RequestKeys.ContactAgentId] instead
-                //ContactIdAgent = data[RequestKeys.ContactAgentId];
 
+                //ContactIdAgent = data[RequestKeys.ContactAgentId];
+                //EneContactId = ContactIdAgent = data[RequestKeys.ContactAgentId];
                 EneContactId = ContactIdAgent = GetAgentId(eneRecord, data[RequestKeys.ContactAgentId]);
                 ContactIdAgent = RemoveSiteAndRecordTypePrefix(ContactIdAgent);
 

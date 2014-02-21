@@ -1,9 +1,9 @@
 define(["uimanager", "api", "backbone"], function (UIManager, api) {
     return Backbone.View.extend({
         el: "#mainContentView",
-        
+
         initialize: function (options) {
-           
+
             this.selectedListingIds = [];
             this.leads = [];
             this.listingsLookup = [];
@@ -11,8 +11,20 @@ define(["uimanager", "api", "backbone"], function (UIManager, api) {
 
             this.render(options);
         },
-
         render: function (options) {
+            console.log(options.isMobile);
+            if (options.isMobile) {
+                console.log("in ismobile" + options.isMobile);
+                this.renderMobile(options);
+            }
+            else {
+
+                this.renderBrowser(options);
+            }
+
+            return this;
+        },
+        renderBrowser: function (options) {
 
             this.$el.html(UIManager.getTemplate({ template: "listingmanager", data: options }));
 
@@ -44,15 +56,17 @@ define(["uimanager", "api", "backbone"], function (UIManager, api) {
                 },
                 "aoColumns": [
                     { "mData": null, "sWidth": "40px" },
-                    { "mData": "IdListing", "sWidth": "150px" },
                     { "mData": "PropertyThumbnail", "sWidth": "84px" },
-                    { "mData": "Address" },
-                    { "mData": "AddrZip", "sWidth": "100px" }
+                    { "mData": "AddressDisplay" },
+                    { "mData": "DecodePropertyType", "sWidth": "150px" },
+                    { "mData": "Price", "sWidth": "150px" },
+                    { "mData": "Bedroom", "sWidth": "70px" },
+                    { "mData": "BathsFull", "sWidth": "80px" }
                 ],
                 "aoColumnDefs": [
-                    { "bSearchable": false, "aTargets": [0, 2, 4] },
-                    { "bSortable": false, "aTargets": [0, 2, 3] },
-                    { "sClass": "center", "aTargets": [2] }
+                    { "bSearchable": false, "aTargets": [] },
+                    { "bSortable": false, "aTargets": [] },
+                    { "sClass": "center", "aTargets": [] }
                 ],
                 "fnRowCallback": function (nRow, aData, iDisplayIndex, iDisplayIndexFull) {
                     loadRowData(nRow, aData, options.isMobile);
@@ -61,45 +75,95 @@ define(["uimanager", "api", "backbone"], function (UIManager, api) {
 
             //$("#myListings .table-header").append("<button class='btn btn-gold' style='margin:15px 0px;'><i class='icon-filter'></i> Filter Listings</button>")
 
-            var onResize = function () { UIManager.resizeTables(myListings, [1, 2, 4]); };
+            var onResize = function () { UIManager.resizeTables(myListings, [1, 3, 4, 5, 6]); };
             $(window).bind("resize", onResize);
             onResize();
 
+        },
+        renderMobile: function (options) {
+
+            this.$el.html(UIManager.getTemplate({ template: "listingmanager", data: options }));
+
+            UIManager.formatView(this);
+            $('#myListings tr').click(function () {
+                $(this).toggleClass('row_selected');
+            });
+
+            var loadRowData = $.proxy(this.loadRowData, this);
+            var callback = $.proxy(function (result, fnCallback) {
+                this.listingsLookup = result;
+                fnCallback({ "aaData": result });
+            }, this);
+
+            var myListings = $("#myListings table").dataTable({
+                "bJQueryUI": false,
+                "bAutoWidth": false,
+                "bLengthChange": false,
+                "oLanguage": { "sLoadingRecords": "<i class='icon-spinner icon-spin'></i><span> Loading...</span>",
+                    "sEmptyTable": "<i class='icon-spinner icon-spin'></i><span> Loading...</span>"
+                },
+                "sPaginationType": "full_numbers",
+                "sDom": "<\"table-header\"fl>t<\"table-footer\"ip>",
+                "sAjaxSource": "",
+                "fnServerData": function (sSource, aoData, fnCallback) {
+                    api.getListings(function (result) {
+                        callback(result, fnCallback);
+                    });
+                },
+                "aoColumns": [
+                    { "mData": null, "sWidth": "40px" },
+                    { "mData": "AddressDisplay" }
+                ],
+                "aoColumnDefs": [
+                    { "bSearchable": false, "aTargets": [] },
+                    { "bSortable": false, "aTargets": [] },
+                    { "sClass": "center", "aTargets": [] }
+                ],
+                "fnRowCallback": function (nRow, aData, iDisplayIndex, iDisplayIndexFull) {
+                    loadRowData(nRow, aData, options.isMobile);
+                }
+            });
+
+            //$("#myListings .table-header").append("<button class='btn btn-gold' style='margin:15px 0px;'><i class='icon-filter'></i> Filter Listings</button>")
+
             this.initWizzard();
             UIManager.formatView(this);
-
-            return this;
         },
 
         loadRowData: function (nRow, aData, isMobile) {
-            if (isMobile)
-                $(nRow).addClass("checkRow");
-
             var checked = "";
-            
-            var found = $.grep(this.selectedListingIds, function (e) { return e == aData.IdListing; });
 
+            var found = $.grep(this.selectedListingIds, function (e) { return e == aData.IdListing; });
             if (found.length > 0) {
                 checked = " checked ";
             }
 
-            $('td:eq(0)', nRow).html('<input type="checkbox" ' + checked + ' class="icheck" id="' + aData.IdListing + '" data-address="' + aData.Address + '"/>');
+            $('td:eq(0)', nRow).html('<input type="checkbox" ' + checked + ' class="icheck" id="' + aData.IdListing + '" data-address="' + aData.AddressDisplay
+                + '"/>');
 
-            if ($('td', nRow).length == 2) {
-                (isMobile) ? $('td:eq(1)', nRow).html(aData.Address) :
-                    $('td:eq(1)', nRow).html('<a style="text-decoration:underline" class="text-info" href="' + aData.SeoURL + '" target="_blank">' + aData.Address + '</a>');
+            if (isMobile) {
+                $(nRow).addClass("checkRow");
+                $('td:eq(1)', nRow).html(aData.AddressDisplay);
             } else {
-                if (aData.PropertyThumbnail == "") {
-                    $('td:eq(2)', nRow).html('<div class="no-image"><i class="icon-picture icon-4x"></i></div>');
-                } else {
-                    $('td:eq(2)', nRow).html('<img src="' + aData.PropertyThumbnail + '" class="thumb">');
+
+                if ($('td', nRow).length == 2) {
+                    $('td:eq(1)', nRow).html('<a style="text-decoration:underline" class="text-info" href="' + aData.SeoURL + '" target="_blank">' + aData.AddressDisplay + '</a>');
                 }
+                else {
 
-                $('td:eq(3)', nRow).html('<a style="text-decoration:underline" class="text-info" href="' + aData.SeoURL + '" target="_blank">' + aData.Address + '</a>');
+                    if (aData.PropertyThumbnail == "") {
+                        $('td:eq(1)', nRow).html('<div class="no-image"><i class="icon-picture icon-4x"></i></div>');
+                    } else {
+                        $('td:eq(1)', nRow).html('<img src="' + aData.PropertyThumbnail + '" class="thumb">');
+                    }
+                    $('td:eq(2)', nRow).html('<a style="text-decoration:underline" class="text-info" href="' + aData.SeoURL + '" target="_blank">' + aData.AddressDisplay + '</a>');
+                    $('td:eq(3)', nRow).html(aData.DecodePropertyType);
+                    $('td:eq(4)', nRow).html(aData.Price);
+                    $('td:eq(5)', nRow).html(aData.Bedroom);
+                    $('td:eq(6)', nRow).html(aData.BathsFull);
+             }
 
-                $('td:eq(4)', nRow).html(aData.AddrZip);
             }
-
         },
 
         events: {
@@ -153,7 +217,7 @@ define(["uimanager", "api", "backbone"], function (UIManager, api) {
                         var select = elecard.el.find("select");
                         var errorlabel = elecard.el.find(".error");
                         var values = select.val();
-                        
+
                         if (values == null || values == 0 || values == "") {
                             elecard.wizard.errorPopover($(errorlabel), $(errorlabel).data("prompt"));
                             return false;
@@ -182,7 +246,7 @@ define(["uimanager", "api", "backbone"], function (UIManager, api) {
                     var selectedTemplateIds = $("select[name='idtemplates']").val();
                     var selectedTemplates = $.grep(wizardModal.templates, function (template) { return ($.inArray(template.id, selectedTemplateIds) > -1); });
                     var selectedListings = $.grep(wizardModal.listingsLookup, function (listing) { return ($.inArray(listing.IdListing, wizardModal.selectedListingIds) > -1); });
-                
+
                     $("#confirm").html(UIManager.getTemplate({ path: "misc/", template: "confirmselected", data: { "listings": selectedListings, "leads": selectedLeads, "templates": selectedTemplates} }));
                 });
 
@@ -214,7 +278,7 @@ define(["uimanager", "api", "backbone"], function (UIManager, api) {
                 $(".icheck").prop('checked', false);
 
             $(".icheck").iCheck('update');
-           
+
             this.updateCount();
         },
 
