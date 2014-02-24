@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Net.Mail;
 using System.Web;
 using Gabriels.CRM.LeadCore.Exceptions;
 using Gabriels.CRM.LeadManagement;
@@ -13,6 +14,7 @@ namespace LeadManagement.Includes.ajax
         {
             bool result = false;
             string token = "";
+            string message = "";
 
             switch (Action){
                
@@ -42,9 +44,17 @@ namespace LeadManagement.Includes.ajax
                     //handle the error?
                 }
                 break;
+
+                case PageAction.Signup :
+                    KeyValuePair< bool, string> signupStatus = AuthenticationManager.CreateAppUser(ActionParameters);
+                    result = signupStatus.Key;
+                    message = signupStatus.Value;
+                    break;
+                   
             }
 
-            Response.Write(string.Format("{{ \"success\" : {0}, \"token\" : \"{1}\" }}", (result) ? "true" : "false", token));
+
+            Response.Write(string.Format("{{ \"success\" : {0}, \"token\" : \"{1}\", \"message\" : \"{2}\" }}", (result) ? "true" : "false", token, message));
         }
     }
 }

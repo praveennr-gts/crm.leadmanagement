@@ -16,15 +16,15 @@
                         </span>
                         <div id="mulAccounts">
                             <select id="account" name="account" class="uniform validate[required]" data-prompt-position="topLeft" data-errormessage-value-missing="Account is required!">
-                             </select>
+                            </select>
                         </div>
                     </div>
 
                     <div class="input-group addon-left">
                         <span class="input-group-addon" href="#">
-                            <i class="icon-user"></i>
+                            <i class="icon-envelope"></i>
                         </span>
-                        <input type="text" placeholder="username" name="username" class="validate[required]" data-prompt-position="topLeft" data-errormessage-value-missing="Username is required!" />
+                        <input type="text" placeholder="email" name="email" class="validate[required]" data-prompt-position="topLeft" data-errormessage-value-missing="Email is required!" />
                     </div>
 
                     <div class="input-group addon-left">
@@ -47,6 +47,9 @@
                         </a>
                     </div>
                 </form>
+				<div>
+				    <a href="javascript:void(0)" id="btnSignup">Don't have an account? <strong>SignUp</strong></a>
+				</div>
             </div>
         </div>
     </div>

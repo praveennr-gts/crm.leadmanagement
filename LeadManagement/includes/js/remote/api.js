@@ -47,11 +47,14 @@ define(['module'], function (module) {
         apiRequest("/ajax/misc.aspx", "GetAccounts", {}, callback);
     };
 
-    api.persistLogin = function()
-    {
-        return ((api.loadData("persistLogin") == 1) && (isMobile))? api.loadData('authData') : null;
+    api.persistLogin = function () {
+        return ((api.loadData("persistLogin") == 1) && (isMobile)) ? api.loadData('authData') : null;
     };
-
+    
+    api.signUp = function (formData, callback) {
+        apiRequest("/ajax/auth.aspx", "Signup", formData, callback);
+    };
+    
     api.logoutUser = function (callback) {
         accessToken = "";
         userDetail = {};
@@ -63,13 +66,12 @@ define(['module'], function (module) {
     api.loginUser = function (formData, callback) {
         apiRequest("/ajax/auth.aspx", "Login", formData, function (result) {
             if (result.success) {
-                if (isMobile) 
-                {
+                if (isMobile) {
                     api.saveData("persistLogin", 1);
                     accessToken = result.token;
                 }
 
-                if (formData.saveData || isMobile) api.saveData("authData", formData);  
+                if (formData.saveData || isMobile) api.saveData("authData", formData);
             }
 
             callback(result);
@@ -77,7 +79,7 @@ define(['module'], function (module) {
     };
 
     api.getLeads = function (formData, callback) {
-        var params = $.extend({"mode": 1}, formData);
+        var params = $.extend({ "mode": 1 }, formData);
         apiRequest("/ajax/leads.aspx", "ViewAll", params, callback);
     };
 

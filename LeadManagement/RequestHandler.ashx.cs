@@ -31,15 +31,17 @@ namespace LeadManagement
 
             if (curLoginUser == null)
             {
-                if (config["view"] != "homeview")
+                if (config["view"] != "homeview" && config["view"] != "signupview")
                 {
                     context.Response.Redirect(DEFAULT_LOGIN_PAGE, true);
                     return;
                 }
+                
+                
             }
             else
             {
-                if (config["view"] == "homeview")
+                if (config["view"] == "homeview" || config["view"] == "signupview")
                 {
                     context.Response.Redirect(DEFAULT_LANDING_PAGE, true);
                     return;

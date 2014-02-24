@@ -13,15 +13,15 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
 
         render: function (options) {
             this.$el.html(UIManager.getTemplate({ template: "home", data: options }));
-            
+
             api.getAccounts(function (result) {
                 for (var i = 0; i < result.length; i++)
                     this.$('#account').append(new Option(result[i].Value, result[i].Key));
-                
-                this.$("form").deserializeJSON(api.loadData('authData') || {});     
+
+                this.$("form").deserializeJSON(api.loadData('authData') || {});
 
                 $.uniform.update();
-            });            
+            });
 
             UIManager.formatView(this);
 
@@ -30,9 +30,13 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
 
         events: {
             "click #btnLogin": "onLoginClicked",
-            "keyup #txtPassword": "enterDetect"
+            "keyup #txtPassword": "enterDetect",
+            "click #btnSignup": "navigateToSignup"
         },
-
+        navigateToSignup: function () {
+            console.log("sending user to signup page");
+            UIManager.navigateTo("signup");
+        },
         onLoginClicked: function () {
             if (this.$("form").validationEngine("validate")) {
                 var formData = this.$("form").serializeObject();

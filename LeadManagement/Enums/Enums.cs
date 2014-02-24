@@ -35,6 +35,7 @@
         //auth
         Login , 
         Logout,
+        Signup,
 
         GetAccounts, 
         GetAgents, 

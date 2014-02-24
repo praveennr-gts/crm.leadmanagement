@@ -1,0 +1,8 @@
+﻿{{#Confirmation}}
+
+Dear {{Name}}! 
+Your login  : {{Email}}
+Password:{{Password}}
+
+
+{{/Confirmation}}
