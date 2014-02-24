@@ -14,11 +14,8 @@ namespace LeadManagement.Includes.ajax
     {
         protected void Page_Load(object Sender, EventArgs E)
         {
-            //competitive market analysis
-            //example of url to call
-            //http://crm-management-local.gabriels.net/includes/ajax/cma.aspx?email=off&params={"idlistings":"258-l-948-21292554,258-l-948-21297257", "idagent":"948-4019267","idleads":"2893,..."}
-            
-            
+            // new test link - updated on 2/24/2014 - Brian
+            // http://crm-dev.gabriels.net/ajax/email.aspx?action=Email&params={%22idleads%22%3A%225221%22%2C%22idtemplates%22%3A%221%22%2C%22idlistings%22%3A%22258-l-948-2x6z5x%2C258-l-948-5qj2vc%2C258-l-948-2yhww7%22}&token=                         
             if (String.IsNullOrEmpty(ActionParameters.idlistings) || 
                 String.IsNullOrEmpty(ActionParameters.idleads) )
             {
@@ -33,10 +30,10 @@ namespace LeadManagement.Includes.ajax
             renderListings.Add("Listings", listings);
             string message =
                 Nustache.Core.Render.FileToString(
-                    System.Web.HttpContext.Current.Server.MapPath("~/InternalTemplates/IndexListing.nustache"),
+                    System.Web.HttpContext.Current.Server.MapPath("~/InternalTemplates/DripEmailTemplate_Default.nustache"),
                     renderListings);
 
-
+            //Use false if you want to preview the email templates in browser
             bool doSendEmail = true;
 
             if (Request["email"] != null)
