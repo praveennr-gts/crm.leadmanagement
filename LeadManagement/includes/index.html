@@ -1,4 +1,4 @@
-﻿<!doctype html>
+﻿ <!doctype html>
 <html>
 <head>
   <meta name="viewport" content="width=device-width, maximum-scale=1, initial-scale=1, user-scalable=0">
@@ -11,6 +11,7 @@
   <link href="css/application.css" media="screen" rel="stylesheet" type="text/css" />
   <link href="css/crm.css" media="screen" rel="stylesheet" type="text/css" />
   
+  <script type="text/javascript" src="cordova.js"></script>
   <script type="text/javascript" src="phonegap.js"></script>
   <script type="text/javascript" src="PushNotification.js"></script>
 
@@ -69,13 +70,16 @@
                     });
 
                     $(document).on('menubutton', function () {
-                        var $this = $('a[data-target=".navbar-collapse-primary"]');
-                        var target = $this.attr('data-target');
+                        var $this = $('a[data-target=".navbar-collapse-primary"]'), href;
+                        var target = $this.attr('data-target') || e.preventDefault() || (href = $this.attr('href')) && href.replace(/.*(?=#[^\s]+$)/, ''); //strip for ie7
                         var $target = $(target);
                         var data = $target.data('bs.collapse');
                         var option = data ? 'toggle' : $this.data();
+                        var parent = $this.attr('data-parent');
+                        var $parent = parent && $(parent);
 
                         if (!data || !data.transitioning) {
+                            if ($parent) $parent.find('[data-toggle=collapse][data-parent="' + parent + '"]').not($this).addClass('collapsed');
                             $this[$target.hasClass('in') ? 'addClass' : 'removeClass']('collapsed');
                         }
 
@@ -95,6 +99,14 @@
     require(["mobile"], function (mobile) {                        
         mobile.onNotificationGCM(e);
     });    
+  }
+
+  function onNotificationAPN(e)
+  {
+    console.log("triggered on APN wrapper");
+    require(["mobile"], function(mobile){
+        mobile.onNotificationAPN(e);
+    });
   }
 </script>
 </body>
