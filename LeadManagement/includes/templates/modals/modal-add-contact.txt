@@ -5,11 +5,11 @@
                 <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
                 <h6 id="modal-formLabel">{{title}}</h6>
             </div>
-            <div class="modal-body">
+            <div class="modal-body" id="phoneBook">
                 <ul>
-                    {{#name}}<li>Name: {{name}}</li>{{/name}}
-                    {{#phone}}<li>Phone Number: {{phone}}</li>{{/phone}}
-					{{#email}}<li>Email: {{email}}</li>{{/email}}
+                    {{#name}}<li><h6 class="text-info">Name:</h6> {{name}}</li>{{/name}}
+                    {{#phone}}<li><h6 class="text-info">Phone Number:</h6> {{phone}}</li>{{/phone}}
+					{{#email}}<li><h6 class="text-info">Email:</h6> {{email}}</li>{{/email}}
 				</ul>
             </div>
             <div class="modal-footer">

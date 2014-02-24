@@ -123,6 +123,9 @@
 
 #dataLead table.dataTable thead th { cursor: default; }
 
+#phoneBook ul li { list-style-type: none; }
+#phoneBook h6 { display: inline-block; }
+
 .label-sales { background-color: #AA433A; text-transform: uppercase; }
 .label-rentals { background-color: #CF6E20; text-transform: uppercase; }
 
