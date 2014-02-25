@@ -59,7 +59,7 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
             getLatestLeadCounts();
 
             this.$el.html(UIManager.getTemplate({ template: "leadmanager", data: options }));
-
+            console.log(options.status);
             UIManager.formatView(this);
             var oTable = this.$("#myLeads table").dataTable({
                 "bJQueryUI": false,
@@ -119,7 +119,7 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
                 "sDom": "<\"table-header\"fl>t<\"table-footer\"ip>",
                 "sAjaxSource": "",
                 "fnServerData": function (sSource, aoData, fnCallback) {
-                    api.getLeads({},function (result) {
+                    api.getLeads({}, function (result) {
                         fnCallback({ "aaData": result });
                         $("#lbl_count").html(result.length);
                     });
@@ -165,8 +165,8 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
             var idlead = $(e.target).data("id");
             var idagent = $(e.target).data("idagent");
 
-            api.logCall(idlead, idagent, function (result){
-                    UIManager.promptResult(result, "Add Acctivity");                
+            api.logCall(idlead, idagent, function (result) {
+                UIManager.promptResult(result, "Add Acctivity");
             });
 
             mobile.makeCall(phone);

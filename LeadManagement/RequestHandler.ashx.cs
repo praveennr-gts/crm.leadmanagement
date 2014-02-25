@@ -49,6 +49,7 @@ namespace LeadManagement
                     
                 config["curUser"] = curLoginUser.Name;
                 config["idLead"] = context.Request["id"];
+                config["status"] = context.Request["status"];
             };
 
 
