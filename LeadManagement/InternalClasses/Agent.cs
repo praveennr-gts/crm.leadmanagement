@@ -22,6 +22,10 @@ namespace Gabriels.CRM.LeadManagement
         string IdUser { get; }
         int IdAccount { get;  }
         UserType UserType { get; }
+        string Phone { get;  }
+        string Fax { get;  }
+        string OfficePhone { get; }
+
         List<KeyValuePair<string, string>> Agents { get; }
 
 
@@ -63,6 +67,21 @@ namespace Gabriels.CRM.LeadManagement
         public UserType UserType
         {
             get { return UserType.Agent; }
+        }
+
+        public string Phone
+        {
+            get { return !_EneAgent.ContainsKey("AgentPhonePrimary") ? "" : Convert.ToString(_EneAgent["AgentPhonePrimary"]); }
+        }
+
+        public string Fax
+        {
+            get { return !_EneAgent.ContainsKey("AgentFax") ? "" : Convert.ToString(_EneAgent["AgentFax"]); }
+        }
+
+        public string OfficePhone
+        {
+            get { return !_EneAgent.ContainsKey("AgentPhoneBroker") ? "" : Convert.ToString(_EneAgent["AgentPhoneBroker"]); }
         }
 
         public List<KeyValuePair<string, string>> Agents

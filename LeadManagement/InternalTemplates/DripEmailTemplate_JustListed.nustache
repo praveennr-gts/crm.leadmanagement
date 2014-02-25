@@ -128,7 +128,7 @@
                                     <tbody>
                                         <tr>
                                             <td align="left" style="border-collapse:collapse">
-
+{{#Agent}}
 <table border="0" cellpadding="0" cellspacing="0" style="color:#646464;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:12px;line-height:160%;font-weight:600;">
     <tbody>
         <tr>
@@ -136,14 +136,24 @@
                 <img src="http://npgimages.gabriels.net/CRM/emails/profile.png" width="100" height="100" alt="profile" />
             </td>
             <td valign="top">
-                <p style="margin-bottom:3px;margin-top:0px;">Name: ...</p>
-                <p style="margin-bottom:3px;margin-top:0px;">Phone: ...</p>
-                <p style="margin-bottom:3px;margin-top:0px;">Fax: ...</p>
-                <p style="margin-bottom:3px;margin-top:0px;">Office: ...</p>
+              {{#Name}}
+                <p style="margin-bottom:3px;margin-top:0px;">Name: {{Name}}</p>
+              {{/Name}}
+              {{#Phone}}
+                <p style="margin-bottom:3px;margin-top:0px;">Phone: {{Phone}}</p>
+              {{/Phone}}
+              {{#Fax}}
+                <p style="margin-bottom:3px;margin-top:0px;">Fax: {{Fax}}</p>
+              {{/Fax}}
+              {{#OfficePhone}}
+              <p style="margin-bottom:3px;margin-top:0px;">Office: {{OfficePhone}}</p>
+              {{/OfficePhone}}
+
             </td>
         </tr>
     </tbody>
-</table>                                                            
+</table>
+{{/Agent}}
                                             </td>
                                         </tr>
                                     </tbody>

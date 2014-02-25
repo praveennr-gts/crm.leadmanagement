@@ -37,6 +37,21 @@ namespace Gabriels.CRM.LeadManagement
             get { return UserType.Broker; }
         }
 
+        public string Phone
+        {
+            get { return !_EneBroker.ContainsKey("Agent1Phone2") ? "" : Convert.ToString(_EneBroker["Agent1Phone2"]); }
+        }
+
+        public string Fax
+        {
+            get { return !_EneBroker.ContainsKey("AgentFax") ? "" : Convert.ToString(_EneBroker["AgentFax"]); }
+        }
+
+        public string OfficePhone
+        {
+            get { return !_EneBroker.ContainsKey("BrokerPhonePrimary") ? "" : Convert.ToString(_EneBroker["BrokerPhonePrimary"]); }
+        }
+
         public List<KeyValuePair<string, string>> Agents
         {
             get { return _Agents ?? (_Agents = GetAgents()); }

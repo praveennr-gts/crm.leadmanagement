@@ -24,7 +24,7 @@ namespace LeadManagement.Includes.ajax
             }
             List<Lead> leads = curLoginUser.GetLeads(0, ActionParameters.idleads);
 
-            Dictionary<string, List<Listing>> renderListings = new Dictionary<string, List<Listing>>();
+            Dictionary<string, object> renderData = new Dictionary<string, object>();
 
             List<Listing> listings = curLoginUser.GetListingsByIds(ActionParameters.idlistings);
 
@@ -47,11 +47,20 @@ namespace LeadManagement.Includes.ajax
                                    };
 
             string template = arrTemplate[ActionParameters.idtemplate];
-            renderListings.Add("Listings", listings);
+            renderData.Add("Listings", listings);
+            var curLoginUserDetails =
+                            new
+                            {
+                                Name = curLoginUser.Name,
+                                Phone = curLoginUser.Phone,
+                                Fax = curLoginUser.Fax,
+                                OfficePhone = curLoginUser.OfficePhone
+                            };
+            renderData.Add("Agent", curLoginUserDetails);
             string message =
                 Nustache.Core.Render.FileToString(
                     System.Web.HttpContext.Current.Server.MapPath("~/InternalTemplates/" + template),
-                    renderListings);
+                    renderData);
 
             //Use false if you want to preview the email templates in browser
             bool doSendEmail = true;
