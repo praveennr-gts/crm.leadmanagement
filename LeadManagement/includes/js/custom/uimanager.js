@@ -171,6 +171,11 @@
 
         modal.find(".chzn-select").select2();
         modal.find(".uniform").uniform();
+
+        modal.find("form").on("submit", function () {
+            return false;
+        });
+
         setupModal(modal, defaults, callback);
 
         return modal;
@@ -194,14 +199,7 @@
         if (callback) {
 
             var form = modal.find("form:first");
-            
-            //BRIAN - I don't know how to prevent form from submitting if enter key was clicked on 
-            //modal input control. The only thing that worked
-            
-            form.submit(function (e) {
-                e.preventDefault();
-            });
-            
+
             modal.off(".modalManager");
 
             modal.on("click.modalManager", "input,textarea", function () {
@@ -230,7 +228,7 @@
     };
 
     function getTemplateAjax(params) {
-        options = $.extend({}, defaults, params);
+        var options = $.extend({}, defaults, params);
 
         var template = mustache_templates[options.template];
 

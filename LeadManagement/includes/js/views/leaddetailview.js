@@ -6,6 +6,7 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
             this.leadContext = null;
             this.idLead = options.idLead;
             this.initLeadAction();
+
             this.render(options);
         },
 
@@ -87,11 +88,11 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
             mobile.makeCall(phone);
         },
 
-        initLeadAction: function () {
+        initLeadAction: function () {            
             api.getAgents(function (result) {
-                var context = { "title": "Reassing Leads", "agents": result };
-                UIManager.loadModal('modal-reassign', context);
+                UIManager.loadModal('modal-reassign', { "title": "Reassign Leads", "agents": result });
             });
+
             UIManager.loadModal('modal-lead', { "title": "Edit Details" });
         },
 
@@ -130,10 +131,12 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
             var email = this.leadContext.Email;
             var phone = this.leadContext.Phone;
             var lastActive = this.leadContext.LastActive;
+            var leadStatus = getEnumValue(LeadStatusEnum, this.leadContext.LeadStatus);
+            console.log("leadstatus : " + leadStatus);
             var me = this;
             var modal = UIManager.getModal(
                     'modal-lead',
-                    { "Name": name, "Email": email, "Phone": phone, "Comments": "", "LastActive": lastActive },
+                    { "Name": name, "Email": email, "Phone": phone, "Comments": "", "LastActive": lastActive, "LeadStatus": leadStatus },
                     function (formData, modalComplete) {
                         api.updateLead(me.idLead, formData, function (result) {
                             modalComplete(result);
