@@ -7,11 +7,11 @@ define(["uimanager", "api", "backbone"], function (UIManager, api) {
             this.selectedListingIds = [];
             this.leads = [];
             this.listingsLookup = [];
-            this.templates = [{ id: 0, name: "Default"},
-            { id: 1, name: "For Sale"},
-            { id: 2, name: "For Rent"},
-            { id: 3, name: "Just Listed"},
-            { id: 4, name: "Open House"},
+            this.templates = [{ id: 0, name: "Default" },
+            { id: 1, name: "For Sale" },
+            { id: 2, name: "For Rent" },
+            { id: 3, name: "Just Listed" },
+            { id: 4, name: "Open House" },
             { id: 5, name: "Price Reduced"}];
 
             this.render(options);
@@ -85,9 +85,9 @@ define(["uimanager", "api", "backbone"], function (UIManager, api) {
             onResize();
 
             this.initWizzard();
-            UIManager.formatView(this);        
+            UIManager.formatView(this);
         },
-        
+
         renderMobile: function (options) {
 
             this.$el.html(UIManager.getTemplate({ template: "listingmanager", data: options }));
@@ -169,7 +169,7 @@ define(["uimanager", "api", "backbone"], function (UIManager, api) {
                     $('td:eq(4)', nRow).html(aData.Price);
                     $('td:eq(5)', nRow).html(aData.Bedroom);
                     $('td:eq(6)', nRow).html(aData.BathsFull);
-             }
+                }
 
             }
         },
@@ -229,20 +229,20 @@ define(["uimanager", "api", "backbone"], function (UIManager, api) {
                         if (values == null || values == 0 || values == "") {
                             elecard.wizard.errorPopover($(errorlabel), $(errorlabel).data("prompt"));
                             return false;
+                        } else {
+                            if ($(".error-popover")) $(errorlabel).popover("destroy");
+                            return true;
                         }
-                        return true;
                     });
 
                     card.el.find("select").on("change", function () {
-                        if (card.validate()) {
-                            card.el.find(".error").popover("hide");
-                        }
+                        card.validate();
                     });
                 });
 
                 wizardModal.on("reset", function (wizard) {
                     $.each(wizard.cards, function (ind, card) {
-                        card.el.find(".error").popover("hide");
+                        card.el.find(".error").popover("destroy");
                     });
 
                     $("#confirm").html();
@@ -257,7 +257,7 @@ define(["uimanager", "api", "backbone"], function (UIManager, api) {
                     //TODO: uncomment for multiselect and coment the following after that line
                     //var selectedLeads = $.grep(wizardModal.leads, function (lead) { return ($.inArray(lead.IdLead.toString(), selectedLeadIds) > -1); });
                     var selectedLeads = $.grep(wizardModal.leads, function (lead) { return (lead.IdLead.toString() == selectedLeadIds); });
-                    var selectedTemplate = $.grep(wizardModal.templates, function(item){return item.id == $("select[name='idtemplate']").val();});
+                    var selectedTemplate = $.grep(wizardModal.templates, function (item) { return item.id == $("select[name='idtemplate']").val(); });
                     var selectedListings = $.grep(wizardModal.listingsLookup, function (listing) { return ($.inArray(listing.IdListing, wizardModal.selectedListingIds) > -1); });
 
                     console.log(selectedTemplate);
