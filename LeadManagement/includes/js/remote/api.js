@@ -54,7 +54,9 @@ define(['module'], function (module) {
     api.signUp = function (formData, callback) {
         apiRequest("/ajax/auth.aspx", "Signup", formData, callback);
     };
-    
+    api.forgotPassword = function (formData, callback) {
+        apiRequest("/ajax/auth.aspx", "ForgotPassword", formData, callback);
+    };
     api.logoutUser = function (callback) {
         accessToken = "";
         userDetail = {};

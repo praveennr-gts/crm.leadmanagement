@@ -9,6 +9,8 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
                 this.processLogin(data);
             else
                 this.render(options);
+
+            UIManager.loadModal('modal-forgot-password', {});
         },
 
         render: function (options) {
@@ -31,7 +33,32 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
         events: {
             "click #btnLogin": "onLoginClicked",
             "keyup #txtPassword": "enterDetect",
-            "click #btnSignup": "navigateToSignup"
+            "click #btnSignup": "navigateToSignup",
+            "click #btnForgetPassword": "showForgotPwdModal"
+        },
+        showForgotPwdModal: function () {
+            var modal = UIManager.getModal(
+                    'modal-forgot-password',
+                    {},
+                    function (formData) {
+                        api.forgotPassword(formData, function (result) {
+                            if (result.success) {
+                                Growl.success({
+                                    title: "Success",
+                                    text: "New password has been sent to your email."
+                                });
+                            } else {
+                                Growl.error({
+                                    title: "Error",
+                                    text: result.message
+                                });
+                            }
+                            modal.modal('hide');
+                        });
+                    });
+
+            modal.modal("show");
+
         },
         navigateToSignup: function () {
             console.log("sending user to signup page");
@@ -62,7 +89,7 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
         },
 
         enterDetect: function (e) {
-            if (e.which == 13) this.onLoginClicked();
+            if (e.which == 13)  this.onLoginClicked();
         }
     });
 });

@@ -50,7 +50,12 @@ namespace LeadManagement.Includes.ajax
                     result = signupStatus.Key;
                     message = signupStatus.Value;
                     break;
-                   
+
+                case PageAction.ForgotPassword:
+                    KeyValuePair<bool, string> found = AuthenticationManager.FindAppUserByEmail(ActionParameters);
+                    result = found.Key;
+                    message = found.Value;
+                    break;
             }
 
 

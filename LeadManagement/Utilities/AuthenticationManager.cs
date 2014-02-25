@@ -28,8 +28,8 @@ namespace Gabriels.CRM.LeadManagement
             LoginUser user = null;
 
             int idAccountGroup = ActionParameters.account;
-            string email = ActionParameters.email.ToLower();
-            string password = ActionParameters.password;
+            string email = ActionParameters.email.ToLower().Trim();
+            string password = ActionParameters.password.Trim();
 
             SqlParameter[] parameters = new SqlParameter[]
                                            {
@@ -75,11 +75,32 @@ namespace Gabriels.CRM.LeadManagement
             _loginUsers.RemoveAll(user => user.Token == Token);
         }
 
+        public static KeyValuePair< bool, string> FindAppUserByEmail(ActionParams ActionParameters)
+        {
+            string email = ActionParameters.email.Trim();
+            //try to find user - reset his password to a new one and email the same password to user
+            //IF WE CANNOT FIND USER - error
+            if (!DbHelperSQL.Exists(String.Format("SELECT COUNT(*) as RESULT FROM dbo.AppUser WHERE Email = '{0}'", email)))
+                return new KeyValuePair<bool, string>(false, "The account with the provided email does not exists. Please try again. ");
+
+            string tempPwd = Guid.NewGuid().ToString("d").Substring(1, 7);
+            string tempPwdEncrypted = GenerateMD5Hash(tempPwd);
+            string name = UpdateAppUser(email, tempPwdEncrypted);
+            if(!string.IsNullOrEmpty(name))
+            {
+                SendUserConfirmationEmail(name, email, tempPwd, false);
+                return new KeyValuePair<bool, string>(true, "");
+            }
+
+            return new KeyValuePair<bool, string>(false, "Error has occured while retrieving password.");
+
+        }
+
         //returns the success and the reason (if sign up fails)
         public static KeyValuePair<bool, string> CreateAppUser(ActionParams ActionParameters)
         {
-            string username = string.Format("{0} {1}", ActionParameters.firstname, ActionParameters.lastname);
-            string email = ActionParameters.email;
+            string username = string.Format("{0} {1}", ActionParameters.firstname.Trim(), ActionParameters.lastname.Trim());
+            string email = ActionParameters.email.Trim();
             
             //IF ALREADY REGISTERED
             if (DbHelperSQL.Exists(String.Format("SELECT COUNT(*) as RESULT FROM dbo.AppUser WHERE Email = '{0}'", email)))
@@ -123,7 +144,7 @@ namespace Gabriels.CRM.LeadManagement
 
             if (SaveAppUser(email, ActionParameters.firstname, ActionParameters.lastname, tempPwdEncrypted, idRecord, idAccount, idAccountGroup))
             {
-                SendSignUpConfirmationEmail(username, email, tempPwd);
+                SendUserConfirmationEmail(username, email, tempPwd);
                 return new KeyValuePair<bool, string>(true, "");
             }
             
@@ -135,6 +156,39 @@ namespace Gabriels.CRM.LeadManagement
     }
 
     #region Helper Methods
+        private static string UpdateAppUser(string Email, string Password, string FacebookUrl = null, string TwitterUrl = null, string LinkedInUrl = null )
+        {
+            SqlParameter[] parameters = new SqlParameter[]
+                                           {
+                                               new SqlParameter("@Email", Email),
+                                               new SqlParameter("@Password", Password ),
+                                               new SqlParameter("@FacebookUrl", FacebookUrl ),
+                                               new SqlParameter("@TwitterUrl", TwitterUrl),
+                                               new SqlParameter("@LinkedInUrl", LinkedInUrl)
+                                           };
+            try
+            {
+
+                DataSet appUser = DbHelperSQL.RunProcedure("usp_CRM_UpdateAppUser", parameters, "appuser");
+                if (appUser != null && appUser.Tables[0] != null)
+                {
+                    foreach (DataRow record in appUser.Tables[0].Rows)
+                    {
+                        return String.Format("{0} {1}", Convert.ToString(record["FirstName"]),  Convert.ToString(record["LastName"]));
+                    }
+
+                }
+              
+            }
+            catch (Exception ex)
+            {
+
+                ExceptionLogger.LogException(new CRMException(String.Format("DB Update AppUser {0} ", Email), ex));
+                return "";
+
+            }
+            return "";
+        }
 
         private static bool SaveAppUser(string Email, string FirstName, string LastName, string PwdEnc, string IdRecord, int IdAccount, int IdAccountGroup)
         {
@@ -164,7 +218,7 @@ namespace Gabriels.CRM.LeadManagement
                 return false;
 
             }
-
+           
         }
         private static string GenerateMD5Hash(string Input)
         {
@@ -187,17 +241,19 @@ namespace Gabriels.CRM.LeadManagement
             return sBuilder.ToString();
 
         }
-        private static void SendSignUpConfirmationEmail(String Username, string UserEmail, string UserPassword)
+        
+        private static void SendUserConfirmationEmail(String Username, string UserEmail, string UserPassword, bool IsSignUp = true)
         {
             var userSignUpData = new
             {
                 Name = Username,
                 Email = UserEmail,
-                Password = UserPassword
+                Password = UserPassword,
+                isSignUpConfirmation = IsSignUp
             };
 
             Dictionary<string, object> renderData = new Dictionary<string, object>();
-            renderData.Add("Confirmation", userSignUpData);
+            renderData.Add("Message", userSignUpData);
 
             string message = Nustache.Core.Render.FileToString(
                 System.Web.HttpContext.Current.Server.MapPath("~/InternalTemplates/SignUpConfirmation.nustache"),

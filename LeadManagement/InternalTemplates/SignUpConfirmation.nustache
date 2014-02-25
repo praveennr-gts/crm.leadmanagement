@@ -1,8 +1,16 @@
-﻿{{#Confirmation}}
+﻿{{#Message}}
+
+{{#isSignUpConfirmation}}
+	To finish you sign up process please login. You can change your password in your profile page. 	
+{{/isSignUpConfirmation}}
+
+{{^isSignUpConfirmation}}
+	Your password has been reset. Please use the new password to login. You can change it in your profile page.	
+{{/isSignUpConfirmation}}
 
 Dear {{Name}}! 
 Your login  : {{Email}}
 Password:{{Password}}
 
 
-{{/Confirmation}}
+{{/Message}}

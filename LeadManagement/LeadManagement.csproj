@@ -100,6 +100,7 @@
     <Content Include="Includes\js\views\signupview.js" />
     <Content Include="Includes\templates\misc\leadstatuscount.txt" />
     <Content Include="Includes\templates\misc\confirmselected.txt" />
+    <Content Include="Includes\templates\modals\modal-forgot-password.txt" />
     <Content Include="Includes\templates\modals\modal-add-contact.txt" />
     <Content Include="Includes\templates\modals\modal-drip-email.txt" />
     <Content Include="Includes\templates\modals\wizard-listing-picker.txt" />

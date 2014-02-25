@@ -36,6 +36,7 @@
         Login , 
         Logout,
         Signup,
+        ForgotPassword,
 
         GetAccounts, 
         GetAgents, 

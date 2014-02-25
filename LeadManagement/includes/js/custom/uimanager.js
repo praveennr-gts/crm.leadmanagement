@@ -60,7 +60,7 @@
             if (UIManager.masterView) {
                 UIManager.subview.remove();
                 options = { view: view, curUser: api.getUserName(), isMobile: true };
-                UIManager.masterView.render(options);                
+                UIManager.masterView.render(options);
                 navHistory.push(options);
             }
             else {
@@ -102,7 +102,7 @@
         }
     };
 
-    UIManager.openExternalUrl = function(url) {
+    UIManager.openExternalUrl = function (url) {
         if (!isMobile) window.open(url, '_blank');
     };
 
@@ -192,8 +192,16 @@
         }
 
         if (callback) {
-            var form = modal.find("form:first");
 
+            var form = modal.find("form:first");
+            
+            //BRIAN - I don't know how to prevent form from submitting if enter key was clicked on 
+            //modal input control. The only thing that worked
+            
+            form.submit(function (e) {
+                e.preventDefault();
+            });
+            
             modal.off(".modalManager");
 
             modal.on("click.modalManager", "input,textarea", function () {
