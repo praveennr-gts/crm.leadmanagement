@@ -90,6 +90,12 @@
         }
     };
 
+    UIManager.navigateToLead = function (view, status) {
+        if (!isMobile) {
+            window.location = "/" + view + "/" + status;
+        }
+    };
+
     UIManager.navigateBack = function () {
         if (navHistory.length > 1) {
             var options = navHistory[navHistory.length - 2];

@@ -109,8 +109,11 @@
 #latestMessages .news.mobile .news-title .label { margin-left: 8px; }
 #latestMessages .news.mobile .news-list .listing-title { text-decoration: none; }
 
+#leadStatusCount .glyph { cursor: pointer; }
+
 
 /* Leads */
+#myLeads { position: relative; }
 #myLeads .dropdown-menu { right: 0; left: auto; text-align: left; }
 
 #myLeads .action-nav-normal { margin-bottom: 0; margin-top: 1px; }
@@ -120,6 +123,9 @@
 #myLeads .action-nav-normal .action-nav-button .green { color: #6EB056; }
 #myLeads .action-nav-normal .action-nav-button .blue { color: #3C91BC; }
 #myLeads .action-nav-normal .label { display: inline-block; position: relative; top: -2px; right: 5px; color: #808080; padding: 0 0 0 5px; font-size: 14px; }
+
+#leadStatus { position: absolute; right: 15px; top: 20px; z-index: 10; }
+#leadStatus label { margin-right: 13px; }
 
 /* Lead Detail */
 #toolBar.action-nav-normal .action-nav-button a { padding: 19px; min-height: 20px; }

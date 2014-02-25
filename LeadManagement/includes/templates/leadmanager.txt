@@ -105,6 +105,7 @@
 							<th>&nbsp;</th>
                         </tr>
                     </thead>
+                    <div id="leadStatus"></div>
 				 {{/isMobile}}
                  <tbody></tbody>
                 </table>

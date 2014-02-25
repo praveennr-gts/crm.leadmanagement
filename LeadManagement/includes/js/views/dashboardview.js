@@ -26,7 +26,7 @@ define(["uimanager", "api", "backbone"], function (UIManager, api) {
                     },
                     isMobile: options.isMobile
                 };
-                
+
                 $("#latestMessages").html(UIManager.getTemplate({ path: "misc/", template: "message", data: context }));
                 $("#mesNum").html(result.length);
             });
@@ -119,12 +119,27 @@ define(["uimanager", "api", "backbone"], function (UIManager, api) {
 
         events: {
             "click .btn-lead-detail": "navigateToDetail",
-            "click .listing-title": "openListingUrl"
+            "click .listing-title": "openListingUrl",
+            "click .glyph": "navigateToLead"
         },
 
         navigateToDetail: function (e) {
             var id = $(e.target).data("id");
             UIManager.navigateToDetail("LeadDetail", id);
+        },
+
+        navigateToLead: function (e) {
+            var status = (!$(e.target).is("i")) ? $(e.target).data("status") : $(e.target).parent().data("status");
+            switch (status) {
+                case "Engage":
+                    status = "Pending";
+                    break;
+                case "Non":
+                    status = "Removed";
+                    break;
+            }
+            //console.log(status);
+            UIManager.navigateToLead("leadManager", status);
         },
 
         openListingUrl: function (e) {

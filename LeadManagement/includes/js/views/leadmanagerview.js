@@ -59,8 +59,8 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
             getLatestLeadCounts();
 
             this.$el.html(UIManager.getTemplate({ template: "leadmanager", data: options }));
-            console.log(options.status);
             UIManager.formatView(this);
+
             var oTable = this.$("#myLeads table").dataTable({
                 "bJQueryUI": false,
                 "bAutoWidth": false,
@@ -98,11 +98,25 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
                 }
             });
 
+            $("#leadStatus").html(this.loadSelect());
+            $("#leadStatus select").change(function () {
+                ($(this).val()) ? oTable.fnFilter($(this).val(), 2) : null;
+            });
+
+            var status = options.status;
+            var index = getEnumValue(LeadStatusEnum, status);
+            //console.log(status, index);
+            if (status) {
+                oTable.fnFilter(index, 2);
+                $("#leadStatus select").val(index);
+            }
+
             var onResize = function () { UIManager.resizeTables(oTable, [3, 4, 5, 6]); };
             $(window).bind("resize", onResize);
             onResize();
 
         },
+
         renderMobile: function (options) {
 
             this.$el.html(UIManager.getTemplate({ template: "leadmanager", data: options }));
@@ -144,6 +158,14 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
 
             UIManager.loadModal('modal-lead', { "title": "Add Lead" });
 
+        },
+
+        loadSelect: function () {
+            var r = '<label>Search by</label><select><option value=""></option>';
+            for (var k in LeadStatusEnum) {
+                (k == "Undefined") ? null : r += '<option value="' + LeadStatusEnum[k] + '">' + k + '</option>';
+            }
+            return r + '</select>';
         },
 
         navigateToDetail: function (e) {
