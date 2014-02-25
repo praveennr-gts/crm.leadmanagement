@@ -5,7 +5,7 @@
 	        <span class="error" data-prompt="Please select lead" data-placement="top"></span>
 	        <p>select the lead that you want to send email to</p>
 	        <select class="uniform" name="idleads" id="idleads" data-placeholder="enter lead names">
-	            <option value="0">--Select Lead--</option>
+	            <option value="">--Select Lead--</option>
 	            {{#leads}}
 	            <option value="{{IdLead}}">
 	                {{Name}}

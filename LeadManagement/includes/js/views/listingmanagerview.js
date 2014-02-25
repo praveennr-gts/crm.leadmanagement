@@ -221,22 +221,23 @@ define(["uimanager", "api", "backbone"], function (UIManager, api) {
 
 
                 $.each(wizardModal.cards, function (ind, card) {
+                    var errorlabel = card.el.find(".error");
+
                     card.on("validate", function (elecard) {
+                        var result = true;
                         var select = elecard.el.find("select");
-                        var errorlabel = elecard.el.find(".error");
                         var values = select.val();
 
-                        if (values == null || values == 0 || values == "") {
-                            elecard.wizard.errorPopover($(errorlabel), $(errorlabel).data("prompt"));
-                            return false;
-                        } else {
-                            if ($(".error-popover")) $(errorlabel).popover("destroy");
-                            return true;
+                        if (!values) {
+                            elecard.wizard.errorPopover($(errorlabel), $(errorlabel).data("prompt"))
+                            result = false;
                         }
+
+                        return result;
                     });
 
                     card.el.find("select").on("change", function () {
-                        card.validate();
+                        errorlabel.popover("destroy");
                     });
                 });
 
