@@ -53,6 +53,10 @@
 .login.box .box-header > div { margin: 1px; border: 1px solid #5AABE0; }
 .login.box .box-header .title { color: #FFF; font-size: 14px; text-transform: uppercase; text-shadow: none; }
 
+.noteWrapper {margin-top: 15px;}
+.noteWrapper a {display:block;}
+.noteWrapper a+a {margin-top: 7px;}
+
 #frm_login > div.div-group { margin-bottom: 0px !important; }
     #frm_login .parentFormfrm_login { height: 23px; line-height: 23px; }
     #frm_login .parentFormfrm_login:after { top: 30px; }
@@ -140,3 +144,5 @@
   .action-nav-normal .action-nav-button { display: inline-block; width: 49.999%; float: left; }
   #leadStatusCount .col-md-6 { width: 33.33%; float: left; }
 }
+
+

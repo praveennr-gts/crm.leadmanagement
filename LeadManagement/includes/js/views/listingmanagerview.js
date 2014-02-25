@@ -7,7 +7,12 @@ define(["uimanager", "api", "backbone"], function (UIManager, api) {
             this.selectedListingIds = [];
             this.leads = [];
             this.listingsLookup = [];
-            this.templates = [{ id: "1", name: "Default"}];
+            this.templates = [{ id: 0, name: "Default"},
+            { id: 1, name: "For Sale"},
+            { id: 2, name: "For Rent"},
+            { id: 3, name: "Just Listed"},
+            { id: 4, name: "Open House"},
+            { id: 5, name: "Price Reduced"}];
 
             this.render(options);
         },
@@ -241,7 +246,7 @@ define(["uimanager", "api", "backbone"], function (UIManager, api) {
                     });
 
                     $("#confirm").html();
-                    wizard.el.deserializeJSON({ idleads: "", idtemplates: "1" });
+                    wizard.el.deserializeJSON({ idleads: "", idtemplate: 0 });
                     wizard.el.find(".chzn-select").trigger("change");
                     $.uniform.update();
 
@@ -252,11 +257,12 @@ define(["uimanager", "api", "backbone"], function (UIManager, api) {
                     //TODO: uncomment for multiselect and coment the following after that line
                     //var selectedLeads = $.grep(wizardModal.leads, function (lead) { return ($.inArray(lead.IdLead.toString(), selectedLeadIds) > -1); });
                     var selectedLeads = $.grep(wizardModal.leads, function (lead) { return (lead.IdLead.toString() == selectedLeadIds); });
-                    var selectedTemplateIds = $("select[name='idtemplates']").val();
-                    var selectedTemplates = $.grep(wizardModal.templates, function (template) { return ($.inArray(template.id, selectedTemplateIds) > -1); });
+                    var selectedTemplate = $.grep(wizardModal.templates, function(item){return item.id == $("select[name='idtemplate']").val();});
                     var selectedListings = $.grep(wizardModal.listingsLookup, function (listing) { return ($.inArray(listing.IdListing, wizardModal.selectedListingIds) > -1); });
 
-                    $("#confirm").html(UIManager.getTemplate({ path: "misc/", template: "confirmselected", data: { "listings": selectedListings, "leads": selectedLeads, "templates": selectedTemplates} }));
+                    console.log(selectedTemplate);
+
+                    $("#confirm").html(UIManager.getTemplate({ path: "misc/", template: "confirmselected", data: { "listings": selectedListings, "leads": selectedLeads, "templates": selectedTemplate} }));
                 });
 
             }, this));

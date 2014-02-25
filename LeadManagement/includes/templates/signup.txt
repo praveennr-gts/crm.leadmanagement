@@ -34,7 +34,7 @@
                         </a>
                     </div>
                 </form>
-				<div>
+				<div class="noteWrapper">
 				    <a href="javascript:void(0)" id="btnLogin">Already have an account? <strong>Log In</strong></a>
 				</div>
             </div>

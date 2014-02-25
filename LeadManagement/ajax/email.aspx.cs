@@ -25,12 +25,32 @@ namespace LeadManagement.Includes.ajax
             List<Lead> leads = curLoginUser.GetLeads(0, ActionParameters.idleads);
 
             Dictionary<string, List<Listing>> renderListings = new Dictionary<string, List<Listing>>();
-            
+
             List<Listing> listings = curLoginUser.GetListingsByIds(ActionParameters.idlistings);
+
+            /*
+             * { id: "0", name: "Default"},
+            { id: "1", name: "For Sale"},
+            { id: "2", name: "For Rent"},
+            { id: "3", name: "Just Listed"},
+            { id: "4", name: "Open House"},
+            { id: "5", name: "Price Reduced"}
+             * */
+
+            string[] arrTemplate = {
+                                       "DripEmailTemplate_Default.nustache",
+                                       "DripEmailTemplate_ForSale.nustache",
+                                       "DripEmailTemplate_ForRent.nustache",
+                                       "DripEmailTemplate_JustListed.nustache",
+                                       "DripEmailTemplate_OpenHouse.nustache",
+                                       "DripEmailTemplate_PriceReduced.nustache"
+                                   };
+
+            string template = arrTemplate[ActionParameters.idtemplate];
             renderListings.Add("Listings", listings);
             string message =
                 Nustache.Core.Render.FileToString(
-                    System.Web.HttpContext.Current.Server.MapPath("~/InternalTemplates/DripEmailTemplate_Default.nustache"),
+                    System.Web.HttpContext.Current.Server.MapPath("~/InternalTemplates/" + template),
                     renderListings);
 
             //Use false if you want to preview the email templates in browser
