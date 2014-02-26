@@ -15,6 +15,12 @@ namespace LeadManagement.Includes.ajax
                 case PageAction.ViewAll:
                     {
                         List<Listing> mylistings = curLoginUser.GetListings();
+                        //reset comments long - we dont need them on frontend 
+                       
+                        foreach(Listing listing in mylistings )
+                        {
+                            listing.CommentsLong = "";
+                        }
                         returnValue = LeadManagementHelper.Serialize(mylistings.ToArray());
                         break;
                     }

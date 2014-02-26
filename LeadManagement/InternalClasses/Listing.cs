@@ -76,9 +76,17 @@ namespace Gabriels.CRM.LeadManagement
         
         public string BuiltYear { get { return !_EneListing.ContainsKey("BuiltYear") ? "" : Convert.ToString(_EneListing["BuiltYear"]); } set { }
         }
-        
-        //public string CommentsLong { get { return !_EneListing.ContainsKey("CommentsLong") ? "" : Convert.ToString(_EneListing["CommentsLong"]); } set { }
-        //}
+
+        private string _commentsLong = null;
+        public string CommentsLong
+        {
+            get
+            {
+                return _commentsLong ?? ((!_EneListing.ContainsKey("CommentsLong")) ? "" : Convert.ToString(_EneListing["CommentsLong"]));
+                
+            }
+            set { _commentsLong = value; }
+        }
         
         public string DaysOnMarket { get { return !_EneListing.ContainsKey("DaysOnMarket") ? "" : Convert.ToString(_EneListing["DaysOnMarket"]); } set { }
         }
