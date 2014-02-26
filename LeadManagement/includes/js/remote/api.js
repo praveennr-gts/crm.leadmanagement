@@ -50,9 +50,16 @@ define(['module'], function (module) {
     api.persistLogin = function () {
         return ((api.loadData("persistLogin") == 1) && (isMobile)) ? api.loadData('authData') : null;
     };
-    
+
     api.signUp = function (formData, callback) {
-        apiRequest("/ajax/auth.aspx", "Signup", formData, callback);
+        apiRequest("/ajax/auth.aspx", "Signup", formData, function (result) {
+            //saving whatever we have on signup form (user name, user last name and email so
+            //when redirected back to login page we will fill in the email 
+            if (result.success) {
+               api.saveData("authData", formData);
+            }
+            callback(result);
+        });
     };
     api.forgotPassword = function (formData, callback) {
         apiRequest("/ajax/auth.aspx", "ForgotPassword", formData, callback);
