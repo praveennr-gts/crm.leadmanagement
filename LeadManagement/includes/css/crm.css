@@ -124,8 +124,13 @@
 #myLeads .action-nav-normal .action-nav-button .blue { color: #3C91BC; }
 #myLeads .action-nav-normal .label { display: inline-block; position: relative; top: -2px; right: 5px; color: #808080; padding: 0 0 0 5px; font-size: 14px; }
 
-#leadStatus { position: absolute; right: 15px; top: 20px; z-index: 10; }
-#leadStatus label { margin-right: 13px; }
+#myLeads .dataTables_filter { margin-right: 20px; }
+#myLeads .table-header { height: auto; }
+
+#leadStatus { float: left; width: 264px; height: 61px; line-height: 61px; }
+#leadStatus > label { float:left; margin-right:15px; }
+#leadStatus > div { width:200px; float:left; }  
+
 
 /* Lead Detail */
 #toolBar.action-nav-normal .action-nav-button a { padding: 19px; min-height: 20px; }
@@ -154,6 +159,12 @@
 @media (max-width: 991px) {
   .action-nav-normal .action-nav-button { display: inline-block; width: 49.999%; float: left; }
   #leadStatusCount .col-md-6 { width: 33.33%; float: left; }
+
+  #myLeads .dataTables_filter label, #leadStatus { height: 31px; line-height: 31px; }
+  #myLeads .dataTables_filter { margin-top: 5px; }
+  #leadStatus { width: 196px; margin-bottom: 5px; }
+  #leadStatus > div { width: 130px; }
+
 }
 
 

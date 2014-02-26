@@ -106,7 +106,6 @@
                         </tr>
                     </thead>
 				 {{/isMobile}}
-                 <div id="leadStatus"></div>
                  <tbody></tbody>
                 </table>
         </div>

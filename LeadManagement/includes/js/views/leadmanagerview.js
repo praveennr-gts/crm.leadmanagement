@@ -8,7 +8,7 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
         }
 
         var infoContext = { ContactListingsCount: aData.ContactListingsCount, SavedListingsCount: aData.SavedListingsCount, SavedSearchesCount: aData.SavedSearchesCount };
-        console.log(infoContext);
+        //console.log(infoContext);
         var infohtml = UIManager.getTemplate({ path: "misc/", template: "portfolio", data: infoContext });
         $('td:eq(5)', nRow).html(infohtml).find('.tip').tooltip();
 
@@ -99,7 +99,9 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
                 }
             });
 
-            $("#leadStatus").html(this.loadSelect());
+            $("#myLeads .table-header").append('<form id="leadStatus" class="fill-up"></form>').addClass("clearfix");
+
+            $("#leadStatus").html(this.loadSelect()).find(".uniform").uniform();
             $("#leadStatus select").change(function () {
                 oTable.fnFilter($(this).val(), 2);
                 if ($(this).val() == "") history.pushState('', document.title, window.location.pathname);
@@ -111,6 +113,7 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
             if (status) {
                 oTable.fnFilter(index, 2);
                 $("#leadStatus select").val(index);
+                $.uniform.update("#leadStatus select");
             }
 
             var onResize = function () { UIManager.resizeTables(oTable, [3, 4, 5, 6]); };
@@ -162,24 +165,29 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
 
             UIManager.loadModal('modal-lead', { "title": "Add Lead" });
 
-            $("#leadStatus").html(this.loadSelect());
+            $("#myLeads .table-header").append('<form id="leadStatus" class="fill-up"></form>').addClass("clearfix");
+
+            $("#leadStatus").html(this.loadSelect()).find(".uniform").uniform();
             $("#leadStatus select").change(function () {
                 oTable.fnFilter($(this).val(), 2);
             });
 
             var status = options.status;
-            var index = getEnumValue(LeadStatusEnum, status);
-            oTable.fnFilter(index, 2);
-            $("#leadStatus select").val(index);
+            if (status) {
+                var index = getEnumValue(LeadStatusEnum, status);
+                oTable.fnFilter(index, 2);
+                $("#leadStatus select").val(index);
+                $.uniform.update("#leadStatus select");
+            }
 
         },
 
         loadSelect: function () {
-            var r = '<label>Filter by</label><select><option value>All</option>';
+            var r = '<label>Filter by</label><div><select class="uniform"><option value>All</option>';
             for (var k in LeadStatusEnum) {
                 (k == "Undefined") ? null : r += '<option value="' + LeadStatusEnum[k] + '">' + k + '</option>';
             }
-            return r + '</select>';
+            return r + '</select></div>';
         },
 
         navigateToDetail: function (e) {
