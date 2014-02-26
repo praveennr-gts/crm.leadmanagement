@@ -92,7 +92,7 @@
 
     UIManager.navigateToLead = function (view, status) {
         if (!isMobile) {
-            window.location = "/" + view + "/" + status;
+            window.location = "/" + view + "#" + status;
         }
     };
 

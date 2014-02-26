@@ -34,11 +34,11 @@ var ActivityTypeEnum = {
 var LeadStatusEnum = {
     Undefined : 0,
     New : 10,
-    Pending : 20,
+    Engage: 20,
     Future : 30, 
     Active : 40,
     Closed : 50,
-    Removed : 100
+    "Non Client" : 100
 };
 
 var LeadTypeEnum = {

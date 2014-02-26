@@ -59,7 +59,6 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
             getLatestLeadCounts();
 
             this.$el.html(UIManager.getTemplate({ template: "leadmanager", data: options }));
-            console.log(options.status);
             UIManager.formatView(this);
             var oTable = this.$("#myLeads table").dataTable({
                 "bJQueryUI": false,
@@ -74,38 +73,41 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
                 "fnServerData": function (sSource, aoData, fnCallback) {
                     api.getLeads({}, function (result) {
                         fnCallback({ "aaData": result });
-                        $("#lbl_count").html(result.length);
                     });
                 },
                 "aoColumns": [
-                { "mData": "Name" },
-                { "mData": "Phone", "sWidth": "146px" },
-                { "mData": "LeadStatus", "sWidth": "78px" },
-                { "mData": "LastActive", "sWidth": "103px" },
-                { "mData": "ContactNameAgent" },
-                { "mData": null, "sWidth": "188px" },
-                { "mData": null, "sWidth": "146px" }
-            ],
+                    { "mData": "Name" },
+                    { "mData": "Phone", "sWidth": "146px" },
+                    { "mData": "LeadStatus", "sWidth": "78px" },
+                    { "mData": "LastActive", "sWidth": "103px" },
+                    { "mData": "ContactNameAgent" },
+                    { "mData": null, "sWidth": "188px" },
+                    { "mData": null, "sWidth": "146px" }
+                ],
                 "aoColumnDefs": [
-                { "bSearchable": false, "aTargets": [1, 2, 3, 4, 5, 6] },
-                { "bSortable": false, "aTargets": [1, 5, 6] },
-                { "sClass": "center", "aTargets": [2, 5, 6] }
-            ],
+                    { "bSearchable": false, "aTargets": [1, 2, 3, 4, 5, 6] },
+                    { "bSortable": false, "aTargets": [1, 5, 6] },
+                    { "sClass": "center", "aTargets": [2, 5, 6] }
+                ],
                 "fnRowCallback": function (nRow, aData, iDisplayIndex, iDisplayIndexFull) {
                     //We are referencing module not a view function here as we are reusing it when the row is updated
                     //for browser only
                     loadRowData(nRow, aData);
+                },
+                "fnFooterCallback": function (nFoot, aData, iStart, iEnd, aiDisplay) {
+                    $("#lbl_count").html(aiDisplay.length);
                 }
             });
 
             $("#leadStatus").html(this.loadSelect());
             $("#leadStatus select").change(function () {
-                ($(this).val()) ? oTable.fnFilter($(this).val(), 2) : null;
+                oTable.fnFilter($(this).val(), 2);
+                if ($(this).val() == "") history.pushState('', document.title, window.location.pathname);
+                else window.location.hash = $(this).find("option:selected").text();
             });
 
-            var status = options.status;
+            var status = window.location.hash.substr(1);
             var index = getEnumValue(LeadStatusEnum, status);
-            //console.log(status, index);
             if (status) {
                 oTable.fnFilter(index, 2);
                 $("#leadStatus select").val(index);
@@ -116,6 +118,7 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
             onResize();
 
         },
+
         renderMobile: function (options) {
 
             this.$el.html(UIManager.getTemplate({ template: "leadmanager", data: options }));
@@ -160,7 +163,7 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
         },
 
         loadSelect: function () {
-            var r = '<label>Search by</label><select><option value=""></option>';
+            var r = '<label>Filter by</label><select><option value>All</option>';
             for (var k in LeadStatusEnum) {
                 (k == "Undefined") ? null : r += '<option value="' + LeadStatusEnum[k] + '">' + k + '</option>';
             }
@@ -169,7 +172,7 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
 
         navigateToDetail: function (e) {
             var id = $(e.target).data("id");
-            console.log(id);
+            //console.log(id);
             UIManager.navigateToDetail("LeadDetail", id);
         },
 
@@ -186,8 +189,8 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
             var idlead = $(e.target).data("id");
             var idagent = $(e.target).data("idagent");
 
-            api.logCall(idlead, idagent, function (result){
-                    UIManager.promptResult(result, "Add Acctivity");                
+            api.logCall(idlead, idagent, function (result) {
+                UIManager.promptResult(result, "Add Acctivity");
             });
 
             mobile.makeCall(phone);

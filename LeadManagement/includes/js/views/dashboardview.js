@@ -129,16 +129,7 @@ define(["uimanager", "api", "backbone"], function (UIManager, api) {
         },
 
         navigateToLead: function (e) {
-            var status = (!$(e.target).is("i")) ? $(e.target).data("status") : $(e.target).parent().data("status");
-            switch (status) {
-                case "Engage":
-                    status = "Pending";
-                    break;
-                case "Non":
-                    status = "Removed";
-                    break;
-            }
-            //console.log(status);
+            var status = $(e.target).parent().data("status");
             UIManager.navigateToLead("leadManager", status);
         },
 
