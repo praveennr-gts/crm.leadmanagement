@@ -47,6 +47,7 @@ namespace LeadManagement.Includes.ajax
                                    };
 
             string template = arrTemplate[ActionParameters.idtemplate];
+            string customMessage = ActionParameters.comments;
             renderData.Add("Listings", listings);
             var curLoginUserDetails =
                             new
@@ -54,8 +55,10 @@ namespace LeadManagement.Includes.ajax
                                 Name = curLoginUser.Name,
                                 Phone = curLoginUser.Phone,
                                 Fax = curLoginUser.Fax,
-                                OfficePhone = curLoginUser.OfficePhone
+                                OfficePhone = curLoginUser.OfficePhone,
+                                Message = ActionParameters.comments
                             };
+
             renderData.Add("Agent", curLoginUserDetails);
             string message =
                 Nustache.Core.Render.FileToString(

@@ -18,3 +18,10 @@
     <li>{{Address}}, {{AddrZip}}</li>
     {{/listings}}
 </ul>
+
+<h6 class="text-info">Message</h6>
+<ul>
+    {{#message}}
+    <li>{{message}}</li>
+    {{/message}}
+</ul>

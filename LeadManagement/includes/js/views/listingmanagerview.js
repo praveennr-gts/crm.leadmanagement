@@ -226,8 +226,11 @@ define(["uimanager", "api", "backbone"], function (UIManager, api) {
                     card.on("validate", function (elecard) {
                         var result = true;
                         var select = elecard.el.find("select");
-                        var values = select.val();
 
+                        //for cards that will not require validation
+                        if (select.length == 0 && errorlabel.length == 0) return true;
+
+                        var values = select.val();
                         if (!values) {
                             elecard.wizard.errorPopover($(errorlabel), $(errorlabel).data("prompt"))
                             result = false;
@@ -250,6 +253,7 @@ define(["uimanager", "api", "backbone"], function (UIManager, api) {
                     wizard.el.deserializeJSON({ idleads: "", idtemplate: 0 });
                     wizard.el.find(".chzn-select").trigger("change");
                     $.uniform.update();
+                    $("textarea[name='comments']").val("");
 
                 });
 
@@ -260,10 +264,8 @@ define(["uimanager", "api", "backbone"], function (UIManager, api) {
                     var selectedLeads = $.grep(wizardModal.leads, function (lead) { return (lead.IdLead.toString() == selectedLeadIds); });
                     var selectedTemplate = $.grep(wizardModal.templates, function (item) { return item.id == $("select[name='idtemplate']").val(); });
                     var selectedListings = $.grep(wizardModal.listingsLookup, function (listing) { return ($.inArray(listing.IdListing, wizardModal.selectedListingIds) > -1); });
-
-                    console.log(selectedTemplate);
-
-                    $("#confirm").html(UIManager.getTemplate({ path: "misc/", template: "confirmselected", data: { "listings": selectedListings, "leads": selectedLeads, "templates": selectedTemplate} }));
+                    var message = $.trim($("textarea[name='comments']").val());
+                    $("#confirm").html(UIManager.getTemplate({ path: "misc/", template: "confirmselected", data: { "listings": selectedListings, "leads": selectedLeads, "templates": selectedTemplate, "message": message} }));
                 });
 
             }, this));
