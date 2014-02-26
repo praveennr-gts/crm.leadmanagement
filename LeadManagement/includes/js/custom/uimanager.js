@@ -79,10 +79,9 @@
             view = view + "view";
             // required for mobile, as it is case sensitive.
             view = view.toLowerCase();
-            var options;
 
             UIManager.subview.remove();
-            options = { view: view, curUser: api.getUserName(), idLead: id, isMobile: true };
+            var options = { view: view, curUser: api.getUserName(), idLead: id, isMobile: true };
             UIManager.masterView.render(options);
             navHistory.push(options);
         } else {
@@ -91,7 +90,17 @@
     };
 
     UIManager.navigateToLead = function (view, status) {
-        if (!isMobile) {
+        if (isMobile) {
+            view = view + "view";
+            // required for mobile, as it is case sensitive.
+            view = view.toLowerCase();
+
+            UIManager.subview.remove();
+            var options = { view: view, curUser: api.getUserName(), isMobile: true, status: status };
+            UIManager.masterView.render(options);
+            navHistory.push(options);
+        }
+        else {
             window.location = "/" + view + "#" + status;
         }
     };

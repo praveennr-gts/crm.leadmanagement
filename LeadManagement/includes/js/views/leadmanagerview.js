@@ -137,28 +137,40 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
                 "fnServerData": function (sSource, aoData, fnCallback) {
                     api.getLeads({}, function (result) {
                         fnCallback({ "aaData": result });
-                        $("#lbl_count").html(result.length);
                     });
                 },
                 "aoColumns": [
                     { "mData": "Name" },
-                    { "mData": null, "sWidth": "162px" }
-
+                    { "mData": null, "sWidth": "162px" },
+                    { "mData": "LeadStatus", "sWidth": "78px" }
                 ],
                 "aoColumnDefs": [
                     { "bSearchable": false, "aTargets": [1] },
-                    { "bSortable": false, "aTargets": [1] }
+                    { "bSortable": false, "aTargets": [1] },
+                    { "bVisible": false, "aTargets": [2] }
                 ],
                 "fnRowCallback": function (nRow, aData, iDisplayIndex, iDisplayIndexFull) {
-
                     $('td:eq(0)', nRow).html('<a class="btn-lead-detail" data-id="' + aData.IdLead + '">' + aData.Name + '</a>');
                     var mobileActionContext = { row: [{ idlead: aData.IdLead, idagent: aData.ContactIdAgent, phone: aData.Phone, isMobile: true}] };
                     var mobileactionhtml = UIManager.getTemplate({ path: "misc/", template: "action", data: mobileActionContext });
                     $('td:eq(1)', nRow).html(mobileactionhtml);
+                },
+                "fnFooterCallback": function (nFoot, aData, iStart, iEnd, aiDisplay) {
+                    $("#lbl_count").html(aiDisplay.length);
                 }
             });
 
             UIManager.loadModal('modal-lead', { "title": "Add Lead" });
+
+            $("#leadStatus").html(this.loadSelect());
+            $("#leadStatus select").change(function () {
+                oTable.fnFilter($(this).val(), 2);
+            });
+
+            var status = options.status;
+            var index = getEnumValue(LeadStatusEnum, status);
+            oTable.fnFilter(index, 2);
+            $("#leadStatus select").val(index);
 
         },
 
