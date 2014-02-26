@@ -29,7 +29,10 @@
         public string password { get; set; }
         public string token { get; set; }
 
-
+        public string facebookurl { get; set; }
+        public string twitterurl { get; set; }
+        public string linkedinurl { get; set; }
+       
         //push notifications
 
         public string platform { get; set; }

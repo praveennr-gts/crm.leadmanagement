@@ -38,16 +38,18 @@
         Signup,
         ForgotPassword,
 
+
         GetAccounts, 
         GetAgents, 
 
         ViewAll,
         Detail,
-
+        UpdateProfile,
+       
         ReassignLead,
         AddLeadActivity,
         AddLeadNotes,
-        UpdateLead, 
+        Update, 
         CreateLead,
 
         

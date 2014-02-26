@@ -252,7 +252,7 @@ namespace Gabriels.CRM.LeadManagement
            }
            catch (Exception ex)
            {
-               ExceptionLogger.LogException(new CRMException(String.Format("UpdateLead Lead {0}{1}{2}{3}", IdAccount, Name, Email, Phone), ex));
+               ExceptionLogger.LogException(new CRMException(String.Format("Update Lead {0}{1}{2}{3}", IdAccount, Name, Email, Phone), ex));
            }
            return idLead;
        }
@@ -293,7 +293,7 @@ namespace Gabriels.CRM.LeadManagement
            }
            catch (Exception ex)
            {
-               ExceptionLogger.LogException(new CRMException(String.Format("UpdateLead Lead {0}{1}{2}{3}", IdLead, Name, Email,Phone), ex));
+               ExceptionLogger.LogException(new CRMException(String.Format("Update Lead {0}{1}{2}{3}", IdLead, Name, Email,Phone), ex));
            }
            return false;
        }

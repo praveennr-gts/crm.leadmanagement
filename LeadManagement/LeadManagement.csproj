@@ -103,6 +103,7 @@
     <Content Include="Includes\templates\modals\modal-forgot-password.txt" />
     <Content Include="Includes\templates\modals\modal-add-contact.txt" />
     <Content Include="Includes\templates\modals\modal-drip-email.txt" />
+    <Content Include="Includes\templates\modals\modal-profile.txt" />
     <Content Include="Includes\templates\modals\wizard-listing-picker.txt" />
     <Content Include="Includes\templates\signup.txt" />
     <Content Include="Web.config">

@@ -45,14 +45,19 @@ namespace Gabriels.CRM.LeadManagement
                 {
                     foreach(DataRow record in appUser.Tables[0].Rows)
                     {
-                        //Email, FirstName, LastName, IdAccount, IdRecord, RecordType 
+       
+                        //Email, FirstName, LastName, IdAccount, IdRecord, RecordType, FacebookUrl, TwitterUrl , LinkedInUrl
+ 
                         int idAccount = Convert.ToInt32(record["IdAccount"]);
                         string idRecord = Convert.ToString(record["idRecord"]);
+                        string facebookUrl = Convert.ToString(record["FacebookUrl"]);
+                        string twitterUrl = Convert.ToString(record["TwitterUrl"]);
+                        string linkedInUrl = Convert.ToString(record["LinkedInUrl"]);
 
                         Website website = LeadManagementHelper.GetAccountWebsite(idAccountGroup, idAccount);
                         if (website != null)
                         {
-                            user = (Convert.ToInt32(record["RecordType"]) == (int)RecordType.Broker) ? (LoginUser)new Broker(idAccount, website) : (LoginUser)new Agent(idRecord, website);
+                            user = (Convert.ToInt32(record["RecordType"]) == (int)RecordType.Broker) ? (LoginUser)new Broker(idAccount, email, facebookUrl, twitterUrl, linkedInUrl, website) : (LoginUser)new Agent(idRecord, email, facebookUrl, twitterUrl, linkedInUrl, website);
                             if (user.Exists()) _loginUsers.Add(user);
                         }
                     }
@@ -84,8 +89,13 @@ namespace Gabriels.CRM.LeadManagement
                 return new KeyValuePair<bool, string>(false, "The account with the provided email does not exists. Please try again. ");
 
             string tempPwd = Guid.NewGuid().ToString("d").Substring(1, 7);
-            string tempPwdEncrypted = GenerateMD5Hash(tempPwd);
-            string name = UpdateAppUser(email, tempPwdEncrypted);
+
+            DataRow record = UpdateAppUser(email, tempPwd);
+
+            if (record == null) return new KeyValuePair<bool, string>(false, "Error updating the profile.");
+
+            string name = String.Format("{0} {1}", Convert.ToString(record["FirstName"]), Convert.ToString(record["LastName"]));
+           
             if(!string.IsNullOrEmpty(name))
             {
                 SendUserConfirmationEmail(name, email, tempPwd, false);
@@ -155,13 +165,13 @@ namespace Gabriels.CRM.LeadManagement
        
     }
 
-    #region Helper Methods
-        private static string UpdateAppUser(string Email, string Password, string FacebookUrl = null, string TwitterUrl = null, string LinkedInUrl = null )
+        public static DataRow UpdateAppUser(string Email, string Password, string FacebookUrl = null, string TwitterUrl = null, string LinkedInUrl = null)
         {
+
             SqlParameter[] parameters = new SqlParameter[]
                                            {
                                                new SqlParameter("@Email", Email),
-                                               new SqlParameter("@Password", Password ),
+                                               new SqlParameter("@Password", !string.IsNullOrEmpty(Password)?GenerateMD5Hash(Password):null),
                                                new SqlParameter("@FacebookUrl", FacebookUrl ),
                                                new SqlParameter("@TwitterUrl", TwitterUrl),
                                                new SqlParameter("@LinkedInUrl", LinkedInUrl)
@@ -174,22 +184,47 @@ namespace Gabriels.CRM.LeadManagement
                 {
                     foreach (DataRow record in appUser.Tables[0].Rows)
                     {
-                        return String.Format("{0} {1}", Convert.ToString(record["FirstName"]),  Convert.ToString(record["LastName"]));
+                        return record; //String.Format("{0} {1}", Convert.ToString(record["FirstName"]),  Convert.ToString(record["LastName"]));
                     }
 
                 }
-              
+                else
+                {
+                    return null;
+                }
+
             }
             catch (Exception ex)
             {
 
                 ExceptionLogger.LogException(new CRMException(String.Format("DB Update AppUser {0} ", Email), ex));
-                return "";
+                return null;
 
             }
-            return "";
+            return null;
         }
+    #region Helper Methods
+        private static string GenerateMD5Hash(string Input)
+        {
+            // Create a new instance of the MD5CryptoServiceProvider object.
+            MD5 md5Hasher = MD5.Create();
+            // Convert the input string to a byte array and compute the hash.
+            byte[] data = md5Hasher.ComputeHash(Encoding.Default.GetBytes(Input));
 
+            // Create a new Stringbuilder to collect the bytes
+            // and create a string.
+            StringBuilder sBuilder = new StringBuilder();
+
+            // Loop through each byte of the hashed data 
+            // and format each one as a hexadecimal string.
+            for (int i = 0; i < data.Length; i++)
+            {
+                sBuilder.Append(data[i].ToString("x2"));
+            }
+            // Return the hexadecimal string.
+            return sBuilder.ToString();
+
+        }
         private static bool SaveAppUser(string Email, string FirstName, string LastName, string PwdEnc, string IdRecord, int IdAccount, int IdAccountGroup)
         {
 
@@ -220,27 +255,7 @@ namespace Gabriels.CRM.LeadManagement
             }
            
         }
-        private static string GenerateMD5Hash(string Input)
-        {
-            // Create a new instance of the MD5CryptoServiceProvider object.
-            MD5 md5Hasher = MD5.Create();
-            // Convert the input string to a byte array and compute the hash.
-            byte[] data = md5Hasher.ComputeHash(Encoding.Default.GetBytes(Input));
-
-            // Create a new Stringbuilder to collect the bytes
-            // and create a string.
-            StringBuilder sBuilder = new StringBuilder();
-
-            // Loop through each byte of the hashed data 
-            // and format each one as a hexadecimal string.
-            for (int i = 0; i < data.Length; i++)
-            {
-                sBuilder.Append(data[i].ToString("x2"));
-            }
-            // Return the hexadecimal string.
-            return sBuilder.ToString();
-
-        }
+       
         
         private static void SendUserConfirmationEmail(String Username, string UserEmail, string UserPassword, bool IsSignUp = true)
         {

@@ -79,9 +79,6 @@ namespace LeadManagement.Includes.ajax
             }
             else
             {
-                //Response.Write("From:" + agent.AgentName + "|" + agent.AgentEmail + "<br/>");
-                //Response.Write("To:" + lead.Name + "|" + lead.Email + "<br/>");
-                //Response.Write("Message:" + "<br/>");
                 Response.Write(message);
             }
 

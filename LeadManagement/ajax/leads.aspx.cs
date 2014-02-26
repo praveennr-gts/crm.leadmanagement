@@ -112,7 +112,7 @@ namespace LeadManagement.Includes.ajax
                             break;
                         }
                     case PageAction.ReassignLead:
-                    case PageAction.UpdateLead:
+                    case PageAction.Update:
                     
                         {
                             Lead lead = curLoginUser.GetLead(ActionParameters.idlead);

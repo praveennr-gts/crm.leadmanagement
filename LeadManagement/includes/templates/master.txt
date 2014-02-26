@@ -22,8 +22,16 @@
     <div class="collapse navbar-collapse navbar-collapse-top">
         <div class="navbar-right">
             <ul class="nav navbar-nav navbar-left">
-                <li class="dropdown">
-                    <a href="javascript:void(0);" id="Logout"><i class="icon-off"></i> <span>Logout</span></a>
+                <li class="dropdown cdrop">
+                    <a class="dropdown-toggle" data-toggle="dropdown" href="#">
+                        {{curUser}}
+                        <b class="caret"></b>
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li><a href="javascript:void(0);" id="Profile"><i class="icon-user"></i> <span>My Profile</span></a></li>
+                        <li class="divider"></li>
+                        <li><a href="javascript:void(0);" id="Logout"><i class="icon-off"></i> <span>Logout</span></a></li>
+                    </ul>
                 </li>
             </ul>
         </div>
@@ -111,9 +119,18 @@
     <div class="collapse navbar-collapse navbar-collapse-top">
         <div class="navbar-right">
             <ul class="nav navbar-nav navbar-left">
-                <li class="dropdown">
-                    <a href="javascript:void(0);" id="Logout"><i class="icon-off"></i> <span>Logout</span></a>
+				<li class="dropdown cdrop">
+                    <a class="dropdown-toggle" data-toggle="dropdown" href="#">
+                        {{curUser}}
+                        <b class="caret"></b>
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li><a href="javascript:void(0);" id="Profile"><i class="icon-user"></i> <span>My Profile</span></a></li>
+                        <li class="divider"></li>
+                        <li><a href="javascript:void(0);" id="Logout"><i class="icon-off"></i> <span>Logout</span></a></li>
+                    </ul>
                 </li>
+
             </ul>
         </div>
     </div><!-- /.navbar-collapse -->

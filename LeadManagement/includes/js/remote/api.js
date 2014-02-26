@@ -37,12 +37,26 @@ define(['module'], function (module) {
     };
 
     api.getUserDetail = function (callback) {
-        apiRequest("/ajax/user.aspx", "Detail", {}, function (result) {
-            userDetail = result;
+        if (isMobile && userDetail)
             callback();
-        });
+        else {
+            apiRequest("/ajax/user.aspx", "Detail", {}, function (result) {
+                userDetail = result;
+                callback(result);
+            });   
+        }
     };
 
+    api.updateProfile = function (formData, callback) {
+        apiRequest("/ajax/user.aspx", "UpdateProfile", formData, function (result) {
+            if (result.success) {
+                //QUESTION
+                //api.saveData("authData", formData);
+                userDetail = result.Data;
+            }
+            callback(result);
+        });
+    };
     api.getAccounts = function (callback) {
         apiRequest("/ajax/misc.aspx", "GetAccounts", {}, callback);
     };
@@ -56,7 +70,7 @@ define(['module'], function (module) {
             //saving whatever we have on signup form (user name, user last name and email so
             //when redirected back to login page we will fill in the email 
             if (result.success) {
-               api.saveData("authData", formData);
+                api.saveData("authData", formData);
             }
             callback(result);
         });
@@ -121,7 +135,7 @@ define(['module'], function (module) {
 
     api.updateLead = function (idLead, formData, callback) {
         var params = $.extend({}, { "idlead": idLead }, formData);
-        apiRequest("/ajax/leads.aspx", "UpdateLead", params, callback);
+        apiRequest("/ajax/leads.aspx", "Update", params, callback);
     };
     api.emailLeads = function (formData, callback) {
         if (typeof (formData.idleads) != "string")

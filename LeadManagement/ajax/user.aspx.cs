@@ -22,20 +22,41 @@ namespace LeadManagement.Includes.ajax
               
                 case PageAction.Detail:
                     {
-                        //IdAccount: IdAccount
-                        //IdUser: IdAgent / IdBroker
-                        //UserType:  Agent /  Broker
-                        //Name: Agent Name / Broker Name
-
                         var currUserDetailDataObject =
                             new
-                                {
-                                    IdAccount = curLoginUser.IdAccount,
-                                    IdUser = curLoginUser.IdUser,
-                                    UserType = Enum.GetName(typeof(UserType), curLoginUser.UserType),
-                                    Name = curLoginUser.Name
-                                };
+                            {
+                                IdAccount = curLoginUser.IdAccount,
+                                IdUser = curLoginUser.IdUser,
+                                UserType = Enum.GetName(typeof(UserType), curLoginUser.UserType),
+                                Name = curLoginUser.Name,
+                                Email = curLoginUser.Email,
+                                TwitterUrl = curLoginUser.TwitterUrl,
+                                FacebookUrl = curLoginUser.FacebookUrl,
+                                LinkedInUrl = curLoginUser.LinkedInUrl
+                            };
                         returnValue = LeadManagementHelper.Serialize(currUserDetailDataObject);
+                        break;
+                    }
+
+                case PageAction.UpdateProfile:
+                    {
+
+                        ProcessActionResult actionResult = curLoginUser.ProcessAction(PageAction.UpdateProfile, ActionParameters);
+                        var currUserDetailDataObject =
+                            new
+                            {
+                                IdAccount = curLoginUser.IdAccount,
+                                IdUser = curLoginUser.IdUser,
+                                UserType = Enum.GetName(typeof(UserType), curLoginUser.UserType),
+                                Name = curLoginUser.Name,
+                                Email = curLoginUser.Email,
+                                TwitterUrl = curLoginUser.TwitterUrl,
+                                FacebookUrl = curLoginUser.FacebookUrl,
+                                LinkedInUrl = curLoginUser.LinkedInUrl
+                            };
+
+                        actionResult.Data = currUserDetailDataObject;
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
                         break;
                     }
             }

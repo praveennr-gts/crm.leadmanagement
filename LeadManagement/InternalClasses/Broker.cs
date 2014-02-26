@@ -66,6 +66,11 @@ namespace Gabriels.CRM.LeadManagement
         {
             get { return !_EneBroker.ContainsKey("BrokerName") ? "" : Convert.ToString(_EneBroker["BrokerName"]); }
         }
+
+        public string Email { get; set; }
+        public string FacebookUrl { get; set; }
+        public string TwitterUrl { get; set; }
+        public string LinkedInUrl { get; set; }
         public string IdUser
         {
             get { return String.Format("{0}-{1}", IdAccount.ToString(), "admin"); }
@@ -79,7 +84,7 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region Constructor
-        public Broker(int IdAccount, Website Website)
+        public Broker(int IdAccount, string UserEmail, string UserFacebookUrl, string UserTwitterUrl, string UserLinkedInUrl, Website Website)
         {
             
             _Website = Website;
@@ -90,6 +95,12 @@ namespace Gabriels.CRM.LeadManagement
             {
                 _Token = Guid.NewGuid().ToString().Replace("-", "");
             }
+
+            Email = UserEmail;
+            FacebookUrl = UserFacebookUrl;
+            TwitterUrl = UserTwitterUrl;
+            LinkedInUrl = UserLinkedInUrl;
+           
             
         }
         #endregion
@@ -108,15 +119,30 @@ namespace Gabriels.CRM.LeadManagement
                 string message = "";
                 switch (Action)
                 {
+                    case PageAction.UpdateProfile:
+                        DataRow appUser = AuthenticationManager.UpdateAppUser(Email, Parameters.password,
+                                                                              Parameters.facebookurl,
+                                                                              Parameters.twitterurl,
+                                                                              Parameters.linkedinurl);
+                        if (appUser != null)
+                        {
+                            status = true;
+                            FacebookUrl = Parameters.facebookurl;
+                            TwitterUrl = Parameters.twitterurl;
+                            LinkedInUrl = Parameters.linkedinurl;
+                        }
+                        message = (status) ? "" : "Error Updating Profile";
+                        return new ProcessActionResult() { Status = status, Message = message};
+                        break;
                     case PageAction.CreateLead:
-                        int idLead = LeadController.CreateLead(IdAccount, IdAccountGroup, Parameters.name, Parameters.email, Parameters.phone, "", Parameters.comments, Parameters.leadstatus, Parameters.leadtype);
+                       int idLead = LeadController.CreateLead(IdAccount, IdAccountGroup, Parameters.name, Parameters.email, Parameters.phone, "", Parameters.comments, Parameters.leadstatus, Parameters.leadtype);
                        if (idLead > 0)
                         { 
                             status = true;
                         }
                         message = (status) ? "" : "Error Creating Lead";
                         return new ProcessActionResult(){Status=status, Message= message, Data = GetLead(idLead)};
-                    case PageAction.UpdateLead:
+                    case PageAction.Update:
                         status = LeadController.UpdateLead(Parameters.idlead, Parameters.name, Parameters.email, Parameters.phone, Parameters.comments, Parameters.leadstatus, Parameters.leadtype);
                         message = (status) ? "" : "Error Editing Lead";
                         return new ProcessActionResult() { Status = status, Message = message, Data = GetLead(Parameters.idlead) };
@@ -186,6 +212,7 @@ namespace Gabriels.CRM.LeadManagement
         }
         #endregion
         #region HelperMethod
+
         private List<KeyValuePair<string, string>> GetAgents()
         {
             List<KeyValuePair<string, string>> agents = new List<KeyValuePair<string, string>>();

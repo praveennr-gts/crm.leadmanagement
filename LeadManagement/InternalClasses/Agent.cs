@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Data;
 using Gabriels.CRM.LeadCore.Exceptions;
 using Gabriels.CRM.LeadCore.Utilities;
 
@@ -26,9 +27,14 @@ namespace Gabriels.CRM.LeadManagement
         string Fax { get;  }
         string OfficePhone { get; }
 
+        string Email { get; set; }
+        string FacebookUrl { get; set; }
+        string TwitterUrl { get; set; }
+        string LinkedInUrl { get; set;  }
+
         List<KeyValuePair<string, string>> Agents { get; }
 
-
+        
         List<Lead> GetLeads(int Mode = 1, string IdLeads = null);
         List<Listing> GetListings();
         Lead GetLead(int IdLead);
@@ -63,6 +69,12 @@ namespace Gabriels.CRM.LeadManagement
             get { return !_EneAgent.ContainsKey("Agent1Name") ? "" : Convert.ToString(_EneAgent["Agent1Name"]); }
 
         }
+
+        public string Email { get; set; }
+        public string FacebookUrl { get; set; }
+        public string TwitterUrl { get; set; }
+        public string LinkedInUrl { get; set; }
+
         public string EndecaAgentId { get; set; }
         public UserType UserType
         {
@@ -89,11 +101,6 @@ namespace Gabriels.CRM.LeadManagement
             get { return _Agents ?? (_Agents = GetAgents()); }
         }
 
-        public string AgentEmail
-        {
-            get { return !_EneAgent.ContainsKey("Agent1Email") ? "" : Convert.ToString(_EneAgent["Agent1Email"]); }
-            set { }
-        }
         public Website Website
         {
             get { return _Website; }
@@ -114,23 +121,24 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region Constructor
-        public Agent(Dictionary<string, string> EneAgent, Website Website)
-        {
-            _EneAgent = EneAgent;
-            _Website = Website;
-            _Token = Guid.NewGuid().ToString().Replace("-", "");
-            
-        }
-
-        public Agent(string IdAgent, Website Website)
+        public Agent(string IdAgent, string UserEmail, string UserFacebookUrl, string UserTwitterUrl,  string UserLinkedInUrl,  Website Website)
         {
             this.IdAgent = IdAgent;
             _Website = Website;
             EndecaAgentId = String.Format("{0}-a-{1}", _Website.IdWebsite, IdAgent);
-            //EndecaUtility.SetConnection(BaseConfiguration.ENEHostName, BaseConfiguration.ENEPort);
             EndecaUtility.SetConnection(_Website.IdWebsite);
             _EneAgent = EndecaUtility.GetRecord(EndecaAgentId);
-            _Token = Guid.NewGuid().ToString().Replace("-", "");
+           
+           if(_EneAgent.Count > 0)
+           {
+               _Token = Guid.NewGuid().ToString().Replace("-", "");
+           }
+
+           Email = UserEmail;
+           FacebookUrl = UserFacebookUrl;
+           TwitterUrl = UserTwitterUrl;
+           LinkedInUrl = UserLinkedInUrl;
+           
            
         }
         #endregion
@@ -147,6 +155,20 @@ namespace Gabriels.CRM.LeadManagement
                 string message = "";
                 switch (Action)
                 {
+                    case PageAction.UpdateProfile:
+                        DataRow appUser = AuthenticationManager.UpdateAppUser(Email, Parameters.password,
+                                                                              Parameters.facebookurl,
+                                                                              Parameters.twitterurl,
+                                                                              Parameters.linkedinurl);
+                        if (appUser != null)
+                        {
+                            status = true;
+                            FacebookUrl = Parameters.facebookurl;
+                            TwitterUrl = Parameters.twitterurl;
+                            LinkedInUrl = Parameters.linkedinurl;
+                        }
+                        message = (status) ? "" : "Error Updating Profile";
+                        return new ProcessActionResult() { Status = status, Message = message };
                     case PageAction.CreateLead:
                         int idLead = LeadController.CreateLead(IdAccount, IdAccountGroup, Parameters.name, Parameters.email, Parameters.phone, IdAgent, Parameters.comments, Parameters.leadstatus, Parameters.leadtype);
                         if (idLead > 0)
@@ -155,7 +177,7 @@ namespace Gabriels.CRM.LeadManagement
                         }
                         message = (status) ? "" : "Error Creating Lead";
                         return new ProcessActionResult(){Status=status, Message= message, Data = GetLead(idLead)};
-                    case PageAction.UpdateLead:
+                    case PageAction.Update:
                         status = LeadController.UpdateLead(Parameters.idlead, Parameters.name, Parameters.email, Parameters.phone, Parameters.comments, Parameters.leadstatus, Parameters.leadtype);
                         message = (status) ? "" : "Error Editing Lead";
                         return new ProcessActionResult(){Status=status, Message= message, Data = GetLead(Parameters.idlead)};

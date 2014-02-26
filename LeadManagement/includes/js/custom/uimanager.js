@@ -20,6 +20,7 @@
     };
 
     UIManager.setupNavbar = function (view) {
+
         $("#Logout").on("click", function () {
             api.logoutUser(function (result) {
                 if (result.success) {
@@ -31,6 +32,25 @@
                         text: "User Logout failed. Please retry."
                     });
                 }
+            });
+        });
+
+        $("#Profile").on("click", function () {
+            api.getUserDetail(function (result) {
+                var modal = UIManager.loadModal(
+                    'modal-profile',
+                    result,
+                    { password: "" },
+                    function (formData, modalComplete) {
+                        if ($("#txtPassword").val().length > 0 && $("#txtPassword").val().length < 7) {
+                            $("#txtPassword").validationEngine('showPrompt', '* Min 7 characters', 'load');
+                            return;
+                        }
+                        api.updateProfile(formData, function (data) {
+                            modalComplete(data);
+                        });
+                    });
+                modal.modal("show");
             });
         });
 
@@ -151,7 +171,6 @@
 
     // Load existing wizards
     UIManager.getWizard = function (name) {
-        console.log(name);
         var wizardModal = modals[name];
         return wizardModal;
     };
