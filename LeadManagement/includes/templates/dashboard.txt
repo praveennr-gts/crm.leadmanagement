@@ -50,7 +50,7 @@
     				</div>
     			  </div>
     			  <div class="col-md-8">
-                      <h6 style="margin-top:0;">Last 7 Days Trend</h6>
+                      <h6 style="margin-top:0;">Last 10 Days Trend</h6>
     			      <div id="xchart-sine" class="sine-chart"></div>
     			  
     			  </div>
