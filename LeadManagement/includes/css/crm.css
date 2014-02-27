@@ -15,14 +15,33 @@
     border-bottom: medium none;
     }
 .navbar-inverse > div { margin: 1px; border: 1px solid #1F63A4; }
-.navbar-inverse .navbar-brand, .navbar-inverse .navbar-nav > li > a,.navbar-nav > li > ul >a,  .primary-sidebar .nav > li > a { color: #DEDEDE; }
+.navbar-inverse .navbar-brand, .navbar-inverse .navbar-nav > li > a, .primary-sidebar .nav > li > a { color: #DEDEDE; }
 .navbar-inverse .navbar-toggle { border-color: #085093; background-color: rgba(7, 82, 152, 0.25); }
 .navbar-inverse .navbar-toggle:hover, .navbar-inverse .navbar-toggle:focus { border-color: #004482; background-color: rgba(51, 51, 51, 0.55); }
 .navbar-inverse .navbar-collapse, .navbar-inverse .navbar-form { border-color: #001F3C; } 
+.navbar-inverse .navbar-nav > .open > a, .navbar-inverse .navbar-nav > .open > a:hover, .navbar-inverse .navbar-nav > .open > a:focus { background-color: transparent; }
+.navbar-inverse .navbar-nav .open .dropdown-menu > li > a { color: #DEDEDE; }
+
+.navbar-nav > li > .dropdown-menu { background: #0B3B76; font-size: 12px; }
+.navbar-nav > li > .dropdown-menu li a { color: #DEDEDE; text-shadow: none; }
+.navbar-nav > li > .dropdown-menu li a:hover, .navbar-nav > li > .dropdown-menu li a:focus { background: transparent; color: #FFF; }
+.navbar-nav > li > .dropdown-menu li.divider { background: #2E5374; margin: 5px 0; }
+
+.navbar-collapse .dropdown-menu li a { background: transparent; }
 
 .sidebar-background, .sidebar-background .primary-sidebar-background, .primary-sidebar { background: #002c61; }
+.primary-sidebar .nav > li { border-bottom: medium none; }
+.primary-sidebar .nav:after { 
+    background: -webkit-gradient(linear, 0% 50%, 100% 50%, color-stop(0%, transparent), color-stop(1%, rgba(64, 110, 143, 0.8)), color-stop(50%, #1F63A4), color-stop(99%, rgba(52, 99, 132, 0.8)), color-stop(100%, transparent));
+    background: -webkit-linear-gradient(left, transparent 0%, rgba(64, 110, 143, 0.8) 1%, #1F63A4 50%, rgba(52, 99, 132, 0.8) 99%, transparent 100%);
+    background: -moz-linear-gradient(left, transparent 0%, rgba(64, 110, 143, 0.8) 1%, #1F63A4 50%, rgba(52, 99, 132, 0.8) 99%, transparent 100%);
+    background: -o-linear-gradient(left, transparent 0%, rgba(64, 110, 143, 0.8) 1%, #1F63A4 50%, rgba(52, 99, 132, 0.8) 99%, transparent 100%);
+    background: linear-gradient(left, transparent 0%, rgba(64, 110, 143, 0.8) 1%, #1F63A4 50%, rgba(52, 99, 132, 0.8) 99%, transparent 100%); 
+}
 .primary-sidebar .nav > li.active > a { color: #FFF; }
-.primary-sidebar .nav > li > a:hover, .primary-sidebar .nav > li > a:focus { background-color: rgba(51, 51, 51, 0.55); color: #FFF; }
+.primary-sidebar .nav > li > a:hover, .primary-sidebar .nav > li > a:focus { background-color: transparent; color: #FFF; }
+
+.primary-sidebar .nav > li a:before { background: transparent; }
 .primary-sidebar .nav > li a:after {         
     background: -webkit-gradient(linear, 0% 50%, 100% 50%, color-stop(0%, transparent), color-stop(35%, rgba(64, 110, 143, 0.8)), color-stop(50%, #1F63A4), color-stop(65%, rgba(52, 99, 132, 0.8)), color-stop(100%, transparent));
     background: -webkit-linear-gradient(left, transparent 0%, rgba(64, 110, 143, 0.8) 35%, #1F63A4 50%, rgba(52, 99, 132, 0.8) 65%, transparent 100%);
