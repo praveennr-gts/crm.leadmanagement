@@ -124,8 +124,8 @@
 #latestMessages .news .news-list .label { margin-right: 8px; } 
 #latestMessages .news .news-list .listing-title { display: inline-block; text-decoration: underline; }
 
-#latestMessages .news.mobile .news-title .btn-lead-detail { display: inline-block; height: 21px; width: 100%; }
-#latestMessages .news.mobile .news-title .label { margin-left: 8px; }
+#latestMessages .news.mobile .news-title .btn-lead-detail { display: inline-block; width: 100%; }
+#latestMessages .news.mobile .news-title .btn-gold { margin-left: 8px; }
 #latestMessages .news.mobile .news-list .listing-title { text-decoration: none; }
 
 #leadStatusCount .glyph { cursor: pointer; }

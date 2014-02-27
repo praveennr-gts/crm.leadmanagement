@@ -22,7 +22,7 @@
 <div class="box-section news with-icons mobile">
     <div class="news-time">{{#wrapped}}{{{DateCreated}}}{{/wrapped}}</div>
     <div class="news-content">
-        <div class="news-title"><a class="btn-lead-detail" data-id="{{IdLead}}">{{Name}}<span class="label label-warning" data-id="{{IdLead}}">View details</span></a></div>
+        <div class="news-title"><a class="btn-lead-detail" data-id="{{IdLead}}">{{Name}}<button class="btn btn-xs btn-gold" data-id="{{IdLead}}">View details</button></a></div>
         <div class="news-text">
             {{{Message}}}
         </div>
