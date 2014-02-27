@@ -4,13 +4,10 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
 
         initialize: function (options) {
             var data = api.persistLogin();
-
-            if (data)
-                this.processLogin(data);
-            else
-                this.render(options);
-
-            UIManager.loadModal('modal-forgot-password', {});
+            
+            if (data) this.processLogin(data);
+            
+            this.render(options);                
         },
 
         render: function (options) {
@@ -36,9 +33,10 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
             "click #btnSignup": "navigateToSignup",
             "click #btnForgetPassword": "showForgotPwdModal"
         },
+
         showForgotPwdModal: function () {
-            var modal = UIManager.getModal(
-                    'modal-forgot-password',
+            var modal = UIManager.loadModal('modal-forgot-password',
+                    {},
                     {},
                     function (formData) {
                         api.forgotPassword(formData, function (result) {
@@ -58,8 +56,8 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
                     });
 
             modal.modal("show");
-
         },
+
         navigateToSignup: function () {
             console.log("sending user to signup page");
             UIManager.navigateTo("signup");
