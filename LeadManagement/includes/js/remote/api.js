@@ -4,7 +4,7 @@ define(['module'], function (module) {
     var isMobile = module.config().isMobile;
     var accessToken = "";
     var api = {};
-    var userDetail = {};
+    var userDetail = null;
 
     api.updatePushNotification = function (platform, id, register) {
         var params = { "platform": platform, "idregistration": id };
