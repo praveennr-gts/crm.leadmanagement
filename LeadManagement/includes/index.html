@@ -85,12 +85,12 @@
 
                     console.log(device.platform);
                     if (device.platform == "iOS") {
-                        $('.modal').on("focus", "input, select", function () {
-                            $('.modal').css({ position: 'absolute' });
+                        $('body').on("focus", ".modal input, .modal select, .modal textarea", function () {
+                            $('.modal, .modal-backdrop').css({ position: 'absolute' });
                             $(window).scrollTop(0);
                         });
-                        $('.modal').on("blur", "input, select", function () {
-                            $('.modal').css({ position: 'fixed' });
+                        $('body').on("blur", ".modal input, .modal select, .modal textarea", function () {
+                            $('.modal, .modal-backdrop').css({ position: 'fixed' });
                         });
                     }
 
