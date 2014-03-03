@@ -10,17 +10,17 @@ define(['module', 'api', 'uimanager'], function (module, api, UIManager) {
                 if (e.regid.length > 0) {
                     idRegistration = e.regid;
                     platform = 'G';
-                    api.updatePushNotification(platform, idRegistration, true);                    
+                    api.updatePushNotification(platform, idRegistration, true);
                     console.log("Regid " + e.regid);
                 }
                 break;
 
-          case 'message':
-            // this is the actual push notification. its format depends on the data model from the push server
-            console.log(JSON.stringify(e.payload));
-            if (e.payload)
-                UIManager.navigateToDetail('leaddetail', e.payload.id);
-          break;
+            case 'message':
+                // this is the actual push notification. its format depends on the data model from the push server
+                console.log(JSON.stringify(e.payload));
+                if (e.payload)
+                    UIManager.navigateToDetail('leaddetail', e.payload.id);
+                break;
 
             case 'error':
                 console.log('GCM error = ' + e.msg);
@@ -34,7 +34,7 @@ define(['module', 'api', 'uimanager'], function (module, api, UIManager) {
 
     mobile.onNotificationAPN = function (e) {
         if (e.id)
-          UIManager.navigateToDetail('leaddetail', e.id);
+            UIManager.navigateToDetail('leaddetail', e.id);
     };
 
     mobile.makeCall = function (number) {
@@ -64,11 +64,56 @@ define(['module', 'api', 'uimanager'], function (module, api, UIManager) {
     };
 
     mobile.onDeviceReady = function () {
+        $('body').on('show.bs.modal', ".modal", function () {
+            // Position modal absolute and bump it down to the scrollPosition
+            $(this)
+                              .css({
+                                  position: 'absolute',
+                                  marginTop: $(window).scrollTop() + 'px',
+                                  bottom: 'auto'
+                              });
 
+            // Position backdrop absolute and make it span the entire page
+            //
+            // Also dirty, but we need to tap into the backdrop after Boostrap 
+            // positions it but before transitions finish.
+            //
+            setTimeout(function () {
+                $('.modal-backdrop').css({
+                    position: 'absolute',
+                    top: 0,
+                    left: 0,
+                    width: '100%',
+                    height: Math.max(
+                                      document.body.scrollHeight, document.documentElement.scrollHeight,
+                                      document.body.offsetHeight, document.documentElement.offsetHeight,
+                                      document.body.clientHeight, document.documentElement.clientHeight
+                                  ) + 'px'
+                });
+            }, 0);
+
+        });
+
+        $(document).on('backbutton', function () {
+            UIManager.navigateBack();
+        });
+
+        $(document).on('menubutton', function () {
+            var $this = $('a[data-target=".navbar-collapse-primary"]');
+            var target = $this.attr('data-target');
+            var $target = $(target);
+            var data = $target.data('bs.collapse');
+            var option = data ? 'toggle' : $this.data();
+
+            if (!data || !data.transitioning) {
+                $this[$target.hasClass('in') ? 'addClass' : 'removeClass']('collapsed');
+            }
+
+            $target.collapse(option);
+        });
     };
 
-    mobile.registerPushNotification = function()
-    {
+    mobile.registerPushNotification = function () {
         var pushNotification = window.plugins.pushNotification;
 
         console.log("in push notification registration");
@@ -78,16 +123,15 @@ define(['module', 'api', 'uimanager'], function (module, api, UIManager) {
             console.log(error);
         };
 
-        switch (device.platform)
-        {
-            case "Android":                
+        switch (device.platform) {
+            case "Android":
                 var successHandler = function (result) {
                     console.log('Callback Success! Result = ' + result);
                 };
                 pushNotification.register(successHandler, errorHandler, { "senderID": "420277817321", "ecb": "onNotificationGCM" });
                 break;
             case "iOS":
-                var tokenHandler = function(result){
+                var tokenHandler = function (result) {
                     console.log('device token = ' + result);
                     idRegistration = result;
                     platform = 'A';
@@ -96,7 +140,7 @@ define(['module', 'api', 'uimanager'], function (module, api, UIManager) {
                 pushNotification.register(tokenHandler, errorHandler, { "badge": "true", "sound": "true", "alert": "true", "ecb": "onNotificationAPN" });
                 break;
             default:
-                break;                
+                break;
         };
     }
 
