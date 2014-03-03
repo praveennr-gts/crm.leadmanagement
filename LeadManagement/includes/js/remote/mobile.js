@@ -64,7 +64,7 @@ define(['module', 'api', 'uimanager'], function (module, api, UIManager) {
     };
 
     mobile.onDeviceReady = function () {
-        $('body').on('show.bs.modal', ".modal", function () {
+        $('body').on("show.bs.modal", ".modal", function () {
             // Position modal absolute and bump it down to the scrollPosition
             $(this)
                 .css({
@@ -92,6 +92,11 @@ define(['module', 'api', 'uimanager'], function (module, api, UIManager) {
                 });
             }, 0);
 
+        });
+
+        $('body').on("mousedown", ".modal .close", function () {
+            console.log("hide");
+            $(".modal").modal('hide');
         });
 
         $(document).on('backbutton', function () {

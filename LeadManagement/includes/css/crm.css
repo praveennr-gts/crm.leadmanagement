@@ -68,6 +68,7 @@
 
 .collapsing { -webkit-transition: height 0s ease; transition: height 0s ease; } /* overwrite the default transition duration for better performance on mobile device */
 
+
 /* Log In */
 .login.box .box-header > div { margin: 1px; border: 1px solid #5AABE0; }
 .login.box .box-header .title { color: #FFF; font-size: 14px; text-transform: uppercase; text-shadow: none; }
@@ -92,6 +93,7 @@
 #mulAccounts div.selector {height:36px; margin-top: -3px;}
 #mulAccounts div.selector * {margin-top: 3px;}
 #mulAccounts div.selector:after {top:4px;}
+
 
 /* Dashboard */
 #breadcrumbs .breadcrumb-button.blue {
@@ -152,6 +154,7 @@
 #leadStatus > label { float: left; margin-right: 13px; }
 #leadStatus > div { width: 200px; float: left; }  
 
+
 /* Lead Detail */
 #toolBar.action-nav-normal .action-nav-button a { padding: 19px; min-height: 20px; }
 #toolBar.action-nav-normal .triangle-button i { top: 2px; right: 3px; }
@@ -164,6 +167,7 @@
 .label-sales { background-color: #AA433A; text-transform: uppercase; }
 .label-rentals { background-color: #CF6E20; text-transform: uppercase; }
 
+
 /* Listings */
 #confirm ul li { list-style-position: inside; }
 
@@ -174,6 +178,7 @@
 .popover.top .arrow:after { border-top-color: #F2DEDE; border-bottom-width: 0; }
 .wizard-modal .popover.error-popover .arrow { border-right-color: transparent; border-top-color: #953B39; }
 .wizard-modal .popover.error-popover .arrow:after { border-right-color: transparent; }
+
 
 
 @media (max-width: 991px) {

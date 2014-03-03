@@ -1,1 +1,3 @@
 ﻿body.modal-open { margin-right: 0px; } /* Remove 'margin-right' on body.modal-open for mobile devices */
+
+.modal-header .close { padding: 5px; margin-top: -5px; } /* Enlarge modal close button for easy click */
