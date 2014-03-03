@@ -83,15 +83,37 @@
                         $target.collapse(option);
                     });
 
-                    console.log(device.platform);
                     if (device.platform == "iOS") {
-                        $('body').on("focus", ".modal input, .modal select, .modal textarea", function () {
-                            $('.modal, .modal-backdrop').css({ position: 'absolute' });
-                            $(window).scrollTop(0);
-                        });
-                        $('body').on("blur", ".modal input, .modal select, .modal textarea", function () {
-                            $('.modal, .modal-backdrop').css({ position: 'fixed' });
-                        });
+                      $('body').on('show.bs.modal', ".modal", function() {
+
+                          // Position modal absolute and bump it down to the scrollPosition
+                          $(this)
+                              .css({
+                                  position: 'absolute',
+                                  marginTop: $(window).scrollTop() + 'px',
+                                  bottom: 'auto'
+                              });
+
+                          // Position backdrop absolute and make it span the entire page
+                          //
+                          // Also dirty, but we need to tap into the backdrop after Boostrap 
+                          // positions it but before transitions finish.
+                          //
+                          setTimeout( function() {
+                              $('.modal-backdrop').css({
+                                  position: 'absolute', 
+                                  top: 0, 
+                                  left: 0,
+                                  width: '100%',
+                                  height: Math.max(
+                                      document.body.scrollHeight, document.documentElement.scrollHeight,
+                                      document.body.offsetHeight, document.documentElement.offsetHeight,
+                                      document.body.clientHeight, document.documentElement.clientHeight
+                                  ) + 'px'
+                              });
+                          }, 0);
+
+                      });                   
                     }
 
                 });
