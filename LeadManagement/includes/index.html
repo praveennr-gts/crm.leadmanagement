@@ -82,6 +82,18 @@
 
                         $target.collapse(option);
                     });
+
+                    console.log(device.platform);
+                    if (device.platform == "iOS") {
+                        $('.modal').on("focus", "input, select", function () {
+                            $('.modal').css({ position: 'absolute' });
+                            $(window).scrollTop(0);
+                        });
+                        $('.modal').on("blur", "input, select", function () {
+                            $('.modal').css({ position: 'fixed' });
+                        });
+                    }
+
                 });
 
             }
