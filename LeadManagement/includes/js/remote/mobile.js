@@ -67,11 +67,11 @@ define(['module', 'api', 'uimanager'], function (module, api, UIManager) {
         $('body').on('show.bs.modal', ".modal", function () {
             // Position modal absolute and bump it down to the scrollPosition
             $(this)
-                              .css({
-                                  position: 'absolute',
-                                  marginTop: $(window).scrollTop() + 'px',
-                                  bottom: 'auto'
-                              });
+                .css({
+                    position: 'absolute',
+                    marginTop: $(window).scrollTop() + 'px',
+                    bottom: 'auto'
+                });
 
             // Position backdrop absolute and make it span the entire page
             //
