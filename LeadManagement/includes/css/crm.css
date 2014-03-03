@@ -68,6 +68,8 @@
 
 .collapsing { -webkit-transition: height 0s ease; transition: height 0s ease; } /* overwrite the default transition duration for better performance on mobile device */
 
+body.modal-open { margin-right: 0px; }
+
 /* Log In */
 .login.box .box-header > div { margin: 1px; border: 1px solid #5AABE0; }
 .login.box .box-header .title { color: #FFF; font-size: 14px; text-transform: uppercase; text-shadow: none; }
