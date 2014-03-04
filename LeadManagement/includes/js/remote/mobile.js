@@ -95,7 +95,7 @@ define(['module', 'api', 'uimanager'], function (module, api, UIManager) {
         });
 
         $('body').on("mousedown", ".modal .close", function () {
-            console.log("hide");
+            //console.log("hide");
             $(".modal").modal('hide');
         });
 
