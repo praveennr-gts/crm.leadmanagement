@@ -7,7 +7,7 @@
         },
 
         render: function (options) {
-            this.$el.html(UIManager.getTemplate({ template: "master", data: options }));
+            this.$el.html(UIManager.getTemplate({ template: (device) ? "master_" + device.platform.toLowerCase() : "master", data: options}));
             var myview = "views/" + options.view;
 
             require([myview], function (View) {
