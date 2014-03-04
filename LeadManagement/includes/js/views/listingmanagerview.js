@@ -7,6 +7,9 @@ define(["uimanager", "api", "backbone"], function (UIManager, api) {
             this.selectedListingIds = [];
             this.leads = [];
             this.listingsLookup = [];
+            this.selectedFilters = {};
+            this.filtersLookup = null;
+            this.filterWizardDefaults = { "propertytype": "", "beds": "", "keyword": "", pricemin: "0", pricemax: "999000000", channel: "" };
             this.templates = [{ id: 0, name: "Default" },
             { id: 1, name: "For Sale" },
             { id: 2, name: "For Rent" },
@@ -17,13 +20,11 @@ define(["uimanager", "api", "backbone"], function (UIManager, api) {
             this.render(options);
         },
         render: function (options) {
-            console.log(options.isMobile);
+
             if (options.isMobile) {
-                console.log("in ismobile" + options.isMobile);
                 this.renderMobile(options);
             }
             else {
-
                 this.renderBrowser(options);
             }
 
@@ -49,13 +50,14 @@ define(["uimanager", "api", "backbone"], function (UIManager, api) {
                 "bAutoWidth": false,
                 "bLengthChange": false,
                 "oLanguage": { "sLoadingRecords": "<i class='icon-spinner icon-spin'></i><span> Loading...</span>",
-                    "sEmptyTable": "<i class='icon-spinner icon-spin'></i><span> Loading...</span>"
+                    "sEmptyTable": "<span> No records found ...</span>"
                 },
                 "sPaginationType": "full_numbers",
-                "sDom": "<\"table-header\"fl>t<\"table-footer\"ip>",
+                "sDom": "<\"table-header\">t<\"table-footer\"ip>",
                 "sAjaxSource": "",
                 "fnServerData": function (sSource, aoData, fnCallback) {
-                    api.getListings(function (result) {
+                    var data = $("#filters").data("filters");
+                    api.getListings(data, function (result) {
                         callback(result, fnCallback);
                     });
                 },
@@ -78,13 +80,13 @@ define(["uimanager", "api", "backbone"], function (UIManager, api) {
                 }
             });
 
-            //$("#myListings .table-header").append("<button class='btn btn-gold' style='margin:15px 0px;'><i class='icon-filter'></i> Filter Listings</button>")
-
+            $("#myListings .table-header").append("<button class='btn btn-gold'  style='margin:15px 0px;' id='btn_filter'><i class='icon-filter'></i> Filter Listings</button>");
+            $("#myListings .table-header").append("<span id='filters'/>");
             var onResize = function () { UIManager.resizeTables(myListings, [1, 3, 4, 5, 6]); };
             $(window).bind("resize", onResize);
             onResize();
 
-            this.initWizzard();
+            this.initDripEmailWizard();
             UIManager.formatView(this);
         },
 
@@ -98,6 +100,7 @@ define(["uimanager", "api", "backbone"], function (UIManager, api) {
             });
 
             var loadRowData = $.proxy(this.loadRowData, this);
+
             var callback = $.proxy(function (result, fnCallback) {
                 this.listingsLookup = result;
                 fnCallback({ "aaData": result });
@@ -108,13 +111,14 @@ define(["uimanager", "api", "backbone"], function (UIManager, api) {
                 "bAutoWidth": false,
                 "bLengthChange": false,
                 "oLanguage": { "sLoadingRecords": "<i class='icon-spinner icon-spin'></i><span> Loading...</span>",
-                    "sEmptyTable": "<i class='icon-spinner icon-spin'></i><span> Loading...</span>"
+                    "sEmptyTable": "<span> No records found ...</span>"
                 },
                 "sPaginationType": "full_numbers",
                 "sDom": "<\"table-header\"fl>t<\"table-footer\"ip>",
                 "sAjaxSource": "",
                 "fnServerData": function (sSource, aoData, fnCallback) {
-                    api.getListings(function (result) {
+                    var data = $("#filters").data("filters");
+                    api.getListings(data, function (result) {
                         callback(result, fnCallback);
                     });
                 },
@@ -132,10 +136,88 @@ define(["uimanager", "api", "backbone"], function (UIManager, api) {
                 }
             });
 
-            //$("#myListings .table-header").append("<button class='btn btn-gold' style='margin:15px 0px;'><i class='icon-filter'></i> Filter Listings</button>")
-
-            this.initWizzard();
+            $("#myListings .table-header").append("<button class='btn btn-gold' style='margin:15px 0px;'><i class='icon-filter'></i> Filter Listings</button>");
+            $("#myListings .table-header").append("<span id='filters' />");
+            this.initDripEmailWizard();
             UIManager.formatView(this);
+        },
+
+        filterDataCallback: function (filters) {
+
+            //remove defaults
+            for (key in this.filterWizardDefaults) {
+                if (filters[key] && filters[key] == this.filterWizardDefaults[key]) {
+                    delete filters[key];
+                }
+            }
+            this.selectedFilters = filters;
+            this.showSelectedFilters();
+            var oTable = $("#myListings table").dataTable();
+            oTable.fnReloadAjax();
+        },
+
+        showSelectedFilters: function () {
+            $("#filters").data("filters", this.selectedFilters);
+            $("#filters").html("");
+
+            for (key in this.selectedFilters) {
+                if (this.selectedFilters[key] != "") {
+                    var ele = $("<a />").data("filter", key + ":" + this.selectedFilters[key]).addClass("filter").attr("href", "javascript:void(0)").html("<i class='icon-remove'></i>");
+                    $("#filters").append(ele);
+
+                    var displayName = "";
+
+                    switch (key) {
+                        case "keyword":
+                        case "beds":
+                        case "baths":
+                        case "pricemin":
+                        case "pricemax":
+                            displayName = key.toUpperCase() + ":" + this.selectedFilters[key];
+                            break;
+                        default: //property types so far are coming from endeca
+                            displayName = this.getDisplayFilter(key, this.selectedFilters[key]);
+                            break;
+                    }
+
+                    $("#filters").append($('<span>' + displayName + '</span>'));
+                }
+
+            }
+        },
+        getDisplayFilter: function (key, value) {
+            var displayName = [];
+
+            $.each(this.filtersLookup[key], function (ind, filter) {
+                console.log(typeof value);
+                if (typeof value == "object") {
+                    $.each(value, function (i, ele) {
+                        if (filter.Value == ele)
+                            displayName.push(filter.Key);
+
+                    });
+                } else {
+                    if (filter.Value == value)
+                        displayName.push(filter.Key);
+                }
+            });
+
+            return key + " : " + displayName.join(", ");
+        },
+        removeFilter: function (e) {
+
+            var filter = $(e.target).closest(".filter").data("filter");
+            var kv = filter.split(":");
+            var filterkey = kv[0];
+
+            for (key in this.selectedFilters) {
+                if (key == filterkey) {
+                    delete this.selectedFilters[key];
+                }
+            }
+
+            this.filterDataCallback(this.selectedFilters);
+            //and refresh the table
         },
 
         loadRowData: function (nRow, aData, isMobile) {
@@ -178,10 +260,56 @@ define(["uimanager", "api", "backbone"], function (UIManager, api) {
             "click .icheck": "toggleCheck",
             "click .checkRow": "toggleCheckRow",
             "click #btn_drip": "dripEmailWizzard",
-            "click #btn_checkAll": "toggleCheckAll"
+            "click #btn_checkAll": "toggleCheckAll",
+            "click #btn_filter": "filterListingsWizard",
+            "click .filter": "removeFilter"
         },
 
-        initWizzard: function () {
+        initFilterListingsWizard: function () {
+            var options = { buttons: {
+                submitText: "Apply",
+                submittingText: "Applying..."
+            }
+            };
+
+            var wizardModal = UIManager.loadWizard("wizard-filter-listings", this.filtersLookup, options);
+
+            wizardModal.on("submit", $.proxy(function (wizard) {
+                var form = wizardModal.el.find("form");
+                var data = form.serializeObject();
+                wizard.submitSuccess();
+                wizard.hideButtons();
+                wizard.updateProgressBar(0);
+
+                wizard.reset();
+                wizard.hide();
+
+                this.filterDataCallback(data);
+            }, this));
+
+            return wizardModal;
+        },
+
+        filterListingsWizard: function (e) {
+            if (this.filtersLookup) {
+                var defaults = $.extend(this.filterWizardDefaults, this.selectedFilters);
+                var wizard = UIManager.getWizard("wizard-filter-listings", defaults);
+                wizard.show();
+            } else {
+                api.getSearchFilters($.proxy(function (result) {
+                    if (result.Status) {
+                        this.filtersLookup = {};
+
+                        for (key in result.Data)
+                            this.filtersLookup[key.replace(" ", "").toLowerCase()] = result.Data[key];
+
+                        this.initFilterListingsWizard().show();
+                    }
+                }, this));
+            }
+        },
+
+        initDripEmailWizard: function () {
             var options = {};
 
             //we are using proxy to be able to set the view's properties in the 
@@ -192,7 +320,7 @@ define(["uimanager", "api", "backbone"], function (UIManager, api) {
             api.getLeads({ "mode": 0 }, $.proxy(function (result) {
                 this.leads = result;
                 var context = { "leads": this.leads, templates: this.templates };
-                var wizardModal = UIManager.loadWizard("wizard-listing-picker", context);
+                var wizardModal = UIManager.loadWizard("wizard-drip-email", context);
                 wizardModal.on("submit", function (wizard) {
                     var form = $(".wizard-modal form");
                     var data = form.serializeObject();
@@ -273,7 +401,7 @@ define(["uimanager", "api", "backbone"], function (UIManager, api) {
 
         dripEmailWizzard: function (e) {
             if (this.selectedListingIds.length == 0) return;
-            var wizard = UIManager.getWizard("wizard-listing-picker");
+            var wizard = UIManager.getWizard("wizard-drip-email");
             //pass all settings to the wizard
             wizard.leads = this.leads;
             wizard.templates = this.templates;

@@ -43,8 +43,11 @@
         GetAgents, 
 
         ViewAll,
+        ViewFiltered,
         Detail,
         UpdateProfile,
+
+        GetSearchFilters,
        
         ReassignLead,
         AddLeadActivity,

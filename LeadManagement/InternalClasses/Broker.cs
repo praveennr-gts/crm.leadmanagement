@@ -119,6 +119,17 @@ namespace Gabriels.CRM.LeadManagement
                 string message = "";
                 switch (Action)
                 {
+                    case PageAction.GetSearchFilters :
+                        EndecaUtility.SetConnection(Website.IdWebsite);
+                        Dictionary<string, List<KeyValuePair<string, long>>> filters = EndecaUtility.GetWebsiteFilters(Website.IdWebsite,
+                                                                                   new List<string>
+                                                                                     {"Property Type", "Channel"});
+                        if(filters != null)
+                        {
+                            status = true;
+                        }
+                        return new ProcessActionResult { Status = status, Message = (status) ? "" : "Error Getting Search Filters", Data = filters};
+
                     case PageAction.UpdateProfile:
                         DataRow appUser = AuthenticationManager.UpdateAppUser(Email, Parameters.password,
                                                                               Parameters.facebookurl,
@@ -141,28 +152,28 @@ namespace Gabriels.CRM.LeadManagement
                             status = true;
                         }
                         message = (status) ? "" : "Error Creating Lead";
-                        return new ProcessActionResult(){Status=status, Message= message, Data = GetLead(idLead)};
+                        return new ProcessActionResult{Status=status, Message= message, Data = GetLead(idLead)};
                     case PageAction.Update:
                         status = LeadController.UpdateLead(Parameters.idlead, Parameters.name, Parameters.email, Parameters.phone, Parameters.comments, Parameters.leadstatus, Parameters.leadtype);
                         message = (status) ? "" : "Error Editing Lead";
-                        return new ProcessActionResult() { Status = status, Message = message, Data = GetLead(Parameters.idlead) };
+                        return new ProcessActionResult { Status = status, Message = message, Data = GetLead(Parameters.idlead) };
                     case PageAction.ReassignLead:
                         status = LeadController.ReassignAgentLead(Parameters.idlead, Parameters.idagent);
                         message = (status) ? "" : "Error Reassinging the Lead";
-                        return new ProcessActionResult() { Status = status, Message = message, Data = GetLead(Parameters.idlead) };
+                        return new ProcessActionResult{ Status = status, Message = message, Data = GetLead(Parameters.idlead) };
                     case PageAction.AddLeadActivity:
                         status = LeadController.AddLeadActivity(Parameters.idlead, Parameters.activitytype, Parameters.idagent,
                                              String.IsNullOrEmpty(Parameters.idrecord) ? "" : Parameters.idrecord,
                                              String.IsNullOrEmpty(Parameters.comments) ? "" : Parameters.comments);
                         message = (status) ? "" : "Error Adding Lead Activity";
-                        return new ProcessActionResult() { Status = status, Message = message, Data = GetLead(Parameters.idlead) };
+                        return new ProcessActionResult { Status = status, Message = message, Data = GetLead(Parameters.idlead) };
                 }
 
             }
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(new CRMException("Reassing Lead ", ex));
-                return new ProcessActionResult() { Status = false, Message = "Error Reassing the Lead" };
+                ExceptionLogger.LogException(new CRMException("ProcessAction ", ex));
+                return new ProcessActionResult() { Status = false, Message = "Error Process Action" };
                
             }
             return new ProcessActionResult() { Status = false, Message = "Error Process Action" };
@@ -210,6 +221,11 @@ namespace Gabriels.CRM.LeadManagement
         {
             return ListingController.GetBrokerActiveListings(this.EndecaBrokerId, this.Website);
         }
+        public List<Listing> GetFilteredListings(ActionParams Parameters)
+        {
+            return ListingController.GetBrokerFilteredListings(this.EndecaBrokerId, this.Website, Parameters);
+        }
+
         #endregion
         #region HelperMethod
 

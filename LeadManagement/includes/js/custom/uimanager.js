@@ -170,12 +170,20 @@
     };
 
     // Load existing wizards
-    UIManager.getWizard = function (name) {
+    UIManager.getWizard = function (name, defaults) {
         var wizardModal = modals[name];
+
+        if (defaults) {
+            console.log(wizardModal.el);
+            wizardModal.el.deserializeJSON(defaults);
+            wizardModal.el.find(".chzn-select").trigger("change");
+            $.uniform.update();
+        }
+
         return wizardModal;
     };
     // Load wizard from template and set it up
-    UIManager.loadWizard = function (name, context) {
+    UIManager.loadWizard = function (name, context, options) {
 
         var wizardModalHtml = getTemplateAjax({ template: name, data: context, path: "modals/" });
         var wizardModal = $(wizardModalHtml);
@@ -185,7 +193,7 @@
         wizardModal.find(".chzn-select").select2();
         wizardModal.find(".uniform").uniform();
 
-        wizardModal = wizardModal.wizard();
+        wizardModal = wizardModal.wizard(options);
         wizardModal.el.find("form").addClass("fill-up");
         modals[name] = wizardModal;
 

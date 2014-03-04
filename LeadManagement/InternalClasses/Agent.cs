@@ -37,6 +37,8 @@ namespace Gabriels.CRM.LeadManagement
         
         List<Lead> GetLeads(int Mode = 1, string IdLeads = null);
         List<Listing> GetListings();
+        List<Listing> GetFilteredListings(ActionParams Parameters);
+        
         Lead GetLead(int IdLead);
         Listing GetListing(string IdListing);
         List<LatestLeadMessage> GetLatestLeadMessage();
@@ -155,6 +157,15 @@ namespace Gabriels.CRM.LeadManagement
                 string message = "";
                 switch (Action)
                 {
+                    case PageAction.GetSearchFilters:
+                        EndecaUtility.SetConnection(Website.IdWebsite);
+                        Dictionary<string, List<KeyValuePair<string, long>>> filters = EndecaUtility.GetWebsiteFilters(Website.IdWebsite,
+                                                                                   new List<string> { "Property Type", "Channel" });
+                        if (filters != null)
+                        {
+                            status = true;
+                        }
+                    return new ProcessActionResult { Status = status, Message = (status) ? "" : "Error Getting Search Filters", Data = filters };
                     case PageAction.UpdateProfile:
                         DataRow appUser = AuthenticationManager.UpdateAppUser(Email, Parameters.password,
                                                                               Parameters.facebookurl,
@@ -245,6 +256,11 @@ namespace Gabriels.CRM.LeadManagement
         {
             return ListingController.GetAgentActiveListings(this.EndecaAgentId, this.Website);
         }
+        public List<Listing> GetFilteredListings(ActionParams Parameters)
+        {
+            return ListingController.GetAgentFilteredListings(this.EndecaAgentId, this.Website, Parameters);
+        }
+
         public List<Listing> GetListingsByIds(string Ids)
         {
             return ListingController.GetListingsByIds(Ids, this._Website.WebsiteUrl);

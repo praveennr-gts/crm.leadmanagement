@@ -38,5 +38,14 @@
         public string platform { get; set; }
         public string idregistration { get; set; }
 
+        //filtering criteria
+        public string keyword { get; set; }
+        public string channel { get; set; }
+        public string propertytype { get; set; }
+        public string pricemin { get; set; }
+        public string pricemax { get; set; }
+        public string beds { get; set; }   //if to use as refinement declare as long - changes must be added in listingcontroller
+        public string baths { get; set; }
+
     }
 }

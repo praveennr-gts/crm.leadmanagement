@@ -450,9 +450,9 @@ namespace Gabriels.CRM.LeadManagement
                            {
                                ContactListing cL = contactListings.FirstOrDefault(L => L.IdRecord == Convert.ToString(record["IdListing"]));
                                if (cL != null)
-                                   cL.PropertyThumbnail = (!String.IsNullOrEmpty(record["PropertyThumbnail"]))
-                                                              ? Convert.ToString(record["PropertyThumbnail"])
-                                                              : "";
+                                   cL.PropertyThumbnail = (!record.ContainsKey("PropertyThumbnail"))
+                                                              ? ""
+                                                              : Convert.ToString(record["PropertyThumbnail"]);
                            }
                     }
                   

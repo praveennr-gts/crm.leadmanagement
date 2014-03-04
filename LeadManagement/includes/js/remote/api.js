@@ -29,11 +29,11 @@ define(['module'], function (module) {
     };
 
     api.getUserName = function () {
-        return userDetail.Name;
+        return (userDetail) ? userDetail.Name : null;
     };
 
     api.getUserType = function () {
-        return userDetail.UserType;
+        return (userDetail) ? userDetail.UserType : null;
     };
 
     api.getUserDetail = function (callback) {
@@ -43,7 +43,7 @@ define(['module'], function (module) {
             apiRequest("/ajax/user.aspx", "Detail", {}, function (result) {
                 userDetail = result;
                 callback(result);
-            });   
+            });
         }
     };
 
@@ -75,7 +75,7 @@ define(['module'], function (module) {
             callback(result);
         });
     };
-    
+
     api.forgotPassword = function (formData, callback) {
         apiRequest("/ajax/auth.aspx", "ForgotPassword", formData, callback);
     };
@@ -108,9 +108,19 @@ define(['module'], function (module) {
         apiRequest("/ajax/leads.aspx", "ViewAll", params, callback);
     };
 
-    api.getListings = function (callback) {
-        apiRequest("/ajax/listings.aspx", "ViewAll", {}, callback);
+    api.getListings = function (formData, callback) {
+        if (formData == null) {
+            apiRequest("/ajax/listings.aspx", "ViewAll", {}, callback);
+        } else {
+            var filters = {};
+            $.each(formData, function (key, value) {
+                filters[key] = (typeof (value) == "object") ? value.join(",") : value;
+            });
+            apiRequest("/ajax/listings.aspx", "ViewFiltered", filters, callback);
+        }
+
     };
+
 
     api.getLeadDetail = function (idLead, callback) {
         apiRequest("/ajax/leads.aspx", "Detail", { "idlead": idLead }, callback);
@@ -151,10 +161,12 @@ define(['module'], function (module) {
     };
 
     api.addLeadActivity = function (idLead, idAgent, formData, callback) {
-        var params = $.extend({}, { "idlead": idLead, "idagent": idAgent }, formData);
+        var params = $.extend({}, { "idlead": idLead, "idagent": idAgent }, formData, { "test": 0 });
         apiRequest("/ajax/leads.aspx", "AddLeadActivity", params, callback);
     };
-
+    api.getSearchFilters = function (callback) {
+        apiRequest("/ajax/listings.aspx", "GetSearchFilters", {}, callback);
+    };
     api.logCall = function (idLead, idAgent, callback) {
 
         var comments = "";
@@ -176,9 +188,9 @@ define(['module'], function (module) {
             method: "POST",
             dataType: "json",
             data: {
+                "token": accessToken,
                 "action": action,
-                "params": JSON.stringify(params),
-                "token": accessToken
+                "params": JSON.stringify(params)
             }
         }).success(function (result) {
             callback(result);

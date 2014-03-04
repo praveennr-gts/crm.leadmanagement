@@ -50,7 +50,7 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
                     "sDom": "<\"table-header\"fl>t<\"table-footer\"ip>",
                     "sAjaxSource": "",
                     "fnServerData": function (sSource, aoData, fnCallback) {
-                        api.getListings(function (result) {
+                        api.getListings({}, function (result) {
                             fnCallback({ "aaData": result });
                         });
                     },

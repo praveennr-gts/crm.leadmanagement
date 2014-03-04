@@ -24,10 +24,28 @@ namespace LeadManagement.Includes.ajax
                         returnValue = LeadManagementHelper.Serialize(mylistings.ToArray());
                         break;
                     }
-                    case PageAction.Detail:
+                    case PageAction.ViewFiltered:
+                    {
+                        List<Listing> mylistings = curLoginUser.GetFilteredListings(ActionParameters);
+                        //reset comments long - we dont need them on frontend 
+
+                        foreach (Listing listing in mylistings)
+                        {
+                            listing.CommentsLong = "";
+                        }
+                        returnValue = LeadManagementHelper.Serialize(mylistings.ToArray());
+                        break;
+                    }
+                case PageAction.Detail:
                     {
                         Listing listing = curLoginUser.GetListing(ActionParameters.idlisting);
                         returnValue = LeadManagementHelper.Serialize(listing);
+                        break;
+                    }
+                case PageAction.GetSearchFilters:
+                    {
+                        ProcessActionResult filters = curLoginUser.ProcessAction(PageAction.GetSearchFilters, null);
+                        returnValue = LeadManagementHelper.Serialize(filters);
                         break;
                     }
 

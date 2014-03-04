@@ -16,7 +16,9 @@ namespace Gabriels.CRM.LeadManagement
             if (curLoginUser == null)
             {
                 //set error 503
+                ExceptionLogger.LogException(new CRMException("BaseAjaxPage init user is null"));
                 HandleError((int) HttpStatusCode.ServiceUnavailable, "Unauthorized");
+
             }
         }
        

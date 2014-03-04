@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Net;
 using System.Threading;
+using Gabriels.CRM.LeadCore.Exceptions;
 using Gabriels.CRM.LeadManagement;
 
 namespace LeadManagement.Includes.ajax
@@ -39,8 +40,9 @@ namespace LeadManagement.Includes.ajax
                         }
                     case PageAction.AddLeadActivity:
                     case PageAction.AddLeadNotes:
+                        try
                         {
-                            Lead lead = curLoginUser.GetLead(ActionParameters.idlead);
+                                                     Lead lead = curLoginUser.GetLead(ActionParameters.idlead);
                             KeyValuePair<string, string> kvpIdName =
                                        curLoginUser.Agents.FindAll(A => A.Key == ActionParameters.idagent).FirstOrDefault();
                             
@@ -51,10 +53,13 @@ namespace LeadManagement.Includes.ajax
                             }
 
                             ProcessActionResult actionResult = curLoginUser.ProcessAction(PageAction.AddLeadActivity, ActionParameters);
-                            returnValue = LeadManagementHelper.Serialize(actionResult);
-                            break;
+                            returnValue = LeadManagementHelper.Serialize(actionResult);   
                         }
-
+                    catch(Exception ex)
+                    {
+                        ExceptionLogger.LogException(new CRMException("lead add note", ex));
+                    }
+                        break;
                     case PageAction.Detail:
                         {
                             if (ActionParameters.idlead > 0)
