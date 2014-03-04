@@ -1,3 +1,42 @@
-﻿body.modal-open { margin-right: 0px; } /* Remove 'margin-right' on body.modal-open for mobile devices */
+﻿/* Remove 'margin-right' on body.modal-open for mobile devices */
+body.modal-open { margin-right: 0px; } 
 
-.modal-header .close { padding: 5px; margin-top: -5px; } /* Enlarge modal close button for easy click */
+/* Enlarge modal close button for easy click */
+.modal-header .close { padding: 5px; margin-top: -5px; } 
+
+/* Only for IOS devices */
+#ios-footer.navbar { min-height: initial; width: 100%; }
+
+    #ios-footer .btn.btn-default { 	
+        background: #004587; /* Old browsers */
+	    background: -moz-linear-gradient(top,  #004587 0%, #004587 23%, #002c61 100%); /* FF3.6+ */
+	    background: -webkit-gradient(linear, left top, left bottom, color-stop(0%,#004587), color-stop(23%,#004587), color-stop(100%,#002c61)); /* Chrome,Safari4+ */
+	    background: -webkit-linear-gradient(top,  #004587 0%,#004587 23%,#002c61 100%); /* Chrome10+,Safari5.1+ */
+	    background: -o-linear-gradient(top,  #004587 0%,#004587 23%,#002c61 100%); /* Opera 11.10+ */
+	    background: -ms-linear-gradient(top,  #004587 0%,#004587 23%,#002c61 100%); /* IE10+ */
+	    background: linear-gradient(to bottom,  #004587 0%,#004587 23%,#002c61 100%); /* W3C */
+	    filter: progid:DXImageTransform.Microsoft.gradient( startColorstr='#004587', endColorstr='#002c61',GradientType=0 ); /* IE6-9 */ 
+        box-shadow: none;
+        color: #DEDEDE;
+        border-width: medium medium medium 1px;
+        border-style: none none none solid;
+        border-color: transparent transparent transparent #1F63A4;
+        font-size: 10px;
+        }
+
+    #ios-footer .btn.btn-default.active, #ios-footer .btn.btn-default:hover {
+        background: #e6e6e6;
+        background-image: -webkit-gradient(linear, 50% 0%, 50% 100%, color-stop(0%, #fdfdfd), color-stop(100%, #e6e6e6));
+        background-image: -webkit-linear-gradient(top, #fdfdfd, #e6e6e6);
+        background-image: -moz-linear-gradient(top, #fdfdfd, #e6e6e6);
+        background-image: -o-linear-gradient(top, #fdfdfd, #e6e6e6);
+        background-image: linear-gradient(top, #fdfdfd, #e6e6e6);
+        -webkit-transition: box-shadow 0.05s ease-in-out;
+        -moz-transition: box-shadow 0.05s ease-in-out;
+        -o-transition: box-shadow 0.05s ease-in-out;
+        transition: box-shadow 0.05s ease-in-out; 
+        color: #686868;
+        }
+
+    #ios-footer .btn.btn-default:first-child { border-left: medium none; }
+    #ios-footer .btn i { display: block; }

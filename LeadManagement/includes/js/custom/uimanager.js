@@ -11,15 +11,9 @@
             checkboxClass: 'icheckbox_flat-aero',
             radioClass: 'iradio_flat-aero'
         });
-
-        var activeOpt = $.trim($("#breadcrumbs > div:eq(1)").text());
-        $(".primary-sidebar ul li").each(function () {
-            var a = $.trim($(this).text());
-            if (a == activeOpt) { $(this).addClass("active"); }
-        });
     };
 
-    UIManager.setupNavbar = function (view) {
+    UIManager.setupNavbar = function (view, name) {
 
         $("#Logout").on("click", function () {
             api.logoutUser(function (result) {
@@ -54,7 +48,7 @@
             });
         });
 
-        $(".primary-sidebar li a").click(function () {
+        $(".primary-sidebar li a, #ios-footer .btn-group a.link").click(function () {
             var view = $(this).data("ref");
             UIManager.navigateTo(view);
         });
@@ -63,6 +57,16 @@
             view.$(".show-browser").remove();
         else
             view.$(".show-mobile").remove();
+
+        $(".primary-sidebar ul li a").each(function () {
+            var a = $(this).data("ref");
+            if (name == (a + "view")) { $(this).closest("li").addClass("active"); }
+        });
+
+        $("#ios-footer .btn-group a.link").each(function () {
+            var a = $(this).data("ref");
+            if (name == (a + "view")) { $(this).addClass("active"); }
+        });
 
         UIManager.subview = view;
     };
