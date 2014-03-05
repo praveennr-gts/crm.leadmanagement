@@ -1,5 +1,4 @@
-﻿{{^isMobile}}
-<nav class="navbar navbar-default navbar-inverse navbar-static-top" role="navigation">
+﻿<nav class="navbar navbar-default navbar-inverse navbar-static-top" role="navigation">
 <div class="clearfix">
     <!-- Brand and toggle get grouped for better mobile display -->
 {{#curUser}} 
@@ -89,5 +88,3 @@
     
 </div>
 {{/curUser}}
-
-{{/isMobile}}
