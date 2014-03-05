@@ -63,7 +63,7 @@
         });
 
         $("#ios-footer .btn-group a.link").each(function () {
-            $(this)[ name == ($(this).data("ref") + "view") ? 'addClass': 'removeClass']("active");
+            if (name == ($(this).data("ref") + "view")) $(this).addClass("active");
         });
 
         UIManager.subview = view;
