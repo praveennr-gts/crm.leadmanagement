@@ -21,10 +21,11 @@ body.modal-open { margin-right: 0px; }
         border-width: medium medium medium 1px;
         border-style: none none none solid;
         border-color: transparent transparent transparent #1F63A4;
-        font-size: 10px;
+        font-size: 9px;
+        padding: 6px;
         }
 
-    #ios-footer .btn.btn-default.active, #ios-footer .btn.btn-default:hover {
+    #ios-footer .btn.btn-default.active {
         background: #e6e6e6;
         background-image: -webkit-gradient(linear, 50% 0%, 50% 100%, color-stop(0%, #fdfdfd), color-stop(100%, #e6e6e6));
         background-image: -webkit-linear-gradient(top, #fdfdfd, #e6e6e6);

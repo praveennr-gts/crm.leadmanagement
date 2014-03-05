@@ -59,13 +59,11 @@
             view.$(".show-mobile").remove();
 
         $(".primary-sidebar ul li a").each(function () {
-            var a = $(this).data("ref");
-            if (name == (a + "view")) { $(this).closest("li").addClass("active"); }
+            if (name == ($(this).data("ref") + "view")) $(this).closest("li").addClass("active");
         });
 
         $("#ios-footer .btn-group a.link").each(function () {
-            var a = $(this).data("ref");
-            if (name == (a + "view")) { $(this).addClass("active"); }
+            $(this)[ name == ($(this).data("ref") + "view") ? 'addClass': 'removeClass']("active");
         });
 
         UIManager.subview = view;

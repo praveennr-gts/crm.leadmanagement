@@ -8,7 +8,6 @@
 
         render: function (options) {
             this.$el.html(UIManager.getTemplate({ template: (typeof device === 'undefined') ? "master" : "master_" + device.platform.toLowerCase(), data: options }));
-            alert(device.platform);
             var myview = "views/" + options.view;
 
             require([myview], function (View) {
