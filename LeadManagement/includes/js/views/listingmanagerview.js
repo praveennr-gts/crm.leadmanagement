@@ -136,8 +136,6 @@ define(["uimanager", "api", "backbone"], function (UIManager, api) {
                 }
             });
 
-            $("#myListings .table-header").append("<button class='btn btn-gold' style='margin:15px 0px;'><i class='icon-filter'></i> Filter Listings</button>");
-            $("#myListings .table-header").append("<span id='filters' />");
             this.initDripEmailWizard();
             UIManager.formatView(this);
         },
