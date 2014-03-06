@@ -10,15 +10,16 @@ define(["uimanager", "api", "backbone"], function (UIManager, api) {
             this.selectedFilters = {};
             this.filtersLookup = null;
             this.filterWizardDefaults = { "location": "", "propertytype": "", "beds": "", baths: "", "keyword": "", pricemin: "0", pricemax: "999000000", channel: "" };
-            this.templates = [{ id: 0, name: "Default" },
-            this.PriceSales = [0, 100000, 200000, 250000, 300000, 350000, 400000, 450000, 500000, 550000, 600000, 650000, 700000, 750000, 800000, 850000, 900000, 950000, 1000000, 2000000, 3000000, 4000000, 5000000, 6000000, 7000000, 8000000, 9000000, 10000000, 100000000, 999000000],
-
-            { id: 1, name: "For Sale" },
-            { id: 2, name: "For Rent" },
-            { id: 3, name: "Just Listed" },
-            { id: 4, name: "Open House" },
-            { id: 5, name: "Price Reduced"}];
-
+            this.templates = [  { id: 0, name: "Default" },
+                                { id: 1, name: "For Sale" },
+                                { id: 2, name: "For Rent" },
+                                { id: 3, name: "Just Listed" },
+                                { id: 4, name: "Open House" },
+                                { id: 5, name: "Price Reduced"}];
+            
+            this.priceLookup = [0, 500, 1000, 1500, 2000, 2500, 3000, 3500, 4000, 5000, 6000, 7000, 8000, 9000, 10000, 100000, 200000, 250000, 300000, 350000, 400000, 450000, 500000, 550000, 600000, 650000, 700000, 750000, 800000, 850000, 900000, 950000, 1000000, 2000000, 3000000, 4000000, 5000000, 6000000, 7000000, 8000000, 9000000, 10000000, 100000000, 999000000],
+            
+            
             this.render(options);
         },
 
@@ -33,7 +34,14 @@ define(["uimanager", "api", "backbone"], function (UIManager, api) {
 
             return this;
         },
-
+        events: {
+            "click .icheck": "toggleCheck",
+            "click .checkRow": "toggleCheckRow",
+            "click #btn_drip": "dripEmailWizzard",
+            "click #btn_checkAll": "toggleCheckAll",
+            "click #btn_filter": "showFilterListingsWizard",
+            "click .filter": "removeFilter"
+        },
         renderBrowser: function (options) {
 
             this.$el.html(UIManager.getTemplate({ template: "listingmanager", data: options }));
@@ -91,7 +99,6 @@ define(["uimanager", "api", "backbone"], function (UIManager, api) {
             onResize();
 
             this.initDripEmailWizard();
-            //this.setAutocomplete();
             UIManager.formatView(this);
         },
 
@@ -144,121 +151,7 @@ define(["uimanager", "api", "backbone"], function (UIManager, api) {
             this.initDripEmailWizard();
             UIManager.formatView(this);
         },
-
-        setAutocomplete: function () {
-
-            var callback = $.proxy(function (e, ui) {
-                var locationLookup = new Array();
-                locationLookup.push({ Key: ui.item.label, Value: ui.item.id });
-                this.filtersLookup["location"] = locationLookup;
-                this.selectedFilters["location"] = ui.item.id;
-            }, this);
-
-            $("#location").autocomplete({
-                source: function (request, response) {
-                    api.getSuggest(request.term, function (data) {
-                        response($.map(data, function (item) {
-                            return {
-                                label: item.Key,
-                                value: item.Key,
-                                id: item.Value
-                            };
-                        }));
-                    });
-                },
-                minLength: 3,
-                select: function (e, ui) {
-                    callback(e, ui);
-                }
-            });
-
-            $("#location").autocomplete("option", "appendTo", ".wizard-filter-listings");
-        },
-
-        filterDataCallback: function (filters) {
-            //remove defaults
-            if (typeof this.selectedFilters["location"] != "undefined") {
-                filters = $.extend(filters, { location: this.selectedFilters["location"] });
-            }
-
-            for (key in this.filterWizardDefaults) {
-                if (filters[key] == this.filterWizardDefaults[key]) {
-                    delete filters[key];
-                }
-            }
-
-            this.selectedFilters = filters;
-            this.showSelectedFilters();
-            var oTable = $("#myListings table").dataTable();
-            oTable.fnReloadAjax();
-        },
-
-        showSelectedFilters: function () {
-            $("#filters").data("filters", this.selectedFilters);
-            $("#filters").html("");
-
-            for (key in this.selectedFilters) {
-                if (this.selectedFilters[key] != "") {
-                    var ele = $("<a />").data("filter", key + ":" + this.selectedFilters[key]).addClass("filter").attr("href", "javascript:void(0)").html("<i class='icon-remove'></i>");
-                    $("#filters").append(ele);
-
-                    var displayName = "";
-
-                    switch (key) {
-                        case "keyword":
-                        case "beds":
-                        case "baths":
-                        case "pricemin":
-                        case "pricemax":
-                            displayName = key.toUpperCase() + ":" + this.selectedFilters[key];
-                            break;
-                        default: //property types so far are coming from endeca
-                            displayName = key.toUpperCase() + " : " + this.getDisplayFilter(key, this.selectedFilters[key]);
-                            break;
-                    }
-
-                    $("#filters").append($('<span>' + displayName + '</span>'));
-                }
-
-            }
-        },
-
-        getDisplayFilter: function (key, value) {
-            var displayName = [];
-
-            $.each(this.filtersLookup[key], function (ind, filter) {
-
-                if (typeof value == "object") {
-                    $.each(value, function (i, ele) {
-                        if (filter.Value == ele)
-                            displayName.push(filter.Key);
-
-                    });
-                } else {
-                    if (filter.Value == value)
-                        displayName.push(filter.Key);
-                }
-            });
-            return displayName.join(", ");
-            //return key + " : " + displayName.join(", ");
-        },
-
-        removeFilter: function (e) {
-
-            var filter = $(e.target).closest(".filter").data("filter");
-            var kv = filter.split(":");
-            var filterkey = kv[0];
-
-            for (key in this.selectedFilters) {
-                if (key == filterkey) {
-                    delete this.selectedFilters[key];
-                }
-            }
-
-            this.filterDataCallback(this.selectedFilters);
-            //and refresh the table
-        },
-
+        
         loadRowData: function (nRow, aData, isMobile) {
             var checked = "";
 
@@ -294,65 +187,7 @@ define(["uimanager", "api", "backbone"], function (UIManager, api) {
 
             }
         },
-
-        events: {
-            "click .icheck": "toggleCheck",
-            "click .checkRow": "toggleCheckRow",
-            "click #btn_drip": "dripEmailWizzard",
-            "click #btn_checkAll": "toggleCheckAll",
-            "click #btn_filter": "showFilterListingsWizard",
-            "click .filter": "removeFilter"
-        },
-
-        setPriceSlider: function () {
-
-            var slide = $.proxy(function (event, ui) {
-                return $("#display-price").html(this.nFormatter(this.PriceSales[ui.values[0]]) + "-" + this.nFormatter(this.PriceSales[ui.values[1]]));
-            }, this);
-
-            var stop = $.proxy(function (event, ui) {
-                $("#pricemin").val(this.PriceSales[ui.values[0]]);
-                $("#pricemax").val(this.PriceSales[ui.values[1]]);
-            }, this);
-
-            var max = this.PriceSales.length - 1;
-
-            $(".ranged-slider-ui.normal").slider({
-                range: true,
-                min: 0,
-                max: max,
-                step: 1,
-                values: [0, max],
-                slide: function (event, ui) {
-                    slide(event, ui);
-                },
-                stop: function (event, ui) {
-                    stop(event, ui);
-                },
-                change: function (event, ui) {
-                }
-            });
-
-            $("#display-price").html(this.nFormatter($("#pricemin").val()) + "-" + this.nFormatter($("#pricemax").val()));
-        },
-
-        nFormatter: function (num) {
-
-            if (Number(num) == NaN) return num;
-            if (num == 0) return num;
-            if (num >= 1000000000) {
-                return (num / 1000000000).toFixed(1) + 'G';
-            }
-            if (num >= 1000000) {
-                return (num / 1000000).toFixed(1) + 'M';
-            }
-            if (num >= 1000) {
-                return (num / 1000).toFixed(1) + 'K';
-            }
-            return num;
-
-        },
-
+        //FUNCTIONS RELATED TO FILTER WIZARD
         initFilterListingsWizard: function () {
             var options = { buttons: {
                 submitText: "Apply",
@@ -378,7 +213,6 @@ define(["uimanager", "api", "backbone"], function (UIManager, api) {
 
             return wizardModal;
         },
-
         showFilterListingsWizard: function (e) {
             if (this.filtersLookup) {
                 var location = "";
@@ -399,8 +233,8 @@ define(["uimanager", "api", "backbone"], function (UIManager, api) {
                 $("#display-price").html(this.nFormatter($("#pricemin").val()) + "-" + this.nFormatter($("#pricemax").val()));
 
                 var min = 0;
-                var max = this.PriceSales.length - 1;
-                $.each(this.PriceSales, function (ind, value) {
+                var max = this.priceLookup.length - 1;
+                $.each(this.priceLookup, function (ind, value) {
                     if (value == $("#pricemin").val()) {
                         min = ind;
                     }
@@ -416,13 +250,173 @@ define(["uimanager", "api", "backbone"], function (UIManager, api) {
                         for (key in result.Data)
                             this.filtersLookup[key.replace(" ", "").toLowerCase()] = result.Data[key];
                         this.initFilterListingsWizard().show();
-                        this.setAutocomplete();
+                        this.setLocationAutocomplete();
                         this.setPriceSlider();
                     }
-                }, this));                
+                }, this));
             }
         },
+        setLocationAutocomplete: function () {
 
+            var callback = $.proxy(function (e, ui) {
+                var locationLookup = new Array();
+                locationLookup.push({ Key: ui.item.label, Value: ui.item.id });
+                this.filtersLookup["location"] = locationLookup;
+                this.selectedFilters["location"] = ui.item.id;
+            }, this);
+
+            $("#location").autocomplete({
+                source: function (request, response) {
+                    api.getSuggest(request.term, function (data) {
+                        response($.map(data, function (item) {
+                            return {
+                                label: item.Key,
+                                value: item.Key,
+                                id: item.Value
+                            };
+                        }));
+                    });
+                },
+                minLength: 3,
+                select: function (e, ui) {
+                    callback(e, ui);
+                }
+            });
+
+            $("#location").autocomplete("option", "appendTo", ".wizard-filter-listings");
+        },
+        setPriceSlider: function () {
+
+            var slide = $.proxy(function (event, ui) {
+                return $("#display-price").html(this.nFormatter(this.priceLookup[ui.values[0]]) + "-" + this.nFormatter(this.priceLookup[ui.values[1]]));
+            }, this);
+
+            var stop = $.proxy(function (event, ui) {
+                $("#pricemin").val(this.priceLookup[ui.values[0]]);
+                $("#pricemax").val(this.priceLookup[ui.values[1]]);
+            }, this);
+
+            var max = this.priceLookup.length - 1;
+
+            $(".ranged-slider-ui.normal").slider({
+                range: true,
+                min: 0,
+                max: max,
+                step: 1,
+                values: [0, max],
+                slide: function (event, ui) {
+                    slide(event, ui);
+                },
+                stop: function (event, ui) {
+                    stop(event, ui);
+                },
+                change: function (event, ui) {
+                }
+            });
+
+            $("#display-price").html(this.nFormatter($("#pricemin").val()) + "-" + this.nFormatter($("#pricemax").val()));
+        },
+        
+        filterDataCallback: function (filters) {
+            //remove defaults
+            if (typeof this.selectedFilters["location"] != "undefined") {
+                filters = $.extend(filters, { location: this.selectedFilters["location"] });
+            }
+
+            for (key in this.filterWizardDefaults) {
+                if (filters[key] == this.filterWizardDefaults[key]) {
+                    delete filters[key];
+                }
+            }
+
+            this.selectedFilters = filters;
+            this.showSelectedFilters();
+            var oTable = $("#myListings table").dataTable();
+            oTable.fnReloadAjax();
+        },
+
+        showSelectedFilters: function () {
+            $("#filters").data("filters", this.selectedFilters);
+            $("#filters").html("");
+
+            for (key in this.selectedFilters) {
+                if (this.selectedFilters[key] != "") {
+                    var ele = $("<a />").data("filter", key + ":" + this.selectedFilters[key]).addClass("filter").attr("href", "javascript:void(0)").html("<i class='icon-remove'></i>");
+                    $("#filters").append(ele);
+
+                    var displayName = "";
+
+                    switch (key) {
+                        case "keyword":
+                        case "beds":
+                        case "baths":
+                            displayName = key.toUpperCase() + " : " + this.selectedFilters[key];
+                            break;
+                        case "pricemin":
+                        case "pricemax":
+                            displayName = key.toUpperCase() + " : " + this.nFormatter(this.selectedFilters[key]);
+                            break;
+                        default: //property types so far are coming from endeca
+                            displayName = key.toUpperCase() + " : " + this.getDisplayFilter(key, this.selectedFilters[key]);
+                            break;
+                    }
+
+                    $("#filters").append($('<span>' + displayName + '</span>'));
+                }
+
+            }
+        },
+        getDisplayFilter: function (key, value) {
+            var displayName = [];
+
+            $.each(this.filtersLookup[key], function (ind, filter) {
+
+                if (typeof value == "object") {
+                    $.each(value, function (i, ele) {
+                        if (filter.Value == ele)
+                            displayName.push(filter.Key);
+
+                    });
+                } else {
+                    if (filter.Value == value)
+                        displayName.push(filter.Key);
+                }
+            });
+            return displayName.join(", ");
+            //return key + " : " + displayName.join(", ");
+        },
+        removeFilter: function (e) {
+
+            var filter = $(e.target).closest(".filter").data("filter");
+            var kv = filter.split(":");
+            var filterkey = kv[0];
+
+            for (key in this.selectedFilters) {
+                if (key == filterkey) {
+                    delete this.selectedFilters[key];
+                }
+            }
+
+            this.filterDataCallback(this.selectedFilters);
+            //and refresh the table
+        },
+        nFormatter: function (num) {
+
+            if (Number(num) == NaN) return num;
+            if (num == 0) return "$" + num;
+            if (num == 999000000) {
+                return "Max";
+            }
+            if (num >= 1000000) {
+                return "$" + (num / 1000000).toFixed(1) + 'M';
+            }
+            if (num >= 1000) {
+                return "$" + (num / 1000).toFixed(1) + 'K';
+            }
+            return "$" + num;
+
+        },
+        //FUNCTIONS RELATED TO DRIP EMAIL WIZARD
         initDripEmailWizard: function () {
             var options = {};
 
