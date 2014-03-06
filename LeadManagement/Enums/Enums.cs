@@ -48,6 +48,7 @@
         UpdateProfile,
 
         GetSearchFilters,
+        GetSuggest,
        
         ReassignLead,
         AddLeadActivity,

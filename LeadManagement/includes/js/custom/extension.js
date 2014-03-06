@@ -19,7 +19,7 @@ $.fn.deserializeJSON = function (json) {
         var o = this.find("[name='" + key + "']");
         if (o) o.val(json[key]);
         if (o.attr("type") == "checkbox") o.prop("checked", true);
-    }
+     }
 };
 
 

@@ -20,6 +20,7 @@ namespace Gabriels.CRM.LeadManagement
     {
         string Token { get; }
         string Name { get; }
+        KeyValuePair<string, string> Country { get; }
         string IdUser { get; }
         int IdAccount { get;  }
         UserType UserType { get; }
@@ -70,6 +71,16 @@ namespace Gabriels.CRM.LeadManagement
         {
             get { return !_EneAgent.ContainsKey("Agent1Name") ? "" : Convert.ToString(_EneAgent["Agent1Name"]); }
 
+        }
+
+        KeyValuePair<string, string> LoginUser.Country
+        {
+           get { return !_EneAgent.ContainsKey("AddrCountry") ? new KeyValuePair<string, string>() : new KeyValuePair<string, string>(Convert.ToString(_EneAgent["AddrCountry"]).Split(':')[0], Convert.ToString(_EneAgent["AddrCountry"]).Split(':')[1]); }
+        }
+
+        public KeyValuePair<string, int> Country
+        {
+            get { throw new NotImplementedException(); }
         }
 
         public string Email { get; set; }

@@ -40,6 +40,7 @@
 
         //filtering criteria
         public string keyword { get; set; }
+        public string location { get; set;  }
         public string channel { get; set; }
         public string propertytype { get; set; }
         public string pricemin { get; set; }

@@ -67,6 +67,11 @@ namespace Gabriels.CRM.LeadManagement
             get { return !_EneBroker.ContainsKey("BrokerName") ? "" : Convert.ToString(_EneBroker["BrokerName"]); }
         }
 
+        public KeyValuePair<string, string> Country
+        {
+            get { return !_EneBroker.ContainsKey("AddrCountry") ? new KeyValuePair<string, string>() : new KeyValuePair<string, string>(Convert.ToString(_EneBroker["AddrCountry"]).Split(':')[0], Convert.ToString(_EneBroker["AddrCountry"]).Split(':')[1]); }
+        }
+
         public string Email { get; set; }
         public string FacebookUrl { get; set; }
         public string TwitterUrl { get; set; }
@@ -110,6 +115,7 @@ namespace Gabriels.CRM.LeadManagement
         {
             return _EneBroker.Count > 0;
         }
+       
         #region ProcessAction
         public ProcessActionResult ProcessAction(PageAction Action, ActionParams Parameters)
         {
@@ -227,6 +233,7 @@ namespace Gabriels.CRM.LeadManagement
         }
 
         #endregion
+
         #region HelperMethod
 
         private List<KeyValuePair<string, string>> GetAgents()
@@ -235,7 +242,7 @@ namespace Gabriels.CRM.LeadManagement
             if (this.Exists())
             {
                 EndecaUtility.SetConnection(Website.IdWebsite);
-                List<Dictionary<string, string>> eneResult = EndecaUtility.GetBrokerAgents(this.EndecaBrokerId, new List<string>
+                IEnumerable<Dictionary<string, string>> eneResult = EndecaUtility.GetBrokerAgents(this.EndecaBrokerId, new List<string>
                                                                  {
                                                                      "AdvertiserListingURL",
                                                                      "AdvertiserName",

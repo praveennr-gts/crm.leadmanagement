@@ -48,6 +48,7 @@
 <div class="container">
     
     <div class="box">
+        <!--<input type="text" id="location" value="" allowdefault="false"></input>-->
         <div class="box-header">
             <span class="title">Active Listings</span>
         </div>
@@ -62,18 +63,18 @@
                             <th><div>Address</div></th>
                         </tr>
                     </thead>
-					{{/isMobile}}
+                    {{/isMobile}}
                     {{^isMobile}}
                     <thead class="show-browser">
                         <th><input type="checkbox" id="btn_checkAll" /></th>
                         <th><div>Thumbnail</div></th>
                         <th><div>Address</div></th>
-						<th><div>Property Type</div></th>
-						<th><div>Price</div></th>
-						<th><div>Beds</div></th>
-						<th><div>Baths</div></th>
+                        <th><div>Property Type</div></th>
+                        <th><div>Price</div></th>
+                        <th><div>Beds</div></th>
+                        <th><div>Baths</div></th>
                     </thead>
-					{{/isMobile}}
+                    {{/isMobile}}
                     <tbody></tbody>
                 </table>
             </div>

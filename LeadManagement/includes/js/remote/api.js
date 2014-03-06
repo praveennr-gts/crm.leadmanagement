@@ -57,9 +57,14 @@ define(['module'], function (module) {
             callback(result);
         });
     };
+    api.getSuggest = function (term, callback) {
+        apiRequest("/ajax/stats.aspx", "GetSuggest", { "keyword": term }, callback);
+    };
+
     api.getAccounts = function (callback) {
         apiRequest("/ajax/misc.aspx", "GetAccounts", {}, callback);
     };
+    
 
     api.persistLogin = function () {
         return ((api.loadData("persistLogin") == 1) && (isMobile)) ? api.loadData('authData') : null;

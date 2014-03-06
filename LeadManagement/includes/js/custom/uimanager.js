@@ -176,7 +176,6 @@
         var wizardModal = modals[name];
 
         if (defaults) {
-            console.log(wizardModal.el);
             wizardModal.el.deserializeJSON(defaults);
             wizardModal.el.find(".chzn-select").trigger("change");
             $.uniform.update();
@@ -194,11 +193,13 @@
 
         wizardModal.find(".chzn-select").select2();
         wizardModal.find(".uniform").uniform();
-
+      
+        
         wizardModal = wizardModal.wizard(options);
-        wizardModal.el.find("form").addClass("fill-up");
+        wizardModal.el.find("form").addClass("fill-up " + name );
         modals[name] = wizardModal;
-
+      
+        
         return wizardModal;
     };
 

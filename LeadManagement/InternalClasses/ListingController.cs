@@ -73,6 +73,10 @@ namespace Gabriels.CRM.LeadManagement
                 {
                     refinements.AddRange(Parameters.propertytype.Split(',').Select(long.Parse).ToList());
                 }
+                if (!String.IsNullOrEmpty(Parameters.location))
+                {
+                    refinements.AddRange(Parameters.location.Split(',').Select(long.Parse).ToList());
+                }
                 refinements.RemoveAll(R => R == 0);
 
                 double priceMin;
@@ -185,6 +189,10 @@ namespace Gabriels.CRM.LeadManagement
                 if(!String.IsNullOrEmpty(Parameters.propertytype))
                 {
                     refinements.AddRange( Parameters.propertytype.Split(',').Select(long.Parse).ToList());
+                }
+                if (!String.IsNullOrEmpty(Parameters.location))
+                {
+                    refinements.AddRange(Parameters.location.Split(',').Select(long.Parse).ToList());
                 }
                 refinements.RemoveAll(R => R == 0);
 

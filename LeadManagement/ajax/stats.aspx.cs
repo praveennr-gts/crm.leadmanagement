@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using Gabriels.CRM.LeadCore.Utilities;
 using Gabriels.CRM.LeadManagement;
 
 namespace LeadManagement.Includes.ajax
@@ -34,6 +35,23 @@ namespace LeadManagement.Includes.ajax
                                                                                 }).ToList();
                         returnValue = LeadManagementHelper.Serialize(result.ToArray());
                         break;
+                    }
+                case PageAction.GetSuggest:
+                    {
+                        //we are going to add logic here
+
+                        //List<object> suggest = new List<object>();
+                        //suggest.Add(new { Name = "NEW HAMPSHIRE,USA", Id = 130 });
+                        //suggest.Add(new { Name = "NEW JERSEY,USA", Id = 131 });
+                        //suggest.Add(new { Name = "DYKER PARK,NEW YORK,NY,USA", Id = 109785 });
+                        //returnValue = LeadManagementHelper.Serialize(suggest.ToArray());
+
+                        EndecaUtility.SetConnection(curLoginUser.Website.IdWebsite);
+                        List<KeyValuePair< string, long> > suggest =  EndecaUtility.GetSuggestList(ActionParameters.keyword, new List<int>{1, 2, 3, 4}, curLoginUser.Country.Value);
+                        returnValue = LeadManagementHelper.Serialize(suggest.ToArray());
+
+                        break;
+
                     }
             }
             if (!Response.IsClientConnected) return;

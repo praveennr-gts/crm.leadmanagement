@@ -10,6 +10,7 @@ namespace Gabriels.CRM.LeadCore.Utilities
 {
     public static class EndecaUtility
     {
+
         #region Private Members
         /// <summary>
         /// Gets the underlying connection's MdexPort
@@ -60,18 +61,6 @@ namespace Gabriels.CRM.LeadCore.Utilities
         /// <summary>
         /// Set the underlying connection.
         /// </summary>
-        /// <param name="HostName">The MdexHostName</param>
-        /// <param name="Port">The MdexPort</param>
-        public static void SetConnection(string HostName, int Port)
-        {
-            MdexPort = Port;
-            MdexHostName = HostName;
-            _httpEneConnection = new HttpENEConnection(MdexHostName, MdexPort);
-        }
-
-        /// <summary>
-        /// Set the underlying connection.
-        /// </summary>
         /// <param name="IdWebsite">Pass IdWebsite to get Pipeline info</param>
         public static void SetConnection(int IdWebsite)
         {
@@ -88,21 +77,69 @@ namespace Gabriels.CRM.LeadCore.Utilities
         }
 
         /// <summary>
-        /// used to get the list of enerecords as Dictionary from Endeca
+        /// queries DX for regions
         /// </summary>
-        /// <param name="Ids"></param>
-        /// <param name="RecordAttributes"></param>
-        /// <returns></returns>
-        public static List<Dictionary<string, string>> GetRecords(List<string> Ids, List<string> RecordAttributes = null)
+        /// <param name="Term"> Searched Term passed from ajax</param>
+        /// <param name="Levels"> List of searched levels - as state, city, neighboorhood, etc </param>
+        /// <param name="CountryRegionId">The addrcountry of login user endeca record </param>
+        /// <param name="Language"> </param>
+        public static List<KeyValuePair<string, long>> GetSuggestList(string Term, IEnumerable<int> Levels, string CountryRegionId, string Language = "ENG")
         {
-            List<Dictionary<string, string>> recList = new List<Dictionary<string, string>>();
-            if (Ids.Count == 0)
+            List<KeyValuePair<string, long>> recList = new List<KeyValuePair<string, long>>();
+            string eqlLevels = String.Format("({0})",
+                                             String.Join(" or ",
+                                                         Levels.Select(Level => String.Format("Level={0}", Level)).
+                                                             ToArray()));
+            string eqlLanguage = String.Format("(Language = \"{0}\")", Language.ToUpper());
+            string eqlMatchesTerm = String.Format("(endeca:matches(., \"SuggestFull\", \"{0}*\", \"all\"))",
+                                                  Term.ToUpper().Replace(" ", "-"));
+            
+            //just in case we will want to start from begining...
+            string eqlMatchesForExactBeg = GetSuggestEQLExpression(Term.ToUpper());
+            string eqlLimitByCountry = String.Format("(IdRegionCountry = \"{0}\")", CountryRegionId);
+            string eqlExpression = String.Format("collection()/record[{0} and {1} and {2} and {3} and {4}]", eqlLevels,
+                                                 eqlLanguage, eqlMatchesTerm, eqlMatchesForExactBeg, eqlLimitByCountry);
+            try
             {
-                return recList;
+                 ENEQuery eneQuery = new ENEQuery
+                        {
+                            NavRecordStructureExpr = eqlExpression,
+                            NavDescriptors = new DimValIdList(),
+                            NavNumERecs = 50
+                        };
+
+                        eneQuery.NavDescriptors.AddDimValueId(0);
+                        eneQuery.Selection = SetIncludedRecordAttributes(new List<string>{"SuggestFull", "Level", "DimValId"});
+
+                        ENEQueryResults eneQueryResults = _httpEneConnection.Query(eneQuery);
+                            if (eneQueryResults == null)
+                            {
+                                return recList;
+                            }
+                            if (!eneQueryResults.ContainsNavigation())
+                            {
+                                return recList;
+                            }
+                            if (eneQueryResults.Navigation.ERecs == null) { return recList; }
+                            ERecList records = eneQueryResults.Navigation.ERecs;
+                recList.AddRange(from ERec rec in records select new KeyValuePair<string, long>(rec.Properties["SuggestFull"].ToString(), Convert.ToInt64(rec.Properties["DimValId"])));
             }
-            string erecsIds = String.Join(" ", Ids.ToArray());
-            return GetRecords(erecsIds,  RecordAttributes);
+            catch(Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("GetSuggestList {0}", eqlExpression), ex));
+
+            }
+
+            return recList;
+
         }
+        
+        /// <summary>
+        /// Returnes cached refinemntes for search filters
+        /// </summary>
+        /// <param name="IdWebsite"></param>
+        /// <param name="Refinements"></param>
+        /// <returns></returns>
         public static Dictionary<string, List<KeyValuePair<string, long>>> GetWebsiteFilters(int IdWebsite, IEnumerable<string> Refinements)
         {
             if (!RefinementsLookup.ContainsKey(IdWebsite) || RefinementsLookup[IdWebsite] == null)
@@ -119,63 +156,108 @@ namespace Gabriels.CRM.LeadCore.Utilities
             
         }
 
-        public static Dictionary<string, List<KeyValuePair<string, long>>> GetSearchFilters(int IdWebsite, IEnumerable<string> Refinements)
+        /// <summary>
+        /// Used to get record/records by search term
+        /// </summary>
+        /// <param name="SearchId"></param>
+        /// <param name="Term"></param>
+        /// <param name="RecordType"></param>
+        /// <param name="RecordAttributes"></param>
+        /// <returns></returns>
+        public static List<Dictionary<string, string>> GetRecordsBySearchTerm(string SearchId, string Term, RecordType RecordType = RecordType.Undefined, List<string> RecordAttributes = null)
         {
+            List<Dictionary<string, string>> recList = new List<Dictionary<string, string>>();
+            if (String.IsNullOrEmpty(SearchId))
+            {
+                return recList;
+            }
+            string type = "";
+            switch (RecordType)
+            {
+                case RecordType.Listing:
+                    type = "L";
+                    break;
+                case RecordType.Agent:
+                    type = "A";
+                    break;
+                case RecordType.Broker:
+                    type = "B";
+                    break;
+            }
 
-
-            Dictionary<string, List<KeyValuePair<string, long>>> filters =
-                new Dictionary<string, List<KeyValuePair<string, long>>>();
-
-            //List<Refinement> filters = new List<Refinement>();
             ENEQuery eneQuery = new ENEQuery
             {
-                NavRecordStructureExpr = "collection()/record[RecordType=\"L\"]",
+                NavRecordStructureExpr = (!string.IsNullOrEmpty(type)) ? String.Format("collection()/record[RecordType=\"{0}\"]", type) : "",
                 NavDescriptors = new DimValIdList(),
-                NavNumERecs = 0,
-                NavAllRefinements = true
-
+                NavRangeFilters = new RangeFilterList(),
+                NavNumERecs = 5000
             };
-            //we dont need results we just need refinements for basic listing search of the site listings
+            //that will create a navigation query?
             eneQuery.NavDescriptors.AddDimValueId(0);
-            ERecSearchList erecSearchList = new ERecSearchList { { 0, new ERecSearch("IdClient", IdWebsite.ToString()) } };
+
+            ERecSearchList erecSearchList = new ERecSearchList { { 0, new ERecSearch(Term, SearchId) } };
             eneQuery.NavERecSearches = erecSearchList;
             try
             {
+                if (RecordAttributes != null && RecordAttributes.Any())
+                {
+                    eneQuery.Selection = SetIncludedRecordAttributes(RecordAttributes);
+                }
                 ENEQueryResults eneQueryResults = _httpEneConnection.Query(eneQuery);
                 if (eneQueryResults == null)
                 {
-                    return null;
+                    return recList;
                 }
                 if (!eneQueryResults.ContainsNavigation())
                 {
-                    return null;
+                    return recList;
                 }
-
-                if (eneQueryResults.Navigation.RefinementDimensions == null) { return null; }
-              
-                DimensionList dl = eneQueryResults.Navigation.RefinementDimensions;
-                
-                foreach(string refinementName in Refinements )
-                {
-                     List<KeyValuePair<string, long>> refFilter = new List<KeyValuePair<string, long>>();
-                     Dimension d = dl.GetDimension(refinementName);
-                     DimValList dvl = d.Refinements;
-                     refFilter.AddRange(from DimVal dimVal in dvl select new KeyValuePair<string, long>(dimVal.Name, dimVal.Id));
-                     filters.Add(refinementName, refFilter);
-                   
-                }
-
-                return filters; 
+                if (eneQueryResults.Navigation.ERecs == null) { return recList; }
+                ERecList records = eneQueryResults.Navigation.ERecs;
+                recList.AddRange(from ERec rec in records
+                                 select
+                                     rec.Properties.Keys.Cast<string>().ToDictionary(Key => Key, Key => rec.Properties[Key].ToString()));
+                return recList;
 
             }
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(new CRMException(String.Format("Querying Endeca GetSearchFilters {0}",IdWebsite.ToString())));
-                return null;
+                ExceptionLogger.LogException(new CRMException(String.Format("Querying Endeca GetRecordsBySearchTerm {0}{1}", SearchId, Term)));
+                return recList;
             }
 
         }
 
+
+        /// <summary>
+        /// Gets the list of agents for Broker
+        /// </summary>
+        /// <param name="BrokerId">Endeca Broker Id</param>
+        /// <param name="RecordAttributes">Endeca record properties</param>
+        /// <returns></returns> 
+        public static IEnumerable<Dictionary<string, string>> GetBrokerAgents(string BrokerId, List<string> RecordAttributes = null)
+        {
+            return GetRecordsBySearchTerm(BrokerId, "IdBroker", RecordType.Agent, RecordAttributes);
+        }
+
+
+        #region GetRecord and GetRecords
+        /// <summary>
+        /// used to get the list of enerecords as Dictionary from Endeca
+        /// </summary>
+        /// <param name="Ids"></param>
+        /// <param name="RecordAttributes"></param>
+        /// <returns></returns>
+        public static List<Dictionary<string, string>> GetRecords(List<string> Ids, List<string> RecordAttributes = null)
+        {
+            List<Dictionary<string, string>> recList = new List<Dictionary<string, string>>();
+            if (Ids.Count == 0)
+            {
+                return recList;
+            }
+            string erecsIds = String.Join(" ", Ids.ToArray());
+            return GetRecords(erecsIds, RecordAttributes);
+        }
         /// <summary>
         /// used to get the list of enerecords as Dictionary from Endeca
         /// </summary>
@@ -215,9 +297,6 @@ namespace Gabriels.CRM.LeadCore.Utilities
 
             return recList;
         }
-
-
-
         /// <summary>
         /// used to get a Dictionary Record from Endeca
         /// </summary>
@@ -235,7 +314,6 @@ namespace Gabriels.CRM.LeadCore.Utilities
             if (records.Count == 0) return new Dictionary<string, string>();
             return records[0];
         }
-
         /// <summary>
         /// used to return the record if the search uniquely defines the result
         /// </summary>
@@ -254,6 +332,107 @@ namespace Gabriels.CRM.LeadCore.Utilities
             }
             return new Dictionary<string, string>();
         }
+        #endregion
+
+        #region Filtered Listings
+        public static IEnumerable<Dictionary<string, string>> GetBrokerFilteredListings(string BrokerId, IEnumerable<long> Refinements, string Keyword, double PriceMin, double PriceMax, List<string> RecordAttributes = null)
+        {
+            return GetFilteredListings(BrokerId, "IdBroker", Refinements, Keyword, PriceMin, PriceMax, RecordAttributes);
+        }
+        public static IEnumerable<Dictionary< string, string>> GetAgentFilteredListings(string AgentId, IEnumerable<long> Refinements, string Keyword, double PriceMin, double PriceMax, List<string> RecordAttributes = null)
+        {
+            return GetFilteredListings(AgentId, "IdAgents", Refinements, Keyword, PriceMin, PriceMax, RecordAttributes);
+        }
+        #endregion
+
+        #region Active Listings
+        /// <summary>
+        /// used to get all active listings from endeca by AgentId
+        /// </summary>
+        /// <param name="AgentId">Agent Id</param>
+        /// <param name="RecordAttributes">optional RecordAttributes</param>
+        /// <returns></returns>
+        public static List<Dictionary<string, string>> GetAgentActiveListings(string AgentId, List<string> RecordAttributes = null)
+        {
+            return GetRecordsBySearchTerm(AgentId, "IdAgents", RecordType.Listing, RecordAttributes);
+        }
+        /// <summary>
+        /// uset to get all active listings from endeca by id broker
+        /// </summary>
+        /// <param name="BrokerId"></param>
+        /// <param name="RecordAttributes"></param>
+        /// <returns></returns>
+        public static List<Dictionary<string, string>> GetBrokerActiveListings(string BrokerId, List<string> RecordAttributes = null)
+        {
+            return GetRecordsBySearchTerm(BrokerId, "IdBroker", RecordType.Listing, RecordAttributes);
+        }
+        #endregion
+       
+
+
+        #region Helper Methods
+        private static void SetConnection(string HostName, int Port)
+        {
+            MdexPort = Port;
+            MdexHostName = HostName;
+            _httpEneConnection = new HttpENEConnection(MdexHostName, MdexPort);
+        }
+        private static Dictionary<string, List<KeyValuePair<string, long>>> GetSearchFilters(int IdWebsite, IEnumerable<string> Refinements)
+        {
+
+
+            Dictionary<string, List<KeyValuePair<string, long>>> filters =
+                new Dictionary<string, List<KeyValuePair<string, long>>>();
+
+            //List<Refinement> filters = new List<Refinement>();
+            ENEQuery eneQuery = new ENEQuery
+            {
+                NavRecordStructureExpr = "collection()/record[RecordType=\"L\"]",
+                NavDescriptors = new DimValIdList(),
+                NavNumERecs = 0,
+                NavAllRefinements = true
+
+            };
+            //we dont need results we just need refinements for basic listing search of the site listings
+            eneQuery.NavDescriptors.AddDimValueId(0);
+            ERecSearchList erecSearchList = new ERecSearchList { { 0, new ERecSearch("IdClient", IdWebsite.ToString()) } };
+            eneQuery.NavERecSearches = erecSearchList;
+            try
+            {
+                ENEQueryResults eneQueryResults = _httpEneConnection.Query(eneQuery);
+                if (eneQueryResults == null)
+                {
+                    return null;
+                }
+                if (!eneQueryResults.ContainsNavigation())
+                {
+                    return null;
+                }
+
+                if (eneQueryResults.Navigation.RefinementDimensions == null) { return null; }
+
+                DimensionList dl = eneQueryResults.Navigation.RefinementDimensions;
+
+                foreach (string refinementName in Refinements)
+                {
+                    List<KeyValuePair<string, long>> refFilter = new List<KeyValuePair<string, long>>();
+                    Dimension d = dl.GetDimension(refinementName);
+                    DimValList dvl = d.Refinements;
+                    refFilter.AddRange(from DimVal dimVal in dvl select new KeyValuePair<string, long>(dimVal.Name, dimVal.Id));
+                    filters.Add(refinementName, refFilter);
+
+                }
+
+                return filters;
+
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("Querying Endeca GetSearchFilters {0}", IdWebsite.ToString())));
+                return null;
+            }
+
+        }
         private static IEnumerable<Dictionary<string, string>> GetFilteredListings(string SearchId, string Term, IEnumerable<long> Refinements, string Keyword, double PriceMin, double PriceMax, List<string> RecordAttributes = null)
         {
 
@@ -266,22 +445,22 @@ namespace Gabriels.CRM.LeadCore.Utilities
             {
                 NavRecordStructureExpr = "collection()/record[RecordType=\"L\"]",
                 NavDescriptors = new DimValIdList(),
-                NavRangeFilters = new RangeFilterList() ,
+                NavRangeFilters = new RangeFilterList(),
                 NavNumERecs = 5000
             };
             //that will create a navigation query?
-            if(Refinements != null && Refinements.Any())
+            if (Refinements != null && Refinements.Any())
             {
-                foreach(long refinement in Refinements)
+                foreach (long refinement in Refinements)
                 {
                     eneQuery.NavDescriptors.AddDimValueId(refinement);
                 }
-                
+
             }
             eneQuery.NavDescriptors.AddDimValueId(0);
-            
+
             //max value of the price ?
-            if (PriceMax != 999000000 || PriceMin!=0 )
+            if (PriceMax != 999000000 || PriceMin != 0)
             {
                 if (PriceMax > PriceMin) //valid filter values
                 {
@@ -293,7 +472,7 @@ namespace Gabriels.CRM.LeadCore.Utilities
 
                 }
             }
-            
+
             ERecSearchList erecSearchList = new ERecSearchList { { 0, new ERecSearch(Term, SearchId) } };
             if (!string.IsNullOrEmpty(Keyword))
             {
@@ -329,118 +508,6 @@ namespace Gabriels.CRM.LeadCore.Utilities
                 return recList;
             }
         }
-        public static IEnumerable<Dictionary<string, string>> GetBrokerFilteredListings(string BrokerId, IEnumerable<long> Refinements, string Keyword, double PriceMin, double PriceMax, List<string> RecordAttributes = null)
-        {
-            return GetFilteredListings(BrokerId, "IdBroker", Refinements, Keyword, PriceMin, PriceMax, RecordAttributes);
-        }
-
-        public static IEnumerable<Dictionary< string, string>> GetAgentFilteredListings(string AgentId, IEnumerable<long> Refinements, string Keyword, double PriceMin, double PriceMax, List<string> RecordAttributes = null)
-        {
-            return GetFilteredListings(AgentId, "IdAgents", Refinements, Keyword, PriceMin, PriceMax, RecordAttributes);
-        }
-
-        /// <summary>
-        /// Used to get record/records by search term
-        /// </summary>
-        /// <param name="SearchId"></param>
-        /// <param name="Term"></param>
-        /// <param name="RecordType"></param>
-        /// <param name="RecordAttributes"></param>
-        /// <returns></returns>
-        public static List<Dictionary<string, string>> GetRecordsBySearchTerm(string SearchId, string Term, RecordType RecordType = RecordType.Undefined, List<string> RecordAttributes = null)
-        {
-            List<Dictionary<string, string>> recList = new List<Dictionary<string, string>>();
-            if (String.IsNullOrEmpty(SearchId))
-            {
-                return recList;
-            }
-            string type = "";
-            switch (RecordType)
-            {
-                case RecordType.Listing :
-                    type = "L";
-                    break;
-                case RecordType.Agent:
-                    type = "A";
-                    break;
-                case RecordType.Broker:
-                    type = "B";
-                    break;
-            }
-
-            ENEQuery eneQuery = new ENEQuery
-            {
-                NavRecordStructureExpr = (!string.IsNullOrEmpty(type))? String.Format("collection()/record[RecordType=\"{0}\"]", type):"",
-                NavDescriptors = new DimValIdList(),
-                NavRangeFilters = new RangeFilterList(),
-                NavNumERecs = 5000
-            };
-            //that will create a navigation query?
-            eneQuery.NavDescriptors.AddDimValueId(0);
-
-            ERecSearchList erecSearchList = new ERecSearchList { { 0, new ERecSearch(Term, SearchId) } };
-            eneQuery.NavERecSearches = erecSearchList;
-            try
-            {
-                if (RecordAttributes != null && RecordAttributes.Any())
-                {
-                    eneQuery.Selection = SetIncludedRecordAttributes(RecordAttributes);
-                }
-                ENEQueryResults eneQueryResults = _httpEneConnection.Query(eneQuery);
-                if (eneQueryResults == null)
-                {
-                    return recList;
-                }
-                if (!eneQueryResults.ContainsNavigation())
-                {
-                    return recList;
-                }
-                if (eneQueryResults.Navigation.ERecs == null) { return recList; }
-                ERecList records = eneQueryResults.Navigation.ERecs;
-                recList.AddRange(from ERec rec in records
-                                 select
-                                     rec.Properties.Keys.Cast<string>().ToDictionary(Key => Key, Key => rec.Properties[Key].ToString()));
-                return recList;
-
-            }
-            catch (Exception ex)
-            {
-                ExceptionLogger.LogException(new CRMException(String.Format("Querying Endeca GetRecordsBySearchTerm {0}{1}", SearchId, Term)));
-                return recList;
-            }
-            
-        }
-
-        /// <summary>
-        /// used to get all active listings from endeca by AgentId
-        /// </summary>
-        /// <param name="AgentId">Agent Id</param>
-        /// <param name="RecordAttributes">optional RecordAttributes</param>
-        /// <returns></returns>
-        public static List<Dictionary<string, string>> GetAgentActiveListings(string AgentId, List<string> RecordAttributes = null)
-        {
-            return GetRecordsBySearchTerm(AgentId, "IdAgents", RecordType.Listing, RecordAttributes);
-        }
-        /// <summary>
-        /// uset to get all active listings from endeca by id broker
-        /// </summary>
-        /// <param name="BrokerId"></param>
-        /// <param name="RecordAttributes"></param>
-        /// <returns></returns>
-        public static List<Dictionary<string, string>> GetBrokerActiveListings(string BrokerId, List<string> RecordAttributes = null)
-        {
-            return GetRecordsBySearchTerm(BrokerId, "IdBroker", RecordType.Listing, RecordAttributes);
-        }
-        /// <summary>
-        /// Gets the list of agents for Broker
-        /// </summary>
-        /// <param name="BrokerId"></param>
-        /// <param name="RecordAttributes"></param>
-        /// <returns></returns>
-        public static List<Dictionary<string, string>> GetBrokerAgents(string BrokerId, List<string> RecordAttributes = null)
-        {
-            return GetRecordsBySearchTerm(BrokerId, "IdBroker", RecordType.Agent, RecordAttributes);
-        }
         private static FieldList SetIncludedRecordAttributes(IEnumerable<string> Attributes)
         {
             FieldList fieldList = new FieldList();
@@ -448,7 +515,29 @@ namespace Gabriels.CRM.LeadCore.Utilities
                 fieldList.AddField(attr);
             return fieldList;
         }
-        
+        private static string GetSuggestEQLExpression(String SearchTerm)
+        {
+            const string suggestStub = @"Suggest{0}=""{1}""";
+            const int maxLength = 5;
+            const char space = ' ';
+
+            Int32 suggestIndex = Math.Min(SearchTerm.Length, maxLength);
+            String suggestTerm = SearchTerm.Substring(0, suggestIndex);
+
+            //GTSRENO-7241 special case when search term contains two words 
+            //first of which is 4 character long - 
+            //even though the space is added during data processing Endeca enternally truncates the space
+
+            if (SearchTerm.Length > maxLength - 1 && SearchTerm[maxLength - 1] == space)
+            {
+                return String.Format(suggestStub, maxLength - 1, suggestTerm.Trim());
+            }
+
+
+            return String.Format(suggestStub, suggestIndex, suggestTerm);
+        }
+        #endregion
+
     }
 
 
