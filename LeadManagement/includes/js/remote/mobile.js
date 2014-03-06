@@ -64,6 +64,15 @@ define(['module', 'api', 'uimanager'], function (module, api, UIManager) {
     };
 
     mobile.onDeviceReady = function () {
+        var iniWidth = window.innerWidth, 
+            iniHeight = window.innerHeight;
+
+        $(window).on("resize", function() {
+            var currentWidth = window.innerWidth, currentHeight = window.innerHeight;
+
+            $("#ios-footer").css("display", ((currentWidth + currentHeight) == (iniWidth + iniHeight)) ? "block" : "none");
+        });
+
         $('body').on("show.bs.modal", ".modal", function () {
             // Position modal absolute and bump it down to the scrollPosition
             $(this)
