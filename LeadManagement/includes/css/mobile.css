@@ -1,4 +1,15 @@
-﻿/* Remove 'margin-right' on body.modal-open for mobile devices */
+﻿#screenCenter {
+    position: absolute;
+    text-align:center;
+    width:100%;
+    font-size:2em;
+    text-shadow: 1px 1px 1px #393636;
+    color: #FFF;
+    
+}
+#screenCenter > i { font-size:100%; }
+
+/* Remove 'margin-right' on body.modal-open for mobile devices */
 body.modal-open { margin-right: 0px; } 
 
 /* Enlarge modal close button for easy click */
