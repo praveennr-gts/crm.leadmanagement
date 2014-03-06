@@ -5,9 +5,10 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
         initialize: function (options) {
             var data = api.persistLogin();
             
-            if (data) this.processLogin(data);
-            
-            this.render(options);                
+            if (data) 
+                this.processLogin(data);
+            else
+                this.render(options);                
         },
 
         render: function (options) {
@@ -74,7 +75,7 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
             api.loginUser(data, function (result) {
                 if (result.success) {
                     api.getUserDetail(function () {
-                        UIManager.navigateTo("Dashboard");
+                        UIManager.navigateTo("dashboard");
                         mobile.registerPushNotification();
                     });
                 } else {
@@ -82,6 +83,9 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
                         title: "Login Error",
                         text: "User authentication failed. Please retry."
                     });
+                    // prevent persistent login bug
+                    if (this.$("form").length == 0)
+                        UIManager.navigateTo("home");
                 }
             });
         },

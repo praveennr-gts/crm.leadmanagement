@@ -95,14 +95,13 @@ define(['module'], function (module) {
 
     api.loginUser = function (formData, callback) {
         apiRequest("/ajax/auth.aspx", "Login", formData, function (result) {
-            if (result.success) {
-                if (isMobile) {
-                    api.saveData("persistLogin", 1);
-                    accessToken = result.token;
-                }
-
-                if (formData.saveData || isMobile) api.saveData("authData", formData);
+            if (isMobile)
+            {
+                api.saveData("persistLogin", result.success ? 1 : 0);
+                accessToken = result.success ? result.token : "";            
             }
+
+            if ((result.success) && (formData.saveData || isMobile)) api.saveData("authData", formData);
 
             callback(result);
         });
