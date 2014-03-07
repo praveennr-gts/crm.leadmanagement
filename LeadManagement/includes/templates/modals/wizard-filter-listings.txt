@@ -4,7 +4,7 @@
 	    <div>
 	        
 	        <p>Search by Keyword or Property Type</p>
-		    Select Locations:<input type="text" id="location" value="" allowdefault="false"></input>
+	        Select Locations:<input type="text" class="autocomplete-location" value="" allowdefault="false"></input>
 	        <input type="text" name="keyword" id="keyword" placeholder="Keyword"  >
 			
 	        <select class="chzn-select" multiple = "multiple" name="propertytype" id="propertytype" data-placeholder="Enter property type">
@@ -27,32 +27,28 @@
 			
 	        Bedrooms: <select class="uniform"  name="beds" id="beds" >
 	                      <option value="">All</option>
-	                      <option value="0">0+</option>			
-	                      <option value="1">1+</option>			
-	                      <option value="2">2+</option>			
-	                      <option value="3">3+</option>			
-	                      <option value="4">4+</option>
-	                      <option value="5">5+</option>		
-	                      <option value="6">6+</option>	
+	                      <option value="0|0+">0+</option>			
+	                      <option value="1|1+">1+</option>			
+	                      <option value="2|2+">2+</option>			
+	                      <option value="3|3+">3+</option>			
+	                      <option value="4|4+">4+</option>
+	                      <option value="5|5+">5+</option>		
+	                      <option value="6|6+">6+</option>	
 	                  </select>
 			
 	        Bathrooms:<select class="uniform"  name="baths" id="baths" >
 	                      <option value="">All</option>
-	                      <option value="0">0+</option>			
-	                      <option value="1">1+</option>			
-	                      <option value="2">2+</option>			
-	                      <option value="3">3+</option>			
-	                      <option value="4">4+</option>
-	                      <option value="5">5+</option>		
-	                      <option value="6">6+</option>	
+	                      <option value="0|0+">0+</option>			
+	                      <option value="1|1+">1+</option>			
+	                      <option value="2|2+">2+</option>			
+	                      <option value="3|3+">3+</option>			
+	                      <option value="4|4+">4+</option>
+	                      <option value="5|5+">5+</option>		
+	                      <option value="6|6+">6+</option>	
 	                  </select>
 
-	        <input type="hidden" name="pricemin" id="pricemin" value="0" />
-	        <input type="hidden" name="pricemax" id="pricemax" value="999000000" />
-			<span id="display-price"></span>
+	        <span class="ranged-slider-label"></span>
 	        <div name="price" class="ranged-slider-ui normal"></div>
-		
-			
 	    </div>
 	</div>
 </div>

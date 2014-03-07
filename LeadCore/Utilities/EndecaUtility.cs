@@ -34,7 +34,7 @@ namespace Gabriels.CRM.LeadCore.Utilities
         /// </summary>
         private static List<KeyValuePair<int, string>> PipelineInfoLookup { get; set; }
 
-        private static Dictionary<int, Dictionary<string, List<KeyValuePair<string, long>>>> RefinementsLookup = new Dictionary<int, Dictionary<string, List<KeyValuePair<string, long>>>>();
+        private static Dictionary<int, Dictionary<string, List<KeyValuePair<string, string>>>> RefinementsLookup = new Dictionary<int, Dictionary<string, List<KeyValuePair<string, string>>>>();
 
 
         private static List<KeyValuePair<int, string>> GetPipelineLookup()
@@ -140,11 +140,11 @@ namespace Gabriels.CRM.LeadCore.Utilities
         /// <param name="IdWebsite"></param>
         /// <param name="Refinements"></param>
         /// <returns></returns>
-        public static Dictionary<string, List<KeyValuePair<string, long>>> GetWebsiteFilters(int IdWebsite, IEnumerable<string> Refinements)
+        public static Dictionary<string, List<KeyValuePair<string, string>>> GetWebsiteFilters(int IdWebsite, IEnumerable<string> Refinements)
         {
             if (!RefinementsLookup.ContainsKey(IdWebsite) || RefinementsLookup[IdWebsite] == null)
             {
-                Dictionary<string, List<KeyValuePair<string, long>>> filters = GetSearchFilters(IdWebsite, Refinements);
+                Dictionary<string, List<KeyValuePair<string, string>>> filters = GetSearchFilters(IdWebsite, Refinements);
                 if(filters!=null)
                 {
                     RefinementsLookup.Add(IdWebsite, filters);
@@ -377,12 +377,12 @@ namespace Gabriels.CRM.LeadCore.Utilities
             MdexHostName = HostName;
             _httpEneConnection = new HttpENEConnection(MdexHostName, MdexPort);
         }
-        private static Dictionary<string, List<KeyValuePair<string, long>>> GetSearchFilters(int IdWebsite, IEnumerable<string> Refinements)
+        private static Dictionary<string, List<KeyValuePair<string, string>>> GetSearchFilters(int IdWebsite, IEnumerable<string> Refinements)
         {
 
 
-            Dictionary<string, List<KeyValuePair<string, long>>> filters =
-                new Dictionary<string, List<KeyValuePair<string, long>>>();
+            Dictionary<string, List<KeyValuePair<string, string>>> filters =
+                new Dictionary<string, List<KeyValuePair<string, string>>>();
 
             //List<Refinement> filters = new List<Refinement>();
             ENEQuery eneQuery = new ENEQuery
@@ -415,10 +415,10 @@ namespace Gabriels.CRM.LeadCore.Utilities
 
                 foreach (string refinementName in Refinements)
                 {
-                    List<KeyValuePair<string, long>> refFilter = new List<KeyValuePair<string, long>>();
+                    List<KeyValuePair<string, string>> refFilter = new List<KeyValuePair<string, string>>();
                     Dimension d = dl.GetDimension(refinementName);
                     DimValList dvl = d.Refinements;
-                    refFilter.AddRange(from DimVal dimVal in dvl select new KeyValuePair<string, long>(dimVal.Name, dimVal.Id));
+                    refFilter.AddRange(from DimVal dimVal in dvl select new KeyValuePair<string, string>(dimVal.Name, Convert.ToString(dimVal.Id) + "|" + dimVal.Name));
                     filters.Add(refinementName, refFilter);
 
                 }

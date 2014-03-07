@@ -170,7 +170,7 @@ namespace Gabriels.CRM.LeadManagement
                 {
                     case PageAction.GetSearchFilters:
                         EndecaUtility.SetConnection(Website.IdWebsite);
-                        Dictionary<string, List<KeyValuePair<string, long>>> filters = EndecaUtility.GetWebsiteFilters(Website.IdWebsite,
+                        Dictionary<string, List<KeyValuePair<string, string>>> filters = EndecaUtility.GetWebsiteFilters(Website.IdWebsite,
                                                                                    new List<string> { "Property Type", "Channel" });
                         if (filters != null)
                         {

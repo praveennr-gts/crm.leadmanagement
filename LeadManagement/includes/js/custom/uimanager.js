@@ -158,9 +158,10 @@
             wizardModal.el.find(".chzn-select").trigger("change");
             $.uniform.update();
         }
-
+        
         return wizardModal;
     };
+
     // Load wizard from template and set it up
     UIManager.loadWizard = function (name, context, options) {
 
@@ -171,13 +172,12 @@
 
         wizardModal.find(".chzn-select").select2();
         wizardModal.find(".uniform").uniform();
-      
-        
+
         wizardModal = wizardModal.wizard(options);
-        wizardModal.el.find("form").addClass("fill-up " + name );
+        wizardModal.el.find("form").addClass("fill-up " + name);
         modals[name] = wizardModal;
-      
-        
+
+
         return wizardModal;
     };
 

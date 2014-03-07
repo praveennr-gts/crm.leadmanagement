@@ -72,6 +72,7 @@
     <Content Include="Includes\js\libs\backbone.js" />
     <Content Include="Includes\js\libs\mustache.js" />
     <Content Include="Includes\js\libs\require.js" />
+    <Content Include="Includes\js\modals\filter-listings.js" />
     <Content Include="Includes\js\remote\api.js" />
     <Content Include="Includes\js\remote\browser.js" />
     <Content Include="Includes\js\remote\mobile.js" />
@@ -100,6 +101,7 @@
     <Content Include="Includes\js\views\signupview.js" />
     <Content Include="Includes\templates\misc\leadstatuscount.txt" />
     <Content Include="Includes\templates\misc\confirmselected.txt" />
+    <Content Include="Includes\templates\modals\modal-filter-listings.txt" />
     <Content Include="Includes\templates\modals\modal-forgot-password.txt" />
     <Content Include="Includes\templates\modals\modal-add-contact.txt" />
     <Content Include="Includes\templates\modals\modal-drip-email.txt" />
