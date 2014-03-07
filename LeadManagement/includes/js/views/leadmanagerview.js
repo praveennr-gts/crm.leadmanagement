@@ -193,7 +193,7 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
         navigateToDetail: function (e) {
             var id = $(e.target).data("id");
             //console.log(id);
-            UIManager.navigateToDetail("LeadDetail", id);
+            UIManager.navigateTo("LeadDetail", {idLead: id});
         },
 
         initLeadAction: function () {

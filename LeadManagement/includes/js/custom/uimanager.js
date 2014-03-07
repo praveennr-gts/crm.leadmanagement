@@ -72,58 +72,36 @@
     UIManager.masterView = null;
     UIManager.subview = null;
 
-    UIManager.navigateTo = function (view) {
+    UIManager.navigateTo = function (view, params) {
+        params = params || {};
+        
         if (isMobile) {
             view = view + "view";
             // required for mobile, as it is case sensitive.
             view = view.toLowerCase();
             var options;
 
+            var platform = (device.platform || "android").toLowerCase();
+            
             if (UIManager.masterView) {
                 UIManager.subview.remove();
-                options = { view: view, curUser: api.getUserName(), isMobile: true };
+                options = $.extend({ view: view, curUser: api.getUserName(), isMobile: true, platform: platform }, params);
                 UIManager.masterView.render(options);
                 navHistory.push(options);
             }
             else {
                 require(["./views/masterview"], function (View) {
-                    options = { view: view, isMobile: true };
+                    options = { view: view, isMobile: true, platform:platform};
                     UIManager.masterView = new View(options);
                 });
             }
         } else {
-            window.location = "/" + view;
-        }
-    };
-
-    UIManager.navigateToDetail = function (view, id) {
-        if (isMobile) {
-            view = view + "view";
-            // required for mobile, as it is case sensitive.
-            view = view.toLowerCase();
-
-            UIManager.subview.remove();
-            var options = { view: view, curUser: api.getUserName(), idLead: id, isMobile: true };
-            UIManager.masterView.render(options);
-            navHistory.push(options);
-        } else {
-            window.location = "/" + view + "/" + id;
-        }
-    };
-
-    UIManager.navigateToLead = function (view, status) {
-        if (isMobile) {
-            view = view + "view";
-            // required for mobile, as it is case sensitive.
-            view = view.toLowerCase();
-
-            UIManager.subview.remove();
-            var options = { view: view, curUser: api.getUserName(), isMobile: true, status: status };
-            UIManager.masterView.render(options);
-            navHistory.push(options);
-        }
-        else {
-            window.location = "/" + view + "#" + status;
+            if ("idLead" in params)
+                window.location = "/" + view + "/" + params.idLead;
+            else if ("status" in params)
+                window.location = "/" + view + "#" + params.status;
+            else
+                window.location = "/" + view;
         }
     };
 

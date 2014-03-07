@@ -125,12 +125,12 @@ define(["uimanager", "api", "backbone"], function (UIManager, api) {
 
         navigateToDetail: function (e) {
             var id = $(e.target).data("id");
-            UIManager.navigateToDetail("leaddetail", id);
+            UIManager.navigateTo("leaddetail", {idLead: id});
         },
 
         navigateToLead: function (e) {
             var status = $(e.target).parent().data("status");
-            UIManager.navigateToLead("leadmanager", status);
+            UIManager.navigateTo("leadmanager", {status: status});
         },
 
         openListingUrl: function (e) {

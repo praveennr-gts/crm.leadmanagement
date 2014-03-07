@@ -12,7 +12,10 @@
   <link href="css/crm.css" media="screen" rel="stylesheet" type="text/css" />
   <link href="css/mobile.css" rel="stylesheet" type="text/css" />
   
+  <!-- please add this line for iOS build 
   <script type="text/javascript" src="cordova.js"></script>
+  -->
+  
   <script type="text/javascript" src="phonegap.js"></script>
   <script type="text/javascript" src="PushNotification.js"></script>
 
@@ -59,16 +62,10 @@
                 }
             },
             callback: function () {
-                $(document).ready(function () {
-                    require(["uimanager"], function (UIManager) {
-                        UIManager.navigateTo('home');
-                    });                  
-                });
-
                 $(document).on('deviceready', function () {
-                    console.log("device ready triggered.");
-                    require(["mobile"], function (mobile) {
+                    require(["mobile", "uimanager"], function (mobile, UIManager) {
                         mobile.onDeviceReady();
+                        UIManager.navigateTo('home');
                     });
                 });
 

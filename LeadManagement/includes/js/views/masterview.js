@@ -7,7 +7,13 @@
         },
 
         render: function (options) {
-            this.$el.html(UIManager.getTemplate({ template: (typeof device === 'undefined') ? "master" : "master_" + device.platform.toLowerCase(), data: options }));
+            var template = "master";
+
+            if (options.isMobile)
+                template += "_" + options.platform;
+
+            this.$el.html(UIManager.getTemplate({ template: template, data: options }));
+
             var myview = "views/" + options.view;
 
             require([myview], function (View) {

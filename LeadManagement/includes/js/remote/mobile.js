@@ -19,7 +19,7 @@ define(['module', 'api', 'uimanager'], function (module, api, UIManager) {
                 // this is the actual push notification. its format depends on the data model from the push server
                 console.log(JSON.stringify(e.payload));
                 if (e.payload)
-                    UIManager.navigateToDetail('leaddetail', e.payload.id);
+                    UIManager.navigateTo('leaddetail', {idLead: e.payload.id});
                 break;
 
             case 'error':
@@ -34,7 +34,7 @@ define(['module', 'api', 'uimanager'], function (module, api, UIManager) {
 
     mobile.onNotificationAPN = function (e) {
         if (e.id)
-            UIManager.navigateToDetail('leaddetail', e.id);
+            UIManager.navigateTo('leaddetail', {idLead: e.id});
     };
 
     mobile.makeCall = function (number) {
@@ -131,7 +131,7 @@ define(['module', 'api', 'uimanager'], function (module, api, UIManager) {
         var pushNotification = window.plugins.pushNotification;
 
         console.log("in push notification registration");
-        console.log(device.platform);
+        console.log(device.platform);        
 
         var errorHandler = function (error) {
             console.log(error);
