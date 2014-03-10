@@ -196,6 +196,11 @@ namespace Gabriels.CRM.LeadManagement
             return LeadController.GetLeadStatusCount(IdAccountGroup, IdAccount);
         }
 
+        public List<KeyValuePair<string, int>> GetLeadStatus()
+        {
+            return LeadController.GetLeadStatus(IdAccount, IdAccountGroup);
+        }
+
         public List<LatestLeadMessage> GetLatestLeadMessage()
         {
             return LeadController.GetBrokerLatestLeadMessage(IdAccount, IdAccountGroup, Website);

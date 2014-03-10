@@ -47,12 +47,11 @@
                             <div class="form-group">
                                 <label>Status</label>
                                 <select class="uniform" name="LeadStatus">
-                                    <option value="10">New</option>
-                                    <option value="20">Engage</option>
-                                    <option value="30">Future</option>
-                                    <option value="40">Active</option>
-                                    <option value="50">Closed</option>
-									<option value="100">Non Client</option>
+                                    {{#leadstatus}}
+									 <option value="{{Value}}">
+										 {{Key}}
+									 </option>
+									 {{/leadstatus}}
                                 </select>
                             </div>
                         </div>

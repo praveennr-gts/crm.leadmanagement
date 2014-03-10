@@ -5,6 +5,7 @@ define(['module'], function (module) {
     var accessToken = "";
     var api = {};
     var userDetail = null;
+    var cache = {};
 
     api.updatePushNotification = function (platform, id, register) {
         var params = { "platform": platform, "idregistration": id };
@@ -57,6 +58,7 @@ define(['module'], function (module) {
             callback(result);
         });
     };
+
     api.getSuggest = function (term, callback) {
         apiRequest("/ajax/stats.aspx", "GetSuggest", { "keyword": term }, callback);
     };
@@ -64,7 +66,7 @@ define(['module'], function (module) {
     api.getAccounts = function (callback) {
         apiRequest("/ajax/misc.aspx", "GetAccounts", {}, callback);
     };
-    
+
 
     api.persistLogin = function () {
         return ((api.loadData("persistLogin") == 1) && (isMobile)) ? api.loadData('authData') : null;
@@ -95,10 +97,9 @@ define(['module'], function (module) {
 
     api.loginUser = function (formData, callback) {
         apiRequest("/ajax/auth.aspx", "Login", formData, function (result) {
-            if (isMobile)
-            {
+            if (isMobile) {
                 api.saveData("persistLogin", result.success ? 1 : 0);
-                accessToken = result.success ? result.token : "";            
+                accessToken = result.success ? result.token : "";
             }
 
             if ((result.success) && (formData.saveData || isMobile)) api.saveData("authData", formData);
@@ -133,6 +134,17 @@ define(['module'], function (module) {
         apiRequest("/ajax/stats.aspx", "GetLeadStatusCount", {}, callback);
     };
 
+    api.getLeadStatus = function (callback) {
+        if (cache["LeadStatusEnum"]) {
+            callback(cache["LeadStatusEnum"]);
+        } else {
+            apiRequest("/ajax/stats.aspx", "GetLeadStatus", {}, function (result) {
+                cache["LeadStatusEnum"] = result;
+                callback(cache["LeadStatusEnum"]);
+            });
+        }
+
+    };
     api.getLeadCount = function (callback) {
         apiRequest("/ajax/stats.aspx", "GetLeadCount", {}, callback);
     };

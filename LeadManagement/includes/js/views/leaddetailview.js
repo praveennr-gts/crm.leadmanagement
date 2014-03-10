@@ -4,6 +4,7 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
 
         initialize: function (options) {
             this.leadContext = null;
+            this.LeadStatusEnum = {};
             this.idLead = options.idLead;
             this.initLeadAction();
 
@@ -26,54 +27,6 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
             "click .listing-picker": "showListingPicker"
         },
 
-        showListingPicker: function () {
-            var options = {};
-            UIManager.loadWizard("wizard-listing-picker", {});
-
-            var wizard = $("#wizard-listing-picker").wizard(options);
-            wizard.show();
-            var locationCard = wizard.cards["location"];
-            locationCard.on("loaded", function () {
-
-            });
-            var listingCard = wizard.cards["listings"];
-            listingCard.on("loaded", function () {
-
-                var myListings = $("#myListings table").dataTable({
-                    "bJQueryUI": false,
-                    "bAutoWidth": false,
-                    "bLengthChange": false,
-                    "oLanguage": { "sLoadingRecords": "<i class='icon-spinner icon-spin'></i><span> Loading...</span>",
-                        "sEmptyTable": "<i class='icon-spinner icon-spin'></i><span> Loading...</span>"
-                    },
-                    "sPaginationType": "full_numbers",
-                    "sDom": "<\"table-header\"fl>t<\"table-footer\"ip>",
-                    "sAjaxSource": "",
-                    "fnServerData": function (sSource, aoData, fnCallback) {
-                        api.getListings({}, function (result) {
-                            fnCallback({ "aaData": result });
-                        });
-                    },
-                    "aoColumns": [
-                    { "mData": null, "sWidth": "40px" },
-                    { "mData": "Address" }
-
-                ],
-                    "aoColumnDefs": [
-                    { "bSearchable": false, "aTargets": [1] },
-                    { "bSortable": false, "aTargets": [1] },
-                    { "sClass": "center", "aTargets": [1] }
-                ],
-                    "fnRowCallback": function (nRow, aData, iDisplayIndex, iDisplayIndexFull) {
-                        $('td:eq(0)', nRow).html('<input type="checkbox" class="icheck" id="' + aData.IdListing + '">');
-                        $('td:eq(1)', nRow).html('<a href="' + aData.SeoURL + '" target="_blank">' + aData.Address + ", " + aData.AddrZip + '</a>');
-
-                    }
-                });
-
-            });
-        },
-
 
         makeCall: function () {
             var phone = this.leadContext.Phone;
@@ -88,12 +41,25 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
             mobile.makeCall(phone);
         },
 
-        initLeadAction: function () {            
+        initLeadAction: function () {
             api.getAgents(function (result) {
                 UIManager.loadModal('modal-reassign', { "title": "Reassign Leads", "agents": result });
             });
 
-            UIManager.loadModal('modal-lead', { "title": "Edit Details" });
+            api.getLeadStatus($.proxy(function (result) {
+                //save in cache and return
+                var leadstatus = {};
+                $.each(result, function (ind, ele) {
+                    leadstatus[ele.Key] = ele.Value;
+                });
+                this.LeadStatusEnum = leadstatus;
+                
+                UIManager.loadModal('modal-lead', { "title": "Edit Details", "leadstatus": result });
+            }, this));
+            
+            
+            
+           
         },
 
         loadLeadData: function (isMobile) {
@@ -101,8 +67,8 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
                 this.leadContext = result;
 
                 if (result.LeadStatus) {
-                    result.LeadStatus = getEnumName(LeadStatusEnum, result.LeadStatus);
-                }
+                    result.LeadStatus = getEnumName(this.LeadStatusEnum, result.LeadStatus);
+                    }
                 if (result.LeadType) {
                     result.LeadType = getEnumName(LeadTypeEnum, result.LeadType);
                 }
@@ -131,7 +97,7 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
             var email = this.leadContext.Email;
             var phone = this.leadContext.Phone;
             var lastActive = this.leadContext.LastActive;
-            var leadStatus = getEnumValue(LeadStatusEnum, this.leadContext.LeadStatus);
+            var leadStatus = getEnumValue(this.LeadStatusEnum, this.leadContext.LeadStatus);
             console.log("leadstatus : " + leadStatus);
             var me = this;
             var modal = UIManager.getModal(

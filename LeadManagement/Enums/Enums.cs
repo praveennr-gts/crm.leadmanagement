@@ -39,11 +39,9 @@
         ForgotPassword,
 
 
-        GetAccounts, 
-        GetAgents, 
+        GetAccounts,
 
         ViewAll,
-        ViewFiltered,
         Detail,
         UpdateProfile,
 
@@ -62,6 +60,7 @@
 
         //stats
         GetLeadStatusCount,
+        GetLeadStatus, 
         GetLeadCount,
         GetLeadMessage,
 

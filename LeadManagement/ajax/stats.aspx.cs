@@ -36,16 +36,15 @@ namespace LeadManagement.Includes.ajax
                         returnValue = LeadManagementHelper.Serialize(result.ToArray());
                         break;
                     }
+                case PageAction.GetLeadStatus:
+                    {
+                        //gets the enum values for lead status
+                        List<KeyValuePair<string, int>> leadStatus = curLoginUser.GetLeadStatus();
+                        returnValue = LeadManagementHelper.Serialize(leadStatus.ToArray());
+                        break;
+                    }
                 case PageAction.GetSuggest:
                     {
-                        //we are going to add logic here
-
-                        //List<object> suggest = new List<object>();
-                        //suggest.Add(new { Name = "NEW HAMPSHIRE,USA", Id = 130 });
-                        //suggest.Add(new { Name = "NEW JERSEY,USA", Id = 131 });
-                        //suggest.Add(new { Name = "DYKER PARK,NEW YORK,NY,USA", Id = 109785 });
-                        //returnValue = LeadManagementHelper.Serialize(suggest.ToArray());
-
                         EndecaUtility.SetConnection(curLoginUser.Website.IdWebsite);
                         List<KeyValuePair< string, long> > suggest =  EndecaUtility.GetSuggestList(ActionParameters.keyword, new List<int>{1, 2, 3, 4}, curLoginUser.Country.Value);
                         returnValue = LeadManagementHelper.Serialize(suggest.ToArray());

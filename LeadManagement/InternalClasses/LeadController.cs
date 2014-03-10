@@ -160,6 +160,31 @@ namespace Gabriels.CRM.LeadManagement
 
        }
 
+       public static List<KeyValuePair<string, int>> GetLeadStatus(int IdAccountGroup, int IdAccount, string IdAgent = null)
+       {
+           List<KeyValuePair<string, int>> result = new List<KeyValuePair<string, int>>();
+           SqlParameter[] parameters = new SqlParameter[]
+                                           {
+                                                new SqlParameter("@IdAccountGroup", IdAccountGroup),
+                                                new SqlParameter( "@IdAccount", IdAccount)
+                                           };
+           try
+           {
+               DataSet leadStatusCount = DbHelperSQL.RunProcedure("usp_Configuration_LeadStatus", parameters, "LeadStatus");
+               if (leadStatusCount != null)
+               {
+                   result.AddRange(from DataRow record in leadStatusCount.Tables[0].Rows select (new KeyValuePair<string, int>(Convert.ToString(record["Name"]), Convert.ToInt32(record["IdLeadStatus"]))));
+               }
+
+           }
+           catch (Exception ex)
+           {
+               ExceptionLogger.LogException(new CRMException(String.Format("LeadController GetLeadStatus Error Agent:{0} IdAccount:{1} IdAccountGroup:{2} ", IdAgent ?? "", IdAccount, IdAccountGroup), ex));
+           }
+
+           return result;
+       }
+
        public static List<KeyValuePair<string, int>>  GetLeadStatusCount(int IdAccountGroup, int IdAccount , string IdAgent = null )
        {
            List<KeyValuePair<string, int>> result = new List<KeyValuePair<string, int>>();

@@ -1,4 +1,5 @@
 define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mobile) {
+    var LeadStatusEnum = { };
     function loadRowData(nRow, aData) {
         //TODO: Refactor Into NavigateManager
         $('td:eq(0)', nRow).html('<a class="btn-lead-detail" data-id="' + aData.IdLead + '">' + aData.Name + '</a>');
@@ -8,7 +9,7 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
         }
 
         var infoContext = { ContactListingsCount: aData.ContactListingsCount, SavedListingsCount: aData.SavedListingsCount, SavedSearchesCount: aData.SavedSearchesCount };
-        //console.log(infoContext);
+
         var infohtml = UIManager.getTemplate({ path: "misc/", template: "portfolio", data: infoContext });
         $('td:eq(5)', nRow).html(infohtml).find('.tip').tooltip();
 
@@ -30,6 +31,7 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
         el: "#mainContentView",
 
         initialize: function (options) {
+            this.LeadStatusEnum = {};
             this.render(options);
         },
 
@@ -109,7 +111,7 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
             });
 
             var status = window.location.hash.substr(1);
-            var index = getEnumValue(LeadStatusEnum, status);
+            var index = getEnumValue(this.LeadStatusEnum, status);
             if (status) {
                 oTable.fnFilter(index, 2);
                 $("#leadStatus select").val(index);
@@ -163,7 +165,16 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
                 }
             });
 
-            UIManager.loadModal('modal-lead', { "title": "Add Lead" });
+            api.getLeadStatus($.proxy(function (result) {
+                //save in cache and return
+                var leadstatus = {};
+                $.each(result, function (ind, ele) {
+                    leadstatus[ele.Key] = ele.Value;
+                });
+                LeadStatusEnum = leadstatus;
+                UIManager.loadModal('modal-lead', { "title": "Add Lead", "leadstatus": result });
+            }, this));
+
 
             $("#myLeads .table-header").append('<form id="leadStatus" class="fill-up"></form>').addClass("clearfix");
 
@@ -193,7 +204,7 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
         navigateToDetail: function (e) {
             var id = $(e.target).data("id");
             //console.log(id);
-            UIManager.navigateTo("LeadDetail", {idLead: id});
+            UIManager.navigateTo("LeadDetail", { idLead: id });
         },
 
         initLeadAction: function () {
@@ -201,7 +212,17 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
                 var context = { "title": "Reassing Leads", "agents": result };
                 UIManager.loadModal('modal-reassign', context);
             });
-            UIManager.loadModal('modal-lead', { "title": "Add Lead" });
+            api.getLeadStatus($.proxy(function (result) {
+                //save in cache and return
+                var leadstatus = {};
+                $.each(result, function (ind, ele) {
+                    leadstatus[ele.Key] = ele.Value;
+                });
+                LeadStatusEnum = leadstatus;
+                UIManager.loadModal('modal-lead', { "title": "Add Lead", "leadstatus": result });
+            }, this));
+
+
         },
 
         makeCall: function (e) {
