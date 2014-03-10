@@ -89,11 +89,9 @@
                 minLength: 3,
                 select: function (e, ui) {
                     selectedFilters.location = ui.item.id;
-                }
+                },
+                appendTo: "#suggestBox"
             });
-
-            var formSelecterClassName = "#filterListings";
-            $(".autocomplete-location").autocomplete("option", "appendTo", formSelecterClassName);
 
             $(".ranged-slider-ui.normal").slider({
                 range: true,

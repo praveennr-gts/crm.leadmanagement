@@ -29,7 +29,7 @@
                         <div class="col-lg-6">
                             <div class="form-group">
                                <label>Property Type:</label>
-                               <select class="chzn-select" multiple = "multiple" name="propertytype" id="propertytype" data-placeholder="Enter property type">
+                               <select class="chzn-select" multiple="multiple" name="propertytype" id="propertytype" data-placeholder="Property Type">
 									{{#propertytype}}
 									<option value="{{Value}}">
 										{{Key}}
@@ -57,7 +57,7 @@
                         <div class="col-lg-6">
                             <div class="form-group">
                                 <label>Bedrooms</label>
-                                <select class="uniform"  name="beds" id="beds" >
+                                <select class="uniform" name="beds" id="beds" >
                                     <option value="">All</option>
                                     <option value="0|0+">0+</option>			
                                     <option value="1|1+">1+</option>			
@@ -86,11 +86,15 @@
 						</div>	
                     </div>		
 					<div class="row">		
-					<div class="col-lg-6">     
+					    <div class="col-lg-6">     
                             <div class="form-group">
                                <span class="ranged-slider-label"></span>
 							   <div name="price" class="ranged-slider-ui normal"></div>
                             </div>          
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-lg-6" id="suggestBox">
                         </div>
                     </div>
                 </form>
