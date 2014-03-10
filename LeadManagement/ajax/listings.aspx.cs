@@ -14,22 +14,10 @@ namespace LeadManagement.Includes.ajax
             {
                 case PageAction.ViewAll:
                     {
-                        List<Listing> mylistings = curLoginUser.GetListings();
+                        List<Listing> mylistings = curLoginUser.GetFilteredListings(ActionParameters);
                         //reset comments long - we dont need them on frontend 
                        
                         foreach(Listing listing in mylistings )
-                        {
-                            listing.CommentsLong = "";
-                        }
-                        returnValue = LeadManagementHelper.Serialize(mylistings.ToArray());
-                        break;
-                    }
-                    case PageAction.ViewFiltered:
-                    {
-                        List<Listing> mylistings = curLoginUser.GetFilteredListings(ActionParameters);
-                        //reset comments long - we dont need them on frontend 
-
-                        foreach (Listing listing in mylistings)
                         {
                             listing.CommentsLong = "";
                         }

@@ -10,52 +10,6 @@ namespace Gabriels.CRM.LeadManagement
 {
     public static class ListingController
     {
-        public static List<Listing> GetAgentActiveListings(string EndecaAgentId, Website  Website)
-        {
-
-            List<Listing> listings = new List<Listing>();
-            try
-            {
-                EndecaUtility.SetConnection(Website.IdWebsite);
-                List<Dictionary<string, string>> eneResult = EndecaUtility.GetAgentActiveListings(EndecaAgentId, new List<string>
-                                                                 {
-                                                                     "PropertyThumbnail",
-                                                                     "RecordType",
-                                                                     "Address",
-                                                                     "AddrCity",
-                                                                     "AddrStateAbbr",
-                                                                     "AddrZip",
-                                                                     "NameCountryISO3",
-                                                                     "BathsFull",
-                                                                     "BathsPartial",
-                                                                     "Bedroom",
-                                                                     "BuiltYear",
-                                                                     "CommentsLong",
-                                                                     "DaysOnMarket",
-                                                                     "DecodePropertyType",
-                                                                     "IdAccount",
-                                                                     "IdAccountGroup",
-                                                                     "IdListing",
-                                                                     "IdClient",
-                                                                     "IdBroker",
-                                                                     "IdAgents", 
-                                                                     "IdMLS",
-                                                                     "Price",
-                                                                     "PriceDisplay"
-
-                                                                 });
-
-                listings.AddRange(eneResult.Select(ENERecord => new Listing(ENERecord, Website.WebsiteUrl)));
-            }
-            catch (Exception ex)
-            {
-                ExceptionLogger.LogException(
-                    new CRMException(String.Format("ListingController GetAgentActiveListings {0}", EndecaAgentId), ex));
-            }
-
-            return listings;
-
-        }
         public static List<Listing> GetAgentFilteredListings(string EndecaAgentId, Website Website, ActionParams Parameters)
         {
             List<Listing> listings = new List<Listing>();
@@ -259,55 +213,6 @@ namespace Gabriels.CRM.LeadManagement
 
 
         }
-        public static List<Listing> GetBrokerActiveListings(string EndecaBrokerId, Website Website)
-        {
-
-            List<Listing> listings = new List<Listing>();
-            
-            try
-            {
-                EndecaUtility.SetConnection(Website.IdWebsite);
-                
-                List<Dictionary<string, string>> eneResult = EndecaUtility.GetBrokerActiveListings(EndecaBrokerId, new List<string>
-                                                                 {
-                                                                     "PropertyThumbnail",
-                                                                     "RecordType",
-                                                                     "Address",
-                                                                     "AddrStateAbbr",
-                                                                     "AddrCity",
-                                                                     "AddrZip",
-                                                                     "NameCountryISO3",
-                                                                     "BathsFull",
-                                                                     "BathsPartial",
-                                                                     "Bedroom",
-                                                                     "BuiltYear",
-                                                                     "CommentsLong",
-                                                                     "DaysOnMarket",
-                                                                     "DecodePropertyType",
-                                                                     "IdAccount",
-                                                                     "IdAccountGroup",
-                                                                     "IdListing",
-                                                                     "IdClient",
-                                                                     "IdBroker",
-                                                                     "IdAgents", 
-                                                                     "IdMLS",
-                                                                     "Price",
-                                                                     "PriceDisplay"
-                                                                 });
-
-                listings.AddRange(eneResult.Select(ENERecord => new Listing(ENERecord, Website.WebsiteUrl)));
-            }
-            catch (Exception ex)
-            {
-                ExceptionLogger.LogException(
-                    new CRMException(String.Format("ListingController GetBrokerActiveListings {0}", EndecaBrokerId), ex));
-            }
-
-            return listings;
-
-
-        }
-
         public static List<Listing> GetListingsByIds(string IDs, string WebsiteUrl)
         {
             List<Listing> listingsByIds = new List<Listing>();

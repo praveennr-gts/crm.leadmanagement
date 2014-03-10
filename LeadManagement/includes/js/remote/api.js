@@ -113,13 +113,8 @@ define(['module'], function (module) {
     };
 
     api.getListings = function (formData, callback) {
-        if (formData == null || $.isEmptyObject(formData)) {
-            apiRequest("/ajax/listings.aspx", "ViewAll", {}, callback);
-        } else {
-            
-            apiRequest("/ajax/listings.aspx", "ViewFiltered", formData, callback);
-        }
-
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/listings.aspx", "ViewAll", params, callback);
     };
 
 

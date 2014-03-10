@@ -37,7 +37,6 @@ namespace Gabriels.CRM.LeadManagement
 
         
         List<Lead> GetLeads(int Mode = 1, string IdLeads = null);
-        List<Listing> GetListings();
         List<Listing> GetFilteredListings(ActionParams Parameters);
         
         Lead GetLead(int IdLead);
@@ -262,10 +261,6 @@ namespace Gabriels.CRM.LeadManagement
         public Listing GetListing(string IdListing)
         {
             return ListingController.GetListing(IdListing, this._Website);
-        }
-        public List<Listing> GetListings()
-        {
-            return ListingController.GetAgentActiveListings(this.EndecaAgentId, this.Website);
         }
         public List<Listing> GetFilteredListings(ActionParams Parameters)
         {

@@ -243,17 +243,8 @@ define(["uimanager", "api", "modals/filter-listings", "backbone"], function (UIM
             oTable.fnReloadAjax();
         },
         showFilterListingsWizard: function (e) {
-            if (!this.filter) this.filter = new filter("wizard-filter-listings",
-                                {   "propertytype": "",
-                                    "beds": "",
-                                    "baths": "",
-                                    "keyword": "",
-                                    "channel": "",
-                                    "location": "",
-                                    "pricemin": "0|$0",
-                                    "pricemax": "999000000|$Max"
-                                });
-            this.filter.showWizard(this.filterCallback);
+        if (!this.filter) this.filter = new filter();
+            this.filter.showModal(this.filterCallback);
         },
         removeFilter: function (e) {
             var filterkey = $(e.target).closest(".filter").data("filter");

@@ -1,31 +1,35 @@
 ﻿define(["uimanager", "api", 'module'], function (UIManager, api, module) {
-    var filter = function (name, defaults) {
+    return function () {
         var priceLookup = [0, 500, 1000, 1500, 2000, 2500, 3000, 3500, 4000, 5000, 6000, 7000, 8000, 9000, 10000, 100000, 200000, 250000, 300000, 350000, 400000, 450000, 500000, 550000, 600000, 650000, 700000, 750000, 800000, 850000, 900000, 950000, 1000000, 2000000, 3000000, 4000000, 5000000, 6000000, 7000000, 8000000, 9000000, 10000000, 100000000, 999000000];
         var wizardContext = null; //contains ajax filters to load initialy into dropdowns
-        var wizardName = name;
-        var wizardDefaults = defaults;
-        var selectedFilters = {};
-
-        //default options but we can pass more options I guess to extend these (later :) )
-        var wizardOptions = {
-            buttons: {
-                submitText: "Apply",
-                submittingText: "Applying..."
-            }
+        var wizardDefaults = { "propertytype": "",
+            "beds": "",
+            "baths": "",
+            "keyword": "",
+            "channel": "",
+            "location": "",
+            "pricemin": "0|$0",
+            "pricemax": "999000000|$Max"
         };
+        var selectedFilters = {};
+        var name = "modal-filter-listings";
 
         this.remove = function (filterkey, callback) {
             delete selectedFilters[filterkey];
             callback(selectedFilters);
         };
 
-        this.showWizard = function (callback) {
+        this.showModal = function (callback) {
             if (wizardContext) {
                 selectedFilters = $.extend({}, wizardDefaults, selectedFilters);
-                UIManager.getWizard(name, selectedFilters).show();
+                var modal = UIManager.getModal(name, selectedFilters,
+                    function (formData, modalComplete) {
+                        $.extend(selectedFilters, formData);
+                        callback(selectedFilters);
+                    });
+                modal.modal("show");
 
-                
-                if (selectedFilters ["location"]=="") {
+                if (selectedFilters["location"] == "") {
                     $('.autocomplete-location').val(null);
                 }
 
@@ -51,34 +55,25 @@
                         wizardContext = {};
                         for (key in result.Data)
                             wizardContext[key.replace(" ", "").toLowerCase()] = result.Data[key];
-                        initializeWizard(callback);
+                        initializeModal(callback);
                     }
+
                 });
             }
 
 
         };
+        function initializeModal(callback) {
 
-        function initializeWizard(callback) {
-            var wizardModal = UIManager.loadWizard(wizardName, wizardContext, wizardOptions);
+            var modal = UIManager.loadModal(
+                name,
+                wizardContext,
+                {},
+                function (formData, modalComplete) {
+                    $.extend(selectedFilters, formData);
+                    callback(selectedFilters);
+                });
 
-            wizardModal.on("submit", function (wizard) {
-                var form = wizardModal.el.find("form");
-                var data = form.serializeObject();
-
-                wizard.submitSuccess();
-                wizard.hideButtons();
-                wizard.updateProgressBar(0);
-                wizard.reset();
-                wizard.hide();
-
-                $.extend(selectedFilters, data);
-                console.log("applying filters...");
-                console.log(selectedFilters);
-                callback(selectedFilters);
-            });
-
-            //setting autocomplete on the wizard if class exists
             $(".autocomplete-location").autocomplete({
                 source: function (request, response) {
                     api.getSuggest(request.term, function (data) {
@@ -97,7 +92,7 @@
                 }
             });
 
-            var formSelecterClassName = "." + wizardName;
+            var formSelecterClassName = "#filterListings";
             $(".autocomplete-location").autocomplete("option", "appendTo", formSelecterClassName);
 
             $(".ranged-slider-ui.normal").slider({
@@ -114,16 +109,14 @@
                     selectedFilters.pricemax = priceLookup[ui.values[1]] + "|" + nFormatter(priceLookup[ui.values[1]]);
                 }
             });
-
             updateSliderLabel(0, priceLookup.length - 1);
+            modal.modal("show");
 
-            wizardModal.show();
         };
 
         function updateSliderLabel(min, max) {
             $(".ranged-slider-label").html(nFormatter(priceLookup[min]) + "-" + nFormatter(priceLookup[max]));
-        }
+        };
 
     };
-    return filter;
 });
