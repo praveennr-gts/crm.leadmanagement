@@ -33,11 +33,11 @@
                     <div class="row">
                         <div class="col-lg-6">
                             <label>TwitterUrl</label>
-                            <input type="text" placeholder="TwitterUrl" value="{{TwitterUrl}}" name="twitterurl" class="validate[required]" data-prompt-position="topLeft" data-errormessage-value-missing="Password is required!" />
+                            <input type="text" placeholder="TwitterUrl" value="{{TwitterUrl}}" name="twitterurl" />
                         </div>
                         <div class="col-lg-6">
                             <label>FacebookUrl</label>
-                            <input type="text" placeholder="FacebookUrl" value="{{FacebookUrl}}" name="facebookurl" class="validate[required]" data-prompt-position="topLeft" data-errormessage-value-missing="Password is required!" />
+                            <input type="text" placeholder="FacebookUrl" value="{{FacebookUrl}}" name="facebookurl" />
                         </div>
                        
                     </div>
