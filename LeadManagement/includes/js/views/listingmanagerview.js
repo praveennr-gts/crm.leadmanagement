@@ -89,7 +89,7 @@ define(["uimanager", "api", "modals/filter-listings", "backbone"], function (UIM
                 }
             });
 
-            $("#myListings .table-header").append("<button class='btn btn-gold'  style='margin:15px 0px;' id='btn_filter'><i class='icon-filter'></i> Filter Listings</button>");
+            $("#myListings .table-header").append("<button class='btn btn-gold' style='margin-top:15px' id='btn_filter'><i class='icon-filter'></i> Filter Listings</button>");
             $("#myListings .table-header").append("<span id='filters'/>");
             var onResize = function () { UIManager.resizeTables(myListings, [1, 3, 4, 5, 6]); };
             $(window).bind("resize", onResize);
@@ -233,9 +233,9 @@ define(["uimanager", "api", "modals/filter-listings", "backbone"], function (UIM
             for (key in displayFilters) {
 
                 if (displayFilters[key] != "" && displayFilters[key] != "$0" && displayFilters[key] != "$Max") {
-                    var ele = $("<a />").data("filter", key).addClass("filter").attr("href", "javascript:void(0)").html("<i class='icon-remove'></i>");
+                    var ele = $("<a />").data("filter", key).addClass("filter label label-blue").attr("href", "javascript:void(0)").html("<i class='icon-remove'></i>");
+                    ele.append($('<span>' + key.toUpperCase() + ":" + displayFilters[key] + '</span>'));
                     $("#filters").append(ele);
-                    $("#filters").append($('<span>' + key.toUpperCase() + ":" + displayFilters[key] + '</span>'));
                 }
             }
 

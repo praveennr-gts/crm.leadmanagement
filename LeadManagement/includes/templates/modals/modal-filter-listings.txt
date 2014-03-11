@@ -10,9 +10,10 @@
                 <form id="filterListings" class="fill-up">
                     <div class="row">
                         <div class="col-lg-6">
-                            <div class="form-group">
+                            <div class="form-group" style="position:relative;">
                                 <label>Location:</label>
                                 <input type="text" class="autocomplete-location" value="" allowdefault="false"></input>
+                                <div id="suggestBox"></div>
                             </div>
                         </div>
                         <div class="col-lg-6">
@@ -57,31 +58,63 @@
                         <div class="col-lg-6">
                             <div class="form-group">
                                 <label>Bedrooms</label>
-                                <select class="uniform" name="beds" id="beds" >
-                                    <option value="">All</option>
-                                    <option value="0|0+">0+</option>			
-                                    <option value="1|1+">1+</option>			
-                                    <option value="2|2+">2+</option>			
-                                    <option value="3|3+">3+</option>			
-                                    <option value="4|4+">4+</option>
-                                    <option value="5|5+">5+</option>		
-                                    <option value="6|6+">6+</option>		
-                                </select>
+                                <div class="btn-group" data-toggle="buttons" id="beds">
+                                    <label class="btn btn-default">
+                                        <input type="radio" name="options" value=""> All
+                                    </label>
+                                    <label class="btn btn-default">
+                                        <input type="radio" name="options" value="0|0+"> 0+
+                                    </label>
+                                    <label class="btn btn-default">
+                                        <input type="radio" name="options" value="1|1+"> 1+
+                                    </label>
+                                    <label class="btn btn-default">
+                                        <input type="radio" name="options" value="2|2+"> 2+
+                                    </label>
+                                    <label class="btn btn-default">
+                                        <input type="radio" name="options" value="3|3+"> 3+
+                                    </label>
+                                    <label class="btn btn-default">
+                                        <input type="radio" name="options" value="4|4+"> 4+
+                                    </label>
+                                    <label class="btn btn-default">
+                                        <input type="radio" name="options" value="5|5+"> 5+
+                                    </label>
+                                    <label class="btn btn-default">
+                                        <input type="radio" name="options" value="6|6+"> 6+
+                                    </label>
+                                </div>
                             </div>
                         </div>
 						<div class="col-lg-6">
                             <div class="form-group">
                                 <label>Bathrooms</label>
-                               <select class="uniform"  name="baths" id="baths" >
-									  <option value="">All</option>
-									  <option value="0|0+">0+</option>			
-									  <option value="1|1+">1+</option>			
-									  <option value="2|2+">2+</option>			
-									  <option value="3|3+">3+</option>			
-									  <option value="4|4+">4+</option>
-									  <option value="5|5+">5+</option>		
-									  <option value="6|6+">6+</option>		
-								</select>
+                                <div class="btn-group" data-toggle="buttons" id="baths">
+                                    <label class="btn btn-default">
+                                        <input type="radio" name="options" value=""> All
+                                    </label>
+                                    <label class="btn btn-default">
+                                        <input type="radio" name="options" value="0|0+"> 0+
+                                    </label>
+                                    <label class="btn btn-default">
+                                        <input type="radio" name="options" value="1|1+"> 1+
+                                    </label>
+                                    <label class="btn btn-default">
+                                        <input type="radio" name="options" value="2|2+"> 2+
+                                    </label>
+                                    <label class="btn btn-default">
+                                        <input type="radio" name="options" value="3|3+"> 3+
+                                    </label>
+                                    <label class="btn btn-default">
+                                        <input type="radio" name="options" value="4|4+"> 4+
+                                    </label>
+                                    <label class="btn btn-default">
+                                        <input type="radio" name="options" value="5|5+"> 5+
+                                    </label>
+                                    <label class="btn btn-default">
+                                        <input type="radio" name="options" value="6|6+"> 6+
+                                    </label>
+                                </div>
                             </div>
 						</div>	
                     </div>		
@@ -91,10 +124,6 @@
                                <span class="ranged-slider-label"></span>
 							   <div name="price" class="ranged-slider-ui normal"></div>
                             </div>          
-                        </div>
-                    </div>
-                    <div class="row">
-                        <div class="col-lg-6" id="suggestBox">
                         </div>
                     </div>
                 </form>

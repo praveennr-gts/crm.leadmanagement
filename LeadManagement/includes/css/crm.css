@@ -180,12 +180,33 @@
 .wizard-modal .popover.error-popover .arrow:after { border-right-color: transparent; }
 
 #filterListings .select2-container-multi .select2-choices .select2-search-field input { color: #B4B4B4 !important; }
-#suggestBox > ul { border: 1px solid #68a6ce; background-color: #fff; list-style: none inside none; z-index: 2; }
-    #suggestBox > ul li { font-size: 11px; padding: 3px 6px; }
-    #suggestBox > ul li a { color: #333333; }
-    #suggestBox > ul li:hover { background-color: #2997C2; }
-    #suggestBox > ul li:hover a { color: #fff; }
+#suggestBox { position: absolute; z-index: 10; }
+#suggestBox > ul { border: 1px solid #68a6ce; background-color: #fff; list-style: none inside none; }
+#suggestBox > ul li { font-size: 11px; padding: 3px 6px; }
+#suggestBox > ul li a { color: #333333; }
+#suggestBox > ul li:hover { background-color: #2997C2; }
+#suggestBox > ul li:hover a { color: #fff; }
 
+#filterListings .btn-group .btn { padding: 6px 8px; }
+#filterListings .btn-group .btn-default:hover, 
+#filterListings .btn-group .btn-default:focus, 
+#filterListings .btn-group .btn-default:active, 
+#filterListings .btn-group .btn-default.active {     
+    color: #FFF;
+    border: 1px solid #3692bb;
+    -webkit-box-shadow: inset 0 1px 2px #81bfdb;
+    -moz-box-shadow: inset 0 1px 2px #81bfdb;
+    box-shadow: inset 0 1px 2px #81bfdb;
+    background: #4da5cc;
+    background-image: -webkit-gradient(linear, 50% 0%, 50% 100%, color-stop(0%, #6db5d5), color-stop(100%, #4da5cc));
+    background-image: -webkit-linear-gradient(top, #6db5d5, #4da5cc);
+    background-image: -moz-linear-gradient(top, #6db5d5, #4da5cc);
+    background-image: -o-linear-gradient(top, #6db5d5, #4da5cc);
+    background-image: linear-gradient(top, #6db5d5, #4da5cc); 
+    }
+
+#filters { margin-left: 20px; }
+#filters a + a { margin-left: 3px; }
 
 
 @media (max-width: 991px) {
