@@ -46,13 +46,13 @@
                         <div class="col-lg-6">
                             <div class="form-group">
                                 <label>Status</label>
-                                <select class="uniform" name="LeadStatus">
+                                <div class="btn-group" data-toggle="buttons">
                                     {{#leadstatus}}
-									 <option value="{{Value}}">
-										 {{Key}}
-									 </option>
-									 {{/leadstatus}}
-                                </select>
+                                    <label class="btn btn-default">
+                                        <input type="radio" name="LeadStatus" value="{{Value}}"> {{Key}}
+                                    </label>
+                                    {{/leadstatus}}
+                                </div>
                             </div>
                         </div>
                         <div class="col-lg-6">     
