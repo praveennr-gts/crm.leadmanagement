@@ -4,7 +4,7 @@
     <!-- Brand and toggle get grouped for better mobile display -->
 {{#curUser}} 
     <div class="navbar-header">
-        <a class="navbar-brand" href="#">Lead Management</a> 
+        <a class="navbar-brand" href="#"><img width="41" height="35" src="includes/images/crm-logo.png" alt="Gabriels Technology Solutions">Lead Management</a>
 
         <a class="navbar-toggle" data-toggle="collapse" data-target=".navbar-collapse-primary">
           <span class="sr-only">Toggle Side Navigation</span>
