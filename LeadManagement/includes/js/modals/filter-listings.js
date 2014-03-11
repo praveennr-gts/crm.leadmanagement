@@ -24,6 +24,7 @@
                 selectedFilters = $.extend({}, wizardDefaults, selectedFilters);
                 var modal = UIManager.getModal(name, selectedFilters,
                     function (formData, modalComplete) {
+                        modalComplete(formData, false);
                         $.extend(selectedFilters, formData);
                         callback(selectedFilters);
                     });
@@ -70,6 +71,7 @@
                 wizardContext,
                 {},
                 function (formData, modalComplete) {
+                    modalComplete(formData, false);
                     $.extend(selectedFilters, formData);
                     callback(selectedFilters);
                 });

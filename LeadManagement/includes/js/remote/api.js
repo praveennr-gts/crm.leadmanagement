@@ -134,17 +134,24 @@ define(['module'], function (module) {
         apiRequest("/ajax/stats.aspx", "GetLeadStatusCount", {}, callback);
     };
 
-    api.getLeadStatus = function (callback) {
-        if (cache["LeadStatusEnum"]) {
-            callback(cache["LeadStatusEnum"]);
-        } else {
+    api.getLeadStatus = function () {
+        if (!cache["LeadStatusLookup"]) {
             apiRequest("/ajax/stats.aspx", "GetLeadStatus", {}, function (result) {
-                cache["LeadStatusEnum"] = result;
-                callback(cache["LeadStatusEnum"]);
-            });
+                cache["LeadStatusLookup"] = result;
+            }, true);
         }
-
+        return cache["LeadStatusLookup"];
     };
+    
+    api.getLeadType = function () {
+        if (!cache["LeadTypeLookup"]) {
+            apiRequest("/ajax/stats.aspx", "GetLeadType", {}, function (result) {
+                cache["LeadTypeLookup"] = result;
+            }, true);
+        }
+        return cache["LeadTypeLookup"];
+    };
+    
     api.getLeadCount = function (callback) {
         apiRequest("/ajax/stats.aspx", "GetLeadCount", {}, callback);
     };
@@ -189,9 +196,10 @@ define(['module'], function (module) {
 
     };
 
-    function apiRequest(url, action, params, callback) {
+    function apiRequest(url, action, params, callback, sync) {
         // Add UI Loading Logic -- e.g. Add Spinning
         $.ajax({
+            async: (sync) ? false : true,
             url: host + url,
             method: "POST",
             dataType: "json",

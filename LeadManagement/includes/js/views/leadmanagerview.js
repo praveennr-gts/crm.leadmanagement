@@ -1,9 +1,9 @@
 define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mobile) {
-    var LeadStatusEnum = { };
+
     function loadRowData(nRow, aData) {
         //TODO: Refactor Into NavigateManager
         $('td:eq(0)', nRow).html('<a class="btn-lead-detail" data-id="' + aData.IdLead + '">' + aData.Name + '</a>');
-        $('td:eq(2)', nRow).html(getEnumName(LeadStatusEnum, aData.LeadStatus));
+        $('td:eq(2)', nRow).html(getKeyByValue(api.getLeadStatus(), aData.LeadStatus));
         if (aData.ContactNameAgent == null) {
             $('td:eq(4)', nRow).html('[unassigned]');
         }
@@ -31,7 +31,6 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
         el: "#mainContentView",
 
         initialize: function (options) {
-            this.LeadStatusEnum = {};
             this.render(options);
         },
 
@@ -111,7 +110,7 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
             });
 
             var status = window.location.hash.substr(1);
-            var index = getEnumValue(this.LeadStatusEnum, status);
+            var index = getValueByKey(api.getLeadStatus(), status);
             if (status) {
                 oTable.fnFilter(index, 2);
                 $("#leadStatus select").val(index);
@@ -164,17 +163,7 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
                     $("#lbl_count").html(aiDisplay.length);
                 }
             });
-
-            api.getLeadStatus($.proxy(function (result) {
-                //save in cache and return
-                var leadstatus = {};
-                $.each(result, function (ind, ele) {
-                    leadstatus[ele.Key] = ele.Value;
-                });
-                LeadStatusEnum = leadstatus;
-                UIManager.loadModal('modal-lead', { "title": "Add Lead", "leadstatus": result });
-            }, this));
-
+            UIManager.loadModal('modal-lead', { "title": "Add Lead", "leadstatus": api.getLeadStatus() });
 
             $("#myLeads .table-header").append('<form id="leadStatus" class="fill-up"></form>').addClass("clearfix");
 
@@ -185,7 +174,7 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
 
             var status = options.status;
             if (status) {
-                var index = getEnumValue(LeadStatusEnum, status);
+                var index = getValueByKey(api.getLeadStatus(), status);
                 oTable.fnFilter(index, 2);
                 $("#leadStatus select").val(index);
                 $.uniform.update("#leadStatus select");
@@ -195,9 +184,11 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
 
         loadSelect: function () {
             var r = '<label>Filter by</label><div><select class="uniform"><option value>All</option>';
-            for (var k in LeadStatusEnum) {
-                (k == "Undefined") ? null : r += '<option value="' + LeadStatusEnum[k] + '">' + k + '</option>';
-            }
+
+            $.each(api.getLeadStatus(), function (ind, ele) {
+                r += '<option value="' + ele.Value + '">' + ele.Key + '</option>';
+            });
+            
             return r + '</select></div>';
         },
 
@@ -212,17 +203,7 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
                 var context = { "title": "Reassing Leads", "agents": result };
                 UIManager.loadModal('modal-reassign', context);
             });
-            api.getLeadStatus($.proxy(function (result) {
-                //save in cache and return
-                var leadstatus = {};
-                $.each(result, function (ind, ele) {
-                    leadstatus[ele.Key] = ele.Value;
-                });
-                LeadStatusEnum = leadstatus;
-                UIManager.loadModal('modal-lead', { "title": "Add Lead", "leadstatus": result });
-            }, this));
-
-
+            UIManager.loadModal('modal-lead', { "title": "Add Lead", "leadstatus": api.getLeadStatus() });
         },
 
         makeCall: function (e) {

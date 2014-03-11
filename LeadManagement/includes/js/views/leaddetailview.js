@@ -4,7 +4,7 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
 
         initialize: function (options) {
             this.leadContext = null;
-            this.LeadStatusEnum = {};
+            this.LeadStatusLookup = {};
             this.idLead = options.idLead;
             this.initLeadAction();
 
@@ -24,10 +24,23 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
             "click .navLink": "onNavLink",
             "click #btn_addContact": "addToContacts",
             "click #btn_call": "makeCall",
-            "click .listing-picker": "showListingPicker"
+            "click .listing-picker": "showListingPicker",
+            "click #showall": "toggleShowAll"
         },
 
-
+        toggleShowAll: function (e) {
+            var ele = $(e.target);
+            if (ele.data("action") == "show") {
+                //show all the records
+                $("#activityHistory table").find('tr.datarow').show();
+                ele.html("Hide");
+                ele.data("action", "hide");
+            } else {
+                $("#activityHistory table").find('tr.datarow:gt(10)').hide();
+                ele.html("Show All");
+                ele.data("action", "show");
+            }
+        },
         makeCall: function () {
             var phone = this.leadContext.Phone;
             var idLead = this.idLead;
@@ -46,20 +59,11 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
                 UIManager.loadModal('modal-reassign', { "title": "Reassign Leads", "agents": result });
             });
 
-            api.getLeadStatus($.proxy(function (result) {
-                //save in cache and return
-                var leadstatus = {};
-                $.each(result, function (ind, ele) {
-                    leadstatus[ele.Key] = ele.Value;
-                });
-                this.LeadStatusEnum = leadstatus;
-                
-                UIManager.loadModal('modal-lead', { "title": "Edit Details", "leadstatus": result });
-            }, this));
-            
-            
-            
-           
+            //save in cache and return - one sync call will be made to get leadstatus
+            this.LeadStatusLookup = api.getLeadStatus();
+
+            UIManager.loadModal('modal-lead', { "title": "Edit Details", "leadstatus": this.LeadStatusLookup });
+
         },
 
         loadLeadData: function (isMobile) {
@@ -67,10 +71,10 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
                 this.leadContext = result;
 
                 if (result.LeadStatus) {
-                    result.LeadStatus = getEnumName(this.LeadStatusEnum, result.LeadStatus);
-                    }
+                    result.LeadStatus = getKeyByValue(this.LeadStatusLookup, result.LeadStatus);
+                }
                 if (result.LeadType) {
-                    result.LeadType = getEnumName(LeadTypeEnum, result.LeadType);
+                    result.LeadType = getKeyByValue(api.getLeadType(), result.LeadType);
                 }
                 if (result.Phone) {
                     var regexPhoneUsa = /^\(?([0-9]{3})\)?[-. ]?([0-9]{3})[-. ]?([0-9]{4})$/;
@@ -81,9 +85,11 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
                 }
                 if (result.Valid) {
                     result.isMobile = isMobile;
+
                     var leadhtml = UIManager.getTemplate({ path: "misc/", template: "lead", data: result });
                     UIManager.loadModal('modal-add-contact', { "title": "Add To PhoneBook", "name": this.leadContext.Name, "phone": this.leadContext.Phone, "email": this.leadContext.Email });
                     $("#dataLead").html(leadhtml);
+                    $("#activityHistory table").find('tr.datarow:gt(10)').hide();
                 }
                 else {
                     $("#dataLead").html("Invalid Lead");
@@ -97,7 +103,7 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
             var email = this.leadContext.Email;
             var phone = this.leadContext.Phone;
             var lastActive = this.leadContext.LastActive;
-            var leadStatus = getEnumValue(this.LeadStatusEnum, this.leadContext.LeadStatus);
+            var leadStatus = getValueByKey(this.LeadStatusLookup, this.leadContext.LeadStatus);
             console.log("leadstatus : " + leadStatus);
             var me = this;
             var modal = UIManager.getModal(

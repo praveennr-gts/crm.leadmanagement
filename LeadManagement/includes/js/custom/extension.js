@@ -22,7 +22,6 @@ $.fn.deserializeJSON = function (json) {
      }
 };
 
-
 var ActivityTypeEnum = {
     DEFAULT: 0,
     REASSIGNLEAD: 1,
@@ -32,30 +31,28 @@ var ActivityTypeEnum = {
 };
 
 
-var LeadTypeEnum = {
-    Undefined: 0,
-    Web : 10
-};
-
-function getEnumName(oEnum, value) {
-    for (var k in oEnum) {
-        if (oEnum[k] == value) {
-            return k;
+function getKeyByValue(arrKvpLookup, value) {
+    var result = "";
+    $.each(arrKvpLookup, function (ind, kvp) {
+        if (value == kvp.Value) {
+            result = kvp.Key;
+            return false; 
         }
-    }
-    return "";
+    });
+    return result; 
 };
 
-function getEnumValue (oEnum, key) {
-    for (var k in oEnum) {
-        if (k == key) {
-            return oEnum[k];
+function getValueByKey(arrKvpLookup, value) {
+    var result = 0;
+    $.each(arrKvpLookup, function (ind, kvp) {
+        if (value == kvp.Key) {
+            result = kvp.Value;
+            return false; 
         }
-    }
-    return 0;
-};
+    });
 
-  
+    return result;
+};
 
 function getTodayDate  () {
             var today = new Date();

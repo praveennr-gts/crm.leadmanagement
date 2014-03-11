@@ -74,7 +74,7 @@
 
     UIManager.navigateTo = function (view, params) {
         params = params || {};
-        
+
         if (isMobile) {
             view = view + "view";
             // required for mobile, as it is case sensitive.
@@ -82,7 +82,7 @@
             var options;
 
             var platform = (device.platform || "android").toLowerCase();
-            
+
             if (UIManager.masterView) {
                 UIManager.subview.remove();
                 options = $.extend({ view: view, curUser: api.getUserName(), isMobile: true, platform: platform }, params);
@@ -91,7 +91,7 @@
             }
             else {
                 require(["./views/masterview"], function (View) {
-                    options = { view: view, isMobile: true, platform:platform};
+                    options = { view: view, isMobile: true, platform: platform };
                     UIManager.masterView = new View(options);
                 });
             }
@@ -158,7 +158,7 @@
             wizardModal.el.find(".chzn-select").trigger("change");
             $.uniform.update();
         }
-        
+
         return wizardModal;
     };
 
@@ -233,8 +233,11 @@
                 if (form.validationEngine("validate")) {
                     var data = form.serializeObject();
 
-                    callback(data, function (result) {
-                        UIManager.promptResult(result, modal.data("title"));
+                    callback(data, function (result, showPrompt) {
+                        showPrompt = showPrompt !== false;
+                        if (showPrompt)
+                            UIManager.promptResult(result, modal.data("title"));
+
                         modal.modal('hide');
                     });
                 }

@@ -160,7 +160,7 @@ namespace Gabriels.CRM.LeadManagement
 
        }
 
-       public static List<KeyValuePair<string, int>> GetLeadStatus(int IdAccountGroup, int IdAccount, string IdAgent = null)
+       public static List<KeyValuePair<string, int>> GetLeadStatus(int IdAccountGroup, int IdAccount)
        {
            List<KeyValuePair<string, int>> result = new List<KeyValuePair<string, int>>();
            SqlParameter[] parameters = new SqlParameter[]
@@ -170,16 +170,41 @@ namespace Gabriels.CRM.LeadManagement
                                            };
            try
            {
-               DataSet leadStatusCount = DbHelperSQL.RunProcedure("usp_Configuration_LeadStatus", parameters, "LeadStatus");
-               if (leadStatusCount != null)
+               DataSet leadStatus = DbHelperSQL.RunProcedure("usp_Configuration_LeadStatus", parameters, "LeadStatus");
+               if (leadStatus != null)
                {
-                   result.AddRange(from DataRow record in leadStatusCount.Tables[0].Rows select (new KeyValuePair<string, int>(Convert.ToString(record["Name"]), Convert.ToInt32(record["IdLeadStatus"]))));
+                   result.AddRange(from DataRow record in leadStatus.Tables[0].Rows select (new KeyValuePair<string, int>(Convert.ToString(record["Name"]), Convert.ToInt32(record["IdLeadStatus"]))));
                }
 
            }
            catch (Exception ex)
            {
-               ExceptionLogger.LogException(new CRMException(String.Format("LeadController GetLeadStatus Error Agent:{0} IdAccount:{1} IdAccountGroup:{2} ", IdAgent ?? "", IdAccount, IdAccountGroup), ex));
+               ExceptionLogger.LogException(new CRMException(String.Format("LeadController GetLeadStatus Error IdAccount:{0} IdAccountGroup:{1} ", IdAccount, IdAccountGroup), ex));
+           }
+
+           return result;
+       }
+
+       public static List<KeyValuePair<string, int>> GetLeadType(int IdAccountGroup, int IdAccount)
+       {
+           List<KeyValuePair<string, int>> result = new List<KeyValuePair<string, int>>();
+           SqlParameter[] parameters = new SqlParameter[]
+                                           {
+                                                new SqlParameter("@IdAccountGroup", IdAccountGroup),
+                                                new SqlParameter( "@IdAccount", IdAccount)
+                                           };
+           try
+           {
+               DataSet leadtype = DbHelperSQL.RunProcedure("usp_Configuration_LeadType", parameters, "type");
+               if (leadtype != null)
+               {
+                   result.AddRange(from DataRow record in leadtype.Tables[0].Rows select (new KeyValuePair<string, int>(Convert.ToString(record["Name"]), Convert.ToInt32(record["IdLeadType"]))));
+               }
+
+           }
+           catch (Exception ex)
+           {
+               ExceptionLogger.LogException(new CRMException(String.Format("LeadController GetLeadType Error IdAccount:{0} IdAccountGroup:{1} ", IdAccount, IdAccountGroup), ex));
            }
 
            return result;

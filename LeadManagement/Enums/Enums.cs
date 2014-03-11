@@ -60,7 +60,8 @@
 
         //stats
         GetLeadStatusCount,
-        GetLeadStatus, 
+        GetLeadStatus,
+        GetLeadType,
         GetLeadCount,
         GetLeadMessage,
 

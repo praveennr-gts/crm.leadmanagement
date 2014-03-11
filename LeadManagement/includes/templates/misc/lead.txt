@@ -43,8 +43,8 @@
             <span class="title">Activity History</span>
             </div>
             <div class="box-content">
-                <div id="activityHistory">
-                    <table class="dataTable table-normal">
+                <div id="activityHistory" >
+                    <table class="dataTable table-normal"  >
                         <thead>
                             <tr>
                                 <th><div>Activity Type</div></th>                                           
@@ -54,12 +54,13 @@
                             </thead>
                             <tbody>
                             {{#Activities}}
-                                <tr>
+                                <tr class="datarow">
                                     <td><div>{{DisplayType}}</div></td>                                           
                                     <td><div>{{DateCreated}}</div></td>
                                     <td><div>{{Comments}}</div></td>
                                 </tr>
-                              {{/Activities}}
+                                {{/Activities}}
+								<tr ><td><a id="showall" href="javascript:void(0);" data-action="show">Show All</a></td></tr>
                             </tbody>
                     </table>    
                     </div>
