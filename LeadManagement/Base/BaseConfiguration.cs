@@ -18,7 +18,11 @@ namespace Gabriels.CRM.LeadManagement
         {
             get { return ConfigurationManager.AppSettings["SmtpSenderEmail"]; }
         }
-
+        public static string GTSSupportEmail
+        {
+            get { return ConfigurationManager.AppSettings["GTSSupportEmail"]; }
+        }
+        
         public static string SmtpPort
         {
             get { return ConfigurationManager.AppSettings["SmtpPort"]; }

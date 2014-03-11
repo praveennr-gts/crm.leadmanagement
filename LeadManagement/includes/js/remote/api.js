@@ -107,7 +107,10 @@ define(['module'], function (module) {
             callback(result);
         });
     };
-
+    api.sendFeedback = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/email.aspx", "EmailFeedback", params, callback);
+    };
     api.getLeads = function (formData, callback) {
         var params = $.extend({ "mode": 1 }, formData);
         apiRequest("/ajax/leads.aspx", "ViewAll", params, callback);
@@ -142,7 +145,7 @@ define(['module'], function (module) {
         }
         return cache["LeadStatusLookup"];
     };
-    
+
     api.getLeadType = function () {
         if (!cache["LeadTypeLookup"]) {
             apiRequest("/ajax/stats.aspx", "GetLeadType", {}, function (result) {
@@ -151,7 +154,7 @@ define(['module'], function (module) {
         }
         return cache["LeadTypeLookup"];
     };
-    
+
     api.getLeadCount = function (callback) {
         apiRequest("/ajax/stats.aspx", "GetLeadCount", {}, callback);
     };

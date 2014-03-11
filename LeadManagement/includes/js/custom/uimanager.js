@@ -28,7 +28,18 @@
                 }
             });
         });
-
+        $("#Support").on("click", function () {
+            var modal = UIManager.loadModal(
+                    'modal-support',
+                    {},
+                    { comments: "" },
+                    function (formData, modalComplete) {
+                        api.sendFeedback(formData, function (data) {
+                            modalComplete(data);
+                        });
+                    });
+            modal.modal("show");
+        });
         $("#Profile").on("click", function () {
             api.getUserDetail(function (result) {
                 var modal = UIManager.loadModal(

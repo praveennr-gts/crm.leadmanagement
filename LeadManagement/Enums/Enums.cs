@@ -37,6 +37,8 @@
         Logout,
         Signup,
         ForgotPassword,
+       
+        
 
 
         GetAccounts,
@@ -65,7 +67,8 @@
         GetLeadCount,
         GetLeadMessage,
 
-        Email
+        Email,
+        EmailFeedback
     }
 
     public enum ActivityType
