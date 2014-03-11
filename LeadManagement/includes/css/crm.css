@@ -172,6 +172,11 @@
 
 
 /* Listings */
+#myListings .table-header { height: 52px; padding: 10px 16px; } 
+#btn_filter { float: left; }
+#filters { margin-left: 20px; float: left; margin-top: 6px; }
+#filters a + a { margin-left: 3px; }
+
 #confirm ul li { list-style-position: inside; }
 
 .wizard-steps { width: 30%; }
@@ -190,7 +195,7 @@
 #suggestBox > ul li:hover { background-color: #2997C2; }
 #suggestBox > ul li:hover a { color: #fff; }
 
-#filterListings .btn-group .btn { padding: 6px 8px; }
+#filterListings .btn-group .btn { padding: 6px 10.5px; }
 #filterListings .btn-group .btn-default:hover, 
 #filterListings .btn-group .btn-default:focus, 
 #filterListings .btn-group .btn-default:active, 
@@ -208,8 +213,6 @@
     background-image: linear-gradient(top, #6db5d5, #4da5cc); 
     }
 
-#filters { margin-left: 20px; }
-#filters a + a { margin-left: 3px; }
 
 
 @media (max-width: 991px) {

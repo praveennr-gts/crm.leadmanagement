@@ -58,30 +58,27 @@
                         <div class="col-lg-6">
                             <div class="form-group">
                                 <label>Bedrooms</label>
-                                <div class="btn-group" data-toggle="buttons" id="beds">
+                                <div class="btn-group" data-toggle="buttons">
                                     <label class="btn btn-default">
-                                        <input type="radio" name="options" value=""> All
+                                        <input type="radio" name="beds" value=""> 0+
                                     </label>
                                     <label class="btn btn-default">
-                                        <input type="radio" name="options" value="0|0+"> 0+
+                                        <input type="radio" name="beds" value="1|1+"> 1+
                                     </label>
                                     <label class="btn btn-default">
-                                        <input type="radio" name="options" value="1|1+"> 1+
+                                        <input type="radio" name="beds" value="2|2+"> 2+
                                     </label>
                                     <label class="btn btn-default">
-                                        <input type="radio" name="options" value="2|2+"> 2+
+                                        <input type="radio" name="beds" value="3|3+"> 3+
                                     </label>
                                     <label class="btn btn-default">
-                                        <input type="radio" name="options" value="3|3+"> 3+
+                                        <input type="radio" name="beds" value="4|4+"> 4+
                                     </label>
                                     <label class="btn btn-default">
-                                        <input type="radio" name="options" value="4|4+"> 4+
+                                        <input type="radio" name="beds" value="5|5+"> 5+
                                     </label>
                                     <label class="btn btn-default">
-                                        <input type="radio" name="options" value="5|5+"> 5+
-                                    </label>
-                                    <label class="btn btn-default">
-                                        <input type="radio" name="options" value="6|6+"> 6+
+                                        <input type="radio" name="beds" value="6|6+"> 6+
                                     </label>
                                 </div>
                             </div>
@@ -89,30 +86,27 @@
 						<div class="col-lg-6">
                             <div class="form-group">
                                 <label>Bathrooms</label>
-                                <div class="btn-group" data-toggle="buttons" id="baths">
+                                <div class="btn-group" data-toggle="buttons">
                                     <label class="btn btn-default">
-                                        <input type="radio" name="options" value=""> All
+                                        <input type="radio" name="baths" value=""> 0+
                                     </label>
                                     <label class="btn btn-default">
-                                        <input type="radio" name="options" value="0|0+"> 0+
+                                        <input type="radio" name="baths" value="1|1+"> 1+
                                     </label>
                                     <label class="btn btn-default">
-                                        <input type="radio" name="options" value="1|1+"> 1+
+                                        <input type="radio" name="baths" value="2|2+"> 2+
                                     </label>
                                     <label class="btn btn-default">
-                                        <input type="radio" name="options" value="2|2+"> 2+
+                                        <input type="radio" name="baths" value="3|3+"> 3+
                                     </label>
                                     <label class="btn btn-default">
-                                        <input type="radio" name="options" value="3|3+"> 3+
+                                        <input type="radio" name="baths" value="4|4+"> 4+
                                     </label>
                                     <label class="btn btn-default">
-                                        <input type="radio" name="options" value="4|4+"> 4+
+                                        <input type="radio" name="baths" value="5|5+"> 5+
                                     </label>
                                     <label class="btn btn-default">
-                                        <input type="radio" name="options" value="5|5+"> 5+
-                                    </label>
-                                    <label class="btn btn-default">
-                                        <input type="radio" name="options" value="6|6+"> 6+
+                                        <input type="radio" name="baths" value="6|6+"> 6+
                                     </label>
                                 </div>
                             </div>
