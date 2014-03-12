@@ -80,10 +80,20 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
 
-        public static List<KeyValuePair< int, string>> GetActiveAccountGroups()
+        public static List<KeyValuePair< int, string>> GetActiveAccountGroups(string HostName)
         {
-            DataSet ds = DbHelperSQL.Query("SELECT IdAccountGroup, Description FROM dbo.Cache_AccountGroup");
-            return (from DataRow row in ds.Tables[0].Rows select new KeyValuePair<int, string>(int.Parse(row["IdAccountGroup"].ToString()), row["Description"].ToString())).ToList();
+            List<KeyValuePair<int, string>> result = new List<KeyValuePair<int, string>>();
+            SqlParameter[] parameters = new SqlParameter[]{
+                new SqlParameter("@WebsiteUrl ", HostName)
+            };
+
+            DataSet ds = DbHelperSQL.RunProcedure("usp_CRM_GetActiveAccountGroups", parameters, "Accounts");
+
+            if (ds.Tables[0].Rows.Count > 0)
+            {
+                return (from DataRow row in ds.Tables[0].Rows select new KeyValuePair<int, string>(int.Parse(row["IdAccountGroup"].ToString()), row["Description"].ToString())).ToList();
+            }
+            return result;  
         }
 
         public static Website GetAccountWebsite(int idAccountGroup, int idAccount)

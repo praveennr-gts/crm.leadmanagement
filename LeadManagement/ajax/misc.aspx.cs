@@ -37,7 +37,9 @@ namespace LeadManagement.Includes.ajax
                {
                    case PageAction.GetAccounts:
                        {
-                           List<KeyValuePair<int, string>> accounts = LeadManagementHelper.GetActiveAccountGroups();
+                           string HostName = Request.ServerVariables["HTTP_HOST"];
+
+                           List<KeyValuePair<int, string>> accounts = LeadManagementHelper.GetActiveAccountGroups(HostName);
                            returnValue = LeadManagementHelper.Serialize(accounts.ToArray());
                            break;
                        }
