@@ -23,7 +23,6 @@
 
         //login
         public int account { get; set; }
-        public string username { get; set; }
         public string firstname { get; set; }
         public string lastname { get; set; }
         public string password { get; set; }
@@ -47,6 +46,8 @@
         public string pricemax { get; set; }
         public string beds { get; set; }   //if to use as refinement declare as long - changes must be added in listingcontroller
         public string baths { get; set; }
+
+        public int count { get; set;  }
 
     }
 }

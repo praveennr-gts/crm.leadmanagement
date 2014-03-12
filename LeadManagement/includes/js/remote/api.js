@@ -130,8 +130,9 @@ define(['module'], function (module) {
         apiRequest("/ajax/user.aspx", "ViewAll", {}, callback);
     };
 
-    api.getLeadMessage = function (callback) {
-        apiRequest("/ajax/stats.aspx", "GetLeadMessage", {}, callback);
+    api.getLeadMessage = function (count, callback) {
+        var params = $.extend({ }, { "count": count });
+        apiRequest("/ajax/stats.aspx", "GetLeadMessage", params, callback);
     };
     api.getLeadStatusCount = function (callback) {
         apiRequest("/ajax/stats.aspx", "GetLeadStatusCount", {}, callback);

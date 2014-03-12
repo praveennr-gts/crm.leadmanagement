@@ -4,6 +4,7 @@ define(["uimanager", "api", "backbone"], function (UIManager, api) {
 
         initialize: function (options) {
             this.render(options);
+
         },
 
         render: function (options) {
@@ -11,25 +12,8 @@ define(["uimanager", "api", "backbone"], function (UIManager, api) {
 
             UIManager.formatView(this);
             //initialize message template
-            api.getLeadMessage(function (result) {
-                var context = {
-                    message: result,
-                    wrapped: function () {
-                        return function (text, render) {
-                            var date = render(text).split(" ")[0].split("/");
-                            var month = ["", "jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
-                            var day = (date[1].length == 1) ? "0" + date[1] : date[1];
-                            month = month[date[0]];
 
-                            return "<span>" + day + "</span>" + month;
-                        };
-                    },
-                    isMobile: options.isMobile
-                };
-
-                $("#latestMessages").html(UIManager.getTemplate({ path: "misc/", template: "message", data: context }));
-                $("#mesNum").html(result.length);
-            });
+            this.getLeadMessage({}, options.isMobile);
 
             api.getLeadStatusCount(function (result) {
                 var context = { records: result };
@@ -120,17 +104,61 @@ define(["uimanager", "api", "backbone"], function (UIManager, api) {
         events: {
             "click .btn-lead-detail": "navigateToDetail",
             "click .listing-title": "openListingUrl",
-            "click .glyph": "navigateToLead"
+            "click .glyph": "navigateToLead",
+            "click #btnMore": "getLeadMessage"
         },
+        getLeadMessage: function (e, isMobile) {
+            //this function is called on click of btnMore as well as first time from the render
+            var count = 10;
+            var ismobile;
 
+            if (!$.isEmptyObject(e)) {
+
+                count += ($(e.target).data("recordcount"))? parseInt($(e.target).data("recordcount")): 10;
+                ismobile = $(e.target).data("isMobile");
+                $(e.target).data("recordcount", count);
+
+            } else {
+
+                ismobile = isMobile;
+            }
+
+            api.getLeadMessage(count, function (result) {
+                var context = {
+                    message: result,
+                    wrapped: function () {
+                        return function (text, render) {
+                            var date = render(text).split(" ")[0].split("/");
+                            var month = ["", "jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+                            var day = (date[1].length == 1) ? "0" + date[1] : date[1];
+                            month = month[date[0]];
+
+                            return "<span>" + day + "</span>" + month;
+                        };
+                    },
+                    isMobile: ismobile
+                    //isMobile: options.isMobile
+                };
+
+                $("#latestMessages").html(UIManager.getTemplate({ path: "misc/", template: "message", data: context }));
+                
+                if (result.length < count) {
+                    $(e.target).hide();
+                }
+                
+                $("#mesNum").html(result.length);
+               
+
+            });
+        },
         navigateToDetail: function (e) {
             var id = $(e.target).data("id");
-            UIManager.navigateTo("leaddetail", {idLead: id});
+            UIManager.navigateTo("leaddetail", { idLead: id });
         },
 
         navigateToLead: function (e) {
             var status = $(e.target).parent().data("status");
-            UIManager.navigateTo("leadmanager", {status: status});
+            UIManager.navigateTo("leadmanager", { status: status });
         },
 
         openListingUrl: function (e) {

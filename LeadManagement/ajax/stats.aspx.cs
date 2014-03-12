@@ -16,7 +16,8 @@ namespace LeadManagement.Includes.ajax
             {
                 case PageAction.GetLeadMessage:
                     {
-                        List<LatestLeadMessage> latestLeadMessage = curLoginUser.GetLatestLeadMessage();
+                        int recordCount  = (ActionParameters.count == 0) ? 10 : ActionParameters.count;
+                        List<LatestLeadMessage> latestLeadMessage = curLoginUser.GetLatestLeadMessage(recordCount);
                         returnValue = LeadManagementHelper.Serialize(latestLeadMessage.ToArray());
                         break;
                     }

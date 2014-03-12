@@ -206,9 +206,9 @@ namespace Gabriels.CRM.LeadManagement
             return LeadController.GetLeadType(IdAccount, IdAccountGroup);
         }
 
-        public List<LatestLeadMessage> GetLatestLeadMessage()
+        public List<LatestLeadMessage> GetLatestLeadMessage(int RecordCount)
         {
-            return LeadController.GetBrokerLatestLeadMessage(IdAccount, IdAccountGroup, Website);
+            return LeadController.GetBrokerLatestLeadMessage(IdAccount, IdAccountGroup, Website, RecordCount);
         }
        
         public List<Listing> GetListingsByIds(string Ids)

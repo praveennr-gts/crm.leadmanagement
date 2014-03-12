@@ -76,13 +76,14 @@ namespace Gabriels.CRM.LeadManagement
        #endregion
 
        #region LatestLeadMessages
-       public static List<LatestLeadMessage> GetBrokerLatestLeadMessage(int IdAccount, int IdAccountGroup, Website Website)
+       public static List<LatestLeadMessage> GetBrokerLatestLeadMessage(int IdAccount, int IdAccountGroup, Website Website, int RecordCount = 10)
         {
             List<LatestLeadMessage> leads = new List<LatestLeadMessage>();
             SqlParameter[] parameters = new SqlParameter[]
                                            {
                                                new SqlParameter("@IdAccount", IdAccount),
-                                                new SqlParameter("@IdAccountGroup", IdAccountGroup)
+                                               new SqlParameter("@IdAccountGroup", IdAccountGroup),
+                                               new SqlParameter("@RecordCount", RecordCount)
                                            };
             try
             {
@@ -103,13 +104,14 @@ namespace Gabriels.CRM.LeadManagement
 
 
         }
-       public static List<LatestLeadMessage> GetAgentLatestLeadMessage(string IdAgent, int IdAccountGroup, Website Website)
+       public static List<LatestLeadMessage> GetAgentLatestLeadMessage(string IdAgent, int IdAccountGroup, Website Website, int RecordCount = 10)
        {
            List<LatestLeadMessage> leads = new List<LatestLeadMessage>();
            SqlParameter[] parameters = new SqlParameter[]
                                            {
                                                new SqlParameter("@IdAgent", IdAgent),
-                                                new SqlParameter("@IdAccountGroup", IdAccountGroup)
+                                               new SqlParameter("@IdAccountGroup", IdAccountGroup),
+                                              new SqlParameter("@RecordCount", RecordCount)
                                            };
            try
            {
