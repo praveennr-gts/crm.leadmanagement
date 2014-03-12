@@ -113,6 +113,10 @@
             });
             updateSliderLabel(0, priceLookup.length - 1);
 
+            $(".btn-group").each(function () {
+                $(this).children(":first").button("toggle");
+            });
+
             modal.modal("show");
 
         };
