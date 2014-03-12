@@ -51,17 +51,23 @@
                                 <th><div>Date Created</div></th>
                                 <th><div>Comments</div></th>
                             </tr>
-                            </thead>
-                            <tbody>
+                        </thead>
+                        <tfoot>
+                            <tr>
+                                <td colspan="3">
+                                <button id="showall" class="btn btn-default" data-action="show">Show All <i class="icon-sort-down"></i></button>
+                                </td>
+                            </tr>
+                        </tfoot>
+                        <tbody>
                             {{#Activities}}
-                                <tr class="datarow">
-                                    <td><div>{{DisplayType}}</div></td>                                           
-                                    <td><div>{{DateCreated}}</div></td>
-                                    <td><div>{{Comments}}</div></td>
-                                </tr>
-                                {{/Activities}}
-								<tr ><td><a id="showall" href="javascript:void(0);" data-action="show">Show All</a></td></tr>
-                            </tbody>
+                            <tr class="datarow">
+                                <td><div>{{DisplayType}}</div></td>                                           
+                                <td><div>{{DateCreated}}</div></td>
+                                <td><div>{{Comments}}</div></td>
+                            </tr>
+                            {{/Activities}}
+                        </tbody>
                     </table>    
                     </div>
             </div>  
