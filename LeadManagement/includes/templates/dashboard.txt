@@ -49,11 +49,22 @@
     				 
     				</div>
     			  </div>
-    			  <div class="col-md-8">
-                      <h6 style="margin-top:0;">Last 10 Days Trend</h6>
-    			      <div id="xchart-sine" class="sine-chart"></div>
+    			    <div class="col-md-8">   			        
+    			         <label>Recent Lead Count By </label>
+                                <div class="btn-group chart-mode" data-toggle="buttons">
+                                    <label class="btn btn-default active">
+                                        <input type="radio" name="mode"  value="0" checked="checked"> DAY
+                                    </label>
+                                    <label class="btn btn-default">
+                                        <input type="radio" name="mode"  value="1"> WEEK
+                                    </label>
+									 <label class="btn btn-default">
+                                        <input type="radio" name="mode"  value="2"> MONTH
+                                    </label>
+                                </div>
+                         <div id="xchart-sine" class="sine-chart"></div>
     			  
-    			  </div>
+    			    </div>
     			</div>
     		  </div>
     		</div>

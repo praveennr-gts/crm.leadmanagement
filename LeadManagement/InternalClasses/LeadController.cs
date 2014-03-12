@@ -135,14 +135,15 @@ namespace Gabriels.CRM.LeadManagement
        #endregion
 
        #region Stats
-       public static List<KeyValuePair<string, int>> GetLatestLeadCount (int IdAccount, int IdAccountGroup, string IdAgent = null)
+       public static List<KeyValuePair<string, int>> GetLatestLeadCount (int IdAccount, int IdAccountGroup, int Mode, string IdAgent = null)
        {
            List<KeyValuePair<string, int>> leadcounts = new  List<KeyValuePair<string, int>> ();
            SqlParameter[] parameters = new SqlParameter[]
                                            {
                                                new SqlParameter("@IdAgent", IdAgent),
                                                new SqlParameter("@IdAccount", IdAccount),
-                                               new SqlParameter("@IdAccountGroup", IdAccountGroup)
+                                               new SqlParameter("@IdAccountGroup", IdAccountGroup),
+                                               new SqlParameter("@TimeUnit ", Mode),
                                            };
            try
            {

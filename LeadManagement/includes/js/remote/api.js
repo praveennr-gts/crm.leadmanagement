@@ -131,7 +131,7 @@ define(['module'], function (module) {
     };
 
     api.getLeadMessage = function (count, callback) {
-        var params = $.extend({ }, { "count": count });
+        var params = $.extend({}, { "count": count });
         apiRequest("/ajax/stats.aspx", "GetLeadMessage", params, callback);
     };
     api.getLeadStatusCount = function (callback) {
@@ -156,8 +156,9 @@ define(['module'], function (module) {
         return cache["LeadTypeLookup"];
     };
 
-    api.getLeadCount = function (callback) {
-        apiRequest("/ajax/stats.aspx", "GetLeadCount", {}, callback);
+    api.getLeadCount = function (period, callback) {
+        var params = $.extend({}, { "mode": period });
+        apiRequest("/ajax/stats.aspx", "GetLeadCount", params, callback);
     };
 
     api.createLead = function (formData, callback) {

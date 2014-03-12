@@ -23,7 +23,7 @@ namespace LeadManagement.Includes.ajax
                     }
                     case PageAction.GetLeadCount:
                     {
-                        List<KeyValuePair<string,int>> latestLeadCount = curLoginUser.GetLatestLeadCount();
+                        List<KeyValuePair<string,int>> latestLeadCount = curLoginUser.GetLatestLeadCount(ActionParameters.mode);
                         returnValue = LeadManagementHelper.Serialize(latestLeadCount.ToArray());
                         break;
                     }

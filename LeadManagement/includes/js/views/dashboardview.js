@@ -11,8 +11,8 @@ define(["uimanager", "api", "backbone"], function (UIManager, api) {
             this.$el.html(UIManager.getTemplate({ template: "dashboard", data: options }));
 
             UIManager.formatView(this);
-            //initialize message template
 
+            //initialize message template
             $("#latestMessages").data("isMobile", options.isMobile);
             this.getLeadMessage();
 
@@ -20,56 +20,7 @@ define(["uimanager", "api", "backbone"], function (UIManager, api) {
                 var context = { records: result };
                 $("#leadStatusCount").html(UIManager.getTemplate({ path: "misc/", template: "leadstatuscount", data: context }));
             });
-
-            api.getLeadCount(function (result) {
-                var oData = [];
-                $.each(result, function (ind, ele) {
-                    var o = { "x": ele.Key, "y": ele.Value };
-                    oData.push(o);
-                });
-
-                var tt = document.createElement('div'),
-                leftOffset = -($('html').css('padding-left').replace('px', '') + $('body').css('margin-left').replace('px', '')),
-                topOffset = -32;
-                tt.className = 'ex-tooltip';
-                document.body.appendChild(tt);
-
-                var data = {
-                    "xScale": "time",
-                    "yScale": "linear",
-                    "main": [
-                    {
-                        "className": ".pizza",
-                        "data": oData
-                    }
-                ]
-                };
-                var opts = {
-                    paddingLeft: 25,
-                    paddingRight: 0,
-                    axisPaddingTop: 5,
-                    axisPaddingLeft: 5,
-                    dataFormatX: function (x) { return d3.time.format('%Y-%m-%d').parse(x); },
-                    //tickFormatX: function (x) { return d3.time.format('%m/%d')(x) + ", " + d3.time.format('%a')(x); },
-                    tickFormatX: function (x) { return d3.time.format('%m/%d')(x); },
-                    tickFormatY: function (y) {
-                        if (y == parseInt(y)) { return y; }
-                        return "";
-                    },
-                    mouseover: function (d, i) {
-                        var pos = $(this).offset();
-                        $(tt).text(d3.time.format('%m/%d')(d.x) + ' : ' + d.y)
-                .css({ top: topOffset + pos.top, left: pos.left + leftOffset })
-                .show();
-                    },
-                    "mouseout": function (x) { $(tt).hide(); }
-                };
-
-                if ($("#xchart-sine").length > 0) {
-                    new xChart('line-dotted', data, '#xchart-sine', opts);
-                }
-            });
-
+            this.getChart();
             //initialize calendar
             $("#myCalendar").fullCalendar({
                 header: {
@@ -106,7 +57,73 @@ define(["uimanager", "api", "backbone"], function (UIManager, api) {
             "click .btn-lead-detail": "navigateToDetail",
             "click .listing-title": "openListingUrl",
             "click .glyph": "navigateToLead",
-            "click #btnMore": "getLeadMessage"
+            "click #btnMore": "getLeadMessage",
+            "change input[name='mode']": "getChart"
+        },
+        
+        getChart: function () {
+            var mode = parseInt($("[name='mode']:checked").val() || 0);
+
+            api.getLeadCount(mode, function (result) {
+                var oData = [];
+                $.each(result, function (ind, ele) {
+                    var o = { "x": ele.Key, "y": ele.Value };
+                    oData.push(o);
+                });
+
+                var tt = document.createElement('div'),
+                leftOffset = -($('html').css('padding-left').replace('px', '') + $('body').css('margin-left').replace('px', '')),
+                topOffset = -32;
+                tt.className = 'ex-tooltip';
+                document.body.appendChild(tt);
+
+                var data = {
+                    "xScale": "time",
+                    "yScale": "linear",
+                    "main": [
+                    {
+                        "className": ".pizza",
+                        "data": oData
+                    }
+                ]
+                };
+                var opts = {
+                    paddingLeft: 25,
+                    paddingRight: 0,
+                    axisPaddingTop: 5,
+                    axisPaddingLeft: 5,
+                    dataFormatX: function (x) {
+                        return d3.time.format('%Y-%m-%d').parse(x);
+                    },
+                    //tickFormatX: function (x) { return d3.time.format('%m/%d')(x) + ", " + d3.time.format('%a')(x); },
+                    tickFormatX: function (x) {
+                        //we might want to format 
+                        switch (mode) {
+                            case 0: //day
+                            case 1: //week
+                                return d3.time.format('%m/%d')(x);
+                            case 2:                                
+                                return d3.time.format('%b %y')(x);                                
+                        }
+                    },
+                    tickFormatY: function (y) {
+                        if (y == parseInt(y)) { return y; }
+                        return "";
+                    },
+                    mouseover: function (d, i) {
+                        var pos = $(this).offset();
+                        $(tt).text(d3.time.format('%m/%d')(d.x) + ' : ' + d.y)
+                        .css({ top: topOffset + pos.top, left: pos.left + leftOffset })
+                        .show();
+                    },
+                    "mouseout": function (x) { $(tt).hide(); }
+                };
+
+                if ($("#xchart-sine").length > 0) {
+                    new xChart('line-dotted', data, '#xchart-sine', opts);
+                }
+            });
+
         },
         getLeadMessage: function (e) {
             //this function is called on click of btnMore as well as first time from the render
@@ -130,9 +147,9 @@ define(["uimanager", "api", "backbone"], function (UIManager, api) {
 
                 var btn_more = $("#latestMessages > div:last");
                 btn_more.before($(UIManager.getTemplate({ path: "misc/", template: "message", data: context })));
-                
-                if (result.length < 10)  btn_more.hide();
-                
+
+                if (result.length < 10) btn_more.hide();
+
                 $("#mesNum").html($("#latestMessages > div").length - 1);
             });
         },
