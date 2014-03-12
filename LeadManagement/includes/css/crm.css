@@ -195,7 +195,7 @@
 #suggestBox > ul li:hover { background-color: #2997C2; }
 #suggestBox > ul li:hover a { color: #fff; }
 
-#filterListings .btn-group .btn { padding: 6px 10.5px; }
+#filterListings .btn-group .btn { padding: 6px 10px; }
 #userDetails .btn-group .btn { padding: 6px 4.7px; }
 
 #filterListings .btn-group .btn-default:hover, 
