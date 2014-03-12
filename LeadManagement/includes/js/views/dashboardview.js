@@ -13,7 +13,8 @@ define(["uimanager", "api", "backbone"], function (UIManager, api) {
             UIManager.formatView(this);
             //initialize message template
 
-            this.getLeadMessage({}, options.isMobile);
+            $("#latestMessages").data("isMobile", options.isMobile);
+            this.getLeadMessage();
 
             api.getLeadStatusCount(function (result) {
                 var context = { records: result };
@@ -107,21 +108,9 @@ define(["uimanager", "api", "backbone"], function (UIManager, api) {
             "click .glyph": "navigateToLead",
             "click #btnMore": "getLeadMessage"
         },
-        getLeadMessage: function (e, isMobile) {
+        getLeadMessage: function (e) {
             //this function is called on click of btnMore as well as first time from the render
-            var count = 10;
-            var ismobile;
-
-            if (!$.isEmptyObject(e)) {
-
-                count += ($(e.target).data("recordcount")) ? parseInt($(e.target).data("recordcount")) : 10;
-                ismobile = $(e.target).data("isMobile");
-                $(e.target).data("recordcount", count);
-
-            } else {
-
-                ismobile = isMobile;
-            }
+            var count = $("#latestMessages > div").length + 9;
 
             api.getLeadMessage(count, function (result) {
                 var context = {
@@ -136,17 +125,15 @@ define(["uimanager", "api", "backbone"], function (UIManager, api) {
                             return "<span>" + day + "</span>" + month;
                         };
                     },
-                    isMobile: ismobile
-                    //isMobile: options.isMobile
+                    isMobile: $("#latestMessages").data("isMobile")
                 };
 
-                //$("#latestMessages").html(UIManager.getTemplate({ path: "misc/", template: "message", data: context }));
-                $(UIManager.getTemplate({ path: "misc/", template: "message", data: context })).appendTo("#latestMessages");
-                if (result.length < 10) {
-                    $(e.target).hide();
-                }
-                $("#mesNum").html(result.length);
-
+                var btn_more = $("#latestMessages > div:last");
+                btn_more.before($(UIManager.getTemplate({ path: "misc/", template: "message", data: context })));
+                
+                if (result.length < 10)  btn_more.hide();
+                
+                $("#mesNum").html($("#latestMessages > div").length - 1);
             });
         },
         navigateToDetail: function (e) {

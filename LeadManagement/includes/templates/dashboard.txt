@@ -84,8 +84,9 @@
                         <li><span class="label label-green" id="mesNum"></span></li>
                     </ul>
                 </div>
-                <div id="latestMessages" class="box-content scrollable" style="overflow-y: auto"></div>
-				<div><span class="label label-white" ><a href="javascript:void(0);" id="btnMore" data-isMobile="{{isMobile}}" >More</a></span></div>
+                <div id="latestMessages" class="box-content scrollable" style="height: 400px; overflow-y: auto">
+                    <div><span class="label label-white" ><a href="javascript:void(0);" id="btnMore" data-isMobile="{{isMobile}}" >More</a></span></div>
+                </div>				
             </div>
         </div>
     </div>
