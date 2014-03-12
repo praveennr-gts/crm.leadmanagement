@@ -227,6 +227,7 @@
         if (defaults) {
             modal.deserializeJSON(defaults);
             modal.find(".chzn-select").trigger("change");
+            modal.find(".btn-group .btn input[type='radio']:checked").closest(".btn").button("toggle");
             $.uniform.update();
         }
 

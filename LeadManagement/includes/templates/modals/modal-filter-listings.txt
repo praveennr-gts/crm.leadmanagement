@@ -59,7 +59,7 @@
                             <div class="form-group">
                                 <label>Bedrooms</label>
                                 <div class="btn-group" data-toggle="buttons">
-                                    <label class="btn btn-default">
+                                    <label class="btn btn-default active">
                                         <input type="radio" name="beds" value=""> 0+
                                     </label>
                                     <label class="btn btn-default">
@@ -87,7 +87,7 @@
                             <div class="form-group">
                                 <label>Bathrooms</label>
                                 <div class="btn-group" data-toggle="buttons">
-                                    <label class="btn btn-default">
+                                    <label class="btn btn-default active">
                                         <input type="radio" name="baths" value=""> 0+
                                     </label>
                                     <label class="btn btn-default">

@@ -50,6 +50,8 @@
                 });
 
                 $(".ranged-slider-ui.normal").slider('option', 'values', [min, max]);
+                $(".btn-group .btn").find("input[type='radio']:checked").closest(".btn").button("toggle");
+
             } else {
                 api.getSearchFilters(function (result) {
                     if (result.Status) {
@@ -110,6 +112,7 @@
                 }
             });
             updateSliderLabel(0, priceLookup.length - 1);
+
             modal.modal("show");
 
         };

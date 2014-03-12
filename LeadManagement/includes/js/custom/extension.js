@@ -17,9 +17,15 @@
 $.fn.deserializeJSON = function (json) {
     for (var key in json) {
         var o = this.find("[name='" + key + "']");
-        if (o) o.val(json[key]);
-        if (o.attr("type") == "checkbox") o.prop("checked", true);
-     }
+        if (o.attr("type") == "radio") {
+            $.each(o, function (i, v) {
+                if ($(v).val() == json[key]) $(v).prop("checked", true);
+            });
+        } else {
+            if (o) o.val(json[key]);
+            if (o.attr("type") == "checkbox") o.prop("checked", true);
+        }
+    }
 };
 
 var ActivityTypeEnum = {
