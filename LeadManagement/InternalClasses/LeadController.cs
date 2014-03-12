@@ -90,7 +90,7 @@ namespace Gabriels.CRM.LeadManagement
                 DataSet latestLeadMessages = DbHelperSQL.RunProcedure("usp_CRM_GetLatestLeadMessage", parameters, "LatestLeadMessages");
                 if (latestLeadMessages != null)
                 {
-                    leads.AddRange(from DataRow record in latestLeadMessages.Tables[0].Rows select new LatestLeadMessage(record, Website));
+                    leads.AddRange((from DataRow record in latestLeadMessages.Tables[0].Rows select new LatestLeadMessage(record, Website)).Reverse().Take(10).Reverse());
                 }
 
             }
@@ -104,13 +104,14 @@ namespace Gabriels.CRM.LeadManagement
 
 
         }
+
        public static List<LatestLeadMessage> GetAgentLatestLeadMessage(string IdAgent, int IdAccountGroup, Website Website, int RecordCount = 10)
        {
            List<LatestLeadMessage> leads = new List<LatestLeadMessage>();
            SqlParameter[] parameters = new SqlParameter[]
                                            {
-                                               new SqlParameter("@IdAgent", IdAgent),
-                                               new SqlParameter("@IdAccountGroup", IdAccountGroup),
+                                              new SqlParameter("@IdAgent", IdAgent),
+                                              new SqlParameter("@IdAccountGroup", IdAccountGroup),
                                               new SqlParameter("@RecordCount", RecordCount)
                                            };
            try
@@ -118,7 +119,7 @@ namespace Gabriels.CRM.LeadManagement
                DataSet latestLeadMessages = DbHelperSQL.RunProcedure("usp_CRM_GetLatestLeadMessage", parameters, "LatestLeadMessages");
                if (latestLeadMessages != null)
                {
-                   leads.AddRange(from DataRow record in latestLeadMessages.Tables[0].Rows select new LatestLeadMessage(record, Website));
+                   leads.AddRange((from DataRow record in latestLeadMessages.Tables[0].Rows select new LatestLeadMessage(record, Website)).Reverse().Take(10).Reverse());
                }
 
            }

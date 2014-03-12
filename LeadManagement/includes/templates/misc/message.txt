@@ -7,14 +7,16 @@
         <div class="news-text">
             {{{Message}}}
         </div>
-		{{#Title}}
+        {{#Title}}
         <div class="news-list">
             <span class="label label-blue">Listing</span><a href="javascript:void(0)" data-url="{{SEOUrl}}" class="listing-title">{{Title}}</a>
         </div>
-		{{/Title}}
+        {{/Title}}
     </div>
 </div>
+
 {{/message}}
+
 {{/isMobile}}
 
 {{#isMobile}}
@@ -35,3 +37,4 @@
 </div>
 {{/message}}
 {{/isMobile}}
+

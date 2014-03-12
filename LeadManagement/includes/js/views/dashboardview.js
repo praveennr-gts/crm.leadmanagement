@@ -114,7 +114,7 @@ define(["uimanager", "api", "backbone"], function (UIManager, api) {
 
             if (!$.isEmptyObject(e)) {
 
-                count += ($(e.target).data("recordcount"))? parseInt($(e.target).data("recordcount")): 10;
+                count += ($(e.target).data("recordcount")) ? parseInt($(e.target).data("recordcount")) : 10;
                 ismobile = $(e.target).data("isMobile");
                 $(e.target).data("recordcount", count);
 
@@ -140,14 +140,12 @@ define(["uimanager", "api", "backbone"], function (UIManager, api) {
                     //isMobile: options.isMobile
                 };
 
-                $("#latestMessages").html(UIManager.getTemplate({ path: "misc/", template: "message", data: context }));
-                
-                if (result.length < count) {
+                //$("#latestMessages").html(UIManager.getTemplate({ path: "misc/", template: "message", data: context }));
+                $(UIManager.getTemplate({ path: "misc/", template: "message", data: context })).appendTo("#latestMessages");
+                if (result.length < 10) {
                     $(e.target).hide();
                 }
-                
                 $("#mesNum").html(result.length);
-               
 
             });
         },
