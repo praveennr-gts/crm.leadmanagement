@@ -62,7 +62,7 @@
                                 <input type="radio" name="mode"  value="2"> MONTH
                             </label>
                         </div>
-                        <div id="xchart-sine" class="sine-chart"></div>    			  
+                        <div id="xchart-sine" class="sine-chart" style="margin-top:10px;"></div>    			  
     			    </div>
     			</div>
     		  </div>
