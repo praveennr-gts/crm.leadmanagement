@@ -104,7 +104,7 @@
                                           {{/PropertyThumbnail}}
                                         </td>
                                         <td><div><a href="{{SEOUrl}}" target="_blank" style="color:#1c66c7; text-decoration:underline;">{{Title}}</a></div></td>
-                                        <td><div style="word-wrap:break-word;">{{Message}}</div></td>
+                                        <td><div style="word-wrap:break-word;">{{{Message}}}</div></td>
                                     </tr>
                               {{/ContactListings}}
                             </tbody>
