@@ -34,11 +34,11 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
             if (ele.data("action") == "show") {
                 //show all the records
                 $("#activityHistory table").find('tr.datarow').show();
-                ele.html("Hide");
+                ele.html("Hide <i class='icon-sort-up'></i>");
                 ele.data("action", "hide");
             } else {
                 $("#activityHistory table").find('tr.datarow:gt(10)').hide();
-                ele.html("Show All");
+                ele.html("Show All <i class='icon-sort-down'></i>");
                 ele.data("action", "show");
             }
         },
