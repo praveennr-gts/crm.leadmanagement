@@ -145,7 +145,7 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
                 },
                 "aoColumns": [
                     { "mData": "Name" },
-                    { "mData": null, "sWidth": "162px" },
+                    { "mData": null, "sWidth": "164px" },
                     { "mData": "LeadStatus", "sWidth": "78px" }
                 ],
                 "aoColumnDefs": [
