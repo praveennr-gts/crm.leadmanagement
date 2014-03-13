@@ -8,7 +8,7 @@
             <div class="modal-body">
                 <form id="frm_activity" class="form-horizontal fill-up separate-sections" >
                     {{#showActivityTypeDropdown}}
-                    <label>Activity Type</label>
+                    <label>Activity Type:</label>
                     <select name="activitytype" class="uniform">
                         <option value="0">--Select Activity--</option>
                         <option value="10">Email Sent</option>
@@ -18,7 +18,7 @@
                   {{^showActivityTypeDropdown}}
                   <input type="hidden" name="activitytype" />
                   {{/showActivityTypeDropdown}}
-                  <label>{{commentsLabel}}</label>
+                  <label>{{commentsLabel}}:</label>
                     <textarea rows="6" name="comments" class="validate[required] textarea" data-prompt-position="topLeft" data-errormessage-value-missing="Your {{CommentsLabel}}  Required!"/>
                 </form>
             </div>

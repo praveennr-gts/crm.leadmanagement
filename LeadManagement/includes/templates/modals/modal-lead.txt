@@ -45,7 +45,7 @@
                     <div class="row">
                         <div class="col-lg-6">
                             <div class="form-group">
-                                <label>Status</label>
+                                <label>Status:</label>
                                 <div class="btn-group" data-toggle="buttons">
                                     <label class="btn btn-default" style="display:none;">
 										<input type="radio" name="LeadStatus" value="-1" />
@@ -60,7 +60,7 @@
                         </div>
                         <div class="col-lg-6">     
                             <div class="form-group">
-                                <label>Lead Type</label>
+                                <label>Lead Type:</label>
                                 <select class="uniform" name="LeadType">
                                   <option value="10">Web</option>
                                 </select>
@@ -71,7 +71,7 @@
                   <div class ="row">
                       <div class="col-lg-12">
                           <div class="form-group">
-                              <label>Comments</label>
+                              <label>Comments:</label>
                               <textarea name="Comments">&nbsp;</textarea>
                           </div>
                       </div>

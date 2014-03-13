@@ -8,7 +8,7 @@
             <div class="modal-body">
                 <form class="form-horizontal fill-up separate-sections" >
                     <div>
-                        <label>Agent</label>
+                        <label>Agent:</label>
                         <select class="chzn-select" name="idagent" >
                             {{#agents}}
                             <option value="{{Key}}">
