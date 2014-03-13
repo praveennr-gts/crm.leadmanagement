@@ -225,16 +225,16 @@
     };
 
     function setupModal(modal, defaults, callback) {
-
+        if (modal.find("form:first")) modal.find("form").validationEngine("hide");
+        $(".modal .btn-group .btn input[type='radio']").prop("checked", false);
+        $(".modal .btn-group .btn.active").removeClass("active");
 
         if (defaults) {
             modal.deserializeJSON(defaults);
             //hide validation on the form
-            if (modal.find("form:first")) modal.find("form:first").validationEngine("hide");
             modal.find(".chzn-select").trigger("change");
-            modal.find(".btn-group .btn input[type='radio']:checked").closest(".btn").button("toggle");
+            $(".modal .btn-group .btn input[type='radio']:checked").closest('.btn').addClass("active");
             $.uniform.update();
-
         }
 
         if (callback) {

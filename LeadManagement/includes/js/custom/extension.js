@@ -19,11 +19,13 @@ $.fn.deserializeJSON = function (json) {
         var o = this.find("[name='" + key + "']");
         if (o.attr("type") == "radio") {
             $.each(o, function (i, v) {
-                if ($(v).val() == json[key]) $(v).prop("checked", true);
+                if ($(v).val() == json[key]) {                  
+                    $(v).prop("checked", true).trigger("change");  
+                }
             });
         } else {
             if (o) o.val(json[key]);
-            if (o.attr("type") == "checkbox") o.prop("checked", true);
+            if (o.attr("type") == "checkbox") o.prop("checked", true).trigger("change");
         }
     }
 };

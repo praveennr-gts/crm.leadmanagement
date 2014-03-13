@@ -275,7 +275,7 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
             var myTable = $("#myLeads table").dataTable();
             var modal = UIManager.getModal(
                     'modal-lead',
-                    { "Name": "", "Email": "", "Phone": "", "Comments": "", "LastActive": getTodayDate() , "LeadStatus": -1},
+                    { "Name": "", "Email": "", "Phone": "", "Comments": "", "LastActive": getTodayDate(), "LeadStatus": api.getLeadStatus()[0].Value },
                     function (formData, modalComplete) {
                         api.createLead(formData, function (result) {
                             modalComplete(result);
