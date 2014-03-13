@@ -3,7 +3,7 @@
 /* Common Style + Overwrite Default Style */
 #pageContent { position: relative; }
 
-.navbar-brand { line-height: 35px; }
+.navbar-brand { line-height: 35px; padding: 8px 15px; }
 .navbar-brand > img { margin-right: 5px; }
 
 .navbar-inverse { 	
