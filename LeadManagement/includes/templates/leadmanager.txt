@@ -77,7 +77,7 @@
                             <th>
                                 <div>Name</div>
                             </th>
-                            <th>&nbsp;</th>
+                            <th><div>Action</div></th>
                         </tr>
                     </thead>
 				  {{/isMobile}}
@@ -102,7 +102,7 @@
                             <th>
                                 <div>My Portfolio</div>
                             </th>
-							<th>&nbsp;</th>
+							<th><div>Action</div></th>
                         </tr>
                     </thead>
 				 {{/isMobile}}

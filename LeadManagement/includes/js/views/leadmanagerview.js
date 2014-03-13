@@ -83,7 +83,7 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
                     { "mData": "LastActive", "sWidth": "103px" },
                     { "mData": "ContactNameAgent" },
                     { "mData": null, "sWidth": "188px" },
-                    { "mData": null, "sWidth": "146px" }
+                    { "mData": null, "sWidth": "86px" }
                 ],
                 "aoColumnDefs": [
                     { "bSearchable": false, "aTargets": [1, 2, 3, 4, 5, 6] },
