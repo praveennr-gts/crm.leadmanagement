@@ -128,6 +128,8 @@
 
 #leadStatusCount .glyph { cursor: pointer; }
 
+#btnMore { display: block; padding: 10px 0; text-align: center; background-color: #EFEFEF; color: #A2A2A2; text-shadow: 0 1px white; font-weight: 600; }
+#btnMore:hover { color: #5A6573; }
 
 /* Leads */
 #myLeads { position: relative; }
