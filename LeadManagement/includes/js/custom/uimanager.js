@@ -150,6 +150,7 @@
     // Load existing modals
     UIManager.getModal = function (name, defaults, callback) {
         //remove all event listener on .btn-once -- for reusable modal only.
+        //TODO: should we remove validation once we reopen ?
 
         var modal = modals[name];
         if (modal) {
@@ -224,11 +225,16 @@
     };
 
     function setupModal(modal, defaults, callback) {
+
+
         if (defaults) {
             modal.deserializeJSON(defaults);
+            //hide validation on the form
+            if (modal.find("form:first")) modal.find("form:first").validationEngine("hide");
             modal.find(".chzn-select").trigger("change");
             modal.find(".btn-group .btn input[type='radio']:checked").closest(".btn").button("toggle");
             $.uniform.update();
+
         }
 
         if (callback) {
