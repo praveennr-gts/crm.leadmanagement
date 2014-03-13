@@ -94,7 +94,15 @@
                         <li><span class="label label-green" id="mesNum"></span></li>
                     </ul>
                 </div>
+                
+                {{#isMobile}}
+                <div id="latestMessages" class="box-content scrollable">
+                {{/isMobile}}
+
+                {{^isMobile}}
                 <div id="latestMessages" class="box-content scrollable" style="height: 400px; overflow-y: auto">
+                {{/isMobile}}
+
                     <div>
                         <a href="javascript:void(0);" id="btnMore" data-isMobile="{{isMobile}}">More</a>
                     </div>

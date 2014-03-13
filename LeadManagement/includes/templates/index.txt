@@ -20,7 +20,7 @@
 
     <script type="text/javascript">
       //this code can be packed in some global MasterManager maybe? lets review
-	  var localTesting = false;
+	  var localTesting = true;
 
       var require = {
       baseUrl: "/Includes/js",

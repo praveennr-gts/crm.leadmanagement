@@ -60,7 +60,7 @@ define(["uimanager", "api", "backbone"], function (UIManager, api) {
             "click #btnMore": "getLeadMessage",
             "change input[name='mode']": "getChart"
         },
-        
+
         getChart: function () {
             var mode = parseInt($("[name='mode']:checked").val() || 0);
 
@@ -102,8 +102,8 @@ define(["uimanager", "api", "backbone"], function (UIManager, api) {
                             case 0: //day
                             case 1: //week
                                 return d3.time.format('%m/%d')(x);
-                            case 2:                                
-                                return d3.time.format('%b %y')(x);                                
+                            case 2:
+                                return d3.time.format('%b %y')(x);
                         }
                     },
                     tickFormatY: function (y) {
@@ -146,7 +146,7 @@ define(["uimanager", "api", "backbone"], function (UIManager, api) {
                 };
 
                 var btn_more = $("#latestMessages > div:last");
-                btn_more.before($(UIManager.getTemplate({ path: "misc/", template: "message", data: context })));
+                btn_more.before(UIManager.getTemplate({ path: "misc/", template: "message", data: context }));
 
                 if (result.length < 10) btn_more.hide();
 

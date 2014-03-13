@@ -92,7 +92,7 @@
             view = view.toLowerCase();
             var options;
 
-            var platform = (device.platform || "android").toLowerCase();
+            var platform = (localTesting) ? "android" : (device.platform || "android").toLowerCase();
 
             if (UIManager.masterView) {
                 UIManager.subview.remove();
