@@ -63,8 +63,9 @@ define(['module'], function (module) {
         apiRequest("/ajax/stats.aspx", "GetSuggest", { "keyword": term }, callback);
     };
 
-    api.getAccounts = function (callback) {
-        apiRequest("/ajax/misc.aspx", "GetAccounts", {}, callback);
+    api.getAccounts = function (hostname, callback) {
+        var params = $.extend({ }, { "hostname": hostname });
+        apiRequest("/ajax/misc.aspx", "GetAccounts", params, callback);
     };
 
 

@@ -36,6 +36,7 @@
 
         public string platform { get; set; }
         public string idregistration { get; set; }
+        public string hostname { get; set;  }
 
         //filtering criteria
         public string keyword { get; set; }

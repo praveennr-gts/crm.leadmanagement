@@ -4,17 +4,20 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
 
         initialize: function (options) {
             var data = api.persistLogin();
-            
-            if (data) 
+
+            if (data)
                 this.processLogin(data);
             else
-                this.render(options);                
+                this.render(options);
         },
 
         render: function (options) {
             this.$el.html(UIManager.getTemplate({ template: "home", data: options }));
+            //TODO: ask Brian to use host (that includes port number if its not 80) or hostname 
 
-            api.getAccounts(function (result) {
+            var hostname = (options.isMobile)? "": window.location.hostname;
+           
+            api.getAccounts(hostname, function (result) {
                 for (var i = 0; i < result.length; i++)
                     this.$('#account').append(new Option(result[i].Value, result[i].Key));
 
@@ -91,7 +94,7 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
         },
 
         enterDetect: function (e) {
-            if (e.which == 13)  this.onLoginClicked();
+            if (e.which == 13) this.onLoginClicked();
         }
     });
 });
