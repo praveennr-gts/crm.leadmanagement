@@ -15,6 +15,7 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
             this.$el.html(UIManager.getTemplate({ template: "leaddetail", data: options }));
             UIManager.formatView(this);
             this.loadLeadData(options.isMobile);
+
             return this;
         },
 
@@ -69,7 +70,6 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
         loadLeadData: function (isMobile) {
             api.getLeadDetail(this.idLead, $.proxy(function (result) {
                 this.leadContext = result;
-
                 if (result.LeadStatus) {
                     result.LeadStatus = getKeyByValue(this.LeadStatusLookup, result.LeadStatus);
                 }
@@ -89,6 +89,9 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
                     var leadhtml = UIManager.getTemplate({ path: "misc/", template: "lead", data: result });
                     UIManager.loadModal('modal-add-contact', { "title": "Add To PhoneBook", "name": this.leadContext.Name, "phone": this.leadContext.Phone, "email": this.leadContext.Email });
                     $("#dataLead").html(leadhtml);
+                    if (result.Activities.length <= 10) {
+                        $("#showall").closest("tr").hide();
+                    }
                     $("#activityHistory table").find('tr.datarow:gt(10)').hide();
                 }
                 else {
