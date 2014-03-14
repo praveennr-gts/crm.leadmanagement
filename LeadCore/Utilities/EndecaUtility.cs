@@ -417,9 +417,14 @@ namespace Gabriels.CRM.LeadCore.Utilities
                 {
                     List<KeyValuePair<string, string>> refFilter = new List<KeyValuePair<string, string>>();
                     Dimension d = dl.GetDimension(refinementName);
-                    DimValList dvl = d.Refinements;
-                    refFilter.AddRange(from DimVal dimVal in dvl select new KeyValuePair<string, string>(dimVal.Name, Convert.ToString(dimVal.Id) + "|" + dimVal.Name));
-                    filters.Add(refinementName, refFilter);
+                    
+                    if(d!=null)
+                    {
+                        DimValList dvl = d.Refinements;
+                        refFilter.AddRange(from DimVal dimVal in dvl select new KeyValuePair<string, string>(dimVal.Name, Convert.ToString(dimVal.Id) + "|" + dimVal.Name));
+                        filters.Add(refinementName, refFilter);
+                    }
+                    
 
                 }
 
