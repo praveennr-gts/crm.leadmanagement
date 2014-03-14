@@ -42,7 +42,7 @@
                         <div class="col-lg-6">
                             <div class="form-group channel">
                                 <label>Channel:</label>
-                                 <div class="btn-group" data-toggle="buttons">
+                                 <div class="btn-group clearfix" data-toggle="buttons">
                                     <label class="btn btn-default">
                                         <input type="radio" name="channel" value=""> All
                                     </label>
@@ -60,7 +60,7 @@
                         <div class="col-lg-6">
                             <div class="form-group">
                                 <label>Bedrooms:</label>
-                                <div class="btn-group" data-toggle="buttons">
+                                <div class="btn-group clearfix" data-toggle="buttons">
                                     <label class="btn btn-default">
                                         <input type="radio" name="beds" value=""> 0+
                                     </label>
@@ -88,7 +88,7 @@
 						<div class="col-lg-6">
                             <div class="form-group">
                                 <label>Bathrooms:</label>
-                                <div class="btn-group" data-toggle="buttons">
+                                <div class="btn-group clearfix" data-toggle="buttons">
                                     <label class="btn btn-default">
                                         <input type="radio" name="baths" value=""> 0+
                                     </label>

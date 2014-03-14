@@ -71,6 +71,8 @@
 
 .collapsing { -webkit-transition: height 0s ease; transition: height 0s ease; } /* overwrite the default transition duration for better performance on mobile device */
 
+.btn-group { display: block; }
+
 
 /* Log In */
 .login.box .box-header > div { margin: 1px; border: 1px solid #5AABE0; }

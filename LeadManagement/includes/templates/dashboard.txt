@@ -51,7 +51,7 @@
     			  </div>
     			    <div class="col-md-8">   			        
                         <label>Recent Lead Count By </label>
-                        <div class="btn-group chart-mode" data-toggle="buttons">
+                        <div class="btn-group chart-mode" data-toggle="buttons" style="display:inline-block">
                             <label class="btn btn-default active">
                                 <input type="radio" name="mode"  value="0" checked="checked"> DAY
                             </label>
