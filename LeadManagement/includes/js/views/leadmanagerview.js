@@ -66,7 +66,7 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
                 "bAutoWidth": false,
                 "bLengthChange": false,
                 "oLanguage": { "sLoadingRecords": "<i class='icon-spinner icon-spin'></i><span> Loading...</span>",
-                    "sEmptyTable": "<i class='icon-spinner icon-spin'></i><span> Loading...</span>"
+                    "sEmptyTable": "<span> No records found ...</span>"
                 },
                 "sPaginationType": "full_numbers",
                 "sDom": "<\"table-header\"fl>t<\"table-footer\"ip>",
@@ -133,7 +133,7 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
                 "bAutoWidth": false,
                 "bLengthChange": false,
                 "oLanguage": { "sLoadingRecords": "<i class='icon-spinner icon-spin'></i><span> Loading...</span>",
-                    "sEmptyTable": "<i class='icon-spinner icon-spin'></i><span> Loading...</span>"
+                    "sEmptyTable": "<span> No records found ...</span>"
                 },
                 "sPaginationType": "full_numbers",
                 "sDom": "<\"table-header\"fl>t<\"table-footer\"ip>",
