@@ -162,10 +162,12 @@ define(['module', 'api', 'uimanager'], function (module, api, UIManager) {
         try {
             var contact = navigator.contacts.create({ "displayName": params.name });
 
+            var arr = params.name.split(" ");
+
             var contactName = {
                 formatted: params.name,
-                familyName: "",
-                givenName: "",
+                familyName: (arr.length > 1) ? arr[1] : "",
+                givenName: arr[0],
                 middleName: ""
             };
 

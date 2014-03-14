@@ -32,6 +32,17 @@
     <ErrorReport>prompt</ErrorReport>
     <WarningLevel>4</WarningLevel>
   </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Production|AnyCPU'">
+    <OutputPath>bin\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+    <Optimize>true</Optimize>
+    <DebugType>pdbonly</DebugType>
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <ErrorReport>prompt</ErrorReport>
+    <CodeAnalysisIgnoreBuiltInRuleSets>false</CodeAnalysisIgnoreBuiltInRuleSets>
+    <CodeAnalysisIgnoreBuiltInRules>true</CodeAnalysisIgnoreBuiltInRules>
+    <CodeAnalysisFailOnMissingRules>true</CodeAnalysisFailOnMissingRules>
+  </PropertyGroup>
   <ItemGroup>
     <Reference Include="log4net">
       <HintPath>\\dotnetdev72\Development\DLL_BIN\NET3.5\Log4Net\1.2.11\Debug\log4net.dll</HintPath>
@@ -65,9 +76,11 @@
     <Content Include="Includes\css\application.css" />
     <Content Include="Includes\css\crm.css" />
     <Content Include="Includes\icon\72x72.png" />
+    <Content Include="Includes\images\crm-logo.png" />
     <Content Include="Includes\index.html" />
     <Content Include="Includes\js\custom\extension.js" />
     <Content Include="Includes\js\custom\uimanager.js" />
+    <Content Include="Includes\js\libs\application-min.js" />
     <Content Include="Includes\js\libs\application.js" />
     <Content Include="Includes\js\libs\backbone.js" />
     <Content Include="Includes\js\libs\mustache.js" />
@@ -99,6 +112,15 @@
     <Content Include="Includes\images\select2x2.png" />
     <Content Include="Includes\js\views\masterview.js" />
     <Content Include="Includes\js\views\signupview.js" />
+    <Content Include="Includes\splash\Default%402x~iphone.png" />
+    <Content Include="Includes\splash\Default-568h%402x~iphone.png" />
+    <Content Include="Includes\splash\Default-Landscape%402x~ipad.png" />
+    <Content Include="Includes\splash\Default-Landscape~ipad.png" />
+    <Content Include="Includes\splash\Default-Portrait%402x~ipad.png" />
+    <Content Include="Includes\splash\Default-Portrait~ipad.png" />
+    <Content Include="Includes\splash\Default~iphone.png" />
+    <Content Include="Includes\templates\master_android.txt" />
+    <Content Include="Includes\templates\master_ios.txt" />
     <Content Include="Includes\templates\misc\leadstatuscount.txt" />
     <Content Include="Includes\templates\misc\confirmselected.txt" />
     <Content Include="Includes\templates\modals\modal-filter-listings.txt" />
@@ -238,6 +260,11 @@
     </Content>
     <Content Include="InternalTemplates\SignUpConfirmation.nustache">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="Web.Production.config">
+      <DependentUpon>Web.config</DependentUpon>
     </Content>
   </ItemGroup>
   <Import Project="$(MSBuildBinPath)\Microsoft.CSharp.targets" />
