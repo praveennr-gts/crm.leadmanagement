@@ -193,7 +193,7 @@
 
 #filterListings .select2-container-multi .select2-choices .select2-search-field input { color: #B4B4B4 !important; }
 #suggestBox { position: absolute; z-index: 10; }
-    #suggestBox > ul { border: 1px solid #68a6ce; background-color: #fff; list-style: none inside none; }
+    #suggestBox > ul { border: 1px solid #68a6ce; background-color: #fff; list-style: none inside none; max-height: 215px; overflow-y: auto; }
     #suggestBox > ul li { font-size: 11px; padding: 3px 6px; }
     #suggestBox > ul li a { color: #333333; }
     #suggestBox > ul li:hover { background-color: #2997C2; }
