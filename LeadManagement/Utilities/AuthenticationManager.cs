@@ -111,6 +111,33 @@ namespace Gabriels.CRM.LeadManagement
         {
             string username = string.Format("{0} {1}", ActionParameters.firstname.Trim(), ActionParameters.lastname.Trim());
             string email = ActionParameters.email.Trim();
+            string websiteurl = ActionParameters.hostname;
+            int idWebsite = -1;
+            //GET IDWEBSITE for endeca connection
+
+            SqlParameter[] parameters = new SqlParameter[]
+                                           {
+                                               new SqlParameter("@WebsiteUrl", websiteurl)
+                  
+                                           };
+            try
+            {
+
+                DataSet website = DbHelperSQL.RunProcedure("usp_CRM_GetIdWebsiteByUrl", parameters, "website");
+                if (website != null && website.Tables[0] != null)
+                {
+                    foreach (DataRow record in website.Tables[0].Rows)
+                    {
+                        idWebsite = Convert.ToInt32(record["IdWebsite"]);
+                    }
+                }
+
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("DB Get Website by Website URL {0}", websiteurl), ex));
+            }
+
             
             //IF ALREADY REGISTERED
             if (DbHelperSQL.Exists(String.Format("SELECT COUNT(*) as RESULT FROM dbo.AppUser WHERE Email = '{0}'", email)))
@@ -123,8 +150,7 @@ namespace Gabriels.CRM.LeadManagement
             string tempPwdEncrypted = GenerateMD5Hash(tempPwd);
 
             //TODO: IdWebsite 
-            EndecaUtility.SetConnection(180); //hardcoded value for website for now
-
+            EndecaUtility.SetConnection(idWebsite); 
             List<Dictionary<string, string>> foundAgents = EndecaUtility.GetRecordsBySearchTerm(username ,"SI_AgentName", RecordType.Agent,
                                                     new List<string>
                                                      {
@@ -278,7 +304,7 @@ namespace Gabriels.CRM.LeadManagement
             try
             {
                 SmtpClient smtpClient = MailUtility.GetSmtpClient(BaseConfiguration.SmtpPort, BaseConfiguration.SmtpHost);
-                MailMessage mailMessage = MailUtility.GetMailMessage("leadmanagement@gabriels.net", UserEmail, BaseConfiguration.SmtpSenderEmail, "CMA", message,
+                MailMessage mailMessage = MailUtility.GetMailMessage("leadmanagement@gabriels.net", UserEmail, BaseConfiguration.SmtpSenderEmail, (IsSignUp)? "Registration Confirmation" : "Password Reset" , message,
                     Username, LocalTestEmail: BaseConfiguration.LocalTestEmail);
 
                 smtpClient.Send(mailMessage);

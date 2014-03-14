@@ -133,7 +133,7 @@ namespace LeadManagement.Includes.ajax
                {
                    
                    SmtpClient smtpClient = MailUtility.GetSmtpClient(BaseConfiguration.SmtpPort, BaseConfiguration.SmtpHost);
-                   MailMessage mailMessage = MailUtility.GetMailMessage("leadmanagement@gabriels.net", lead.Email,BaseConfiguration.SmtpSenderEmail,  "CMA", Message,
+                   MailMessage mailMessage = MailUtility.GetMailMessage("leadmanagement@gabriels.net", lead.Email, BaseConfiguration.SmtpSenderEmail, String.Format("Listings for {0} - {1}", lead.Name, DateTime.Now.ToShortDateString()), Message,
                        lead.Name, LocalTestEmail:BaseConfiguration.LocalTestEmail);
                    smtpClient.Send(mailMessage);
 

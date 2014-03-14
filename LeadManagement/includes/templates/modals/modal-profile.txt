@@ -44,7 +44,7 @@
                     <div class="row">
                          <div class="col-lg-6">
                             <label>LinkedInUrl</label>
-                            <input type="text" placeholder="LinkedInUrl" value="{{LinkedInUrl}}" name="linkedinurl" class="validate[required]" data-prompt-position="topLeft" data-errormessage-value-missing="Password is required!" />
+                            <input type="text" placeholder="LinkedInUrl" value="{{LinkedInUrl}}" name="linkedinurl"  />
                         </div>	
                     </div>
                 </form>
