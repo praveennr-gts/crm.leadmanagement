@@ -161,38 +161,6 @@
         return modal;
     };
 
-    // Load existing wizards
-    UIManager.getWizard = function (name, defaults) {
-        var wizardModal = modals[name];
-
-        if (defaults) {
-            wizardModal.el.deserializeJSON(defaults);
-            wizardModal.el.find(".chzn-select").trigger("change");
-            $.uniform.update();
-        }
-
-        return wizardModal;
-    };
-
-    // Load wizard from template and set it up
-    UIManager.loadWizard = function (name, context, options) {
-
-        var wizardModalHtml = getTemplateAjax({ template: name, data: context, path: "modals/" });
-        var wizardModal = $(wizardModalHtml);
-
-        $("body").append(wizardModal);
-
-        wizardModal.find(".chzn-select").select2();
-        wizardModal.find(".uniform").uniform();
-
-        wizardModal = wizardModal.wizard(options);
-        wizardModal.el.find("form").addClass("fill-up " + name);
-        modals[name] = wizardModal;
-
-
-        return wizardModal;
-    };
-
     // Load modal from template
     UIManager.loadModal = function (name, context, defaults, callback) {
         var modalHtml = getTemplateAjax({ template: name, data: context, path: "modals/" });
@@ -263,6 +231,38 @@
         }
     };
 
+    // Load existing wizards
+    UIManager.getWizard = function (name, defaults) {
+        var wizardModal = modals[name];
+
+        if (defaults) {
+            wizardModal.el.deserializeJSON(defaults);
+            wizardModal.el.find(".chzn-select").trigger("change");
+            $.uniform.update();
+        }
+
+        return wizardModal;
+    };
+
+    // Load wizard from template and set it up
+    UIManager.loadWizard = function (name, context, options) {
+
+        var wizardModalHtml = getTemplateAjax({ template: name, data: context, path: "modals/" });
+        var wizardModal = $(wizardModalHtml);
+
+        $("body").append(wizardModal);
+
+        wizardModal.find(".chzn-select").select2();
+        wizardModal.find(".uniform").uniform();
+
+        wizardModal = wizardModal.wizard(options);
+        wizardModal.el.find("form").addClass("fill-up " + name);
+        modals[name] = wizardModal;
+
+
+        return wizardModal;
+    };
+    
     var mustache_templates = {};
 
     var defaults = {

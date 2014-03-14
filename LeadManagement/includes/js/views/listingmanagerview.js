@@ -185,18 +185,7 @@ define(["uimanager", "api", "modals/filter-listings", "backbone"], function (UIM
             }
         },
 
-        //FUNCTIONS RELATED TO FILTER WIZARD
         filterCallback: function (selectedFilters) {
-
-            //TODO: 
-            //BRIAN - this is the structure of the filters :) (it is also in the console.log for you)
-            //http://screencast.com/t/ELrtmOQTke
-            
-            //so, what we need to do is to parse it and keep values in the formDataFilters in #filters for datatable reload
-            //and also we need to parse it to show to user selected filters (in dipslay form) 
-            //that is why 2 arrays are there 
-            //also I have not modified the code to use one function getListings with filters or not ... on Monday
-
             $("#filters").html("");
             var formDataFilters = {};
             var displayFilters = {};
