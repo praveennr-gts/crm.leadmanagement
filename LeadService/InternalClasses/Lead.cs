@@ -66,13 +66,7 @@ namespace Gabriels.CRM.LeadService
                 Dictionary<string, string> eneRecord = EndecaUtility.GetRecord(data[RequestKeys.IdRecord]);
                 Title = GetTitle(eneRecord);
 
-                //TODO: IMPORTANT!!!
-                //TODO: DO NOT USE THE GETAGENTID call for the next production push
-                //TODO: JUST USE data[RequestKeys.ContactAgentId] instead
-
-                //ContactIdAgent = data[RequestKeys.ContactAgentId];
-                //EneContactId = ContactIdAgent = data[RequestKeys.ContactAgentId];
-                EneContactId = ContactIdAgent = GetAgentId(eneRecord, data[RequestKeys.ContactAgentId]);
+                EneContactId = ContactIdAgent = (data[RequestKeys.ContactAgentId].Contains("^")) ? data[RequestKeys.ContactAgentId].Split('^')[0] : data[RequestKeys.ContactAgentId];
                 ContactIdAgent = RemoveSiteAndRecordTypePrefix(ContactIdAgent);
 
 
@@ -108,44 +102,6 @@ namespace Gabriels.CRM.LeadService
         }
 
         #region Helper Methods
-
-        private string GetAgentId (Dictionary<string, string> Rec , string AgentName)
-        {
-            string id = "";
-            if (Rec.ContainsKey("IdAgents"))
-            {
-                id = Convert.ToString(Rec["IdAgents"]);
-            }
-            
-            //getting the agent by passed name
-            //remove it later as reno will pass the idagent
-            if (!String.IsNullOrEmpty(id))
-            {
-                //try to split
-                string[] agentids = id.Split('^');
-                if (agentids.Length > 1)
-                {
-                    //get endeca and try to match the name
-                    List<Dictionary<string, string>> eneAgentRecords =
-                        EndecaUtility.GetRecords(String.Join(" ", agentids));
-
-                    foreach (Dictionary<string, string> agent in eneAgentRecords)
-                    {
-
-                        if (agent.ContainsKey("Agent1Name"))
-                        {
-                            if (Convert.ToString(agent["Agent1Name"]).Contains(AgentName))
-                            {
-                                return  Convert.ToString(agent["IdListing"]);
-                             
-                            }
-                        }
-                    }
-                }
-         
-            }
-            return id;
-        }
 
         private RecordType GetRecordType(string ID)
         {
@@ -216,8 +172,8 @@ namespace Gabriels.CRM.LeadService
             }
             return idAccount;
         }
-        private string RemoveSiteAndRecordTypePrefix(string ID)
-        {
+        private string RemoveSiteAndRecordTypePrefix(string ID){
+           
             string[] idListingParts = ID.Split('-');
             if (idListingParts.Length > 3)  //valid id 
             {
