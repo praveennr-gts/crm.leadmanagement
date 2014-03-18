@@ -174,12 +174,13 @@
 
 
 /* Listings */
-#myListings .table-header { height: 52px; padding: 10px 16px; } 
+#myListings .table-header { height: 100%; padding: 10px 16px; } 
 #myListings .dataTables_filter label { height: 31px; line-height: 31px; }
 
-#btn_filter { float: left; }
-#filters { margin-left: 20px; float: left; margin-top: 6px; }
-#filters a + a { margin-left: 3px; }
+#btn_filter { float: left; margin-right: 20px; }
+#filters { width: 85%; float: left; }
+#filters > a { margin-top: 3px; display: inline-block; margin-right: 3px; }
+#saveCampaignFilters >span { display: inline-block; margin-right: 3px; margin-bottom: 3px; }
 
 #confirm ul li { list-style-position: inside; }
 

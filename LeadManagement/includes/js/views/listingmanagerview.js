@@ -90,7 +90,7 @@ define(["uimanager", "api", "modals/filter-listings", "backbone"], function (UIM
                 }
             });
 
-            $("#myListings .table-header").append("<button class='btn btn-gold' id='btn_filter'><i class='icon-filter'></i> Filter Listings</button>");
+            $("#myListings .table-header").addClass("clearfix").append("<button class='btn btn-gold' id='btn_filter'><i class='icon-filter'></i> Filter Listings</button>");
             $("#myListings .table-header").append("<span id='filters'/>");
             var onResize = function () { UIManager.resizeTables(myListings, [1, 3, 4, 5, 6]); };
             $(window).bind("resize", onResize);
