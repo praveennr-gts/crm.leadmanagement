@@ -92,7 +92,7 @@
             view = view.toLowerCase();
             var options;
 
-            var platform = (device.platform || "android").toLowerCase();            
+            var platform = (device.platform || "android").toLowerCase();
 
             if (UIManager.masterView) {
                 UIManager.subview.remove();
@@ -174,6 +174,10 @@
 
         modal.find(".chzn-select").select2();
         modal.find(".uniform").uniform();
+        modal.find('.icheck').iCheck({
+            checkboxClass: 'icheckbox_flat-aero',
+            radioClass: 'iradio_flat-aero'
+        });
 
         modal.find("form").on("submit", function () {
             return false;
@@ -262,7 +266,7 @@
 
         return wizardModal;
     };
-    
+
     var mustache_templates = {};
 
     var defaults = {

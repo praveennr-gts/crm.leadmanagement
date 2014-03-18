@@ -25,6 +25,7 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
             "click .navLink": "onNavLink",
             "click #btn_addContact": "addToContacts",
             "click #btn_call": "makeCall",
+            "click #btn_delete": "deleteLead",
             "click .listing-picker": "showListingPicker",
             "click #showall": "toggleShowAll"
         },
@@ -53,6 +54,18 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
             });
 
             mobile.makeCall(phone);
+        },
+
+        deleteLead: function () {
+            modal = UIManager.loadModal('modal-delete', { "title": "Delete Lead" }, {}, 
+                function (formData, modalComplete) {
+//                    api.deleteLead(formData, function (result) {
+//                        modalComplete(result);
+
+//                    });
+                }
+                );
+            modal.modal("show");
         },
 
         initLeadAction: function () {
