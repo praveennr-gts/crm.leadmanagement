@@ -53,6 +53,7 @@
         ReassignLead,
         AddLeadActivity,
         AddLeadNotes,
+        AddLeadCampaign,
         Update, 
         CreateLead,
 

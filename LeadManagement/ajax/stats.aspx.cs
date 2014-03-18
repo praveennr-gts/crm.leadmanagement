@@ -57,9 +57,8 @@ namespace LeadManagement.Includes.ajax
                 case PageAction.GetSuggest:
                     {
                         EndecaUtility.SetConnection(curLoginUser.Website.IdWebsite);
-                        List<KeyValuePair< string, long> > suggest =  EndecaUtility.GetSuggestList(ActionParameters.keyword, new List<int>{1, 2, 3, 4}, curLoginUser.Country.Value);
+                        List<KeyValuePair< string, string> > suggest =  EndecaUtility.GetSuggestList(ActionParameters.keyword, new List<int>{1, 2, 3, 4}, curLoginUser.Country.Value);
                         returnValue = LeadManagementHelper.Serialize(suggest.ToArray());
-
                         break;
 
                     }

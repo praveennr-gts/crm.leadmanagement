@@ -28,13 +28,14 @@ define(["uimanager", "api", "modals/filter-listings", "backbone"], function (UIM
             else {
                 this.renderBrowser(options);
             }
-
+            $("#btn_saveCampaign").hide();
             return this;
         },
         events: {
             "click .icheck": "toggleCheck",
             "click .checkRow": "toggleCheckRow",
             "click #btn_drip": "dripEmailWizzard",
+            "click #btn_saveCampaign": "addLeadCampaign",
             "click #btn_checkAll": "toggleCheckAll",
             "click #btn_filter": "showFilterListingsWizard",
             "click .filter": "removeFilter"
@@ -95,7 +96,7 @@ define(["uimanager", "api", "modals/filter-listings", "backbone"], function (UIM
             $(window).bind("resize", onResize);
             onResize();
 
-            this.initDripEmailWizard();
+            this.initTools();
             UIManager.formatView(this);
         },
 
@@ -145,7 +146,7 @@ define(["uimanager", "api", "modals/filter-listings", "backbone"], function (UIM
                 }
             });
 
-            this.initDripEmailWizard();
+            this.initTools();
             UIManager.formatView(this);
         },
 
@@ -219,31 +220,42 @@ define(["uimanager", "api", "modals/filter-listings", "backbone"], function (UIM
             $("#filters").data("filters", formDataFilters); //preserve in span
 
             $("#filters").html("");
+            $("#saveCampaignFilters").html("");
             for (key in displayFilters) {
 
                 if (displayFilters[key] != "" && displayFilters[key] != "$0" && displayFilters[key] != "$Max") {
+                    
                     var ele = $("<a />").data("filter", key).addClass("filter label label-blue").attr("href", "javascript:void(0)").html("<i class='icon-remove'></i> ");
                     ele.append($('<span>' + key.toUpperCase() + ":" + displayFilters[key] + '</span>'));
                     $("#filters").append(ele);
+
+                    $("#saveCampaignFilters").append($('<span>' + key.toUpperCase() + ":" + displayFilters[key] + '</span>').addClass("filter label label-blue"));
                 }
+            }
+
+            //show save campaign and pass the filters to the hidden on the 
+            //modal-save-campaign
+
+            if ($("#saveCampaignFilters").html() != "") {
+                //show the saveCampaign button
+                $("#btn_saveCampaign").show();
+            }
+            else {
+                $("#btn_saveCampaign").hide();
             }
 
             var oTable = $("#myListings table").dataTable();
             oTable.fnReloadAjax();
         },
         showFilterListingsWizard: function (e) {
-        if (!this.filter) this.filter = new filter();
+            if (!this.filter) this.filter = new filter();
             this.filter.showModal(this.filterCallback);
         },
         removeFilter: function (e) {
             var filterkey = $(e.target).closest(".filter").data("filter");
             this.filter.remove(filterkey, this.filterCallback);
         },
-
-        //FUNCTIONS RELATED TO DRIP EMAIL WIZARD
-        initDripEmailWizard: function () {
-            var options = {};
-
+        initTools: function () {
             //we are using proxy to be able to set the view's properties in the 
             //callback wich otherwise will run in window's context and will have 
             //no reference to the context of the view ('this' will no longer refer to 
@@ -251,84 +263,105 @@ define(["uimanager", "api", "modals/filter-listings", "backbone"], function (UIM
 
             api.getLeads({ "mode": 0 }, $.proxy(function (result) {
                 this.leads = result;
-                var context = { "leads": this.leads, templates: this.templates };
-                var wizardModal = UIManager.loadWizard("wizard-drip-email", context);
-                wizardModal.on("submit", function (wizard) {
-                    var form = $(".wizard-modal form");
-                    var data = form.serializeObject();
-
-                    $.each(data, function (key, value) {
-                        if (typeof (value) == "object")
-                            value = value.join(",");
-                    });
-
-                    data = $.extend(data, { "idlistings": wizardModal.selectedListingIds.join(",") });
-                    api.emailLeads(data, function (oResult) {
-                        if (oResult.Status) {
-                            wizard.submitSuccess();
-                            wizard.hideButtons();
-                            wizard.updateProgressBar(0);
-                        } else {
-                            wizard.submitFailure();
-                            wizard.hideButtons();
-                        }
-                        UIManager.promptResult(oResult, "drip email");
-
-                        wizard.reset();
-                        wizard.hide();
-                    });
-                });
-
-
-                $.each(wizardModal.cards, function (ind, card) {
-                    var errorlabel = card.el.find(".error");
-
-                    card.on("validate", function (elecard) {
-                        var result = true;
-                        var select = elecard.el.find("select");
-
-                        //for cards that will not require validation
-                        if (select.length == 0 && errorlabel.length == 0) return true;
-
-                        var values = select.val();
-                        if (!values) {
-                            elecard.wizard.errorPopover($(errorlabel), $(errorlabel).data("prompt"))
-                            result = false;
-                        }
-
-                        return result;
-                    });
-
-                    card.el.find("select").on("change", function () {
-                        errorlabel.popover("destroy");
-                    });
-                });
-
-                wizardModal.on("reset", function (wizard) {
-                    $.each(wizard.cards, function (ind, card) {
-                        card.el.find(".error").popover("destroy");
-                    });
-
-                    $("#confirm").html();
-                    wizard.el.deserializeJSON({ idleads: "", idtemplate: 0 });
-                    wizard.el.find(".chzn-select").trigger("change");
-                    $.uniform.update();
-                    $("textarea[name='comments']").val("");
-
-                });
-
-                wizardModal.cards["confirm"].on("selected", function (card) {
-                    var selectedLeadIds = $("select[name='idleads']").val();
-                    //TODO: uncomment for multiselect and coment the following after that line
-                    //var selectedLeads = $.grep(wizardModal.leads, function (lead) { return ($.inArray(lead.IdLead.toString(), selectedLeadIds) > -1); });
-                    var selectedLeads = $.grep(wizardModal.leads, function (lead) { return (lead.IdLead.toString() == selectedLeadIds); });
-                    var selectedTemplate = $.grep(wizardModal.templates, function (item) { return item.id == $("select[name='idtemplate']").val(); });
-                    var selectedListings = $.grep(wizardModal.listingsLookup, function (listing) { return ($.inArray(listing.IdListing, wizardModal.selectedListingIds) > -1); });
-                    var message = $.trim($("textarea[name='comments']").val());
-                    $("#confirm").html(UIManager.getTemplate({ path: "misc/", template: "confirmselected", data: { "listings": selectedListings, "leads": selectedLeads, "templates": selectedTemplate, "message": message} }));
-                });
-
+                this.initSaveCampaignModal({ "leads": this.leads });
+                this.initDripEmailWizard({ "leads": this.leads, templates: this.templates });
             }, this));
+        },
+        //FUNCTIONS RELATED TO SAVE CAMPAIGN
+        initSaveCampaignModal: function (context) {
+            UIManager.loadModal('modal-save-campaign', context);
+        },
+        addLeadCampaign: function (e) {
+            var filters = $("#filters").data("filters");
+            var modal = UIManager.getModal(
+                    'modal-save-campaign',
+                    { "idlead": "", "mode": "" },
+                    function (formData, modalComplete) {
+                        api.addLeadCampaign($.extend({}, formData, filters), function (result) {
+                            modalComplete(result);
+                        });
+                    }
+            );
+            modal.modal("show");
+        },
+        //FUNCTIONS RELATED TO DRIP EMAIL WIZARD
+        initDripEmailWizard: function (context) {
+
+            var wizardModal = UIManager.loadWizard("wizard-drip-email", context);
+            wizardModal.on("submit", function (wizard) {
+                var form = $(".wizard-modal form");
+                var data = form.serializeObject();
+
+                $.each(data, function (key, value) {
+                    if (typeof (value) == "object")
+                        value = value.join(",");
+                });
+
+                data = $.extend(data, { "idlistings": wizardModal.selectedListingIds.join(",") });
+                api.emailLeads(data, function (oResult) {
+                    if (oResult.Status) {
+                        wizard.submitSuccess();
+                        wizard.hideButtons();
+                        wizard.updateProgressBar(0);
+                    } else {
+                        wizard.submitFailure();
+                        wizard.hideButtons();
+                    }
+                    UIManager.promptResult(oResult, "drip email");
+
+                    wizard.reset();
+                    wizard.hide();
+                });
+            });
+
+
+            $.each(wizardModal.cards, function (ind, card) {
+                var errorlabel = card.el.find(".error");
+
+                card.on("validate", function (elecard) {
+                    var result = true;
+                    var select = elecard.el.find("select");
+
+                    //for cards that will not require validation
+                    if (select.length == 0 && errorlabel.length == 0) return true;
+
+                    var values = select.val();
+                    if (!values) {
+                        elecard.wizard.errorPopover($(errorlabel), $(errorlabel).data("prompt"));
+                        result = false;
+                    }
+
+                    return result;
+                });
+
+                card.el.find("select").on("change", function () {
+                    errorlabel.popover("destroy");
+                });
+            });
+
+            wizardModal.on("reset", function (wizard) {
+                $.each(wizard.cards, function (ind, card) {
+                    card.el.find(".error").popover("destroy");
+                });
+
+                $("#confirm").html();
+                wizard.el.deserializeJSON({ idleads: "", idtemplate: 0 });
+                wizard.el.find(".chzn-select").trigger("change");
+                $.uniform.update();
+                $("textarea[name='comments']").val("");
+
+            });
+
+            wizardModal.cards["confirm"].on("selected", function (card) {
+                var selectedLeadIds = $("select[name='idleads']").val();
+                //TODO: uncomment for multiselect and coment the following after that line
+                //var selectedLeads = $.grep(wizardModal.leads, function (lead) { return ($.inArray(lead.IdLead.toString(), selectedLeadIds) > -1); });
+                var selectedLeads = $.grep(wizardModal.leads, function (lead) { return (lead.IdLead.toString() == selectedLeadIds); });
+                var selectedTemplate = $.grep(wizardModal.templates, function (item) { return item.id == $("select[name='idtemplate']").val(); });
+                var selectedListings = $.grep(wizardModal.listingsLookup, function (listing) { return ($.inArray(listing.IdListing, wizardModal.selectedListingIds) > -1); });
+                var message = $.trim($("textarea[name='comments']").val());
+                $("#confirm").html(UIManager.getTemplate({ path: "misc/", template: "confirmselected", data: { "listings": selectedListings, "leads": selectedLeads, "templates": selectedTemplate, "message": message} }));
+            });
         },
 
         dripEmailWizzard: function (e) {

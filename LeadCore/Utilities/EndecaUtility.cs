@@ -83,9 +83,9 @@ namespace Gabriels.CRM.LeadCore.Utilities
         /// <param name="Levels"> List of searched levels - as state, city, neighboorhood, etc </param>
         /// <param name="CountryRegionId">The addrcountry of login user endeca record </param>
         /// <param name="Language"> </param>
-        public static List<KeyValuePair<string, long>> GetSuggestList(string Term, IEnumerable<int> Levels, string CountryRegionId, string Language = "ENG")
+        public static List<KeyValuePair<string, string>> GetSuggestList(string Term, IEnumerable<int> Levels, string CountryRegionId, string Language = "ENG")
         {
-            List<KeyValuePair<string, long>> recList = new List<KeyValuePair<string, long>>();
+            List<KeyValuePair<string, string>> recList = new List<KeyValuePair<string, string>>();
             string eqlLevels = String.Format("({0})",
                                              String.Join(" or ",
                                                          Levels.Select(Level => String.Format("Level={0}", Level)).
@@ -109,7 +109,7 @@ namespace Gabriels.CRM.LeadCore.Utilities
                         };
 
                         eneQuery.NavDescriptors.AddDimValueId(0);
-                        eneQuery.Selection = SetIncludedRecordAttributes(new List<string>{"SuggestFull", "Level", "DimValId"});
+                        eneQuery.Selection = SetIncludedRecordAttributes(new List<string> { "SuggestFull", "Level", "DimValId", "IdRegion" });
 
                         ENEQueryResults eneQueryResults = _httpEneConnection.Query(eneQuery);
                             if (eneQueryResults == null)
@@ -122,7 +122,7 @@ namespace Gabriels.CRM.LeadCore.Utilities
                             }
                             if (eneQueryResults.Navigation.ERecs == null) { return recList; }
                             ERecList records = eneQueryResults.Navigation.ERecs;
-                recList.AddRange(from ERec rec in records select new KeyValuePair<string, long>(rec.Properties["SuggestFull"].ToString(), Convert.ToInt64(rec.Properties["DimValId"])));
+                            recList.AddRange(from ERec rec in records select new KeyValuePair<string, string>(rec.Properties["SuggestFull"].ToString(), String.Format("{0}:{1}", rec.Properties["DimValId"].ToString(), rec.Properties["IdRegion"].ToString())));
             }
             catch(Exception ex)
             {

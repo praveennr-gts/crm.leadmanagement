@@ -64,7 +64,7 @@ define(['module'], function (module) {
     };
 
     api.getAccounts = function (hostname, callback) {
-        var params = $.extend({ }, { "hostname": hostname });
+        var params = $.extend({}, { "hostname": hostname });
         apiRequest("/ajax/misc.aspx", "GetAccounts", params, callback);
     };
 
@@ -122,7 +122,12 @@ define(['module'], function (module) {
         apiRequest("/ajax/listings.aspx", "ViewAll", params, callback);
     };
 
-
+    api.addLeadCampaign = function (formData, callback) {
+        var params = $.extend({}, formData);
+        console.log(formData);
+        
+        apiRequest("/ajax/leads.aspx", "AddLeadCampaign", params, callback);
+    };
     api.getLeadDetail = function (idLead, callback) {
         apiRequest("/ajax/leads.aspx", "Detail", { "idlead": idLead }, callback);
     };

@@ -23,14 +23,16 @@ namespace Gabriels.CRM.LeadManagement
                 {
                     refinements.Add(Convert.ToInt64(Parameters.channel));
                 }
+                if (!String.IsNullOrEmpty(Parameters.location))
+                {
+                    long dimvalid = long.Parse(Parameters.location.Split(':')[0]);
+                    refinements.Add(dimvalid);
+                }
                 if (!String.IsNullOrEmpty(Parameters.propertytype))
                 {
                     refinements.AddRange(Parameters.propertytype.Split(',').Select(long.Parse).ToList());
                 }
-                if (!String.IsNullOrEmpty(Parameters.location))
-                {
-                    refinements.AddRange(Parameters.location.Split(',').Select(long.Parse).ToList());
-                }
+               
                 refinements.RemoveAll(R => R == 0);
 
                 double priceMin;
@@ -140,14 +142,16 @@ namespace Gabriels.CRM.LeadManagement
                 {
                     refinements.Add(Convert.ToInt64(Parameters.channel));
                 }
+                if (!String.IsNullOrEmpty(Parameters.location))
+                {
+                    long dimvalid = long.Parse(Parameters.location.Split(':')[0]);
+                    refinements.Add(dimvalid);
+                }
                 if(!String.IsNullOrEmpty(Parameters.propertytype))
                 {
                     refinements.AddRange( Parameters.propertytype.Split(',').Select(long.Parse).ToList());
                 }
-                if (!String.IsNullOrEmpty(Parameters.location))
-                {
-                    refinements.AddRange(Parameters.location.Split(',').Select(long.Parse).ToList());
-                }
+                
                 refinements.RemoveAll(R => R == 0);
 
                 double  priceMin;

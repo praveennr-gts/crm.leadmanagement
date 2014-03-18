@@ -60,6 +60,13 @@ namespace LeadManagement.Includes.ajax
                         ExceptionLogger.LogException(new CRMException("lead add note", ex));
                     }
                         break;
+                    case PageAction.AddLeadCampaign:
+                        {
+                            ProcessActionResult actionResult = curLoginUser.ProcessAction(PageAction.AddLeadCampaign, ActionParameters);
+
+                            returnValue = LeadManagementHelper.Serialize(actionResult);
+                            break;
+                        }
                     case PageAction.Detail:
                         {
                             if (ActionParameters.idlead > 0)

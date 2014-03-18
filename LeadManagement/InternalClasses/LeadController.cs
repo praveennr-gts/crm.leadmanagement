@@ -524,7 +524,10 @@ namespace Gabriels.CRM.LeadManagement
             return contactListings;
         }
 
-      
+      public static bool AddLeadCompaign(int IdLead, int Mode, string PropertyTypes, string Channel, string IdRegion, string PriceMax, string PriceMin, string Beds, string Batsh, string Keyword)
+      {
+          return true;
+      }
     }
 
 }

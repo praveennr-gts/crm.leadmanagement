@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Data;
+using System.Linq;
 using Gabriels.CRM.LeadCore.Exceptions;
 using Gabriels.CRM.LeadCore.Utilities;
 
@@ -169,6 +170,42 @@ namespace Gabriels.CRM.LeadManagement
                 string message = "";
                 switch (Action)
                 {
+                    case PageAction.AddLeadCampaign:
+                        EndecaUtility.SetConnection(Website.IdWebsite);
+                        Dictionary<string, List<KeyValuePair<string, string>>> lookup = EndecaUtility.GetWebsiteFilters(Website.IdWebsite,
+                                                                                   new List<string> { "Property Type", "Channel" });
+                        string propertyTypes = "";
+                        string channel = "";
+                        string idregion = "";
+                        string priceMax = String.IsNullOrEmpty(Parameters.pricemax) ? "" : Parameters.pricemax;
+                        string priceMin = String.IsNullOrEmpty(Parameters.pricemin) ? "" : Parameters.pricemin;
+                        string beds = String.IsNullOrEmpty(Parameters.beds) ? "" : Parameters.beds;
+                        string baths = String.IsNullOrEmpty(Parameters.baths) ? "" : Parameters.baths;
+                        string keyword = String.IsNullOrEmpty(Parameters.keyword) ? "" : Parameters.keyword;
+
+                        if (!String.IsNullOrEmpty(Parameters.propertytype))
+                        {
+                            //lookup for selected values
+                            string[] arrTypes = Parameters.propertytype.Split(',');
+                            List<KeyValuePair<string, string>> proptypes = lookup["Property Type"];
+                            propertyTypes = string.Join(",", proptypes.Where(Kvp => arrTypes.Contains(Kvp.Value.Split('|')[0])).Select(Kvp => Kvp.Key).Distinct().ToArray());
+                        }
+                        if (!String.IsNullOrEmpty(Parameters.channel))
+                        {
+                            //lookup for selected values
+                            List<KeyValuePair<string, string>> channels = lookup["Channel"];
+                            var kvChannel = channels.FirstOrDefault(Kvp => Kvp.Value.Split('|')[0] == Parameters.channel);
+                            channel = (kvChannel.Equals(default(KeyValuePair<string, string>))) ? "" : kvChannel.Key;
+                        }
+                        if (!String.IsNullOrEmpty(Parameters.location))
+                        {
+                            idregion = Parameters.location.Split(':')[1];
+                        }
+
+                        status = LeadController.AddLeadCompaign(Parameters.idlead, Parameters.mode, propertyTypes, channel,
+                                                       idregion, priceMax, priceMin, beds, baths, keyword);
+
+                        return new ProcessActionResult { Status = status, Message = (status) ? "Campaign has been added successfully" : "Error Adding Campaign" };
                     case PageAction.GetSearchFilters:
                         EndecaUtility.SetConnection(Website.IdWebsite);
                         Dictionary<string, List<KeyValuePair<string, string>>> filters = EndecaUtility.GetWebsiteFilters(Website.IdWebsite,
