@@ -8,7 +8,7 @@
             <div class="modal-body">
                 <form class="form-horizontal fill-up separate-sections" >
                     <div style="margin-bottom:0 !important">
-                        <input type="checkbox" class="icheck" name="keepContact" checked />
+                        <input type="checkbox" class="icheck" name="keepcontact" checked />
                         <label>Keep user contact.</label>
                     </div>
                 </form>
