@@ -107,7 +107,7 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
             var phone = this.leadContext.Phone;
             var lastActive = this.leadContext.LastActive;
             var leadStatus = getValueByKey(this.LeadStatusLookup, this.leadContext.LeadStatus);
-            console.log("leadstatus : " + leadStatus);
+            //console.log("leadstatus : " + leadStatus);
             var me = this;
             var modal = UIManager.getModal(
                     'modal-lead',
