@@ -48,7 +48,7 @@ namespace Gabriels.CRM.LeadManagement
         List<KeyValuePair<string, int>> GetLeadStatus();
         List<KeyValuePair<string, int>> GetLeadType(); 
         List<Listing> GetListingsByIds(string Ids);
-        ProcessActionResult ProcessAction(PageAction Action, ActionParams Parameters);
+        ProcessActionResult ProcessAction(PageAction Action, ActionParams Parameters, string SerializedParams = null);
 
         bool Exists();
         
@@ -161,7 +161,7 @@ namespace Gabriels.CRM.LeadManagement
         #region Methods
 
         #region ProcessAction
-        public ProcessActionResult ProcessAction(PageAction Action, ActionParams Parameters)
+        public ProcessActionResult ProcessAction(PageAction Action, ActionParams Parameters, string SerializedParams = null)
         {
             //TODO: deside on the functionality - whether its supported by broker or agent or both - for now added in both
             try
@@ -202,8 +202,8 @@ namespace Gabriels.CRM.LeadManagement
                             idregion = Parameters.location.Split(':')[1];
                         }
 
-                        status = LeadController.AddLeadCompaign(Parameters.idlead, Parameters.mode, propertyTypes, channel,
-                                                       idregion, priceMax, priceMin, beds, baths, keyword);
+                        status = LeadController.AddLeadCompaign(Parameters.idlead, IdUser, Parameters.name, Parameters.mode, propertyTypes, channel,
+                                                       idregion, priceMax, priceMin, beds, baths, keyword, SerializedParams);
 
                         return new ProcessActionResult { Status = status, Message = (status) ? "Campaign has been added successfully" : "Error Adding Campaign" };
                     case PageAction.GetSearchFilters:

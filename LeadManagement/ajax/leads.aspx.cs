@@ -62,7 +62,7 @@ namespace LeadManagement.Includes.ajax
                         break;
                     case PageAction.AddLeadCampaign:
                         {
-                            ProcessActionResult actionResult = curLoginUser.ProcessAction(PageAction.AddLeadCampaign, ActionParameters);
+                            ProcessActionResult actionResult = curLoginUser.ProcessAction(PageAction.AddLeadCampaign, ActionParameters, Convert.ToString(Request["params"]));
 
                             returnValue = LeadManagementHelper.Serialize(actionResult);
                             break;

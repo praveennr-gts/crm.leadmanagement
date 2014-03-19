@@ -524,8 +524,44 @@ namespace Gabriels.CRM.LeadManagement
             return contactListings;
         }
 
-      public static bool AddLeadCompaign(int IdLead, int Mode, string PropertyTypes, string Channel, string IdRegion, string PriceMax, string PriceMin, string Beds, string Batsh, string Keyword)
+       public static bool AddLeadCompaign(int IdLead, string Id, string CampaignName, int Mode, string PropertyTypes, string Channel, string IdRegion, string PriceMax, string PriceMin, string Beds, string Baths, string Keyword, string SerializedFilters)
       {
+           Int32 priceMax = 999000000;
+           Int32 priceMin = 0;
+
+           Int32.TryParse(PriceMin, out priceMax);
+           Int32.TryParse(PriceMin, out priceMin);
+          
+           SqlParameter[] parameters = new SqlParameter[]
+                                        {
+                                            new SqlParameter("@Name", CampaignName),
+                                            new SqlParameter("@IdLead", IdLead),
+                                            new SqlParameter("@IdAgent", Id ),
+                                            new SqlParameter("@Frequency ", Mode ),
+                                            new SqlParameter("@SearchRegionId", IdRegion),
+                                            new SqlParameter("@SearchKeyword", Keyword),
+                                            new SqlParameter("@SearchPropertyType", PropertyTypes),
+                                            new SqlParameter("@SearchChannel", Channel ),
+                                            new SqlParameter("@SearchBedroom ", Beds ),
+                                            new SqlParameter("@SearchBathroom", Baths),
+                                            new SqlParameter("@SearchPriceMin", priceMin),
+                                            new SqlParameter("@SearchPriceMax", priceMax),
+                                            new SqlParameter("@SerializedFilters", SerializedFilters)
+                                        };
+          try
+          {
+              int rowsAffected = 0;
+              DbHelperSQL.RunProcedure("usp_CRM_CreateCampaign", parameters, out rowsAffected);
+              return (rowsAffected > 0);
+          }
+          catch (Exception ex)
+          {
+              ExceptionLogger.LogException(new CRMException(String.Format("AddLeadCompaign Lead {0}-{1}", Id, SerializedFilters), ex));
+          }
+          return false;
+          
+          
+          
           return true;
       }
     }

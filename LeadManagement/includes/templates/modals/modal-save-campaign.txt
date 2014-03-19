@@ -8,12 +8,16 @@
             <div class="modal-body">
                 <form id="frm_saveCampaign" class="form-horizontal fill-up separate-sections" >
 					<h5>Filters</h5>
-					<div id="saveCampaignFilters"></div>
+                    <div id="saveCampaignFilters"></div>
+					<h5>Campaign Name</h5>
+                    <div>
+                       <input type="text" placeholder="enter campaign name" name="name" class="validate[required]" data-prompt-position="topLeft" data-errormessage-value-missing="Name is required!" />
+                    </div>
 					<h5>Lead</h5>
 					<div>
 						<span class="error" data-prompt="Please select lead" data-placement="top"></span>
 						<p>select the lead that you want to send email to</p>
-						<select class="uniform" name="idlead" id="idlead" data-placeholder="enter lead names">
+						<select class="uniform" name="idlead" id="idlead" data-placeholder="enter lead name" >
 							<option value="">--Select Lead--</option>
 							{{#leads}}
 							<option value="{{IdLead}}">
@@ -26,7 +30,7 @@
 					<div>
 						<span class="error" data-prompt="Please select lead" data-placement="top"></span>
 						<p>select frequency</p>
-						<select class="uniform" name="mode" id="mode">
+						<select class="uniform" name="mode" id="mode" >
 							<option value="">--Select Frequency--</option>
 							<option value="0">Daily</option>
 							<option value="1">Weekly</option>

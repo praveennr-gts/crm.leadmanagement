@@ -221,21 +221,35 @@ define(["uimanager", "api", "modals/filter-listings", "backbone"], function (UIM
 
             $("#filters").html("");
             $("#saveCampaignFilters").html("");
+
             for (key in displayFilters) {
 
                 if (displayFilters[key] != "" && displayFilters[key] != "$0" && displayFilters[key] != "$Max") {
-                    
+
                     var ele = $("<a />").data("filter", key).addClass("filter label label-blue").attr("href", "javascript:void(0)").html("<i class='icon-remove'></i> ");
                     ele.append($('<span>' + key.toUpperCase() + ":" + displayFilters[key] + '</span>'));
                     $("#filters").append(ele);
-
                     $("#saveCampaignFilters").append($('<span>' + key.toUpperCase() + ":" + displayFilters[key] + '</span>').addClass("filter label label-blue"));
                 }
             }
 
             //show save campaign and pass the filters to the hidden on the 
             //modal-save-campaign
+            var arrCampaignNameParts = [];
+            if (displayFilters["keyword"] != "")
+                arrCampaignNameParts.push("Keyword:" + displayFilters["keyword"].toUpperCase());
+            if (displayFilters["location"] != "")
+                arrCampaignNameParts.push(displayFilters["location"]);
+            if (displayFilters["pricemin"] != "$0" || displayFilters["pricemax"] != "$Max")
+                arrCampaignNameParts.push(displayFilters["pricemin"] + "-" + displayFilters["pricemax"]);
+            if (displayFilters["channel"] != "")
+                arrCampaignNameParts.push(displayFilters["channel"]);
 
+            console.log(displayFilters);
+            console.log(arrCampaignNameParts.join(" / "));
+          
+            
+            $("#frm_saveCampaign input[name='name']").attr("value", arrCampaignNameParts.join(" / "));
             if ($("#saveCampaignFilters").html() != "") {
                 //show the saveCampaign button
                 $("#btn_saveCampaign").show();
@@ -243,6 +257,8 @@ define(["uimanager", "api", "modals/filter-listings", "backbone"], function (UIM
             else {
                 $("#btn_saveCampaign").hide();
             }
+
+
 
             var oTable = $("#myListings table").dataTable();
             oTable.fnReloadAjax();
@@ -268,6 +284,7 @@ define(["uimanager", "api", "modals/filter-listings", "backbone"], function (UIM
             }, this));
         },
         //FUNCTIONS RELATED TO SAVE CAMPAIGN
+
         initSaveCampaignModal: function (context) {
             UIManager.loadModal('modal-save-campaign', context);
         },

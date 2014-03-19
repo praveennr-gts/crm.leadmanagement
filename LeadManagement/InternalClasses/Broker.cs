@@ -117,7 +117,7 @@ namespace Gabriels.CRM.LeadManagement
         }
        
         #region ProcessAction
-        public ProcessActionResult ProcessAction(PageAction Action, ActionParams Parameters)
+        public ProcessActionResult ProcessAction(PageAction Action, ActionParams Parameters, String SerializedParams = null)
         {
             try
             {
@@ -140,6 +140,7 @@ namespace Gabriels.CRM.LeadManagement
                         string beds = String.IsNullOrEmpty(Parameters.beds) ? "" : Parameters.beds;
                         string baths = String.IsNullOrEmpty(Parameters.baths) ? "" : Parameters.baths;
                         string keyword = String.IsNullOrEmpty(Parameters.keyword) ? "" : Parameters.keyword;
+                        
 
                         if(!String.IsNullOrEmpty(Parameters.propertytype))
                         {
@@ -160,8 +161,8 @@ namespace Gabriels.CRM.LeadManagement
                             idregion = Parameters.location.Split(':')[1];
                         }
 
-                        status = LeadController.AddLeadCompaign(Parameters.idlead, Parameters.mode, propertyTypes, channel,
-                                                       idregion, priceMax, priceMin, beds, baths, keyword);
+                        status = LeadController.AddLeadCompaign(Parameters.idlead, IdUser, Parameters.name, Parameters.mode, propertyTypes, channel,
+                                                       idregion, priceMax, priceMin, beds, baths, keyword, SerializedParams);
 
                         return new ProcessActionResult { Status = status, Message = (status) ? "Campaign has been added successfully" : "Error Adding Campaign" };
                     case PageAction.GetSearchFilters :
