@@ -18,7 +18,7 @@ namespace Gabriels.CRM.LeadManagement
     public static class LeadManagementHelper
     {
         #region PushNotification
-        public static ProcessActionResult RegisterPushNotification(LoginUser User, ActionParams Parameters)
+        public static ProcessActionResult RegisterPushNotification(ILoginUser User, ActionParams Parameters)
         {
             ProcessActionResult result = new ProcessActionResult();
             if (String.IsNullOrEmpty(Parameters.platform) || String.IsNullOrEmpty(Parameters.idregistration))
@@ -49,7 +49,7 @@ namespace Gabriels.CRM.LeadManagement
             return result;   
         }
 
-        public static ProcessActionResult UnRegisterPushNotification(LoginUser User, ActionParams Parameters)
+        public static ProcessActionResult UnRegisterPushNotification(ILoginUser User, ActionParams Parameters)
         {
             ProcessActionResult result = new ProcessActionResult();
             if (String.IsNullOrEmpty(Parameters.platform) || String.IsNullOrEmpty(Parameters.idregistration))

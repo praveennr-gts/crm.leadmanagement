@@ -1,0 +1,51 @@
+﻿using System.Collections.Generic;
+
+namespace Gabriels.CRM.LeadManagement
+{
+    public interface ILoginUser
+    {
+        string Token { get; }
+        string Name { get; }
+        KeyValuePair<string, string> Country { get; }
+        string IdUser { get; }
+        int IdAccount { get; }
+        UserType UserType { get; }
+        string Phone { get; }
+        string Fax { get; }
+        string OfficePhone { get; }
+
+        string Email { get; set; }
+        string FacebookUrl { get; set; }
+        string TwitterUrl { get; set; }
+        string LinkedInUrl { get; set; }
+
+        List<KeyValuePair<string, string>> Agents { get; }
+
+
+        List<Lead> GetLeads(int Mode = 1, string IdLeads = null);
+
+        List<Listing> GetFilteredListings(ActionParams Parameters);
+
+        Lead GetLead(int IdLead);
+
+        Listing GetListing(string IdListing);
+
+        List<LatestLeadMessage> GetLatestLeadMessage(int RecordCount);
+
+        List<KeyValuePair<string, int>> GetLatestLeadCount(int Mode);
+
+        List<KeyValuePair<string, int>> GetLeadStatusCount();
+
+        List<KeyValuePair<string, int>> GetLeadStatus();
+
+        List<KeyValuePair<string, int>> GetLeadType();
+
+        List<Listing> GetListingsByIds(string Ids);
+
+        ProcessActionResult ProcessAction(PageAction Action, ActionParams Parameters, string SerializedParams = null);
+
+        bool Exists();
+
+        Website Website { get; }
+    }
+}

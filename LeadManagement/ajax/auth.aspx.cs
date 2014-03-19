@@ -30,7 +30,7 @@ namespace LeadManagement.Includes.ajax
                 case PageAction.Login:
                 try
                 {
-                    LoginUser user = AuthenticationManager.SetLoginUser(ActionParameters);
+                    ILoginUser user = AuthenticationManager.SetLoginUser(ActionParameters);
                     if(user!=null && user.Exists())
                     {
                         token = user.Token;

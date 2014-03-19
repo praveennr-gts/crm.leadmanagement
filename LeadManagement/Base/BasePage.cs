@@ -11,14 +11,14 @@ namespace Gabriels.CRM.LeadManagement
         protected PageAction Action { get; set; }
         protected ActionParams ActionParameters { get; set; }
        
-        protected LoginUser curLoginUser
+        protected ILoginUser curLoginUser
         {
             get
             {
                 string token = Request["token"];
                 return (!String.IsNullOrEmpty(token)) ?
                     AuthenticationManager.GetLoginUser(token)
-                    : ((Session["CRM_LoginUser"] != null) ? (LoginUser)(Session["CRM_LoginUser"]) : null);
+                    : ((Session["CRM_LoginUser"] != null) ? (ILoginUser)(Session["CRM_LoginUser"]) : null);
             }
             set
             {

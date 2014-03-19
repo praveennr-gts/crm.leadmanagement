@@ -76,44 +76,29 @@ namespace Gabriels.CRM.LeadManagement
        #endregion
 
        #region LatestLeadMessages
-       public static List<LatestLeadMessage> GetBrokerLatestLeadMessage(int IdAccount, int IdAccountGroup, Website Website, int RecordCount = 10)
-        {
-            List<LatestLeadMessage> leads = new List<LatestLeadMessage>();
-            SqlParameter[] parameters = new SqlParameter[]
-                                           {
-                                               new SqlParameter("@IdAccount", IdAccount),
-                                               new SqlParameter("@IdAccountGroup", IdAccountGroup),
-                                               new SqlParameter("@RecordCount", RecordCount)
-                                           };
-            try
-            {
-                DataSet latestLeadMessages = DbHelperSQL.RunProcedure("usp_CRM_GetLatestLeadMessage", parameters, "LatestLeadMessages");
-                if (latestLeadMessages != null)
-                {
-                    leads.AddRange((from DataRow record in latestLeadMessages.Tables[0].Rows select new LatestLeadMessage(record, Website)).Reverse().Take(10).Reverse());
-                }
-
-            }
-            catch (Exception ex)
-            {
-                ExceptionLogger.LogException(new CRMException(String.Format("LeadController GetBrokerLatestLeadMessage  Error {0} {1}", IdAccount, IdAccountGroup ), ex));
-
-            }
-
-            return leads;
-
-
-        }
-
-       public static List<LatestLeadMessage> GetAgentLatestLeadMessage(string IdAgent, int IdAccountGroup, Website Website, int RecordCount = 10)
+       public static List<LatestLeadMessage> GetLatestLeadMessage(int IdAccountGroup, Website Website, int IdAccount = -1, int RecordCount = 10, string IdAgent = null)
        {
            List<LatestLeadMessage> leads = new List<LatestLeadMessage>();
-           SqlParameter[] parameters = new SqlParameter[]
+           SqlParameter[] parameters;
+           if (IdAgent != null)
+           {
+               parameters = new SqlParameter[]
                                            {
                                               new SqlParameter("@IdAgent", IdAgent),
                                               new SqlParameter("@IdAccountGroup", IdAccountGroup),
                                               new SqlParameter("@RecordCount", RecordCount)
                                            };
+           }
+           else
+           {
+               parameters = new SqlParameter[]
+                                           {
+                                              new SqlParameter("@IdAccount", IdAccount),
+                                              new SqlParameter("@IdAccountGroup", IdAccountGroup),
+                                              new SqlParameter("@RecordCount", RecordCount)
+                                           };
+           }
+           
            try
            {
                DataSet latestLeadMessages = DbHelperSQL.RunProcedure("usp_CRM_GetLatestLeadMessage", parameters, "LatestLeadMessages");

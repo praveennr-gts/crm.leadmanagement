@@ -24,7 +24,7 @@ namespace LeadManagement
         {
             var config = new Dictionary<string, string>();
 
-            LoginUser curLoginUser = (context.Session["CRM_LoginUser"] != null) ? (LoginUser)(context.Session["CRM_LoginUser"]) : null;
+            ILoginUser curLoginUser = (context.Session["CRM_LoginUser"] != null) ? (ILoginUser)(context.Session["CRM_LoginUser"]) : null;
 
             // all view names will be lowercase. 02/06/2014 / Brian 
             config["view"] = (context.Request["view"] + "View").ToLower();

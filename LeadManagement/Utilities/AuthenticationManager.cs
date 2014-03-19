@@ -16,16 +16,16 @@ namespace Gabriels.CRM.LeadManagement
    
     public static class AuthenticationManager
     {   
-        private static List<LoginUser> _loginUsers = new List<LoginUser>();
+        private static List<ILoginUser> _loginUsers = new List<ILoginUser>();
 
-        public static LoginUser GetLoginUser(string Token)
+        public static ILoginUser GetLoginUser(string Token)
         {       
             return _loginUsers.FirstOrDefault(User => User.Token == Token);                 
         }
 
-        public static LoginUser SetLoginUser(ActionParams ActionParameters)
+        public static ILoginUser SetLoginUser(ActionParams ActionParameters)
         {
-            LoginUser user = null;
+            ILoginUser user = null;
 
             int idAccountGroup = ActionParameters.account;
             string email = ActionParameters.email.ToLower().Trim();
@@ -57,7 +57,7 @@ namespace Gabriels.CRM.LeadManagement
                         Website website = LeadManagementHelper.GetAccountWebsite(idAccountGroup, idAccount);
                         if (website != null)
                         {
-                            user = (Convert.ToInt32(record["RecordType"]) == (int)RecordType.Broker) ? (LoginUser)new Broker(idAccount, email, facebookUrl, twitterUrl, linkedInUrl, website) : (LoginUser)new Agent(idRecord, email, facebookUrl, twitterUrl, linkedInUrl, website);
+                            user = (Convert.ToInt32(record["RecordType"]) == (int)RecordType.Broker) ? (ILoginUser)new Broker(idAccount, email, facebookUrl, twitterUrl, linkedInUrl, website) : (ILoginUser)new Agent(idRecord, email, facebookUrl, twitterUrl, linkedInUrl, website);
                             if (user.Exists()) _loginUsers.Add(user);
                         }
                     }
