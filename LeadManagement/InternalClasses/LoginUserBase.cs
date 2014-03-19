@@ -69,7 +69,7 @@ namespace Gabriels.CRM.LeadManagement
         {
             _Website = Website;
             LoginUserEndecaId = (RecordType == RecordType.Broker) ? String.Format("{0}-b-{1}", this.Website.IdWebsite, IdUser) : String.Format("{0}-a-{1}", this.Website.IdWebsite, IdUser);
-            IdUser = (RecordType == RecordType.Broker) ? String.Format("{0}-{1}", IdUser, "admin") : IdUser;
+            this.IdUser = (RecordType == RecordType.Broker) ? String.Format("{0}-{1}", IdUser, "admin") : IdUser;
             
             EndecaUtility.SetConnection(_Website.IdWebsite);
             _EneRecord = EndecaUtility.GetRecord(LoginUserEndecaId,"IdListing", RecordType);
