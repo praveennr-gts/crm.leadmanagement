@@ -2,7 +2,8 @@
     return function () {
         var priceLookup = [0, 500, 1000, 1500, 2000, 2500, 3000, 3500, 4000, 5000, 6000, 7000, 8000, 9000, 10000, 100000, 200000, 250000, 300000, 350000, 400000, 450000, 500000, 550000, 600000, 650000, 700000, 750000, 800000, 850000, 900000, 950000, 1000000, 2000000, 3000000, 4000000, 5000000, 6000000, 7000000, 8000000, 9000000, 10000000, 100000000, 999000000];
         var wizardContext = null; //contains ajax filters to load initialy into dropdowns
-        var wizardDefaults = { "propertytype": "",
+        var wizardDefaults = { 
+            "propertytype": "",
             "beds": "",
             "baths": "",
             "keyword": "",
