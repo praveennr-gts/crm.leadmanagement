@@ -187,7 +187,6 @@ define(["uimanager", "api", "modals/filter-listings", "backbone"], function (UIM
         },
 
         filterCallback: function (selectedFilters) {
-            $("#filters").html("");
             var formDataFilters = {};
             var displayFilters = {};
 
@@ -218,8 +217,9 @@ define(["uimanager", "api", "modals/filter-listings", "backbone"], function (UIM
                 }
             }
             $("#filters").data("filters", formDataFilters); //preserve in span
-
             $("#filters").html("");
+            
+            $("#saveCampaignFilters").data("filters",selectedFilters);
             $("#saveCampaignFilters").html("");
 
             for (key in displayFilters) {
@@ -245,9 +245,6 @@ define(["uimanager", "api", "modals/filter-listings", "backbone"], function (UIM
             if (displayFilters["channel"] != "")
                 arrCampaignNameParts.push(displayFilters["channel"]);
 
-            console.log(displayFilters);
-            console.log(arrCampaignNameParts.join(" / "));
-          
             
             $("#frm_saveCampaign input[name='name']").attr("value", arrCampaignNameParts.join(" / "));
             if ($("#saveCampaignFilters").html() != "") {
@@ -257,8 +254,6 @@ define(["uimanager", "api", "modals/filter-listings", "backbone"], function (UIM
             else {
                 $("#btn_saveCampaign").hide();
             }
-
-
 
             var oTable = $("#myListings table").dataTable();
             oTable.fnReloadAjax();
@@ -289,12 +284,12 @@ define(["uimanager", "api", "modals/filter-listings", "backbone"], function (UIM
             UIManager.loadModal('modal-save-campaign', context);
         },
         addLeadCampaign: function (e) {
-            var filters = $("#filters").data("filters");
+            var filters = $("#saveCampaignFilters").data("filters");
             var modal = UIManager.getModal(
                     'modal-save-campaign',
                     { "idlead": "", "mode": "" },
                     function (formData, modalComplete) {
-                        api.addLeadCampaign($.extend({}, formData, filters), function (result) {
+                        api.addLeadCampaign($.extend({}, formData, { "filters": JSON.stringify(filters)}), function (result) {
                             modalComplete(result);
                         });
                     }

@@ -24,6 +24,8 @@ namespace Gabriels.CRM.LeadManagement
 
         List<Lead> GetLeads(int Mode = 1, string IdLeads = null);
 
+        List<Campaign> GetCampaigns();
+
         List<Listing> GetFilteredListings(ActionParams Parameters);
 
         Lead GetLead(int IdLead);
@@ -42,7 +44,7 @@ namespace Gabriels.CRM.LeadManagement
 
         List<Listing> GetListingsByIds(string Ids);
 
-        ProcessActionResult ProcessAction(PageAction Action, ActionParams Parameters, string SerializedParams = null);
+        ProcessActionResult ProcessAction(PageAction Action, ActionParams Parameters);
 
         bool Exists();
 

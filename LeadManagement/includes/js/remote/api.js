@@ -124,9 +124,11 @@ define(['module'], function (module) {
 
     api.addLeadCampaign = function (formData, callback) {
         var params = $.extend({}, formData);
-        console.log(formData);
-        
-        apiRequest("/ajax/leads.aspx", "AddLeadCampaign", params, callback);
+        apiRequest("/ajax/campaigns.aspx", "AddLeadCampaign", params, callback);
+    };
+    api.getCampaigns = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/campaigns.aspx", "ViewAll", params, callback);
     };
     api.getLeadDetail = function (idLead, callback) {
         apiRequest("/ajax/leads.aspx", "Detail", { "idlead": idLead }, callback);

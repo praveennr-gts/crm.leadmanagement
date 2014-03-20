@@ -65,7 +65,8 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region Constructor
-        public LoginUserBase(string IdUser, string UserEmail, string UserFacebookUrl, string UserTwitterUrl, string UserLinkedInUrl, Website Website, RecordType RecordType)
+
+        protected LoginUserBase(string IdUser, string UserEmail, string UserFacebookUrl, string UserTwitterUrl, string UserLinkedInUrl, Website Website, RecordType RecordType)
         {
             _Website = Website;
             LoginUserEndecaId = (RecordType == RecordType.Broker) ? String.Format("{0}-b-{1}", this.Website.IdWebsite, IdUser) : String.Format("{0}-a-{1}", this.Website.IdWebsite, IdUser);
@@ -98,6 +99,9 @@ namespace Gabriels.CRM.LeadManagement
         {
             throw new NotImplementedException();
         }
+
+        
+
         public virtual List<Listing> GetFilteredListings(ActionParams Parameters)
         {
             throw new NotImplementedException();
@@ -110,7 +114,7 @@ namespace Gabriels.CRM.LeadManagement
 
         #region Methods
         #region ProcessAction
-        public ProcessActionResult ProcessAction(PageAction Action, ActionParams Parameters, string SerializedParams = null)
+        public ProcessActionResult ProcessAction(PageAction Action, ActionParams Parameters)
         {
             try
             {
@@ -131,6 +135,7 @@ namespace Gabriels.CRM.LeadManagement
                         string beds = String.IsNullOrEmpty(Parameters.beds) ? "" : Parameters.beds;
                         string baths = String.IsNullOrEmpty(Parameters.baths) ? "" : Parameters.baths;
                         string keyword = String.IsNullOrEmpty(Parameters.keyword) ? "" : Parameters.keyword;
+                        string serializedFilters = String.IsNullOrEmpty(Parameters.filters) ? "" : Parameters.filters;
 
                         if (!String.IsNullOrEmpty(Parameters.propertytype))
                         {
@@ -151,8 +156,8 @@ namespace Gabriels.CRM.LeadManagement
                             idregion = Parameters.location.Split(':')[1];
                         }
 
-                        status = LeadController.AddLeadCompaign(Parameters.idlead, IdUser, Parameters.name, Parameters.mode, propertyTypes, channel,
-                                                       idregion, priceMax, priceMin, beds, baths, keyword, SerializedParams);
+                        status = CampaignController.AddLeadCompaign(Parameters.idlead, IdUser, Parameters.name, Parameters.mode, propertyTypes, channel,
+                                                       idregion, priceMax, priceMin, beds, baths, keyword, serializedFilters);
 
                         return new ProcessActionResult { Status = status, Message = (status) ? "Campaign has been added successfully" : "Error Adding Campaign" };
                     #endregion
@@ -256,6 +261,10 @@ namespace Gabriels.CRM.LeadManagement
             public List<Listing> GetListingsByIds(string Ids)
             {
                 return ListingController.GetListingsByIds(Ids, this._Website.WebsiteUrl);
+            }
+            public List<Campaign> GetCampaigns()
+            {
+                return CampaignController.GetCampaigns(IdAccount, IdAccountGroup, (UserType==UserType.Agent) ? IdUser : null);
             }
         #endregion
        

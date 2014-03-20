@@ -2,7 +2,6 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Net;
-using System.Threading;
 using Gabriels.CRM.LeadCore.Exceptions;
 using Gabriels.CRM.LeadManagement;
 
@@ -60,13 +59,6 @@ namespace LeadManagement.Includes.ajax
                         ExceptionLogger.LogException(new CRMException("lead add note", ex));
                     }
                         break;
-                    case PageAction.AddLeadCampaign:
-                        {
-                            ProcessActionResult actionResult = curLoginUser.ProcessAction(PageAction.AddLeadCampaign, ActionParameters, Convert.ToString(Request["params"]));
-
-                            returnValue = LeadManagementHelper.Serialize(actionResult);
-                            break;
-                        }
                     case PageAction.Detail:
                         {
                             if (ActionParameters.idlead > 0)

@@ -70,6 +70,7 @@
     <Reference Include="System.Web.ApplicationServices" />
   </ItemGroup>
   <ItemGroup>
+    <Content Include="ajax\campaigns.aspx" />
     <Content Include="ajax\misc.aspx" />
     <Content Include="ajax\mobile.aspx" />
     <Content Include="ajax\stats.aspx" />
@@ -89,6 +90,7 @@
     <Content Include="Includes\js\remote\api.js" />
     <Content Include="Includes\js\remote\browser.js" />
     <Content Include="Includes\js\remote\mobile.js" />
+    <Content Include="Includes\js\views\campaignmanagerview.js" />
     <Content Include="Includes\js\views\dashboardview.js" />
     <Content Include="Includes\js\views\homeview.js" />
     <Content Include="Includes\js\views\leaddetailview.js" />
@@ -119,6 +121,7 @@
     <Content Include="Includes\splash\Default-Portrait%402x~ipad.png" />
     <Content Include="Includes\splash\Default-Portrait~ipad.png" />
     <Content Include="Includes\splash\Default~iphone.png" />
+    <Content Include="Includes\templates\campaignmanager.txt" />
     <Content Include="Includes\templates\master_android.txt" />
     <Content Include="Includes\templates\master_ios.txt" />
     <Content Include="Includes\templates\misc\leadstatuscount.txt" />
@@ -146,6 +149,10 @@
     </Content>
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="ajax\campaigns.aspx.cs">
+      <DependentUpon>campaigns.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
     <Compile Include="ajax\mobile.aspx.cs">
       <DependentUpon>mobile.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
@@ -165,6 +172,8 @@
       <SubType>ASPXCodeBehind</SubType>
     </Compile>
     <Compile Include="InternalClasses\Activity.cs" />
+    <Compile Include="InternalClasses\Campaign.cs" />
+    <Compile Include="InternalClasses\CampaignController.cs" />
     <Compile Include="InternalClasses\ContactListing.cs" />
     <Compile Include="InternalClasses\ILoginUser.cs" />
     <Compile Include="InternalClasses\LatestLeadMessage.cs" />

@@ -1,9 +1,9 @@
 ﻿define(["uimanager", "api", 'module'], function (UIManager, api, module) {
-    return function () {
+    return function (defaults) {
         var priceLookup = [0, 500, 1000, 1500, 2000, 2500, 3000, 3500, 4000, 5000, 6000, 7000, 8000, 9000, 10000, 100000, 200000, 250000, 300000, 350000, 400000, 450000, 500000, 550000, 600000, 650000, 700000, 750000, 800000, 850000, 900000, 950000, 1000000, 2000000, 3000000, 4000000, 5000000, 6000000, 7000000, 8000000, 9000000, 10000000, 100000000, 999000000];
         var wizardContext = null; //contains ajax filters to load initialy into dropdowns
-        var wizardDefaults = { 
-            "propertytype": "",
+        //defaults = JSON.parse('{ "location": "31844:2000310000463|ATLANTA,MS,USA", "pricemin": "0|$0", "pricemax": "800000|$800.0K", "keyword": "drive", "propertytype": ["114612|Single Family Home", "114587|Townhouse"], "channel": "119603|Sales", "beds": "2|2+", "baths": "3|3+" }');
+        var wizardDefaults = $.extend({}, { "propertytype": "",
             "beds": "",
             "baths": "",
             "keyword": "",
@@ -11,7 +11,8 @@
             "location": "",
             "pricemin": "0|$0",
             "pricemax": "999000000|$Max"
-        };
+        }, defaults);
+
         var selectedFilters = {};
         var name = "modal-filter-listings";
 
@@ -72,38 +73,63 @@
             var modal = UIManager.loadModal(
                 name,
                 wizardContext,
-                {},
+                wizardDefaults,
                 function (formData, modalComplete) {
                     modalComplete(formData, false);
                     $.extend(selectedFilters, formData);
                     callback(selectedFilters);
                 });
 
-            $(".autocomplete-location").autocomplete({
-                source: function (request, response) {
-                    api.getSuggest(request.term, function (data) {
-                        response($.map(data, function (item) {
-                            return {
-                                label: item.Key,
-                                value: item.Key,
-                                id: item.Value + "|" + item.Key
-                            };
-                        }));
-                    });
-                },
-                minLength: 3,
-                select: function (e, ui) {
-                    selectedFilters.location = ui.item.id;
-                },
-                appendTo: "#suggestBox"
+            var ajaxSource = function (request, response) {
+                api.getSuggest(request.term, function (data) {
+                    response($.map(data, function (item) {
+                        return {
+                            label: item.Key,
+                            value: item.Key,
+                            id: item.Value + "|" + item.Key
+                        };
+                    }));
+                });
+            };
+
+            selectedFilters.location = wizardDefaults["location"];
+            $(".autocomplete-location").val(wizardDefaults["location"].split("|")[1]);
+
+            $(".autocomplete-location").one("keydown", function (e, ele) {
+
+                $(".autocomplete-location").autocomplete({
+                    source: ajaxSource,
+                    minLength: 3,
+                    select: function (e, ui) {
+                        selectedFilters.location = ui.item.id;
+                    },
+                    appendTo: "#suggestBox"
+                });
+
+                $(".autocomplete-location").one("autocompletesearch", function (event, ui) {
+                    $(".autocomplete-location").autocomplete("option", "source", ajaxSource);
+                });
+
             });
+
+
+
+
+
+            var defaultPriceMin = parseInt(wizardDefaults["pricemin"].split("|")[0]);
+            var defaultPriceMax = parseInt(wizardDefaults["pricemax"].split("|")[0]);
+            var min = $.inArray(defaultPriceMin, priceLookup);
+            var max = $.inArray(defaultPriceMax, priceLookup);
+
+            selectedFilters.pricemin = wizardDefaults["pricemin"];
+            selectedFilters.pricemax = wizardDefaults["pricemax"];
 
             $(".ranged-slider-ui.normal").slider({
                 range: true,
                 min: 0,
                 max: priceLookup.length - 1,
                 step: 1,
-                values: [0, priceLookup.length - 1],
+                values: [min, max],
                 slide: function (event, ui) {
                     updateSliderLabel(ui.values[0], ui.values[1]);
                 },
@@ -112,11 +138,12 @@
                     selectedFilters.pricemax = priceLookup[ui.values[1]] + "|" + nFormatter(priceLookup[ui.values[1]]);
                 }
             });
-            updateSliderLabel(0, priceLookup.length - 1);
 
-            $(".btn-group").each(function () {
-                $(this).children(":first").button("toggle");
-            });
+            updateSliderLabel(min, max);
+
+            //            $(".btn-group").each(function () {
+            //                $(this).children(":first").button("toggle");
+            //            });
 
             modal.modal("show");
 

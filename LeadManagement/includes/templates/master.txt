@@ -77,6 +77,13 @@
                 <span>Listings</span>
             </a>
         </li>
+		<li>
+            <span class="glow"></span>
+            <a data-ref="campaignmanager">
+                <i class="icon-filter icon-2x"></i>
+                <span>Campaigns</span>
+            </a>
+        </li>
     </ul>
 </div>
 

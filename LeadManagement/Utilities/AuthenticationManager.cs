@@ -229,7 +229,7 @@ namespace Gabriels.CRM.LeadManagement
             }
             return null;
         }
-    #region Helper Methods
+        #region Helper Methods
         private static string GenerateMD5Hash(string Input)
         {
             // Create a new instance of the MD5CryptoServiceProvider object.
