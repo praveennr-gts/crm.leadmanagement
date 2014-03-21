@@ -146,6 +146,8 @@ define(["uimanager", "api", "modals/filter-listings", "backbone"], function (UIM
                 }
             });
 
+            $("#myListings .table-header").addClass("clearfix");
+
             this.initTools();
             UIManager.formatView(this);
         },
@@ -218,8 +220,8 @@ define(["uimanager", "api", "modals/filter-listings", "backbone"], function (UIM
             }
             $("#filters").data("filters", formDataFilters); //preserve in span
             $("#filters").html("");
-            
-            $("#saveCampaignFilters").data("filters",selectedFilters);
+
+            $("#saveCampaignFilters").data("filters", selectedFilters);
             $("#saveCampaignFilters").html("");
 
             for (key in displayFilters) {
@@ -245,7 +247,7 @@ define(["uimanager", "api", "modals/filter-listings", "backbone"], function (UIM
             if (displayFilters["channel"] != "")
                 arrCampaignNameParts.push(displayFilters["channel"]);
 
-            
+
             $("#frm_saveCampaign input[name='name']").attr("value", arrCampaignNameParts.join(" / "));
             if ($("#saveCampaignFilters").html() != "") {
                 //show the saveCampaign button
@@ -289,7 +291,7 @@ define(["uimanager", "api", "modals/filter-listings", "backbone"], function (UIM
                     'modal-save-campaign',
                     { "idlead": "", "mode": "" },
                     function (formData, modalComplete) {
-                        api.addLeadCampaign($.extend({}, formData, { "filters": JSON.stringify(filters)}), function (result) {
+                        api.addLeadCampaign($.extend({}, formData, { "filters": JSON.stringify(filters) }), function (result) {
                             modalComplete(result);
                         });
                     }
