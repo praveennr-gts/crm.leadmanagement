@@ -11,6 +11,7 @@
             checkboxClass: 'icheckbox_flat-aero',
             radioClass: 'iradio_flat-aero'
         });
+        view.$(".editable").editable();
     };
 
     UIManager.setupNavbar = function (view, name) {

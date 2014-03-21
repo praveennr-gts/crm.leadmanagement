@@ -43,7 +43,7 @@
                             <div>Emails Sent</div>
                         </th>
                         <th>
-                            <div>Action</div>
+                            <div>Status</div>
                         </th>
                      </tr>
                 </thead>
