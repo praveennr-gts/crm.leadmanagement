@@ -53,7 +53,7 @@
                     //http://www.givainc.com/labs/ibutton_jquery_plugin.cfm
                     $(nRow).find(".btn-campaign-toggle").iButton({
                         change: function (e) {
-                            //we should call an update from api i guess
+                            //calling api.updateCampaign function 
                             console.log(e);
                             var id = e.closest("tr").data("id");
                             console.log(id);
@@ -121,20 +121,18 @@
             UIManager.navigateTo("LeadDetail", { idLead: idlead });
         },
         editCampaignFilters: function (e) {
-            /*var id = $(e.target).closest("tr").data("filters");
-            console.log($(e.target).data("filters"));*/
-            var id = $(e.target).closest("tr").data("id");
-            var idlead = $(e.target).closest("tr").data("idlead");
-            var defaults = $(e.target).closest("tr").data("filters");
+            var nRow = $(e.target).closest("tr");
+            var id = nRow.data("id");
+            var idlead = nRow.data("idlead");
+            var defaults = nRow.data("filters");
 
-            (new filter("Campaign Filters", defaults)).showModal(this.Callback);
+            (new filter("Campaign Filters", defaults)).showModal(function (selectedFilters) {
 
-        },
-        Callback: function (selectedFilters) {
+                //calling api.updateCampaign function 
+                //updating the filters to a new selected filters
+                nRow.data("filters", selectedFilters);
+            });
 
-            console.log(selectedFilters);
-            //call update procedure 
-            //reload the row 
         }
     });
 });
