@@ -20,20 +20,22 @@ namespace LeadManagement.Includes.ajax
                        returnValue = LeadManagementHelper.Serialize(campaigns);
                        break;
                     }
-                case PageAction.AddLeadCampaign:
-                    {
-                        ProcessActionResult actionResult = curLoginUser.ProcessAction(PageAction.AddLeadCampaign, ActionParameters);
-                        returnValue = LeadManagementHelper.Serialize(actionResult);
-                        break;
-                    }
+               
                 case PageAction.Detail:
                     {
                        break;
                     }
-                case PageAction.Update:
+                case PageAction.AddLeadCampaign:
+                case PageAction.UpdateCampaignFilters:
+                case PageAction.UpdateCampaignStatus:
+                case PageAction.UpdateCampaignFreequency:
+                case PageAction.UpdateCampaignName:
                     {
+                        ProcessActionResult actionResult = curLoginUser.ProcessAction(Action, ActionParameters);
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
                         break;
                     }
+             
             }
 
             if (!Response.IsClientConnected) return;

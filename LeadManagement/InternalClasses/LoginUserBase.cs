@@ -120,13 +120,69 @@ namespace Gabriels.CRM.LeadManagement
             {
                 bool status = false;
                 string message = "";
+
                 switch (Action)
                 {
+                    #region Case UpdateCampaign
+    
+                    case PageAction.UpdateCampaignName:
+                        status = CampaignController.UpdateCampaignName(Parameters.pk, Parameters.value);
+                        return new ProcessActionResult { Status = status, Message = (status) ? "Campaign name has been updated successfully" : "Error Updating Campaign Name", Data = new { id = Parameters.pk } };
+                    
+                    case PageAction.UpdateCampaignFreequency:
+                        status = CampaignController.UpdateFreequency(Parameters.pk, Convert.ToInt32(Parameters.value));
+                        return new ProcessActionResult { Status = status, Message = (status) ? "Campaign freequency has been updated successfully" : "Error Updating Campaign Freequency" };
+                    
+                    case PageAction.UpdateCampaignStatus:
+                        status = CampaignController.UpdateCampaignStatus(Parameters.idcampaign, Parameters.status);
+                        return new ProcessActionResult { Status = status, Message = (status) ? "Campaign status has been updated successfully" : "Error Updating Campaign Status" };
+                    case PageAction.UpdateCampaignFilters:
+
+                        EndecaUtility.SetConnection(Website.IdWebsite);
+                        Dictionary<string, List<KeyValuePair<string, string>>> searchlookup = EndecaUtility.GetWebsiteFilters(Website.IdWebsite,
+                                                                                   new List<string> { "Property Type", "Channel" });
+                        string searchPropertyTypes = "";
+                        string searchChannel = "";
+                        string searchIdregion = "";
+                        string searchPriceMax = String.IsNullOrEmpty(Parameters.pricemax) ? "999000000" : Parameters.pricemax;
+                        string searchPriceMin = String.IsNullOrEmpty(Parameters.pricemin) ? "0" : Parameters.pricemin;
+                        string searchBeds = String.IsNullOrEmpty(Parameters.beds) ? "" : Parameters.beds;
+                        string searchBaths = String.IsNullOrEmpty(Parameters.baths) ? "" : Parameters.baths;
+                        string searchKeyword = String.IsNullOrEmpty(Parameters.keyword) ? "" : Parameters.keyword;
+                        string searchFilters = String.IsNullOrEmpty(Parameters.filters) ? "" : Parameters.filters;
+
+                        if (!String.IsNullOrEmpty(Parameters.propertytype))
+                        {
+                            //lookup for selected values
+                            string[] arrTypes = Parameters.propertytype.Split(',');
+                            List<KeyValuePair<string, string>> proptypes = searchlookup["Property Type"];
+                            searchPropertyTypes = string.Join(",", proptypes.Where(Kvp => arrTypes.Contains(Kvp.Value.Split('|')[0])).Select(Kvp => Kvp.Key).Distinct().ToArray());
+                        }
+                        if (!String.IsNullOrEmpty(Parameters.channel))
+                        {
+                            //lookup for selected values
+                            List<KeyValuePair<string, string>> channels = searchlookup["Channel"];
+                            var kvChannel = channels.FirstOrDefault(Kvp => Kvp.Value.Split('|')[0] == Parameters.channel);
+                            searchChannel = (kvChannel.Equals(default(KeyValuePair<string, string>))) ? "" : kvChannel.Key;
+                        }
+                        if (!String.IsNullOrEmpty(Parameters.location))
+                        {
+                            searchIdregion = Parameters.location.Split(':')[1];
+                        }
+
+                        status = CampaignController.UpdateFilters(Parameters.idcampaign, searchIdregion, searchKeyword, searchPropertyTypes, searchChannel, Convert.ToInt16(searchBeds), Convert.ToInt16(searchBaths), searchPriceMin, searchPriceMax, searchFilters);
+
+                        return new ProcessActionResult { Status = status, Message = (status) ? "Campaign filters have been updated successfully" : "Error Updating Campaign Filters" };
+                   
+                    #endregion
                     #region Case AddLeadCampaign
                     case PageAction.AddLeadCampaign:
                         EndecaUtility.SetConnection(Website.IdWebsite);
                         Dictionary<string, List<KeyValuePair<string, string>>> lookup = EndecaUtility.GetWebsiteFilters(Website.IdWebsite,
-                                                                                   new List<string> { "Property Type", "Channel" });
+                          
+
+
+                        new List<string> { "Property Type", "Channel" });
                         string propertyTypes = "";
                         string channel = "";
                         string idregion = "";

@@ -39,6 +39,7 @@ var ActivityTypeEnum = {
 };
 
 
+
 function getKeyByValue(arrKvpLookup, value) {
     var result = "";
     $.each(arrKvpLookup, function (ind, kvp) {

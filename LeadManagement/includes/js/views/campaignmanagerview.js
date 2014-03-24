@@ -42,32 +42,43 @@
                     $(nRow).data("filters", JSON.parse(aData.SerializedFilters));
                     $(nRow).data("id", aData.Id);
                     $(nRow).data("idlead", aData.IdLead);
+                    $(nRow).data("active", aData.Active);
                     $('td:eq(0)', nRow).html('<a class="btn-lead-detail" >' + aData.LeadName + '</a>');
                     $('td:eq(1)', nRow).html('<a class="btn-campaign-name" data-original-title="change campaign name" >' + aData.CampaignName + '</a>');
                     $('td:eq(2)', nRow).html('<button id="btn_filter" class="btn btn-gold btn-campaign-filters"><i class="icon-filter"></i>Filters</button>');
-                    $('td:eq(3)', nRow).html('<a class="btn-campaign-freequency" data-original-title="change freequency">' + aData.Freequency + '</a>');
-                    var actionhtml = "<input type='checkbox' class='btn-campaign-toggle' checked='" + aData.Active + "'/>";
+                    $('td:eq(3)', nRow).html('<a class="btn-campaign-freequency" data-original-title="change freequency">' + getValueByKey([{ Key: 0, Value: "Daily" }, { Key: 1, Value: "Weekly" }, { Key: 2, Value: "Monthly"}], aData.Freequency) + '</a>');
+                    var checked = aData.Active ? " checked " : " ";
+                    var actionhtml = "<input type='radio' class='btn-campaign-toggle' " + checked + " />";
                     $('td:eq(6)', nRow).html(actionhtml);
 
 
                     //http://www.givainc.com/labs/ibutton_jquery_plugin.cfm
+
                     $(nRow).find(".btn-campaign-toggle").iButton({
+                        allowRadioUncheck: true,
                         change: function (e) {
-                            //calling api.updateCampaign function 
-                            console.log(e);
                             var id = e.closest("tr").data("id");
-                            console.log(id);
-                            //we need campaign id, and what field we are changing
+                            var active = e.closest("tr").data("active");
+                            var params = $.extend({}, { idcampaign: id, status: (!active) });
+                            api.updateCampaignStatus(params, function (response) {
+                                if (response.Status) {
+                                    //TODO: we can include the name in response to suggest for update 
+                                    UIManager.promptResult({ Status: true }, "Success Updating Campaign Status");
+                                    e.closest("tr").data("active", !active);
+                                } else {
+                                    UIManager.promptResult({ Status: false }, "Error Updating Campaign Status");
+                                }
+
+                            });
 
                         }
                     });
-
                     $(nRow).find(".btn-campaign-name").editable(
                         {
-                            url: api.getEditableURL("campaigns", "Update"),
+                            url: api.getEditableURL("campaigns", "UpdateCampaignName"),
                             emptytext: "",
                             type: "text",
-                            name: "name",
+                            name: "UpdateCampaignName",
                             pk: aData.Id,
                             send: 'always',
                             validate: function (value) {
@@ -75,28 +86,29 @@
                                     return 'This field is required';
                             },
                             success: function () {
-                                //we should prompt that Campaign name  was changed?
+                                // you got tolove this control :( - not even passing the response back from server
+                                UIManager.promptResult({ Status: true }, "Success Updating Campaign Name");
                             },
                             error: function () {
-                                //what do we do here?
+                                UIManager.promptResult({ Status: false }, "Error Updating Campaign Name");
                             }
                         });
 
                     $(nRow).find(".btn-campaign-freequency").editable(
                         {
-                            url: api.getEditableURL("campaigns", "Update"),
+                            url: api.getEditableURL("campaigns", "UpdateCampaignFreequency"),
                             emptytext: "",
-                            name: "mode",
+                            name: "UpdateCampaignFreequency",
                             type: "select",
                             source: { 0: "Daily", 1: "Weekly", 2: "Monthly" },
                             value: aData.Freequency,
                             pk: aData.Id,
                             send: 'always',
                             success: function () {
-                                //we should prompt that Campaign name  was changed?
+                                UIManager.promptResult({ Status: true }, "Success Updating Campaign Freequency");
                             },
                             error: function () {
-                                //what do we do here?
+                                UIManager.promptResult({ Status: false }, "Error Updating Campaign Freequency");
                             }
                         });
                 },
@@ -105,10 +117,6 @@
 
                 }
             });
-
-
-
-
         },
         events: {
             "click .btn-lead-detail": "navigateToDetail",
@@ -121,6 +129,7 @@
             UIManager.navigateTo("LeadDetail", { idLead: idlead });
         },
         editCampaignFilters: function (e) {
+            console.log("why are we here?");
             var nRow = $(e.target).closest("tr");
             var id = nRow.data("id");
             var idlead = nRow.data("idlead");
@@ -128,9 +137,44 @@
 
             (new filter("Campaign Filters", defaults)).showModal(function (selectedFilters) {
 
-                //calling api.updateCampaign function 
-                //updating the filters to a new selected filters
-                nRow.data("filters", selectedFilters);
+                var formDataFilters = {};
+                for (key in selectedFilters) {
+
+                    var arrKeyValues = [];
+                    var arrKeyNames = [];
+
+                    if (typeof selectedFilters[key] == "object") {
+                        //for multiselect 
+                        $.each(selectedFilters[key], function (ind, o) {
+                            arrKeyValues.push(o.split("|")[0]);
+                            arrKeyNames.push(o.split("|")[1]);
+                        });
+                        formDataFilters[key] = arrKeyValues.join(",");
+
+                    } else {
+
+                        if (selectedFilters[key].indexOf("|") > 0) {
+                            formDataFilters[key] = selectedFilters[key].split("|")[0];
+
+                        }
+                        else {
+                            //keyword  doesnt have the value|display value 
+                            formDataFilters[key] = selectedFilters[key];
+
+                        }
+                    }
+                }
+                var params = $.extend({}, { idcampaign: id }, formDataFilters, { filters: JSON.stringify(selectedFilters) });
+                api.updateCampaignFilters(params, function (response) {
+                    if (response.Status) {
+                        //TODO: we can include the name in response to suggest for update 
+                        UIManager.promptResult({ Status: true }, "Success Updating Campaign Filters");
+                        nRow.data("filters", selectedFilters);
+                    } else {
+                        UIManager.promptResult({ Status: false }, "Error Updating Campaign Filters");
+                    }
+
+                });
             });
 
         }

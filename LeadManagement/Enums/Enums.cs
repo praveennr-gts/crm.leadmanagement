@@ -54,7 +54,11 @@
         AddLeadActivity,
         AddLeadNotes,
         AddLeadCampaign,
-        Update, 
+        Update,
+        UpdateCampaignFilters, 
+        UpdateCampaignStatus,
+        UpdateCampaignFreequency,
+        UpdateCampaignName,
         CreateLead,
 
         

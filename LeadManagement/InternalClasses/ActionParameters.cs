@@ -3,6 +3,7 @@
     public class ActionParams
     {
         //extend more parameters for different actions
+        public int idcampaign { get; set; }
         public string idagent { get; set; }
         public int idlead { get; set; }
         public string idleads { get; set; }
@@ -49,9 +50,11 @@
         public string baths { get; set; }
         public string filters { get; set; }
 
-        
+        public int pk { get; set; }
+        public string value { get; set; }
 
         public int count { get; set;  }
+        public bool status{get; set;}
 
     }
 }

@@ -56,12 +56,21 @@ namespace Gabriels.CRM.LeadManagement
             try
             {
                 ActionParameters =
-                            (ActionParams)LeadManagementHelper.Deserialize(Convert.ToString(Request["params"]), typeof(ActionParams));
+                    (ActionParams)
+                    LeadManagementHelper.Deserialize(Convert.ToString(Request["params"]), typeof (ActionParams));
             }
             catch (Exception ex)
             {
                 ExceptionLogger.LogException(new CRMException("Casting ActionParams", ex));
             }
+            //editable will not give much flexibility to control the ajax parameters
+            if (Request["pk"] != null)
+                    ActionParameters.pk = Convert.ToInt32(Request["pk"]);
+                if (Request["value"] != null)
+                    ActionParameters.value = Convert.ToString(Request["value"]);
+                    if(Request["name"] != null)
+                        ActionParameters.name = Convert.ToString(Request["name"]);
+            
         }
 
         protected void HandleError(int StatusCode, string Message)

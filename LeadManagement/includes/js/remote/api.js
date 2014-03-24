@@ -29,7 +29,7 @@ define(['module'], function (module) {
         return JSON.parse(localStorage.getItem(k)) || JSON.parse($.cookie(k) || 'null');
     };
 
-    api.getEditableURL = function(page, action) {
+    api.getEditableURL = function (page, action) {
         return host + "/ajax/" + page + ".aspx?action=" + action;
     };
 
@@ -133,6 +133,13 @@ define(['module'], function (module) {
     api.getCampaigns = function (formData, callback) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/campaigns.aspx", "ViewAll", params, callback);
+    };
+    api.updateCampaignFilters = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/campaigns.aspx", "UpdateCampaignFilters", params, callback);
+    };
+    api.updateCampaignStatus = function (formData, callback) {
+        apiRequest("/ajax/campaigns.aspx", "UpdateCampaignStatus", formData, callback);
     };
     api.getLeadDetail = function (idLead, callback) {
         apiRequest("/ajax/leads.aspx", "Detail", { "idlead": idLead }, callback);

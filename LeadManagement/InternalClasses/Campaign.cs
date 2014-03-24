@@ -35,7 +35,7 @@ namespace Gabriels.CRM.LeadManagement
 
         public Campaign(DataRow Record)
         {
-            Id = Convert.ToInt32(Record["CampaignId"]);
+            Id = Convert.ToInt32(Record["IdCampaign"]);
             CampaignName = Convert.ToString(Record["CampaignName"]);
             IdLead = Convert.ToInt32(Record["IdLead"]);
             LeadName = Convert.ToString(Record["LeadName"]);

@@ -10,6 +10,80 @@ namespace Gabriels.CRM.LeadManagement
 {
     public static class CampaignController
     {
+        #region Update Campaign
+        /// <summary>
+        /// updates Campaign Name
+        /// </summary>
+        /// <param name="IdCampaign"></param>
+        /// <param name="CampaignName"></param>
+        /// <returns></returns>
+        public static bool UpdateCampaignName (int IdCampaign, string CampaignName)
+        {
+            return UpdateCampaign(IdCampaign, CampaignName);
+        }
+        /// <summary>
+        /// Updates Filters and corresponding search properties
+        /// </summary>
+        /// <param name="IdCampaign"></param>
+        /// <param name="RegionId"></param>
+        /// <param name="Keyword"></param>
+        /// <param name="PropertyType"></param>
+        /// <param name="Channel"></param>
+        /// <param name="Beds"></param>
+        /// <param name="Baths"></param>
+        /// <param name="PriceMin"></param>
+        /// <param name="PriceMax"></param>
+        /// <param name="SerializedFilters"></param>
+        /// <returns></returns>
+        public static bool UpdateFilters(int IdCampaign, 
+            string RegionId, 
+            string Keyword, 
+            string PropertyType, 
+            string Channel, 
+            int Beds, 
+            int Baths, 
+            string PriceMin, 
+            string PriceMax,
+            string SerializedFilters)
+        {
+            Int32 priceMax = 999000000;
+            Int32 priceMin = 0;
+
+            Int32.TryParse(PriceMax, out priceMin);
+            Int32.TryParse(PriceMin, out priceMax);
+            return UpdateCampaign(IdCampaign, 
+                                  SearchRegionId: RegionId, 
+                                  SearchKeyword: Keyword,
+                                  SearchPropertyType: PropertyType, 
+                                  SearchChannel: Channel, 
+                                  SearchBedroom: Beds,
+                                  SearchBathroom: Baths, 
+                                  SerializedFilters: SerializedFilters);
+        }
+        /// <summary>
+        /// update Campaign Freequency
+        /// </summary>
+        /// <param name="IdCampaign"></param>
+        /// <param name="Freequency"></param>
+        /// <returns></returns>
+        public static bool UpdateFreequency(int IdCampaign, int Freequency )
+        {
+            return UpdateCampaign(IdCampaign, Freequency: Freequency);
+        }
+        /// <summary>
+        /// Enables/Disables campaign 
+        /// </summary>
+        /// <param name="IdCampaign"></param>
+        /// <param name="Status"></param>
+        /// <returns></returns>
+        public static bool UpdateCampaignStatus(int IdCampaign, bool Status)
+        {
+            char? active = Status? 'Y': 'N';
+            return UpdateCampaign(IdCampaign, Active: active);
+        }
+        #endregion
+
+        #region Get Campaign
         /// <summary>
         /// Gets all campaigns by iduser or idaccount (for broker)
         /// </summary>
@@ -47,7 +121,26 @@ namespace Gabriels.CRM.LeadManagement
             return lstCampaigns;
             
         }
+        #endregion
 
+        #region Add Campaign
+        /// <summary>
+        /// Adds New Lead Campaign
+        /// </summary>
+        /// <param name="IdLead"></param>
+        /// <param name="Id"></param>
+        /// <param name="CampaignName"></param>
+        /// <param name="Mode"></param>
+        /// <param name="PropertyTypes"></param>
+        /// <param name="Channel"></param>
+        /// <param name="IdRegion"></param>
+        /// <param name="PriceMax"></param>
+        /// <param name="PriceMin"></param>
+        /// <param name="Beds"></param>
+        /// <param name="Baths"></param>
+        /// <param name="Keyword"></param>
+        /// <param name="SerializedFilters"></param>
+        /// <returns></returns>
         public static bool AddLeadCompaign(int IdLead, string Id, string CampaignName, int Mode, string PropertyTypes, string Channel, string IdRegion, string PriceMax, string PriceMin, string Beds, string Baths, string Keyword, string SerializedFilters)
         {
             Int32 priceMax = 999000000;
@@ -85,5 +178,56 @@ namespace Gabriels.CRM.LeadManagement
             }
             return false;
         }
+        #endregion
+
+        #region Helper Methods
+        private static bool UpdateCampaign(int IdCampaign,
+                            string CampaignName = null,
+                            int? IdLead = null,
+                            int? Freequency = null,
+                            string SearchRegionId = null,
+                            string SearchKeyword = null,
+                            string SearchPropertyType = null,
+                            string SearchChannel = null,
+                            int? SearchBedroom = null,
+                            int? SearchBathroom = null,
+                            string SearchPriceMin = null,
+                            string SearchPriceMax = null,
+                            string SerializedFilters = null,
+                            string CreatedBy = null,
+                            char? Active = null)
+        {
+            SqlParameter[] parameters = new SqlParameter[]
+                                            {
+                                                new SqlParameter( "@IdCampaign", IdCampaign),
+                                                new SqlParameter("@Name", CampaignName),
+                                                new SqlParameter("@IdLead", IdLead),
+                                                new SqlParameter("@Frequency ", Freequency ),
+                                                new SqlParameter("@SearchRegionId", SearchRegionId),
+                                                new SqlParameter("@SearchKeyword", SearchKeyword),
+                                                new SqlParameter("@SearchPropertyType", SearchPropertyType),
+                                                new SqlParameter("@SearchChannel", SearchChannel ),
+                                                new SqlParameter("@SearchBedroom ", SearchBedroom ),
+                                                new SqlParameter("@SearchBathroom", SearchBathroom),
+                                                new SqlParameter("@SearchPriceMin", SearchPriceMin),
+                                                new SqlParameter("@SearchPriceMax", SearchPriceMax),
+                                                new SqlParameter("@SerializedFilters", SerializedFilters),
+                                                new SqlParameter("@Active", Active),
+                                                new SqlParameter("@CreatedBy", CreatedBy),
+                                            };
+            try
+            {
+                int rowsAffected = 0;
+                DbHelperSQL.RunProcedure("usp_CRM_UpdateCampaign", parameters, out rowsAffected);
+                return (rowsAffected > 0);
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("Update Campaign {0}", IdCampaign), ex));
+            }
+            return false;
+
+        }
+        #endregion
     }
 }

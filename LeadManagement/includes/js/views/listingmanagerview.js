@@ -287,11 +287,12 @@ define(["uimanager", "api", "modals/filter-listings", "backbone"], function (UIM
         },
         addLeadCampaign: function (e) {
             var filters = $("#saveCampaignFilters").data("filters");
+            var params = $("#filters").data("filters");
             var modal = UIManager.getModal(
                     'modal-save-campaign',
                     { "idlead": "", "mode": "" },
                     function (formData, modalComplete) {
-                        api.addLeadCampaign($.extend({}, formData, { "filters": JSON.stringify(filters) }), function (result) {
+                        api.addLeadCampaign($.extend({}, formData, params, { "filters": JSON.stringify(filters) }), function (result) {
                             modalComplete(result);
                         });
                     }
