@@ -228,6 +228,13 @@
     }
 
 
+/* Campaigns */
+#myCampaigns .btn-campaign-toggle { padding: 5px 12px; }
+#myCampaigns .btn-campaign-toggle i { font-size: 18px; }
+
+
+
+
 
 @media (max-width: 991px) {
   .action-nav-normal .action-nav-button { display: inline-block; width: 49.999%; float: left; }

@@ -46,33 +46,53 @@
                     $('td:eq(0)', nRow).html('<a class="btn-lead-detail" >' + aData.LeadName + '</a>');
                     $('td:eq(1)', nRow).html('<a class="btn-campaign-name" data-original-title="change campaign name" >' + aData.CampaignName + '</a>');
                     $('td:eq(2)', nRow).html('<button id="btn_filter" class="btn btn-gold btn-campaign-filters"><i class="icon-filter"></i>Filters</button>');
-                    $('td:eq(3)', nRow).html('<a class="btn-campaign-freequency" data-original-title="change freequency">' + getValueByKey([{ Key: 0, Value: "Daily" }, { Key: 1, Value: "Weekly" }, { Key: 2, Value: "Monthly"}], aData.Freequency) + '</a>');
-                    var checked = aData.Active ? " checked " : " ";
-                    var actionhtml = "<input type='radio' class='btn-campaign-toggle' " + checked + " />";
+                    $('td:eq(3)', nRow).html('<a class="btn-campaign-freequency" data-original-title="change frequency">' + getValueByKey([{ Key: 0, Value: "Daily" }, { Key: 1, Value: "Weekly" }, { Key: 2, Value: "Monthly"}], aData.Freequency) + '</a>');
+                    //var checked = aData.Active ? " checked " : " ";
+                    var activecolor = aData.Active ? "green" : "default";
+                    //var actionhtml = "<input type='radio' class='btn-campaign-toggle' " + checked + " />";
+                    var actionhtml = "<button class='btn-campaign-toggle btn btn-" + activecolor + "'><i class='icon-lightbulb'></i></button>";
                     $('td:eq(6)', nRow).html(actionhtml);
 
 
                     //http://www.givainc.com/labs/ibutton_jquery_plugin.cfm
 
-                    $(nRow).find(".btn-campaign-toggle").iButton({
-                        allowRadioUncheck: true,
-                        change: function (e) {
-                            var id = e.closest("tr").data("id");
-                            var active = e.closest("tr").data("active");
-                            var params = $.extend({}, { idcampaign: id, status: (!active) });
-                            api.updateCampaignStatus(params, function (response) {
-                                if (response.Status) {
-                                    //TODO: we can include the name in response to suggest for update 
-                                    UIManager.promptResult({ Status: true }, "Success Updating Campaign Status");
-                                    e.closest("tr").data("active", !active);
-                                } else {
-                                    UIManager.promptResult({ Status: false }, "Error Updating Campaign Status");
-                                }
+                    //                    $(nRow).find(".btn-campaign-toggle").iButton({
+                    //                        allowRadioUncheck: true,
+                    //                        change: function (e) {
+                    //                            var id = e.closest("tr").data("id");
+                    //                            var active = e.closest("tr").data("active");
+                    //                            var params = $.extend({}, { idcampaign: id, status: (!active) });
+                    //                            api.updateCampaignStatus(params, function (response) {
+                    //                                if (response.Status) {
+                    //                                    //TODO: we can include the name in response to suggest for update 
+                    //                                    UIManager.promptResult({ Status: true }, "Success Updating Campaign Status");
+                    //                                    e.closest("tr").data("active", !active);
+                    //                                } else {
+                    //                                    UIManager.promptResult({ Status: false }, "Error Updating Campaign Status");
+                    //                                }
 
-                            });
+                    //                            });
 
-                        }
+                    //                        }
+                    //                    });
+                    $(nRow).on("click", ".btn-campaign-toggle", function (e) {
+                        var id = $(e.target).closest("tr").data("id");
+                        var active = $(e.target).closest("tr").data("active");
+                        var params = $.extend({}, { idcampaign: id, status: (!active) });
+                        var compaignBtn = $(e.target).closest(".btn-campaign-toggle");
+
+                        api.updateCampaignStatus(params, function (response) {
+                            if (response.Status) {
+                                UIManager.promptResult({ Status: true }, "Success Updating Campaign Status");
+                                $(e.target).closest("tr").data("active", !active);
+                                compaignBtn.hasClass("btn-green") ? compaignBtn.removeClass("btn-green").addClass("btn-default") : compaignBtn.removeClass("btn-default").addClass("btn-green");
+                            } else {
+                                UIManager.promptResult({ Status: false }, "Error Updating Campaign Status");
+                            }
+                        });
                     });
+
+
                     $(nRow).find(".btn-campaign-name").editable(
                         {
                             url: api.getEditableURL("campaigns", "UpdateCampaignName"),
