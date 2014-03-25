@@ -188,10 +188,10 @@
 .wizard-close { display: inline-block; } /* fix the click delay issue on mobile */
 
 /* place the arrow of error popups on top of select box*/
-.popover.top { margin-left: 30px; margin-top: 30px; left: 0 !important; }
-.popover.top .arrow:after { border-top-color: #F2DEDE; border-bottom-width: 0; }
-.wizard-modal .popover.error-popover .arrow { border-right-color: transparent; border-top-color: #953B39; }
-.wizard-modal .popover.error-popover .arrow:after { border-right-color: transparent; }
+.wizard-drip-email .popover.top { margin-left: 30px; margin-top: 30px; left: 0 !important; }
+.wizard-drip-email .popover.top .arrow:after { border-top-color: #F2DEDE; border-bottom-width: 0; }
+.wizard-drip-email .popover.error-popover .arrow { border-right-color: transparent; border-top-color: #953B39; }
+.wizard-drip-email .popover.error-popover .arrow:after { border-right-color: transparent; }
 
 #filterListings .select2-container-multi .select2-choices .select2-search-field input { color: #B4B4B4 !important; }
 #suggestBox { position: absolute; z-index: 10; }
