@@ -10,6 +10,64 @@ namespace Gabriels.CRM.LeadManagement
 {
     public static class CampaignController
     {
+        
+        #region Campaign Email Tracking
+        public static bool TrackCampaignEmail(string ValidationGuid)
+        {
+            SqlParameter[] parameters = new SqlParameter[]
+                                            {
+                                                new SqlParameter("@ValidationGuid", ValidationGuid)
+                                                
+                                            };
+            try
+            {
+                int rowsAffected = 0;
+                DbHelperSQL.RunProcedure("usp_CRM_TrackCampaignEmail", parameters, out rowsAffected);
+                return (rowsAffected > 0);
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("TrackCampaignEmail Campaign {0}", ValidationGuid), ex));
+            }
+            return false;
+            
+        }
+        /// <summary>
+        /// used to get guid for campaign email - now being used only on the test page
+        /// </summary>
+        /// <param name="IdCampaign"></param>
+        /// <param name="IdRecords"></param>
+        /// <returns></returns>
+        public static string GetCampaignGuid(int IdCampaign, string IdRecords)
+        {
+            string returnGuid = "";
+            SqlParameter[] parameters = new SqlParameter[]
+                                           {
+                                               new SqlParameter("@IdCampaign", IdCampaign),
+                                               new SqlParameter("@IdRecords", IdRecords)
+                                           };
+
+            try
+            {
+                DataSet result = DbHelperSQL.RunProcedure("usp_CRM_CreateCampaignEmail", parameters, "guid");
+                if (result != null)
+                {
+                    returnGuid = result.Tables[0].Rows[0]["ValidationGuid"].ToString();
+                }
+
+
+            }
+            catch (Exception ex)
+            {
+               //do nothing for now
+
+            }
+
+            return returnGuid;
+        }
+
+        #endregion
+
         #region Update Campaign
         /// <summary>
         /// updates Campaign Name
@@ -83,7 +141,7 @@ namespace Gabriels.CRM.LeadManagement
         }
         #endregion
 
-        #region Get Campaign
+        #region Get Campaigns
         /// <summary>
         /// Gets all campaigns by iduser or idaccount (for broker)
         /// </summary>
@@ -120,6 +178,39 @@ namespace Gabriels.CRM.LeadManagement
 
             return lstCampaigns;
             
+        }
+        #endregion
+
+        #region Get Campaign By Id
+        public static Campaign GetCampaignById(int IdCampaign)
+        {
+           
+            //string ids = String.Join(";", IdRecords.ToArray());
+
+
+            List<Campaign> lstCampaigns = new List<Campaign>();
+            SqlParameter[] parameters = new SqlParameter[]
+                                           {
+                                               new SqlParameter("@IdCampaign", IdCampaign)
+                                           };
+
+            try
+            {
+                DataSet result = DbHelperSQL.RunProcedure("usp_CRM_GetCampaignById", parameters, "campaign");
+                if (result != null)
+                {
+                    return new Campaign(result.Tables[0].Rows[0]);
+                }
+
+
+            }
+            catch (Exception ex)
+            {
+                //do nothing for now
+            }
+
+            return null;
+
         }
         #endregion
 

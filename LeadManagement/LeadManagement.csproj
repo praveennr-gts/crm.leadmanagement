@@ -137,6 +137,8 @@
     <Content Include="Includes\templates\modals\wizard-filter-listings.txt" />
     <Content Include="Includes\templates\modals\wizard-listing-picker.txt" />
     <Content Include="Includes\templates\signup.txt" />
+    <Content Include="test\emailCampaign.aspx" />
+    <Content Include="test\tracking.aspx" />
     <Content Include="Web.config">
       <SubType>Designer</SubType>
     </Content>
@@ -216,6 +218,14 @@
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="RequestHandler.ashx.cs">
       <DependentUpon>RequestHandler.ashx</DependentUpon>
+    </Compile>
+    <Compile Include="test\emailCampaign.aspx.cs">
+      <DependentUpon>emailCampaign.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="test\tracking.aspx.cs">
+      <DependentUpon>tracking.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
     </Compile>
     <Compile Include="Utilities\AuthenticationManager.cs" />
     <Compile Include="Utilities\LeadManagementHelper.cs" />

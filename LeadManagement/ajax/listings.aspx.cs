@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Net;
 using Gabriels.CRM.LeadManagement;
 
@@ -21,6 +22,9 @@ namespace LeadManagement.Includes.ajax
                         {
                             listing.CommentsLong = "";
                         }
+                        if (ActionParameters.count > 0)
+                           mylistings = mylistings.Take(ActionParameters.count).ToList();
+
                         returnValue = LeadManagementHelper.Serialize(mylistings.ToArray());
                         break;
                     }
