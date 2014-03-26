@@ -45,6 +45,9 @@
                         <th>
                             <div>Status</div>
                         </th>
+                        <th>
+                            <div>Action</div>
+                        </th>
                      </tr>
                 </thead>
                 <tbody></tbody>
