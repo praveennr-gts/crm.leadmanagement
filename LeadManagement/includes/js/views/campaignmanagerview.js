@@ -30,12 +30,14 @@
                     { "mData": null, "sWidth": "78px" },
                     { "mData": "DateCreated" },
                     { "mData": null },
-                    { "mData": null, "sWidth": "86px" }
+                    { "mData": null, "sWidth": "40px" },
+                    { "mData": "Active" }
                 ],
                 "aoColumnDefs": [
-                    { "bSearchable": false, "aTargets": [1, 2] },
+                    { "bSearchable": false, "aTargets": [1, 2, 3, 4, 5, 6] },
                     { "bSortable": false, "aTargets": [1, 2, 3, 4, 6] },
-                    { "sClass": "center", "aTargets": [] }
+                    { "sClass": "center", "aTargets": [] },
+                    { "bVisible": false, "aTargets": [7] }
                 ],
                 "fnRowCallback": function (nRow, aData, iDisplayIndex, iDisplayIndexFull) {
                     //TODO: Refactor Into NavigateManager
@@ -47,35 +49,11 @@
                     $('td:eq(1)', nRow).html('<a class="btn-campaign-name" data-original-title="change campaign name" >' + aData.CampaignName + '</a>');
                     $('td:eq(2)', nRow).html('<button id="btn_filter" class="btn btn-gold btn-campaign-filters"><i class="icon-filter"></i>Filters</button>');
                     $('td:eq(3)', nRow).html('<a class="btn-campaign-freequency" data-original-title="change frequency">' + getValueByKey([{ Key: 0, Value: "Daily" }, { Key: 1, Value: "Weekly" }, { Key: 2, Value: "Monthly"}], aData.Freequency) + '</a>');
-                    //var checked = aData.Active ? " checked " : " ";
                     var activecolor = aData.Active ? "green" : "default";
-                    //var actionhtml = "<input type='radio' class='btn-campaign-toggle' " + checked + " />";
-                    var actionhtml = "<button class='btn-campaign-toggle btn btn-" + activecolor + "'><i class='icon-lightbulb'></i></button>";
+                    var actionhtml = "<button class='btn-campaign-toggle btn btn-" + activecolor + "'><i class='icon-off'></i></button>";
                     $('td:eq(5)', nRow).html(aData.EmailSentValidated + " / " + (aData.EmailSentValidated + aData.EmailSentPending));
                     $('td:eq(6)', nRow).html(actionhtml);
 
-
-                    //http://www.givainc.com/labs/ibutton_jquery_plugin.cfm
-
-                    //                    $(nRow).find(".btn-campaign-toggle").iButton({
-                    //                        allowRadioUncheck: true,
-                    //                        change: function (e) {
-                    //                            var id = e.closest("tr").data("id");
-                    //                            var active = e.closest("tr").data("active");
-                    //                            var params = $.extend({}, { idcampaign: id, status: (!active) });
-                    //                            api.updateCampaignStatus(params, function (response) {
-                    //                                if (response.Status) {
-                    //                                    //TODO: we can include the name in response to suggest for update 
-                    //                                    UIManager.promptResult({ Status: true }, "Success Updating Campaign Status");
-                    //                                    e.closest("tr").data("active", !active);
-                    //                                } else {
-                    //                                    UIManager.promptResult({ Status: false }, "Error Updating Campaign Status");
-                    //                                }
-
-                    //                            });
-
-                    //                        }
-                    //                    });
                     $(nRow).on("click", ".btn-campaign-toggle", function (e) {
                         var id = $(e.target).closest("tr").data("id");
                         var active = $(e.target).closest("tr").data("active");
@@ -138,17 +116,35 @@
 
                 }
             });
+            oTable.fnFilter("true", 7);
+
+            $("#myCampaigns .table-header").addClass("clearfix").append("<div id='activeStatus' class='clearfix'><label>Show All:</label><input class='iButton-icons' type='checkbox' /></div>");
+            UIManager.formatView(this);
+
+            this.$(".iButton-icons").iButton({
+                labelOn: "<i class='icon-ok'></i>",
+                labelOff: "<i class='icon-remove'></i>",
+                handleWidth: 30,
+                change: function ($input) {
+                    var checked = $input.is(":checked") ? "" : "true";
+                    oTable.fnFilter(checked, 7);
+                }
+            });
+
         },
+
         events: {
             "click .btn-lead-detail": "navigateToDetail",
             "click .btn-campaign-name": "editCompaignName",
             "click .btn-campaign-filters": "editCampaignFilters",
             "click .btn-campaign-freequency": "editCampaignFreequency"
         },
+
         navigateToDetail: function (e) {
             var idlead = $(e.target).closest("tr").data("idlead");
             UIManager.navigateTo("LeadDetail", { idLead: idlead });
         },
+
         editCampaignFilters: function (e) {
             console.log("why are we here?");
             var nRow = $(e.target).closest("tr");
@@ -199,5 +195,6 @@
             });
 
         }
+
     });
 });

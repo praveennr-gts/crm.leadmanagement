@@ -73,6 +73,11 @@
 
 .btn-group { display: block; }
 
+.table-header { height: 100%; padding: 10px 16px; } 
+.dataTables_filter { margin-right: 20px; }
+    .dataTables_filter label { height: 31px; line-height: 31px; }
+
+
 
 /* Log In */
 .login.box .box-header > div { margin: 1px; border: 1px solid #5AABE0; }
@@ -145,8 +150,7 @@
 #myLeads .action-nav-normal .action-nav-button .blue { color: #3C91BC; }
 #myLeads .action-nav-normal .label { display: inline-block; position: relative; top: -2px; right: 5px; color: #808080; padding: 0 0 0 5px; font-size: 14px; }
 
-#myLeads .dataTables_filter { margin-right: 20px; }
-#myLeads .table-header { height: auto; padding: 8px 16px; }
+/*#myLeads .table-header { height: auto; padding: 8px 16px; }*/
 #myLeads .dataTables_filter label, #leadStatus { height: 36px; line-height: 36px; }
 #myLeads .dataTables_filter input[type="text"] { height: 28px; }
 
@@ -174,9 +178,6 @@
 
 
 /* Listings */
-#myListings .table-header { height: 100%; padding: 10px 16px; } 
-#myListings .dataTables_filter label { height: 31px; line-height: 31px; }
-
 #btn_filter { float: left; margin-right: 20px; }
 #filters { width: 85%; float: left; }
 #filters > a { margin-top: 3px; display: inline-block; margin-right: 3px; }
@@ -229,10 +230,11 @@
 
 
 /* Campaigns */
-#myCampaigns .btn-campaign-toggle { padding: 5px 12px; }
-#myCampaigns .btn-campaign-toggle i { font-size: 18px; }
+#myCampaigns .btn-campaign-toggle { padding: 3px 5px; }
 
-
+#activeStatus { float: left; display: inline; height: 28px; line-height: 28px; }
+#activeStatus > label { margin-right: 18px; float: left; }
+#activeStatus .ibutton-container { float: left; margin-top: 3px; }
 
 
 
