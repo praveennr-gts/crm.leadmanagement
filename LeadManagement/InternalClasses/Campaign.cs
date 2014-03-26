@@ -26,7 +26,9 @@ namespace Gabriels.CRM.LeadManagement
         public string DateCreated { get; set; }
         public string CreatedBy { get; set; }
         public string CreatedByName { get; set; }
-        public int NumberOfSentEmails { get; set; }
+        
+        public int EmailSentPending { get; set; }
+        public int EmailSentValidated { get; set; }
         //TODO: add more properties for detail page - 
 
 
@@ -50,7 +52,9 @@ namespace Gabriels.CRM.LeadManagement
             CreatedBy = Convert.ToString(Record["CreatedBy"]);
             CreatedByName = (CreatedBy.Contains("admin") ? "Admin" : "");
             LeadName = Convert.ToString(Record["LeadName"]);
-            NumberOfSentEmails = 0;
+
+            EmailSentPending = (Record.Table.Columns.Contains("EmailSentPending"))?Convert.ToInt32(Record["EmailSentPending"]):-1;
+            EmailSentValidated = (Record.Table.Columns.Contains("EmailSentValidated")) ? Convert.ToInt32(Record["EmailSentValidated"]) : -1;
         }
 
 

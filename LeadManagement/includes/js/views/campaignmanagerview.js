@@ -29,7 +29,7 @@
                     { "mData": null, "sWidth": "115px" },
                     { "mData": null, "sWidth": "78px" },
                     { "mData": "DateCreated" },
-                    { "mData": "NumberOfSentEmails" },
+                    { "mData": null },
                     { "mData": null, "sWidth": "86px" }
                 ],
                 "aoColumnDefs": [
@@ -51,6 +51,7 @@
                     var activecolor = aData.Active ? "green" : "default";
                     //var actionhtml = "<input type='radio' class='btn-campaign-toggle' " + checked + " />";
                     var actionhtml = "<button class='btn-campaign-toggle btn btn-" + activecolor + "'><i class='icon-lightbulb'></i></button>";
+                    $('td:eq(5)', nRow).html(aData.EmailSentValidated + " / " + (aData.EmailSentValidated + aData.EmailSentPending));
                     $('td:eq(6)', nRow).html(actionhtml);
 
 
