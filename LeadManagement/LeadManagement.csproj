@@ -139,6 +139,7 @@
     <Content Include="Includes\templates\signup.txt" />
     <Content Include="test\emailCampaign.aspx" />
     <Content Include="test\tracking.aspx" />
+    <Content Include="test\Transparent.gif" />
     <Content Include="Web.config">
       <SubType>Designer</SubType>
     </Content>
