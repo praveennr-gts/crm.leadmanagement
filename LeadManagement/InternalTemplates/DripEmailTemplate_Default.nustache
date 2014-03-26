@@ -90,8 +90,9 @@
         </tr>
     </tbody>
 </table>
-  {{#TrackingUrl}}
-  <img src="{{TrackingUrl}}" width="1px" height="1px"/>
-  {{/TrackingUrl}}
 </center>
 </div>
+
+{{#TrackingUrl}}
+<img src="{{TrackingUrl}}" style="width:1px; height:1px; display:none;"/>
+{{/TrackingUrl}}
