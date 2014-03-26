@@ -261,7 +261,7 @@ define(["uimanager", "api", "modals/filter-listings", "backbone"], function (UIM
             oTable.fnReloadAjax();
         },
         showFilterListingsWizard: function (e) {
-            if (!this.filter) this.filter = new filter("Filter Listings");
+            if (!this.filter) this.filter = new filter("Filter Listings", {}, $("#filters"), $("<div/>").append("<i class='icon-spinner icon-spin'></i><span> Loading Filters...</span>"));
             this.filter.showModal(this.filterCallback);
         },
         removeFilter: function (e) {

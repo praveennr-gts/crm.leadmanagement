@@ -26,7 +26,7 @@
                 "aoColumns": [
                     { "mData": null },
                     { "mData": null },
-                    { "mData": null, "sWidth": "115px" },
+                    { "mData": null, "sWidth": "125px" },
                     { "mData": null, "sWidth": "78px" },
                     { "mData": "DateCreated" },
                     { "mData": null },
@@ -47,7 +47,7 @@
                     $(nRow).data("active", aData.Active);
                     $('td:eq(0)', nRow).html('<a class="btn-lead-detail" >' + aData.LeadName + '</a>');
                     $('td:eq(1)', nRow).html('<a class="btn-campaign-name" data-original-title="change campaign name" >' + aData.CampaignName + '</a>');
-                    $('td:eq(2)', nRow).html('<button id="btn_filter" class="btn btn-gold btn-campaign-filters"><i class="icon-filter"></i>Filters</button>');
+                    $('td:eq(2)', nRow).html('<button id="btn_filter" class="btn btn-gold btn-campaign-filters"><i class="icon-filter"></i>Filters</button><span id="spinner_' + aData.Id + '"/>');
                     $('td:eq(3)', nRow).html('<a class="btn-campaign-freequency" data-original-title="change frequency">' + getValueByKey([{ Key: 0, Value: "Daily" }, { Key: 1, Value: "Weekly" }, { Key: 2, Value: "Monthly"}], aData.Freequency) + '</a>');
                     var activecolor = aData.Active ? "green" : "default";
                     var actionhtml = "<button class='btn-campaign-toggle btn btn-" + activecolor + "'><i class='icon-off'></i></button>";
@@ -146,13 +146,12 @@
         },
 
         editCampaignFilters: function (e) {
-            console.log("why are we here?");
             var nRow = $(e.target).closest("tr");
             var id = nRow.data("id");
             var idlead = nRow.data("idlead");
             var defaults = nRow.data("filters");
-
-            (new filter("Campaign Filters", defaults)).showModal(function (selectedFilters) {
+            console.log($("#spinner_" + id));
+            (new filter("Campaign Filters", defaults, $("#spinner_" + id), $("<i class='icon-spinner icon-spin'></i>"))).showModal(function (selectedFilters) {
 
                 var formDataFilters = {};
                 for (key in selectedFilters) {

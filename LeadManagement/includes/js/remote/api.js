@@ -203,8 +203,8 @@ define(['module'], function (module) {
         var params = $.extend({}, { "idlead": idLead, "idagent": idAgent }, formData, { "test": 0 });
         apiRequest("/ajax/leads.aspx", "AddLeadActivity", params, callback);
     };
-    api.getSearchFilters = function (callback) {
-        apiRequest("/ajax/listings.aspx", "GetSearchFilters", {}, callback);
+    api.getSearchFilters = function (callback, spinnerTarget, spinnerEle) {
+        apiRequest("/ajax/listings.aspx", "GetSearchFilters", {}, callback, false, spinnerTarget, spinnerEle);
     };
     api.logCall = function (idLead, idAgent, callback) {
 
@@ -220,8 +220,11 @@ define(['module'], function (module) {
 
     };
 
-    function apiRequest(url, action, params, callback, sync) {
+    function apiRequest(url, action, params, callback, sync, spinnerTarget, spinnerEl) {
         // Add UI Loading Logic -- e.g. Add Spinning
+        if (spinnerTarget && spinnerEl) {
+            spinnerTarget.append(spinnerEl);
+        }
         $.ajax({
             async: (sync) ? false : true,
             url: host + url,
@@ -245,7 +248,14 @@ define(['module'], function (module) {
                 });
             }
         }).complete(function () {
+
             // Add UI Unloading Logic - e.g. Remove Spinning
+
+            if (spinnerTarget && spinnerEl) {
+                spinnerTarget.find(spinnerEl).remove();
+            }
+
+
         });
     };
 

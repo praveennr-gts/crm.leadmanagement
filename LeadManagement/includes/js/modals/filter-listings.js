@@ -1,5 +1,5 @@
 ﻿define(["uimanager", "api", 'module'], function (UIManager, api, module) {
-    return function (title, defaults) {
+    return function (title,  defaults, spinnerTarget, spinnerEle) {
         var priceLookup = [0, 500, 1000, 1500, 2000, 2500, 3000, 3500, 4000, 5000, 6000, 7000, 8000, 9000, 10000, 100000, 200000, 250000, 300000, 350000, 400000, 450000, 500000, 550000, 600000, 650000, 700000, 750000, 800000, 850000, 900000, 950000, 1000000, 2000000, 3000000, 4000000, 5000000, 6000000, 7000000, 8000000, 9000000, 10000000, 100000000, 999000000];
         var wizardContext = null; //contains ajax filters to load initialy into dropdowns
         //defaults = JSON.parse('{ "location": "31844:2000310000463|ATLANTA,MS,USA", "pricemin": "0|$0", "pricemax": "800000|$800.0K", "keyword": "drive", "propertytype": ["114612|Single Family Home", "114587|Townhouse"], "channel": "119603|Sales", "beds": "2|2+", "baths": "3|3+" }');
@@ -63,7 +63,7 @@
                         initializeModal(callback);
                     }
 
-                });
+                }, spinnerTarget, spinnerEle);
             }
 
 
