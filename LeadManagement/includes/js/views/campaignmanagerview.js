@@ -27,9 +27,9 @@
                     { "mData": "LeadName" },
                     { "mData": null },
                     { "mData": null, "sWidth": "85px" },
-                    { "mData": "DateCreated" },
+                    { "mData": "DateCreated", "sWidth": "105px" },
                     { "mData": null, "sWidth": "105px" },
-                    { "mData": null },
+                    { "mData": null, "sWidth": "65px" },
                     { "mData": null, "sWidth": "95px" },
                     { "mData": "Active" }
                 ],
