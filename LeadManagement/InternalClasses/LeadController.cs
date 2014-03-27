@@ -296,7 +296,7 @@ namespace Gabriels.CRM.LeadManagement
            SqlParameter[] parameters = new SqlParameter[]
                                         {
                                             new SqlParameter("@IdLead", IdLead),
-                                            new SqlParameter("@RemoveContact", (IdContact==0)?'N':'Y')
+                                            new SqlParameter("@RemoveContact", (IdContact==0)?'Y':'N')
                                         };
            try
            {
