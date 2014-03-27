@@ -65,7 +65,7 @@
         Update,
         UpdateCampaignFilters, 
         UpdateCampaignStatus,
-        UpdateCampaignFreequency,
+        UpdateCampaignFrequency,
         UpdateCampaignName,
         CreateLead,
 

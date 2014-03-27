@@ -41,7 +41,7 @@ namespace LeadManagement.Includes.ajax
                     case PageAction.AddLeadCampaign:
                     case PageAction.UpdateCampaignFilters:
                     case PageAction.UpdateCampaignStatus:
-                    case PageAction.UpdateCampaignFreequency:
+                    case PageAction.UpdateCampaignFrequency:
                     case PageAction.UpdateCampaignName:
                         {
                             ProcessActionResult actionResult = curLoginUser.ProcessAction(Action, ActionParameters);
@@ -71,7 +71,7 @@ namespace LeadManagement.Includes.ajax
                     case PageAction.AddLeadCampaign:
                     case PageAction.UpdateCampaignFilters:
                     case PageAction.UpdateCampaignStatus:
-                    case PageAction.UpdateCampaignFreequency:
+                    case PageAction.UpdateCampaignFrequency:
                     case PageAction.UpdateCampaignName:
                         {
                             ProcessActionResult actionResult = curLoginUser.ProcessAction(Action, ActionParameters);

@@ -14,7 +14,7 @@ namespace Gabriels.CRM.LeadManagement
         //will we need contact agent name ? if so, add logic to match the id with the name
         public string IdAgent { get; set; }
         public string AgentName { get; set;  }
-        public int Freequency { get; set; } //frequency
+        public int Frequency { get; set; } //frequency
         public bool Active { get; set; }
         public string DateCreated { get; set; }
         public string CreatedBy { get; set; }
@@ -35,7 +35,7 @@ namespace Gabriels.CRM.LeadManagement
             IdLead = Convert.ToInt32(Record["IdLead"]);
             //IdAgent = Convert.ToString(Record["IdAgent"]);
 
-            Freequency = Convert.ToInt32(Record["Frequency"]);
+            Frequency = Convert.ToInt32(Record["Frequency"]);
             Active = (Convert.ToChar(Record["Active"]) == 'Y');
             DateCreated = Convert.ToDateTime(Record["DateCreated"]).ToShortDateString();
             //do we need to know if campain was created by admin or agent?

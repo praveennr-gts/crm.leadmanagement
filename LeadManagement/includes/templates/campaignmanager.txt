@@ -31,7 +31,7 @@
                             <div>Campaign Name</div>
                         </th>
                         <th>
-                            <div>Freequency</div>
+                            <div>Frequency</div>
                         </th>
                         <th>
                             <div>Date Created</div>

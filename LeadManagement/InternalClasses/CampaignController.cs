@@ -121,14 +121,14 @@ namespace Gabriels.CRM.LeadManagement
                                   SerializedFilters: SerializedFilters);
         }
         /// <summary>
-        /// update Campaign Freequency
+        /// update Campaign Frequency
         /// </summary>
         /// <param name="IdCampaign"></param>
-        /// <param name="Freequency"></param>
+        /// <param name="Frequency"></param>
         /// <returns></returns>
-        public static bool UpdateFreequency(int IdCampaign, int Freequency )
+        public static bool UpdateFrequency(int IdCampaign, int Frequency )
         {
-            return UpdateCampaign(IdCampaign, Type:CampaignType.ListingSearch,  Freequency: Freequency);
+            return UpdateCampaign(IdCampaign, Type:CampaignType.ListingSearch,  Frequency: Frequency);
         }
         /// <summary>
         /// Enables/Disables campaign 
@@ -316,7 +316,7 @@ namespace Gabriels.CRM.LeadManagement
                             CampaignType Type,
                             string Name = null,
                             int? IdLead = null,
-                            int? Freequency = null,
+                            int? Frequency = null,
                             string SearchRegionId = null,
                             string SearchKeyword = null,
                             string SearchPropertyType = null,
@@ -335,7 +335,7 @@ namespace Gabriels.CRM.LeadManagement
                                                 new SqlParameter( "@IdCampaign", IdCampaign),
                                                 new SqlParameter("@Name",Name),
                                                 new SqlParameter("@IdLead", IdLead),
-                                                new SqlParameter("@Frequency ", Freequency ),
+                                                new SqlParameter("@Frequency ", Frequency ),
                                                 new SqlParameter("@SearchRegionId", SearchRegionId),
                                                 new SqlParameter("@SearchKeyword", SearchKeyword),
                                                 new SqlParameter("@SearchPropertyType", SearchPropertyType),
@@ -356,7 +356,7 @@ namespace Gabriels.CRM.LeadManagement
                                                 new SqlParameter( "@IdCampaign", IdCampaign),
                                                 new SqlParameter("@Name",Name),
                                                 new SqlParameter("@IdLead", IdLead),
-                                                new SqlParameter("@Frequency ", Freequency ),
+                                                new SqlParameter("@Frequency ", Frequency ),
                                                 new SqlParameter("@SearchRegionId", SearchRegionId),
                                                 new SqlParameter("@SearchKeyword", SearchKeyword),
                                                 new SqlParameter("@SearchPropertyType", SearchPropertyType),

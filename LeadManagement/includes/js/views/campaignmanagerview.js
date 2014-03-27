@@ -45,59 +45,16 @@
                     $(nRow).data("id", aData.Id);
                     $(nRow).data("idlead", aData.IdLead);
                     $(nRow).data("active", aData.Active);
+                    $(nRow).data("frequency", aData.Frequency);
                     $('td:eq(0)', nRow).html('<a class="btn-lead-detail" >' + aData.LeadName + '</a>');
-                    $('td:eq(1)', nRow).html('<a class="btn-campaign-name editable-click" data-original-title="Change Campaign Name" >' + aData.CampaignName + '</a>');
-                    $('td:eq(2)', nRow).html('<a class="btn-campaign-freequency editable-click" data-original-title="Change Frequency">' + getValueByKey([{ Key: 0, Value: "Daily" }, { Key: 1, Value: "Weekly" }, { Key: 2, Value: "Monthly"}], aData.Freequency) + '</a>');
-                    $('td:eq(5)', nRow).html(aData.EmailSentValidated + " / " + (aData.EmailSentValidated + aData.EmailSentPending));
+                    $('td:eq(1)', nRow).html('<a class="btn-campaign-name editable-click" data-original-title="Change Campaign Name" >' + aData.Name + '</a>');
+                    $('td:eq(2)', nRow).html('<a class="btn-campaign-frequency editable-click" data-original-title="Change Frequency">' + getValueByKey([{ Key: 0, Value: "Daily" }, { Key: 1, Value: "Weekly" }, { Key: 2, Value: "Monthly"}], aData.Frequency) + '</a>');
+                    $('td:eq(4)', nRow).html(aData.EmailSentValidated + " / " + (aData.EmailSentValidated + aData.EmailSentPending));
                     var status = aData.Active ? "Active" : "Inactive";
                     $('td:eq(5)', nRow).html(status);
                     var color = aData.Active ? "green" : "default";
                     var actionhtml = "<button class='btn-campaign-toggle btn btn-" + color + "' data-original-title='Change Status'><i class='icon-off'></i></button><button class='btn btn-gold btn-campaign-filters'><i class='icon-filter'></i></button><span id='spinner_" + aData.Id + "'/>";
                     $('td:eq(6)', nRow).html(actionhtml);
-
-                    $("#myCampaigns table").editable(
-                    {
-                        selector: "a.btn-campaign-name",
-                        url: api.getEditableURL("campaigns", "UpdateCampaignName"),
-                        type: "text",
-                        name: "UpdateCampaignName",
-                        pk: function () {
-                            return $(this).closest("tr").data("id");
-                        },
-                        send: 'always',
-                        validate: function (value) {
-                            if ($.trim(value) == '')
-                                return 'This field is required';
-                        },
-                        success: function () {
-                            UIManager.promptResult({ Status: true }, "Success Updating Campaign Name");
-                            oTable.fnReloadAjax();
-                        },
-                        error: function () {
-                            UIManager.promptResult({ Status: false }, "Error Updating Campaign Name");
-                        }
-                    });
-
-                    $("#myCampaigns table").editable(
-                    {
-                        selector: "a.btn-campaign-freequency",
-                        url: api.getEditableURL("campaigns", "UpdateCampaignFreequency"),
-                        name: "UpdateCampaignFreequency",
-                        type: "select",
-                        source: { 0: "Daily", 1: "Weekly", 2: "Monthly" },
-                        //value: aData.Freequency,
-                        pk: function () {
-                            return $(this).closest("tr").data("id");
-                        },
-                        send: 'always',
-                        success: function () {
-                            UIManager.promptResult({ Status: true }, "Success Updating Campaign Freequency");
-                            oTable.fnReloadAjax();
-                        },
-                        error: function () {
-                            UIManager.promptResult({ Status: false }, "Error Updating Campaign Freequency");
-                        }
-                    });
                 },
 
                 "fnFooterCallback": function (nFoot, aData, iStart, iEnd, aiDisplay) {
@@ -105,6 +62,65 @@
 
                 }
             });
+
+            $("#myCampaigns .table-header").addClass("clearfix").append("<div id='activeStatus' class='clearfix'><label>Show All:</label><input class='iButton-icons' type='checkbox' /></div>");
+            UIManager.formatView(this);
+
+            this.$(".iButton-icons").iButton({
+                labelOn: "<i class='icon-ok'></i>",
+                labelOff: "<i class='icon-remove'></i>",
+                handleWidth: 30,
+                change: function ($input) {
+                    var checked = $input.is(":checked") ? "true" : "";
+                    oTable.fnFilter(checked, 7);
+                }
+            });
+
+            $("#myCampaigns table").editable(
+                {
+                    selector: "a.btn-campaign-name",
+                    url: api.getEditableURL("campaigns", "UpdateCampaignName"),
+                    type: "text",
+                    name: "UpdateCampaignName",
+                    pk: function () {
+                        return $(this).closest("tr").data("id");
+                    },
+                    send: 'always',
+                    validate: function (value) {
+                        if ($.trim(value) == '')
+                            return 'This field is required';
+                    },
+                    success: function () {
+                        UIManager.promptResult({ Status: true }, "Success Updating Campaign Name");
+                        oTable.fnReloadAjax();
+                    },
+                    error: function () {
+                        UIManager.promptResult({ Status: false }, "Error Updating Campaign Name");
+                    }
+                });
+
+            $("#myCampaigns table").editable(
+                {
+                    selector: "a.btn-campaign-frequency",
+                    url: api.getEditableURL("campaigns", "UpdateCampaignFrequency"),
+                    name: "UpdateCampaignFrequency",
+                    type: "select",
+                    source: { 0: "Daily", 1: "Weekly", 2: "Monthly" },
+                    value: function () {
+                        return $(this).closest("tr").data("frequency");
+                    },
+                    pk: function () {
+                        return $(this).closest("tr").data("id");
+                    },
+                    send: 'always',
+                    success: function () {
+                        UIManager.promptResult({ Status: true }, "Success Updating Campaign Frequency");
+                        oTable.fnReloadAjax();
+                    },
+                    error: function () {
+                        UIManager.promptResult({ Status: false }, "Error Updating Campaign Frequency");
+                    }
+                });
 
             $("#myCampaigns table").on("click.toggleStatus", ".btn-campaign-toggle", function (e) {
                 var ele = $(e.target);
@@ -122,26 +138,13 @@
                 });
             });
 
-            $("#myCampaigns .table-header").addClass("clearfix").append("<div id='activeStatus' class='clearfix'><label>Show All:</label><input class='iButton-icons' type='checkbox' /></div>");
-            UIManager.formatView(this);
-
-            this.$(".iButton-icons").iButton({
-                labelOn: "<i class='icon-ok'></i>",
-                labelOff: "<i class='icon-remove'></i>",
-                handleWidth: 30,
-                change: function ($input) {
-                    var checked = $input.is(":checked") ? "true" : "";
-                    oTable.fnFilter(checked, 7);
-                }
-            });
-
         },
 
         events: {
             "click .btn-lead-detail": "navigateToDetail",
             "click .btn-campaign-name": "editCompaignName",
             "click .btn-campaign-filters": "editCampaignFilters",
-            "click .btn-campaign-freequency": "editCampaignFreequency"
+            "click .btn-campaign-frequency": "editCampaignFrequency"
         },
 
         navigateToDetail: function (e) {

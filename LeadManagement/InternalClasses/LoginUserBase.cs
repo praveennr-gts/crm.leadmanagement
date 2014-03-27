@@ -138,9 +138,9 @@ namespace Gabriels.CRM.LeadManagement
                         status = CampaignController.UpdateCampaignName(Parameters.pk, type, Parameters.value);
                         return new ProcessActionResult { Status = status, Message = (status) ? "Campaign name has been updated successfully" : "Error Updating Campaign Name", Data = new { id = Parameters.pk } };
                     
-                    case PageAction.UpdateCampaignFreequency:
-                        status = CampaignController.UpdateFreequency(Parameters.pk, Convert.ToInt32(Parameters.value));
-                        return new ProcessActionResult { Status = status, Message = (status) ? "Campaign freequency has been updated successfully" : "Error Updating Campaign Freequency" };
+                    case PageAction.UpdateCampaignFrequency:
+                        status = CampaignController.UpdateFrequency(Parameters.pk, Convert.ToInt32(Parameters.value));
+                        return new ProcessActionResult { Status = status, Message = (status) ? "Campaign frequency has been updated successfully" : "Error Updating Campaign Frequency" };
                     
                     case PageAction.UpdateCampaignStatus:
                         
