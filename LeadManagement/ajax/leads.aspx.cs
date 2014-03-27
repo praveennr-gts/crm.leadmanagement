@@ -26,9 +26,9 @@ namespace LeadManagement.Includes.ajax
                                 foreach(Lead lead in myleads)
                                 {
                                     KeyValuePair<string, string> kvpIdName =
-                                        LeadManagementHelper.AgentLookupById(curLoginUser.Agents, lead.ContactIdAgent);
+                                        LeadManagementHelper.AgentLookupById(curLoginUser.Agents, lead.IdAgent);
                                 
-                                    lead.ContactNameAgent = kvpIdName.Value;
+                                    lead.AgentName = kvpIdName.Value;
                                 } 
                             }
                             

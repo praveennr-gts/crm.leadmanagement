@@ -46,7 +46,7 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
         makeCall: function () {
             var phone = this.leadContext.Phone;
             var idLead = this.idLead;
-            var idAgent = this.leadContext.ContactIdAgent;
+            var idAgent = this.leadContext.IdAgent;
             var me = this;
 
             api.logCall(idLead, idAgent, function (result) {
@@ -150,7 +150,7 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
             var modal = null;
             var activitytype = $(e.target).closest(".activity").data("type");
             var idLead = this.idLead;
-            var idAgent = this.leadContext.ContactIdAgent;
+            var idAgent = this.leadContext.IdAgent;
             var me = this;
 
             switch (activitytype) {

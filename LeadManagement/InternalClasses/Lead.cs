@@ -5,8 +5,25 @@ using Gabriels.CRM.LeadCore;
 
 namespace Gabriels.CRM.LeadManagement
 {
-    public class Lead : BaseLead
+    public class Lead : Contact
     {
+
+        /// <summary>
+        /// IdLead generated for the lead in db
+        /// </summary>
+        public int IdLead { get; set; }
+
+        /// <summary>
+        /// IdLead generated for the lead in db
+        /// </summary>
+        public int IdUser { get; set; }
+
+       
+        /// <summary>
+        /// IdWebsite - comes as part of a listing id
+        /// </summary>
+        public int IdWebsite { get; set; }
+
         public string LastActive { get; set; }
         public int LeadStatus { get; set; }
         public int LeadType { get; set; }
@@ -24,18 +41,12 @@ namespace Gabriels.CRM.LeadManagement
             get { return IdLead > 0; }
         }
 
-        public Lead(DataRow Record)
+        public Lead(DataRow Record):base(Record)
         {
             IdLead = Convert.ToInt32(Record["IdLead"]);
-            Name = Convert.ToString(Record["Name"]);
-
-            ContactIdAgent = (Record.Table.Columns.Contains("IdAgent")) ? Convert.ToString(Record["IdAgent"]) : "";
-            IdAccount = (Record.Table.Columns.Contains("IdAccount")) ? Convert.ToInt32(Record["IdAccount"]) : 0;
-            Email = (Record.Table.Columns.Contains("Email")) ? Convert.ToString(Record["Email"]) : "";
+            
             IdUser = (Record.Table.Columns.Contains("IdUser")) ? Convert.ToInt32(Record["IdUser"]) : 0; 
-            IdAccountGroup = (Record.Table.Columns.Contains("IdAccountGroup")) ? Convert.ToInt32(Record["IdAccountGroup"]) : 0;
-            Phone = (Record.Table.Columns.Contains("Phone")) ? Convert.ToString(Record["Phone"]) : "";
-            Phone = !string.IsNullOrEmpty(Phone) ? Phone : "Not Available";
+            
             IdWebsite = (Record.Table.Columns.Contains("IdWebsite")) ? Convert.ToInt32(Record["IdWebsite"]) : 0;
             LeadStatus = (Record.Table.Columns.Contains("IdLeadStatus")) ? Convert.ToInt32(Record["IdLeadStatus"]) : 0;
             LeadType = (Record.Table.Columns.Contains("IdLeadType")) ? Convert.ToInt32(Record["IdLeadType"]) : 0; 
@@ -59,7 +70,7 @@ namespace Gabriels.CRM.LeadManagement
             ContactListingsCount = (!Record.Table.Columns.Contains("ContactListingsCount")) ? 0 : Convert.ToInt32(Record["ContactListingsCount"]);
             
         }
-        public Lead(){
+        public Lead():base(){
         }
        
 

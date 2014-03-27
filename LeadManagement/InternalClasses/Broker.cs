@@ -47,9 +47,9 @@ namespace Gabriels.CRM.LeadManagement
         {
             Lead lead = LeadController.GetBrokerLead(IdLead, this.IdAccount);
             KeyValuePair<string, string> kvpIdName =
-                                    LeadManagementHelper.AgentLookupById(this.Agents, lead.ContactIdAgent);
+                                    LeadManagementHelper.AgentLookupById(this.Agents, lead.IdAgent);
 
-            lead.ContactNameAgent = kvpIdName.Value;
+            lead.AgentName = kvpIdName.Value;
             return lead;
         }
         public override List<Listing> GetFilteredListings(ActionParams Parameters)

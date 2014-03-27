@@ -241,7 +241,7 @@ namespace Gabriels.CRM.LeadManagement
        public static Lead GetAgentLead (int LeadId, string IdAgent)
         {
           Lead lead = GetLead(LeadId);
-          if (lead.ContactIdAgent == IdAgent)
+          if (lead.IdAgent == IdAgent)
           {
               return lead;
           }

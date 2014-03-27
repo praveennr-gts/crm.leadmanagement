@@ -4,7 +4,7 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
         //TODO: Refactor Into NavigateManager
         $('td:eq(0)', nRow).html('<a class="btn-lead-detail" data-id="' + aData.IdLead + '">' + aData.Name + '</a>');
         $('td:eq(2)', nRow).html(getKeyByValue(api.getLeadStatus(), aData.LeadStatus));
-        if (aData.ContactNameAgent == null) {
+        if (aData.AgentName == null) {
             $('td:eq(4)', nRow).html('[unassigned]');
         }
 
@@ -13,7 +13,7 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
         var infohtml = UIManager.getTemplate({ path: "misc/", template: "portfolio", data: infoContext });
         $('td:eq(5)', nRow).html(infohtml).find('.tip').tooltip();
 
-        var actionContext = { row: [{ idlead: aData.IdLead, idagent: aData.ContactIdAgent, isMobile: false}] };
+        var actionContext = { row: [{ idlead: aData.IdLead, idagent: aData.IdAgent, isMobile: false}] };
         var actionhtml = UIManager.getTemplate({ path: "misc/", template: "action", data: actionContext });
         $('td:eq(6)', nRow).html(actionhtml);
     };
@@ -81,7 +81,7 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
                     { "mData": "Phone", "sWidth": "146px" },
                     { "mData": "LeadStatus", "sWidth": "78px" },
                     { "mData": "LastActive", "sWidth": "103px" },
-                    { "mData": "ContactNameAgent" },
+                    { "mData": "AgentName" },
                     { "mData": null, "sWidth": "188px" },
                     { "mData": null, "sWidth": "86px" }
                 ],
@@ -155,7 +155,7 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
                 ],
                 "fnRowCallback": function (nRow, aData, iDisplayIndex, iDisplayIndexFull) {
                     $('td:eq(0)', nRow).html('<a class="btn-lead-detail" data-id="' + aData.IdLead + '">' + aData.Name + '</a>');
-                    var mobileActionContext = { row: [{ idlead: aData.IdLead, idagent: aData.ContactIdAgent, phone: aData.Phone, isMobile: true}] };
+                    var mobileActionContext = { row: [{ idlead: aData.IdLead, idagent: aData.IdAgent, phone: aData.Phone, isMobile: true}] };
                     var mobileactionhtml = UIManager.getTemplate({ path: "misc/", template: "action", data: mobileActionContext });
                     $('td:eq(1)', nRow).html(mobileactionhtml);
                 },

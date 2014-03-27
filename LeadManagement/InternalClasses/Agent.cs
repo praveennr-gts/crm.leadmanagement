@@ -60,7 +60,7 @@ namespace Gabriels.CRM.LeadManagement
         public override Lead GetLead(int IdLead)
         {
             Lead lead = LeadController.GetAgentLead(IdLead, this.IdUser);
-            lead.ContactNameAgent = this.Name;
+            lead.AgentName = this.Name;
             return lead;
         }
         #endregion
