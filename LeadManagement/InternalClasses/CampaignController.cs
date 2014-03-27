@@ -72,12 +72,13 @@ namespace Gabriels.CRM.LeadManagement
         /// <summary>
         /// updates Campaign Name
         /// </summary>
-        /// <param name="IdCampaign"></param>
-        /// <param name="CampaignName"></param>
+        /// <param name="Id"></param>
+        /// <param name="Type"></param>
+        /// <param name="Name"></param>
         /// <returns></returns>
-        public static bool UpdateCampaignName (int IdCampaign, string CampaignName)
+        public static bool UpdateCampaignName (int Id, CampaignType Type, string Name)
         {
-            return UpdateCampaign(IdCampaign, CampaignName);
+            return UpdateCampaign(Id, Type, Name);
         }
         /// <summary>
         /// Updates Filters and corresponding search properties
@@ -93,7 +94,7 @@ namespace Gabriels.CRM.LeadManagement
         /// <param name="PriceMax"></param>
         /// <param name="SerializedFilters"></param>
         /// <returns></returns>
-        public static bool UpdateFilters(int IdCampaign, 
+        public static bool UpdateFilters(int IdCampaign,
             string RegionId, 
             string Keyword, 
             string PropertyType, 
@@ -110,6 +111,7 @@ namespace Gabriels.CRM.LeadManagement
             Int32.TryParse(PriceMax, out priceMin);
             Int32.TryParse(PriceMin, out priceMax);
             return UpdateCampaign(IdCampaign, 
+                                  Type:CampaignType.ListingSearch,
                                   SearchRegionId: RegionId, 
                                   SearchKeyword: Keyword,
                                   SearchPropertyType: PropertyType, 
@@ -126,18 +128,19 @@ namespace Gabriels.CRM.LeadManagement
         /// <returns></returns>
         public static bool UpdateFreequency(int IdCampaign, int Freequency )
         {
-            return UpdateCampaign(IdCampaign, Freequency: Freequency);
+            return UpdateCampaign(IdCampaign, Type:CampaignType.ListingSearch,  Freequency: Freequency);
         }
         /// <summary>
         /// Enables/Disables campaign 
         /// </summary>
         /// <param name="IdCampaign"></param>
+        /// <param name="Type"></param>
         /// <param name="Status"></param>
         /// <returns></returns>
-        public static bool UpdateCampaignStatus(int IdCampaign, bool Status)
+        public static bool UpdateCampaignStatus(int IdCampaign, CampaignType Type, bool Status)
         {
             char? active = Status? 'Y': 'N';
-            return UpdateCampaign(IdCampaign, Active: active);
+            return UpdateCampaign(IdCampaign, Type:Type, Active: active);
         }
         #endregion
 
@@ -150,9 +153,9 @@ namespace Gabriels.CRM.LeadManagement
         /// <param name="IdAgent"></param>
         /// <param name="Mode">Mode can be used to return active/inactive ?</param>
         /// <returns></returns>
-        public static List<Campaign> GetCampaigns(int IdAccount, int IdAccountGroup, string IdAgent = null, int Mode = 0)
+        public static List<ListingSearch> GetListingSearches(int IdAccount, int IdAccountGroup, string IdAgent = null, int Mode = 0)
         {
-            List<Campaign> lstCampaigns = new List<Campaign>();
+            List<ListingSearch> lstSearches = new List<ListingSearch>();
             SqlParameter[] parameters = new SqlParameter[]
                                            {
                                                new SqlParameter("@IdAgent", IdAgent),
@@ -163,21 +166,58 @@ namespace Gabriels.CRM.LeadManagement
 
             try
             {
-                DataSet campaigns = DbHelperSQL.RunProcedure("usp_CRM_GetCampaigns", parameters, "Campaigns");
-                if (campaigns != null)
+                DataSet searches = DbHelperSQL.RunProcedure("usp_CRM_GetCampaigns", parameters, "Searches");
+                if (searches != null)
                 {
-                    lstCampaigns.AddRange(from DataRow record in campaigns.Tables[0].Rows select new Campaign(record));
+                    lstSearches.AddRange(from DataRow record in searches.Tables[0].Rows select new ListingSearch(record));
                 }
 
             }
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(new CRMException(String.Format("Retrieving Campaigns for {0} Error ", IdAgent ?? IdAccount.ToString()), ex));
+                ExceptionLogger.LogException(new CRMException(String.Format("Retrieving ListingSearches for {0} Error ", IdAgent ?? IdAccount.ToString()), ex));
 
             }
 
-            return lstCampaigns;
+            return lstSearches;
             
+        }
+        /// <summary>
+        /// Gets all campaigns by iduser or idaccount (for broker)
+        /// </summary>
+        /// <param name="IdAccount"></param>
+        /// <param name="IdAccountGroup"></param>
+        /// <param name="IdAgent"></param>
+        /// <param name="Mode">Mode can be used to return active/inactive ?</param>
+        /// <returns></returns>
+        public static List<Workflow> GetWorkflows(int IdAccount, int IdAccountGroup, string IdAgent = null, int Mode = 0)
+        {
+            List<Workflow> lstWorkflows = new List<Workflow>();
+            SqlParameter[] parameters = new SqlParameter[]
+                                           {
+                                               new SqlParameter("@IdAgent", IdAgent),
+                                               new SqlParameter("@IdAccount", IdAccount),
+                                               new SqlParameter("@IdAccountGroup", IdAccountGroup),
+                                               //new SqlParameter("@Mode", Mode), 
+                                           };
+
+            try
+            {
+                DataSet workflows = DbHelperSQL.RunProcedure("usp_CRM_GetCampaigns", parameters, "Workflows");
+                if (workflows != null)
+                {
+                    lstWorkflows.AddRange(from DataRow record in workflows.Tables[0].Rows select new Workflow(record));
+                }
+
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("Retrieving Workflows for {0} Error ", IdAgent ?? IdAccount.ToString()), ex));
+
+            }
+
+            return lstWorkflows;
+
         }
         #endregion
 
@@ -220,7 +260,7 @@ namespace Gabriels.CRM.LeadManagement
         /// </summary>
         /// <param name="IdLead"></param>
         /// <param name="Id"></param>
-        /// <param name="CampaignName"></param>
+        /// <param name="Name"></param>
         /// <param name="Mode"></param>
         /// <param name="PropertyTypes"></param>
         /// <param name="Channel"></param>
@@ -232,7 +272,7 @@ namespace Gabriels.CRM.LeadManagement
         /// <param name="Keyword"></param>
         /// <param name="SerializedFilters"></param>
         /// <returns></returns>
-        public static bool AddLeadCompaign(int IdLead, string Id, string CampaignName, int Mode, string PropertyTypes, string Channel, string IdRegion, string PriceMax, string PriceMin, string Beds, string Baths, string Keyword, string SerializedFilters)
+        public static bool AddLeadCompaign(int IdLead, string Id, string Name, int Mode, string PropertyTypes, string Channel, string IdRegion, string PriceMax, string PriceMin, string Beds, string Baths, string Keyword, string SerializedFilters)
         {
             Int32 priceMax = 999000000;
             Int32 priceMin = 0;
@@ -243,7 +283,7 @@ namespace Gabriels.CRM.LeadManagement
 
             SqlParameter[] parameters = new SqlParameter[]
                                             {
-                                                new SqlParameter("@Name", CampaignName),
+                                                new SqlParameter("@Name", Name),
                                                 new SqlParameter("@IdLead", IdLead),
                                                 new SqlParameter("@Frequency ", Mode ),
                                                 new SqlParameter("@SearchRegionId", IdRegion),
@@ -273,7 +313,8 @@ namespace Gabriels.CRM.LeadManagement
 
         #region Helper Methods
         private static bool UpdateCampaign(int IdCampaign,
-                            string CampaignName = null,
+                            CampaignType Type,
+                            string Name = null,
                             int? IdLead = null,
                             int? Freequency = null,
                             string SearchRegionId = null,
@@ -288,10 +329,11 @@ namespace Gabriels.CRM.LeadManagement
                             string CreatedBy = null,
                             char? Active = null)
         {
+            string procedure = "usp_CRM_UpdateCampaign";
             SqlParameter[] parameters = new SqlParameter[]
                                             {
                                                 new SqlParameter( "@IdCampaign", IdCampaign),
-                                                new SqlParameter("@Name", CampaignName),
+                                                new SqlParameter("@Name",Name),
                                                 new SqlParameter("@IdLead", IdLead),
                                                 new SqlParameter("@Frequency ", Freequency ),
                                                 new SqlParameter("@SearchRegionId", SearchRegionId),
@@ -306,10 +348,33 @@ namespace Gabriels.CRM.LeadManagement
                                                 new SqlParameter("@Active", Active),
                                                 new SqlParameter("@CreatedBy", CreatedBy),
                                             };
+            if(Type==CampaignType.Workflow)
+            {
+                procedure = "usp_CRM_UpdateCampaign"; //different procedure
+                parameters = new SqlParameter[]
+                                            {
+                                                new SqlParameter( "@IdCampaign", IdCampaign),
+                                                new SqlParameter("@Name",Name),
+                                                new SqlParameter("@IdLead", IdLead),
+                                                new SqlParameter("@Frequency ", Freequency ),
+                                                new SqlParameter("@SearchRegionId", SearchRegionId),
+                                                new SqlParameter("@SearchKeyword", SearchKeyword),
+                                                new SqlParameter("@SearchPropertyType", SearchPropertyType),
+                                                new SqlParameter("@SearchChannel", SearchChannel ),
+                                                new SqlParameter("@SearchBedroom ", SearchBedroom ),
+                                                new SqlParameter("@SearchBathroom", SearchBathroom),
+                                                new SqlParameter("@SearchPriceMin", SearchPriceMin),
+                                                new SqlParameter("@SearchPriceMax", SearchPriceMax),
+                                                new SqlParameter("@Active", Active),
+                                                new SqlParameter("@CreatedBy", CreatedBy),
+                                            };
+            }
+
+            
             try
             {
                 int rowsAffected = 0;
-                DbHelperSQL.RunProcedure("usp_CRM_UpdateCampaign", parameters, out rowsAffected);
+                DbHelperSQL.RunProcedure(procedure, parameters, out rowsAffected);
                 return (rowsAffected > 0);
             }
             catch (Exception ex)

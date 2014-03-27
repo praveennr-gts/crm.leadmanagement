@@ -24,7 +24,8 @@ namespace Gabriels.CRM.LeadManagement
 
         List<Lead> GetLeads(int Mode = 1, string IdLeads = null);
 
-        List<Campaign> GetCampaigns();
+        List<Workflow> GetWorkflows();
+        List<ListingSearch> GetListingSearches();
 
         List<Listing> GetFilteredListings(ActionParams Parameters);
 

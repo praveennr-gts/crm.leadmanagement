@@ -38,6 +38,11 @@ var ActivityTypeEnum = {
     ADDNOTE: 30
 };
 
+var CampaignTypeEnum = {
+    LISTINGSEARCH: 0,
+    WORKFLOW: 1
+};
+
 
 
 function getKeyByValue(arrKvpLookup, value) {

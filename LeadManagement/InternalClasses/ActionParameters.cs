@@ -4,6 +4,7 @@
     {
         //extend more parameters for different actions
         public int idcampaign { get; set; }
+        public int campaigntype { get; set; }
         public string idagent { get; set; }
         public int idlead { get; set; }
         public int idcontact { get; set;  }

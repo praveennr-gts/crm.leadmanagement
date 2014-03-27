@@ -1,5 +1,11 @@
 ﻿namespace Gabriels.CRM.LeadManagement
 {
+    public enum CampaignType
+    {
+        ListingSearch = 0, 
+        Workflow = 1
+    }
+
     public enum Status
     {
         Undefined = 0,

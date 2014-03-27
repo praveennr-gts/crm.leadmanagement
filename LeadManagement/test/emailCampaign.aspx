@@ -10,22 +10,24 @@
 <body>
   <script src="../Includes/js/libs/application-min.js" type="text/javascript"></script>
   <script src="../Includes/js/custom/extension.js" type="text/javascript"></script> 
-  <script src="../Includes/js/libs/mustache.js" type="text/javascript"></script> 
+  <script src="../Includes/js/libs/mustache.js" type="text/javascript"></script>
+  <div style="width:600px; margin: 50px">
+      <%if(!String.IsNullOrEmpty( ConfirmationMessage))
+          {
+              Response.Write(ConfirmationMessage);
+    }%> 
+  </div> 
    <form action="emailCampaign.aspx" method="post">
-    <div id="lstCampaigns" style="width:600px; margin: 50px"></div>
+    <div id="lstSearches" style="width:600px; margin: 50px"></div>
     <div id="lstListings" style="width:600px; margin: 50px"></div>
        <input type="submit" value="Send Campaign Email" style="margin-left: 50px"/>
     </form>
-    <script id="campaigns" type="text/html">
-        <%if(!String.IsNullOrEmpty( ConfirmationMessage))
-          {
-              Response.Write(ConfirmationMessage);
-          }%>
+    <script id="searches" type="text/html">        
         <label>Campaigns:</label>
-        <select class="chzn-select"  name="idcampaign" >
-        {{#campaigns}}
-        <option value="{{Id}}">{{CampaignName}} -- Id:{{Id}}</option>
-        {{/campaigns}}
+        <select class="chzn-select"  name="id" >
+        {{#listingsearches}}
+        <option value="{{Id}}">{{Name}} -- Id:{{Id}}</option>
+        {{/listingsearches}}
         </select>
     </script>
      <script id="listings" type="text/html">
@@ -63,11 +65,11 @@
                 $("#lstListings").append(html);
 
             });
-           apiRequest("../ajax/campaigns.aspx", "ViewAll", {}, function (result) {
-                var context = { 'campaigns': result };
-                var template = document.getElementById('campaigns').innerHTML;
+           apiRequest("../ajax/campaigns.aspx", "ViewAll", {campaigntype: 0 }, function (result) {
+                var context = { 'listingsearches': result };
+                var template = document.getElementById('searches').innerHTML;
                 var html = Mustache.to_html(template, context);
-                $("#lstCampaigns").append(html);
+                $("#lstSearches").append(html);
             });
             
         });

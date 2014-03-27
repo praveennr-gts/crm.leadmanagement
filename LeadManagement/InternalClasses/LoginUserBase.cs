@@ -120,12 +120,22 @@ namespace Gabriels.CRM.LeadManagement
             {
                 bool status = false;
                 string message = "";
+               
 
                 switch (Action)
                 {
                     #region Case UpdateCampaign
                     case PageAction.UpdateCampaignName:
-                        status = CampaignController.UpdateCampaignName(Parameters.pk, Parameters.value);
+
+                        CampaignType type = CampaignType.ListingSearch;
+                        try
+                        {
+                            type = (CampaignType) Convert.ToInt32(Parameters.name);
+                        }catch
+                        {
+                            //do nothing 
+                        }
+                        status = CampaignController.UpdateCampaignName(Parameters.pk, type, Parameters.value);
                         return new ProcessActionResult { Status = status, Message = (status) ? "Campaign name has been updated successfully" : "Error Updating Campaign Name", Data = new { id = Parameters.pk } };
                     
                     case PageAction.UpdateCampaignFreequency:
@@ -133,7 +143,8 @@ namespace Gabriels.CRM.LeadManagement
                         return new ProcessActionResult { Status = status, Message = (status) ? "Campaign freequency has been updated successfully" : "Error Updating Campaign Freequency" };
                     
                     case PageAction.UpdateCampaignStatus:
-                        status = CampaignController.UpdateCampaignStatus(Parameters.idcampaign, Parameters.status);
+                        
+                        status = CampaignController.UpdateCampaignStatus(Parameters.idcampaign, (CampaignType)Parameters.campaigntype,  Parameters.status);
                         return new ProcessActionResult { Status = status, Message = (status) ? "Campaign status has been updated successfully" : "Error Updating Campaign Status" };
                     case PageAction.UpdateCampaignFilters:
 
@@ -325,9 +336,13 @@ namespace Gabriels.CRM.LeadManagement
             {
                 return ListingController.GetListingsByIds(Ids, this._Website.WebsiteUrl);
             }
-            public List<Campaign> GetCampaigns()
+            public List<ListingSearch> GetListingSearches()
             {
-                return CampaignController.GetCampaigns(IdAccount, IdAccountGroup, (UserType==UserType.Agent) ? IdUser : null);
+                return CampaignController.GetListingSearches(IdAccount, IdAccountGroup, (UserType == UserType.Agent) ? IdUser : null);
+            }
+            public List<Workflow> GetWorkflows()
+            {
+                return CampaignController.GetWorkflows(IdAccount, IdAccountGroup, (UserType == UserType.Agent) ? IdUser : null);
             }
         #endregion
        

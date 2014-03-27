@@ -7,9 +7,6 @@ using Gabriels.CRM.LeadManagement;
 
 namespace LeadManagement.test
 {
-    
-
-
     public class emailCampaign : BaseAjaxPage
     {
         public string ConfirmationMessage { get; set; }
@@ -23,10 +20,10 @@ namespace LeadManagement.test
 
         protected void Page_Load(object sender, EventArgs e)
         {
-            if(Request["IdListings"] !=null && Request["IdCampaign"]!=null)
+            if(Request["IdListings"] !=null && Request["Id"]!=null)
             {
                 //lets first get the guid for campaign processing
-                int idCampaign = Convert.ToInt32(Request["IdCampaign"]);
+                int idCampaign = Convert.ToInt32(Request["Id"]);
                 string guid = CampaignController.GetCampaignGuid(idCampaign, Request["IdListings"]);
                 if (String.IsNullOrEmpty(guid)) return;
 
@@ -72,8 +69,8 @@ namespace LeadManagement.test
                 }
                 catch (Exception ex)
                 {
-                    ConfirmationMessage = String.Format("Error sending campaign email {0}", guid);
-                    ExceptionLogger.LogException(new CRMException(string.Format("CMA Send Email Exception for campaign {0}", guid), ex));
+                    ConfirmationMessage = String.Format("Error sending listing search  email {0}", guid);
+                    ExceptionLogger.LogException(new CRMException(string.Format("CMA Send Email Exception for listing search {0}", guid), ex));
                 }
 
 
