@@ -38,7 +38,7 @@
                     { "bSearchable": false, "aTargets": [1, 2, 3, 4, 5, 6, 7, 8] },
                     { "bSortable": false, "aTargets": [1, 2, 3, 4, 7, 8] },
                     { "sClass": "center", "aTargets": [7] },
-                    { "bVisible": false, "aTargets": [] }
+                    { "bVisible": false, "aTargets": [8] }
                 ],
                 "fnRowCallback": function (nRow, aData, iDisplayIndex, iDisplayIndexFull) {
                     //TODO: Refactor Into NavigateManager
@@ -53,8 +53,8 @@
                     $('td:eq(5)', nRow).html(aData.EmailSentValidated + " / " + (aData.EmailSentValidated + aData.EmailSentPending));
                     var status = aData.Active ? "Active" : "Inactive";
                     $('td:eq(6)', nRow).html(status);
-                    var statuscolor = aData.Active ? "green" : "default";
-                    var actionhtml = "<button class='btn-campaign-toggle btn btn-" + statuscolor + "' data-original-title='Change Status'><i class='icon-off'></i></button>";
+                    var color = aData.Active ? "green" : "default";
+                    var actionhtml = "<button class='btn-campaign-toggle btn btn-" + color + "' data-original-title='Change Status'><i class='icon-off'></i></button>";
                     $('td:eq(7)', nRow).html(actionhtml);
 
                     //                    var statusSelect = aData.Active ? "0" : "1";
@@ -146,21 +146,22 @@
             oTable.fnFilter("true", 8);
 
             $("#myCampaigns table").on("click.toggleStatus", ".btn-campaign-toggle", function (e) {
-                var id = $(e.target).closest("tr").data("id");
-                var active = $(e.target).closest("tr").data("active");
+                var ele = e.target;
+                var id = $(ele).closest("tr").data("id");
+                var active = $(ele).closest("tr").data("active");
                 var params = $.extend({}, { idcampaign: id, status: (!active) });
-                var compaignBtn = $(e.target).closest(".btn-campaign-toggle");
+                var compaignBtn = $(ele).closest(".btn-campaign-toggle");
                 var status = active ? "Inactive" : "Active";
-                var row = $(e.target).closest("tr").find('td:eq(6)');
+                var cell = $(ele).closest("tr").find('td:eq(6)');
+                var nRow = $(ele).closest("tr")[0];
 
                 api.updateCampaignStatus(params, function (response) {
                     if (response.Status) {
                         UIManager.promptResult({ Status: true }, "Success Updating Campaign Status");
-                        $(e.target).closest("tr").data("active", !active);
+                        oTable.fnUpdate(!active, nRow, 8);
+                        $(ele).closest("tr").data("active", !active);
                         compaignBtn.hasClass("btn-green") ? compaignBtn.removeClass("btn-green").addClass("btn-default") : compaignBtn.removeClass("btn-default").addClass("btn-green");
-                        row.html(status);
-                        //oTable.fnUpdate(!active, row, 8);
-                        //console.log(aData.Active);
+                        cell.html(status);
                     } else {
                         UIManager.promptResult({ Status: false }, "Error Updating Campaign Status");
                     }
