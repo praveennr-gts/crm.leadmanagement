@@ -5,6 +5,9 @@ namespace Gabriels.CRM.LeadManagement
 {
     public class Contact
     {
+        /// <summary>
+        /// Id Contact
+        /// </summary>
         public int IdContact { get; set; }
         public int IdContactGroup { get; set; }
         /// <summary>
@@ -95,7 +98,7 @@ namespace Gabriels.CRM.LeadManagement
             Title = (Record.Table.Columns.Contains("Title")) ? Convert.ToString(Record["Title"]) : "";
             City = (Record.Table.Columns.Contains("City")) ? Convert.ToString(Record["City"]) : "";
             State = (Record.Table.Columns.Contains("State")) ? Convert.ToString(Record["State"]) : "";
-            DateCreated = (Record.Table.Columns.Contains("Title")) ? Convert.ToDateTime(Record["Title"]).ToShortDateString() : "";
+            DateCreated = (Record.Table.Columns.Contains("DateCreated")) ? Convert.ToDateTime(Record["DateCreated"]).ToShortDateString() : "";
             Active = (Record.Table.Columns.Contains("Active")) && (Convert.ToString(Record["Active"]).ToUpper() == "Y" ? true : false);
         }
 

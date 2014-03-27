@@ -29,8 +29,9 @@ define(['module'], function (module) {
         return JSON.parse(localStorage.getItem(k)) || JSON.parse($.cookie(k) || 'null');
     };
 
-    api.getEditableURL = function (page, action) {
-        return host + "/ajax/" + page + ".aspx?action=" + action;
+    //params = "campaignType=0";
+    api.getEditableURL = function (page, action, params) {
+        return host + "/ajax/" + page + ".aspx?action=" + action + ((params) ? ("&" + params) : "");
     };
 
     api.getUserName = function () {

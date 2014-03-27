@@ -21,17 +21,17 @@ namespace LeadManagement.Includes.ajax
 
                         // new test link - updated on 2/24/2014 - Brian
                         // http://crm-dev.gabriels.net/ajax/email.aspx?action=Email&params={%22idleads%22%3A%225221%22%2C%22idtemplates%22%3A%221%22%2C%22idlistings%22%3A%22258-l-948-2x6z5x%2C258-l-948-5qj2vc%2C258-l-948-2yhww7%22}&token=                         
-                        if (String.IsNullOrEmpty(ActionParameters.idlistings) ||
-                            String.IsNullOrEmpty(ActionParameters.idleads))
+                        if (String.IsNullOrEmpty(ActionParameters.GetString("idlistings")) ||
+                            String.IsNullOrEmpty(ActionParameters.GetString("idleads")))
                         {
                             HandleError((int)HttpStatusCode.InternalServerError, "Invalid call");
                             return;
                         }
-                        List<Lead> leads = curLoginUser.GetLeads(0, ActionParameters.idleads);
+                        List<Lead> leads = curLoginUser.GetLeads(0, ActionParameters.GetString("idleads"));
 
                         Dictionary<string, object> renderData = new Dictionary<string, object>();
 
-                        List<Listing> listings = curLoginUser.GetListingsByIds(ActionParameters.idlistings);
+                        List<Listing> listings = curLoginUser.GetListingsByIds(ActionParameters.GetString("idlistings"));
 
                         /*
                          * { id: "0", name: "Default"},
@@ -51,8 +51,8 @@ namespace LeadManagement.Includes.ajax
                                        "DripEmailTemplate_PriceReduced.nustache"
                                    };
 
-                        string template = arrTemplate[ActionParameters.idtemplate];
-                        string customMessage = ActionParameters.comments;
+                        string template = arrTemplate[ActionParameters.GetInt("idtemplate")];
+                        string customMessage = ActionParameters.GetString("comments");
                         renderData.Add("Listings", listings);
                         var curLoginUserDetails =
                                         new
@@ -61,7 +61,7 @@ namespace LeadManagement.Includes.ajax
                                             Phone = curLoginUser.Phone,
                                             Fax = curLoginUser.Fax,
                                             OfficePhone = curLoginUser.OfficePhone,
-                                            Message = ActionParameters.comments
+                                            Message = ActionParameters.GetString("comments")
                                         };
 
                         renderData.Add("Agent", curLoginUserDetails);
@@ -91,7 +91,7 @@ namespace LeadManagement.Includes.ajax
                 case PageAction.EmailFeedback:
                     {
                         bool status = true;
-                        if(String.IsNullOrEmpty(ActionParameters.comments))
+                        if (String.IsNullOrEmpty(ActionParameters.GetString("comments")))
                         {
                             status = false;
                             
@@ -100,7 +100,7 @@ namespace LeadManagement.Includes.ajax
                         {
                             try
                             {
-                                string message = ActionParameters.comments;
+                                string message = ActionParameters.GetString("comments");
 
                                 SmtpClient smtpClient = MailUtility.GetSmtpClient(BaseConfiguration.SmtpPort, BaseConfiguration.SmtpHost);
                                 MailMessage mailMessage = MailUtility.GetMailMessage("leadmanagement@gabriels.net", BaseConfiguration.GTSSupportEmail, BaseConfiguration.SmtpSenderEmail, String.Format("CMA Support - User:{0} - Email:{1} Comments", curLoginUser.IdUser, curLoginUser.Email), message);
@@ -109,7 +109,7 @@ namespace LeadManagement.Includes.ajax
                             }
                             catch(Exception ex)
                             {
-                                ExceptionLogger.LogException(new CRMException(String.Format("Send Feedback user:{0}, comments:{1}", curLoginUser.IdUser, ActionParameters.comments), ex));
+                                ExceptionLogger.LogException(new CRMException(String.Format("Send Feedback user:{0}, comments:{1}", curLoginUser.IdUser, ActionParameters.GetString("comments")), ex));
                             }
                         }
                         

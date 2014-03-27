@@ -19,36 +19,36 @@ namespace Gabriels.CRM.LeadManagement
                 EndecaUtility.SetConnection(Website.IdWebsite);
 
                 List<long> refinements = new List<long>();
-                if (!String.IsNullOrEmpty(Parameters.channel))
+                if (!String.IsNullOrEmpty(Parameters.GetString("channel")))
                 {
-                    refinements.Add(Convert.ToInt64(Parameters.channel));
+                    refinements.Add(Convert.ToInt64(Parameters.GetString("channel")));
                 }
-                if (!String.IsNullOrEmpty(Parameters.location))
+                if (!String.IsNullOrEmpty(Parameters.GetString("location")))
                 {
-                    long dimvalid = long.Parse(Parameters.location.Split(':')[0]);
+                    long dimvalid = long.Parse(Parameters.GetString("location").Split(':')[0]);
                     refinements.Add(dimvalid);
                 }
-                if (!String.IsNullOrEmpty(Parameters.propertytype))
+                if (!String.IsNullOrEmpty(Parameters.GetString("propertytype")))
                 {
-                    refinements.AddRange(Parameters.propertytype.Split(',').Select(long.Parse).ToList());
+                    refinements.AddRange(Parameters.GetString("propertytype").Split(',').Select(long.Parse).ToList());
                 }
                
                 refinements.RemoveAll(R => R == 0);
 
                 double priceMin;
-                if (!Double.TryParse(Parameters.pricemin, out priceMin))
+                if (!Double.TryParse(Parameters.GetString("pricemin"), out priceMin))
                 {
                     priceMin = 0;
                 }
 
                 double priceMax;
-                if (!Double.TryParse(Parameters.pricemax, out priceMax))
+                if (!Double.TryParse(Parameters.GetString("pricemax"), out priceMax))
                 {
                     priceMax = 999000000;
                 }
 
 
-                IEnumerable<Dictionary<string, string>> eneResult = EndecaUtility.GetAgentFilteredListings(EndecaAgentId, refinements, Parameters.keyword, priceMin, priceMax, new List<string>
+                IEnumerable<Dictionary<string, string>> eneResult = EndecaUtility.GetAgentFilteredListings(EndecaAgentId, refinements, Parameters.GetString("keyword"), priceMin, priceMax, new List<string>
                                                                  {
                                                                      "PropertyThumbnail",
                                                                      "RecordType",
@@ -74,16 +74,16 @@ namespace Gabriels.CRM.LeadManagement
                                                                      "Price",
                                                                      "PriceDisplay"
                                                                  });
-                if (!String.IsNullOrEmpty(Parameters.beds))
+                if (!String.IsNullOrEmpty(Parameters.GetString("beds")))
                 {
                     eneResult = eneResult.Where(
-                        S => (S.ContainsKey("Bedroom") && Convert.ToInt32(S["Bedroom"]) >= Convert.ToInt32(Parameters.beds))).ToList();
+                        S => (S.ContainsKey("Bedroom") && Convert.ToInt32(S["Bedroom"]) >= Convert.ToInt32(Parameters.GetString("beds")))).ToList();
                 }
 
-                if (!String.IsNullOrEmpty(Parameters.baths))
+                if (!String.IsNullOrEmpty(Parameters.GetString("baths")))
                 {
                     eneResult = eneResult.Where(
-                        S => (S.ContainsKey("BathsFull") && Convert.ToInt32(S["BathsFull"]) >= Convert.ToInt32(Parameters.baths))).ToList();
+                        S => (S.ContainsKey("BathsFull") && Convert.ToInt32(S["BathsFull"]) >= Convert.ToInt32(Parameters.GetString("baths")))).ToList();
                 }
                 listings.AddRange(eneResult.Select(ENERecord => new Listing(ENERecord, Website.WebsiteUrl)));
             }
@@ -138,35 +138,35 @@ namespace Gabriels.CRM.LeadManagement
                 EndecaUtility.SetConnection(Website.IdWebsite);
 
                 List<long> refinements = new List<long>();
-                if (!String.IsNullOrEmpty(Parameters.channel))
+                if (!String.IsNullOrEmpty(Parameters.GetString("channel")))
                 {
-                    refinements.Add(Convert.ToInt64(Parameters.channel));
+                    refinements.Add(Convert.ToInt64(Parameters.GetString("channel")));
                 }
-                if (!String.IsNullOrEmpty(Parameters.location))
+                if (!String.IsNullOrEmpty(Parameters.GetString("location")))
                 {
-                    long dimvalid = long.Parse(Parameters.location.Split(':')[0]);
+                    long dimvalid = long.Parse(Parameters.GetString("location").Split(':')[0]);
                     refinements.Add(dimvalid);
                 }
-                if(!String.IsNullOrEmpty(Parameters.propertytype))
+                if (!String.IsNullOrEmpty(Parameters.GetString("propertytype")))
                 {
-                    refinements.AddRange( Parameters.propertytype.Split(',').Select(long.Parse).ToList());
+                    refinements.AddRange(Parameters.GetString("propertytype").Split(',').Select(long.Parse).ToList());
                 }
                 
                 refinements.RemoveAll(R => R == 0);
 
                 double  priceMin;
-                if(!Double.TryParse(Parameters.pricemin, out priceMin))
+                if (!Double.TryParse(Parameters.GetString("pricemin"), out priceMin))
                 {
                     priceMin = 0;
                 }
 
                 double  priceMax;
-                if(!Double.TryParse(Parameters.pricemax, out priceMax))
+                if (!Double.TryParse(Parameters.GetString("pricemax"), out priceMax))
                 {
                     priceMax = 999000000;
                 }
 
-                IEnumerable<Dictionary<string, string>> eneResult = EndecaUtility.GetBrokerFilteredListings(EndecaBrokerId, refinements, Parameters.keyword, priceMin, priceMax,  new List<string>
+                IEnumerable<Dictionary<string, string>> eneResult = EndecaUtility.GetBrokerFilteredListings(EndecaBrokerId, refinements, Parameters.GetString("keyword"), priceMin, priceMax, new List<string>
                                                                  {
                                                                      "PropertyThumbnail",
                                                                      "RecordType",
@@ -192,16 +192,16 @@ namespace Gabriels.CRM.LeadManagement
                                                                      "Price",
                                                                      "PriceDisplay"
                                                                  });
-                if(!String.IsNullOrEmpty(Parameters.beds))
+                if (!String.IsNullOrEmpty(Parameters.GetString("beds")))
                 {
                     eneResult = eneResult.Where(
-                        S => (S.ContainsKey("Bedroom") && Convert.ToInt32(S["Bedroom"]) >= Convert.ToInt32(Parameters.beds))).ToList();
+                        S => (S.ContainsKey("Bedroom") && Convert.ToInt32(S["Bedroom"]) >= Convert.ToInt32(Parameters.GetString("beds")))).ToList();
                 }
 
-                if (!String.IsNullOrEmpty(Parameters.baths))
+                if (!String.IsNullOrEmpty(Parameters.GetString("baths")))
                 {
                     eneResult = eneResult.Where(
-                        S => (S.ContainsKey("BathsFull") && Convert.ToInt32(S["BathsFull"]) >= Convert.ToInt32(Parameters.baths))).ToList();
+                        S => (S.ContainsKey("BathsFull") && Convert.ToInt32(S["BathsFull"]) >= Convert.ToInt32(Parameters.GetString("baths")))).ToList();
                 }
 
                 listings.AddRange(eneResult.Select(ENERecord => new Listing(ENERecord, Website.WebsiteUrl)));

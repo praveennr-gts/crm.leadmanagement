@@ -16,14 +16,14 @@ namespace LeadManagement.Includes.ajax
             {
                 case PageAction.GetLeadMessage:
                     {
-                        int recordCount  = (ActionParameters.count == 0) ? 10 : ActionParameters.count;
+                        int recordCount = (ActionParameters.GetInt("count") == 0) ? 10 : ActionParameters.GetInt("count");
                         List<LatestLeadMessage> latestLeadMessage = curLoginUser.GetLatestLeadMessage(recordCount);
                         returnValue = LeadManagementHelper.Serialize(latestLeadMessage.ToArray());
                         break;
                     }
                     case PageAction.GetLeadCount:
                     {
-                        List<KeyValuePair<string,int>> latestLeadCount = curLoginUser.GetLatestLeadCount(ActionParameters.mode);
+                        List<KeyValuePair<string, int>> latestLeadCount = curLoginUser.GetLatestLeadCount(ActionParameters.GetInt("mode"));
                         returnValue = LeadManagementHelper.Serialize(latestLeadCount.ToArray());
                         break;
                     }
@@ -57,7 +57,7 @@ namespace LeadManagement.Includes.ajax
                 case PageAction.GetSuggest:
                     {
                         EndecaUtility.SetConnection(curLoginUser.Website.IdWebsite);
-                        List<KeyValuePair< string, string> > suggest =  EndecaUtility.GetSuggestList(ActionParameters.keyword, new List<int>{1, 2, 3, 4}, curLoginUser.Country.Value);
+                        List<KeyValuePair<string, string>> suggest = EndecaUtility.GetSuggestList(ActionParameters.GetString("keyword"), new List<int> { 1, 2, 3, 4 }, curLoginUser.Country.Value);
                         returnValue = LeadManagementHelper.Serialize(suggest.ToArray());
                         break;
 

@@ -120,31 +120,32 @@ namespace Gabriels.CRM.LeadManagement
             {
                 bool status = false;
                 string message = "";
-               
+
+                CampaignType type = CampaignType.ListingSearch;
+                try
+                {
+                    type = (CampaignType)Parameters.GetInt("campaigntype");
+                }
+                catch (Exception ex)
+                {
+                    //let type be listingsearch
+                }
 
                 switch (Action)
                 {
                     #region Case UpdateCampaign
                     case PageAction.UpdateCampaignName:
 
-                        CampaignType type = CampaignType.ListingSearch;
-                        try
-                        {
-                            type = (CampaignType) Convert.ToInt32(Parameters.name);
-                        }catch
-                        {
-                            //do nothing 
-                        }
-                        status = CampaignController.UpdateCampaignName(Parameters.pk, type, Parameters.value);
-                        return new ProcessActionResult { Status = status, Message = (status) ? "Campaign name has been updated successfully" : "Error Updating Campaign Name", Data = new { id = Parameters.pk } };
+                        status  = CampaignController.UpdateCampaignName(Parameters.GetInt("pk"), type, Parameters.GetString("value"));
+                        return new ProcessActionResult { Status = status, Message = (status) ? "Campaign name has been updated successfully" : "Error Updating Campaign Name", Data = new { id = Parameters.GetInt("pk") } };
                     
                     case PageAction.UpdateCampaignFrequency:
-                        status = CampaignController.UpdateFrequency(Parameters.pk, Convert.ToInt32(Parameters.value));
+                        status = CampaignController.UpdateFrequency(Parameters.GetInt("pk"), Convert.ToInt32(Parameters.GetString("value")));
                         return new ProcessActionResult { Status = status, Message = (status) ? "Campaign frequency has been updated successfully" : "Error Updating Campaign Frequency" };
                     
                     case PageAction.UpdateCampaignStatus:
-                        
-                        status = CampaignController.UpdateCampaignStatus(Parameters.idcampaign, (CampaignType)Parameters.campaigntype,  Parameters.status);
+
+                        status = CampaignController.UpdateCampaignStatus(Parameters.GetInt("idcampaign"), type, Parameters.GetBool("status"));
                         return new ProcessActionResult { Status = status, Message = (status) ? "Campaign status has been updated successfully" : "Error Updating Campaign Status" };
                     case PageAction.UpdateCampaignFilters:
 
@@ -154,33 +155,33 @@ namespace Gabriels.CRM.LeadManagement
                         string searchPropertyTypes = "";
                         string searchChannel = "";
                         string searchIdregion = "";
-                        string searchPriceMax = String.IsNullOrEmpty(Parameters.pricemax) ? "999000000" : Parameters.pricemax;
-                        string searchPriceMin = String.IsNullOrEmpty(Parameters.pricemin) ? "0" : Parameters.pricemin;
-                        string searchBeds = String.IsNullOrEmpty(Parameters.beds) ? "" : Parameters.beds;
-                        string searchBaths = String.IsNullOrEmpty(Parameters.baths) ? "" : Parameters.baths;
-                        string searchKeyword = String.IsNullOrEmpty(Parameters.keyword) ? "" : Parameters.keyword;
-                        string searchFilters = String.IsNullOrEmpty(Parameters.filters) ? "" : Parameters.filters;
+                        string searchPriceMax = String.IsNullOrEmpty(Parameters.GetString("pricemax")) ? "999000000" : Parameters.GetString("pricemax");
+                        string searchPriceMin = String.IsNullOrEmpty(Parameters.GetString("pricemin")) ? "0" : Parameters.GetString("pricemin");
+                        string searchBeds = String.IsNullOrEmpty(Parameters.GetString("beds")) ? "" : Parameters.GetString("beds");
+                        string searchBaths = String.IsNullOrEmpty(Parameters.GetString("baths")) ? "" : Parameters.GetString("baths");
+                        string searchKeyword = String.IsNullOrEmpty(Parameters.GetString("keyword")) ? "" : Parameters.GetString("keyword");
+                        string searchFilters = String.IsNullOrEmpty(Parameters.GetString("filters")) ? "" : Parameters.GetString("filters");
 
-                        if (!String.IsNullOrEmpty(Parameters.propertytype))
+                        if (!String.IsNullOrEmpty(Parameters.GetString("propertytype")))
                         {
                             //lookup for selected values
-                            string[] arrTypes = Parameters.propertytype.Split(',');
+                            string[] arrTypes = Parameters.GetString("propertytype").Split(',');
                             List<KeyValuePair<string, string>> proptypes = searchlookup["Property Type"];
                             searchPropertyTypes = string.Join(",", proptypes.Where(Kvp => arrTypes.Contains(Kvp.Value.Split('|')[0])).Select(Kvp => Kvp.Key).Distinct().ToArray());
                         }
-                        if (!String.IsNullOrEmpty(Parameters.channel))
+                        if (!String.IsNullOrEmpty(Parameters.GetString("channel")))
                         {
                             //lookup for selected values
                             List<KeyValuePair<string, string>> channels = searchlookup["Channel"];
-                            var kvChannel = channels.FirstOrDefault(Kvp => Kvp.Value.Split('|')[0] == Parameters.channel);
+                            var kvChannel = channels.FirstOrDefault(Kvp => Kvp.Value.Split('|')[0] == Parameters.GetString("channel"));
                             searchChannel = (kvChannel.Equals(default(KeyValuePair<string, string>))) ? "" : kvChannel.Key;
                         }
-                        if (!String.IsNullOrEmpty(Parameters.location))
+                        if (!String.IsNullOrEmpty(Parameters.GetString("location")))
                         {
-                            searchIdregion = Parameters.location.Split(':')[1];
+                            searchIdregion = Parameters.GetString("location").Split(':')[1];
                         }
 
-                        status = CampaignController.UpdateFilters(Parameters.idcampaign, searchIdregion, searchKeyword, searchPropertyTypes, searchChannel, Convert.ToInt16(searchBeds), Convert.ToInt16(searchBaths), searchPriceMin, searchPriceMax, searchFilters);
+                        status = CampaignController.UpdateFilters(Parameters.GetInt("idcampaign"), searchIdregion, searchKeyword, searchPropertyTypes, searchChannel, Convert.ToInt16(searchBeds), Convert.ToInt16(searchBaths), searchPriceMin, searchPriceMax, searchFilters);
 
                         return new ProcessActionResult { Status = status, Message = (status) ? "Campaign filters have been updated successfully" : "Error Updating Campaign Filters" };
                    
@@ -196,33 +197,33 @@ namespace Gabriels.CRM.LeadManagement
                         string propertyTypes = "";
                         string channel = "";
                         string idregion = "";
-                        string priceMax = String.IsNullOrEmpty(Parameters.pricemax) ? "" : Parameters.pricemax;
-                        string priceMin = String.IsNullOrEmpty(Parameters.pricemin) ? "" : Parameters.pricemin;
-                        string beds = String.IsNullOrEmpty(Parameters.beds) ? "" : Parameters.beds;
-                        string baths = String.IsNullOrEmpty(Parameters.baths) ? "" : Parameters.baths;
-                        string keyword = String.IsNullOrEmpty(Parameters.keyword) ? "" : Parameters.keyword;
-                        string serializedFilters = String.IsNullOrEmpty(Parameters.filters) ? "" : Parameters.filters;
+                        string priceMax = String.IsNullOrEmpty(Parameters.GetString("pricemax")) ? "" : Parameters.GetString("pricemax");
+                        string priceMin = String.IsNullOrEmpty(Parameters.GetString("pricemin")) ? "" : Parameters.GetString("pricemin");
+                        string beds = String.IsNullOrEmpty(Parameters.GetString("beds")) ? "" : Parameters.GetString("beds");
+                        string baths = String.IsNullOrEmpty(Parameters.GetString("baths")) ? "" : Parameters.GetString("baths");
+                        string keyword = String.IsNullOrEmpty(Parameters.GetString("keyword")) ? "" : Parameters.GetString("keyword");
+                        string serializedFilters = String.IsNullOrEmpty(Parameters.GetString("filters")) ? "" : Parameters.GetString("filters");
 
-                        if (!String.IsNullOrEmpty(Parameters.propertytype))
+                        if (!String.IsNullOrEmpty(Parameters.GetString("propertytype")))
                         {
                             //lookup for selected values
-                            string[] arrTypes = Parameters.propertytype.Split(',');
+                            string[] arrTypes = Parameters.GetString("propertytype").Split(',');
                             List<KeyValuePair<string, string>> proptypes = lookup["Property Type"];
                             propertyTypes = string.Join(",", proptypes.Where(Kvp => arrTypes.Contains(Kvp.Value.Split('|')[0])).Select(Kvp => Kvp.Key).Distinct().ToArray());
                         }
-                        if (!String.IsNullOrEmpty(Parameters.channel))
+                        if (!String.IsNullOrEmpty(Parameters.GetString("channel")))
                         {
                             //lookup for selected values
                             List<KeyValuePair<string, string>> channels = lookup["Channel"];
-                            var kvChannel = channels.FirstOrDefault(Kvp => Kvp.Value.Split('|')[0] == Parameters.channel);
+                            var kvChannel = channels.FirstOrDefault(Kvp => Kvp.Value.Split('|')[0] == Parameters.GetString("channel"));
                             channel = (kvChannel.Equals(default(KeyValuePair<string, string>))) ? "" : kvChannel.Key;
                         }
-                        if (!String.IsNullOrEmpty(Parameters.location))
+                        if (!String.IsNullOrEmpty(Parameters.GetString("location")))
                         {
-                            idregion = Parameters.location.Split(':')[1];
+                            idregion = Parameters.GetString("location").Split(':')[1];
                         }
 
-                        status = CampaignController.AddLeadCompaign(Parameters.idlead, IdUser, Parameters.name, Parameters.mode, propertyTypes, channel,
+                        status = CampaignController.AddLeadCompaign(Parameters.GetInt("idlead"), IdUser, Parameters.GetString("name"), Parameters.GetInt("mode"), propertyTypes, channel,
                                                        idregion, priceMax, priceMin, beds, baths, keyword, serializedFilters);
 
                         return new ProcessActionResult { Status = status, Message = (status) ? "Campaign has been added successfully" : "Error Adding Campaign" };
@@ -240,23 +241,23 @@ namespace Gabriels.CRM.LeadManagement
                     #endregion
                     #region Case UpdateProfile
                     case PageAction.UpdateProfile:
-                        DataRow appUser = AuthenticationManager.UpdateAppUser(Email, Parameters.password,
-                                                                              Parameters.facebookurl,
-                                                                              Parameters.twitterurl,
-                                                                              Parameters.linkedinurl);
+                        DataRow appUser = AuthenticationManager.UpdateAppUser(Email, Parameters.GetString("password"),
+                                                                              Parameters.GetString("facebookurl"),
+                                                                              Parameters.GetString("twitterurl"),
+                                                                              Parameters.GetString("linkedinurl"));
                         if (appUser != null)
                         {
                             status = true;
-                            FacebookUrl = Parameters.facebookurl;
-                            TwitterUrl = Parameters.twitterurl;
-                            LinkedInUrl = Parameters.linkedinurl;
+                            FacebookUrl = Parameters.GetString("facebookurl");
+                            TwitterUrl = Parameters.GetString("twitterurl");
+                            LinkedInUrl = Parameters.GetString("linkedinurl");
                         }
                         message = (status) ? "" : "Error Updating Profile";
                         return new ProcessActionResult() { Status = status, Message = message };
                     #endregion
                     #region Case CreateLead - No IdUser is passed for Broker
                     case PageAction.CreateLead:
-                        int idLead = LeadController.CreateLead(IdAccount, IdAccountGroup, Parameters.name, Parameters.email, Parameters.phone, (UserType == UserType.Agent) ? IdUser : "", Parameters.comments, Parameters.leadstatus, Parameters.leadtype);
+                        int idLead = LeadController.CreateLead(IdAccount, IdAccountGroup, Parameters.GetString("name"), Parameters.GetString("email"), Parameters.GetString("phone"), (UserType == UserType.Agent) ? IdUser : "", Parameters.GetString("comments"), Parameters.GetString("leadstatus"), Parameters.GetString("leadtype"));
                         if (idLead > 0)
                         {
                             status = true;
@@ -266,32 +267,32 @@ namespace Gabriels.CRM.LeadManagement
                     #endregion
                     #region Case Update
                     case PageAction.Update:
-                        status = LeadController.UpdateLead(Parameters.idlead, Parameters.name, Parameters.email, Parameters.phone, Parameters.comments, Parameters.leadstatus, Parameters.leadtype);
+                        status = LeadController.UpdateLead(Parameters.GetInt("idlead"), Parameters.GetString("name"), Parameters.GetString("email"), Parameters.GetString("phone"), Parameters.GetString("comments"), Parameters.GetString("leadstatus"), Parameters.GetString("leadtype"));
                         message = (status) ? "" : "Error Editing Lead";
-                        return new ProcessActionResult() { Status = status, Message = message, Data = GetLead(Parameters.idlead) };
+                        return new ProcessActionResult() { Status = status, Message = message, Data = GetLead(Parameters.GetInt("idlead")) };
                     #endregion
                     #region Case ReassignLead - agent is not authorized
                     case PageAction.ReassignLead:
                         if (UserType == UserType.Agent)
                             return new ProcessActionResult() { Status = false, Message = "UnauthorizedAction" };
 
-                        status = LeadController.ReassignAgentLead(Parameters.idlead, Parameters.idagent);
+                        status = LeadController.ReassignAgentLead(Parameters.GetInt("idlead"), Parameters.GetString("idagent"));
                         message = (status) ? "" : "Error Reassinging the Lead";
-                        return new ProcessActionResult { Status = status, Message = message, Data = GetLead(Parameters.idlead) };
+                        return new ProcessActionResult { Status = status, Message = message, Data = GetLead(Parameters.GetInt("idlead")) };
                     #endregion
                     #region Case AddLeadActivity
                     case PageAction.AddLeadActivity:
-                        status = LeadController.AddLeadActivity(Parameters.idlead, Parameters.activitytype, Parameters.idagent,
-                                                 String.IsNullOrEmpty(Parameters.idrecord) ? "" : Parameters.idrecord,
-                                                 String.IsNullOrEmpty(Parameters.comments) ? "" : Parameters.comments);
+                        status = LeadController.AddLeadActivity(Parameters.GetInt("idlead"), Parameters.GetInt("activitytype"), Parameters.GetString("idagent"),
+                                                 String.IsNullOrEmpty(Parameters.GetString("idrecord")) ? "" : Parameters.GetString("idrecord"),
+                                                 String.IsNullOrEmpty(Parameters.GetString("comments")) ? "" : Parameters.GetString("comments"));
 
                         message = (!status) ? "Error Adding Lead Activity" : "";
-                        return new ProcessActionResult() { Status = status, Message = message, Data = GetLead(Parameters.idlead) };
+                        return new ProcessActionResult() { Status = status, Message = message, Data = GetLead(Parameters.GetInt("idlead")) };
                     #endregion
                     #region Delete Lead
 
                     case PageAction.DeleteLead:
-                        status = LeadController.DeleteLead(Parameters.idlead, Parameters.idcontact);
+                        status = LeadController.DeleteLead(Parameters.GetInt("idlead"), Parameters.GetInt("idcontact"));
                         return new ProcessActionResult { Status = status, Message = (status) ? "Lead has been deleted" : "Error deleting lead" };
                     
 

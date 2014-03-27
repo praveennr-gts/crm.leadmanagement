@@ -22,15 +22,15 @@ namespace LeadManagement.Includes.ajax
                         {
                             listing.CommentsLong = "";
                         }
-                        if (ActionParameters.count > 0)
-                           mylistings = mylistings.Take(ActionParameters.count).ToList();
+                        if (ActionParameters.GetInt("count") > 0)
+                            mylistings = mylistings.Take(ActionParameters.GetInt("count")).ToList();
 
                         returnValue = LeadManagementHelper.Serialize(mylistings.ToArray());
                         break;
                     }
                 case PageAction.Detail:
                     {
-                        Listing listing = curLoginUser.GetListing(ActionParameters.idlisting);
+                        Listing listing = curLoginUser.GetListing(ActionParameters.GetString("idlisting"));
                         returnValue = LeadManagementHelper.Serialize(listing);
                         break;
                     }

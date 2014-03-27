@@ -1,4 +1,4 @@
-/*!
+﻿/*!
  * jQuery JavaScript Library v1.9.1
  * http://jquery.com/
  *
@@ -4145,7 +4145,7 @@ setDocument = Sizzle.setDocument = function( node ) {
 				i = 0,
 				results = context.getElementsByTagName( tag );
 
-			// Filter out possible comments
+			// Filter out possible Comments
 			if ( tag === "*" ) {
 				while ( (elem = results[i++]) ) {
 					if ( elem.nodeType === 1 ) {
@@ -39638,12 +39638,12 @@ Textarea input
 @extends abstractinput
 @final
 @example
-<a href="#" id="comments" data-type="textarea" data-pk="1">awesome comment!</a>
+<a href="#" id="Comments" data-type="textarea" data-pk="1">awesome comment!</a>
 <script>
 $(function(){
-    $('#comments').editable({
+    $('#Comments').editable({
         url: '/post',
-        title: 'Enter comments',
+        title: 'Enter Comments',
         rows: 10
     });
 });

@@ -27,9 +27,9 @@ namespace Gabriels.CRM.LeadManagement
         {
             ILoginUser user = null;
 
-            int idAccountGroup = ActionParameters.account;
-            string email = ActionParameters.email.ToLower().Trim();
-            string password = ActionParameters.password.Trim();
+            int idAccountGroup = ActionParameters.GetInt("account");
+            string email = ActionParameters.GetString("email").ToLower().Trim();
+            string password = ActionParameters.GetString("password").Trim();
 
             SqlParameter[] parameters = new SqlParameter[]
                                            {
@@ -82,7 +82,7 @@ namespace Gabriels.CRM.LeadManagement
 
         public static KeyValuePair< bool, string> FindAppUserByEmail(ActionParams ActionParameters)
         {
-            string email = ActionParameters.email.Trim();
+            string email = ActionParameters.GetString("email").Trim();
             //try to find user - reset his password to a new one and email the same password to user
             //IF WE CANNOT FIND USER - error
             if (!DbHelperSQL.Exists(String.Format("SELECT COUNT(*) as RESULT FROM dbo.AppUser WHERE Email = '{0}'", email)))
@@ -109,9 +109,9 @@ namespace Gabriels.CRM.LeadManagement
         //returns the success and the reason (if sign up fails)
         public static KeyValuePair<bool, string> CreateAppUser(ActionParams ActionParameters)
         {
-            string username = string.Format("{0} {1}", ActionParameters.firstname.Trim(), ActionParameters.lastname.Trim());
-            string email = ActionParameters.email.Trim();
-            string websiteurl = ActionParameters.hostname;
+            string username = string.Format("{0} {1}", ActionParameters.GetString("firstname").Trim(), ActionParameters.GetString("lastname").Trim());
+            string email = ActionParameters.GetString("email").Trim();
+            string websiteurl = ActionParameters.GetString("hostname");
             int idWebsite = -1;
             //GET IDWEBSITE for endeca connection
 
@@ -178,7 +178,7 @@ namespace Gabriels.CRM.LeadManagement
             //IF PROVIDED EMAIL IS NOT MATCHING WITH THE ONE ON THE ENDECA RECORD FOUND BY A NAME
             if(string.IsNullOrEmpty( idRecord)) return new KeyValuePair<bool, string>(false, "Email does not match");
 
-            if (SaveAppUser(email, ActionParameters.firstname, ActionParameters.lastname, tempPwdEncrypted, idRecord, idAccount, idAccountGroup))
+            if (SaveAppUser(email, ActionParameters.GetString("firstname"), ActionParameters.GetString("lastname"), tempPwdEncrypted, idRecord, idAccount, idAccountGroup))
             {
                 SendUserConfirmationEmail(username, email, tempPwd);
                 return new KeyValuePair<bool, string>(true, "");

@@ -20,7 +20,7 @@ namespace LeadManagement.Includes.ajax
                
                 case PageAction.Logout:
                     
-                    AuthenticationManager.Remove(ActionParameters.token);
+                    AuthenticationManager.Remove(ActionParameters.GetString("token"));
                     Session.Clear();
                     
                     token = "";

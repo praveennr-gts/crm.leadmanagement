@@ -7,8 +7,8 @@
             </div>
             <div class="modal-body">
                 <form class="form-horizontal fill-up separate-sections" >
-                    <label>Please submit your comments, questions and suggestions. </label>
-                    <textarea rows="6" name="comments" class="validate[required] textarea" data-prompt-position="topLeft" data-errormessage-value-missing="Your Comments  Required!"/>
+                    <label>Please submit your Comments, questions and suggestions. </label>
+                    <textarea rows="6" name="Comments" class="validate[required] textarea" data-prompt-position="topLeft" data-errormessage-value-missing="Your Comments  Required!"/>
                 </form>
             </div>
             <div class="modal-footer">

@@ -1,4 +1,4 @@
-/*!
+﻿/*!
  * jQuery JavaScript Library v1.9.1
  * http://jquery.com/
  *
@@ -35927,7 +35927,7 @@ Za(E,1);Z||(n.afterShow||xb)();F--}}function S(k){if(j()){F++;pa();o===ma&&u();v
 //                var textBits = [], iterator = new RangeIterator(this, true);
 
 //                iterateSubtree(iterator, function(node) {
-//                    // Accept only text or CDATA nodes, not comments
+//                    // Accept only text or CDATA nodes, not Comments
 
 //                    if (node.nodeType == 3 || node.nodeType == 4) {
 //                        textBits.push(node.data);
@@ -52270,12 +52270,12 @@ Textarea input
 @extends abstractinput
 @final
 @example
-<a href="#" id="comments" data-type="textarea" data-pk="1">awesome comment!</a>
+<a href="#" id="Comments" data-type="textarea" data-pk="1">awesome comment!</a>
 <script>
 $(function(){
-    $('#comments').editable({
+    $('#Comments').editable({
         url: '/post',
-        title: 'Enter comments',
+        title: 'Enter Comments',
         rows: 10
     });
 });
@@ -56234,7 +56234,7 @@ Automatically shown in inline mode.
 //        }
 //    });
 
-//    $('#comments').editable({
+//    $('#Comments').editable({
 //        showbuttons: 'bottom'
 //    });
 

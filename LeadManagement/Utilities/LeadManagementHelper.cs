@@ -21,14 +21,14 @@ namespace Gabriels.CRM.LeadManagement
         public static ProcessActionResult RegisterPushNotification(ILoginUser User, ActionParams Parameters)
         {
             ProcessActionResult result = new ProcessActionResult();
-            if (String.IsNullOrEmpty(Parameters.platform) || String.IsNullOrEmpty(Parameters.idregistration))
+            if (String.IsNullOrEmpty(Parameters.GetString("platform")) || String.IsNullOrEmpty(Parameters.GetString("idregistration")))
                 result = new ProcessActionResult() {Status = false, Message = "Invalid Parameters"};
 
             SqlParameter[] parameters = new SqlParameter[]{
                 new SqlParameter("@IdAccount", User.IdAccount),
                 new SqlParameter("@IdUser", User.IdUser),
-                new SqlParameter("@Platform", Parameters.platform),
-                new SqlParameter("@IdRegistration", Parameters.idregistration)
+                new SqlParameter("@Platform", Parameters.GetString("platform")),
+                new SqlParameter("@IdRegistration", Parameters.GetString("idregistration"))
             };
 
             try
@@ -42,7 +42,7 @@ namespace Gabriels.CRM.LeadManagement
             }
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(new CRMException(String.Format("RegisterPushNotification for {0} - {1}", User.IdUser, Parameters.idregistration), ex));
+                ExceptionLogger.LogException(new CRMException(String.Format("RegisterPushNotification for {0} - {1}", User.IdUser, Parameters.GetString("idregistration")), ex));
                 result = new ProcessActionResult() {Status = false, Message = "DBError"};
                 
             }
@@ -52,12 +52,12 @@ namespace Gabriels.CRM.LeadManagement
         public static ProcessActionResult UnRegisterPushNotification(ILoginUser User, ActionParams Parameters)
         {
             ProcessActionResult result = new ProcessActionResult();
-            if (String.IsNullOrEmpty(Parameters.platform) || String.IsNullOrEmpty(Parameters.idregistration))
+            if (String.IsNullOrEmpty(Parameters.GetString("platform")) || String.IsNullOrEmpty(Parameters.GetString("idregistration")))
                 result = new ProcessActionResult() { Status = false, Message = "Invalid Parameters" };
 
             SqlParameter[] parameters = new SqlParameter[]{
-                new SqlParameter("@Platform", Parameters.platform),
-                new SqlParameter("@IdRegistration", Parameters.idregistration)
+                new SqlParameter("@Platform", Parameters.GetString("platform")),
+                new SqlParameter("@IdRegistration", Parameters.GetString("idregistration"))
             };
             try
             {
@@ -70,7 +70,7 @@ namespace Gabriels.CRM.LeadManagement
             }
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(new CRMException(String.Format("UnRegisterPushNotification for {0}", Parameters.idregistration), ex));
+                ExceptionLogger.LogException(new CRMException(String.Format("UnRegisterPushNotification for {0}", Parameters.GetString("idregistration")), ex));
                 result = new ProcessActionResult() { Status = false, Message = "DBError" };
 
             }

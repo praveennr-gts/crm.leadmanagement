@@ -18,8 +18,8 @@ namespace LeadManagement.Includes.ajax
                 {
                     case PageAction.ViewAll:
                         {
-                            List<Lead> myleads = curLoginUser.GetLeads(ActionParameters.mode, ActionParameters.idleads);
-                            if(ActionParameters.mode>0)
+                            List<Lead> myleads = curLoginUser.GetLeads(ActionParameters.GetInt("mode"), ActionParameters.GetString("idleads"));
+                            if (ActionParameters.GetInt("mode")>0)
                             {
                                List<KeyValuePair<string, string>> myagents = curLoginUser.Agents;
 
@@ -41,11 +41,11 @@ namespace LeadManagement.Includes.ajax
                     case PageAction.AddLeadNotes:
                         try
                         {
-                            Lead lead = curLoginUser.GetLead(ActionParameters.idlead);
+                            Lead lead = curLoginUser.GetLead(ActionParameters.GetInt("idlead"));
                             KeyValuePair<string, string> kvpIdName =
-                                       curLoginUser.Agents.FindAll(A => A.Key == ActionParameters.idagent).FirstOrDefault();
-                            
-                            if (String.IsNullOrEmpty(kvpIdName.Key) || !lead.Valid || ActionParameters.activitytype == (int)ActivityType.Undefined)
+                                       curLoginUser.Agents.FindAll(A => A.Key == ActionParameters.GetString("idagent")).FirstOrDefault();
+
+                            if (String.IsNullOrEmpty(kvpIdName.Key) || !lead.Valid || ActionParameters.GetInt("activitytype") == (int)ActivityType.Undefined)
                             {
                                 //set error 500
                                 HandleError((int)HttpStatusCode.InternalServerError, "Invalid parameters");
@@ -61,9 +61,9 @@ namespace LeadManagement.Includes.ajax
                         break;
                     case PageAction.Detail:
                         {
-                            if (ActionParameters.idlead > 0)
+                            if (ActionParameters.GetInt("idlead") > 0)
                             {
-                                Lead lead = curLoginUser.GetLead(ActionParameters.idlead);
+                                Lead lead = curLoginUser.GetLead(ActionParameters.GetInt("idlead"));
                                 if (!lead.Valid)
                                 {
                                     //set error 500
@@ -120,7 +120,7 @@ namespace LeadManagement.Includes.ajax
                     case PageAction.DeleteLead:
                     
                         {
-                            Lead lead = curLoginUser.GetLead(ActionParameters.idlead);
+                            Lead lead = curLoginUser.GetLead(ActionParameters.GetInt("idlead"));
                             if (!lead.Valid)
                             {
                                 //set error 500
