@@ -26,11 +26,11 @@
                 "aoColumns": [
                     { "mData": "LeadName" },
                     { "mData": null },
-                    { "mData": null, "sWidth": "125px" },
+                    { "mData": null, "sWidth": "85px" },
                     { "mData": "DateCreated" },
+                    { "mData": null, "sWidth": "105px" },
                     { "mData": null },
-                    { "mData": null },
-                    { "mData": null, "sWidth": "100px" },
+                    { "mData": null, "sWidth": "95px" },
                     { "mData": "Active" }
                 ],
                 "aoColumnDefs": [
@@ -46,15 +46,21 @@
                     $(nRow).data("idlead", aData.IdLead);
                     $(nRow).data("active", aData.Active);
                     $(nRow).data("frequency", aData.Frequency);
+
                     $('td:eq(0)', nRow).html('<a class="btn-lead-detail" >' + aData.LeadName + '</a>');
                     $('td:eq(1)', nRow).html('<a class="btn-campaign-name editable-click" data-original-title="Change Campaign Name" >' + aData.Name + '</a>');
                     $('td:eq(2)', nRow).html('<a class="btn-campaign-frequency editable-click" data-original-title="Change Frequency">' + getValueByKey([{ Key: 0, Value: "Daily" }, { Key: 1, Value: "Weekly" }, { Key: 2, Value: "Monthly"}], aData.Frequency) + '</a>');
-                    $('td:eq(4)', nRow).html(aData.EmailSentValidated + " / " + (aData.EmailSentValidated + aData.EmailSentPending));
+
+                    var ratio = ((aData.EmailSentValidated / (aData.EmailSentValidated + aData.EmailSentPending)) * 100).toFixed();
+                    $('td:eq(4)', nRow).html('<div class="progress tip" title="' + aData.EmailSentValidated + ' Checked"><div class="progress-bar progress-blue" data-percent="' + ratio + '" style="width: ' + ratio + '%"></div></div><div class="stats-label">' + (aData.EmailSentValidated + aData.EmailSentPending) + ' Total</div>');
                     var status = aData.Active ? "Active" : "Inactive";
                     $('td:eq(5)', nRow).html(status);
+
                     var color = aData.Active ? "green" : "default";
                     var actionhtml = "<button class='btn-campaign-toggle btn btn-" + color + "' data-original-title='Change Status'><i class='icon-off'></i></button><button class='btn btn-gold btn-campaign-filters'><i class='icon-filter'></i></button><span id='spinner_" + aData.Id + "'/>";
                     $('td:eq(6)', nRow).html(actionhtml);
+
+                    $(nRow).find(".tip").tooltip("destroy").tooltip();
                 },
 
                 "fnFooterCallback": function (nFoot, aData, iStart, iEnd, aiDisplay) {
