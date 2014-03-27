@@ -120,6 +120,10 @@ define(['module'], function (module) {
         var params = $.extend({ "mode": 1 }, formData);
         apiRequest("/ajax/leads.aspx", "ViewAll", params, callback);
     };
+    api.deleteLead = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/leads.aspx", "DeleteLead", params, callback);
+    };
 
     api.getListings = function (formData, callback) {
         var params = $.extend({}, formData);

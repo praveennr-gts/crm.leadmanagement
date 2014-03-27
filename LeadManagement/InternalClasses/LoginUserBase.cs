@@ -124,7 +124,6 @@ namespace Gabriels.CRM.LeadManagement
                 switch (Action)
                 {
                     #region Case UpdateCampaign
-    
                     case PageAction.UpdateCampaignName:
                         status = CampaignController.UpdateCampaignName(Parameters.pk, Parameters.value);
                         return new ProcessActionResult { Status = status, Message = (status) ? "Campaign name has been updated successfully" : "Error Updating Campaign Name", Data = new { id = Parameters.pk } };
@@ -277,6 +276,14 @@ namespace Gabriels.CRM.LeadManagement
 
                         message = (!status) ? "Error Adding Lead Activity" : "";
                         return new ProcessActionResult() { Status = status, Message = message, Data = GetLead(Parameters.idlead) };
+                    #endregion
+                    #region Delete Lead
+
+                    case PageAction.DeleteLead:
+                        status = LeadController.DeleteLead(Parameters.idlead, Parameters.idcontact);
+                        return new ProcessActionResult { Status = status, Message = (status) ? "Lead has been deleted" : "Error deleting lead" };
+                    
+
                     #endregion
                 }
 

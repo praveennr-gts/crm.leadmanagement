@@ -6,7 +6,9 @@
         public int idcampaign { get; set; }
         public string idagent { get; set; }
         public int idlead { get; set; }
+        public int idcontact { get; set;  }
         public string idleads { get; set; }
+
         public int mode { get; set; }
         public string idlisting { get; set; }
         public string idlistings { get; set; }

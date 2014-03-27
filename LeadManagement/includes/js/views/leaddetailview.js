@@ -57,13 +57,16 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
         },
 
         deleteLead: function () {
-            modal = UIManager.loadModal('modal-delete', { "title": "Delete Lead" }, {}, 
-                function (formData, modalComplete) {
-//                    api.deleteLead(formData, function (result) {
-//                        modalComplete(result);
-
-//                    });
-                }
+            modal = UIManager.loadModal('modal-delete', { "title": "Delete Lead", idcontact: this.leadContext.IdContact }, {},
+                $.proxy(function (formData, modalComplete) {
+                    api.deleteLead($.extend({}, formData, { idlead: this.idLead }), function (result) {
+                        modalComplete(result);
+                        if (result.Status) {
+                            //TODO: is it ok to use setTimeout in the view?
+                            setTimeout(function() { UIManager.navigateTo("leadmanager"); }, 500);
+                        }
+                    });
+                }, this)
                 );
             modal.modal("show");
         },

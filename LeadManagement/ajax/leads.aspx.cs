@@ -41,7 +41,7 @@ namespace LeadManagement.Includes.ajax
                     case PageAction.AddLeadNotes:
                         try
                         {
-                                                     Lead lead = curLoginUser.GetLead(ActionParameters.idlead);
+                            Lead lead = curLoginUser.GetLead(ActionParameters.idlead);
                             KeyValuePair<string, string> kvpIdName =
                                        curLoginUser.Agents.FindAll(A => A.Key == ActionParameters.idagent).FirstOrDefault();
                             
@@ -117,6 +117,7 @@ namespace LeadManagement.Includes.ajax
                         }
                     case PageAction.ReassignLead:
                     case PageAction.Update:
+                    case PageAction.DeleteLead:
                     
                         {
                             Lead lead = curLoginUser.GetLead(ActionParameters.idlead);

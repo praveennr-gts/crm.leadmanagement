@@ -45,6 +45,8 @@
 
         ViewAll,
         Detail,
+        DeleteLead, 
+
         UpdateProfile,
 
         GetSearchFilters,
