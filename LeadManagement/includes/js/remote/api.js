@@ -117,6 +117,10 @@ define(['module'], function (module) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/email.aspx", "EmailFeedback", params, callback);
     };
+    api.getContacts = function (formData, callback) {
+        var params = $.extend({ }, formData);
+        apiRequest("/ajax/contacts.aspx", "ViewAll", params, callback);
+    };
     api.getLeads = function (formData, callback) {
         var params = $.extend({ "mode": 1 }, formData);
         apiRequest("/ajax/leads.aspx", "ViewAll", params, callback);

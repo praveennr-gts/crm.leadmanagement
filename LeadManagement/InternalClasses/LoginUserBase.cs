@@ -342,6 +342,10 @@ namespace Gabriels.CRM.LeadManagement
             {
                 return CampaignController.GetWorkflows(IdAccount, IdAccountGroup, (UserType == UserType.Agent) ? IdUser : null);
             }
+            public List<Contact> GetContacts()
+            {
+                return ContactController.GetContacts(this.UserType, this.IdUser, this.IdAccount, this.IdAccountGroup);
+            }
         #endregion
        
     }

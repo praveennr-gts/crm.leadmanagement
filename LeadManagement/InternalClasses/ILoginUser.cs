@@ -23,7 +23,7 @@ namespace Gabriels.CRM.LeadManagement
 
 
         List<Lead> GetLeads(int Mode = 1, string IdLeads = null);
-
+        List<Contact> GetContacts();
         List<Workflow> GetWorkflows();
         List<ListingSearch> GetListingSearches();
 

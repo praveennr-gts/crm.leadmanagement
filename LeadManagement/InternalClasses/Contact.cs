@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Data;
+using System.Text.RegularExpressions;
 using Gabriels.CRM.LeadCore.Exceptions;
 
 namespace Gabriels.CRM.LeadManagement
@@ -10,7 +11,15 @@ namespace Gabriels.CRM.LeadManagement
         /// Id Contact
         /// </summary>
         public int IdContact { get; set; }
+        /// <summary>
+        /// Id Group 
+        /// </summary>
         public int IdContactGroup { get; set; }
+        /// <summary>
+        /// Contact Group Name
+        /// </summary>
+        public string ContactGroupName { get; set; }
+
         /// <summary>
         /// IdWebsite - comes as part of a listing id
         /// </summary>
@@ -86,6 +95,9 @@ namespace Gabriels.CRM.LeadManagement
                 IdContactGroup = (Record.Table.Columns.Contains("IdContactGroup"))
                                      ? Convert.ToInt32(Record["IdContactGroup"])
                                      : 0;
+                ContactGroupName = (Record.Table.Columns.Contains("ContactGroupName"))
+                                     ? Convert.ToString(Record["ContactGroupName"])
+                                     : "";
                 IdAgent = (Record.Table.Columns.Contains("IdAgent")) ? Convert.ToString(Record["IdAgent"]) : "";
                 //the AgentName is set when needed only
                 IdAccount = (Record.Table.Columns.Contains("IdAccount")) ? Convert.ToInt32(Record["IdAccount"]) : 0;
@@ -96,11 +108,13 @@ namespace Gabriels.CRM.LeadManagement
                 Name = Convert.ToString(Record["Name"]);
                 Email = (Record.Table.Columns.Contains("Email")) ? Convert.ToString(Record["Email"]) : "";
 
+                //if phone contains at least one digit - otherwise lets set it to empty string
                 Phone = (Record.Table.Columns.Contains("Phone")) ? Convert.ToString(Record["Phone"]) : "";
-                Phone = !string.IsNullOrEmpty(Phone) ? Phone : "Not Available";
-
+                Phone = (!Regex.IsMatch(Phone, "\\d+")) ? "" : Phone;
                 PhoneWork = (Record.Table.Columns.Contains("PhoneWork")) ? Convert.ToString(Record["PhoneWork"]) : "";
-                PhoneWork = !string.IsNullOrEmpty(PhoneWork) ? PhoneWork : "Not Available";
+                PhoneWork = (!Regex.IsMatch(PhoneWork, "\\d+")) ? "" : PhoneWork;
+
+
 
                 Title = (Record.Table.Columns.Contains("Title")) ? Convert.ToString(Record["Title"]) : "";
                 City = (Record.Table.Columns.Contains("City")) ? Convert.ToString(Record["City"]) : "";
