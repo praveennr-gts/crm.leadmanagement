@@ -99,9 +99,6 @@ namespace Gabriels.CRM.LeadManagement
         {
             throw new NotImplementedException();
         }
-
-        
-
         public virtual List<Listing> GetFilteredListings(ActionParams Parameters)
         {
             throw new NotImplementedException();

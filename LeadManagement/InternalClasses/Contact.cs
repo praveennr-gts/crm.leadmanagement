@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Data;
+using Gabriels.CRM.LeadCore.Exceptions;
 
 namespace Gabriels.CRM.LeadManagement
 {
@@ -79,27 +80,41 @@ namespace Gabriels.CRM.LeadManagement
         /// <param name="Record"></param>
         public Contact(DataRow Record)
         {
-            IdContact = (Record.Table.Columns.Contains("IdContact")) ? Convert.ToInt32(Record["IdContact"]) : 0;
-            IdContactGroup = (Record.Table.Columns.Contains("IdContactGroup")) ? Convert.ToInt32(Record["IdContactGroup"]) : 0;
-            IdAgent = (Record.Table.Columns.Contains("IdAgent")) ? Convert.ToString(Record["IdAgent"]) : "";
-            //the AgentName is set when needed only
-            IdAccount = (Record.Table.Columns.Contains("IdAccount")) ? Convert.ToInt32(Record["IdAccount"]) : 0;
-            IdAccountGroup = (Record.Table.Columns.Contains("IdAccountGroup")) ? Convert.ToInt32(Record["IdAccountGroup"]) : 0;
+            try
+            {
+                IdContact = (Record.Table.Columns.Contains("IdContact")) ? Convert.ToInt32(Record["IdContact"]) : 0;
+                IdContactGroup = (Record.Table.Columns.Contains("IdContactGroup"))
+                                     ? Convert.ToInt32(Record["IdContactGroup"])
+                                     : 0;
+                IdAgent = (Record.Table.Columns.Contains("IdAgent")) ? Convert.ToString(Record["IdAgent"]) : "";
+                //the AgentName is set when needed only
+                IdAccount = (Record.Table.Columns.Contains("IdAccount")) ? Convert.ToInt32(Record["IdAccount"]) : 0;
+                IdAccountGroup = (Record.Table.Columns.Contains("IdAccountGroup"))
+                                     ? Convert.ToInt32(Record["IdAccountGroup"])
+                                     : 0;
 
-            Name = Convert.ToString(Record["Name"]);
-            Email = (Record.Table.Columns.Contains("Email")) ? Convert.ToString(Record["Email"]) : "";
+                Name = Convert.ToString(Record["Name"]);
+                Email = (Record.Table.Columns.Contains("Email")) ? Convert.ToString(Record["Email"]) : "";
 
-            Phone = (Record.Table.Columns.Contains("Phone")) ? Convert.ToString(Record["Phone"]) : "";
-            Phone = !string.IsNullOrEmpty(Phone) ? Phone : "Not Available";
+                Phone = (Record.Table.Columns.Contains("Phone")) ? Convert.ToString(Record["Phone"]) : "";
+                Phone = !string.IsNullOrEmpty(Phone) ? Phone : "Not Available";
 
-            PhoneWork = (Record.Table.Columns.Contains("PhoneWork")) ? Convert.ToString(Record["PhoneWork"]) : "";
-            PhoneWork = !string.IsNullOrEmpty(PhoneWork) ? PhoneWork : "Not Available";
+                PhoneWork = (Record.Table.Columns.Contains("PhoneWork")) ? Convert.ToString(Record["PhoneWork"]) : "";
+                PhoneWork = !string.IsNullOrEmpty(PhoneWork) ? PhoneWork : "Not Available";
 
-            Title = (Record.Table.Columns.Contains("Title")) ? Convert.ToString(Record["Title"]) : "";
-            City = (Record.Table.Columns.Contains("City")) ? Convert.ToString(Record["City"]) : "";
-            State = (Record.Table.Columns.Contains("State")) ? Convert.ToString(Record["State"]) : "";
-            DateCreated = (Record.Table.Columns.Contains("DateCreated")) ? Convert.ToDateTime(Record["DateCreated"]).ToShortDateString() : "";
-            Active = (Record.Table.Columns.Contains("Active")) && (Convert.ToString(Record["Active"]).ToUpper() == "Y" ? true : false);
+                Title = (Record.Table.Columns.Contains("Title")) ? Convert.ToString(Record["Title"]) : "";
+                City = (Record.Table.Columns.Contains("City")) ? Convert.ToString(Record["City"]) : "";
+                State = (Record.Table.Columns.Contains("State")) ? Convert.ToString(Record["State"]) : "";
+                DateCreated = (Record.Table.Columns.Contains("DateCreated"))
+                                  ? Convert.ToDateTime(Record["DateCreated"]).ToShortDateString()
+                                  : "";
+                Active = (Record.Table.Columns.Contains("Active")) &&
+                         (Convert.ToString(Record["Active"]).ToUpper() == "Y" ? true : false);
+            }
+            catch(Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("Contact Constructor - DbRecord" + LeadManagementHelper.Serialize(Record.ItemArray)), ex));
+            }
         }
 
         public Contact()

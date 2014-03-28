@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Data;
 using Gabriels.CRM.LeadCore;
+using Gabriels.CRM.LeadCore.Exceptions;
 
 
 namespace Gabriels.CRM.LeadManagement
@@ -43,32 +44,40 @@ namespace Gabriels.CRM.LeadManagement
 
         public Lead(DataRow Record):base(Record)
         {
-            IdLead = Convert.ToInt32(Record["IdLead"]);
-            
-            IdUser = (Record.Table.Columns.Contains("IdUser")) ? Convert.ToInt32(Record["IdUser"]) : 0; 
-            
-            IdWebsite = (Record.Table.Columns.Contains("IdWebsite")) ? Convert.ToInt32(Record["IdWebsite"]) : 0;
-            LeadStatus = (Record.Table.Columns.Contains("IdLeadStatus")) ? Convert.ToInt32(Record["IdLeadStatus"]) : 0;
-            LeadType = (Record.Table.Columns.Contains("IdLeadType")) ? Convert.ToInt32(Record["IdLeadType"]) : 0; 
-            LastActive = (Record.Table.Columns.Contains("LastActive")) ? Convert.ToString(Record["LastActive"]) : "";
-            if (!string.IsNullOrEmpty(LastActive))
+            try
             {
-                LastActive = Convert.ToString(Convert.ToDateTime(Record["LastActive"]).ToShortDateString());
+                IdLead = Convert.ToInt32(Record["IdLead"]);
+
+                IdUser = (Record.Table.Columns.Contains("IdUser")) ? Convert.ToInt32(Record["IdUser"]) : 0;
+
+                IdWebsite = (Record.Table.Columns.Contains("IdWebsite")) ? Convert.ToInt32(Record["IdWebsite"]) : 0;
+                LeadStatus = (Record.Table.Columns.Contains("IdLeadStatus")) ? Convert.ToInt32(Record["IdLeadStatus"]) : 0;
+                LeadType = (Record.Table.Columns.Contains("IdLeadType")) ? Convert.ToInt32(Record["IdLeadType"]) : 0;
+                LastActive = (Record.Table.Columns.Contains("LastActive")) ? Convert.ToString(Record["LastActive"]) : "";
+                if (!string.IsNullOrEmpty(LastActive))
+                {
+                    LastActive = Convert.ToString(Convert.ToDateTime(Record["LastActive"]).ToShortDateString());
+                }
+                IsRegistered = IdUser > 0 ? true : false;
+                if (!IsRegistered)
+                {
+                    SavedListingsCount = 0;
+                    SavedSearchesCount = 0;
+                }
+                else
+                {
+                    SavedListingsCount = (!Record.Table.Columns.Contains("SavedListingsCount") || Record["SavedListingsCount"] is DBNull) ? 0 : Convert.ToInt32(Record["SavedListingsCount"]);
+                    SavedSearchesCount = (!Record.Table.Columns.Contains("SavedSearchesCount") || Record["SavedListingsCount"] is DBNull) ? 0 : Convert.ToInt32(Record["SavedSearchesCount"]);
+                }
+
+                ContactListingsCount = (!Record.Table.Columns.Contains("ContactListingsCount") || Record["SavedListingsCount"] is DBNull) ? 0 : Convert.ToInt32(Record["ContactListingsCount"]);
+             
             }
-            IsRegistered = IdUser > 0 ? true : false;
-            if(!IsRegistered )
+            catch(Exception ex)
             {
-                SavedListingsCount = 0;
-                SavedSearchesCount = 0;
-            }
-            else
-            {
-                SavedListingsCount = (!Record.Table.Columns.Contains("SavedListingsCount")) ? 0 : Convert.ToInt32(Record["SavedListingsCount"]);
-                SavedSearchesCount = (!Record.Table.Columns.Contains("SavedSearchesCount")) ? 0 : Convert.ToInt32(Record["SavedSearchesCount"]);
+                ExceptionLogger.LogException(new CRMException(String.Format("Lead Constructor - DbRecord" + LeadManagementHelper.Serialize(Record.ItemArray)), ex));
             }
 
-            ContactListingsCount = (!Record.Table.Columns.Contains("ContactListingsCount")) ? 0 : Convert.ToInt32(Record["ContactListingsCount"]);
-            
         }
         public Lead():base(){
         }

@@ -234,7 +234,6 @@ namespace Gabriels.CRM.LeadManagement
             if (lead.IdAccount == IdAccount)
             {
                 return lead;
-
             }
             return new Lead();
         }
