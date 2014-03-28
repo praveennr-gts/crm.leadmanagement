@@ -374,7 +374,7 @@ define(["uimanager", "api", "modals/filter-listings", "backbone"], function (UIM
                 var selectedLeads = $.grep(wizardModal.leads, function (lead) { return (lead.IdLead.toString() == selectedLeadIds); });
                 var selectedTemplate = $.grep(wizardModal.templates, function (item) { return item.id == $("select[name='idtemplate']").val(); });
                 var selectedListings = $.grep(wizardModal.listingsLookup, function (listing) { return ($.inArray(listing.IdListing, wizardModal.selectedListingIds) > -1); });
-                var message = $.trim($("textarea[name='Comments']").val());
+                var message = $.trim($("textarea[name='comments']").val());
                 $("#confirm").html(UIManager.getTemplate({ path: "misc/", template: "confirmselected", data: { "listings": selectedListings, "leads": selectedLeads, "templates": selectedTemplate, "message": message} }));
             });
         },
