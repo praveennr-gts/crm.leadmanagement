@@ -79,24 +79,26 @@
             $(".campaign .table-header").addClass("clearfix").append("<div id='activeStatus' class='clearfix'><label>Show All:</label><input class='iButton-icons' type='checkbox' /></div>");
             UIManager.formatView(this);
 
-            this.$(".iButton-icons").iButton({
-                labelOn: "<i class='icon-ok'></i>",
-                labelOff: "<i class='icon-remove'></i>",
-                handleWidth: 30,
-                change: function ($input) {
-                    var checked = $input.is(":checked") ? "true" : "";
-                    listingTable.fnFilter(checked, 7);
-                }
-            });
+            var setupiButton = function (table) {
+                $(".iButton-icons").iButton({
+                    labelOn: "<i class='icon-ok'></i>",
+                    labelOff: "<i class='icon-remove'></i>",
+                    handleWidth: 30,
+                    change: function ($input) {
+                        var checked = $input.is(":checked") ? "true" : "";
+                        table.dataTable().fnFilter(checked, 7);
+                    }
+                });
+            };
 
-            var setupEditable = function(table)
-            {
+
+            var setupEditable = function (table) {
                 var campaigntype = table.data("campaigntype");
 
                 table.editable({
                     selector: "a.btn-campaign-name",
                     url: api.getEditableURL("campaigns", "UpdateCampaignName"),
-                    params: {"campaigntype" : campaigntype},
+                    params: { "campaigntype": campaigntype },
                     type: "text",
                     name: "UpdateCampaignName",
                     pk: function () {
@@ -110,8 +112,9 @@
                     success: function () {
                         UIManager.promptResult({ Status: true }, "Success Updating  Name");
                         if (campaigntype == CampaignTypeEnum.LISTINGSEARCH) {
-                            listingTable.fnReloadAjax();
-                        };
+                            table.dataTable().fnReloadAjax();
+                        }
+                        ;
                     },
                     error: function () {
                         UIManager.promptResult({ Status: false }, "Error Updating  Name");
@@ -119,9 +122,10 @@
                 });
 
                 table.editable(
-                    { selector: "a.btn-campaign-frequency",
+                    {
+                        selector: "a.btn-campaign-frequency",
                         url: api.getEditableURL("campaigns", "UpdateCampaignFrequency"),
-                        params: {"campaigntype" : campaigntype},
+                        params: { "campaigntype": campaigntype },
                         name: "UpdateCampaignFrequency",
                         type: "select",
                         source: { 0: "Daily", 1: "Weekly", 2: "Monthly" },
@@ -155,10 +159,11 @@
                             UIManager.promptResult({ Status: false }, "Error Updating Campaign Status");
                         }
                     });
-                });            
-            }
+                });
+            };
 
-            $(".campaign table").each(function(index, ele){setupEditable($(ele));});
+            $(".campaign table").each(function (index, ele) { setupEditable($(ele));
+                setupiButton($(ele)); });
         },
 
         events: {
