@@ -160,7 +160,7 @@ define(["uimanager", "api", "backbone"], function (UIManager, api) {
         },
 
         navigateToLead: function (e) {
-            var status = $(e.target).parent().data("status");
+            var status = $(e.target).closest("li").data("status");
             UIManager.navigateTo("leadmanager", { status: status });
         },
 
