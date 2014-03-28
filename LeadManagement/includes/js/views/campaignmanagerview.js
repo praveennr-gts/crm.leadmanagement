@@ -31,7 +31,7 @@
                 },
                 "aoColumns": [
                     { "mData": "LeadName" },
-                    { "mData": null },
+                    { "mData": "Name" },
                     { "mData": null, "sWidth": "85px" },
                     { "mData": "DateCreated", "sWidth": "105px" },
                     { "mData": null, "sWidth": "105px" },
@@ -40,7 +40,7 @@
                     { "mData": "Active" }
                 ],
                 "aoColumnDefs": [
-                    { "bSearchable": false, "aTargets": [1, 2, 3, 4, 5, 6, 7] },
+                    { "bSearchable": false, "aTargets": [0, 2, 3, 4, 5, 6, 7] },
                     { "bSortable": false, "aTargets": [1, 2, 3, 4, 5, 6, 7] },
                     { "sClass": "center", "aTargets": [6] },
                     { "bVisible": false, "aTargets": [7] }
@@ -63,7 +63,7 @@
                     $('td:eq(5)', nRow).html(status);
 
                     var color = aData.Active ? "green" : "default";
-                    var actionhtml = "<button class='btn-campaign-toggle btn btn-" + color + "' data-original-title='Change Status'><i class='icon-off'></i></button><button class='btn btn-gold btn-campaign-filters'><i class='icon-filter'></i></button><span id='spinner_" + aData.Id + "'/>";
+                    var actionhtml = "<button class='tip btn-campaign-toggle btn btn-" + color + "' title='Change Status'><i class='icon-off'></i></button><button class='tip btn btn-gold btn-campaign-filters' title='Change Campaign'><i class='icon-filter'></i></button><span id='spinner_" + aData.Id + "'/>";
                     $('td:eq(6)', nRow).html(actionhtml);
 
                     $(nRow).find(".tip").tooltip("destroy").tooltip();
