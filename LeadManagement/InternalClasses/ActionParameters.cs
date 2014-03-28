@@ -15,7 +15,14 @@ namespace Gabriels.CRM.LeadManagement
         }
         public int GetInt(string Key)
         {
-            return Convert.ToInt32(parameters[Key]);
+            try
+            {
+                return Convert.ToInt32(parameters[Key]);;
+            }
+            catch (Exception ex)
+            {
+                return 0;
+            }
         }
         public string GetString(string Key)
         {
@@ -32,6 +39,11 @@ namespace Gabriels.CRM.LeadManagement
         {
             return Convert.ToBoolean(parameters[Key]);
         }
+        public bool Exists(string Key)
+        {
+            return parameters.ContainsKey(Key);
+        }
+
         public void Deserialize(string Request)
         {
             parameters = (Dictionary<string, object>)LeadManagementHelper.Deserialize(Request, typeof(Dictionary<string, object>));
