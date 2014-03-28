@@ -74,9 +74,7 @@
                 }
             });
 
-            var listingTable = this.$("#myCampaigns table").dataTable(listTableConfig);
-
-            //var workflowTable = this.$("#myCampaigns table").dataTable(workflowConfig);
+            var listingTable = this.$("#myListingSearch table").dataTable(listTableConfig);
 
             $(".campaign .table-header").addClass("clearfix").append("<div id='activeStatus' class='clearfix'><label>Show All:</label><input class='iButton-icons' type='checkbox' /></div>");
             UIManager.formatView(this);
@@ -91,70 +89,76 @@
                 }
             });
 
-            $(".campaign table").editable({
-                selector: "a.btn-campaign-name",
-                url: function () {
-                    return api.getEditableURL("campaigns", "UpdateCampaignName", "campaigntype=" + $(this).closest("table").data("campaigntype")); 
-                },
-                type: "text",
-                name: "UpdateCampaignName",
-                pk: function () {
-                    return $(this).closest("tr").data("id");
-                },
-                send: 'always',
-                validate: function (value) {
-                    if ($.trim(value) == '')
-                        return 'This field is required';
-                },
-                success: function () {
-                    UIManager.promptResult({ Status: true }, "Success Updating  Name");
-                    if ($(this).data("campaigntype") == CampaignTypeEnum.LISTINGSEARCH) {
-                        listingTable.fnReloadAjax();
-                    };
-                },
-                error: function () {
-                    UIManager.promptResult({ Status: false }, "Error Updating  Name");
-                }
-            });
+            var setupEditable = function(table)
+            {
+                var campaigntype = table.data("campaigntype");
 
-            $(".campaign table").editable(
-                { selector: "a.btn-campaign-frequency",
-                    url: api.getEditableURL("campaigns", "UpdateCampaignFrequency", "campaigntype=" + CampaignTypeEnum.LISTINGSEARCH),
-                    name: "UpdateCampaignFrequency",
-                    type: "select",
-                    source: { 0: "Daily", 1: "Weekly", 2: "Monthly" },
-                    value: function () {
-                        return $(this).closest("tr").data("frequency");
-                    },
+                table.editable({
+                    selector: "a.btn-campaign-name",
+                    url: api.getEditableURL("campaigns", "UpdateCampaignName"),
+                    params: {"campaigntype" : campaigntype},
+                    type: "text",
+                    name: "UpdateCampaignName",
                     pk: function () {
                         return $(this).closest("tr").data("id");
                     },
                     send: 'always',
+                    validate: function (value) {
+                        if ($.trim(value) == '')
+                            return 'This field is required';
+                    },
                     success: function () {
-                        UIManager.promptResult({ Status: true }, "Success Updating Campaign Frequency");
-                        listingTable.fnReloadAjax();
+                        UIManager.promptResult({ Status: true }, "Success Updating  Name");
+                        if (campaigntype == CampaignTypeEnum.LISTINGSEARCH) {
+                            listingTable.fnReloadAjax();
+                        };
                     },
                     error: function () {
-                        UIManager.promptResult({ Status: false }, "Error Updating Campaign Frequency");
+                        UIManager.promptResult({ Status: false }, "Error Updating  Name");
                     }
                 });
 
-            $(".campaign table").on("click.toggleStatus", ".btn-campaign-toggle", function (e) {
-                var ele = $(e.target);
-                var id = ele.closest("tr").data("id");
-                var active = ele.closest("tr").data("active");
-                var params = $.extend({}, { idcampaign: id, status: (!active), campaigntype: CampaignTypeEnum.LISTINGSEARCH });
+                table.editable(
+                    { selector: "a.btn-campaign-frequency",
+                        url: api.getEditableURL("campaigns", "UpdateCampaignFrequency"),
+                        params: {"campaigntype" : campaigntype},
+                        name: "UpdateCampaignFrequency",
+                        type: "select",
+                        source: { 0: "Daily", 1: "Weekly", 2: "Monthly" },
+                        value: function () {
+                            return $(this).closest("tr").data("frequency");
+                        },
+                        pk: function () {
+                            return $(this).closest("tr").data("id");
+                        },
+                        send: 'always',
+                        success: function () {
+                            UIManager.promptResult({ Status: true }, "Success Updating Campaign Frequency");
+                            listingTable.fnReloadAjax();
+                        },
+                        error: function () {
+                            UIManager.promptResult({ Status: false }, "Error Updating Campaign Frequency");
+                        }
+                    });
 
-                api.updateCampaignStatus(params, function (response) {
-                    if (response.Status) {
-                        UIManager.promptResult({ Status: true }, "Success Updating Campaign Status");
-                        listingTable.fnReloadAjax();
-                    } else {
-                        UIManager.promptResult({ Status: false }, "Error Updating Campaign Status");
-                    }
-                });
-            });
+                table.on("click.toggleStatus", ".btn-campaign-toggle", function (e) {
+                    var ele = $(e.target);
+                    var id = ele.closest("tr").data("id");
+                    var active = ele.closest("tr").data("active");
+                    var params = $.extend({}, { idcampaign: id, status: (!active), campaigntype: campaigntype });
 
+                    api.updateCampaignStatus(params, function (response) {
+                        if (response.Status) {
+                            UIManager.promptResult({ Status: true }, "Success Updating Campaign Status");
+                            listingTable.fnReloadAjax();
+                        } else {
+                            UIManager.promptResult({ Status: false }, "Error Updating Campaign Status");
+                        }
+                    });
+                });            
+            }
+
+            $(".campaign table").each(function(index, ele){setupEditable($(ele));});
         },
 
         events: {
@@ -218,6 +222,5 @@
             });
 
         }
-
     });
 });

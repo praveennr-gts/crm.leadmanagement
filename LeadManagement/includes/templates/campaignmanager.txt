@@ -10,18 +10,18 @@
     </div>
 </div>
 
-<div class="container">
+<div class="container" id="myCampaigns">
 <div class="box">
     <div class="box-header">
-        <span class="title">Campaigns</span>
+        <span class="title">Listing Search</span>
         <ul class="box-toolbar">
             <li><span id="lbl_count" class="label label-green">-</span></li>
         </ul>
     </div>
 
     <div class="box-content">
-        <div id="myCampaigns" class="campaign">
-            <table cellpadding="0" cellspacing="0" border="0" data-campaigntype = "0">
+        <div id="myListingSearch" class="campaign">
+            <table cellpadding="0" cellspacing="0" border="0" data-campaigntype="0">
                 <thead class="show-browser">
                     <tr>
                         <th>

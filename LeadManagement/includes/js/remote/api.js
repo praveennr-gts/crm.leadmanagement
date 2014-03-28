@@ -30,8 +30,8 @@ define(['module'], function (module) {
     };
 
     //params = "campaignType=0";
-    api.getEditableURL = function (page, action, params) {
-        return host + "/ajax/" + page + ".aspx?action=" + action + ((params) ? ("&" + params) : "");
+    api.getEditableURL = function (page, action) {
+        return host + "/ajax/" + page + ".aspx?action=" + action;
     };
 
     api.getUserName = function () {
