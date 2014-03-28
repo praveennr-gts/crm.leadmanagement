@@ -19,7 +19,14 @@ namespace Gabriels.CRM.LeadManagement
         }
         public string GetString(string Key)
         {
-            return Convert.ToString(parameters[Key]);
+            try
+            {
+                return Convert.ToString(parameters[Key]);
+            }
+            catch (Exception ex)
+            {
+                return null;
+            }
         }
         public bool GetBool(string Key)
         {
