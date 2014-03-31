@@ -9,8 +9,8 @@
                 <form id="frm_saveCampaign" class="form-horizontal fill-up separate-sections" >
                     {{#showFilters}}
                     <h5>Filters</h5>
-                    <div id="saveCampaignFilters"></div>
 					{{/showFilters}}
+                    <div id="saveCampaignFilters"></div>
                     <h5>Campaign Name</h5>
                     <div>
                         <input type="text" placeholder="enter campaign name" name="name" class="validate[required]" data-prompt-position="topLeft" data-errormessage-value-missing="Name is required!" />

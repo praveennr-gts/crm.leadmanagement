@@ -80,9 +80,7 @@
                 'modal-contactgroup',
                 { "Name": "", "Description": "" },
                 function (formData, modalComplete) {
-                    api.getContactGroups(formData, function (result) {
-                        console.log(result);
-                    });
+                    
                 });
 
             modal.modal("show");
