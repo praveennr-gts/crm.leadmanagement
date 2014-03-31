@@ -276,7 +276,7 @@ define(["uimanager", "api", "modals/filter-listings", "backbone"], function (UIM
 
             api.getLeads({ "mode": 0 }, $.proxy(function (result) {
                 this.leads = result;
-                this.initSaveCampaignModal({ "leads": this.leads });
+                this.initSaveCampaignModal({ "leads": this.leads , "title":"Save Campaign", showFilters: true});
                 this.initDripEmailWizard({ "leads": this.leads, templates: this.templates });
             }, this));
         },

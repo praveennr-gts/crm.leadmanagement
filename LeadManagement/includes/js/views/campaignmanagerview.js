@@ -2,6 +2,7 @@
     return Backbone.View.extend({
         el: "#mainContentView",
         initialize: function (options) {
+            
             this.render(options);
         },
         render: function (options) {
@@ -76,52 +77,69 @@
 
             var listingTable = this.$("#myListingSearch table").dataTable(listTableConfig);
 
+
             $(".campaign .table-header").addClass("clearfix").append("<div id='activeStatus' class='clearfix'><label>Show All:</label><input class='iButton-icons' type='checkbox' /></div>");
+            this.initTools();
             UIManager.formatView(this);
 
-            var setupiButton = function (table) {
-                $(".iButton-icons").iButton({
-                    labelOn: "<i class='icon-ok'></i>",
-                    labelOff: "<i class='icon-remove'></i>",
-                    handleWidth: 30,
-                    change: function ($input) {
-                        var checked = $input.is(":checked") ? "true" : "";
-                        table.dataTable().fnFilter(checked, 7);
+
+            var setupEditable = this.setupEditable;
+            var setupiButton = this.setupiButton;
+            $(".campaign table").each(function (index, ele) {
+                setupEditable($(ele));
+                setupiButton($(ele));
+            });
+        },
+
+        events: {
+            "click .btn-lead-detail": "navigateToDetail",
+            "click .btn-campaign-name": "editCompaignName",
+            "click .btn-campaign-filters": "editCampaignFilters",
+            "click .btn-campaign-frequency": "editCampaignFrequency",
+            "click #btn_addCampaign": "addCampaign"
+        },
+        setupiButton: function (table) {
+            console.log("here");
+            $(".iButton-icons").iButton({
+                labelOn: "<i class='icon-ok'></i>",
+                labelOff: "<i class='icon-remove'></i>",
+                handleWidth: 30,
+                change: function ($input) {
+                    var checked = $input.is(":checked") ? "true" : "";
+                    table.dataTable().fnFilter(checked, 7);
+                }
+            });
+        },
+        setupEditable: function (table) {
+            var campaigntype = table.data("campaigntype");
+
+            table.editable({
+                selector: "a.btn-campaign-name",
+                url: api.getEditableURL("campaigns", "UpdateCampaignName"),
+                params: { "campaigntype": campaigntype },
+                type: "text",
+                name: "UpdateCampaignName",
+                pk: function () {
+                    return $(this).closest("tr").data("id");
+                },
+                send: 'always',
+                validate: function (value) {
+                    if ($.trim(value) == '')
+                        return 'This field is required';
+                },
+                success: function () {
+                    UIManager.promptResult({ Status: true }, "Success Updating  Name");
+                    if (campaigntype == CampaignTypeEnum.LISTINGSEARCH) {
+                        table.dataTable().fnReloadAjax();
                     }
-                });
-            };
+                    ;
+                },
+                error: function () {
+                    UIManager.promptResult({ Status: false }, "Error Updating  Name");
+                }
+            });
 
-
-            var setupEditable = function (table) {
-                var campaigntype = table.data("campaigntype");
-
-                table.editable({
-                    selector: "a.btn-campaign-name",
-                    url: api.getEditableURL("campaigns", "UpdateCampaignName"),
-                    params: { "campaigntype": campaigntype },
-                    type: "text",
-                    name: "UpdateCampaignName",
-                    pk: function () {
-                        return $(this).closest("tr").data("id");
-                    },
-                    send: 'always',
-                    validate: function (value) {
-                        if ($.trim(value) == '')
-                            return 'This field is required';
-                    },
-                    success: function () {
-                        UIManager.promptResult({ Status: true }, "Success Updating  Name");
-                        if (campaigntype == CampaignTypeEnum.LISTINGSEARCH) {
-                            table.dataTable().fnReloadAjax();
-                        }
-                        ;
-                    },
-                    error: function () {
-                        UIManager.promptResult({ Status: false }, "Error Updating  Name");
-                    }
-                });
-
-                table.editable(
+            table.editable(
                     {
                         selector: "a.btn-campaign-frequency",
                         url: api.getEditableURL("campaigns", "UpdateCampaignFrequency"),
@@ -138,41 +156,29 @@
                         send: 'always',
                         success: function () {
                             UIManager.promptResult({ Status: true }, "Success Updating Campaign Frequency");
-                            listingTable.fnReloadAjax();
+                            table.dataTable().fnReloadAjax();
                         },
                         error: function () {
                             UIManager.promptResult({ Status: false }, "Error Updating Campaign Frequency");
                         }
                     });
 
-                table.on("click.toggleStatus", ".btn-campaign-toggle", function (e) {
-                    var ele = $(e.target);
-                    var id = ele.closest("tr").data("id");
-                    var active = ele.closest("tr").data("active");
-                    var params = $.extend({}, { idcampaign: id, status: (!active), campaigntype: campaigntype });
+            table.on("click.toggleStatus", ".btn-campaign-toggle", function (e) {
+                var ele = $(e.target);
+                var id = ele.closest("tr").data("id");
+                var active = ele.closest("tr").data("active");
+                var params = $.extend({}, { idcampaign: id, status: (!active), campaigntype: campaigntype });
 
-                    api.updateCampaignStatus(params, function (response) {
-                        if (response.Status) {
-                            UIManager.promptResult({ Status: true }, "Success Updating Campaign Status");
-                            listingTable.fnReloadAjax();
-                        } else {
-                            UIManager.promptResult({ Status: false }, "Error Updating Campaign Status");
-                        }
-                    });
+                api.updateCampaignStatus(params, function (response) {
+                    if (response.Status) {
+                        UIManager.promptResult({ Status: true }, "Success Updating Campaign Status");
+                        table.dataTable().fnReloadAjax();
+                    } else {
+                        UIManager.promptResult({ Status: false }, "Error Updating Campaign Status");
+                    }
                 });
-            };
-
-            $(".campaign table").each(function (index, ele) { setupEditable($(ele));
-                setupiButton($(ele)); });
+            });
         },
-
-        events: {
-            "click .btn-lead-detail": "navigateToDetail",
-            "click .btn-campaign-name": "editCompaignName",
-            "click .btn-campaign-filters": "editCampaignFilters",
-            "click .btn-campaign-frequency": "editCampaignFrequency"
-        },
-
         navigateToDetail: function (e) {
             var idlead = $(e.target).closest("tr").data("idlead");
             UIManager.navigateTo("LeadDetail", { idLead: idlead });
@@ -226,6 +232,25 @@
                 });
             });
 
+        },
+        addCampaign: function (e) {
+            var modal = UIManager.getModal(
+                    'modal-save-campaign',
+                    { "idlead": "", "mode": "", "name":""  },
+                    function (formData, modalComplete) {
+                        api.addLeadCampaign($.extend({}, formData), function (result) {
+                            modalComplete(result);
+                            this.$("#myListingSearch table").dataTable().fnReloadAjax();
+                            
+                        });
+                    }
+            );
+            modal.modal("show");
+        },
+        initTools: function () {
+            api.getLeads({ "mode": 0 }, $.proxy(function (result) {
+                UIManager.loadModal('modal-save-campaign', { "leads": result, "title": "Add Campaign", showFilters: false });
+            }));
         }
     });
 });

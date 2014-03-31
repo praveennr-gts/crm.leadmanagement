@@ -1,43 +1,45 @@
-﻿<div class="modal fade" data-title="Save Campaign">
+﻿<div class="modal fade" data-title="{{title}}">
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header">
                 <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
-                <h6 id="modal-formLabel">Save Campaign</h6>
+                <h6 id="modal-formLabel">{{title}}</h6>
             </div>
             <div class="modal-body">
                 <form id="frm_saveCampaign" class="form-horizontal fill-up separate-sections" >
-					<h5>Filters</h5>
+                    {{#showFilters}}
+                    <h5>Filters</h5>
                     <div id="saveCampaignFilters"></div>
-					<h5>Campaign Name</h5>
+					{{/showFilters}}
+                    <h5>Campaign Name</h5>
                     <div>
-                       <input type="text" placeholder="enter campaign name" name="name" class="validate[required]" data-prompt-position="topLeft" data-errormessage-value-missing="Name is required!" />
+                        <input type="text" placeholder="enter campaign name" name="name" class="validate[required]" data-prompt-position="topLeft" data-errormessage-value-missing="Name is required!" />
                     </div>
-					<h5>Lead</h5>
-					<div>
-						<span class="error" data-prompt="Please select lead" data-placement="top"></span>
-						<p>select the lead that you want to send email to</p>
-						<select class="uniform" name="idlead" id="idlead" data-placeholder="enter lead name" >
-							<option value="">--Select Lead--</option>
-							{{#leads}}
-							<option value="{{IdLead}}">
-								{{Name}}
-							</option>
-							{{/leads}}
-						</select>
-					</div>
-					<h5>Frequency</h5>
-					<div>
-						<span class="error" data-prompt="Please select lead" data-placement="top"></span>
-						<p>select frequency</p>
-						<select class="uniform" name="mode" id="mode" >
-							<option value="">--Select Frequency--</option>
-							<option value="0">Daily</option>
-							<option value="1">Weekly</option>
-							<option value="2">Monthly</option>
-						</select>
-					</div>
-				</form>
+                    <h5>Lead</h5>
+                    <div>
+                        <span class="error" data-prompt="Please select lead" data-placement="top"></span>
+                        <p>select the lead that you want to send email to</p>
+                        <select class="uniform" name="idlead" id="idlead" data-placeholder="enter lead name" >
+                            <option value="">--Select Lead--</option>
+                            {{#leads}}
+                            <option value="{{IdLead}}">
+                                {{Name}}
+                            </option>
+                            {{/leads}}
+                        </select>
+                    </div>
+                    <h5>Frequency</h5>
+                    <div>
+                        <span class="error" data-prompt="Please select lead" data-placement="top"></span>
+                        <p>select frequency</p>
+                        <select class="uniform" name="mode" id="mode" >
+                            <option value="">--Select Frequency--</option>
+                            <option value="0">Daily</option>
+                            <option value="1">Weekly</option>
+                            <option value="2">Monthly</option>
+                        </select>
+                    </div>
+                </form>
             </div>
             <div class="modal-footer">
                 <button class="btn btn-default" data-dismiss="modal">Cancel</button>

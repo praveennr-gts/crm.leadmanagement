@@ -187,10 +187,8 @@ namespace Gabriels.CRM.LeadManagement
                     case PageAction.AddLeadCampaign:
                         EndecaUtility.SetConnection(Website.IdWebsite);
                         Dictionary<string, List<KeyValuePair<string, string>>> lookup = EndecaUtility.GetWebsiteFilters(Website.IdWebsite,
-                          
-
-
                         new List<string> { "Property Type", "Channel" });
+                        
                         string propertyTypes = "";
                         string channel = "";
                         string idregion = "";
@@ -199,7 +197,7 @@ namespace Gabriels.CRM.LeadManagement
                         string beds = String.IsNullOrEmpty(Parameters.GetString("beds")) ? "" : Parameters.GetString("beds");
                         string baths = String.IsNullOrEmpty(Parameters.GetString("baths")) ? "" : Parameters.GetString("baths");
                         string keyword = String.IsNullOrEmpty(Parameters.GetString("keyword")) ? "" : Parameters.GetString("keyword");
-                        string serializedFilters = String.IsNullOrEmpty(Parameters.GetString("filters")) ? "" : Parameters.GetString("filters");
+                        string serializedFilters = String.IsNullOrEmpty(Parameters.GetString("filters")) ? "{}" : Parameters.GetString("filters");
 
                         if (!String.IsNullOrEmpty(Parameters.GetString("propertytype")))
                         {
