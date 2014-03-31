@@ -62,6 +62,10 @@
         AddLeadActivity,
         AddLeadNotes,
         AddLeadCampaign,
+        AddContactGroup,
+        ViewAllGroups,
+        AddContact,
+
         Update,
         UpdateCampaignFilters, 
         UpdateCampaignStatus,

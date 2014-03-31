@@ -121,6 +121,18 @@ define(['module'], function (module) {
         var params = $.extend({ }, formData);
         apiRequest("/ajax/contacts.aspx", "ViewAll", params, callback);
     };
+    api.getContactGroups = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/contacts.aspx", "ViewAllGroups", params, callback);
+    };
+    api.addContactGroup = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/contacts.aspx", "AddContactGroup", params, callback);
+    };
+    api.addContact = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/contacts.aspx", "AddContact", params, callback);
+    };
     api.getLeads = function (formData, callback) {
         var params = $.extend({ "mode": 1 }, formData);
         apiRequest("/ajax/leads.aspx", "ViewAll", params, callback);

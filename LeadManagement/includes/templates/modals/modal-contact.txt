@@ -49,7 +49,7 @@
                                 <div class="btn-group clearfix" data-toggle="buttons">
                                     {{#contactgroup}}
                                     <label class="btn btn-default">
-                                        <input type="radio" name="ContactGroup" value="{{Value}}"> {{Key}}
+                                        <input type="radio" name="IdContactGroup" value="{{Value}}"> {{Key}}
                                     </label>
                                     {{/contactgroup}}
                                 </div>

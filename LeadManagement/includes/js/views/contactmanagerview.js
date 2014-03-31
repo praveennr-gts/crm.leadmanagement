@@ -66,7 +66,7 @@
             var myTable = $("#myContacts table").dataTable();
             var modal = UIManager.getModal(
                 'modal-contact',
-                { "Name": "", "Email": "", "Phone": "", "PhoneWork": "", "ContactGroup": 0 },
+                { "Name": "", "Email": "", "Phone": "", "PhoneWork": "", "IdContactGroup": 0 },
                 function (formData, modalComplete) {
 
                 });
@@ -80,7 +80,9 @@
                 'modal-contactgroup',
                 { "Name": "", "Description": "" },
                 function (formData, modalComplete) {
-
+                    api.getContactGroups(formData, function (result) {
+                        console.log(result);
+                    });
                 });
 
             modal.modal("show");

@@ -284,13 +284,36 @@ namespace Gabriels.CRM.LeadManagement
                         message = (!status) ? "Error Adding Lead Activity" : "";
                         return new ProcessActionResult() { Status = status, Message = message, Data = GetLead(Parameters.GetInt("idlead")) };
                     #endregion
-                    #region Delete Lead
+                    #region Case Delete Lead
 
                     case PageAction.DeleteLead:
                         status = LeadController.DeleteLead(Parameters.GetInt("idlead"), Parameters.GetInt("idcontact"));
                         return new ProcessActionResult { Status = status, Message = (status) ? "Lead has been deleted" : "Error deleting lead" };
                     
 
+                    #endregion
+                    #region Case AddContactGroup
+                        case  PageAction.AddContactGroup:
+                        status = ContactController.AddContactGroup(this.IdAccount, this.IdAccountGroup,
+                                                                   Parameters.GetString("Name"),
+                                                                   Parameters.GetString("Description"),
+                                                                   UserType == UserType.Agent ? IdUser : null);
+                        return new ProcessActionResult { Status = status, Message = (status) ? "New contact group has been created" : "Error creating group" };
+                        #endregion
+                    #region Case AddContact
+                        case PageAction.AddContact:
+                        status = ContactController.AddContact(Parameters.GetInt("IdContactGroup"),
+                                                                this.IdAccount, 
+                                                                this.IdAccountGroup,
+                                                                   Parameters.GetString("Name"),
+                                                                   Parameters.GetString("Email"),
+                                                                   Parameters.GetString("Phone"),
+                                                                   Parameters.GetString("PhoneWork"),
+                                                                   Parameters.GetString("Title"),
+                                                                   Parameters.GetString("City"),
+                                                                   Parameters.GetString("State"),
+                                                                   UserType == UserType.Agent ? IdUser : null);
+                        return new ProcessActionResult { Status = status, Message = (status) ? "New contact has been created" : "Error creating group" };
                     #endregion
                 }
 
@@ -343,6 +366,10 @@ namespace Gabriels.CRM.LeadManagement
             public List<Contact> GetContacts()
             {
                 return ContactController.GetContacts(this.UserType, this.IdUser, this.IdAccount, this.IdAccountGroup);
+            }
+            public List<KeyValuePair<int, string>> GetContactGroups()
+            {
+                return ContactController.GetContactGroups(this.UserType, this.IdUser, this.IdAccount, this.IdAccountGroup);
             }
         #endregion
        

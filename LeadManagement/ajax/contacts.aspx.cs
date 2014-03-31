@@ -16,12 +16,24 @@ namespace LeadManagement.Includes.ajax{
                         {
                             List<Contact> contacts = curLoginUser.GetContacts();
                             returnValue = LeadManagementHelper.Serialize(contacts.ToArray());
-                            
                             break;
-
+                        }
+                    case PageAction.ViewAllGroups:
+                        List<KeyValuePair<int, string>> groups = curLoginUser.GetContactGroups();
+                        returnValue = LeadManagementHelper.Serialize(groups.ToArray());
+                        break;
+                    case PageAction.AddContactGroup:
+                    case PageAction.AddContact:
+                        {
+                            ProcessActionResult actionResult = curLoginUser.ProcessAction(Action, ActionParameters);
+                            returnValue = LeadManagementHelper.Serialize(actionResult);
+                           
+                            break;
                         }
 
+                
                 }
+            
 
             if (!Response.IsClientConnected) return;
             // TODO: enable for loader testing and then remove it!

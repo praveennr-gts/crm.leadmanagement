@@ -10,7 +10,7 @@ namespace Gabriels.CRM.LeadManagement
 {
     public static class ContactController
     {
-        #region GetContacts
+        #region Get Contacts/ Contact Groups
         public static List<Contact> GetContacts(UserType UserType, string IdUser, int IdAccount, int IdAccountGroup)
         {
 
@@ -39,6 +39,98 @@ namespace Gabriels.CRM.LeadManagement
             return contacts;
 
         }
+        public static List<KeyValuePair<int, string>> GetContactGroups(UserType UserType, string IdUser, int IdAccount, int IdAccountGroup)
+        {
+            List<KeyValuePair<int, string>> contactsGroups = new List<KeyValuePair<int, string>>();
+            SqlParameter[] parameters = new SqlParameter[]
+                                            {
+                                                new SqlParameter("@IdAgent", (UserType==UserType.Agent)? IdUser:null),
+                                                new SqlParameter("@IdAccountGroup", IdAccountGroup),
+                                                new SqlParameter("@IdAccount", IdAccount)
+                                            };
+            try
+            {
+                DataSet groups = DbHelperSQL.RunProcedure("usp_CRM_GetContactGroup", parameters, "ContactGroups");
+                if (groups != null)
+                {
+                    contactsGroups.AddRange(from DataRow record in groups.Tables[0].Rows select new KeyValuePair<int, string>(Convert.ToInt32(record["IdContactGroup"]), Convert.ToString(record["Name"])));
+                }
+
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(
+                    new CRMException(String.Format("usp_CRM_GetContactGroup for {0}", (UserType == UserType.Agent)? IdUser:IdAccount.ToString()), ex));
+
+            }
+            return contactsGroups;
+
+        }
         #endregion
+
+        #region Add Contact / Add Contact Group
+        public static bool AddContactGroup(int IdAccount, int IdAccountGroup, string Name, string Description, string IdAgent = null)
+        {
+            SqlParameter[] parameters = new SqlParameter[]
+                                            {
+                                                new SqlParameter("@IdAgent", IdAgent),
+                                                new SqlParameter("@IdAccount", IdAccount),
+                                                new SqlParameter("@IdAccountGroup", IdAccountGroup ),
+                                                new SqlParameter("@Name", Name),
+                                                new SqlParameter("@Description", Description)
+                                            };
+            try
+            {
+                int rowsAffected = 0;
+                DbHelperSQL.RunProcedure("usp_CRM_CreateContactGroup", parameters, out rowsAffected);
+                return (rowsAffected > 0);
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("AddContactGroup IdAccount {0}", IdAccount), ex));
+            }
+            return false;
+        }
+        public static bool AddContact(int IdContactGroup, 
+                                        int IdAccount, 
+                                        int IdAccountGroup, 
+                                        string Name, 
+                                        string Email, 
+                                        string Phone, 
+                                        string PhoneWork, 
+                                        string Title, 
+                                        string City, 
+                                        string State,
+                                        string IdAgent = null){
+            SqlParameter[] parameters = new SqlParameter[]
+                                            {
+                                                new SqlParameter("@IdContactGroup", IdContactGroup),
+                                                new SqlParameter("@IdAgent", IdAgent),
+                                                new SqlParameter("@IdAccount", IdAccount),
+                                                new SqlParameter("@IdAccountGroup", IdAccountGroup),
+                                                new SqlParameter("@Email", Email),
+                                                new SqlParameter("@Phone", Phone),
+                                                new SqlParameter("@PhoneWork", PhoneWork),
+                                                new SqlParameter("@City", City),
+                                                new SqlParameter("@State", State),
+                                                new SqlParameter("@Name", Name),
+                                                new SqlParameter("@Title", Title)
+                                            };
+            try
+            {
+                int rowsAffected = 0;
+                DbHelperSQL.RunProcedure("usp_CRM_CreateContact", parameters, out rowsAffected);
+                return (rowsAffected > 0);
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("AddContact IdAccount {0}-{1}", IdAccount), ex));
+            }
+            return false;
+        }
+    
+        #endregion
+
+   
     }
 }
