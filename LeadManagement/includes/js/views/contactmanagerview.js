@@ -7,9 +7,7 @@
 
         events: {
             "click #toolBar #btnAdd": "processContact",
-            "click #myLeads .activity": "processActivity",
-            "click .btn-lead-detail": "navigateToDetail",
-            "click .btn-call-mobile": "makeCall"
+            "click #toolBar #groupAdd": "processContactGroup"
         },
 
         render: function (options) {
@@ -58,7 +56,8 @@
                 }
             });
 
-            UIManager.loadModal('modal-contact', { "title": "Add Contact", "contactgroup": { "Key": "Default", "Value": 0 } });
+            UIManager.loadModal('modal-contact', { "title": "Add Contact", "contactgroup": { "Key": "Default", "Value": 0} });
+            UIManager.loadModal('modal-contactgroup', { "title": "Add Contact Group" });
 
             $("#myContacts .table-header").addClass("clearfix");
         },
@@ -69,7 +68,19 @@
                 'modal-contact',
                 { "Name": "", "Email": "", "Phone": "", "PhoneWork": "", "ContactGroup": 0 },
                 function (formData, modalComplete) {
-                    
+
+                });
+
+            modal.modal("show");
+        },
+
+        processContactGroup: function () {
+            var myTable = $("#myContacts table").dataTable();
+            var modal = UIManager.getModal(
+                'modal-contactgroup',
+                { "Name": "", "Description": "" },
+                function (formData, modalComplete) {
+
                 });
 
             modal.modal("show");
