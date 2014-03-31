@@ -45,6 +45,7 @@
                 <table cellpadding="0" cellspacing="0" border="0" >				
 				   <thead class="show-browser">
                         <tr>
+                            <th><input type="checkbox" id="btn_checkAll" /></th>
                             <th>
                                 <div>Name</div>
                             </th>

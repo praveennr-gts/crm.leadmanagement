@@ -155,8 +155,8 @@ define(["uimanager", "api", "modals/filter-listings", "backbone"], function (UIM
         loadRowData: function (nRow, aData, isMobile) {
             var checked = "";
 
-            var found = $.grep(this.selectedListingIds, function (e) { return e == aData.IdListing; });
-            if (found.length > 0) {
+            var match = $.grep(this.selectedListingIds, function (e) { return e == aData.IdListing; });
+            if (match.length > 0) {
                 checked = " checked ";
             }
 
@@ -393,10 +393,10 @@ define(["uimanager", "api", "modals/filter-listings", "backbone"], function (UIM
         toggleCheckAll: function (e) {
             var eleCheck = e.target;
             this.selectedListingIds = [];
-            var me = this;
+            var that = this;
             if (eleCheck.checked) {
-                $.each(me.listingsLookup, function (ind, ele) {
-                    me.selectedListingIds.push(ele.IdListing);
+                $.each(this.listingsLookup, function (ind, ele) {
+                    that.selectedListingIds.push(ele.IdListing);
                 });
                 $(".icheck").prop('checked', true);
             }

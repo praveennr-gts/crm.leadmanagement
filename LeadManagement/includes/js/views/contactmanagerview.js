@@ -2,17 +2,29 @@
     return Backbone.View.extend({
         el: "#mainContentView",
         initialize: function (options) {
+            this.selectedContacts = [];
+            this.contactsLookup = [];
+
             this.render(options);
         },
 
         events: {
             "click #toolBar #btnAdd": "processContact",
-            "click #toolBar #groupAdd": "processContactGroup"
+            "click #toolBar #groupAdd": "processContactGroup",
+            "click .icheck": "toggleCheck",
+            "click #btn_checkAll": "toggleCheckAll"
         },
 
         render: function (options) {
             this.$el.html(UIManager.getTemplate({ template: "contactmanager", data: options }));
             UIManager.formatView(this);
+
+            var loadRowData = $.proxy(this.loadRowData, this);
+            var callback = $.proxy(function (result, fnCallback) {
+                this.contactsLookup = result;
+                fnCallback({ "aaData": result });
+            }, this);
+
             var oTable = this.$("#myContacts table").dataTable({
                 "bJQueryUI": false,
                 "bAutoWidth": false,
@@ -25,31 +37,24 @@
                 "sAjaxSource": "",
                 "fnServerData": function (sSource, aoData, fnCallback) {
                     api.getContacts({}, function (result) {
-                        fnCallback({ "aaData": result });
+                        callback(result, fnCallback);
                     });
                 },
                 "aoColumns": [
+                    { "mData": null, "sWidth": "40px" },
                     { "mData": "Name" },
                     { "mData": "ContactGroupName" },
                     { "mData": "Email" },
                     { "mData": null },
-                    { "mData": "DateCreated" }
+                    { "mData": "DateCreated", "sWidth": "120px" }
                 ],
                 "aoColumnDefs": [
-                    { "bSearchable": false, "aTargets": [1, 2, 3, 4] },
-                    { "bSortable": false, "aTargets": [3] },
+                    { "bSearchable": false, "aTargets": [0, 2, 3, 4, 5] },
+                    { "bSortable": false, "aTargets": [4] },
                     { "sClass": "center", "aTargets": [] }
                 ],
                 "fnRowCallback": function (nRow, aData, iDisplayIndex, iDisplayIndexFull) {
-                    var phones = new Array();
-                    phones.push(aData.Phone);
-                    phones.push(aData.PhoneWork);
-                    var html = "";
-                    $.each(phones, function (index, ele) {
-                        html += (ele == "") ? "" : ("<span class='phones'>" + ele + "</span>");
-                    });
-
-                    $('td:eq(3)', nRow).html(html);
+                    loadRowData(nRow, aData);
                 },
                 "fnFooterCallback": function (nFoot, aData, iStart, iEnd, aiDisplay) {
                     $("#lbl_count").html(aiDisplay.length);
@@ -60,6 +65,27 @@
             UIManager.loadModal('modal-contactgroup', { "title": "Add Contact Group" });
 
             $("#myContacts .table-header").addClass("clearfix");
+        },
+
+        loadRowData: function (nRow, aData) {
+            var checked = "";
+            var match = $.grep(this.selectedContacts, function (e) { return e == aData.IdContact; });
+
+            if (match.length > 0) {
+                checked = " checked";
+            }
+
+            $('td:eq(0)', nRow).html('<input type="checkbox"' + checked + ' class="icheck" id="' + aData.IdContact + '"/>');
+
+            var phones = new Array();
+            phones.push(aData.Phone);
+            phones.push(aData.PhoneWork);
+            var html = "";
+            $.each(phones, function (index, ele) {
+                html += (ele == "") ? "" : ("<span class='phones'>" + ele + "</span>");
+            });
+
+            $('td:eq(4)', nRow).html(html);    
         },
 
         processContact: function () {
@@ -84,7 +110,30 @@
                 });
 
             modal.modal("show");
-        }
+        },
 
+        toggleCheck: function (e) {
+            var eleCheck = e.target;
+            var id = eleCheck.id;
+
+            (eleCheck.checked) ? this.selectedContacts.push(id) :
+                this.selectedContacts = $.grep(this.selectedContacts, function (value) {
+                    return value != id;
+                });
+        },
+
+        toggleCheckAll: function (e) {
+            var eleCheck = e.target;
+            this.selectedContacts = [];
+            var that = this;
+
+            if (eleCheck.checked) {
+                $.each(this.contactsLookup, function (ind, ele) {
+                    that.selectedContacts.push(ele.IdContact);
+                });
+                $(".icheck").prop("checked", true);
+            } else
+                $(".icheck").prop('checked', false);
+        }
     });
 });
