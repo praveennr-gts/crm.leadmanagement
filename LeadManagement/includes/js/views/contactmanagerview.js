@@ -61,7 +61,7 @@
                 }
             });
 
-            UIManager.loadModal('modal-contact', { "title": "Add Contact", "contactgroup": { "Key": "Default", "Value": 0} });
+            this.initGroups();
             UIManager.loadModal('modal-contactgroup', { "title": "Add Contact Group" });
 
             $("#myContacts .table-header").addClass("clearfix");
@@ -85,7 +85,7 @@
                 html += (ele == "") ? "" : ("<span class='phones'>" + ele + "</span>");
             });
 
-            $('td:eq(4)', nRow).html(html);    
+            $('td:eq(4)', nRow).html(html);
         },
 
         processContact: function () {
@@ -94,24 +94,35 @@
                 'modal-contact',
                 { "Name": "", "Email": "", "Phone": "", "PhoneWork": "", "IdContactGroup": 0 },
                 function (formData, modalComplete) {
-
+                    api.addContact(formData, function (result) {
+                        modalComplete(result);
+                        myTable.fnReloadAjax();
+                    });
                 });
 
             modal.modal("show");
         },
 
+        initGroups: function () {
+            api.getContactGroups({}, function (data) {
+                UIManager.loadModal('modal-contact', { "title": "Add Contact", "contactgroup": data });});
+
+        },
         processContactGroup: function () {
             var myTable = $("#myContacts table").dataTable();
+            var initGroups = this.initGroups;
             var modal = UIManager.getModal(
                 'modal-contactgroup',
                 { "Name": "", "Description": "" },
-                function (formData, modalComplete) {
-                    
+                function(formData, modalComplete) {
+                    api.addContactGroup(formData, function(result) {
+                        modalComplete(result);
+                        initGroups();
+                    });
+
                 });
-
-            modal.modal("show");
+                modal.modal("show");
         },
-
         toggleCheck: function (e) {
             var eleCheck = e.target;
             var id = eleCheck.id;
@@ -121,7 +132,6 @@
                     return value != id;
                 });
         },
-
         toggleCheckAll: function (e) {
             var eleCheck = e.target;
             this.selectedContacts = [];
