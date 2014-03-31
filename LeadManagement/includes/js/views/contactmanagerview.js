@@ -4,6 +4,14 @@
         initialize: function (options) {
             this.render(options);
         },
+
+        events: {
+            "click #toolBar #btnAdd": "processContact",
+            "click #myLeads .activity": "processActivity",
+            "click .btn-lead-detail": "navigateToDetail",
+            "click .btn-call-mobile": "makeCall"
+        },
+
         render: function (options) {
             this.$el.html(UIManager.getTemplate({ template: "contactmanager", data: options }));
             UIManager.formatView(this);
@@ -40,7 +48,7 @@
                     phones.push(aData.PhoneWork);
                     var html = "";
                     $.each(phones, function (index, ele) {
-                        html += (ele=="") ? "" : ("<span class='phones'>" + ele + "</span>");
+                        html += (ele == "") ? "" : ("<span class='phones'>" + ele + "</span>");
                     });
 
                     $('td:eq(3)', nRow).html(html);
@@ -49,7 +57,22 @@
                     $("#lbl_count").html(aiDisplay.length);
                 }
             });
+
+            UIManager.loadModal('modal-contact', { "title": "Add Contact", "contactgroup": { "Key": "Default", "Value": 0 } });
+
             $("#myContacts .table-header").addClass("clearfix");
+        },
+
+        processContact: function () {
+            var myTable = $("#myContacts table").dataTable();
+            var modal = UIManager.getModal(
+                'modal-contact',
+                { "Name": "", "Email": "", "Phone": "", "PhoneWork": "", "ContactGroup": 0 },
+                function (formData, modalComplete) {
+                    
+                });
+
+            modal.modal("show");
         }
 
     });
