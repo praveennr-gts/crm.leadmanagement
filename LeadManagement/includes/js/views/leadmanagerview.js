@@ -124,6 +124,7 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
                 var index = $(this).find("a").data("status");
 
                 if (status !== title) {
+                    window.location.hash = status;
                     $("#leadStatus").find(".title").text(status);
                     $("#leadStatus").find(".icon-check").removeClass("icon-check").addClass("icon-check-empty");
                     $(this).find("i").removeClass("icon-check-empty").addClass("icon-check");
@@ -222,7 +223,8 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
         loadSelect: function () {
             var r = '<div class="btn-group"><button class="btn btn-default dropdown-toggle" data-toggle="dropdown"><span class="title">All</span>  <span class="caret"></span></button><ul class="dropdown-menu">';
             $.each(api.getLeadStatus(), function (ind, ele) {
-                r += '<li><a href="#' + ele.Key + '" data-status="' + ele.Value + '"><i class="icon-check-empty"></i>' + ele.Key + '</a></li>';
+                //r += '<li><a href="#' + ele.Key + '" data-status="' + ele.Value + '"><i class="icon-check-empty"></i>' + ele.Key + '</a></li>';
+                r += '<li><a data-status="' + ele.Value + '"><i class="icon-check-empty"></i>' + ele.Key + '</a></li>';
             });
 
             return r + '<li class="divider"></li><li><a data-status=""><i class="icon-check"></i>All</a></li></ul></div>';
