@@ -242,7 +242,7 @@
   .action-nav-normal .action-nav-button { display: inline-block; width: 49.999%; float: left; }
   #leadStatusCount .col-md-6 { width: 33.33%; float: left; }
 
-  #leadStatus { width: 100%; display: block; margin-top: 8px; }
+  #leadStatus, #activeStatus { width: 100%; display: block; margin-top: 8px; }
 
 }
 
