@@ -11,13 +11,13 @@ namespace Gabriels.CRM.LeadManagement
 
         public void Add(string Key, object Value )
         {
-            parameters.Add(Key, Value);
+            parameters.Add(Key.ToLower(), Value);
         }
         public int GetInt(string Key)
         {
             try
             {
-                return Convert.ToInt32(parameters[Key]);;
+                return Convert.ToInt32(parameters[Key.ToLower()]);;
             }
             catch (Exception ex)
             {
@@ -28,7 +28,7 @@ namespace Gabriels.CRM.LeadManagement
         {
             try
             {
-                return Convert.ToString(parameters[Key]);
+                return Convert.ToString(parameters[Key.ToLower()]);
             }
             catch (Exception ex)
             {
@@ -37,16 +37,22 @@ namespace Gabriels.CRM.LeadManagement
         }
         public bool GetBool(string Key)
         {
-            return Convert.ToBoolean(parameters[Key]);
+            return Convert.ToBoolean(parameters[Key.ToLower()]);
         }
         public bool Exists(string Key)
         {
-            return parameters.ContainsKey(Key);
+            return parameters.ContainsKey(Key.ToLower());
+            
         }
 
         public void Deserialize(string Request)
         {
-            parameters = (Dictionary<string, object>)LeadManagementHelper.Deserialize(Request, typeof(Dictionary<string, object>));
+            Dictionary<string, object> temp = (Dictionary<string, object>)LeadManagementHelper.Deserialize(Request, typeof(Dictionary<string, object>));
+            
+            foreach (string key in temp.Keys)
+            {
+                parameters.Add(key.ToLower(), temp[key]);
+            }
         }
       
 
