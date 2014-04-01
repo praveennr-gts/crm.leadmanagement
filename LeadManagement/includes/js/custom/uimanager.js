@@ -29,17 +29,43 @@
                 }
             });
         });
+
         $("#Support").on("click", function () {
             var modal = UIManager.loadModal(
-                    'modal-support',
-                    {},
-                    { comments: "" },
-                    function (formData, modalComplete) {
-                        api.sendFeedback(formData, function (data) {
-                            modalComplete(data);
-                        });
+                'modal-support',
+                {},
+                { comments: "" },
+                function (formData, modalComplete) {
+                    var filedata = new FormData();
+
+                    //console.log($('input[type=file]')[0].files);
+                    var files = $('input[type=file]')[0].files;
+                    $.each(files, function (key, value) {
+                        filedata.append(key, value);
                     });
+                    api.sendFeedback(formData["Comments"], filedata, function (data) {
+                        modalComplete(data);
+                    });
+                });
             modal.modal("show");
+
+            modal.off(".fileUpload");
+
+            modal.on("change.fileUpload", "input[type='file']", function (e) {
+
+                var types = ['image/jpeg', 'image/jpg', 'image/gif', 'image/png', 'image/bmp'];
+                $.each(e.target.files, function (key, value) {
+                    if ($.inArray(value.type, types) == -1) {
+                        modal.find(".error").html("* Only image/jpeg, image/jpg, image/gif, image/bmp files are allowed").show();
+                        $("input[type = 'file']").val("");
+                        //$("input[type = 'file']").validationEngine('showPrompt', 'Only image/jpeg, image/jpg, image/gif, image/bmp files are allowed', 'load');
+                        $.uniform.update();
+                    } else {
+                        modal.find(".error").hide();
+                    }
+                });
+            });
+
         });
         $("#Profile").on("click", function () {
             api.getUserDetail(function (result) {

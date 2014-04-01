@@ -1,0 +1,16 @@
+﻿<div style="margin:0;padding:0;background-color:#F1F1F1;width:100%!important;line-height:100%!important;">
+
+  {{#Comments}}
+  <p style="margin-bottom:10px;margin-top:10px;">
+    <b>Comments: </b> {{Comments}}
+  </p>
+  {{/Comments}}
+  
+
+  {{#UploadedFile}}
+  <p style="margin-bottom:10px;margin-top:10px;">
+    <b>Uploaded File: </b><a href="{{UploadedFile}}" target="_blank">{{UploadedFile}}</a>
+  </p>
+  {{/UploadedFile}}    
+ 
+</div>

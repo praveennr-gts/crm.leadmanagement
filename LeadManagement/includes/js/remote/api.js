@@ -113,12 +113,24 @@ define(['module'], function (module) {
             callback(result);
         });
     };
-    api.sendFeedback = function (formData, callback) {
-        var params = $.extend({}, formData);
-        apiRequest("/ajax/email.aspx", "EmailFeedback", params, callback);
+    api.sendFeedback = function (comments, filedata, callback) {
+        $.ajax({
+            url: 'UploadHandler.ashx?comments=' + comments,
+            type: 'POST',
+            data: filedata,
+            dataType: 'json',
+            processData: false,
+            contentType: false,
+            success: function (response) {
+                callback(response);
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                
+            }
+        });
     };
     api.getContacts = function (formData, callback) {
-        var params = $.extend({ }, formData);
+        var params = $.extend({}, formData);
         apiRequest("/ajax/contacts.aspx", "ViewAll", params, callback);
     };
     api.getContactGroups = function (formData, callback) {

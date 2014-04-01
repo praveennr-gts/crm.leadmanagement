@@ -19,7 +19,7 @@
                   <input type="hidden" name="activitytype" />
                   {{/showActivityTypeDropdown}}
                   <label>{{commentsLabel}}:</label>
-                    <textarea rows="6" name="Comments" class="validate[required] textarea" data-prompt-position="topLeft" data-errormessage-value-missing="Your {{CommentsLabel}}  Required!"/>
+                    <textarea rows="6" name="Comments" class="validate[required] textarea" data-prompt-position="topLeft" data-errormessage-value-missing="Your {{commentsLabel}}  Required!"/>
                 </form>
             </div>
             <div class="modal-footer">

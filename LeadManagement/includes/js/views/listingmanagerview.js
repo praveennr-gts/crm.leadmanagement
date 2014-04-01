@@ -225,8 +225,8 @@ define(["uimanager", "api", "modals/filter-listings", "backbone"], function (UIM
             $("#saveCampaignFilters").html("");
 
             for (key in displayFilters) {
-
-                if (displayFilters[key] != "" && displayFilters[key] != "$0" && displayFilters[key] != "$Max") {
+                console.log(displayFilters[key]);
+                if (displayFilters[key] != "" && displayFilters[key] != "$0" && displayFilters[key] != "Max") {
 
                     var ele = $("<a />").data("filter", key).addClass("filter label label-blue").attr("href", "javascript:void(0)").html("<i class='icon-remove'></i> ");
                     ele.append($('<span>' + key.toUpperCase() + ":" + displayFilters[key] + '</span>'));
@@ -276,7 +276,7 @@ define(["uimanager", "api", "modals/filter-listings", "backbone"], function (UIM
 
             api.getLeads({ "mode": 0 }, $.proxy(function (result) {
                 this.leads = result;
-                this.initSaveCampaignModal({ "leads": this.leads , "title":"Save Campaign", showFilters: true});
+                this.initSaveCampaignModal({ "leads": this.leads, "title": "Save Campaign", showFilters: true });
                 this.initDripEmailWizard({ "leads": this.leads, templates: this.templates });
             }, this));
         },
