@@ -223,7 +223,6 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
         loadSelect: function () {
             var r = '<div class="btn-group"><button class="btn btn-default dropdown-toggle" data-toggle="dropdown"><span class="title">All</span>  <span class="caret"></span></button><ul class="dropdown-menu">';
             $.each(api.getLeadStatus(), function (ind, ele) {
-                //r += '<li><a href="#' + ele.Key + '" data-status="' + ele.Value + '"><i class="icon-check-empty"></i>' + ele.Key + '</a></li>';
                 r += '<li><a data-status="' + ele.Value + '"><i class="icon-check-empty"></i>' + ele.Key + '</a></li>';
             });
 
