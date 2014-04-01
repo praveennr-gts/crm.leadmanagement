@@ -70,7 +70,7 @@ namespace Gabriels.CRM.LeadManagement
                     SavedSearchesCount = (!Record.Table.Columns.Contains("SavedSearchesCount") || Record["SavedListingsCount"] is DBNull) ? 0 : Convert.ToInt32(Record["SavedSearchesCount"]);
                 }
 
-                ContactListingsCount = (!Record.Table.Columns.Contains("ContactListingsCount") || Record["SavedListingsCount"] is DBNull) ? 0 : Convert.ToInt32(Record["ContactListingsCount"]);
+                ContactListingsCount = (!Record.Table.Columns.Contains("ContactListingsCount") || Record["ContactListingsCount"] is DBNull) ? 0 : Convert.ToInt32(Record["ContactListingsCount"]);
              
             }
             catch(Exception ex)
