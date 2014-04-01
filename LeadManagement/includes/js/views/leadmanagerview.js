@@ -61,6 +61,7 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
 
             this.$el.html(UIManager.getTemplate({ template: "leadmanager", data: options }));
             UIManager.formatView(this);
+
             var oTable = this.$("#myLeads table").dataTable({
                 "bJQueryUI": false,
                 "bAutoWidth": false,
@@ -100,11 +101,9 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
                 }
             });
 
-            //$("#myLeads .table-header").append('<form id="leadStatus" class="fill-up"></form>').addClass("clearfix");
             $("#myLeads .table-header").append('<div id="leadStatus" class="clearfix"><label>Status:</label></div>').addClass("clearfix");
-
-            //$("#leadStatus").html(this.loadSelect()).find(".uniform").uniform();
             $("#leadStatus").append(this.loadSelect());
+
             var status = window.location.hash.substr(1);
             if (status) {
                 var index = getValueByKey(api.getLeadStatus(), status);
@@ -123,7 +122,6 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
                 var title = $.trim($("#leadStatus").find(".title").text());
                 var status = $.trim($(this).find("a").text());
                 var index = $(this).find("a").data("status");
-                //console.log(title);
 
                 if (status !== title) {
                     $("#leadStatus").find(".title").text(status);
@@ -136,20 +134,6 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
                     oTable.fnFilter(index, 2);
                 }
             });
-
-            //            $("#leadStatus select").change(function () {
-            //                oTable.fnFilter($(this).val(), 2);
-            //                if ($(this).val() == "") history.pushState('', document.title, window.location.pathname);
-            //                else window.location.hash = $(this).find("option:selected").text();
-            //            });
-
-            //            var status = window.location.hash.substr(1);
-            //            var index = getValueByKey(api.getLeadStatus(), status);
-            //            if (status) {
-            //                oTable.fnFilter(index, 2);
-            //                $("#leadStatus select").val(index);
-            //                $.uniform.update("#leadStatus select");
-            //            }
 
             var onResize = function () { UIManager.resizeTables(oTable, [3, 4, 5, 6]); };
             $(window).bind("resize", onResize);
@@ -199,38 +183,49 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
             });
             UIManager.loadModal('modal-lead', { "title": "Add Lead", "leadstatus": api.getLeadStatus() });
 
-            $("#myLeads .table-header").append('<form id="leadStatus" class="fill-up"></form>').addClass("clearfix");
-
-            $("#leadStatus").html(this.loadSelect()).find(".uniform").uniform();
-            $("#leadStatus select").change(function () {
-                oTable.fnFilter($(this).val(), 2);
-            });
+            $("#myLeads .table-header").append('<div id="leadStatus" class="clearfix"><label>Status:</label></div>').addClass("clearfix");
+            $("#leadStatus").append(this.loadSelect());
 
             var status = options.status;
             if (status) {
                 var index = getValueByKey(api.getLeadStatus(), status);
+
+                $("#leadStatus").find(".title").text(status);
+                $("#leadStatus").find("a").each(function () {
+                    if ($(this).data("status") == index) {
+                        $("#leadStatus").find(".icon-check").removeClass("icon-check").addClass("icon-check-empty");
+                        $(this).find("i").removeClass("icon-check-empty").addClass("icon-check");
+                    }
+                });
                 oTable.fnFilter(index, 2);
-                $("#leadStatus select").val(index);
-                $.uniform.update("#leadStatus select");
             }
+
+            $("#leadStatus").on('click.toggleStatus', 'li', function (e) {
+                var title = $.trim($("#leadStatus").find(".title").text());
+                var status = $.trim($(this).find("a").text());
+                var index = $(this).find("a").data("status");
+
+                if (status !== title) {
+                    $("#leadStatus").find(".title").text(status);
+                    $("#leadStatus").find(".icon-check").removeClass("icon-check").addClass("icon-check-empty");
+                    $(this).find("i").removeClass("icon-check-empty").addClass("icon-check");
+
+                    if (status == "All") {
+                        index = "";
+                    }
+                    oTable.fnFilter(index, 2);
+                }
+            });
 
         },
 
         loadSelect: function () {
-            //            var r = '<label>Filter by</label><div><select class="uniform"><option value>All</option>';
-
-            //            $.each(api.getLeadStatus(), function (ind, ele) {
-            //                r += '<option value="' + ele.Value + '">' + ele.Key + '</option>';
-            //            });
-            //            
-            //            return r + '</select></div>';
             var r = '<div class="btn-group"><button class="btn btn-default dropdown-toggle" data-toggle="dropdown"><span class="title">All</span>  <span class="caret"></span></button><ul class="dropdown-menu">';
             $.each(api.getLeadStatus(), function (ind, ele) {
                 r += '<li><a href="#' + ele.Key + '" data-status="' + ele.Value + '"><i class="icon-check-empty"></i>' + ele.Key + '</a></li>';
             });
 
             return r + '<li class="divider"></li><li><a data-status=""><i class="icon-check"></i>All</a></li></ul></div>';
-
         },
 
         navigateToDetail: function (e) {
