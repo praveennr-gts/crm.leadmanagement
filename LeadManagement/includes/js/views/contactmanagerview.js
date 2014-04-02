@@ -61,10 +61,28 @@
                 }
             });
 
+            $("#myContacts .table-header").append('<div id="contactGroups" class="clearfix"><label>Groups:</label></div>').addClass("clearfix");
+
             this.initGroups();
             UIManager.loadModal('modal-contactgroup', { "title": "Add Contact Group" });
 
-            $("#myContacts .table-header").addClass("clearfix");
+            $("#contactGroups").on('click.toggleGroup', 'li', function (e) {
+                var title = $.trim($("#contactGroups").find(".title").text());
+                var group = $.trim($(this).find("a").text());
+
+                if (group !== title) {
+                    window.location.hash = group;
+                    $("#contactGroups").find(".title").text(group);
+                    $("#contactGroups").find(".icon-check").removeClass("icon-check").addClass("icon-check-empty");
+                    $(this).find("i").removeClass("icon-check-empty").addClass("icon-check");
+
+                    if (group == "Default") {
+                        history.pushState('', document.title, window.location.pathname);
+                    }
+                    oTable.fnFilter(group, 2);
+                }
+            });
+
         },
 
         loadRowData: function (nRow, aData) {
@@ -105,24 +123,47 @@
 
         initGroups: function () {
             api.getContactGroups({}, function (data) {
-                UIManager.loadModal('modal-contact', { "title": "Add Contact", "contactgroup": data });});
+                UIManager.loadModal('modal-contact', { "title": "Add Contact", "contactgroup": data });
 
+                $("#contactGroups").find(".btn-group").empty();
+                var r = '<div class="btn-group"><button class="btn btn-default dropdown-toggle" data-toggle="dropdown"><span class="title">Default</span>  <span class="caret"></span></button><ul class="dropdown-menu">';
+                $.each(data, function (ind, ele) {
+                    if (ele.Key == "0")
+                        r += '<li><a data-status="' + ele.Key + '"><i class="icon-check"></i>' + ele.Value + '</a></li><li class="divider"></li>';
+                    else r += '<li><a data-status="' + ele.Key + '"><i class="icon-check-empty"></i>' + ele.Value + '</a></li>';
+                });
+                r + '<li class="divider"></li><li><a data-status=""><i class="icon-check"></i>All</a></li></ul></div>';
+
+                $("#contactGroups").append(r);
+
+            });
         },
+
+        initGroupsMenu: function (data) {
+            var r = '<div class="btn-group"><button class="btn btn-default dropdown-toggle" data-toggle="dropdown"><span class="title">All</span>  <span class="caret"></span></button><ul class="dropdown-menu">';
+            $.each(data, function (ind, ele) {
+                r += '<li><a data-status="' + ele.Key + '"><i class="icon-check-empty"></i>' + ele.Value + '</a></li>';
+            });
+
+            return r + '<li class="divider"></li><li><a data-status=""><i class="icon-check"></i>All</a></li></ul></div>';
+        },
+
         processContactGroup: function () {
             var myTable = $("#myContacts table").dataTable();
             var initGroups = this.initGroups;
             var modal = UIManager.getModal(
                 'modal-contactgroup',
                 { "Name": "", "Description": "" },
-                function(formData, modalComplete) {
-                    api.addContactGroup(formData, function(result) {
+                function (formData, modalComplete) {
+                    api.addContactGroup(formData, function (result) {
                         modalComplete(result);
                         initGroups();
                     });
 
                 });
-                modal.modal("show");
+            modal.modal("show");
         },
+
         toggleCheck: function (e) {
             var eleCheck = e.target;
             var id = eleCheck.id;
@@ -132,6 +173,7 @@
                     return value != id;
                 });
         },
+
         toggleCheckAll: function (e) {
             var eleCheck = e.target;
             this.selectedContacts = [];
