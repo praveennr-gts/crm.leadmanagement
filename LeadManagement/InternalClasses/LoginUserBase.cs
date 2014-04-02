@@ -157,7 +157,7 @@ namespace Gabriels.CRM.LeadManagement
                         string searchBeds = String.IsNullOrEmpty(Parameters.GetString("beds")) ? "" : Parameters.GetString("beds");
                         string searchBaths = String.IsNullOrEmpty(Parameters.GetString("baths")) ? "" : Parameters.GetString("baths");
                         string searchKeyword = String.IsNullOrEmpty(Parameters.GetString("keyword")) ? "" : Parameters.GetString("keyword");
-                        string searchFilters = String.IsNullOrEmpty(Parameters.GetString("filters")) ? "" : Parameters.GetString("filters");
+                        string searchFilters = String.IsNullOrEmpty(Parameters.GetString("filters")) ? "{}" : Parameters.GetString("filters");
 
                         if (!String.IsNullOrEmpty(Parameters.GetString("propertytype")))
                         {

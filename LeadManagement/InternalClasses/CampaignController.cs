@@ -105,11 +105,8 @@ namespace Gabriels.CRM.LeadManagement
             string PriceMax,
             string SerializedFilters)
         {
-            Int32 priceMax = 999000000;
-            Int32 priceMin = 0;
+            Int32 priceMax, priceMin;
 
-            Int32.TryParse(PriceMax, out priceMin);
-            Int32.TryParse(PriceMin, out priceMax);
             return UpdateCampaign(IdCampaign, 
                                   Type:CampaignType.ListingSearch,
                                   SearchRegionId: RegionId, 
@@ -117,7 +114,9 @@ namespace Gabriels.CRM.LeadManagement
                                   SearchPropertyType: PropertyType, 
                                   SearchChannel: Channel, 
                                   SearchBedroom: Beds,
-                                  SearchBathroom: Baths, 
+                                  SearchBathroom: Baths,
+                                  SearchPriceMax: (Int32.TryParse(PriceMax, out priceMax) && !String.IsNullOrEmpty(PriceMax) ? priceMax.ToString() : null),
+                                  SearchPriceMin: (Int32.TryParse(PriceMin, out priceMin) && !String.IsNullOrEmpty(PriceMin) ? priceMin.ToString() : null),
                                   SerializedFilters: SerializedFilters);
         }
         /// <summary>
@@ -277,8 +276,8 @@ namespace Gabriels.CRM.LeadManagement
             Int32 priceMax = 999000000;
             Int32 priceMin = 0;
 
-            Int32.TryParse(PriceMax, out priceMin);
-            Int32.TryParse(PriceMin, out priceMax);
+            Int32.TryParse(PriceMax, out priceMax);
+            Int32.TryParse(PriceMin, out priceMin);
             
 
             SqlParameter[] parameters = new SqlParameter[]

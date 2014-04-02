@@ -1,8 +1,11 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Net;
 using System.Net.Mail;
+using System.Runtime.Remoting.Contexts;
 using System.Web;
+using System.Web.Services.Description;
 using Gabriels.CRM.LeadCore.Exceptions;
 using Gabriels.CRM.LeadCore.Utilities;
 using Gabriels.CRM.LeadManagement;
@@ -16,16 +19,15 @@ namespace LeadManagement
     /// </summary>
     public class UploadHandlerashx : IHttpHandler, IReadOnlySessionState
     {
-        protected string DEFAULT_LOGIN_PAGE = "/Home";
         protected string SUPPORT_TEMPLATE = "SupportFeedbackTemplate.nustache";
         public void ProcessRequest(HttpContext context)
         {
-            
             ILoginUser curLoginUser = (context.Session["CRM_LoginUser"] != null) ? (ILoginUser)(context.Session["CRM_LoginUser"]) : null;
             if (curLoginUser == null)
             {
-                context.Response.Redirect(DEFAULT_LOGIN_PAGE, true);
-                return;
+                ProcessActionResult actionResult = new ProcessActionResult() { Status = false, Message = "Unauthorize User" };
+                context.Response.Write(LeadManagementHelper.Serialize(actionResult));
+
             }
             string uploadedFileUrl = "";
             if (context.Request.Files.Count != 0)
@@ -55,7 +57,6 @@ namespace LeadManagement
                 }
 
             }
-
 
             if (!String.IsNullOrEmpty(uploadedFileUrl) || !String.IsNullOrEmpty(context.Request["comments"]))
             {
