@@ -58,7 +58,6 @@
                     if ($.inArray(value.type, types) == -1) {
                         modal.find(".error").html("* Only image/jpeg, image/jpg, image/gif, image/bmp files are allowed").show();
                         $("input[type = 'file']").val("");
-                        //$("input[type = 'file']").validationEngine('showPrompt', 'Only image/jpeg, image/jpg, image/gif, image/bmp files are allowed', 'load');
                         $.uniform.update();
                     } else {
                         modal.find(".error").hide();
