@@ -97,10 +97,7 @@ namespace Gabriels.CRM.LeadManagement
                                         string Name, 
                                         string Email, 
                                         string Phone, 
-                                        string PhoneWork, 
-                                        string Title, 
-                                        string City, 
-                                        string State,
+                                        string ExtraInfo,
                                         string IdAgent = null){
             SqlParameter[] parameters = new SqlParameter[]
                                             {
@@ -110,11 +107,8 @@ namespace Gabriels.CRM.LeadManagement
                                                 new SqlParameter("@IdAccountGroup", IdAccountGroup),
                                                 new SqlParameter("@Email", Email),
                                                 new SqlParameter("@Phone", Phone),
-                                                new SqlParameter("@PhoneWork", PhoneWork),
-                                                new SqlParameter("@City", City),
-                                                new SqlParameter("@State", State),
                                                 new SqlParameter("@Name", Name),
-                                                new SqlParameter("@Title", Title)
+                                                new SqlParameter("@ExtraInfo", string.IsNullOrEmpty(ExtraInfo)?"{}":ExtraInfo)
                                             };
             try
             {

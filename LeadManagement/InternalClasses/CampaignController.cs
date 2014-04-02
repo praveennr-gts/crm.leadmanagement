@@ -87,6 +87,7 @@ namespace Gabriels.CRM.LeadManagement
         /// <param name="RegionId"></param>
         /// <param name="Keyword"></param>
         /// <param name="PropertyType"></param>
+        /// <param name="LifeStyles"></param>
         /// <param name="Channel"></param>
         /// <param name="Beds"></param>
         /// <param name="Baths"></param>
@@ -97,7 +98,8 @@ namespace Gabriels.CRM.LeadManagement
         public static bool UpdateFilters(int IdCampaign,
             string RegionId, 
             string Keyword, 
-            string PropertyType, 
+            string PropertyType,
+            string LifeStyles,
             string Channel, 
             int Beds, 
             int Baths, 
@@ -111,7 +113,8 @@ namespace Gabriels.CRM.LeadManagement
                                   Type:CampaignType.ListingSearch,
                                   SearchRegionId: RegionId, 
                                   SearchKeyword: Keyword,
-                                  SearchPropertyType: PropertyType, 
+                                  SearchPropertyTypes: PropertyType, 
+                                  SearchLifeStyles:LifeStyles ,
                                   SearchChannel: Channel, 
                                   SearchBedroom: Beds,
                                   SearchBathroom: Baths,
@@ -262,6 +265,7 @@ namespace Gabriels.CRM.LeadManagement
         /// <param name="Name"></param>
         /// <param name="Mode"></param>
         /// <param name="PropertyTypes"></param>
+        /// <param name="LifeStyles"></param>
         /// <param name="Channel"></param>
         /// <param name="IdRegion"></param>
         /// <param name="PriceMax"></param>
@@ -271,7 +275,20 @@ namespace Gabriels.CRM.LeadManagement
         /// <param name="Keyword"></param>
         /// <param name="SerializedFilters"></param>
         /// <returns></returns>
-        public static bool AddLeadCompaign(int IdLead, string Id, string Name, int Mode, string PropertyTypes, string Channel, string IdRegion, string PriceMax, string PriceMin, string Beds, string Baths, string Keyword, string SerializedFilters)
+        public static bool AddLeadCompaign(int IdLead, 
+                                            string Id, 
+                                            string Name, 
+                                            int Mode, 
+                                            string PropertyTypes, 
+                                            string LifeStyles,
+                                            string Channel, 
+                                            string IdRegion, 
+                                            string PriceMax, 
+                                            string PriceMin, 
+                                            string Beds, 
+                                            string Baths, 
+                                            string Keyword, 
+                                            string SerializedFilters)
         {
             Int32 priceMax = 999000000;
             Int32 priceMin = 0;
@@ -279,7 +296,7 @@ namespace Gabriels.CRM.LeadManagement
             Int32.TryParse(PriceMax, out priceMax);
             Int32.TryParse(PriceMin, out priceMin);
             
-
+            //TODO: pass lifestyles to createcampaign
             SqlParameter[] parameters = new SqlParameter[]
                                             {
                                                 new SqlParameter("@Name", Name),
@@ -288,6 +305,7 @@ namespace Gabriels.CRM.LeadManagement
                                                 new SqlParameter("@SearchRegionId", IdRegion),
                                                 new SqlParameter("@SearchKeyword", Keyword),
                                                 new SqlParameter("@SearchPropertyType", PropertyTypes),
+                                                new SqlParameter("@SearchLifeStyle", LifeStyles),
                                                 new SqlParameter("@SearchChannel", Channel ),
                                                 new SqlParameter("@SearchBedroom ", Beds ),
                                                 new SqlParameter("@SearchBathroom", Baths),
@@ -318,7 +336,8 @@ namespace Gabriels.CRM.LeadManagement
                             int? Frequency = null,
                             string SearchRegionId = null,
                             string SearchKeyword = null,
-                            string SearchPropertyType = null,
+                            string SearchPropertyTypes = null,
+                            string SearchLifeStyles = null,
                             string SearchChannel = null,
                             int? SearchBedroom = null,
                             int? SearchBathroom = null,
@@ -328,6 +347,7 @@ namespace Gabriels.CRM.LeadManagement
                             string CreatedBy = null,
                             char? Active = null)
         {
+            //TODO: pass SearchLifeStyles into the procedure
             string procedure = "usp_CRM_UpdateCampaign";
             SqlParameter[] parameters = new SqlParameter[]
                                             {
@@ -337,7 +357,8 @@ namespace Gabriels.CRM.LeadManagement
                                                 new SqlParameter("@Frequency ", Frequency ),
                                                 new SqlParameter("@SearchRegionId", SearchRegionId),
                                                 new SqlParameter("@SearchKeyword", SearchKeyword),
-                                                new SqlParameter("@SearchPropertyType", SearchPropertyType),
+                                                new SqlParameter("@SearchPropertyType", SearchPropertyTypes),
+                                                new SqlParameter("@SearchLifeStyle", SearchLifeStyles),
                                                 new SqlParameter("@SearchChannel", SearchChannel ),
                                                 new SqlParameter("@SearchBedroom ", SearchBedroom ),
                                                 new SqlParameter("@SearchBathroom", SearchBathroom),
@@ -349,24 +370,24 @@ namespace Gabriels.CRM.LeadManagement
                                             };
             if(Type==CampaignType.Workflow)
             {
-                procedure = "usp_CRM_UpdateCampaign"; //different procedure
-                parameters = new SqlParameter[]
-                                            {
-                                                new SqlParameter( "@IdCampaign", IdCampaign),
-                                                new SqlParameter("@Name",Name),
-                                                new SqlParameter("@IdLead", IdLead),
-                                                new SqlParameter("@Frequency ", Frequency ),
-                                                new SqlParameter("@SearchRegionId", SearchRegionId),
-                                                new SqlParameter("@SearchKeyword", SearchKeyword),
-                                                new SqlParameter("@SearchPropertyType", SearchPropertyType),
-                                                new SqlParameter("@SearchChannel", SearchChannel ),
-                                                new SqlParameter("@SearchBedroom ", SearchBedroom ),
-                                                new SqlParameter("@SearchBathroom", SearchBathroom),
-                                                new SqlParameter("@SearchPriceMin", SearchPriceMin),
-                                                new SqlParameter("@SearchPriceMax", SearchPriceMax),
-                                                new SqlParameter("@Active", Active),
-                                                new SqlParameter("@CreatedBy", CreatedBy),
-                                            };
+                //procedure = "usp_CRM_UpdateCampaign"; //different procedure
+                //parameters = new SqlParameter[]
+                //                            {
+                //                                new SqlParameter( "@IdCampaign", IdCampaign),
+                //                                new SqlParameter("@Name",Name),
+                //                                new SqlParameter("@IdLead", IdLead),
+                //                                new SqlParameter("@Frequency ", Frequency ),
+                //                                new SqlParameter("@SearchRegionId", SearchRegionId),
+                //                                new SqlParameter("@SearchKeyword", SearchKeyword),
+                //                                new SqlParameter("@SearchPropertyType", SearchPropertyType),
+                //                                new SqlParameter("@SearchChannel", SearchChannel ),
+                //                                new SqlParameter("@SearchBedroom ", SearchBedroom ),
+                //                                new SqlParameter("@SearchBathroom", SearchBathroom),
+                //                                new SqlParameter("@SearchPriceMin", SearchPriceMin),
+                //                                new SqlParameter("@SearchPriceMax", SearchPriceMax),
+                //                                new SqlParameter("@Active", Active),
+                //                                new SqlParameter("@CreatedBy", CreatedBy),
+                //                            };
             }
 
             

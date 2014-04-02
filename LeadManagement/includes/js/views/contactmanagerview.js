@@ -94,16 +94,7 @@
             }
 
             $('td:eq(0)', nRow).html('<input type="checkbox"' + checked + ' class="icheck" id="' + aData.IdContact + '"/>');
-
-            var phones = new Array();
-            phones.push(aData.Phone);
-            phones.push(aData.PhoneWork);
-            var html = "";
-            $.each(phones, function (index, ele) {
-                html += (ele == "") ? "" : ("<span class='phones'>" + ele + "</span>");
-            });
-
-            $('td:eq(4)', nRow).html(html);
+            $('td:eq(4)', nRow).html(displayPhoneFormatter(aData.Phone));
         },
 
         processContact: function () {

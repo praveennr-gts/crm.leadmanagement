@@ -29,31 +29,29 @@
                     <div class="row">
                         <div class="col-lg-6">
                             <div class="form-group">
-                               <label>Property Type:</label>
-                               <select class="chzn-select" multiple="multiple" name="propertytype" id="propertytype" data-placeholder="Property Type">
-									{{#propertytype}}
+                                <label>Property Type:</label>
+                                <select class="chzn-select" multiple="multiple" name="propertytype" id="propertytype" data-placeholder="Property Type">
+                                    {{#propertytype}}
+                                    <option value="{{Value}}">
+                                        {{Key}}
+                                    </option>
+                                    {{/propertytype}}	
+                                </select>
+                            </div>
+                        </div>
+						 <div class="col-lg-6">
+                            <div class="form-group">
+                               <label>Life Style:</label>
+                               <select class="chzn-select" multiple="multiple" name="lifestyle" id="lifestyle" data-placeholder="Life Style">
+									{{#lifestyle}}
 									<option value="{{Value}}">
 										{{Key}}
 									</option>
-									{{/propertytype}}	
+									{{/lifestyle}}	
 							  </select>
                             </div>
                         </div>
-                        <div class="col-lg-6">
-                            <div class="form-group channel">
-                                <label>Channel:</label>
-                                 <div class="btn-group clearfix" data-toggle="buttons">
-                                    <label class="btn btn-default">
-                                        <input type="radio" name="channel" value=""> All
-                                    </label>
-                                    {{#channel}}
-                                    <label class="btn btn-default">
-                                        <input type="radio" name="channel" value="{{Value}}"> {{Key}}
-                                    </label>
-                                    {{/channel}}
-                                 </div>
-                            </div>                 
-                        </div>
+                       
                     </div>
                     <div class="divider"><span></span></div>
                     <div class="row">
@@ -116,10 +114,25 @@
                     </div>		
 					<div class="row">		
 					    <div class="col-lg-6">     
-                            <div class="form-group">
-                               <span class="ranged-slider-label"></span>
-							   <div name="price" class="ranged-slider-ui normal"></div>
-                            </div>          
+					        <div class="form-group">
+					            <span class="ranged-slider-label"></span>
+					            <div name="price" class="ranged-slider-ui normal"></div>
+					        </div>          
+					    </div>
+						 <div class="col-lg-6">
+                            <div class="form-group channel">
+                                <label>Channel:</label>
+                                 <div class="btn-group clearfix" data-toggle="buttons">
+                                    <label class="btn btn-default">
+                                        <input type="radio" name="channel" value=""> All
+                                    </label>
+                                    {{#channel}}
+                                    <label class="btn btn-default">
+                                        <input type="radio" name="channel" value="{{Value}}"> {{Key}}
+                                    </label>
+                                    {{/channel}}
+                                 </div>
+                            </div>                 
                         </div>
                     </div>
                 </form>

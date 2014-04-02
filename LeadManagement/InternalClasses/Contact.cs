@@ -55,23 +55,9 @@ namespace Gabriels.CRM.LeadManagement
         public string Phone { get; set; }
 
         /// <summary>
-        /// User Work Phone
+        /// User ExtraInfo - serialized js string of all extra info user wants to store
         /// </summary>
-        public string PhoneWork { get; set; }
-
-        /// <summary>
-        /// User Phone
-        /// </summary>
-        public string Title { get; set; }
-
-        /// <summary>
-        /// User Phone
-        /// </summary>
-        public string City { get; set; }
-        /// <summary>
-        /// User Phone
-        /// </summary>
-        public string State { get; set; }
+        public string ExtraInfo { get; set; }
         /// <summary>
         /// User Phone
         /// </summary>
@@ -110,15 +96,11 @@ namespace Gabriels.CRM.LeadManagement
 
                 //if phone contains at least one digit - otherwise lets set it to empty string
                 Phone = (Record.Table.Columns.Contains("Phone")) ? Convert.ToString(Record["Phone"]) : "";
-                Phone = (!Regex.IsMatch(Phone, "\\d+")) ? "" : Phone;
-                PhoneWork = (Record.Table.Columns.Contains("PhoneWork")) ? Convert.ToString(Record["PhoneWork"]) : "";
-                PhoneWork = (!Regex.IsMatch(PhoneWork, "\\d+")) ? "" : PhoneWork;
+                //Phone = (!Regex.IsMatch(Phone, "\\d+")) ? 
+                //    "" : (Regex.IsMatch(Regex.Replace(Phone, "[^0-9]", ""), "\\d{10}") ? Convert.ToInt64(Phone).ToString("###-###-####"):Phone);
 
-
-
-                Title = (Record.Table.Columns.Contains("Title")) ? Convert.ToString(Record["Title"]) : "";
-                City = (Record.Table.Columns.Contains("City")) ? Convert.ToString(Record["City"]) : "";
-                State = (Record.Table.Columns.Contains("State")) ? Convert.ToString(Record["State"]) : "";
+                ExtraInfo = (Record.Table.Columns.Contains("ExtraInfo")) ? Convert.ToString(Record["ExtraInfo"]) : "{}";
+                
                 DateCreated = (Record.Table.Columns.Contains("DateCreated"))
                                   ? Convert.ToDateTime(Record["DateCreated"]).ToShortDateString()
                                   : "";

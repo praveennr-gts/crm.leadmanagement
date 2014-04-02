@@ -148,8 +148,9 @@ namespace Gabriels.CRM.LeadManagement
 
                         EndecaUtility.SetConnection(Website.IdWebsite);
                         Dictionary<string, List<KeyValuePair<string, string>>> searchlookup = EndecaUtility.GetWebsiteFilters(Website.IdWebsite,
-                                                                                   new List<string> { "Property Type", "Channel" });
+                                                                                   new List<string> { "Property Type", "Channel", "LifeStyle" });
                         string searchPropertyTypes = "";
+                        string searchLifeStyles = "";
                         string searchChannel = "";
                         string searchIdregion = "";
                         string searchPriceMax = String.IsNullOrEmpty(Parameters.GetString("pricemax")) ? "999000000" : Parameters.GetString("pricemax");
@@ -166,6 +167,13 @@ namespace Gabriels.CRM.LeadManagement
                             List<KeyValuePair<string, string>> proptypes = searchlookup["Property Type"];
                             searchPropertyTypes = string.Join(",", proptypes.Where(Kvp => arrTypes.Contains(Kvp.Value.Split('|')[0])).Select(Kvp => Kvp.Key).Distinct().ToArray());
                         }
+                        if (!String.IsNullOrEmpty(Parameters.GetString("lifestyle")))
+                        {
+                            //lookup for selected values
+                            string[] arrStyles = Parameters.GetString("lifestyle").Split(',');
+                            List<KeyValuePair<string, string>> lifestyles = searchlookup["LifeStyle"];
+                            searchLifeStyles = string.Join(",", lifestyles.Where(Kvp => arrStyles.Contains(Kvp.Value.Split('|')[0])).Select(Kvp => Kvp.Key).Distinct().ToArray());
+                        }
                         if (!String.IsNullOrEmpty(Parameters.GetString("channel")))
                         {
                             //lookup for selected values
@@ -177,8 +185,8 @@ namespace Gabriels.CRM.LeadManagement
                         {
                             searchIdregion = Parameters.GetString("location").Split(':')[1];
                         }
-
-                        status = CampaignController.UpdateFilters(Parameters.GetInt("idcampaign"), searchIdregion, searchKeyword, searchPropertyTypes, searchChannel, Convert.ToInt32(searchBeds), Convert.ToInt32(searchBaths), searchPriceMin, searchPriceMax, searchFilters);
+                      
+                        status = CampaignController.UpdateFilters(Parameters.GetInt("idcampaign"), searchIdregion, searchKeyword, searchPropertyTypes, searchLifeStyles, searchChannel, Convert.ToInt32(searchBeds), Convert.ToInt32(searchBaths), searchPriceMin, searchPriceMax, searchFilters);
 
                         return new ProcessActionResult { Status = status, Message = (status) ? "Campaign filters have been updated successfully" : "Error Updating Campaign Filters" };
                    
@@ -187,9 +195,10 @@ namespace Gabriels.CRM.LeadManagement
                     case PageAction.AddLeadCampaign:
                         EndecaUtility.SetConnection(Website.IdWebsite);
                         Dictionary<string, List<KeyValuePair<string, string>>> lookup = EndecaUtility.GetWebsiteFilters(Website.IdWebsite,
-                        new List<string> { "Property Type", "Channel" });
+                        new List<string> { "Property Type", "Channel", "LifeStyle" });
                         
                         string propertyTypes = "";
+                        string lifeStyles = "";
                         string channel = "";
                         string idregion = "";
                         string priceMax = String.IsNullOrEmpty(Parameters.GetString("pricemax")) ? "" : Parameters.GetString("pricemax");
@@ -206,6 +215,13 @@ namespace Gabriels.CRM.LeadManagement
                             List<KeyValuePair<string, string>> proptypes = lookup["Property Type"];
                             propertyTypes = string.Join(",", proptypes.Where(Kvp => arrTypes.Contains(Kvp.Value.Split('|')[0])).Select(Kvp => Kvp.Key).Distinct().ToArray());
                         }
+                        if (!String.IsNullOrEmpty(Parameters.GetString("lifestyle")))
+                        {
+                            //lookup for selected values
+                            string[] arrStyles = Parameters.GetString("lifestyle").Split(',');
+                            List<KeyValuePair<string, string>> lifestyles = lookup["LifeStyle"];
+                            lifeStyles = string.Join(",", lifestyles.Where(Kvp => arrStyles.Contains(Kvp.Value.Split('|')[0])).Select(Kvp => Kvp.Key).Distinct().ToArray());
+                        }
                         if (!String.IsNullOrEmpty(Parameters.GetString("channel")))
                         {
                             //lookup for selected values
@@ -218,7 +234,8 @@ namespace Gabriels.CRM.LeadManagement
                             idregion = Parameters.GetString("location").Split(':')[1];
                         }
 
-                        status = CampaignController.AddLeadCompaign(Parameters.GetInt("idlead"), IdUser, Parameters.GetString("name"), Parameters.GetInt("mode"), propertyTypes, channel,
+                      
+                        status = CampaignController.AddLeadCompaign(Parameters.GetInt("idlead"), IdUser, Parameters.GetString("name"), Parameters.GetInt("mode"), propertyTypes,lifeStyles,  channel,
                                                        idregion, priceMax, priceMin, beds, baths, keyword, serializedFilters);
 
                         return new ProcessActionResult { Status = status, Message = (status) ? "Campaign has been added successfully" : "Error Adding Campaign" };
@@ -227,7 +244,7 @@ namespace Gabriels.CRM.LeadManagement
                     case PageAction.GetSearchFilters:
                         EndecaUtility.SetConnection(Website.IdWebsite);
                         Dictionary<string, List<KeyValuePair<string, string>>> filters = EndecaUtility.GetWebsiteFilters(Website.IdWebsite,
-                                                                                   new List<string> { "Property Type", "Channel" });
+                                                                                   new List<string> { "Property Type", "Channel", "LifeStyle" });
                         if (filters != null)
                         {
                             status = true;
@@ -308,11 +325,8 @@ namespace Gabriels.CRM.LeadManagement
                                                                    Parameters.GetString("Name"),
                                                                    Parameters.GetString("Email"),
                                                                    Parameters.GetString("Phone"),
-                                                                   Parameters.GetString("PhoneWork"),
-                                                                   Parameters.GetString("Title"),
-                                                                   Parameters.GetString("City"),
-                                                                   Parameters.GetString("State"),
-                                                                   UserType == UserType.Agent ? IdUser : null);
+                                                                   Parameters.GetString("ExtraInfo"),
+                                                                  UserType == UserType.Agent ? IdUser : null);
                         return new ProcessActionResult { Status = status, Message = (status) ? "New contact has been created" : "Error creating group" };
                     #endregion
                 }

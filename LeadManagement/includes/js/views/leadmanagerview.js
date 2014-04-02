@@ -3,6 +3,7 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
     function loadRowData(nRow, aData) {
         //TODO: Refactor Into NavigateManager
         $('td:eq(0)', nRow).html('<a class="btn-lead-detail" data-id="' + aData.IdLead + '">' + aData.Name + '</a>');
+        $('td:eq(1)', nRow).html(displayPhoneFormatter(aData.Phone));
         $('td:eq(2)', nRow).html(getKeyByValue(api.getLeadStatus(), aData.LeadStatus));
         if (aData.AgentName == null) {
             $('td:eq(4)', nRow).html('[unassigned]');
@@ -79,7 +80,7 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
                 },
                 "aoColumns": [
                     { "mData": "Name" },
-                    { "mData": "Phone", "sWidth": "146px" },
+                    { "mData": null, "sWidth": "146px" },
                     { "mData": "LeadStatus", "sWidth": "78px" },
                     { "mData": "LastActive", "sWidth": "103px" },
                     { "mData": "AgentName" },
