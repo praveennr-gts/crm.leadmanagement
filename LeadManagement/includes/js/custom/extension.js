@@ -91,16 +91,10 @@ function getCurrentTime  () {
 function nFormatter(num) {
 
     if (Number(num) == NaN) return num;
-    if (num == 0) return "$" + num;
-    if (num == 999000000) {
-        return "Max";
-    }
-    if (num >= 1000000) {
-        return "$" + (num / 1000000).toFixed(1) + 'M';
-    }
-    if (num >= 1000) {
-        return "$" + (num / 1000).toFixed(1) + 'K';
-    }
+    if (num == 0) return "$0";
+    if (num == 999000000) return "$Max";
+    if (num >= 1000000) return "$" + (num / 1000000).toFixed(1) + 'M';
+    if (num >= 1000) return "$" + (num / 1000).toFixed(1) + 'K';
     return "$" + num;
 
 };

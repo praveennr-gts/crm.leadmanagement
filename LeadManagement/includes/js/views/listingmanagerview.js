@@ -226,7 +226,7 @@ define(["uimanager", "api", "modals/filter-listings", "backbone"], function (UIM
 
             for (key in displayFilters) {
                 console.log(displayFilters[key]);
-                if (displayFilters[key] != "" && displayFilters[key] != "$0" && displayFilters[key] != "Max") {
+                if (displayFilters[key] != "" && displayFilters[key] != "$0" && displayFilters[key] != "$Max") {
 
                     var ele = $("<a />").data("filter", key).addClass("filter label label-blue").attr("href", "javascript:void(0)").html("<i class='icon-remove'></i> ");
                     ele.append($('<span>' + key.toUpperCase() + ":" + displayFilters[key] + '</span>'));
