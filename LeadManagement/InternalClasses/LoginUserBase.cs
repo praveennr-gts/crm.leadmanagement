@@ -178,7 +178,7 @@ namespace Gabriels.CRM.LeadManagement
                             searchIdregion = Parameters.GetString("location").Split(':')[1];
                         }
 
-                        status = CampaignController.UpdateFilters(Parameters.GetInt("idcampaign"), searchIdregion, searchKeyword, searchPropertyTypes, searchChannel, Convert.ToInt16(searchBeds), Convert.ToInt16(searchBaths), searchPriceMin, searchPriceMax, searchFilters);
+                        status = CampaignController.UpdateFilters(Parameters.GetInt("idcampaign"), searchIdregion, searchKeyword, searchPropertyTypes, searchChannel, Convert.ToInt32(searchBeds), Convert.ToInt32(searchBaths), searchPriceMin, searchPriceMax, searchFilters);
 
                         return new ProcessActionResult { Status = status, Message = (status) ? "Campaign filters have been updated successfully" : "Error Updating Campaign Filters" };
                    
