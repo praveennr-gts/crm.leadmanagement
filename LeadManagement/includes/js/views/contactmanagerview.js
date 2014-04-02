@@ -132,15 +132,13 @@
                         extraInfo.push($.extend($(this).serializeObjectById(), { "control": "address" }));
                     });
 
-                    //console.log(extraInfo);
-                    formData = $.extend(formData, extraInfo);
-                    console.log(formData);
-                    
-//                    api.addContact(formData, function (result) {
-//                        modalComplete(result);
-//                        myTable.fnReloadAjax();
-//                    });
-                    
+                    formData = $.extend(formData, { "extraInfo": extraInfo });
+
+                    api.addContact(formData, function (result) {
+                        modalComplete(result);
+                        myTable.fnReloadAjax();
+                    });
+
                 });
 
             modal.modal("show");
