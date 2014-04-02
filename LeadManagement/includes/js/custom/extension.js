@@ -14,6 +14,17 @@
     return o;
 };
 
+$.fn.serializeObjectById = function () {
+    var o = {};
+    var a = this.find("input, select");
+    $.each(a, function () {
+        var id = $(this).data("sid");
+        if (id)
+            o[id] = $.trim($(this).val()) || '';
+    });
+    return o;
+};
+
 $.fn.deserializeJSON = function (json) {
     for (var key in json) {
         var o = this.find("[name='" + key + "']");

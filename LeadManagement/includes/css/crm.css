@@ -238,9 +238,18 @@
 
 
 /* Contacts */
-#contactGroups { float: left; height: 28px; line-height: 28px; }
+#contactGroups { float: left; height: 28px; line-height: 28px; margin-right: 20px; }
 #contactGroups > label { float: left; margin-right: 18px; }
 #contactGroups > div { float: left; }
+
+#contactDetails .addfield { margin-bottom: 5px; }
+#contactDetails .addfield > button { float: right; display: inline; }
+#contactDetails .phone, #contactDetails .address > *, #contactDetails .addressgroup, #contactDetails .email { margin-top: 5px; }
+#contactDetails .phone .selector { width: 35%; }
+#contactDetails .phonenumber { width: 60%; float: right; }
+#contactDetails .address { margin-top: 10px; }
+#contactDetails .addressgroup > * { width: 30%; margin-right: 9px; }
+#contactDetails .addressgroup .zip { margin-right: 0; }
 
 
 

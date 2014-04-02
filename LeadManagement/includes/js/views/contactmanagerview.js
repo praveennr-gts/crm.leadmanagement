@@ -1,4 +1,4 @@
-﻿define(["uimanager", "api", "backbone"], function (UIManager, api) {
+﻿define(["mustache", "uimanager", "api", "backbone"], function (Mustache, UIManager, api) {
     return Backbone.View.extend({
         el: "#mainContentView",
         initialize: function (options) {
@@ -61,7 +61,7 @@
                 }
             });
 
-            $("#myContacts .table-header").append('<div id="contactGroups" class="clearfix"><label>Groups:</label></div>').addClass("clearfix");
+            $("#myContacts .table-header").append('<div id="contactGroups" class="clearfix"><label>Groups:</label></div><div id="moveGroup"></div>').addClass("clearfix");
 
             this.initGroups();
             UIManager.loadModal('modal-contactgroup', { "title": "Add Contact Group" });
@@ -81,6 +81,20 @@
                     }
                     oTable.fnFilter(group, 2);
                 }
+            });
+
+            $("body").on("click", ".btn-add-phone", function () {
+                $(this).closest(".form-group").append(Mustache.render($("#tpl_phone").html(), {}));
+                $(this).closest(".form-group").find(".uniform").uniform();
+            });
+
+            $("body").on("click", ".btn-add-email", function () {
+                $(this).closest(".form-group").append(Mustache.render($("#tpl_email").html(), {}));
+            });
+
+            $("body").on("click", ".btn-add-address", function () {
+                $(this).closest(".form-group").append(Mustache.render($("#tpl_address").html(), {}));
+                $(this).closest(".form-group").find(".uniform").uniform();
             });
 
         },
@@ -103,10 +117,30 @@
                 'modal-contact',
                 { "Name": "", "Email": "", "Phone": "", "PhoneWork": "", "IdContactGroup": 0 },
                 function (formData, modalComplete) {
-                    api.addContact(formData, function (result) {
-                        modalComplete(result);
-                        myTable.fnReloadAjax();
+                    var extraInfo = [];
+                    var newContact = $("#contactDetails");
+
+                    newContact.find(".phone").each(function () {
+                        extraInfo.push($.extend($(this).serializeObjectById(), { "control": "phone" }));
                     });
+
+                    newContact.find(".email").each(function () {
+                        extraInfo.push($.extend($(this).serializeObjectById(), { "control": "email" }));
+                    });
+
+                    newContact.find(".address").each(function () {
+                        extraInfo.push($.extend($(this).serializeObjectById(), { "control": "address" }));
+                    });
+
+                    //console.log(extraInfo);
+                    formData = $.extend(formData, extraInfo);
+                    console.log(formData);
+                    
+//                    api.addContact(formData, function (result) {
+//                        modalComplete(result);
+//                        myTable.fnReloadAjax();
+//                    });
+                    
                 });
 
             modal.modal("show");
@@ -117,6 +151,7 @@
                 UIManager.loadModal('modal-contact', { "title": "Add Contact", "contactgroup": data });
 
                 $("#contactGroups").find(".btn-group").empty();
+
                 var r = '<div class="btn-group"><button class="btn btn-default dropdown-toggle" data-toggle="dropdown"><span class="title">Default</span>  <span class="caret"></span></button><ul class="dropdown-menu">';
                 $.each(data, function (ind, ele) {
                     if (ele.Key == "0")

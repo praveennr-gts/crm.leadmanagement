@@ -7,7 +7,7 @@
           </div>
 
             <div class="modal-body">
-                <form id="userDetails" class="fill-up">
+                <form id="contactDetails" class="fill-up">
                     <div class="row">
                         <div class="col-lg-6">
                             <div class="form-group">
@@ -15,34 +15,6 @@
                                 <input type="text" placeholder="Your name" name="Name" class="validate[required]" data-prompt-position="topLeft" data-errormessage-value-missing="Your name is required!" />
                             </div>
                         </div>
-                        <div class="col-lg-6">
-                            <div class="form-group">
-                                <label>Email:</label>
-                                <input type="email" placeholder="Your email" name="Email" class="validate[required,custom[email]]" data-prompt-position="topLeft" data-errormessage-value-missing="Your email is required!" />   
-                            </div>         
-                        </div>
-                    </div>
-
-                    <div class="divider"><span></span></div>
-
-                    <div class="row">
-                        <div class="col-lg-6">
-                            <div class="form-group">
-                                <label>Phone:</label>
-                                <input type="text" name="Phone" placeholder="Your phone number" />
-                            </div>
-                        </div>
-                        <div class="col-lg-6">
-                            <div class="form-group">
-                                <label>Work Phone:</label>
-                                <input type="text" name="PhoneWork" placeholder="Your work phone number" />
-                            </div>                 
-                        </div>
-                    </div>
-
-                    <div class="divider"><span></span></div>
-
-                    <div class="row">
                         <div class="col-lg-6">
                             <div class="form-group">
                                 <label>Contact Group:</label>
@@ -54,7 +26,43 @@
                             </div>
                         </div>
                     </div>
-                  
+
+                    <div class="divider"><span></span></div>
+
+                    <div class="row">
+                        <div class="col-lg-6">
+                            <div class="form-group">
+                                <div class="addfield">
+                                    <label>Phone:</label>
+                                    <button class="btn btn-xs btn-blue btn-add-phone"><i class="icon-plus"></i></button>
+                                </div>
+                                <input type="text" name="Phone" placeholder="Your phone number" />
+                            </div>
+                        </div>
+
+                        <div class="col-lg-6">
+                            <div class="form-group">
+                                <div class="addfield">
+                                    <label>Email:</label>
+                                    <button class="btn btn-xs btn-blue btn-add-email"><i class="icon-plus"></i></button>
+                                </div>
+                                <input type="email" placeholder="Your email" name="Email" class="validate[required,custom[email]]" data-prompt-position="topLeft" data-errormessage-value-missing="Your email is required!" />   
+                            </div>         
+                        </div>
+                    </div>
+
+                    <div class="divider"><span></span></div>     
+                    
+                    <div class="row">
+                        <div class="col-lg-6">
+                            <div class="form-group">
+                                <div class="addfield">
+                                    <label>Address:</label>
+                                    <button class="btn btn-xs btn-blue btn-add-address"><i class="icon-plus"></i></button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>             
                 </form>
             </div>
           
