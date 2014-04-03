@@ -16,6 +16,7 @@ namespace LeadManagement.Includes.ajax
         {
             switch (Action)
             {
+
                 case PageAction.Email:
                     {
 
@@ -86,39 +87,6 @@ namespace LeadManagement.Includes.ajax
                         {
                             Response.Write(message);
                         }
-                        break;
-                    }
-                case PageAction.EmailFeedback:
-                    {
-                        bool status = true;
-                        if (String.IsNullOrEmpty(ActionParameters.GetString("comments")))
-                        {
-                            status = false;
-                            
-                        }
-                        else
-                        {
-                            try
-                            {
-                                string message = ActionParameters.GetString("comments");
-
-                                SmtpClient smtpClient = MailUtility.GetSmtpClient(BaseConfiguration.SmtpPort, BaseConfiguration.SmtpHost);
-                                MailMessage mailMessage = MailUtility.GetMailMessage("leadmanagement@gabriels.net", BaseConfiguration.GTSSupportEmail, BaseConfiguration.SmtpSenderEmail, String.Format("CMA Support - User:{0} - Email:{1} Comments", curLoginUser.IdUser, curLoginUser.Email), message);
-                                smtpClient.Send(mailMessage);
-
-                            }
-                            catch(Exception ex)
-                            {
-                                ExceptionLogger.LogException(new CRMException(String.Format("Send Feedback user:{0}, comments:{1}", curLoginUser.IdUser, ActionParameters.GetString("comments")), ex));
-                            }
-                        }
-                        
-
-                        ProcessActionResult result = new ProcessActionResult() {Status = true, Message="Your feedback has been sent." };
-                        string returnValue = LeadManagementHelper.Serialize(result);
-                        if (!Response.IsClientConnected) return;
-                        returnValue = returnValue.Trim();
-                        Response.Write(returnValue);
                         break;
                     }
             }

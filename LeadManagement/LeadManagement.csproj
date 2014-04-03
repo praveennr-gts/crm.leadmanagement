@@ -75,6 +75,7 @@
     <Content Include="ajax\misc.aspx" />
     <Content Include="ajax\mobile.aspx" />
     <Content Include="ajax\stats.aspx" />
+    <Content Include="ajax\subscribe.aspx" />
     <Content Include="Includes\css\application.css" />
     <Content Include="Includes\css\crm.css" />
     <Content Include="Includes\icon\72x72.png" />
@@ -143,6 +144,7 @@
     <Content Include="Includes\templates\modals\wizard-filter-listings.txt" />
     <Content Include="Includes\templates\modals\wizard-listing-picker.txt" />
     <Content Include="Includes\templates\signup.txt" />
+    <Content Include="subscribe.html" />
     <Content Include="test\emailCampaign.aspx" />
     <Content Include="test\tracking.aspx" />
     <Content Include="test\Transparent.gif" />
@@ -168,6 +170,10 @@
     </Compile>
     <Compile Include="ajax\mobile.aspx.cs">
       <DependentUpon>mobile.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="ajax\subscribe.aspx.cs">
+      <DependentUpon>subscribe.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
     </Compile>
     <Compile Include="Base\BaseAjaxPage.cs">

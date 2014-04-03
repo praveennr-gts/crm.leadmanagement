@@ -43,8 +43,9 @@ namespace LeadManagement.test
 
                 renderData.Add("Agent", curLoginUserDetails);
                 string trackingurl = String.Format("http://{0}/test/tracking.aspx?id={1}", Request.Url.Host , guid);
+                string unsubscribeUrl = String.Format("http://{0}/subscribe.html?id={1}", Request.Url.Host, guid);
                 renderData.Add("TrackingUrl", trackingurl);
-                
+                renderData.Add("UnsubscribeUrl", unsubscribeUrl);
                 //well we need to get the lead data from campaign
 
                 Campaign campaign = CampaignController.GetCampaignById(idCampaign);

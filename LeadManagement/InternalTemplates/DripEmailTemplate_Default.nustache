@@ -96,5 +96,10 @@
   {{#TrackingUrl}}
   <img src="{{TrackingUrl}}" style="width:1px; height:1px;" onerror ="this.onerror = null; this.src = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'"/>
   {{/TrackingUrl}}
-  
+
+  {{#UnsubscribeUrl}}
+  <p>
+    Click to <a href="{{UnsubscribeUrl}}" style="width:1px; height:1px;">unsubscribe</a>
+  </p>
+  {{/UnsubscribeUrl}}
 </div>
