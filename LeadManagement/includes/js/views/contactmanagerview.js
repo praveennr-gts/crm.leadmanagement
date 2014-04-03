@@ -61,7 +61,7 @@
                 }
             });
 
-            $("#myContacts .table-header").append('<div id="contactGroups" class="clearfix"><label>Groups:</label></div><div id="moveGroup"></div>').addClass("clearfix");
+            $("#myContacts .table-header").append('<div id="contactGroups" class="clearfix"><label>Group:</label></div><div id="moveGroup" class="clearfix"><label class="disabled">Move to:</label></div>').addClass("clearfix");
 
             this.initGroups();
             UIManager.loadModal('modal-contactgroup', { "title": "Add Contact Group" });
@@ -72,12 +72,16 @@
 
                 if (group !== title) {
                     window.location.hash = group;
-                    $("#contactGroups").find(".title").text(group);
+                    $("#contactGroups").find(".title").text(group).show();
+                    $("#contactGroups").find(".icon-group").hide();
                     $("#contactGroups").find(".icon-check").removeClass("icon-check").addClass("icon-check-empty");
                     $(this).find("i").removeClass("icon-check-empty").addClass("icon-check");
 
-                    if (group == "Default") {
+                    if (group == "All") {
                         history.pushState('', document.title, window.location.pathname);
+                        group = "";
+                        $("#contactGroups").find(".icon-group").show();
+                        $("#contactGroups").find(".title").hide();
                     }
                     oTable.fnFilter(group, 2);
                 }
@@ -150,16 +154,22 @@
                 UIManager.loadModal('modal-contact', { "title": "Add Contact", "contactgroup": data });
 
                 $("#contactGroups").find(".btn-group").empty();
+                $("#moveGroup").find(".btn-group").empty();
 
-                var r = '<div class="btn-group"><button class="btn btn-default dropdown-toggle" data-toggle="dropdown"><span class="title">Default</span>  <span class="caret"></span></button><ul class="dropdown-menu">';
+                var r = '<div class="btn-group"><button class="btn btn-default dropdown-toggle" data-toggle="dropdown"><span class="title">All</span><i class="icon-group"></i>  <span class="caret"></span></button><ul class="dropdown-menu">';
                 $.each(data, function (ind, ele) {
-                    if (ele.Key == "0")
-                        r += '<li><a data-status="' + ele.Key + '"><i class="icon-check"></i>' + ele.Value + '</a></li><li class="divider"></li>';
-                    else r += '<li><a data-status="' + ele.Key + '"><i class="icon-check-empty"></i>' + ele.Value + '</a></li>';
+                    r += '<li><a data-status="' + ele.Key + '"><i class="icon-check-empty"></i>' + ele.Value + '</a></li>';
                 });
-                r + '<li class="divider"></li><li><a data-status=""><i class="icon-check"></i>All</a></li></ul></div>';
+                r += '<li class="divider"></li><li><a data-status=""><i class="icon-check"></i>All</a></li></ul></div>';
+
+                var s = '<div class="btn-group"><button class="btn btn-default dropdown-toggle disabled" data-toggle="dropdown"><i class="icon-folder-open"></i>  <span class="caret"></span></button><ul class="dropdown-menu">';
+                $.each(data, function (ind, ele) {
+                    s += '<li><a data-status="' + ele.Key + '"><i class="icon-check-empty"></i>' + ele.Value + '</a></li>';
+                });
 
                 $("#contactGroups").append(r);
+                $("#contactGroups").find(".title").hide();
+                $("#moveGroup").append(s);
 
             });
         },

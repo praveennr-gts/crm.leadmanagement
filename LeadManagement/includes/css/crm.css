@@ -239,9 +239,9 @@
 
 
 /* Contacts */
-#contactGroups { float: left; height: 28px; line-height: 28px; margin-right: 20px; }
-#contactGroups > label { float: left; margin-right: 18px; }
-#contactGroups > div { float: left; }
+#contactGroups, #moveGroup { float: left; height: 32px; line-height: 32px; margin-right: 20px; }
+#contactGroups > label, #moveGroup > label { float: left; margin-right: 18px; }
+#contactGroups > div, #moveGroup > div { float: left; }
 
 #contactDetails .addfield { margin-bottom: 5px; }
 #contactDetails .addfield > button { float: right; display: inline; }
@@ -258,7 +258,7 @@
   .action-nav-normal .action-nav-button { display: inline-block; width: 49.999%; float: left; }
   #leadStatusCount .col-md-6 { width: 33.33%; float: left; }
 
-  #leadStatus, #activeStatus, #contactGroups { width: 100%; display: block; margin-top: 8px; }
+  #leadStatus, #activeStatus, #contactGroups, #moveGroup { width: 100%; display: block; margin-top: 8px; }
 
 }
 
