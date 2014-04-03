@@ -252,6 +252,8 @@
 #contactDetails .addressgroup > * { width: 30%; margin-right: 9px; }
 #contactDetails .addressgroup .zip { margin-right: 0; }
 
+#moveGroup label.disabled { opacity: 0.65; }
+
 
 
 @media (max-width: 991px) {

@@ -87,18 +87,18 @@
                 }
             });
 
-            $("body").on("click", ".btn-add-phone", function () {
-                $(this).closest(".form-group").append(Mustache.render($("#tpl_phone").html(), {}));
-                $(this).closest(".form-group").find(".uniform").uniform();
+
+
+            $("body").on("click.addPhone", ".btn-add-phone", function () {
+                $(this).closest(".form-group").append(Mustache.render($("#tpl_phone").html(), {})).find(".uniform").uniform();
             });
 
-            $("body").on("click", ".btn-add-email", function () {
+            $("body").on("click.addEmail", ".btn-add-email", function () {
                 $(this).closest(".form-group").append(Mustache.render($("#tpl_email").html(), {}));
             });
 
-            $("body").on("click", ".btn-add-address", function () {
-                $(this).closest(".form-group").append(Mustache.render($("#tpl_address").html(), {}));
-                $(this).closest(".form-group").find(".uniform").uniform();
+            $("body").on("click.addAddress", ".btn-add-address", function () {
+                $(this).closest(".form-group").append(Mustache.render($("#tpl_address").html(), {})).find(".uniform").uniform();
             });
 
         },
@@ -164,23 +164,13 @@
 
                 var s = '<div class="btn-group"><button class="btn btn-default dropdown-toggle disabled" data-toggle="dropdown"><i class="icon-folder-open"></i>  <span class="caret"></span></button><ul class="dropdown-menu">';
                 $.each(data, function (ind, ele) {
-                    s += '<li><a data-status="' + ele.Key + '"><i class="icon-check-empty"></i>' + ele.Value + '</a></li>';
+                    s += '<li><a data-status="' + ele.Key + '">' + ele.Value + '</a></li>';
                 });
 
-                $("#contactGroups").append(r);
-                $("#contactGroups").find(".title").hide();
+                $("#contactGroups").append(r).find(".title").hide();
                 $("#moveGroup").append(s);
 
             });
-        },
-
-        initGroupsMenu: function (data) {
-            var r = '<div class="btn-group"><button class="btn btn-default dropdown-toggle" data-toggle="dropdown"><span class="title">All</span>  <span class="caret"></span></button><ul class="dropdown-menu">';
-            $.each(data, function (ind, ele) {
-                r += '<li><a data-status="' + ele.Key + '"><i class="icon-check-empty"></i>' + ele.Value + '</a></li>';
-            });
-
-            return r + '<li class="divider"></li><li><a data-status=""><i class="icon-check"></i>All</a></li></ul></div>';
         },
 
         processContactGroup: function () {
@@ -207,6 +197,8 @@
                 this.selectedContacts = $.grep(this.selectedContacts, function (value) {
                     return value != id;
                 });
+
+            this.updateCount();
         },
 
         toggleCheckAll: function (e) {
@@ -221,6 +213,17 @@
                 $(".icheck").prop("checked", true);
             } else
                 $(".icheck").prop('checked', false);
+
+            this.updateCount();
+        },
+
+        updateCount: function () {
+            if (this.selectedContacts.length > 0) {
+                $("#moveGroup").find(".disabled").removeClass("disabled");
+            } else {
+                $("#moveGroup").children("label").addClass("disabled");
+                $("#moveGroup").find(".dropdown-toggle").addClass("disabled");
+            }
         }
     });
 });
