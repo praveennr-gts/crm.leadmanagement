@@ -10,7 +10,8 @@
             "click #toolBar #btnAdd": "processContact",
             "click #toolBar #groupAdd": "processContactGroup",
             "change .icheck": "toggleCheck",
-            "change #btn_checkAll": "toggleCheckAll"
+            "change #btn_checkAll": "toggleCheckAll",
+            "click .edit": 'editContact'
         },
 
         render: function (options) {
@@ -131,9 +132,58 @@
             }
 
             $('td:eq(0)', nRow).html('<input type="checkbox"' + checked + ' class="icheck" id="' + aData.IdContact + '"/>');
-            $('td:eq(4)', nRow).html(displayPhoneFormatter(aData.Phone));
+            $('td:eq(4)', nRow).html(displayPhoneFormatter(aData.Phone) + "<a class='edit' data-id=" + aData.IdContact + ">--EDIT--</a>");
         },
+        
+        editContact: function (e) {
+            var id = $(e.target).data("id");
+            api.getContact({ idcontact: id }, function (result) {
+                var extraInfo = [];
+                if (result.ExtraInfo)
+                    extraInfo = JSON.parse(result.ExtraInfo);
+                
+                var modal = UIManager.getModal(
+                'modal-contact',
+                { "Name": result.Name, "Email": result.Email, "Phone": result.Phone, "IdContactGroup": result.IdContactGroup },
+                function (formData, modalComplete) {
+                    var newContact = $("#contactDetails");
 
+                    newContact.find(".phone").each(function () {
+                        extraInfo.push($.extend($(this).serializeObjectById(), { "control": "phone" }));
+                    });
+
+                    newContact.find(".email").each(function () {
+                        extraInfo.push($.extend($(this).serializeObjectById(), { "control": "email" }));
+                    });
+
+                    newContact.find(".address").each(function () {
+                        extraInfo.push($.extend($(this).serializeObjectById(), { "control": "address" }));
+                    });
+
+                    formData = $.extend(formData, { "extraInfo": extraInfo });
+                    console.log(formData);
+                    //here we should call editContact from api and proceed
+
+                });
+
+
+                $.each(extraInfo, function (ind, ele) {
+                    //                    ele.selected = function () {
+                    //                        if (this.value == 0) return " selected ";
+                    //                        return "";
+                    //                    };
+                    var template = $("#tpl_" + ele.control).text();
+                    var html = Mustache.render(template, ele);
+                    console.log(html);
+                    $(".form-group-"+ ele.control).append(html).find(".uniform").uniform();
+
+                });
+
+
+                modal.modal("show");
+
+            });
+        },
         processContact: function () {
             var myTable = $("#myContacts table").dataTable();
             var modal = UIManager.getModal(

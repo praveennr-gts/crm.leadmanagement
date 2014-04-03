@@ -125,7 +125,7 @@ define(['module'], function (module) {
                 callback(response);
             },
             error: function (jqXHR, textStatus, errorThrown) {
-                
+
             }
         });
     };
@@ -144,6 +144,10 @@ define(['module'], function (module) {
     api.addContact = function (formData, callback) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/contacts.aspx", "AddContact", params, callback);
+    };
+    api.getContact = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/contacts.aspx", "Detail", params, callback);
     };
     api.getLeads = function (formData, callback) {
         var params = $.extend({ "mode": 1 }, formData);

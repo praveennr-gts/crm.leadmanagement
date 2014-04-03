@@ -18,6 +18,12 @@ namespace LeadManagement.Includes.ajax{
                             returnValue = LeadManagementHelper.Serialize(contacts.ToArray());
                             break;
                         }
+                    case PageAction.Detail:
+                        {
+                            Contact contact = curLoginUser.GetContact(ActionParameters.GetInt("idcontact"));
+                            returnValue = LeadManagementHelper.Serialize(contact);
+                            break;
+                        }
                     case PageAction.ViewAllGroups:
                         List<KeyValuePair<int, string>> groups = curLoginUser.GetContactGroups();
                         returnValue = LeadManagementHelper.Serialize(groups.ToArray());

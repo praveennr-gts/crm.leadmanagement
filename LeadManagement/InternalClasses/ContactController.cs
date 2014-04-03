@@ -125,6 +125,35 @@ namespace Gabriels.CRM.LeadManagement
     
         #endregion
 
-   
+        #region Get Contact
+            public static Contact GetContact(int IdContact, int IdAccount, int IdAccountGroup, string IdAgent = null)
+            {
+                SqlParameter[] parameters = new SqlParameter[]
+                                        {
+                                            new SqlParameter("@IdContact", IdContact)
+                                        };
+                try
+                {
+                    DataSet contacts = DbHelperSQL.RunProcedure("usp_CRM_GetContactById", parameters, "Contact");
+                    if (contacts.Tables.Count > 0)
+                    {
+                        DataRowCollection rows = contacts.Tables[0].Rows;
+                        //the id is unique identifier we should have one contact
+                        if (rows.Count > 0)
+                        {
+                            DataRow record = rows[0];
+                            return new Contact(record);
+
+                        }
+                    }
+                }
+                catch (Exception ex)
+                {
+                    ExceptionLogger.LogException(new CRMException(String.Format("CRM GetContact {0}", IdContact), ex));
+                }
+                return new Contact();
+            }
+        #endregion
+
     }
 }

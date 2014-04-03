@@ -381,7 +381,14 @@ namespace Gabriels.CRM.LeadManagement
             {
                 return ContactController.GetContacts(this.UserType, this.IdUser, this.IdAccount, this.IdAccountGroup);
             }
-            public List<KeyValuePair<int, string>> GetContactGroups()
+
+        public Contact GetContact(int IdContact)
+        {
+            return ContactController.GetContact(IdContact, IdAccount, IdAccountGroup,
+                                                UserType == UserType.Agent ? IdUser : null);
+        }
+
+        public List<KeyValuePair<int, string>> GetContactGroups()
             {
                 return ContactController.GetContactGroups(this.UserType, this.IdUser, this.IdAccount, this.IdAccountGroup);
             }

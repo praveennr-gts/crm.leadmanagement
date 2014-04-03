@@ -24,6 +24,7 @@ namespace Gabriels.CRM.LeadManagement
 
         List<Lead> GetLeads(int Mode = 1, string IdLeads = null);
         List<Contact> GetContacts();
+        Contact GetContact(int IdContact);
 
         List<KeyValuePair<int, string>> GetContactGroups();
         List<Workflow> GetWorkflows();
