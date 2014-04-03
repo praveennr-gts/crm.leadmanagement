@@ -103,13 +103,14 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
             });
 
             $("#myLeads .table-header").append('<div id="leadStatus" class="clearfix"><label>Status:</label></div>').addClass("clearfix");
-            $("#leadStatus").append(this.loadSelect());
+            $("#leadStatus").append(this.loadSelect()).find(".title").hide();
 
             var status = window.location.hash.substr(1);
             if (status) {
                 var index = getValueByKey(api.getLeadStatus(), status);
 
-                $("#leadStatus").find(".title").text(status);
+                $("#leadStatus").find(".title").text(status).show();
+                $("#leadStatus").find(".icon-magic").hide();
                 $("#leadStatus").find("a").each(function () {
                     if ($(this).data("status") == index) {
                         $("#leadStatus").find(".icon-check").removeClass("icon-check").addClass("icon-check-empty");
@@ -126,12 +127,15 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
 
                 if (status !== title) {
                     window.location.hash = status;
-                    $("#leadStatus").find(".title").text(status);
+                    $("#leadStatus").find(".title").text(status).show();
+                    $("#leadStatus").find(".icon-magic").hide();
                     $("#leadStatus").find(".icon-check").removeClass("icon-check").addClass("icon-check-empty");
                     $(this).find("i").removeClass("icon-check-empty").addClass("icon-check");
 
                     if (status == "All") {
                         history.pushState('', document.title, window.location.pathname);
+                        $("#leadStatus").find(".icon-magic").show();
+                        $("#leadStatus").find(".title").hide();
                     }
                     oTable.fnFilter(index, 2);
                 }
@@ -186,13 +190,14 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
             UIManager.loadModal('modal-lead', { "title": "Add Lead", "leadstatus": api.getLeadStatus() });
 
             $("#myLeads .table-header").append('<div id="leadStatus" class="clearfix"><label>Status:</label></div>').addClass("clearfix");
-            $("#leadStatus").append(this.loadSelect());
+            $("#leadStatus").append(this.loadSelect()).find(".title").hide();
 
             var status = options.status;
             if (status) {
                 var index = getValueByKey(api.getLeadStatus(), status);
 
-                $("#leadStatus").find(".title").text(status);
+                $("#leadStatus").find(".title").text(status).show();
+                $("#leadStatus").find(".icon-magic").hide();
                 $("#leadStatus").find("a").each(function () {
                     if ($(this).data("status") == index) {
                         $("#leadStatus").find(".icon-check").removeClass("icon-check").addClass("icon-check-empty");
@@ -208,12 +213,14 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
                 var index = $(this).find("a").data("status");
 
                 if (status !== title) {
-                    $("#leadStatus").find(".title").text(status);
+                    $("#leadStatus").find(".title").text(status).show();
+                    $("#leadStatus").find(".icon-magic").hide();
                     $("#leadStatus").find(".icon-check").removeClass("icon-check").addClass("icon-check-empty");
                     $(this).find("i").removeClass("icon-check-empty").addClass("icon-check");
 
                     if (status == "All") {
-                        index = "";
+                        $("#leadStatus").find(".icon-magic").show();
+                        $("#leadStatus").find(".title").hide();
                     }
                     oTable.fnFilter(index, 2);
                 }
@@ -222,7 +229,7 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
         },
 
         loadSelect: function () {
-            var r = '<div class="btn-group"><button class="btn btn-default dropdown-toggle" data-toggle="dropdown"><span class="title">All</span>  <span class="caret"></span></button><ul class="dropdown-menu">';
+            var r = '<div class="btn-group"><button class="btn btn-default dropdown-toggle" data-toggle="dropdown"><span class="title">All</span><i class="icon-magic"></i>  <span class="caret"></span></button><ul class="dropdown-menu">';
             $.each(api.getLeadStatus(), function (ind, ele) {
                 r += '<li><a data-status="' + ele.Value + '"><i class="icon-check-empty"></i>' + ele.Key + '</a></li>';
             });
