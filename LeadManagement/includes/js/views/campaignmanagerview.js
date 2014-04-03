@@ -198,17 +198,8 @@
                 function (formData, modalComplete) {
                     formData = $.extend(formData, params);
                     api.updateCampaignStatus(formData, function (response) {
-                        if (response.Status) {
-                            UIManager.promptResult({ Status: true }, "Success Reseting Campaign Status");
-                            table.dataTable().fnReloadAjax();
-                            //TODO: question to Brian - have to explicitelly call modal.modal("hide")
-                            modal.modal("hide");
-                        } else {
-                            UIManager.promptResult({ Status: false }, "Error Reseting Campaign Status");
-                            modal.modal("hide");
-                        }
+                        modalComplete(response);
                     });
-
                 });
                 modal.modal("show");
 

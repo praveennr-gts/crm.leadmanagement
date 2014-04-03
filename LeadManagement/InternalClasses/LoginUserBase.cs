@@ -142,7 +142,7 @@ namespace Gabriels.CRM.LeadManagement
                     
                     case PageAction.UpdateCampaignStatus:
 
-                        status = CampaignController.UpdateCampaignStatus(Parameters.GetInt("idcampaign"), type, Parameters.GetBool("status"));
+                        status = CampaignController.UpdateCampaignStatus(Parameters.GetInt("idcampaign"), type, Parameters.GetBool("status"), Parameters.GetBool("reset"));
                         return new ProcessActionResult { Status = status, Message = (status) ? "Campaign status has been updated successfully" : "Error Updating Campaign Status" };
                     case PageAction.UpdateCampaignFilters:
 

@@ -138,12 +138,15 @@ namespace Gabriels.CRM.LeadManagement
         /// <param name="IdCampaign"></param>
         /// <param name="Type"></param>
         /// <param name="Status"></param>
+        /// <param name="Reset"></param>
         /// <returns></returns>
-        public static bool UpdateCampaignStatus(int IdCampaign, CampaignType Type, bool Status)
+        public static bool UpdateCampaignStatus(int IdCampaign, CampaignType Type, bool Status, bool Reset)
         {
             char? active = Status? 'Y': 'N';
-            return UpdateCampaign(IdCampaign, Type:Type, Active: active);
-        }
+            return (Reset)?  
+                UpdateCampaign(IdCampaign, Type: Type, Active: active, Reset:'Y'): 
+                UpdateCampaign(IdCampaign, Type: Type, Active: active);
+            }
         #endregion
 
         #region Get Campaigns
@@ -345,7 +348,8 @@ namespace Gabriels.CRM.LeadManagement
                             string SearchPriceMax = null,
                             string SerializedFilters = null,
                             string CreatedBy = null,
-                            char? Active = null)
+                            char? Active = null,
+                            char? Reset = null)
         {
             //TODO: pass SearchLifeStyles into the procedure
             string procedure = "usp_CRM_UpdateCampaign";
