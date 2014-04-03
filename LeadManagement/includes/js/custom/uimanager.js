@@ -233,6 +233,7 @@
             modal.find(".chzn-select").trigger("change");
             $(".modal .btn-group .btn input[type='radio']:checked").closest('.btn').addClass("active");
             $.uniform.update();
+            modal.find(".extra").remove();
         }
 
         if (callback) {

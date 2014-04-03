@@ -137,7 +137,7 @@
                     api.addContact(formData, function (result) {
                         modalComplete(result);
                         myTable.fnReloadAjax();
-                        $(".extra").remove();
+                        newContact.find(".extra").remove();
                     });
 
                 });
