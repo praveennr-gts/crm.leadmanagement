@@ -70,7 +70,7 @@
 </div>
 
 <script type="text/mustache-template" id="tpl_phone">
-    <div class="phone">
+    <div class="phone extra">
         <select class="uniform" data-sid="phonetype">
             <option value="0">Mobile</option>
             <option value="1">Home</option>
@@ -81,13 +81,13 @@
 </script>
 
 <script type="text/mustache-template" id="tpl_email">
-    <div class="email">
+    <div class="email extra">
         <input type="text" class="validate[custom[email]]" placeholder="Email" data-prompt-position="topLeft" data-sid="email" />
     </div>
 </script>
 
 <script type="text/mustache-template" id="tpl_address">
-    <div class="address">
+    <div class="address extra">
         <input type="text" value="{{address1}}" placeholder="Address1" data-sid="address1" />
         <input type="text" value="{{address2}}" placeholder="Address2" data-sid="address2"/>
         <div class="addressgroup">
