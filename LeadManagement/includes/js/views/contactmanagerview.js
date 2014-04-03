@@ -3,16 +3,14 @@
         el: "#mainContentView",
         initialize: function (options) {
             this.selectedContacts = [];
-            this.contactsLookup = [];
-
             this.render(options);
         },
 
         events: {
             "click #toolBar #btnAdd": "processContact",
             "click #toolBar #groupAdd": "processContactGroup",
-            "click .icheck": "toggleCheck",
-            "click #btn_checkAll": "toggleCheckAll"
+            "change .icheck": "toggleCheck",
+            "change #btn_checkAll": "toggleCheckAll"
         },
 
         render: function (options) {
@@ -20,10 +18,8 @@
             UIManager.formatView(this);
 
             var loadRowData = $.proxy(this.loadRowData, this);
-            var callback = $.proxy(function (result, fnCallback) {
-                this.contactsLookup = result;
-                fnCallback({ "aaData": result });
-            }, this);
+            var clearContact = $.proxy(this.clearContact, this);
+            var moveGroup = $.proxy(this.moveGroup, this);
 
             var oTable = this.$("#myContacts table").dataTable({
                 "bJQueryUI": false,
@@ -37,7 +33,7 @@
                 "sAjaxSource": "",
                 "fnServerData": function (sSource, aoData, fnCallback) {
                     api.getContacts({}, function (result) {
-                        callback(result, fnCallback);
+                        fnCallback({ "aaData": result });
                     });
                 },
                 "aoColumns": [
@@ -50,7 +46,7 @@
                 ],
                 "aoColumnDefs": [
                     { "bSearchable": false, "aTargets": [0, 2, 3, 4, 5] },
-                    { "bSortable": false, "aTargets": [4] },
+                    { "bSortable": false, "aTargets": [0, 4] },
                     { "sClass": "center", "aTargets": [] }
                 ],
                 "fnRowCallback": function (nRow, aData, iDisplayIndex, iDisplayIndexFull) {
@@ -71,14 +67,14 @@
                 var group = $.trim($(this).find("a").text());
 
                 if (group !== title) {
-                    window.location.hash = group;
+                    //window.location.hash = group;
                     $("#contactGroups").find(".title").text(group).show();
                     $("#contactGroups").find(".icon-group").hide();
                     $("#contactGroups").find(".icon-check").removeClass("icon-check").addClass("icon-check-empty");
                     $(this).find("i").removeClass("icon-check-empty").addClass("icon-check");
 
                     if (group == "All") {
-                        history.pushState('', document.title, window.location.pathname);
+                        //history.pushState('', document.title, window.location.pathname);
                         group = "";
                         $("#contactGroups").find(".icon-group").show();
                         $("#contactGroups").find(".title").hide();
@@ -87,7 +83,14 @@
                 }
             });
 
+            $("#moveGroup").on("click.moveGroup", 'li', function () {
+                var group = $.trim($(this).find("a").text());
+                moveGroup(group);
+            });
 
+            $("#myContacts").on("page", "table", function (e, o) {
+                clearContact(e, o);
+            });
 
             $("body").on("click.addPhone", ".btn-add-phone", function () {
                 $(this).closest(".form-group").append(Mustache.render($("#tpl_phone").html(), {})).find(".uniform").uniform();
@@ -101,6 +104,22 @@
                 $(this).closest(".form-group").append(Mustache.render($("#tpl_address").html(), {})).find(".uniform").uniform();
             });
 
+        },
+
+        clearContact: function (e, o) {
+            this.selectedContacts = [];
+            $("th:eq(0)", o.nthead).find("input").prop("checked", false);
+            $("#moveGroup").children("label").addClass("disabled");
+            $("#moveGroup").find(".dropdown-toggle").addClass("disabled");
+        },
+
+        moveGroup: function (group) {
+            var params = $.extend({ "IdContacts": this.selectedContacts }, { "ContactGroupName": group });
+            console.log(params);
+            //ajax call goes here
+
+            //end of ajax call
+            //oTable.fnReloadAjax();
         },
 
         loadRowData: function (nRow, aData) {
@@ -204,16 +223,8 @@
         toggleCheckAll: function (e) {
             var eleCheck = e.target;
             this.selectedContacts = [];
-            var that = this;
 
-            if (eleCheck.checked) {
-                $.each(this.contactsLookup, function (ind, ele) {
-                    that.selectedContacts.push(ele.IdContact);
-                });
-                $(".icheck").prop("checked", true);
-            } else
-                $(".icheck").prop('checked', false);
-
+            $(".icheck").prop("checked", eleCheck.checked).trigger("change");
             this.updateCount();
         },
 
