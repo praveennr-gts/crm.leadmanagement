@@ -38,7 +38,7 @@ namespace LeadManagement.Includes.ajax
                                                                      {
                                                                          Status = true,
                                                                          Message =
-                                                                             "Successfully unsubscribed",
+                                                                             "Successfully unsubscribed!",
                                                                          Data = null
                                                                      }
                                                                : new ProcessActionResult

@@ -2,7 +2,7 @@
     return Backbone.View.extend({
         el: "#mainContentView",
         initialize: function (options) {
-            
+
             this.render(options);
         },
         render: function (options) {
@@ -53,6 +53,7 @@
                     $(nRow).data("idlead", aData.IdLead);
                     $(nRow).data("active", aData.Active);
                     $(nRow).data("frequency", aData.Frequency);
+                    $(nRow).data("dateunsubscribed", aData.DateUnsubscribed);
 
                     $('td:eq(0)', nRow).html('<a class="btn-lead-detail" >' + aData.LeadName + '</a>');
                     $('td:eq(1)', nRow).html('<a class="btn-campaign-name editable-click" data-original-title="Change Campaign Name" >' + aData.Name + '</a>');
@@ -64,9 +65,13 @@
                     $('td:eq(5)', nRow).html(status);
 
                     var color = aData.Active ? "green" : "default";
-                    var actionhtml = "<button class='tip btn-campaign-toggle btn btn-" + color + "' title='Change Status'><i class='icon-off'></i></button><button class='tip btn btn-gold btn-campaign-filters' title='Change Campaign'><i class='icon-filter'></i></button><span id='spinner_" + aData.Id + "'/>";
-                    $('td:eq(6)', nRow).html(actionhtml);
+                    var buttonclass = (aData.DateUnsubscribed != null) ? "tip btn-campaign-reset-toggle btn btn-" : "tip btn-campaign-toggle btn btn-";
 
+                    buttonclass = buttonclass + color;
+                    var title = (aData.DateUnsubscribed != null) ? 'Reset' : 'Change Status';
+                    var actionhtml = "<button class='" + buttonclass + "' title='" + title + "'><i class='icon-off'></i></button><button class='tip btn btn-gold btn-campaign-filters' title='Change Campaign'><i class='icon-filter'></i></button><span id='spinner_" + aData.Id + "'/>";
+
+                    $('td:eq(6)', nRow).html(actionhtml);
                     $(nRow).find(".tip").tooltip("destroy").tooltip();
                 },
 
@@ -178,7 +183,38 @@
                     }
                 });
             });
+
+            table.on("click.toggleStatus", ".btn-campaign-reset-toggle", function (e) {
+                var ele = $(e.target);
+                var id = ele.closest("tr").data("id");
+                var active = ele.closest("tr").data("active");
+                var dateUnsubscribed = ele.closest("tr").data("dateunsubscribed");
+                var params = $.extend({}, { idcampaign: id, status: (!active), campaigntype: campaigntype, reset: true });
+
+                var modal = UIManager.loadModal(
+                'modal-confirm-reset',
+                { 'DateUnsubscribed': dateUnsubscribed },
+                {},
+                function (formData, modalComplete) {
+                    formData = $.extend(formData, params);
+                    api.updateCampaignStatus(formData, function (response) {
+                        if (response.Status) {
+                            UIManager.promptResult({ Status: true }, "Success Reseting Campaign Status");
+                            table.dataTable().fnReloadAjax();
+                            //TODO: question to Brian - have to explicitelly call modal.modal("hide")
+                            modal.modal("hide");
+                        } else {
+                            UIManager.promptResult({ Status: false }, "Error Reseting Campaign Status");
+                            modal.modal("hide");
+                        }
+                    });
+
+                });
+                modal.modal("show");
+
+            });
         },
+
         navigateToDetail: function (e) {
             var idlead = $(e.target).closest("tr").data("idlead");
             UIManager.navigateTo("LeadDetail", { idLead: idlead });
@@ -236,12 +272,12 @@
         addCampaign: function (e) {
             var modal = UIManager.getModal(
                     'modal-save-campaign',
-                    { "idlead": "", "mode": "", "name":""  },
+                    { "idlead": "", "mode": "", "name": "" },
                     function (formData, modalComplete) {
                         api.addLeadCampaign($.extend({}, formData), function (result) {
                             modalComplete(result);
                             this.$("#myListingSearch table").dataTable().fnReloadAjax();
-                            
+
                         });
                     }
             );

@@ -137,7 +137,7 @@
                     });
 
                     formData = $.extend(formData, { "extraInfo": extraInfo });
-
+                    console.log(formData);
                     api.addContact(formData, function (result) {
                         modalComplete(result);
                         myTable.fnReloadAjax();
