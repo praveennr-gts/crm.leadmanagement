@@ -31,6 +31,7 @@ define(["uimanager", "api", "modals/filter-listings", "backbone"], function (UIM
             $("#btn_saveCampaign").hide();
             return this;
         },
+
         events: {
             "click .icheck": "toggleCheck",
             "click .checkRow": "toggleCheckRow",
@@ -40,6 +41,7 @@ define(["uimanager", "api", "modals/filter-listings", "backbone"], function (UIM
             "click #btn_filter": "showFilterListingsWizard",
             "click .filter": "removeFilter"
         },
+
         renderBrowser: function (options) {
 
             this.$el.html(UIManager.getTemplate({ template: "listingmanager", data: options }));
@@ -260,14 +262,17 @@ define(["uimanager", "api", "modals/filter-listings", "backbone"], function (UIM
             var oTable = $("#myListings table").dataTable();
             oTable.fnReloadAjax();
         },
+
         showFilterListingsWizard: function (e) {
             if (!this.filter) this.filter = new filter("Filter Listings", {}, $("#filters"), $("<div/>").append("<i class='icon-spinner icon-spin'></i><span> Loading Filters...</span>"));
             this.filter.showModal(this.filterCallback);
         },
+
         removeFilter: function (e) {
             var filterkey = $(e.target).closest(".filter").data("filter");
             this.filter.remove(filterkey, this.filterCallback);
         },
+
         initTools: function () {
             //we are using proxy to be able to set the view's properties in the 
             //callback wich otherwise will run in window's context and will have 
@@ -285,6 +290,7 @@ define(["uimanager", "api", "modals/filter-listings", "backbone"], function (UIM
         initSaveCampaignModal: function (context) {
             UIManager.loadModal('modal-save-campaign', context);
         },
+
         addLeadCampaign: function (e) {
             var filters = $("#saveCampaignFilters").data("filters");
             var params = $("#filters").data("filters");
@@ -299,6 +305,7 @@ define(["uimanager", "api", "modals/filter-listings", "backbone"], function (UIM
             );
             modal.modal("show");
         },
+
         //FUNCTIONS RELATED TO DRIP EMAIL WIZARD
         initDripEmailWizard: function (context) {
 
@@ -420,11 +427,13 @@ define(["uimanager", "api", "modals/filter-listings", "backbone"], function (UIM
             this.updateCount();
             e.stopPropagation();
         },
+
         toggleCheckRow: function (e) {
             var nRow = $(e.target).closest("tr")[0];
             var eleCheck = $(nRow).find(".icheck");
             eleCheck.trigger("click");
         },
+
         updateCount: function () {
             $(".sel-counter").html(this.selectedListingIds.length);
             if (this.selectedListingIds.length > 0) {
