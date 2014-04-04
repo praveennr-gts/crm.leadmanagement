@@ -1,0 +1,59 @@
+﻿<div class="container">
+    <div class="row">
+      <div class="area-top clearfix">
+        <div class="pull-left header">
+          <h3 class="title"><i class="icon-phone"></i>Contact Detail</h3>
+        </div>
+      </div>
+    </div>
+</div>
+
+{{^isMobile}}
+<div class="container padded">
+    <div class="row">
+
+        <!-- Breadcrumb line -->
+        <div id="breadcrumbs">         
+            <div class="breadcrumb-button blue">
+                <span class="breadcrumb-label"><i class="icon-inbox"></i> Home</span>
+                <span class="breadcrumb-arrow"><span></span></span>
+            </div>
+      
+            <div class="breadcrumb-button">
+                <a class="nav-link" data-ref="contactmanager"><span class="breadcrumb-label"><i class="icon-phone"></i> Contacts</span></a>
+                <span class="breadcrumb-arrow"><span></span></span>
+            </div>
+
+            <div class="breadcrumb-button">
+                <span class="breadcrumb-label">
+                <i class="icon-book"></i> Contact Detail
+                </span>
+                <span class="breadcrumb-arrow"><span></span></span>
+            </div>
+        </div>
+    </div>
+</div>
+{{/isMobile}}
+
+<div class="container">
+    <div class="row">
+        <div id="toolBar" class="col-md-9 action-nav-normal action-nav-line">
+            <div class="row action-nav-row">
+                <div class="col-sm-2 action-nav-button">
+                    <a href="javascript:void(0);" id="btn_edit">                      
+                        <span>Edit Details</span>
+                    </a>
+                    <span class="triangle-button red"><i class="icon-pencil"></i></span>
+                </div>
+                <div class="col-sm-2 action-nav-button">
+                    <a href="javascript:void(0);" id="btn_delete">
+                        <span>Delete Contact</span>
+                    </a>
+                    <span class="triangle-button grey"><i class="icon-remove-sign"></i></span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container" id="dataContact"></div><!--end container-->

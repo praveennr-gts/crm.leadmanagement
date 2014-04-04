@@ -1,0 +1,95 @@
+﻿<!--User Info -->
+        <div class="box">
+            <div class="box-header">
+            <span class="title">Contact Details</span>
+            </div>
+            <div class="box-content">
+                <div id="detailContact">
+                <table cellpadding="0" cellspacing="0" border="0" class="dataTable">
+                    <tbody>
+                        <tr>
+                            <td><div>Name</div></td>
+                            <td><div>{{Name}}</div></td>
+                        </tr>
+                        <tr>
+                            <td><div>Email</div></td>
+                            <td><div>{{Email}}</div>
+							{{#ExtraInfoEmails}}
+								<div>{{email}}</div>
+                            {{/ExtraInfoEmails}}
+							</td>
+                        </tr>
+                        <tr>
+                            <td><div>Phone</div></td>
+                            <td><div>{{Phone}}</div>
+                            {{#ExtraInfoPhones}}
+								<div>{{phonetype}}: {{phonenumber}}</div>
+                            {{/ExtraInfoPhones}}
+							</td>
+                        </tr>
+                        <tr>
+                            <td><div>Date Created</div></td>
+                            <td><div>{{DateCreated}}</div></td>
+                        </tr>
+                        <tr>
+                            <td><div>Status</div></td>
+                            <td><div>{{#Active}}Active{{/Active}}{{^Active}}Inactive{{/Active}}</div></td>
+                        </tr>
+                        <tr>
+                            <td><div>Agent Name</div></td>
+                            <td><div>{{AgentName}}</div></td>
+                        </tr>
+                        <tr>
+                            <td><div>Group</div></td>
+                            <td><div>{{ContactGroupName}}</div></td>
+                        </tr>
+						{{#ExtraInfoAddresses}}
+                        <tr>
+                            <td><div>Address</div></td>
+                            <td>{{#address1}}Address1:<div>{{address1}}</div>{{/address1}}
+                                {{#address2}}Address2:<div>{{address2}}</div>{{/address2}}
+                                {{#city}}<div>City:{{city}}</div>{{/city}}
+                                {{#state}}<div>State:{{state}}</div>{{/state}}
+								{{#zip}}<div>Zip:{{zip}}</div>{{/zip}}
+							</td>
+                        </tr>
+						{{/ExtraInfoAddresses}}
+                    </tbody>
+                </table>
+            </div>
+            </div>
+    </div>
+  
+{{=<% %>=}}
+<script type="text/mustache-template" id="tpl_phone">
+    <div class="phone extra">
+        <select class="uniform" data-sid="phonetype">
+            <option value="0" {{#ptSelected}}0{{/ptSelected}}>Mobile</option>
+            <option value="1" {{#ptSelected}}1{{/ptSelected}}>Home</option>
+            <option value="2" {{#ptSelected}}2{{/ptSelected}}>Work</option>
+        </select>
+        <input type="text" class="phonenumber" placeholder="Phone" data-sid="phonenumber" value="{{phonenumber}}" />
+    </div>	
+</script>
+<script type="text/mustache-template" id="tpl_email">
+    <div class="email extra">
+        <input type="text" class="validate[custom[email]]" placeholder="Email" data-prompt-position="topLeft" data-sid="email" value="{{email}}" />
+    </div>
+</script>
+<script type="text/mustache-template" id="tpl_address">
+    <div class="address extra">
+        <input type="text" value="{{address1}}" placeholder="Address1" data-sid="address1" />
+        <input type="text" value="{{address2}}" placeholder="Address2" data-sid="address2" />
+        <div class="addressgroup">
+            <input type="text" value="{{city}}" placeholder="City" data-sid="city"/>
+            <select class="uniform" data-sid="state"> 
+                <option value="">State</option>
+                {{#states}}
+                <option value={{state}}>{{state}}</option>
+                {{/states}}
+            </select>
+            <input type="text" class="zip" value="{{zip}}" placeholder="Zip" data-sid="zip"/>
+        </div>
+    </div>
+</script>
+<%={{ }}=%>
