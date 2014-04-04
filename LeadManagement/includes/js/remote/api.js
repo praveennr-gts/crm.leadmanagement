@@ -137,6 +137,10 @@ define(['module'], function (module) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/contacts.aspx", "ViewAllGroups", params, callback);
     };
+    api.moveContactGroup = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/contacts.aspx", "MoveContactGroup", params, callback);
+    };
     api.addContactGroup = function (formData, callback) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/contacts.aspx", "AddContactGroup", params, callback);

@@ -329,13 +329,21 @@ namespace Gabriels.CRM.LeadManagement
                                                                   UserType == UserType.Agent ? IdUser : null);
                         return new ProcessActionResult { Status = status, Message = (status) ? "New contact has been created" : "Error creating group" };
                     #endregion
+                        #region Case "MoveContactGroup"
+                        case PageAction.MoveContactGroup:
+                        status = ContactController.MoveContactGroup(Parameters.GetString("IdContacts"),
+                                                                  Parameters.GetString("IdContactGroup"));
+                        return new ProcessActionResult { Status = status, Message = (status) ? "Success Moving Contact to Group" : "Error Moving Contact to Group" };
+
+                        #endregion
+
                 }
 
             }
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(new CRMException("ProcessAction Agent ", ex));
-                return new ProcessActionResult() { Status = false, Message = "Error Processing Action" };
+                ExceptionLogger.LogException(new CRMException(String.Format("ProcessAction [{0}] - Parameters [{1}]", Enum.GetName(typeof(PageAction), Action), LeadManagementHelper.Serialize(Parameters)), ex));
+                return new ProcessActionResult() { Status = false, Message = "Error Processing Action"  };
             }
             return new ProcessActionResult() { Status = false, Message = "" };
         }

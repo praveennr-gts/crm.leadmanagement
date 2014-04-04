@@ -30,6 +30,7 @@ namespace LeadManagement.Includes.ajax{
                         break;
                     case PageAction.AddContactGroup:
                     case PageAction.AddContact:
+                    case PageAction.MoveContactGroup:
                         {
                             ProcessActionResult actionResult = curLoginUser.ProcessAction(Action, ActionParameters);
                             returnValue = LeadManagementHelper.Serialize(actionResult);

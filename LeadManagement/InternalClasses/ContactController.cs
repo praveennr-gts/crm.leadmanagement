@@ -155,5 +155,31 @@ namespace Gabriels.CRM.LeadManagement
             }
         #endregion
 
+        #region Update Contact
+            public static bool MoveContactGroup(string IdContacts, string IdContactGroup)
+        {
+            SqlParameter[] parameters = new SqlParameter[]
+                                            {
+                                                new SqlParameter("@IdContactGroup", IdContactGroup),
+                                                new SqlParameter("@IdContacts", IdContacts)
+                                                
+                                            };
+            try
+            {
+                int rowsAffected = 0;
+                DbHelperSQL.RunProcedure("usp_CRM_MoveContactGroup", parameters, out rowsAffected);
+                return (rowsAffected > 0);
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("UpdateContact IdContac {0} Move to Group {1} ", IdContacts, IdContactGroup), ex));
+            }
+            return false;
+        }
+        #endregion
+
+        #region Helper Methods
+
+        #endregion
     }
 }

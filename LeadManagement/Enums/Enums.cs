@@ -67,6 +67,7 @@
         AddContact,
 
         Update,
+        MoveContactGroup,
         UpdateCampaignFilters, 
         UpdateCampaignStatus,
         UpdateCampaignFrequency,

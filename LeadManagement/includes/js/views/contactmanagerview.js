@@ -119,6 +119,13 @@
             console.log(params);
             //ajax call goes here
 
+            //TODO: Yan we need to make sure we are passing a string of coma-sep. ids for IdContacts and second parameter must be an id IdContactGroup
+            //TODO: this is an example
+            api.moveContactGroup({ "IdContacts": "19105,19106", "IdContactGroup": "2" }, function (result) {
+                console.log(result.Status);
+            });
+
+
             //end of ajax call
             //oTable.fnReloadAjax();
         },
@@ -134,14 +141,14 @@
             $('td:eq(0)', nRow).html('<input type="checkbox"' + checked + ' class="icheck" id="' + aData.IdContact + '"/>');
             $('td:eq(4)', nRow).html(displayPhoneFormatter(aData.Phone) + "<a class='edit' data-id=" + aData.IdContact + ">--EDIT--</a>");
         },
-        
+
         editContact: function (e) {
             var id = $(e.target).data("id");
             api.getContact({ idcontact: id }, function (result) {
                 var extraInfo = [];
                 if (result.ExtraInfo)
                     extraInfo = JSON.parse(result.ExtraInfo);
-                
+
                 var modal = UIManager.getModal(
                 'modal-contact',
                 { "Name": result.Name, "Email": result.Email, "Phone": result.Phone, "IdContactGroup": result.IdContactGroup },
@@ -175,7 +182,7 @@
                     var template = $("#tpl_" + ele.control).text();
                     var html = Mustache.render(template, ele);
                     console.log(html);
-                    $(".form-group-"+ ele.control).append(html).find(".uniform").uniform();
+                    $(".form-group-" + ele.control).append(html).find(".uniform").uniform();
 
                 });
 
