@@ -183,7 +183,11 @@
                 //$(".form-group-" + ele.control).append(html).find(".uniform").uniform();
 
             });
-
+            //if address is not set lets display by default
+            if(modal.find(".address").length == 0) {
+                modal.find(".btn-add[data-field='address']").trigger("click");
+            }
+            
             modal.modal("show");
 
 
