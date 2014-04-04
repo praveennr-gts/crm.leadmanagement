@@ -63,22 +63,22 @@
             this.initGroups();
             UIManager.loadModal('modal-contactgroup', { "title": "Add Contact Group" });
 
+            /* Filter & Move Groups */
             $("#contactGroups").on('click.toggleGroup', 'li', function (e) {
-                var title = $.trim($("#contactGroups").find(".title").text());
+                var contactGroups = $("#contactGroups");
+                var title = $.trim(contactGroups.find(".title").text());
                 var group = $.trim($(this).find("a").text());
 
                 if (group !== title) {
-                    //window.location.hash = group;
-                    $("#contactGroups").find(".title").text(group).show();
-                    $("#contactGroups").find(".icon-group").hide();
-                    $("#contactGroups").find(".icon-check").removeClass("icon-check").addClass("icon-check-empty");
+                    contactGroups.find(".title").text(group).show();
+                    contactGroups.find(".icon-group").hide();
+                    contactGroups.find(".icon-check").removeClass("icon-check").addClass("icon-check-empty");
                     $(this).find("i").removeClass("icon-check-empty").addClass("icon-check");
 
                     if (group == "All") {
-                        //history.pushState('', document.title, window.location.pathname);
                         group = "";
-                        $("#contactGroups").find(".icon-group").show();
-                        $("#contactGroups").find(".title").hide();
+                        contactGroups.find(".icon-group").show();
+                        contactGroups.find(".title").hide();
                     }
                     oTable.fnFilter(group, 2);
                 }
@@ -89,27 +89,50 @@
                 moveGroup(group);
             });
 
-            $("#myContacts").on("page", "table", function (e, o) {
-                clearContact(e, o);
+            $("#myContacts").on("page", "table", function (eve, obj) {
+                clearContact(eve, obj);
+            });
+            /* End of Filter & Move Groups */
+
+            /* Add & Delete Contact Fields */
+            $("body").on("click.addMode", ".btn-add", function () {
+                var form = $(this).closest(".form-group");
+                var template = "#tpl_" + $(this).data("field");
+                form.append(Mustache.render($(template).html(), {})).find(".uniform").uniform();
+                if (form.hasClass("deleting")) {
+                    form.find(".icon-remove-sign").show();
+                    form.find(".edit").css("width", "90%");
+                }
             });
 
-            $("body").on("click.addPhone", ".btn-add-phone", function () {
-                $(this).closest(".form-group").append(Mustache.render($("#tpl_phone").html(), {})).find(".uniform").uniform();
+            $("body").on("click.deleteMode", ".btn-delete", function () {
+                var form = $(this).closest(".form-group");
+                if (form.has(".extra").length > 0) {
+                    if (!form.hasClass("deleting")) {
+                        $(this).removeClass("btn-red").addClass("btn-green").find("i").removeClass("icon-minus").addClass("icon-ok");
+                        form.addClass("deleting").find(".icon-remove-sign").show();
+                        form.find(".edit").css("width", "90%");
+                    } else {
+                        $(this).removeClass("btn-green").addClass("btn-red").find("i").removeClass("icon-ok").addClass("icon-minus");
+                        form.removeClass("deleting").find(".icon-remove-sign").hide();
+                        form.find(".edit").css("width", "100%");
+                    }
+                }
             });
 
-            $("body").on("click.addEmail", ".btn-add-email", function () {
-                $(this).closest(".form-group").append(Mustache.render($("#tpl_email").html(), {}));
-            });
+            $("body").on("click.deleteCell", ".icon-remove-sign", function () {
+                var form = $(this).closest(".form-group");
+                if (form.find(".extra").length == 1)
+                    form.removeClass("deleting").find(".btn-delete").removeClass("btn-green").addClass("btn-red").find("i").removeClass("icon-ok").addClass("icon-minus");
 
-            $("body").on("click.addAddress", ".btn-add-address", function () {
-                $(this).closest(".form-group").append(Mustache.render($("#tpl_address").html(), {})).find(".uniform").uniform();
+                $(this).closest(".extra").remove();
             });
-
+            /* End of Add & Delete Contact Fields */
         },
 
-        clearContact: function (e, o) {
+        clearContact: function (eve, obj) {
             this.selectedContacts = [];
-            $("th:eq(0)", o.nthead).find("input").prop("checked", false);
+            $("th:eq(0)", obj.nthead).find("input").prop("checked", false);
             $("#moveGroup").children("label").addClass("disabled");
             $("#moveGroup").find(".dropdown-toggle").addClass("disabled");
         },

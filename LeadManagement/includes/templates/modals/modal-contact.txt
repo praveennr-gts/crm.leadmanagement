@@ -34,10 +34,10 @@
                             <div class="form-group">
                                 <div class="addfield">
                                     <label>Phone:</label>
-                                    <button class="btn btn-xs btn-blue btn-add-phone"><i class="icon-plus"></i></button>
+                                    <button class="btn btn-xs btn-red btn-delete"><i class="icon-minus"></i></button>
+                                    <button class="btn btn-xs btn-blue btn-add" data-field="phone"><i class="icon-plus"></i></button>
                                 </div>
                                 <input type="text" name="Phone" placeholder="Your phone number" />
-								<div class="form-group-phone"></div>
                             </div>
 							
                         </div>
@@ -46,10 +46,10 @@
                             <div class="form-group">
                                 <div class="addfield">
                                     <label>Email:</label>
-                                    <button class="btn btn-xs btn-blue btn-add-email"><i class="icon-plus"></i></button>
+                                    <button class="btn btn-xs btn-red btn-delete"><i class="icon-minus"></i></button>
+                                    <button class="btn btn-xs btn-blue btn-add" data-field="email"><i class="icon-plus"></i></button>
                                 </div>
                                 <input type="email" placeholder="Your email" name="Email" class="validate[required,custom[email]]" data-prompt-position="topLeft" data-errormessage-value-missing="Your email is required!" />   
-                            <div class="form-group-email"></div>
 							</div>         
                         </div>
                     </div>
@@ -61,9 +61,9 @@
                             <div class="form-group">
                                 <div class="addfield">
                                     <label>Address:</label>
-                                    <button class="btn btn-xs btn-blue btn-add-address"><i class="icon-plus"></i></button>
+                                    <button class="btn btn-xs btn-red btn-delete"><i class="icon-minus"></i></button>
+                                    <button class="btn btn-xs btn-blue btn-add" data-field="address"><i class="icon-plus"></i></button>
                                 </div>
-								<div class="form-group-address"></div>
                             </div>
                         </div>
                     </div>             

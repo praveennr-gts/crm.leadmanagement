@@ -70,35 +70,44 @@
 </div>
 {{=<% %>=}}
     <script type="text/mustache-template" id="tpl_phone">
-    <div class="phone extra">
-        <select class="uniform" data-sid="phonetype">
-            <option value="0" >Mobile</option>
-            <option value="1" >Home</option>
-            <option value="2" >Work</option>
-        </select>
-        <input type="text" class="phonenumber" placeholder="Phone" data-sid="phonenumber" value="{{phonenumber}}" />
-    </div>
-</script>
-
-    <script type="text/mustache-template" id="tpl_email">
-    <div class="email extra">
-        <input type="text" class="validate[custom[email]]" placeholder="Email" data-prompt-position="topLeft" data-sid="email" value="{{email}}" />
-    </div>
-</script>
-
-    <script type="text/mustache-template" id="tpl_address">
-    <div class="address extra">
-        <input type="text" value="{{address1}}" placeholder="Address1" data-sid="address1" />
-        <input type="text" value="{{address2}}" placeholder="Address2" data-sid="address2"/>
-        <div class="addressgroup">
-            <input type="text" value="{{city}}" placeholder="City" data-sid="city"/>
-            <select class="uniform" data-sid="state"> 
-                <option value="">State</option>
-                {{#states}}
-                <option value={{state}}>{{state}}</option>
-                {{/states}}
+    <div class="phone extra clearfix">
+        <i class="icon-remove-sign"></i>
+        <div class="edit">
+            <select class="uniform" data-sid="phonetype">
+                <option value="0" >Mobile</option>
+                <option value="1" >Home</option>
+                <option value="2" >Work</option>
             </select>
-            <input type="text" class="zip" value="{{zip}}" placeholder="Zip" data-sid="zip"/>
+            <input type="text" class="phonenumber" placeholder="Phone" data-sid="phonenumber" value="{{phonenumber}}" />
+        </div>
+    </div>
+</script>
+
+<script type="text/mustache-template" id="tpl_email">
+    <div class="email extra clearfix">
+        <i class="icon-remove-sign"></i>
+        <div class="edit">
+            <input type="text" class="validate[custom[email]]" placeholder="Email" data-prompt-position="topLeft" data-sid="email" value="{{email}}" />
+        </div>
+    </div>
+</script>
+
+<script type="text/mustache-template" id="tpl_address">
+    <div class="address extra clearfix">
+        <i class="icon-remove-sign"></i>
+        <div class="edit">
+            <input type="text" value="{{address1}}" placeholder="Address1" data-sid="address1" />
+            <input type="text" value="{{address2}}" placeholder="Address2" data-sid="address2"/>
+            <div class="addressgroup">
+                <input type="text" value="{{city}}" placeholder="City" data-sid="city"/>
+                <select class="uniform" data-sid="state"> 
+                    <option value="">State</option>
+                    {{#states}}
+                    <option value={{state}}>{{state}}</option>
+                    {{/states}}
+                </select>
+                <input type="text" class="zip" value="{{zip}}" placeholder="Zip" data-sid="zip"/>
+            </div>
         </div>
     </div>
 </script>

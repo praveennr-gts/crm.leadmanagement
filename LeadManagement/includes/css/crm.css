@@ -246,13 +246,16 @@
 #contactGroups > div, #moveGroup > div { float: left; }
 
 #contactDetails .addfield { margin-bottom: 5px; }
-#contactDetails .addfield > button { float: right; display: inline; }
-#contactDetails .phone, #contactDetails .address > *, #contactDetails .addressgroup, #contactDetails .email { margin-top: 5px; }
+#contactDetails .addfield > button { float: right; display: inline; margin-left: 3px; }
+#contactDetails .phone, #contactDetails .address .edit > *, #contactDetails .email { margin-top: 5px; }
 #contactDetails .phone .selector { width: 35%; }
-#contactDetails .phonenumber { width: 60%; float: right; }
+#contactDetails .phonenumber { width: 63%; float: right; }
 #contactDetails .address { margin-top: 10px; }
-#contactDetails .addressgroup > * { width: 30%; margin-right: 9px; }
+#contactDetails .addressgroup > * { width: 31%; margin-right: 2px; }
 #contactDetails .addressgroup .zip { margin-right: 0; }
+#contactDetails .icon-remove-sign { display: none; float: left; display: none; color: #B95D5D; margin-top: 3px; font-size: 18px; cursor: pointer; }
+#contactDetails .edit { width: 100%; float: right; }
+
 
 #moveGroup label.disabled { opacity: 0.65; }
 
