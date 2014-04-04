@@ -85,8 +85,8 @@
             });
 
             $("#moveGroup").on("click.moveGroup", 'li', function () {
-                var group = $.trim($(this).find("a").text());
-                moveGroup(group);
+                var IdContactGroup = $.trim($(this).find("a").data("status"));
+                moveGroup(IdContactGroup);
             });
 
             $("#myContacts").on("page", "table", function (eve, obj) {
@@ -137,20 +137,20 @@
             $("#moveGroup").find(".dropdown-toggle").addClass("disabled");
         },
 
-        moveGroup: function (group) {
-            var params = $.extend({ "IdContacts": this.selectedContacts }, { "ContactGroupName": group });
-            console.log(params);
-            //ajax call goes here
+        moveGroup: function (IdContactGroup) {
+            var myTable = $("#myContacts table").dataTable();
+            var params = $.extend({ "IdContacts": this.selectedContacts.join(",") }, { "IdContactGroup": IdContactGroup });
 
-            //TODO: Yan we need to make sure we are passing a string of coma-sep. ids for IdContacts and second parameter must be an id IdContactGroup
-            //TODO: this is an example
-            api.moveContactGroup({ "IdContacts": "19105,19106", "IdContactGroup": "2" }, function (result) {
-                console.log(result.Status);
+            var callback = $.proxy(function () {
+                this.selectedContacts = [];
+                this.updateCount();
+            }, this);
+
+            api.moveContactGroup(params, function (result) {
+                myTable.fnReloadAjax();
+                $(".icheck").prop("checked", false).trigger("change");
+                callback();
             });
-
-
-            //end of ajax call
-            //oTable.fnReloadAjax();
         },
 
         loadRowData: function (nRow, aData) {
@@ -165,6 +165,7 @@
             $('td:eq(4)', nRow).html(displayPhoneFormatter(aData.Phone) + "<a class='edit' data-id=" + aData.IdContact + ">--EDIT--</a>");
         },
 
+        //Todo: refactor funtion editContact & processContact
         editContact: function (e) {
             var id = $(e.target).data("id");
             api.getContact({ idcontact: id }, function (result) {
@@ -214,6 +215,7 @@
 
             });
         },
+
         processContact: function () {
             var myTable = $("#myContacts table").dataTable();
             var modal = UIManager.getModal(
@@ -246,6 +248,8 @@
                 });
 
             modal.modal("show");
+
+            modal.find(".btn-add[data-field='address']").trigger("click");
         },
 
         initGroups: function () {
