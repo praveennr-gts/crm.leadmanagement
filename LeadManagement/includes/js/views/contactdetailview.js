@@ -179,7 +179,8 @@
 
                 var template = $("#tpl_" + ele.control).text();
                 var html = Mustache.render(template, ele);
-                $(".form-group-" + ele.control).append(html).find(".uniform").uniform();
+                modal.find(".btn-add[data-field='" + ele.control + "']").closest(".form-group").append(html).find(".uniform").uniform();
+                //$(".form-group-" + ele.control).append(html).find(".uniform").uniform();
 
             });
 
