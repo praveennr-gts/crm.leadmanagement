@@ -69,6 +69,10 @@ namespace Gabriels.CRM.LeadManagement
         public bool Active { get; set; }
 
 
+        public bool Valid
+        {
+            get { return IdContact  > 0; }
+        }
         /// <summary>
         /// used to instantiate Lead and Contact
         /// </summary>

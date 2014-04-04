@@ -1,6 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
-
+using System.Net;
 using Gabriels.CRM.LeadManagement;
 
 namespace LeadManagement.Includes.ajax{
@@ -21,6 +21,18 @@ namespace LeadManagement.Includes.ajax{
                     case PageAction.Detail:
                         {
                             Contact contact = curLoginUser.GetContact(ActionParameters.GetInt("idcontact"));
+                            if (!contact.Valid)
+                            {
+                                HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized lead");
+                            }
+
+                            List<KeyValuePair<string, string>> myagents = curLoginUser.Agents;
+
+                            
+                                KeyValuePair<string, string> kvpIdName =
+                                    LeadManagementHelper.AgentLookupById(curLoginUser.Agents, contact.IdAgent);
+
+                                contact.AgentName = kvpIdName.Value;
                             returnValue = LeadManagementHelper.Serialize(contact);
                             break;
                         }
@@ -28,10 +40,20 @@ namespace LeadManagement.Includes.ajax{
                         List<KeyValuePair<int, string>> groups = curLoginUser.GetContactGroups();
                         returnValue = LeadManagementHelper.Serialize(groups.ToArray());
                         break;
-                    case PageAction.AddContactGroup:
                     case PageAction.AddContact:
                     case PageAction.MoveContactGroup:
+                    case PageAction.UpdateContact:
+                    case PageAction.DeleteContact:
+                    case PageAction.AddContactGroup:
                         {
+                            if(ActionParameters.GetInt("idcontact") > 0)
+                            {
+                                Contact contact = curLoginUser.GetContact(ActionParameters.GetInt("idcontact"));
+                                if (!contact.Valid)
+                                {
+                                    HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized lead");
+                                }
+                            }
                             ProcessActionResult actionResult = curLoginUser.ProcessAction(Action, ActionParameters);
                             returnValue = LeadManagementHelper.Serialize(actionResult);
                            

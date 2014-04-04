@@ -37,7 +37,7 @@ namespace Gabriels.CRM.LeadManagement
         public Activity[] Activities { get; set; }
         public ContactListing[] ContactListings { get; set; }
 
-        public bool Valid
+        public new bool Valid
         {
             get { return IdLead > 0; }
         }

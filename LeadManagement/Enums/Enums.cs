@@ -50,10 +50,20 @@
         GetAccounts,
 
         ViewAll,
+        ViewAllGroups,
         Detail,
-        DeleteLead, 
+
+
+        DeleteLead,
+        DeleteContact,
 
         UpdateProfile,
+        UpdateContact,
+        Update,
+        UpdateCampaignFilters,
+        UpdateCampaignStatus,
+        UpdateCampaignFrequency,
+        UpdateCampaignName,
 
         GetSearchFilters,
         GetSuggest,
@@ -63,15 +73,11 @@
         AddLeadNotes,
         AddLeadCampaign,
         AddContactGroup,
-        ViewAllGroups,
+      
         AddContact,
 
-        Update,
+    
         MoveContactGroup,
-        UpdateCampaignFilters, 
-        UpdateCampaignStatus,
-        UpdateCampaignFrequency,
-        UpdateCampaignName,
         CreateLead,
 
         

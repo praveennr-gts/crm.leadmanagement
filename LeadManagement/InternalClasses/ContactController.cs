@@ -143,7 +143,6 @@ namespace Gabriels.CRM.LeadManagement
                         {
                             DataRow record = rows[0];
                             return new Contact(record);
-
                         }
                     }
                 }
@@ -178,8 +177,54 @@ namespace Gabriels.CRM.LeadManagement
         }
         #endregion
 
-        #region Helper Methods
-
+        #region Update Contact
+        public static bool UpdateContact(int IdContact, int IdContactGroup, string Name, string Email, string Phone, string ExtraInfo, string Active = null)
+        {
+             
+            SqlParameter[] parameters = new SqlParameter[]
+                                            {
+                                                new SqlParameter("@IdContactGroup", IdContactGroup),
+                                                new SqlParameter("@IdContact", IdContact),
+                                                new SqlParameter("@Name", Name),
+                                                new SqlParameter("@Email", Email),
+                                                new SqlParameter("@Phone", Phone),
+                                                new SqlParameter("@ExtraInfo", ExtraInfo),
+                                                new SqlParameter("@ACTIVE", String.IsNullOrEmpty(Active) ? null : Convert.ToBoolean(Active) ? "Y" : "N")
+                                            };
+            try
+            {
+                int rowsAffected = 0;
+                DbHelperSQL.RunProcedure("usp_CRM_UpdateContact", parameters, out rowsAffected);
+                return (rowsAffected > 0);
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("UpdateContact IdContact {0}", IdContact), ex));
+            }
+            return false;
+        }
         #endregion
+
+        #region Delete Contact
+        public static bool DeleteContact(int IdContact)
+        {
+            SqlParameter[] parameters = new SqlParameter[]
+                                            {
+                                                new SqlParameter("@IdContact", IdContact)
+                                            };
+            try
+            {
+                int rowsAffected = 0;
+                DbHelperSQL.RunProcedure("usp_DeleteContact", parameters, out rowsAffected);
+                return (rowsAffected > 0);
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("UpdateContact IdContact {0}", IdContact), ex));
+            }
+            return false;
+        }
+        #endregion
+
     }
 }

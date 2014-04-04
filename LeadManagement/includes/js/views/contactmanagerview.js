@@ -11,7 +11,7 @@
             "click #toolBar #groupAdd": "processContactGroup",
             "change .icheck": "toggleCheck",
             "change #btn_checkAll": "toggleCheckAll",
-            "click .edit": 'editContact'
+            "click .btn-contact-detail": "navigateToDetail"
         },
 
         render: function (options) {
@@ -39,10 +39,10 @@
                 },
                 "aoColumns": [
                     { "mData": null, "sWidth": "40px" },
-                    { "mData": "Name", "sWidth": "160px" },
-                    { "mData": "ContactGroupName", "sWidth": "130px" },
+                    { "mData": null },
+                    { "mData": "ContactGroupName" },
                     { "mData": "Email" },
-                    { "mData": null, "sWidth": "170px" },
+                    { "mData": null },
                     { "mData": null, "sWidth": "95px" }
                 ],
                 "aoColumnDefs": [
@@ -130,6 +130,11 @@
             /* End of Add & Delete Contact Fields */
         },
 
+        navigateToDetail: function (e) {
+            var id = $(e.target).data("id");
+            console.log(id);
+            UIManager.navigateTo("ContactDetail", { idContact: id });
+        },
         clearContact: function (eve, obj) {
             this.selectedContacts = [];
             $("th:eq(0)", obj.nthead).find("input").prop("checked", false);
@@ -162,7 +167,8 @@
             }
 
             $('td:eq(0)', nRow).html('<input type="checkbox"' + checked + ' class="icheck" id="' + aData.IdContact + '"/>');
-            $('td:eq(4)', nRow).html(displayPhoneFormatter(aData.Phone) + "<a class='edit' data-id=" + aData.IdContact + ">--EDIT--</a>");
+            $('td:eq(1)', nRow).html('<a href="javascript:void(0);" data-id="' + aData.IdContact + '" class="btn-contact-detail">' + aData.Name + '</a>');
+	    $('td:eq(4)', nRow).html(displayPhoneFormatter(aData.Phone));
 
             var actionhtml = "<button class='tip btn btn-blue' title='Edit'><i class='icon-edit'></i></button><button class='tip btn btn-red' title='Delete'><i class='icon-remove'></i></button><span id='spinner_" + aData.IdContact + "'/>";
 
@@ -170,58 +176,7 @@
             $(nRow).find(".tip").tooltip("destroy").tooltip();
         },
 
-        //Todo: refactor funtion editContact & processContact
-        editContact: function (e) {
-            var id = $(e.target).data("id");
-            api.getContact({ idcontact: id }, function (result) {
-                var extraInfo = [];
-                if (result.ExtraInfo)
-                    extraInfo = JSON.parse(result.ExtraInfo);
-
-                var modal = UIManager.getModal(
-                'modal-contact',
-                { "Name": result.Name, "Email": result.Email, "Phone": result.Phone, "IdContactGroup": result.IdContactGroup },
-                function (formData, modalComplete) {
-                    var newContact = $("#contactDetails");
-
-                    newContact.find(".phone").each(function () {
-                        extraInfo.push($.extend($(this).serializeObjectById(), { "control": "phone" }));
-                    });
-
-                    newContact.find(".email").each(function () {
-                        extraInfo.push($.extend($(this).serializeObjectById(), { "control": "email" }));
-                    });
-
-                    newContact.find(".address").each(function () {
-                        extraInfo.push($.extend($(this).serializeObjectById(), { "control": "address" }));
-                    });
-
-                    formData = $.extend(formData, { "extraInfo": extraInfo });
-                    console.log(formData);
-                    //here we should call editContact from api and proceed
-
-                });
-
-
-                $.each(extraInfo, function (ind, ele) {
-                    //                    ele.selected = function () {
-                    //                        if (this.value == 0) return " selected ";
-                    //                        return "";
-                    //                    };
-                    var template = $("#tpl_" + ele.control).text();
-                    var html = Mustache.render(template, ele);
-                    console.log(html);
-                    $(".form-group-" + ele.control).append(html).find(".uniform").uniform();
-
-                });
-
-
-                modal.modal("show");
-
-            });
-        },
-
-        processContact: function () {
+       processContact: function () {
             var myTable = $("#myContacts table").dataTable();
             var modal = UIManager.getModal(
                 'modal-contact',

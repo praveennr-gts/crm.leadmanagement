@@ -93,6 +93,7 @@
     <Content Include="Includes\js\remote\browser.js" />
     <Content Include="Includes\js\remote\mobile.js" />
     <Content Include="Includes\js\views\campaignmanagerview.js" />
+    <Content Include="Includes\js\views\contactdetailview.js" />
     <Content Include="Includes\js\views\contactmanagerview.js" />
     <Content Include="Includes\js\views\dashboardview.js" />
     <Content Include="Includes\js\views\homeview.js" />
@@ -124,9 +125,11 @@
     <Content Include="Includes\splash\Default-Portrait%402x~ipad.png" />
     <Content Include="Includes\splash\Default-Portrait~ipad.png" />
     <Content Include="Includes\splash\Default~iphone.png" />
+    <Content Include="Includes\templates\contactdetail.txt" />
     <Content Include="Includes\templates\campaignmanager.txt" />
     <Content Include="Includes\templates\master_android.txt" />
     <Content Include="Includes\templates\master_ios.txt" />
+    <Content Include="Includes\templates\misc\contact.txt" />
     <Content Include="Includes\templates\misc\leadstatuscount.txt" />
     <Content Include="Includes\templates\misc\confirmselected.txt" />
     <Content Include="Includes\templates\contactmanager.txt" />
@@ -256,7 +259,6 @@
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />
-    <Folder Include="Uploads\" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\LeadCore\LeadCore.csproj">
@@ -288,25 +290,25 @@
     <Content Include="RequestHandler.ashx" />
   </ItemGroup>
   <ItemGroup>
-    <Content Include="InternalTemplates\DripEmailTemplate_Default.nustache">
+    <Content Include="Uploads\InternalTemplates\DripEmailTemplate_Default.nustache">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
-    <Content Include="InternalTemplates\DripEmailTemplate_ForRent.nustache">
+    <Content Include="Uploads\InternalTemplates\DripEmailTemplate_ForRent.nustache">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
-    <Content Include="InternalTemplates\DripEmailTemplate_ForSale.nustache">
+    <Content Include="Uploads\InternalTemplates\DripEmailTemplate_ForSale.nustache">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
-    <Content Include="InternalTemplates\DripEmailTemplate_JustListed.nustache">
+    <Content Include="Uploads\InternalTemplates\DripEmailTemplate_JustListed.nustache">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
-    <Content Include="InternalTemplates\DripEmailTemplate_OpenHouse.nustache">
+    <Content Include="Uploads\InternalTemplates\DripEmailTemplate_OpenHouse.nustache">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
-    <Content Include="InternalTemplates\DripEmailTemplate_PriceReduced.nustache">
+    <Content Include="Uploads\InternalTemplates\DripEmailTemplate_PriceReduced.nustache">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
-    <Content Include="InternalTemplates\SignUpConfirmation.nustache">
+    <Content Include="Uploads\InternalTemplates\SignUpConfirmation.nustache">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
   </ItemGroup>
@@ -319,7 +321,7 @@
     <Content Include="UploadHandler.ashx" />
   </ItemGroup>
   <ItemGroup>
-    <None Include="InternalTemplates\SupportFeedbackTemplate.nustache" />
+    <None Include="Uploads\InternalTemplates\SupportFeedbackTemplate.nustache" />
   </ItemGroup>
   <Import Project="$(MSBuildBinPath)\Microsoft.CSharp.targets" />
   <Import Project="$(MSBuildExtensionsPath32)\Microsoft\VisualStudio\v10.0\WebApplications\Microsoft.WebApplication.targets" />

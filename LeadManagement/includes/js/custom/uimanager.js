@@ -135,6 +135,8 @@
         } else {
             if ("idLead" in params)
                 window.location = "/" + view + "/" + params.idLead;
+            else if ("idContact" in params)
+                window.location = "/" + view + "/" + params.idContact;
             else if ("status" in params)
                 window.location = "/" + view + "#" + params.status;
             else

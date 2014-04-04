@@ -329,13 +329,31 @@ namespace Gabriels.CRM.LeadManagement
                                                                   UserType == UserType.Agent ? IdUser : null);
                         return new ProcessActionResult { Status = status, Message = (status) ? "New contact has been created" : "Error creating group" };
                     #endregion
-                        #region Case "MoveContactGroup"
+                    #region Case "MoveContactGroup"
                         case PageAction.MoveContactGroup:
                         status = ContactController.MoveContactGroup(Parameters.GetString("IdContacts"),
                                                                   Parameters.GetString("IdContactGroup"));
                         return new ProcessActionResult { Status = status, Message = (status) ? "Success Moving Contact to Group" : "Error Moving Contact to Group" };
 
-                        #endregion
+                    #endregion
+                    #region Case "UpdatedContact"
+                    case PageAction.UpdateContact:
+                         status = ContactController.UpdateContact(Parameters.GetInt("IdContact"),
+                                                                  Parameters.GetInt("IdContactGroup"),
+                                                                  Parameters.GetString("Name"),
+                                                                  Parameters.GetString("Email"),
+                                                                  Parameters.GetString("Phone"),
+                                                                  Parameters.GetString("ExtraInfo"),
+                                                                  Parameters.GetString("Active"));
+                        return new ProcessActionResult { Status = status, Message = (status) ? "Success Moving Contact to Group" : "Error Moving Contact to Group" };
+
+                    #endregion
+                    #region Case Delete Contact
+
+                    case PageAction.DeleteContact:
+                        status = ContactController.DeleteContact(Parameters.GetInt("idcontact"));
+                        return new ProcessActionResult { Status = status, Message = (status) ? "Contact has been deleted" : "Error deleting contact" };
+                    #endregion
 
                 }
 

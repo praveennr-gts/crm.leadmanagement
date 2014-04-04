@@ -153,6 +153,14 @@ define(['module'], function (module) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/contacts.aspx", "Detail", params, callback);
     };
+    api.updateContact = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/contacts.aspx", "UpdateContact", params, callback);
+    };
+    api.deleteContact = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/contacts.aspx", "DeleteContact", params, callback);
+    };
     api.getLeads = function (formData, callback) {
         var params = $.extend({ "mode": 1 }, formData);
         apiRequest("/ajax/leads.aspx", "ViewAll", params, callback);
