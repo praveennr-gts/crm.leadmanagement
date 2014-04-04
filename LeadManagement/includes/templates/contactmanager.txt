@@ -111,4 +111,14 @@
         </div>
     </div>
 </script>
+
+<script type="text/mustache-template" id="tpl_other">
+    <div class="extra addfield clearfix">
+        <i class="icon-remove-sign"></i>
+        <div class="edit">
+            <input type="text" name="tagname" class="tagname" placeholder="Tag" />:
+            <input type="text" name="tagvalue" class="tagvalue" />
+        </div>
+    </div>
+</script>
 <%={{ }}=%>

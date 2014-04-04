@@ -169,7 +169,7 @@
 
             $('td:eq(0)', nRow).html('<input type="checkbox"' + checked + ' class="icheck" id="' + aData.IdContact + '"/>');
             $('td:eq(1)', nRow).html('<a href="javascript:void(0);" data-id="' + aData.IdContact + '" class="btn-contact-detail">' + aData.Name + '</a>');
-	    $('td:eq(4)', nRow).html(displayPhoneFormatter(aData.Phone));
+            $('td:eq(4)', nRow).html(displayPhoneFormatter(aData.Phone));
 
             var actionhtml = "<button class='tip btn btn-blue' title='Edit'><i class='icon-edit'></i></button><button class='tip btn btn-red' title='Delete'><i class='icon-remove'></i></button><span id='spinner_" + aData.IdContact + "'/>";
 
@@ -177,7 +177,7 @@
             $(nRow).find(".tip").tooltip("destroy").tooltip();
         },
 
-       processContact: function () {
+        processContact: function () {
             var myTable = $("#myContacts table").dataTable();
             var modal = UIManager.getModal(
                 'modal-contact',
@@ -208,12 +208,18 @@
 
                 });
 
+            /* reset the first address field*/
+            modal.find(".address").remove();
+            modal.find(".btn-add[data-field='address']").trigger("click");
+            modal.find(".icon-remove-sign").remove();
+            modal.find(".address").removeClass("extra");
+            modal.find(".edit").removeClass("edit").addClass("firstadd");
+
             modal.modal("show");
 
-            modal.find(".btn-add[data-field='address']").trigger("click");
         },
-        
-         //Todo: refactor funtion editContact & processContact
+
+        //Todo: refactor funtion editContact & processContact
         editContact: function (e) {
             var id = $(e.target).data("id");
             api.getContact({ idcontact: id }, function (result) {
@@ -262,7 +268,7 @@
                 if (modal.find(".address").length == 0) {
                     modal.find(".btn-add[data-field='address']").trigger("click");
                 }
-            
+
 
                 modal.modal("show");
 
