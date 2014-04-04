@@ -259,6 +259,11 @@
 
                 });
 
+                if (modal.find(".address").length == 0) {
+                    modal.find(".btn-add[data-field='address']").trigger("click");
+                }
+            
+
                 modal.modal("show");
 
             });
