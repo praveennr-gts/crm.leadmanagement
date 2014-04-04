@@ -43,12 +43,12 @@
                     { "mData": "ContactGroupName", "sWidth": "130px" },
                     { "mData": "Email" },
                     { "mData": null, "sWidth": "170px" },
-                    { "mData": "DateCreated", "sWidth": "120px" }
+                    { "mData": null, "sWidth": "95px" }
                 ],
                 "aoColumnDefs": [
                     { "bSearchable": false, "aTargets": [0, 2, 3, 4, 5] },
-                    { "bSortable": false, "aTargets": [0, 4] },
-                    { "sClass": "center", "aTargets": [] }
+                    { "bSortable": false, "aTargets": [0, 4, 5] },
+                    { "sClass": "center", "aTargets": [5] }
                 ],
                 "fnRowCallback": function (nRow, aData, iDisplayIndex, iDisplayIndexFull) {
                     loadRowData(nRow, aData);
@@ -163,6 +163,11 @@
 
             $('td:eq(0)', nRow).html('<input type="checkbox"' + checked + ' class="icheck" id="' + aData.IdContact + '"/>');
             $('td:eq(4)', nRow).html(displayPhoneFormatter(aData.Phone) + "<a class='edit' data-id=" + aData.IdContact + ">--EDIT--</a>");
+
+            var actionhtml = "<button class='tip btn btn-blue' title='Edit'><i class='icon-edit'></i></button><button class='tip btn btn-red' title='Delete'><i class='icon-remove'></i></button><span id='spinner_" + aData.IdContact + "'/>";
+
+            $('td:eq(5)', nRow).html(actionhtml);
+            $(nRow).find(".tip").tooltip("destroy").tooltip();
         },
 
         //Todo: refactor funtion editContact & processContact

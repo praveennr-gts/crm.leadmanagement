@@ -59,7 +59,7 @@
                                 <div>Phone</div>
                             </th>
                             <th>
-                                <div>Date Created</div>
+                                <div>Action</div>
                             </th>
                         </tr>
                     </thead>
