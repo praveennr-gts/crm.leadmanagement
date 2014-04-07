@@ -65,11 +65,11 @@
                     $('td:eq(5)', nRow).html(status);
 
                     var color = aData.Active ? "green" : "default";
-                    var buttonclass = (aData.DateUnsubscribed != null) ? "tip btn-campaign-reset-toggle btn btn-" : "tip btn-campaign-toggle btn btn-";
+                    var actionhtml = (aData.DateUnsubscribed != null) ?
+                        "<button class='" + "tip btn-campaign-reset-toggle btn btn-default' title='Reset'><i class='icon-off'></i><i class='icon-warning-sign'></i></button>" :
+                        "<button class='" + "tip btn-campaign-toggle btn btn-" + color + "' title='Change Status'><i class='icon-off'></i></button>";
 
-                    buttonclass = buttonclass + color;
-                    var title = (aData.DateUnsubscribed != null) ? 'Reset' : 'Change Status';
-                    var actionhtml = "<button class='" + buttonclass + "' title='" + title + "'><i class='icon-off'></i></button><button class='tip btn btn-gold btn-campaign-filters' title='Change Campaign'><i class='icon-filter'></i></button><span id='spinner_" + aData.Id + "'/>";
+                    actionhtml += "<button class='tip btn btn-gold btn-campaign-filters' title='Change Campaign'><i class='icon-filter'></i></button><span id='spinner_" + aData.Id + "'/>";
 
                     $('td:eq(6)', nRow).html(actionhtml);
                     $(nRow).find(".tip").tooltip("destroy").tooltip();
