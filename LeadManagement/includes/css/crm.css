@@ -246,10 +246,10 @@
 #contactGroups > div, #moveGroup > div { float: left; }
 #moveGroup label.disabled { opacity: 0.65; }
 
-#contactDetails .addfield { margin-bottom: 5px; }
+#contactDetails .addfield, #contactDetails .extra { margin-bottom: 5px; }
 #contactDetails .addfield > button { float: right; display: inline; margin-left: 3px; }
-#contactDetails .addfield .tagname { width: 31%; margin-right: 3px; }
-#contactDetails .addfield .tagvalue { width: 65%; float: right; }
+#contactDetails .tagname { width: 31%; margin-right: 3px; }
+#contactDetails .tagvalue { width: 65%; float: right; }
 
 #contactDetails .address .edit > *, #contactDetails .address .firstadd > *, #contactDetails .phone, #contactDetails .email { margin-bottom: 5px; }
 #contactDetails .phone .selector { width: 35%; }

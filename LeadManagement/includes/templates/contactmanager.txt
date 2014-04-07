@@ -78,7 +78,7 @@
                 <option value="1" {{#ptSelected}}1{{/ptSelected}}>Home</option>
                 <option value="2" {{#ptSelected}}2{{/ptSelected}}>Work</option>
             </select>
-            <input type="text" class="phonenumber" placeholder="Phone" data-sid="phonenumber" value="{{phonenumber}}" />
+            <input type="text" class="phonenumber validate[custom[phone]]" placeholder="Phone" data-sid="phonenumber" value="{{phonenumber}}" data-prompt-position="topLeft" />
         </div>
     </div>
 </script>
@@ -113,11 +113,11 @@
 </script>
 
 <script type="text/mustache-template" id="tpl_other">
-    <div class="extra addfield clearfix">
+    <div class="other extra clearfix">
         <i class="icon-remove-sign"></i>
         <div class="edit">
-            <input type="text" name="tagname" class="tagname" placeholder="Tag" />:
-            <input type="text" name="tagvalue" class="tagvalue" />
+            <input type="text" data-sid="othername" class="tagname" placeholder="Tag" />:
+            <input type="text" data-sid="othervalue" class="tagvalue" />
         </div>
     </div>
 </script>

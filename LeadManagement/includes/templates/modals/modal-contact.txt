@@ -37,7 +37,9 @@
                                     <button class="btn btn-xs btn-red btn-delete"><i class="icon-minus"></i></button>
                                     <button class="btn btn-xs btn-blue btn-add" data-field="phone"><i class="icon-plus"></i></button>
 								</div>
-                                <input type="text" name="Phone" class="phone" placeholder="Your phone number" />
+                                <div class="addfield">
+                                    <input type="text" name="Phone" placeholder="Your phone number" class="validate[custom[phone]]" data-prompt-position="topLeft" />
+                                </div>
 							</div>
 						</div>
                         <div class="col-lg-6">
@@ -47,7 +49,9 @@
                                     <button class="btn btn-xs btn-red btn-delete"><i class="icon-minus"></i></button>
                                     <button class="btn btn-xs btn-blue btn-add" data-field="email"><i class="icon-plus"></i></button>
                                 </div>
-                                <input type="email" placeholder="Your email" name="Email" class="email validate[required,custom[email]]" data-prompt-position="topLeft" data-errormessage-value-missing="Your email is required!" />   
+                                <div class="addfield">
+                                    <input type="email" placeholder="Your email" name="Email" class="validate[required,custom[email]]" data-prompt-position="topLeft" data-errormessage-value-missing="Your email is required!" />   
+                                </div>
 							</div>							
                         </div>
                     </div>
@@ -57,7 +61,7 @@
                     <div class="row">
                         <div class="col-lg-6">
                             <div class="form-group">
-                                <div class="addfield">
+                                <div class="addfield clearfix">
                                     <label>Address:</label>
                                     <button class="btn btn-xs btn-red btn-delete"><i class="icon-minus"></i></button>
                                     <button class="btn btn-xs btn-blue btn-add" data-field="address"><i class="icon-plus"></i></button>
@@ -66,22 +70,22 @@
                         </div>
                         <div class="col-lg-6">
                             <div class="form-group">
-                                <div class="addfield">
+                                <div class="addfield clearfix">
                                     <label>Other:</label>
                                     <button class="btn btn-xs btn-red btn-delete"><i class="icon-minus"></i></button>
                                     <button class="btn btn-xs btn-blue btn-add" data-field="other"><i class="icon-plus"></i></button>
                                 </div>
-                                <div class="addfield clearfix">
-                                    <input type="text" class="spousename tagname" placeholder="Spouse" />:
-                                    <input type="text" class="spousevalue tagvalue" />
+                                <div class="other addfield clearfix">
+                                    <input type="text" class="tagname" data-sid="spousename" placeholder="Spouse" />:
+                                    <input type="text" class="tagvalue" data-sid="spousevalue" />
                                 </div>
-                                <div class="addfield clearfix">
-                                    <input type="text" class="petname tagname" placeholder="Pet" />:
-                                    <input type="text" class="petvalue tagvalue" />
+                                <div class="other addfield clearfix">
+                                    <input type="text" class="tagname" data-sid="petname" placeholder="Pet" />:
+                                    <input type="text" class="tagvalue" data-sid="petvalue" />
                                 </div>
-                                <div class="addfield clearfix">
-                                    <input type="text" class="tagname" placeholder="Tag" />:
-                                    <input type="text" class="tagvalue" />
+                                <div class="other addfield clearfix">
+                                    <input type="text" class="tagname" data-sid="othername" placeholder="Tag" />:
+                                    <input type="text" class="tagvalue" data-sid="othervalue" />
                                 </div>
                             </div>
                         </div>
