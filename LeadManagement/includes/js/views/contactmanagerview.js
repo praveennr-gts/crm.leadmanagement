@@ -40,7 +40,7 @@
                 },
                 "aoColumns": [
                     { "mData": null, "sWidth": "40px" },
-                    { "mData": null },
+                    { "mData": "Name" },
                     { "mData": "ContactGroupName" },
                     { "mData": "Email" },
                     { "mData": null },
