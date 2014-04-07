@@ -213,13 +213,14 @@
                 });
 
             /* clear .address field before reopening the modal */
-            modal.find(".address").remove()
-            /* preset the first address field*/
+            modal.find(".address").remove();
+            /* preset the first address field */
             modal.find(".btn-add[data-field='address']").trigger("click");
             modal.find(".icon-remove-sign").remove();
             modal.find(".address").removeClass("extra");
             modal.find(".edit").removeClass("edit").addClass("firstadd");
             modal.find(".btn-delete").hide();
+            /* show modal */
             modal.modal("show");
         },
 
