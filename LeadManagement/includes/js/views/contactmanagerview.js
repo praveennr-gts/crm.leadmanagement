@@ -250,6 +250,10 @@
                         extraInfo.push($.extend($(this).serializeObjectById(), { "control": "address" }));
                     });
 
+                    newContact.find(".other").each(function () {
+                        extraInfo.push($.extend($(this).serializeObjectById(), { "control": "other" }));
+                    });
+
                     formData = $.extend(formData, { "extraInfo": extraInfo });
                     console.log(formData);
                     //here we should call editContact from api and proceed
