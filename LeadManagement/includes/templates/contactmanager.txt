@@ -100,13 +100,8 @@
             <input type="text" value="{{address2}}" placeholder="Address2" data-sid="address2"/>
             <div class="addressgroup">
                 <input type="text" value="{{city}}" placeholder="City" data-sid="city"/>
-                <select class="uniform" data-sid="state"> 
-                    <option value="">State</option>
-                    {{#states}}
-                    <option value={{state}}>{{state}}</option>
-                    {{/states}}
-                </select>
-                <input type="text" class="zip" value="{{zip}}" placeholder="Zip" data-sid="zip"/>
+                <input type="text" value="{{state}}" placeholder="State" data-sid="state"/>
+                <input type="text" value="{{zip}}" placeholder="Zip" data-sid="zip"/>
             </div>
         </div>
     </div>
