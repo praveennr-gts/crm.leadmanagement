@@ -16,7 +16,7 @@
                     <a href="javascript:void(0);" id="btnAdd">                      
                         <span>Add Contact</span>
                     </a>
-                    <span class="triangle-button red"><i class="icon-pencil"></i></span>
+                    <span class="triangle-button orange"><i class="icon-plus"></i></span>
                 </div>
 
                 <div class="col-sm-3 action-nav-button">
