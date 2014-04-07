@@ -7,7 +7,6 @@ using Gabriels.CRM.LeadManagement;
 
 namespace LeadManagement.Includes.ajax
 {
-   
     public class CurrentUserLeads : BaseAjaxPage
     {
         protected void Page_Load(object Sender, EventArgs E)
@@ -15,110 +14,55 @@ namespace LeadManagement.Includes.ajax
             String returnValue = "";
             bool result = false;
             switch (Action)
-                {
-                    case PageAction.ViewAll:
+            {
+                case PageAction.ViewAll:
+                case PageAction.ToCSV:
+                    {
+                        int mode = (Action==PageAction.ToCSV)? 1 : ActionParameters.GetInt("mode");
+                        List<Lead> myleads = curLoginUser.GetLeads(mode, ActionParameters.GetString("idleads"));
+
+                        if (mode > 0)
                         {
-                            List<Lead> myleads = curLoginUser.GetLeads(ActionParameters.GetInt("mode"), ActionParameters.GetString("idleads"));
-                            if (ActionParameters.GetInt("mode")>0)
+                            List<KeyValuePair<string, string>> myagents = curLoginUser.Agents;
+
+                            foreach (Lead lead in myleads)
                             {
-                               List<KeyValuePair<string, string>> myagents = curLoginUser.Agents;
+                                KeyValuePair<string, string> kvpIdName =
+                                    LeadManagementHelper.AgentLookupById(curLoginUser.Agents, lead.IdAgent);
 
-                                foreach(Lead lead in myleads)
-                                {
-                                    KeyValuePair<string, string> kvpIdName =
-                                        LeadManagementHelper.AgentLookupById(curLoginUser.Agents, lead.IdAgent);
-                                
-                                    lead.AgentName = kvpIdName.Value;
-                                } 
+                                lead.AgentName = kvpIdName.Value;
                             }
-                            
-                            returnValue = LeadManagementHelper.Serialize(myleads.ToArray());
-                            
-                            break;
-
                         }
-                    case PageAction.AddLeadActivity:
-                    case PageAction.AddLeadNotes:
-                        try
+                        returnValue = Action == PageAction.ToCSV ? LeadManagementHelper.ToCsv<Lead>(",", myleads, new List<string>{ "Name", "Email", "Phone", "LeadTypeDisplay", "LastActive", "AgentName" }) : LeadManagementHelper.Serialize(myleads.ToArray());
+                        break;
+
+                    }
+                
+                case PageAction.AddLeadActivity:
+                case PageAction.AddLeadNotes:
+                    try
+                    {
+                        Lead lead = curLoginUser.GetLead(ActionParameters.GetInt("idlead"));
+                        KeyValuePair<string, string> kvpIdName =
+                                   curLoginUser.Agents.FindAll(A => A.Key == ActionParameters.GetString("idagent")).FirstOrDefault();
+
+                        if (String.IsNullOrEmpty(kvpIdName.Key) || !lead.Valid || ActionParameters.GetInt("activitytype") == (int)ActivityType.Undefined)
                         {
-                            Lead lead = curLoginUser.GetLead(ActionParameters.GetInt("idlead"));
-                            KeyValuePair<string, string> kvpIdName =
-                                       curLoginUser.Agents.FindAll(A => A.Key == ActionParameters.GetString("idagent")).FirstOrDefault();
-
-                            if (String.IsNullOrEmpty(kvpIdName.Key) || !lead.Valid || ActionParameters.GetInt("activitytype") == (int)ActivityType.Undefined)
-                            {
-                                //set error 500
-                                HandleError((int)HttpStatusCode.InternalServerError, "Invalid parameters");
-                            }
-
-                            ProcessActionResult actionResult = curLoginUser.ProcessAction(PageAction.AddLeadActivity, ActionParameters);
-                            returnValue = LeadManagementHelper.Serialize(actionResult);   
+                            //set error 500
+                            HandleError((int)HttpStatusCode.InternalServerError, "Invalid parameters");
                         }
-                    catch(Exception ex)
+
+                        ProcessActionResult actionResult = curLoginUser.ProcessAction(PageAction.AddLeadActivity, ActionParameters);
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+                    }
+                    catch (Exception ex)
                     {
                         ExceptionLogger.LogException(new CRMException("lead add note", ex));
                     }
-                        break;
-                    case PageAction.Detail:
-                        {
-                            if (ActionParameters.GetInt("idlead") > 0)
-                            {
-                                Lead lead = curLoginUser.GetLead(ActionParameters.GetInt("idlead"));
-                                if (!lead.Valid)
-                                {
-                                    //set error 500
-                                    HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized lead");
-                                }
-                                lead.ContactListings = LeadController.GetContactListings(lead.IdLead, curLoginUser.Website).ToArray();
-                                lead.ContactListingsCount = lead.ContactListings.Length;
-                                if(lead.IsRegistered)
-                                {
-                                    lead.SavedListings =
-                                    LeadController.GetSavedEntries(EntryType.Listing, lead.IdUser, curLoginUser.Website)
-                                        .ToArray();
-                                    lead.SavedListingsCount = lead.SavedListings.Length;
-
-                                    lead.SavedSearches =
-                                    LeadController.GetSavedEntries(EntryType.Search, lead.IdUser, curLoginUser.Website)
-                                        .ToArray();
-                                    lead.SavedSearchesCount = lead.SavedSearches.Length;
-                                }
-                                else
-                                {
-                                    lead.SavedListingsCount = 0;
-                                    lead.SavedSearchesCount = 0;
-                                }
-
-                                lead.Activities = LeadController.GetLeadActivities(lead.IdLead).ToArray();
-                               
-                                //here we need to look up the IdAgent -> AgentName 
-                                //TODO - refactor to create some global lookup
-                                foreach(Activity act in lead.Activities)
-                                {
-                                   if(act.Type == ActivityType.Reassigned)
-                                   {
-                                       KeyValuePair<string, string> kvpIdName =
-                                       LeadManagementHelper.AgentLookupById(curLoginUser.Agents, act.IdAgent);
-                                       act.AgentName = kvpIdName.Value;
-
-                                       act.DisplayType = (!String.IsNullOrEmpty(act.AgentName))
-                                                              ? "ReAssigned to " + act.AgentName
-                                                              : act.DisplayType;
-
-                                   }
-                                }
-                                returnValue = LeadManagementHelper.Serialize(lead);
-                            }
-                            else
-                            {
-                                HandleError((int)HttpStatusCode.InternalServerError, "Invalid parameters for action");
-                            }
-                            break;
-                        }
-                    case PageAction.ReassignLead:
-                    case PageAction.Update:
-                    case PageAction.DeleteLead:
-                    
+                    break;
+                case PageAction.Detail:
+                    {
+                        if (ActionParameters.GetInt("idlead") > 0)
                         {
                             Lead lead = curLoginUser.GetLead(ActionParameters.GetInt("idlead"));
                             if (!lead.Valid)
@@ -126,23 +70,93 @@ namespace LeadManagement.Includes.ajax
                                 //set error 500
                                 HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized lead");
                             }
-                            ProcessActionResult actionResult = curLoginUser.ProcessAction(Action, ActionParameters);
-                            returnValue = LeadManagementHelper.Serialize(actionResult);
-                            break;
-                        }
-                    case PageAction.CreateLead:
-                        {
-                            ProcessActionResult actionResult = curLoginUser.ProcessAction(Action, ActionParameters);
-                            returnValue = LeadManagementHelper.Serialize(actionResult);
-                            break;
-                        }
+                            lead.ContactListings = LeadController.GetContactListings(lead.IdLead, curLoginUser.Website).ToArray();
+                            lead.ContactListingsCount = lead.ContactListings.Length;
+                            if (lead.IsRegistered)
+                            {
+                                lead.SavedListings =
+                                LeadController.GetSavedEntries(EntryType.Listing, lead.IdUser, curLoginUser.Website)
+                                    .ToArray();
+                                lead.SavedListingsCount = lead.SavedListings.Length;
 
-                }
+                                lead.SavedSearches =
+                                LeadController.GetSavedEntries(EntryType.Search, lead.IdUser, curLoginUser.Website)
+                                    .ToArray();
+                                lead.SavedSearchesCount = lead.SavedSearches.Length;
+                            }
+                            else
+                            {
+                                lead.SavedListingsCount = 0;
+                                lead.SavedSearchesCount = 0;
+                            }
+
+                            lead.Activities = LeadController.GetLeadActivities(lead.IdLead).ToArray();
+
+                            //here we need to look up the IdAgent -> AgentName 
+                            //TODO - refactor to create some global lookup
+                            foreach (Activity act in lead.Activities)
+                            {
+                                if (act.Type == ActivityType.Reassigned)
+                                {
+                                    KeyValuePair<string, string> kvpIdName =
+                                    LeadManagementHelper.AgentLookupById(curLoginUser.Agents, act.IdAgent);
+                                    act.AgentName = kvpIdName.Value;
+
+                                    act.DisplayType = (!String.IsNullOrEmpty(act.AgentName))
+                                                           ? "ReAssigned to " + act.AgentName
+                                                           : act.DisplayType;
+
+                                }
+                            }
+                            returnValue = LeadManagementHelper.Serialize(lead);
+                        }
+                        else
+                        {
+                            HandleError((int)HttpStatusCode.InternalServerError, "Invalid parameters for action");
+                        }
+                        break;
+                    }
+                case PageAction.ReassignLead:
+                case PageAction.Update:
+                case PageAction.DeleteLead:
+                    {
+                        Lead lead = curLoginUser.GetLead(ActionParameters.GetInt("idlead"));
+                        if (!lead.Valid)
+                        {
+                            //set error 500
+                            HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized lead");
+                        }
+                        ProcessActionResult actionResult = curLoginUser.ProcessAction(Action, ActionParameters);
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+                        break;
+                    }
+                case PageAction.CreateLead:
+                    {
+                        ProcessActionResult actionResult = curLoginUser.ProcessAction(Action, ActionParameters);
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+                        break;
+                    }
+
+
+            }
 
             if (!Response.IsClientConnected) return;
             // TODO: enable for loader testing and then remove it!
             // Thread.Sleep((int)TimeSpan.FromSeconds(3).TotalMilliseconds);
             returnValue = returnValue.Trim();
+
+            if (Action == PageAction.ToCSV)
+            {
+                string attachment = String.Format("attachment; filename=myleads-{0}.csv", DateTime.Now.ToShortDateString());
+                Response.Clear();
+                Response.ClearHeaders();
+                Response.ClearContent();
+                Response.AddHeader("content-disposition", attachment);
+                Response.ContentType = "text/csv";
+                Response.AddHeader("Pragma", "public");
+            }
+
+            
             Response.Write(returnValue);
         }
         

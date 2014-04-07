@@ -92,7 +92,7 @@
         GetLeadMessage,
 
         Email,
-        EmailFeedback
+        ToCSV
     }
 
     public enum ActivityType

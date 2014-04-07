@@ -53,6 +53,12 @@
                     </a>
                     <span class="triangle-button orange"><i class="icon-plus"></i></span>
                 </div>
+				<div class="col-sm-3 action-nav-button">
+                    <a href="javascript:void(0);" id="btnToCSV">                      
+                        <span>CSV</span>
+                    </a>
+                    <span class="triangle-button green"><i class="icon-download"></i></span>
+                </div>
             </div>
         </div>
     </div>

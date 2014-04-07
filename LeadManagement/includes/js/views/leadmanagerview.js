@@ -52,7 +52,8 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
             "click #toolBar #btnAdd": "processLead",
             "click #myLeads .activity": "processActivity",
             "click .btn-lead-detail": "navigateToDetail",
-            "click .btn-call-mobile": "makeCall"
+            "click .btn-call-mobile": "makeCall",
+            "click  #btnToCSV": "leadsToCSV"
         },
 
         renderBrowser: function (options) {
@@ -227,7 +228,21 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
             });
 
         },
-
+        leadsToCSV: function (e) {
+            //TODO - how to make sure its only one iframe appended (for iphone)
+            $("<iframe/>").attr({
+                                    src: api.leadsToCSV(),
+                                    style: "visibility:hidden;display:none"
+                                }).appendTo('body');
+            /*            
+            api.leadsToCSV({}, function (result) {
+                if (result != "") {
+                    var uri = 'data:application/csv;charset=UTF-8,' + encodeURIComponent(result);
+                    var iframe = 
+                }
+            });
+            */
+        },
         loadSelect: function () {
             var r = '<div class="btn-group"><button class="btn btn-default dropdown-toggle" data-toggle="dropdown"><span class="title">All</span><i class="icon-magic"></i>  <span class="caret"></span></button><ul class="dropdown-menu">';
             $.each(api.getLeadStatus(), function (ind, ele) {
@@ -337,4 +352,5 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
 
 
     });
+
 });

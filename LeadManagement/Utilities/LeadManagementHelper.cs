@@ -1,6 +1,8 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Reflection;
+using System.Text;
 using Gabriels.CRM.LeadCore.Exceptions;
 using Gabriels.CRM.LeadCore.Utilities;
 using System.Data;
@@ -136,6 +138,58 @@ namespace Gabriels.CRM.LeadManagement
         public static object Deserialize(string JsonString, Type ObjectType)
         {
             return new JavaScriptSerializer().Deserialize(JsonString, ObjectType);
+        }
+
+        public static string ToCsv<T>(string Separator, IEnumerable<T> Objectlist, List<string> PropNames )
+        {
+            Type t = typeof(T);
+            string header = String.Join(",", PropNames.ToArray());
+            List<PropertyInfo> prop = PropNames.Select(t.GetProperty).ToList();
+            StringBuilder csvdata = new StringBuilder();
+            
+            csvdata.AppendLine(header);
+            
+            foreach (var o in Objectlist)
+            {
+                csvdata.AppendLine(ToCsvProps(Separator, prop, o));
+            }
+               
+            return csvdata.ToString();
+        }
+
+        private static string ToCsvProps(string Separator, IEnumerable<PropertyInfo> Props, object O)
+        {
+            StringBuilder linie = new StringBuilder();
+
+            foreach (var f in Props)
+            {
+                if (linie.Length > 0)
+                    linie.Append(Separator);
+
+                var x = f.GetValue(O, null);
+
+                if (x != null && x.ToString() != "{}")
+                    linie.Append(x.ToString());
+            }
+
+            return linie.ToString();
+        }
+        private static string ToCsvFields(string Separator, IEnumerable<FieldInfo> Fields, object O)
+        {
+            StringBuilder linie = new StringBuilder();
+
+            foreach (var f in Fields)
+            {
+                if (linie.Length > 0)
+                    linie.Append(Separator);
+
+                var x = f.GetValue(O);
+
+                if (x != null)
+                    linie.Append(x.ToString());
+            }
+
+            return linie.ToString();
         }
        
     }

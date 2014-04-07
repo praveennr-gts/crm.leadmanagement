@@ -165,6 +165,9 @@ define(['module'], function (module) {
         var params = $.extend({ "mode": 1 }, formData);
         apiRequest("/ajax/leads.aspx", "ViewAll", params, callback);
     };
+    api.leadsToCSV = function (formData, callback) {
+        return host + 'ajax/leads.aspx?action=ToCSV';
+    };
     api.deleteLead = function (formData, callback) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/leads.aspx", "DeleteLead", params, callback);
@@ -286,7 +289,7 @@ define(['module'], function (module) {
             }
         }).success(function (result) {
             callback(result);
-        }).error(function (err) {
+        }).error(function (err, ajaxOptions, thrownError) {
             if (isMobile && err.status == 503) {
                 //unauthorized user - the authentication failed
                 api.loginUser(api.loadData("authData"), function (result) {
@@ -297,7 +300,6 @@ define(['module'], function (module) {
                 });
             }
         }).complete(function () {
-
             // Add UI Unloading Logic - e.g. Remove Spinning
 
             if (spinnerTarget && spinnerEl) {
