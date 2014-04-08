@@ -44,6 +44,7 @@ namespace LeadManagement.Includes.ajax{
                     case PageAction.MoveContactGroup:
                     case PageAction.UpdateContact:
                     case PageAction.DeleteContact:
+                    case PageAction.DeleteContactGroup:
                     case PageAction.AddContactGroup:
                         {
                             if(ActionParameters.GetInt("idcontact") > 0)

@@ -153,6 +153,7 @@
             api.moveContactGroup(params, function (result) {
                 myTable.fnReloadAjax();
                 $(".icheck").prop("checked", false).trigger("change");
+                $("#btn_checkAll").prop("checked", false).trigger("change");
                 callback();
             });
         },

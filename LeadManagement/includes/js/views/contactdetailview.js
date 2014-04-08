@@ -80,6 +80,7 @@
             });
             /* End of Add & Delete Contact Fields */
         },
+        
         deleteContact: function () {
             var params = $.extend({}, { idcontact: this.idContact });
             api.deleteContact(params, function (result) {

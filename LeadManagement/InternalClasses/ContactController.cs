@@ -205,7 +205,7 @@ namespace Gabriels.CRM.LeadManagement
         }
         #endregion
 
-        #region Delete Contact
+        #region Delete Contact / Contact Group
         public static bool DeleteContact(int IdContact)
         {
             SqlParameter[] parameters = new SqlParameter[]
@@ -220,11 +220,30 @@ namespace Gabriels.CRM.LeadManagement
             }
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(new CRMException(String.Format("UpdateContact IdContact {0}", IdContact), ex));
+                ExceptionLogger.LogException(new CRMException(String.Format("DeleteContact IdContact {0}", IdContact), ex));
+            }
+            return false;
+        }
+       
+
+        public static bool DeleteContactGroup(int IdContactGroup)
+        {
+            SqlParameter[] parameters = new SqlParameter[]
+                                            {
+                                                new SqlParameter("@IdContactGroup", IdContactGroup)
+                                            };
+            try
+            {
+                int rowsAffected = 0;
+                DbHelperSQL.RunProcedure("usp_DeleteContactGroup", parameters, out rowsAffected);
+                return (rowsAffected > 0);
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("DeleteContactGroup IdContactGroup {0}", IdContactGroup), ex));
             }
             return false;
         }
         #endregion
-
     }
 }

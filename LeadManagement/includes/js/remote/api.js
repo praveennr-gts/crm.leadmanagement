@@ -157,6 +157,10 @@ define(['module'], function (module) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/contacts.aspx", "UpdateContact", params, callback);
     };
+    api.deleteContactGroup = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/contacts.aspx", "DeleteContactGroup", params, callback);
+    };
     api.deleteContact = function (formData, callback) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/contacts.aspx", "DeleteContact", params, callback);

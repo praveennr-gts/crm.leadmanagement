@@ -56,6 +56,7 @@
 
         DeleteLead,
         DeleteContact,
+        DeleteContactGroup,
 
         UpdateProfile,
         UpdateContact,
