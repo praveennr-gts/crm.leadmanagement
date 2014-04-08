@@ -40,11 +40,11 @@
                 },
                 "aoColumns": [
                     { "mData": null, "sWidth": "40px" },
-                    { "mData": "Name" },
-                    { "mData": "ContactGroupName" },
+                    { "mData": "Name", "sWidth": "160px" },
+                    { "mData": "ContactGroupName", "sWidth": "130px" },
                     { "mData": "Email" },
-                    { "mData": null },
-                    { "mData": null, "sWidth": "95px" }
+                    { "mData": null, "sWidth": "170px" },
+                    { "mData": "DateCreated", "sWidth": "120px" }
                 ],
                 "aoColumnDefs": [
                     { "bSearchable": false, "aTargets": [0, 2, 3, 4, 5] },
