@@ -33,7 +33,7 @@ namespace LeadManagement.Includes.ajax
                                 lead.AgentName = kvpIdName.Value;
                             }
                         }
-                        returnValue = Action == PageAction.ToCSV ? LeadManagementHelper.ToCsv<Lead>(",", myleads, new List<string>{ "Name", "Email", "Phone", "LeadTypeDisplay", "LastActive", "AgentName" }) : LeadManagementHelper.Serialize(myleads.ToArray());
+                        returnValue = Action == PageAction.ToCSV ? LeadManagementHelper.ToCsv<Lead>(",", myleads, new List<string>{ "Name", "Email", "Phone", "LeadStatusName","LeadTypeName", "LastActive", "AgentName" }) : LeadManagementHelper.Serialize(myleads.ToArray());
                         break;
 
                     }

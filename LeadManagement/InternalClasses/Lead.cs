@@ -28,7 +28,9 @@ namespace Gabriels.CRM.LeadManagement
         public string LastActive { get; set; }
         public int LeadStatus { get; set; }
         public int LeadType { get; set; }
-        public string LeadTypeDisplay { get; set; }
+        public string LeadTypeName { get; set; }
+        public string LeadStatusName { get; set; }
+        
         public bool IsRegistered { get; set; }
         public int ContactListingsCount { get; set; }
         public int SavedListingsCount { get; set; }
@@ -54,7 +56,8 @@ namespace Gabriels.CRM.LeadManagement
                 IdWebsite = (Record.Table.Columns.Contains("IdWebsite")) ? Convert.ToInt32(Record["IdWebsite"]) : 0;
                 LeadStatus = (Record.Table.Columns.Contains("IdLeadStatus")) ? Convert.ToInt32(Record["IdLeadStatus"]) : 0;
                 LeadType = (Record.Table.Columns.Contains("IdLeadType")) ? Convert.ToInt32(Record["IdLeadType"]) : 0;
-                LeadTypeDisplay = Enum.GetName(typeof(LeadType), this.LeadType);
+                LeadTypeName = Enum.GetName(typeof(LeadType), this.LeadType);
+                LeadStatusName = (Record.Table.Columns.Contains("LeadStatusName")) ? Convert.ToString(Record["LeadStatusName"]) : "";
                 LastActive = (Record.Table.Columns.Contains("LastActive")) ? Convert.ToString(Record["LastActive"]) : "";
                 if (!string.IsNullOrEmpty(LastActive))
                 {
