@@ -263,6 +263,10 @@
 #myContacts .btn-blue, #myContacts .btn-red { padding: 4px 7px; }
 #myContacts .btn-red { margin-left: 5px; }
 
+#userDetails .groups .btn { margin-right: 3px; margin-bottom: 10px; position: relative; padding-right: 22px; cursor: default; }
+#userDetails .groups .icon-remove-sign { color: #B95D5D; position: absolute; z-index: 10; right: 5px; cursor: pointer; }
+#userDetails .name { margin-right: 15px; width: 87%; }
+
 
 /* Contact Details */
 #detailContact .address { border-bottom: 1px solid #eeeeee; margin-bottom: 5px; padding-bottom: 5px; }
@@ -270,12 +274,14 @@
 #detailContact .address span { padding-right: 2px; }
 
 
+
+
 @media (max-width: 991px) {
   .action-nav-normal .action-nav-button { display: inline-block; width: 49.999%; float: left; }
   #leadStatusCount .col-md-6 { width: 33.33%; float: left; }
 
   #leadStatus, #activeStatus, #contactGroups, #moveGroup { width: 100%; display: block; margin-top: 8px; }
-
+  #userDetails .name { margin-bottom: 10px; width: 100%; }
 }
 
 

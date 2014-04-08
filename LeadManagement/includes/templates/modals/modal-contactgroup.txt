@@ -10,20 +10,19 @@
                     <div class="row">
                         <div class="col-lg-12">
                             <div class="form-group">
-                                <label>Name:</label>
-                                <input type="text" placeholder="Group name" name="Name" class="validate[required]" data-prompt-position="topLeft" data-errormessage-value-missing="Your name is required!" />
+                                <div class="groups">
+                                </div>
                             </div>
                             <div class="form-group">
-                                <label>Description:</label>
-                                <textarea rows="6" name="Description" class="validate[required] textarea" data-prompt-position="topLeft" data-errormessage-value-missing="Your Description is required!"/>
+                                <input type="text" placeholder="New group name" name="Name" class="name" />
+                                <button class="btn btn-green" id="addNewGroup">Add</button>
                             </div> 
                         </div>
                     </div>
                 </form>
             </div>
             <div class="modal-footer">
-                <button class="btn btn-default" data-dismiss="modal">Cancel</button>
-                <button class="btn btn-blue btn-submit">Confirm</button>
+                <button class="btn btn-default" data-dismiss="modal">Close</button>
             </div>
         </div>
     </div>

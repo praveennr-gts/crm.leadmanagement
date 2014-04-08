@@ -13,7 +13,8 @@
             "change #btn_checkAll": "toggleCheckAll",
             "click .btn-contact-detail": "navigateToDetail",
             "click .edit": 'editContact',
-            "click .delete": 'deleteContact'
+            "click .delete": 'deleteContact',
+            "click #userDetails #addNewGroup": "addNewGroup"
         },
 
         render: function (options) {
@@ -62,8 +63,8 @@
 
             $("#myContacts .table-header").append('<div id="contactGroups" class="clearfix"><label>Group:</label></div><div id="moveGroup" class="clearfix"><label class="disabled">Move to:</label></div>').addClass("clearfix");
 
+            UIManager.loadModal('modal-contactgroup', { "title": "Edit Groups" });
             this.initGroups();
-            UIManager.loadModal('modal-contactgroup', { "title": "Add Contact Group" });
 
             /* Filter & Move Groups */
             $("#contactGroups").on('click.toggleGroup', 'li', function (e) {
@@ -323,6 +324,7 @@
 
                 $("#contactGroups").find(".btn-group").empty();
                 $("#moveGroup").find(".btn-group").empty();
+                $("#userDetails").find(".groups").empty();
 
                 var r = '<div class="btn-group"><button class="btn btn-default dropdown-toggle" data-toggle="dropdown"><span class="title">All</span><i class="icon-group"></i>  <span class="caret"></span></button><ul class="dropdown-menu">';
                 $.each(data, function (ind, ele) {
@@ -335,25 +337,36 @@
                     s += '<li><a data-status="' + ele.Key + '">' + ele.Value + '</a></li>';
                 });
 
+                var t = '';
+                $.each(data, function (ind, ele) {
+                    t += '<div class="btn btn-default">' + ele.Value + '<i class="icon-remove-sign"></i></div>';
+                });
+
                 $("#contactGroups").append(r).find(".title").hide();
                 $("#moveGroup").append(s);
-
+                $("#userDetails").find(".groups").append(t);
             });
         },
 
+        addNewGroup: function () {
+            //add new group
+        },
+
         processContactGroup: function () {
-            var myTable = $("#myContacts table").dataTable();
+            //var myTable = $("#myContacts table").dataTable();
             var initGroups = this.initGroups;
             var modal = UIManager.getModal(
                 'modal-contactgroup',
-                { "Name": "", "Description": "" },
-                function (formData, modalComplete) {
-                    api.addContactGroup(formData, function (result) {
-                        modalComplete(result);
-                        initGroups();
-                    });
+                { "Name": "" }
+            //                ,
+            //                function (formData, modalComplete) {
+            //                    api.addContactGroup(formData, function (result) {
+            //                        modalComplete(result);
+            //                        initGroups();
+            //                    });
 
-                });
+            //                }
+            );
             modal.modal("show");
         },
 
