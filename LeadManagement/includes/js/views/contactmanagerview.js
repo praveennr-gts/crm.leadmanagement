@@ -129,7 +129,7 @@
 
         navigateToDetail: function (e) {
             var id = $(e.target).data("id");
-            console.log(id);
+
             UIManager.navigateTo("ContactDetail", { idContact: id });
         },
 
@@ -168,7 +168,7 @@
             $('td:eq(1)', nRow).html('<a href="javascript:void(0);" data-id="' + aData.IdContact + '" class="btn-contact-detail">' + aData.Name + '</a>');
             $('td:eq(4)', nRow).html(displayPhoneFormatter(aData.Phone));
 
-            var actionhtml = "<button class='tip btn btn-blue' title='Edit'><i class='icon-edit'></i></button><button class='tip btn btn-red' title='Delete'><i class='icon-remove'></i></button><span id='spinner_" + aData.IdContact + "'/>";
+            var actionhtml = "<button class='tip btn btn-blue edit' title='Edit' data-id='" + aData.IdContact + "'><i class='icon-edit'></i></button><button class='tip btn btn-red delete' title='Delete'  data-id='" + aData.IdContact + "'><i class='icon-remove'></i></button><span id='spinner_" + aData.IdContact + "'/>";
 
             $('td:eq(5)', nRow).html(actionhtml);
             $(nRow).find(".tip").tooltip("destroy").tooltip();
@@ -200,7 +200,7 @@
                     });
 
                     formData = $.extend(formData, { "extraInfo": JSON.stringify(extraInfo) });
-                    //console.log(formData);
+
                     api.addContact(formData, function (result) {
                         modalComplete(result);
                         myTable.fnReloadAjax();
@@ -222,6 +222,10 @@
         //Todo: refactor funtion editContact & processContact
         editContact: function (e) {
             var id = $(e.target).data("id");
+            var nRow = $(e.target).closest("tr")[0];
+            var myTable = $("#myContacts table").dataTable();
+            var loadRowData = $.proxy(this.loadRowData, this);
+
             api.getContact({ idcontact: id }, function (result) {
                 var extraInfo = [];
                 if (result.ExtraInfo)
@@ -232,7 +236,7 @@
                 { "Name": result.Name, "Email": result.Email, "Phone": result.Phone, "IdContactGroup": result.IdContactGroup },
                 function (formData, modalComplete) {
                     var newContact = $("#contactDetails");
-
+                    var info = [];
                     newContact.find(".phone").each(function () {
                         extraInfo.push($.extend($(this).serializeObjectById(), { "control": "phone" }));
                     });
@@ -249,13 +253,19 @@
                         extraInfo.push($.extend($(this).serializeObjectById(), { "control": "other" }));
                     });
 
-                    formData = $.extend(formData, { "extraInfo": extraInfo });
-                    console.log(formData);
-                    //here we should call editContact from api and proceed
+                    formData = $.extend(formData, { "idcontact": id, "extraInfo": JSON.stringify(info) });
+                    
+                    api.updateContact(formData, function (response) {
+                        if (response.Status) {
+                            //TODO: Data must include Contact object in Data on C#
+                            var aData = response.Data;
+                            myTable.fnUpdate(aData, nRow);
+                            loadRowData(nRow, aData);
+                        }
+                        modalComplete(response);
+                    });
 
                 });
-
-
                 $.each(extraInfo, function (ind, ele) {
                     ele.ptSelected = function () {
                         return function (val, render) {
@@ -264,7 +274,6 @@
                     };
                     var template = $("#tpl_" + ele.control).text();
                     var html = Mustache.render(template, ele);
-                    console.log(html);
                     modal.find(".btn-add[data-field='" + ele.control + "']").closest(".form-group").append(html).find(".uniform").uniform();
 
                 });
@@ -272,7 +281,6 @@
                 if (modal.find(".address").length == 0) {
                     modal.find(".btn-add[data-field='address']").trigger("click");
                 }
-
 
                 modal.modal("show");
 

@@ -345,7 +345,8 @@ namespace Gabriels.CRM.LeadManagement
                                                                   Parameters.GetString("Phone"),
                                                                   Parameters.GetString("ExtraInfo"),
                                                                   Parameters.GetString("Active"));
-                        return new ProcessActionResult { Status = status, Message = (status) ? "Success Moving Contact to Group" : "Error Moving Contact to Group" };
+                        
+                        return new ProcessActionResult { Status = status, Message = (status) ? "Success Updating Contact" : "Error Updating Contact" , Data = (status) ? GetContact(Parameters.GetInt("IdContact")):null};
 
                     #endregion
                     #region Case Delete Contact

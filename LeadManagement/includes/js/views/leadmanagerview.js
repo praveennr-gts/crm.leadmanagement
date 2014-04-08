@@ -303,7 +303,7 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
 
                                 var aData = result.Data;
                                 myTable.fnUpdate(aData, nRow);
-                                loadRowData(aData, nRow);
+                                loadRowData(nRow, aData);
                             });
                         });
                     break;
@@ -323,7 +323,7 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
                                 modalComplete(result);
                                 var aData = result.Data;
                                 myTable.fnUpdate(aData, nRow);
-                                loadRowData(aData, nRow);
+                                loadRowData(nRow, aData);
                             });
                         });
 
