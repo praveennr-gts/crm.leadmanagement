@@ -199,6 +199,7 @@
                     formData = $.extend(formData, params);
                     api.updateCampaignStatus(formData, function (response) {
                         modalComplete(response);
+                        table.dataTable().fnReloadAjax();
                     });
                 });
                 modal.modal("show");

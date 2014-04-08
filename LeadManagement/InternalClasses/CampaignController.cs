@@ -370,6 +370,7 @@ namespace Gabriels.CRM.LeadManagement
                                                 new SqlParameter("@SearchPriceMax", SearchPriceMax),
                                                 new SqlParameter("@SerializedFilters", SerializedFilters),
                                                 new SqlParameter("@Active", Active),
+                                                new SqlParameter("@Reset", Reset),
                                                 new SqlParameter("@CreatedBy", CreatedBy),
                                             };
             if(Type==CampaignType.Workflow)
