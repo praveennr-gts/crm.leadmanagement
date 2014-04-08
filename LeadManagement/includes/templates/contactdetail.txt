@@ -37,15 +37,15 @@
 
 <div class="container">
     <div class="row">
-        <div id="toolBar" class="col-md-9 action-nav-normal action-nav-line">
+        <div id="toolBar" class="col-md-6 action-nav-normal action-nav-line">
             <div class="row action-nav-row">
-                <div class="col-sm-2 action-nav-button">
+                <div class="col-sm-4 action-nav-button">
                     <a href="javascript:void(0);" id="btn_edit">                      
                         <span>Edit Details</span>
                     </a>
                     <span class="triangle-button red"><i class="icon-pencil"></i></span>
                 </div>
-                <div class="col-sm-2 action-nav-button">
+                <div class="col-sm-4 action-nav-button">
                     <a href="javascript:void(0);" id="btn_delete">
                         <span>Delete Contact</span>
                     </a>
