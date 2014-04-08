@@ -68,7 +68,7 @@
                 <option value="1" {{#ptSelected}}1{{/ptSelected}}>Home</option>
                 <option value="2" {{#ptSelected}}2{{/ptSelected}}>Work</option>
             </select>
-            <input type="text" class="phonenumber" placeholder="Phone" data-sid="phonenumber" value="{{phonenumber}}" />
+            <input type="text" class="phonenumber validate[custom[phone]]" placeholder="Phone" data-sid="phonenumber" value="{{phonenumber}}" data-prompt-position="topLeft" />
         </div>
     </div>
 </script>
@@ -90,14 +90,19 @@
             <input type="text" value="{{address2}}" placeholder="Address2" data-sid="address2"/>
             <div class="addressgroup">
                 <input type="text" value="{{city}}" placeholder="City" data-sid="city"/>
-                <select class="uniform" data-sid="state"> 
-                    <option value="">State</option>
-                    {{#states}}
-                    <option value={{state}}>{{state}}</option>
-                    {{/states}}
-                </select>
-                <input type="text" class="zip" value="{{zip}}" placeholder="Zip" data-sid="zip"/>
+                <input type="text" value="{{state}}" placeholder="State" data-sid="state"/>
+                <input type="text" value="{{zip}}" placeholder="Zip" data-sid="zip"/>
             </div>
+        </div>
+    </div>
+</script>
+
+<script type="text/mustache-template" id="tpl_other">
+    <div class="other extra clearfix">
+        <i class="icon-remove-sign"></i>
+        <div class="edit">
+            <input type="text" data-sid="othername" value="{{othername}}" class="tagname" placeholder="Other" />:
+            <input type="text" data-sid="othervalue" value="{{othervalue}}" class="tagvalue" />
         </div>
     </div>
 </script>
