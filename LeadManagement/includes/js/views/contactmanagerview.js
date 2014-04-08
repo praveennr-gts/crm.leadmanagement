@@ -12,7 +12,8 @@
             "change .icheck": "toggleCheck",
             "change #btn_checkAll": "toggleCheckAll",
             "click .btn-contact-detail": "navigateToDetail",
-            "click .edit": 'editContact'
+            "click .edit": 'editContact',
+            "click .delete": 'deleteContact'
         },
 
         render: function (options) {
@@ -218,7 +219,18 @@
             /* show modal */
             modal.modal("show");
         },
+        deleteContact: function (e) {
+            var id = $(e.target).data("id");
+            var nRow = $(e.target).closest("tr")[0];
+            var myTable = $("#myContacts table").dataTable();
 
+            api.deleteContact({ idcontact: id }, function (result) {
+                if (result.Status) {
+                    myTable.fnDeleteRow(nRow);
+                }
+                UIManager.promptResult(result, result.Message);
+            });
+        },
         //Todo: refactor funtion editContact & processContact
         editContact: function (e) {
             var id = $(e.target).data("id");
@@ -254,7 +266,7 @@
                     });
 
                     formData = $.extend(formData, { "idcontact": id, "extraInfo": JSON.stringify(info) });
-                    
+
                     api.updateContact(formData, function (response) {
                         if (response.Status) {
                             //TODO: Data must include Contact object in Data on C#
