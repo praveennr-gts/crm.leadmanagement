@@ -180,29 +180,12 @@
             var myTable = $("#myContacts table").dataTable();
             var modal = UIManager.getModal(
                 'modal-contact',
-                { "Name": "", "Email": "", "Phone": "", "IdContactGroup": 0, "title": "Add Contact"},
+                { "Name": "", "Email": "", "Phone": "", "IdContactGroup": 0, "title": "Add Contact" },
                 function (formData, modalComplete) {
-                    var extraInfo = [];
                     var newContact = $("#contactDetails");
+                    var info = this.getContactInfo(newContact);
 
-                    newContact.find(".phone").each(function () {
-                        extraInfo.push($.extend($(this).serializeObjectById(), { "control": "phone" }));
-                    });
-
-                    newContact.find(".email").each(function () {
-                        extraInfo.push($.extend($(this).serializeObjectById(), { "control": "email" }));
-                    });
-
-                    newContact.find(".address").each(function () {
-                        extraInfo.push($.extend($(this).serializeObjectById(), { "control": "address" }));
-                    });
-
-                    newContact.find(".other").each(function () {
-                        extraInfo.push($.extend($(this).serializeObjectById(), { "control": "other" }));
-                    });
-
-                    formData = $.extend(formData, { "extraInfo": JSON.stringify(extraInfo) });
-
+                    formData = $.extend(formData, { "extraInfo": JSON.stringify(info) });
                     api.addContact(formData, function (result) {
                         modalComplete(result);
                         myTable.fnReloadAjax();
@@ -211,14 +194,10 @@
 
                 });
 
-            /* clear .address field before reopening the modal */
-            modal.find(".address").remove();
-            /* preset the first address field */
-            modal.find(".btn-add[data-field='address']").trigger("click");
-            modal.find(".icon-remove-sign").remove().end().find(".address").removeClass("extra").end().find(".edit").removeClass("edit").addClass("firstadd");
-            /* show modal */
-            modal.find(".btn-delete").hide().end().modal("show");
+            this.configContactModal(modal, []);
+            modal.modal("show");
         },
+
         deleteContact: function (e) {
             var id = $(e.target).data("id");
             var nRow = $(e.target).closest("tr")[0];
@@ -231,13 +210,14 @@
                 UIManager.promptResult(result, result.Message);
             });
         },
-        //Todo: refactor funtion editContact & processContact
+
         editContact: function (e) {
             var id = $(e.target).data("id");
             var nRow = $(e.target).closest("tr")[0];
             var myTable = $("#myContacts table").dataTable();
             var loadRowData = $.proxy(this.loadRowData, this);
-
+            var configContactModal = $.proxy(this.configContactModal, this);
+            var getContactInfo = $.proxy(this.getContactInfo, this);
             api.getContact({ idcontact: id }, function (result) {
                 var extraInfo = [];
                 if (result.ExtraInfo)
@@ -245,28 +225,11 @@
 
                 var modal = UIManager.getModal(
                 'modal-contact',
-                { "Name": result.Name, "Email": result.Email, "Phone": result.Phone, "IdContactGroup": result.IdContactGroup, title: "Edit Contact"},
+                { "Name": result.Name, "Email": result.Email, "Phone": result.Phone, "IdContactGroup": result.IdContactGroup, title: "Edit Contact" },
                 function (formData, modalComplete) {
-                    var newContact = $("#contactDetails");
-                    var info = [];
-                    newContact.find(".phone").each(function () {
-                        extraInfo.push($.extend($(this).serializeObjectById(), { "control": "phone" }));
-                    });
-
-                    newContact.find(".email").each(function () {
-                        extraInfo.push($.extend($(this).serializeObjectById(), { "control": "email" }));
-                    });
-
-                    newContact.find(".address").each(function () {
-                        extraInfo.push($.extend($(this).serializeObjectById(), { "control": "address" }));
-                    });
-
-                    newContact.find(".other").each(function () {
-                        extraInfo.push($.extend($(this).serializeObjectById(), { "control": "other" }));
-                    });
-
+                    var contact = $("#contactDetails");
+                    var info = getContactInfo(contact);
                     formData = $.extend(formData, { "idcontact": id, "extraInfo": JSON.stringify(info) });
-
                     api.updateContact(formData, function (response) {
                         if (response.Status) {
                             //TODO: Data must include Contact object in Data on C#
@@ -278,25 +241,80 @@
                     });
 
                 });
-                $.each(extraInfo, function (ind, ele) {
-                    ele.ptSelected = function () {
-                        return function (val, render) {
-                            return (ele.phonetype == val) ? "selected" : "";
-                        };
-                    };
-                    var template = $("#tpl_" + ele.control).text();
-                    var html = Mustache.render(template, ele);
-                    modal.find(".btn-add[data-field='" + ele.control + "']").closest(".form-group").append(html).find(".uniform").uniform();
-
-                });
-
-                if (modal.find(".address").length == 0) {
-                    modal.find(".btn-add[data-field='address']").trigger("click");
-                }
-
+                configContactModal(modal, extraInfo);
                 modal.modal("show");
+            });
+        },
+        getContactInfo: function (newContact) {
+            var info = [];
+
+            newContact.find(".phone").each(function () {
+                var control = $.extend($(this).serializeObjectById(), { "control": "phone" });
+                if (control.phone)
+                    info.push(control);
+            });
+
+            newContact.find(".email").each(function () {
+                var control = $.extend($.extend($(this).serializeObjectById(), { "control": "email" }));
+                if (control.email)
+                    info.push(control);
+            });
+
+            newContact.find(".address").each(function () {
+                var address = $.extend($(this).serializeObjectById(), { "control": "address" });
+                //Save address only if there is at least one address field set
+                if (address.address1 || address.address2 || address.city || address.state || address.zip) {
+                    info.push(address);
+                }
+            });
+
+            newContact.find(".other").each(function () {
+                var other = $.extend($(this).serializeObjectById(), { "control": "other" });
+                //do not save any of the empty controls
+                if (other.othervalue != '') {
+                    other.othername = other.othername || "Other";
+                    info.push(other);
+                }
+            });
+
+            return info;
+        },
+        configContactModal: function (modal, extraInfo) {
+            modal.find(".icon-remove-sign").remove().end().find(".address").removeClass("extra").end().find(".edit").removeClass("edit").addClass("firstadd");
+
+            modal.find(".btn-delete").hide();
+
+            // Reset Logic
+            modal.find(".phone").remove();
+            modal.find(".email").remove();
+            modal.find(".other").remove();
+            modal.find(".address").remove();
+
+            // Apply Values
+            $.each(extraInfo, function (ind, ele) {
+                ele.ptSelected = function () {
+                    return function (val, render) {
+                        return (ele.phonetype == val) ? "selected" : "";
+                    };
+                };
+                var template = $("#tpl_" + ele.control).text();
+                var html = Mustache.render(template, ele);
+
+                modal.find(".btn-add[data-field='" + ele.control + "']").closest(".form-group").append(html).find(".uniform").uniform();
+                modal.find(".btn-add[data-field='" + ele.control + "']").closest(".form-group").find(".btn-delete").show();
 
             });
+
+            // PlaceHolder Logic
+            if (modal.find(".address").length == 0) {
+                modal.find(".btn-add[data-field='address']").trigger("click");
+                modal.find(".btn-add[data-field='address']").closest(".form-group").find(".btn-delete").hide();
+            }
+
+            if (modal.find(".other").length == 0) {
+                modal.find(".btn-add[data-field='other']").trigger("click");
+                modal.find(".btn-add[data-field='other']").closest(".form-group").find(".btn-delete").hide();
+            }
         },
 
         initGroups: function () {

@@ -226,11 +226,14 @@ namespace Gabriels.CRM.LeadManagement
         }
        
 
-        public static bool DeleteContactGroup(int IdContactGroup)
+        public static bool DeleteContactGroup(int IdContactGroup, int IdAccount, int IdAccountGroup, string IdAgent)
         {
             SqlParameter[] parameters = new SqlParameter[]
                                             {
-                                                new SqlParameter("@IdContactGroup", IdContactGroup)
+                                                new SqlParameter("@IdContactGroup", IdContactGroup),
+                                                new SqlParameter("@IdAccount", IdAccount),
+                                                new SqlParameter("@IdAccountGroup", IdAccountGroup),
+                                                new SqlParameter("@IdAgent", IdAgent)
                                             };
             try
             {

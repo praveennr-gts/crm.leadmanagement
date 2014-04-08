@@ -317,9 +317,14 @@ namespace Gabriels.CRM.LeadManagement
                                                                    UserType == UserType.Agent ? IdUser : null);
                         return new ProcessActionResult { Status = status, Message = (status) ? "New contact group has been created" : "Error creating group" };
                     #endregion
+ //usp_CRM_DeleteContactGroup
+ //@IdAgent VARCHAR(50),
+ //@IdAccount INT,
+ //@IdAccountGroup INT,
+ //@IdContactGroup INT
                     #region Case DeleteContactGroup
                         case PageAction.DeleteContactGroup:
-                    status = ContactController.DeleteContactGroup(Parameters.GetInt("IdContactGroup"));
+                    status = ContactController.DeleteContactGroup(Parameters.GetInt("IdContactGroup"), IdAccount, IdAccountGroup, UserType==UserType.Agent ? IdUser: null);
                     return new ProcessActionResult { Status = status, Message = (status) ? "Success Deleting Contact Group" : "Error Deleting Contact Group" };
                     #endregion
                     #region Case AddContact

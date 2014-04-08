@@ -103,8 +103,8 @@ namespace Gabriels.CRM.LeadManagement
                 //Phone = (!Regex.IsMatch(Phone, "\\d+")) ? 
                 //    "" : (Regex.IsMatch(Regex.Replace(Phone, "[^0-9]", ""), "\\d{10}") ? Convert.ToInt64(Phone).ToString("###-###-####"):Phone);
 
-                ExtraInfo = (Record.Table.Columns.Contains("ExtraInfo")) ? Convert.ToString(Record["ExtraInfo"]) : "{}";
-                
+                ExtraInfo = (Record.Table.Columns.Contains("ExtraInfo")) ? Convert.ToString(Record["ExtraInfo"]) : "[]";
+                ExtraInfo = String.IsNullOrEmpty(ExtraInfo) ? "[]" : ExtraInfo;
                 DateCreated = (Record.Table.Columns.Contains("DateCreated"))
                                   ? Convert.ToDateTime(Record["DateCreated"]).ToShortDateString()
                                   : "";

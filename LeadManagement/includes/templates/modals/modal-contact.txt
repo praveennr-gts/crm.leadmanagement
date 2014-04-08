@@ -71,21 +71,9 @@
                         <div class="col-lg-6">
                             <div class="form-group">
                                 <div class="addfield clearfix">
-                                    <label>Other:</label>
+                                    <label>Other (e.g. Spouse, Pets, etc):</label>
                                     <button class="btn btn-xs btn-red btn-delete"><i class="icon-pencil"></i></button>
                                     <button class="btn btn-xs btn-blue btn-add" data-field="other"><i class="icon-plus"></i></button>
-                                </div>
-                                <div class="other addfield clearfix">
-                                    <input type="text" class="tagname" data-sid="spousename" placeholder="Spouse" />:
-                                    <input type="text" class="tagvalue" data-sid="spousevalue" />
-                                </div>
-                                <div class="other addfield clearfix">
-                                    <input type="text" class="tagname" data-sid="petname" placeholder="Pet" />:
-                                    <input type="text" class="tagvalue" data-sid="petvalue" />
-                                </div>
-                                <div class="other addfield clearfix">
-                                    <input type="text" class="tagname" data-sid="othername" placeholder="Other" />:
-                                    <input type="text" class="tagvalue" data-sid="othervalue" />
                                 </div>
                             </div>
                         </div>
