@@ -180,7 +180,7 @@
             var myTable = $("#myContacts table").dataTable();
             var modal = UIManager.getModal(
                 'modal-contact',
-                { "Name": "", "Email": "", "Phone": "", "IdContactGroup": 0 },
+                { "Name": "", "Email": "", "Phone": "", "IdContactGroup": 0, "title": "Add Contact"},
                 function (formData, modalComplete) {
                     var extraInfo = [];
                     var newContact = $("#contactDetails");
@@ -245,7 +245,7 @@
 
                 var modal = UIManager.getModal(
                 'modal-contact',
-                { "Name": result.Name, "Email": result.Email, "Phone": result.Phone, "IdContactGroup": result.IdContactGroup },
+                { "Name": result.Name, "Email": result.Email, "Phone": result.Phone, "IdContactGroup": result.IdContactGroup, title: "Edit Contact"},
                 function (formData, modalComplete) {
                     var newContact = $("#contactDetails");
                     var info = [];

@@ -236,6 +236,12 @@
             $(".modal .btn-group .btn input[type='radio']:checked").closest('.btn').addClass("active");
             $.uniform.update();
             modal.find(".extra").remove().end().find(".other > input").val("");
+
+            if ("title" in defaults)
+            {
+                modal.find(".modal-header h6").text(defaults.title);
+                modal.data("title", defaults.title);
+            }
         }
 
         if (callback) {
