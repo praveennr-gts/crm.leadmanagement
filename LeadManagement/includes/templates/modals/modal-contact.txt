@@ -84,7 +84,7 @@
                                     <input type="text" class="tagvalue" data-sid="petvalue" />
                                 </div>
                                 <div class="other addfield clearfix">
-                                    <input type="text" class="tagname" data-sid="othername" placeholder="Tag" />:
+                                    <input type="text" class="tagname" data-sid="othername" placeholder="Other" />:
                                     <input type="text" class="tagvalue" data-sid="othervalue" />
                                 </div>
                             </div>

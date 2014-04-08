@@ -216,9 +216,8 @@
             /* preset the first address field */
             modal.find(".btn-add[data-field='address']").trigger("click");
             modal.find(".icon-remove-sign").remove().end().find(".address").removeClass("extra").end().find(".edit").removeClass("edit").addClass("firstadd");
-            modal.find(".btn-delete").hide();
             /* show modal */
-            modal.modal("show");
+            modal.find(".btn-delete").hide().end().modal("show");
         },
         deleteContact: function (e) {
             var id = $(e.target).data("id");

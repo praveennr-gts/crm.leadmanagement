@@ -111,7 +111,7 @@
     <div class="other extra clearfix">
         <i class="icon-remove-sign"></i>
         <div class="edit">
-            <input type="text" data-sid="othername" class="tagname" placeholder="Tag" />:
+            <input type="text" data-sid="othername" class="tagname" placeholder="Other" />:
             <input type="text" data-sid="othervalue" class="tagvalue" />
         </div>
     </div>
