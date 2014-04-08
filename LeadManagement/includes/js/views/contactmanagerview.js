@@ -350,6 +350,11 @@
 
         addNewGroup: function () {
             //add new group
+            //var formData = $("#userDetails").serializeObject();
+            //console.log(formData);
+            //            api.addContactGroup(formData, function (result) {
+            //                initGroups();
+            //            });
         },
 
         processContactGroup: function () {
