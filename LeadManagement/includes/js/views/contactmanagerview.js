@@ -151,18 +151,19 @@
             });
 
             $("body").on("click.refreshTable", "#closeGroup", function () {
+                reloadTable();
+            });
+
+            $("body").on("hide.bs.modal", ".modal[data-title='Edit Groups']", function () {
+                reloadTable();
+            });
+
+            function reloadTable() {
                 if (deleted) {
                     oTable.fnReloadAjax();
                     deleted = false;
                 }
-            });
-
-            $("body").on("hide.bs.modal", ".modal[data-title='Edit Groups']", function () {
-                if (deleted) {
-                    oTable.fnReloadAjax();
-                    deleted = false;
-                }               
-            });
+            }
             /* End of Add & Delete Group */
         },
 
