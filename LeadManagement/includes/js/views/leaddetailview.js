@@ -115,6 +115,8 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
                     });
                 }
                 result.Campaigns = camp;
+                result.LeadCampaignCount = camp.length;
+                //result.ActivityCount = result.Activities.length;
 
                 if (result.Valid) {
                     result.isMobile = isMobile;
