@@ -322,7 +322,12 @@ namespace Gabriels.CRM.LeadManagement
                     #endregion
                     #region Case DeleteContactGroup
                     case PageAction.DeleteContactGroup:
-                    status = ContactController.DeleteContactGroup(Parameters.GetInt("IdContactGroup"), IdAccount, IdAccountGroup, UserType==UserType.Agent ? IdUser: null);
+                        if (Parameters.GetInt("IdContactGroup")==0)
+                        {
+                            return new ProcessActionResult
+                                       {Status = false, Message = "The Default Group cannot be removed"};
+                        }
+                        status = ContactController.DeleteContactGroup(Parameters.GetInt("IdContactGroup"), IdAccount, IdAccountGroup, UserType==UserType.Agent ? IdUser: null);
                     return new ProcessActionResult { Status = status, Message = (status) ? "Success Deleting Contact Group" : "Error Deleting Contact Group" };
                     #endregion
                     #region Case AddContact
