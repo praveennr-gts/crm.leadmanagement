@@ -321,11 +321,9 @@
         },
 
         configContactModal: function (modal, extraInfo) {
-            modal.find(".icon-remove-sign").remove().end().find(".address").removeClass("extra").end().find(".edit").removeClass("edit").addClass("firstadd");
-
-            modal.find(".btn-delete").hide();
-
             // Reset Logic
+            modal.find(".btn-green").removeClass("btn-green").addClass("btn-red").find("i").removeClass("icon-ok").addClass("icon-pencil");
+            modal.find(".deleting").removeClass("deleting").end().find(".btn-delete").hide();
             modal.find(".phone").remove();
             modal.find(".email").remove();
             modal.find(".other").remove();
@@ -349,12 +347,12 @@
             // PlaceHolder Logic
             if (modal.find(".address").length == 0) {
                 modal.find(".btn-add[data-field='address']").trigger("click");
-                modal.find(".btn-add[data-field='address']").closest(".form-group").find(".btn-delete").hide();
+                modal.find(".btn-add[data-field='address']").closest(".form-group").find(".btn-delete").hide().end().find(".icon-remove-sign").hide().end().find(".edit").css("width", "100%");
             }
 
             if (modal.find(".other").length == 0) {
                 modal.find(".btn-add[data-field='other']").trigger("click");
-                modal.find(".btn-add[data-field='other']").closest(".form-group").find(".btn-delete").hide();
+                modal.find(".btn-add[data-field='other']").closest(".form-group").find(".btn-delete").hide().end().find(".icon-remove-sign").hide().end().find(".edit").css("width", "100%");
             }
         },
 

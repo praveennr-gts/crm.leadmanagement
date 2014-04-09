@@ -252,7 +252,7 @@
 #contactDetails .tagname { width: 31%; margin-right: 3px; }
 #contactDetails .tagvalue { width: 65%; float: right; }
 
-#contactDetails .address .edit > *, #contactDetails .address .firstadd > *, #contactDetails .phone, #contactDetails .email { margin-bottom: 5px; }
+#contactDetails .address .edit > *, #contactDetails .phone, #contactDetails .email { margin-bottom: 5px; }
 #contactDetails .phone .selector { width: 35%; }
 #contactDetails .phonenumber { width: 63%; float: right; }
 #contactDetails .address { margin-bottom: 10px; }
