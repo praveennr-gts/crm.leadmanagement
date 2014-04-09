@@ -4,7 +4,7 @@
 
         initialize: function (options) {
             this.contactContext = null;
-            this.idContact = options.idContact;
+            this.idContact = options.id;
 
             this.init();
             this.render(options);

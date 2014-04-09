@@ -132,7 +132,7 @@
         navigateToDetail: function (e) {
             var id = $(e.target).data("id");
 
-            UIManager.navigateTo("ContactDetail", { idContact: id });
+            UIManager.navigateTo("ContactDetail", { id: id });
         },
 
         clearContact: function (eve, obj) {

@@ -156,7 +156,7 @@ define(["uimanager", "api", "backbone"], function (UIManager, api) {
         },
         navigateToDetail: function (e) {
             var id = $(e.target).data("id");
-            UIManager.navigateTo("leaddetail", { idLead: id });
+            UIManager.navigateTo("leaddetail", { id: id });
         },
 
         navigateToLead: function (e) {

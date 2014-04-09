@@ -5,7 +5,7 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
         initialize: function (options) {
             this.leadContext = null;
             this.LeadStatusLookup = {};
-            this.idLead = options.idLead;
+            this.idLead = options.id;
             this.initLeadAction();
 
             this.render(options);

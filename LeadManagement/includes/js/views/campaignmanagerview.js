@@ -209,7 +209,7 @@
 
         navigateToDetail: function (e) {
             var idlead = $(e.target).closest("tr").data("idlead");
-            UIManager.navigateTo("LeadDetail", { idLead: idlead });
+            UIManager.navigateTo("LeadDetail", { idLead: id });
         },
 
         editCampaignFilters: function (e) {
