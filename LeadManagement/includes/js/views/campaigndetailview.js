@@ -8,19 +8,19 @@
             this.render(options);
         },
         events: {
-            
-            "click #btn-leadDetail":"navigateToDetail"
+
+            "click #btn-leadDetail": "navigateToDetail"
         },
-        navigateToDetail:function(e) {
+        navigateToDetail: function (e) {
             UIManager.navigateTo("LeadDetail", { id: this.campaignContext.IdLead });
         },
-            
+
         render: function (options) {
             this.$el.html(UIManager.getTemplate({ template: "campaigndetail", data: options }));
             UIManager.formatView(this);
             this.loadCampaignData();
 
-            var Id = this.idCampaign; 
+            var Id = this.idCampaign;
             var campaignEmails = $("#campaignEmails table").dataTable({
                 "bJQueryUI": false,
                 "bAutoWidth": false,
@@ -38,7 +38,7 @@
                 },
                 "aoColumns": [
                     { "mData": "DateCreated" },
-                    { "mData": "IdRecords" },
+                    { "mData": null },
                     { "mData": "Status" },
                     { "mData": "DateValidated" }
                 ],
@@ -49,6 +49,12 @@
                 ],
                 "fnRowCallback": function (nRow, aData, iDisplayIndex, iDisplayIndexFull) {
                     $(nRow).data("ValidationGuid", aData.ValidationGuid);
+                    var html = "";
+                    $.each(aData.Listings, function (ind, ele) {
+                        html += "<img class='thumb' src='" + ele.Thumbnail + "'/><a href='" + ele.SEOUrl + "' >" + ele.Address + "<a><br/>";
+                    });
+                    $('td:eq(1)', nRow).html(html);
+
                 },
                 "fnFooterCallback": function (nFoot, aData, iStart, iEnd, aiDisplay) {
                     $("#lbl_count").html(aiDisplay.length);

@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Data;
+using System.Linq;
 using Gabriels.CRM.LeadManagement;
 
 namespace LeadManagement.Includes.ajax
@@ -47,6 +48,7 @@ namespace LeadManagement.Includes.ajax
                         Campaign campaign = curLoginUser.GetCampaign(ActionParameters.GetInt("idcampaign"));
                         if(campaign!=null && campaign.Valid)
                         {
+
                             returnValue = LeadManagementHelper.Serialize(campaign);
                         }
                         break;
@@ -71,13 +73,24 @@ namespace LeadManagement.Includes.ajax
                             List<Object> campaignEmails = new List<object>();
                             foreach(DataRow dr in data)
                             {
+                                List<Listing> listings = new List<Listing>();
+                                List<object> records = new List<object>();
+                                if(dr.Table.Columns.Contains("IdRecords"))
+                                {
+                                    listings = curLoginUser.GetListingsByIds(Convert.ToString(dr["IdRecords"]));
+                                    records.AddRange(listings.Select(L => new {IdRecord = L.IdListing, Address = L.AddressDisplay, SEOUrl = L.SeoURL, Thumbnail = L.PropertyThumbnail}).Cast<object>());
+                                }
+
+
                                 var campaignEmail = new
                                 {
                                     DateCreated = dr.Table.Columns.Contains("DateCreated")? Convert.ToString(dr["DateCreated"]):"",
                                     IdRecords = dr.Table.Columns.Contains("IdRecords") ? Convert.ToString(dr["IdRecords"]) : "",
                                     Status = dr.Table.Columns.Contains("ValidationStatus") ? Enum.GetName(typeof(ValidationStatus), Convert.ToInt32(dr["ValidationStatus"])) : "",
                                     DateValidated = dr.Table.Columns.Contains("DateValidated") ? Convert.ToString(dr["DateValidated"]) : "",
-                                    ValidationGuid = dr.Table.Columns.Contains("ValidationGuid") ? Convert.ToString(dr["ValidationGuid"]) : ""
+                                    ValidationGuid = dr.Table.Columns.Contains("ValidationGuid") ? Convert.ToString(dr["ValidationGuid"]) : "",
+                                    Listings = records.ToArray()
+                                    
                                 };
                                 
                                 campaignEmails.Add(campaignEmail);
