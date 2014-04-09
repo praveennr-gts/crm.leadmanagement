@@ -29,7 +29,7 @@
                     "sEmptyTable": "<span> No records found ...</span>"
                 },
                 "sPaginationType": "full_numbers",
-                "sDom": "<\"table-header\">t<\"table-footer\"ip>",
+                "sDom": "t<\"table-footer\"ip>",
                 "sAjaxSource": "",
                 "fnServerData": function (sSource, aoData, fnCallback) {
                     api.getCampaignEmails({ "idcampaign": Id }, function (result) {
@@ -43,15 +43,15 @@
                     { "mData": "DateValidated" }
                 ],
                 "aoColumnDefs": [
-                    { "bSearchable": false, "aTargets": [] },
-                    { "bSortable": false, "aTargets": [] },
+                    { "bSearchable": false, "aTargets": [0,2,3] },
+                    { "bSortable": false, "aTargets": [0,1,2,3] },
                     { "sClass": "center", "aTargets": [] }
                 ],
                 "fnRowCallback": function (nRow, aData, iDisplayIndex, iDisplayIndexFull) {
                     $(nRow).data("ValidationGuid", aData.ValidationGuid);
                     var html = "";
                     $.each(aData.Listings, function (ind, ele) {
-                        html += "<img class='thumb' src='" + ele.Thumbnail + "'/><a href='" + ele.SEOUrl + "' >" + ele.Address + "<a><br/>";
+                        html += "<div style='padding:2px'><img class='thumb' src='" + ele.Thumbnail + "'/><a href='" + ele.SEOUrl + "' target='_blank'>" + ele.Address + "<a></div>";
                     });
                     $('td:eq(1)', nRow).html(html);
 
@@ -60,7 +60,7 @@
                     $("#lbl_count").html(aiDisplay.length);
                 }
             });
-
+            //$("#campaignEmails .table-header").addClass("clearfix");
             return this;
         },
 

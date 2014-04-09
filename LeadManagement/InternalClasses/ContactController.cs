@@ -54,7 +54,16 @@ namespace Gabriels.CRM.LeadManagement
                 if (groups != null)
                 {
                     contactsGroups.AddRange(from DataRow record in groups.Tables[0].Rows select new KeyValuePair<int, string>(Convert.ToInt32(record["IdContactGroup"]), Convert.ToString(record["Name"])));
+                    //order alphabeticaly
+                    contactsGroups = contactsGroups.OrderBy(Group => Group.Value).ToList();
+                    //but keep "Default" on top
+                    var ind = contactsGroups.FindIndex(Group => Group.Value == "Default");
+                    var defaultGroup = contactsGroups[ind];
+                    contactsGroups.RemoveAt(ind);
+                    contactsGroups.Insert(0, defaultGroup);
+
                 }
+
 
             }
             catch (Exception ex)
