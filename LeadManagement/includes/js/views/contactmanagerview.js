@@ -141,6 +141,13 @@
             });
 
             var deleted = false;
+            var reloadTable = function () {
+                if (deleted) {
+                    oTable.fnReloadAjax();
+                    deleted = false;
+                }
+            }
+
             $("body").on("click.removeGroup", "#userDetails .icon-remove-sign", function () {
                 var id = $(this).closest(".btn").data("id");
                 var formData = { "IdContactGroup": id };
@@ -157,13 +164,6 @@
             $("body").on("hide.bs.modal", ".modal[data-title='Edit Groups']", function () {
                 reloadTable();
             });
-
-            function reloadTable() {
-                if (deleted) {
-                    oTable.fnReloadAjax();
-                    deleted = false;
-                }
-            }
             /* End of Add & Delete Group */
         },
 
