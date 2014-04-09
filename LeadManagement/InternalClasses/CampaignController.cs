@@ -225,8 +225,37 @@ namespace Gabriels.CRM.LeadManagement
         }
         #endregion
 
-        #region Get Campaign / CampaignEmails By Id
-        public static Campaign GetCampaignById(int IdCampaign, int IdAccount,string IdAgent = null)
+        #region Get Campaigns By IdLead
+        public static List<Campaign> GetCampaignsByIdLead(int IdLead)
+        {
+            List<Campaign> lstCampaigns = new List<Campaign>();
+            SqlParameter[] parameters = new SqlParameter[]
+                                           {
+                                               new SqlParameter("@IdLead", IdLead)
+                                           };
+
+            try
+            {
+                DataSet leadCampaigns = DbHelperSQL.RunProcedure("usp_CRM_GetCampaignByIdLead", parameters, "LeadCampaigns");
+                if (leadCampaigns != null)
+                {
+                    lstCampaigns.AddRange(from DataRow record in leadCampaigns.Tables[0].Rows select new Campaign(record));
+                }
+
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("Retrieving Lead Campaigns for {0} Error ", IdLead), ex));
+
+            }
+
+            return lstCampaigns;
+        }
+        #endregion
+
+        #region Get Campaign / CampaignEmails By Id Campaign
+
+        public static Campaign GetCampaignById(int IdCampaign, int IdAccount, string IdAgent = null)
         {
             SqlParameter[] parameters = new SqlParameter[]
                                            {
@@ -238,18 +267,18 @@ namespace Gabriels.CRM.LeadManagement
                 DataSet result = DbHelperSQL.RunProcedure("usp_CRM_GetCampaignById", parameters, "campaign");
                 if (result != null)
                 {
-                    Campaign campaign =  new Campaign(result.Tables[0].Rows[0]);
-                    Lead lead = (IdAgent == null) ? LeadController.GetBrokerLead(campaign.IdLead, IdAccount):
+                    Campaign campaign = new Campaign(result.Tables[0].Rows[0]);
+                    Lead lead = (IdAgent == null) ? LeadController.GetBrokerLead(campaign.IdLead, IdAccount) :
                                 LeadController.GetAgentLead(campaign.IdLead, IdAgent);
-                    if(lead.Valid )
+                    if (lead.Valid)
                     {
-                        campaign.Valid = lead.Valid ;
+                        campaign.Valid = lead.Valid;
                     }
                     else
                     {
                         campaign = new Campaign();
                     }
-                    return campaign; 
+                    return campaign;
                 }
 
             }
@@ -258,10 +287,9 @@ namespace Gabriels.CRM.LeadManagement
                 return new Campaign();
             }
 
-            return null; 
+            return null;
 
         }
-
         public static DataRowCollection GetCampaignEmails(int ID)
         {
             SqlParameter[] parameters = new SqlParameter[]

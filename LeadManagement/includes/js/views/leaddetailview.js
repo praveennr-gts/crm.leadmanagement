@@ -14,6 +14,7 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
         render: function (options) {
             this.$el.html(UIManager.getTemplate({ template: "leaddetail", data: options }));
             UIManager.formatView(this);
+
             this.loadLeadData(options.isMobile);
 
             return this;
@@ -27,9 +28,13 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
             "click #btn_call": "makeCall",
             "click #btn_delete": "deleteLead",
             "click .listing-picker": "showListingPicker",
-            "click #showall": "toggleShowAll"
+            "click #showall": "toggleShowAll",
+            "click .btn_detailCampaign": "navigateToCampaignDetail"
         },
-
+        navigateToCampaignDetail: function (e) {
+            var idCampaign = $(e.target).data("id");
+            UIManager.navigateTo("CampaignDetail", { id: idCampaign });
+        },
         toggleShowAll: function (e) {
             var ele = $(e.target);
             if (ele.data("action") == "show") {
@@ -63,7 +68,7 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
                         modalComplete(result);
                         if (result.Status) {
                             //TODO: is it ok to use setTimeout in the view?
-                            setTimeout(function() { UIManager.navigateTo("leadmanager"); }, 500);
+                            setTimeout(function () { UIManager.navigateTo("leadmanager"); }, 500);
                         }
                     });
                 }, this)
@@ -99,6 +104,18 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
                     } else
                         result.PhoneDisplay = result.Phone;
                 }
+                var camp = new Array();
+                if (result.Campaigns.length > 0) {
+                    $.each(result.Campaigns, function (ind, ele) {
+                        ele.Active = (ele.Active) ? 'Active' : 'Inactive';
+                        ele.Ratio = ((ele.EmailSentValidated / (ele.EmailSentValidated + ele.EmailSentPending)) * 100).toFixed();
+                        ele.EmailsSent = ele.EmailSentValidated + ele.EmailSentPending;
+                        ele.Frequency = getValueByKey([{ Key: 0, Value: "Daily" }, { Key: 1, Value: "Weekly" }, { Key: 2, Value: "Monthly"}], ele.Frequency);
+                        camp.push(ele);
+                    });
+                }
+                result.Campaigns = camp;
+
                 if (result.Valid) {
                     result.isMobile = isMobile;
 
@@ -109,6 +126,7 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
                         $("#showall").closest("tr").hide();
                     }
                     $("#activityHistory table").find('tr.datarow:gt(10)').hide();
+                    $("#leadCampaigns table").find(".tip").tooltip("destroy").tooltip();
                 }
                 else {
                     $("#dataLead").html("Invalid Lead");

@@ -71,6 +71,7 @@ namespace LeadManagement.Includes.ajax
                                 HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized lead");
                             }
                             lead.ContactListings = LeadController.GetContactListings(lead.IdLead, curLoginUser.Website).ToArray();
+                            lead.Campaigns = CampaignController.GetCampaignsByIdLead(lead.IdLead).ToArray();
                             lead.ContactListingsCount = lead.ContactListings.Length;
                             if (lead.IsRegistered)
                             {

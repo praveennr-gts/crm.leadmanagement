@@ -72,8 +72,82 @@
                     </div>
             </div>  
         </div>
+		
+<!--Lead Campaigns-->
 
-        {{^isMobile}}
+{{^isMobile}}
+        <div class="box">
+            <div class="box-header">
+            <span class="title">Campaigns</span>
+            </div>
+            <div class="box-content">
+                <div id="leadCampaigns" >
+                    <table class="dataTable table-normal"  >
+                        <thead>
+                            <tr>
+                                <th><div>Campaign Name</div></th>
+								<th><div>Date Created</div></th>
+                                <th><div>Frequency</div></th>  
+								<th><div>Status</div></th>                                           
+                                <th><div>Emails Sent</div></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                           {{#Campaigns}}
+                            <tr class="datarow">
+                                <td><div><a href="javascript:void(0);" data-id="{{Id}}" class="btn_detailCampaign">{{Name}}</a></div></td>                                           
+                                <td><div>{{DateCreated}}</div></td>
+                                <td><div>{{Frequency}}</div></td>
+                                <td><div>{{Active}}</div></td>
+								<td> 	
+								    <div class="progress tip" title="{{EmailSentValidated}} Checked">
+								        <div class="progress-bar progress-blue" data-percent="{{Ratio}}" style="width: {{Ratio}}%"></div>
+								    </div><div class="stats-label">{{EmailsSent}} Total</div>
+								</td>
+                            </tr>
+                           {{/Campaigns}}
+                        </tbody>
+                    </table>    
+                    </div>
+            </div>  
+        </div>
+{{/isMobile}}
+
+{{#isMobile}}
+        <div class="box">
+            <div class="box-header">
+            <span class="title">Campaigns</span>
+            </div>
+            <div class="box-content">
+                <div id="leadCampaigns" >
+                    <table class="dataTable table-normal"  >
+                        <thead>
+                            <tr>
+                                <th><div>Campaign Name</div></th>
+                                <th><div>Emails Sent</div></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                           {{#Campaigns}}
+                            <tr class="datarow">
+                                <td><div><a href="javascript:void(0);" data-id="{{Id}}" class="btn_detailCampaign">{{Name}}</a></div></td>                                           
+                                <td>
+                                     <div class="progress tip" title="{{EmailSentValidated}} Checked">
+                                               <div class="progress-bar progress-blue" data-percent="{{Ratio}}" style="width: {{Ratio}}%"></div>
+                                     </div><div class="stats-label">{{EmailsSent}} Total</div>
+                                </td>
+                            </tr>
+                           {{/Campaigns}}
+                        </tbody>
+                    </table>    
+                    </div>
+            </div>  
+        </div>
+{{/isMobile}}
+
+<!--End Lead Campaigns-->
+
+		{{^isMobile}}
         <!--Contacted listings -->
         <div class="box">
             <div class="box-header">
