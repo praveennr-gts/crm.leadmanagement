@@ -22,7 +22,7 @@
                 </form>
             </div>
             <div class="modal-footer">
-                <button class="btn btn-default" data-dismiss="modal">Close</button>
+                <button class="btn btn-default" data-dismiss="modal" id="closeGroup">Close</button>
             </div>
         </div>
     </div>
