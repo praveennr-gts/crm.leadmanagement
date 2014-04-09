@@ -1,0 +1,77 @@
+﻿<div class="container">
+    <div class="row">
+      <div class="area-top clearfix">
+        <div class="pull-left header">
+          <h3 class="title"><i class="icon-bullhorn"></i>Campaign Detail</h3>
+        </div>
+      </div>
+    </div>
+</div>
+
+{{^isMobile}}
+<div class="container padded">
+    <div class="row">
+
+        <!-- Breadcrumb line -->
+        <div id="breadcrumbs">         
+            <div class="breadcrumb-button blue">
+                <span class="breadcrumb-label"><i class="icon-inbox"></i> Home</span>
+                <span class="breadcrumb-arrow"><span></span></span>
+            </div>
+      
+            <div class="breadcrumb-button">
+                <a class="nav-link" data-ref="campaignmanager"><span class="breadcrumb-label"><i class="icon-bullhorn"></i> Campaigns</span></a>
+                <span class="breadcrumb-arrow"><span></span></span>
+            </div>
+
+            <div class="breadcrumb-button">
+                <span class="breadcrumb-label">
+                <i class="icon-bullhorn"></i> Campaign Detail
+                </span>
+                <span class="breadcrumb-arrow"><span></span></span>
+            </div>
+        </div>
+    </div>
+</div>
+{{/isMobile}}
+
+<div class="container" id="dataCampaign">
+    
+</div><!--end container-->
+
+<!--Campaign Emails -->
+<div class="container">
+	<div class="box">
+		<div class="box-content">
+			<div class="box-header">
+				<span class="title">Campaign Emails</span>
+				<ul class="box-toolbar">
+					<li><span id="lbl_count" class="label label-green">-</span></li>
+				</ul>
+			</div>
+			<div id="campaignEmails">
+				<table cellpadding="0" cellspacing="0" border="0" >				
+					<thead class="show-browser">
+						<tr>
+							<th>
+								<div>Date Sent</div>
+							</th>
+							<th>
+								<div>Listings Included</div>
+							</th>
+							<th>
+								<div>Status</div>
+							</th>
+							<th>
+								<div>Date Status Validated</div>
+							</th>
+						</tr>
+					</thead>
+					<tbody></tbody>
+				</table>
+			</div>
+		</div>  
+	</div>
+</div>
+
+

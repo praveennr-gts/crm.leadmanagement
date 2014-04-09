@@ -92,6 +92,7 @@
     <Content Include="Includes\js\remote\api.js" />
     <Content Include="Includes\js\remote\browser.js" />
     <Content Include="Includes\js\remote\mobile.js" />
+    <Content Include="Includes\js\views\campaigndetailview.js" />
     <Content Include="Includes\js\views\campaignmanagerview.js" />
     <Content Include="Includes\js\views\contactdetailview.js" />
     <Content Include="Includes\js\views\contactmanagerview.js" />
@@ -125,10 +126,12 @@
     <Content Include="Includes\splash\Default-Portrait%402x~ipad.png" />
     <Content Include="Includes\splash\Default-Portrait~ipad.png" />
     <Content Include="Includes\splash\Default~iphone.png" />
+    <Content Include="Includes\templates\campaigndetail.txt" />
     <Content Include="Includes\templates\contactdetail.txt" />
     <Content Include="Includes\templates\campaignmanager.txt" />
     <Content Include="Includes\templates\master_android.txt" />
     <Content Include="Includes\templates\master_ios.txt" />
+    <Content Include="Includes\templates\misc\campaign.txt" />
     <Content Include="Includes\templates\misc\contact.txt" />
     <Content Include="Includes\templates\misc\leadstatuscount.txt" />
     <Content Include="Includes\templates\misc\confirmselected.txt" />

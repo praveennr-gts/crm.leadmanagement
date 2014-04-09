@@ -29,8 +29,14 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
         #region Constructor
 
+        public bool Valid { get; set;  }
+        public Campaign()
+        {
+        }
+
         public Campaign(DataRow Record)
         {
+            
             Id = Convert.ToInt32(Record["IdCampaign"]);
             Name = Convert.ToString(Record["CampaignName"]);
             IdLead = Convert.ToInt32(Record["IdLead"]);
@@ -48,6 +54,8 @@ namespace Gabriels.CRM.LeadManagement
 
             EmailSentPending = (Record.Table.Columns.Contains("EmailSentPending"))?Convert.ToInt32(Record["EmailSentPending"]):-1;
             EmailSentValidated = (Record.Table.Columns.Contains("EmailSentValidated")) ? Convert.ToInt32(Record["EmailSentValidated"]) : -1;
+
+
         }
 
 

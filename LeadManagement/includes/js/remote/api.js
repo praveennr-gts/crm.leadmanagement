@@ -165,6 +165,10 @@ define(['module'], function (module) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/contacts.aspx", "DeleteContact", params, callback);
     };
+    api.getCampaignEmails = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/campaigns.aspx", "GetCampaignEmails", params, callback);
+    };
     api.getLeads = function (formData, callback) {
         var params = $.extend({ "mode": 1 }, formData);
         apiRequest("/ajax/leads.aspx", "ViewAll", params, callback);
@@ -185,6 +189,10 @@ define(['module'], function (module) {
     api.addLeadCampaign = function (formData, callback) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/campaigns.aspx", "AddLeadCampaign", params, callback);
+    };
+    api.getCampaign = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/campaigns.aspx", "Detail", params, callback);
     };
     api.getCampaigns = function (formData, callback) {
         var params = $.extend({}, formData);

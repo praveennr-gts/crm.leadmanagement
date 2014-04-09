@@ -208,8 +208,8 @@
         },
 
         navigateToDetail: function (e) {
-            var idlead = $(e.target).closest("tr").data("idlead");
-            UIManager.navigateTo("LeadDetail", { idLead: id });
+            var idCampaign = $(e.target).closest("tr").data("id");
+            UIManager.navigateTo("CampaignDetail", { id: idCampaign });
         },
 
         editCampaignFilters: function (e) {

@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Data;
 using Gabriels.CRM.LeadManagement;
 
 namespace LeadManagement.Includes.ajax
@@ -11,57 +12,82 @@ namespace LeadManagement.Includes.ajax
         {
             String returnValue = "";
             bool result = false;
-                switch (Action)
-                {
-                    case PageAction.ViewAll:
+            CampaignType type = CampaignType.ListingSearch;
+
+            try
+            {
+                type = (CampaignType)ActionParameters.GetInt("campaigntype");
+            }
+            catch (Exception ex)
+            {
+                //let type be listingsearch
+            }
+
+            switch (Action)
+            {
+                case PageAction.ViewAll:
+                    {
+                        if(type == CampaignType.ListingSearch)
                         {
-
-                            CampaignType type = CampaignType.ListingSearch;
-
-                            try
-                            {
-                                type = (CampaignType)ActionParameters.GetInt("campaigntype");
-                            }
-                            catch (Exception ex)
-                            {
-                                //let type be listingsearch
-                            }
-
-                            if(type == CampaignType.ListingSearch)
-                            {
-                                List<ListingSearch> searches = curLoginUser.GetListingSearches();
-                                returnValue = LeadManagementHelper.Serialize(searches);
+                            List<ListingSearch> searches = curLoginUser.GetListingSearches();
+                            returnValue = LeadManagementHelper.Serialize(searches);
                                 
-                            }
-                            else
-                            {
-                                List<Workflow> workflows = curLoginUser.GetWorkflows();
-                                returnValue = LeadManagementHelper.Serialize(workflows);
-                            }
+                        }
+                        else
+                        {
+                            List<Workflow> workflows = curLoginUser.GetWorkflows();
+                            returnValue = LeadManagementHelper.Serialize(workflows);
+                        }
                             
-                            break;
-                        }
+                        break;
+                    }
 
-                    case PageAction.Detail:
+                case PageAction.Detail:
+                    {
+                        Campaign campaign = curLoginUser.GetCampaign(ActionParameters.GetInt("idcampaign"));
+                        if(campaign!=null && campaign.Valid)
                         {
-                            break;
+                            returnValue = LeadManagementHelper.Serialize(campaign);
                         }
-                    case PageAction.AddLeadCampaign:
-                    case PageAction.UpdateCampaignFilters:
-                    case PageAction.UpdateCampaignStatus:
-                    case PageAction.UpdateCampaignFrequency:
-                    case PageAction.UpdateCampaignName:
+                        break;
+                    }
+                case PageAction.AddLeadCampaign:
+                case PageAction.UpdateCampaignFilters:
+                case PageAction.UpdateCampaignStatus:
+                case PageAction.UpdateCampaignFrequency:
+                case PageAction.UpdateCampaignName:
+                    {
+                        ProcessActionResult actionResult = curLoginUser.ProcessAction(Action, ActionParameters);
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+                        break;
+                    }
+                case PageAction.GetCampaignEmails:
+                    {
+                        int id = ActionParameters.GetInt("idcampaign");
+                        Campaign campaign = curLoginUser.GetCampaign(ActionParameters.GetInt("idcampaign"));
+                        if(campaign.Valid )
                         {
-                            ProcessActionResult actionResult = curLoginUser.ProcessAction(Action, ActionParameters);
-                            returnValue = LeadManagementHelper.Serialize(actionResult);
-                            break;
+                            DataRowCollection data = CampaignController.GetCampaignEmails(id);
+                            List<Object> campaignEmails = new List<object>();
+                            foreach(DataRow dr in data)
+                            {
+                                var campaignEmail = new
+                                {
+                                    DateCreated = dr.Table.Columns.Contains("DateCreated")? Convert.ToString(dr["DateCreated"]):"",
+                                    IdRecords = dr.Table.Columns.Contains("IdRecords") ? Convert.ToString(dr["IdRecords"]) : "",
+                                    Status = dr.Table.Columns.Contains("ValidationStatus") ? Enum.GetName(typeof(ValidationStatus), Convert.ToInt32(dr["ValidationStatus"])) : "",
+                                    DateValidated = dr.Table.Columns.Contains("DateValidated") ? Convert.ToString(dr["DateValidated"]) : "",
+                                    ValidationGuid = dr.Table.Columns.Contains("ValidationGuid") ? Convert.ToString(dr["ValidationGuid"]) : ""
+                                };
+                                
+                                campaignEmails.Add(campaignEmail);
+                            }
+                            returnValue = LeadManagementHelper.Serialize(campaignEmails.ToArray());
                         }
+                        break;
+                    }
 
-                }
-                
-            
-            
-            
+            }
 
             if (!Response.IsClientConnected) return;
             // TODO: enable for loader testing and then remove it!

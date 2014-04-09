@@ -99,6 +99,9 @@ namespace Gabriels.CRM.LeadManagement
         {
             throw new NotImplementedException();
         }
+
+       
+
         public virtual List<Listing> GetFilteredListings(ActionParams Parameters)
         {
             throw new NotImplementedException();
@@ -404,6 +407,11 @@ namespace Gabriels.CRM.LeadManagement
             public List<ListingSearch> GetListingSearches()
             {
                 return CampaignController.GetListingSearches(IdAccount, IdAccountGroup, (UserType == UserType.Agent) ? IdUser : null);
+            }
+            public Campaign GetCampaign(int ID)
+            {
+                Campaign campaign = CampaignController.GetCampaignById(ID, IdAccount, (UserType == UserType.Agent) ? IdUser : null);
+                return campaign; 
             }
             public List<Workflow> GetWorkflows()
             {

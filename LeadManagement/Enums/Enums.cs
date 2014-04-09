@@ -6,6 +6,12 @@
         Workflow = 1
     }
 
+    public enum ValidationStatus
+    {   Unread = 0,
+        Read = 1,
+        Unsubscribed = -1
+    }
+
     public enum Status
     {
         Undefined = 0,
@@ -81,7 +87,6 @@
         MoveContactGroup,
         CreateLead,
 
-        
         RegisterPushNotification,
         UnRegisterPushNotification,
 
@@ -91,6 +96,7 @@
         GetLeadType,
         GetLeadCount,
         GetLeadMessage,
+        GetCampaignEmails,
 
         Email,
         ToCSV

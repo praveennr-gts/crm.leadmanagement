@@ -202,8 +202,7 @@ namespace Gabriels.CRM.LeadManagement
                                            {
                                                new SqlParameter("@IdAgent", IdAgent),
                                                new SqlParameter("@IdAccount", IdAccount),
-                                               new SqlParameter("@IdAccountGroup", IdAccountGroup),
-                                               //new SqlParameter("@Mode", Mode), 
+                                               new SqlParameter("@IdAccountGroup", IdAccountGroup)
                                            };
 
             try
@@ -226,14 +225,9 @@ namespace Gabriels.CRM.LeadManagement
         }
         #endregion
 
-        #region Get Campaign By Id
-        public static Campaign GetCampaignById(int IdCampaign)
+        #region Get Campaign / CampaignEmails By Id
+        public static Campaign GetCampaignById(int IdCampaign, int IdAccount,string IdAgent = null)
         {
-           
-            //string ids = String.Join(";", IdRecords.ToArray());
-
-
-            List<Campaign> lstCampaigns = new List<Campaign>();
             SqlParameter[] parameters = new SqlParameter[]
                                            {
                                                new SqlParameter("@IdCampaign", IdCampaign)
@@ -244,18 +238,53 @@ namespace Gabriels.CRM.LeadManagement
                 DataSet result = DbHelperSQL.RunProcedure("usp_CRM_GetCampaignById", parameters, "campaign");
                 if (result != null)
                 {
-                    return new Campaign(result.Tables[0].Rows[0]);
+                    Campaign campaign =  new Campaign(result.Tables[0].Rows[0]);
+                    Lead lead = (IdAgent == null) ? LeadController.GetBrokerLead(campaign.IdLead, IdAccount):
+                                LeadController.GetAgentLead(campaign.IdLead, IdAgent);
+                    if(lead.Valid )
+                    {
+                        campaign.Valid = lead.Valid ;
+                    }
+                    else
+                    {
+                        campaign = new Campaign();
+                    }
+                    return campaign; 
                 }
-
 
             }
             catch (Exception ex)
             {
-                //do nothing for now
+                return new Campaign();
+            }
+
+            return null; 
+
+        }
+
+        public static DataRowCollection GetCampaignEmails(int ID)
+        {
+            SqlParameter[] parameters = new SqlParameter[]
+                                           {
+                                               new SqlParameter("@IdCampaign", ID)
+                                           };
+
+            try
+            {
+                DataSet emails = DbHelperSQL.RunProcedure("usp_CRM_GetCampaignEmails", parameters, "Emails");
+                if (emails != null)
+                {
+                    return emails.Tables[0].Rows;
+                }
+            }
+            catch (Exception ex)
+            {
+
+                ExceptionLogger.LogException(new CRMException(String.Format("Retrieving Emails for Campaign id {0} Error ", ID , ex)));
+
             }
 
             return null;
-
         }
         #endregion
 
@@ -410,5 +439,7 @@ namespace Gabriels.CRM.LeadManagement
 
         }
         #endregion
+
+        
     }
 }

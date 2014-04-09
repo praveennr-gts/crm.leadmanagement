@@ -48,7 +48,7 @@ namespace LeadManagement.test
                 renderData.Add("UnsubscribeUrl", unsubscribeUrl);
                 //well we need to get the lead data from campaign
 
-                Campaign campaign = CampaignController.GetCampaignById(idCampaign);
+                Campaign campaign = CampaignController.GetCampaignById(idCampaign, curLoginUser.IdAccount, curLoginUser.IdUser);
                 Lead lead = curLoginUser.GetLead(campaign.IdLead);
 
                 string message =

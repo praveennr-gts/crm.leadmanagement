@@ -29,6 +29,8 @@ namespace Gabriels.CRM.LeadManagement
         List<KeyValuePair<int, string>> GetContactGroups();
         List<Workflow> GetWorkflows();
         List<ListingSearch> GetListingSearches();
+        Campaign GetCampaign(int ID);
+        
 
         List<Listing> GetFilteredListings(ActionParams Parameters);
 
