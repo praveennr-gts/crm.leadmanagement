@@ -379,7 +379,8 @@
 
                 var t = '';
                 $.each(data, function (ind, ele) {
-                    t += '<div class="btn btn-default" data-id="' + ele.Key + '">' + ele.Value + '<i class="icon-remove-sign"></i></div>';
+                    var removeicon = (ele.Value == "Default") ? "" : "<i class='icon-remove-sign'></i>";
+                    t += '<div class="btn btn-default" data-id="' + ele.Key + '">' + ele.Value + removeicon + '</div>';
                 });
 
                 $("#contactGroups").append(r).find(".title").hide();
