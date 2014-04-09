@@ -130,7 +130,7 @@ namespace Gabriels.CRM.LeadManagement
 
                 switch (Action)
                 {
-                    #region Case UpdateCampaign
+                    #region Case UpdateCampaign - Name, Frequency, Status, Filters
                     case PageAction.UpdateCampaignName:
 
                         status  = CampaignController.UpdateCampaignName(Parameters.GetInt("pk"), type, Parameters.GetString("value"));
@@ -142,7 +142,7 @@ namespace Gabriels.CRM.LeadManagement
                     
                     case PageAction.UpdateCampaignStatus:
 
-                        status = CampaignController.UpdateCampaignStatus(Parameters.GetInt("idcampaign"), type, Parameters.GetBool("status"), Parameters.GetBool("reset"));
+                        status = CampaignController.UpdateCampaignStatus(Parameters.GetInt("idcampaign"), type, Parameters.GetBool("status"), Parameters.Exists("reset")? Parameters.GetBool("reset"): false);
                         return new ProcessActionResult { Status = status, Message = (status) ? "Campaign status has been updated successfully" : "Error Updating Campaign Status" };
                     case PageAction.UpdateCampaignFilters:
 
@@ -317,11 +317,6 @@ namespace Gabriels.CRM.LeadManagement
                                                                    UserType == UserType.Agent ? IdUser : null);
                         return new ProcessActionResult { Status = status, Message = (status) ? "New contact group has been created" : "Error creating group" };
                     #endregion
- //usp_CRM_DeleteContactGroup
- //@IdAgent VARCHAR(50),
- //@IdAccount INT,
- //@IdAccountGroup INT,
- //@IdContactGroup INT
                     #region Case DeleteContactGroup
                         case PageAction.DeleteContactGroup:
                     status = ContactController.DeleteContactGroup(Parameters.GetInt("IdContactGroup"), IdAccount, IdAccountGroup, UserType==UserType.Agent ? IdUser: null);
@@ -339,14 +334,14 @@ namespace Gabriels.CRM.LeadManagement
                                                                   UserType == UserType.Agent ? IdUser : null);
                         return new ProcessActionResult { Status = status, Message = (status) ? "New contact has been created" : "Error creating group" };
                     #endregion
-                    #region Case "MoveContactGroup"
+                    #region Case MoveContactGroup
                         case PageAction.MoveContactGroup:
                         status = ContactController.MoveContactGroup(Parameters.GetString("IdContacts"),
                                                                   Parameters.GetString("IdContactGroup"));
                         return new ProcessActionResult { Status = status, Message = (status) ? "Success Moving Contact to Group" : "Error Moving Contact to Group" };
 
                     #endregion
-                    #region Case "UpdatedContact"
+                    #region Case UpdatedContact
                     case PageAction.UpdateContact:
                          status = ContactController.UpdateContact(Parameters.GetInt("IdContact"),
                                                                   Parameters.GetInt("IdContactGroup"),
