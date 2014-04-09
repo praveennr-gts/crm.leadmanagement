@@ -43,18 +43,18 @@
                             <td><div>Group</div></td>
                             <td><div>{{ContactGroupName}}</div></td>
                         </tr> 
-						{{#ExtraInfoAddresses}}                     
-                        <tr>
+						<tr>
                             <td><div>Address</div></td>
-                            <td><div> {{#address1}}Address1: {{address1}},{{/address1}} 
-                                      {{#address2}}Address2: {{address2}},{{/address2}} 
-                                      {{#city}}        City: {{city}},{{/city}} 
-									  {{#zip}}         Zip: {{zip}} {{/zip}} 
-
-								</div>
-							</td>
+                            <td>
+                            {{#ExtraInfoAddresses}}
+                                <div class="address">
+                                    {{#address1}}<p>{{address1}}</p>{{/address1}}
+                                    {{#address2}}<p>{{address2}}</p>{{/address2}}
+                                    <p>{{#city}}<span>{{city}},</span>{{/city}}{{#state}}<span>{{state}}</span>{{/state}}{{#zip}}{{zip}}{{/zip}}</p>
+                                </div>
+                            {{/ExtraInfoAddresses}}
+							</td>     
                         </tr>
-						{{/ExtraInfoAddresses}}        
 						{{#ExtraInfoOther}}
 						<tr>
                             <td><div>{{othername}}</div></td>
