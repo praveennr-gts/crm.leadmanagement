@@ -41,9 +41,9 @@
         <div class="box">
             <div class="box-header">
                 <span class="title">Activity History</span>
-				<!--ul class="box-toolbar">
+				<ul class="box-toolbar">
 					<li><span class="label label-green">{{ActivityCount}}</span></li>
-				</ul-->
+				</ul>
             </div>
             <div class="box-content">
                 <div id="activityHistory" >
