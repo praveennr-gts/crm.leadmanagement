@@ -266,6 +266,7 @@
 #myContacts .btn-red { margin-left: 5px; }
 
 #userDetails .groups .btn { margin-right: 3px; margin-bottom: 10px; position: relative; padding-right: 22px; cursor: default; }
+#userDetails .groups .btn:first-child { padding-right: 12px; }
 #userDetails .groups .icon-remove-sign { color: #B95D5D; position: absolute; z-index: 10; right: 5px; cursor: pointer; }
 #userDetails .name { margin-right: 15px; width: 87%; }
 
