@@ -173,6 +173,8 @@
 #showall i.icon-sort-down { top: -4px; }
 #showall i.icon-sort-up { top: 3px; }
 
+#leadCampaigns .progress { margin-bottom: 0; } 
+#leadCampaigns .stats-label { text-align: center; }
 
 /* Listings */
 #btn_filter { float: left; margin-right: 20px; }
