@@ -75,13 +75,6 @@
                 <span>Listings</span>
             </a>
         </li>
-        <li>
-            <span class="glow"></span>
-            <a data-ref="campaignmanager">
-                <i class="icon-bullhorn icon-2x"></i>
-                <span>Campaigns</span>
-            </a>
-        </li>
 		<li>
             <span class="glow"></span>
             <a data-ref="contactmanager">

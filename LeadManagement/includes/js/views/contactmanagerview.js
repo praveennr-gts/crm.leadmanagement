@@ -1,9 +1,20 @@
 ﻿define(["mustache", "uimanager", "api", "backbone"], function (Mustache, UIManager, api) {
     return Backbone.View.extend({
         el: "#mainContentView",
+
         initialize: function (options) {
             this.selectedContacts = [];
             this.render(options);
+        },
+
+        render: function (options) {
+            if (options.isMobile) {
+                this.renderMobile(options);
+            } else {
+                this.renderBrowser(options);
+            }
+
+            return this;
         },
 
         events: {
@@ -11,12 +22,13 @@
             "click #toolBar #groupAdd": "processContactGroup",
             "change .icheck": "toggleCheck",
             "change #btn_checkAll": "toggleCheckAll",
-            "click .btn-contact-detail": "navigateToDetail",
+            "click .btn-contact-detail, .btn-lead-detail": "navigateToDetail",
             "click .edit": 'editContact',
-            "click .delete": 'deleteContact'
+            "click .delete": 'deleteContact',
+            "click .btn-call-mobile": "makeCall"
         },
 
-        render: function (options) {
+        renderBrowser: function (options) {
             this.$el.html(UIManager.getTemplate({ template: "contactmanager", data: options }));
             UIManager.formatView(this);
 
@@ -96,6 +108,146 @@
                 clearContact(eve, obj);
             });
             /* End of Filter & Move Groups */
+
+            /* Add & Delete Contact Fields */
+            $("body").on("click.addMode", ".btn-add", function () {
+                var form = $(this).closest(".form-group");
+                var template = "#tpl_" + $(this).data("field");
+                form.append(Mustache.render($(template).html(), {})).find(".uniform").uniform();
+                if (form.find(".extra").length > 0) form.find(".btn-delete").show();
+                if (form.hasClass("deleting")) {
+                    form.find(".icon-remove-sign").show().end().find(".edit").css("width", "90%");
+                }
+            });
+
+            $("body").on("click.deleteMode", ".btn-delete", function () {
+                var form = $(this).closest(".form-group");
+                if (!form.hasClass("deleting")) {
+                    $(this).removeClass("btn-red").addClass("btn-green").find("i").removeClass("icon-pencil").addClass("icon-ok");
+                    form.addClass("deleting").find(".icon-remove-sign").show().end().find(".edit").css("width", "90%");
+                } else {
+                    $(this).removeClass("btn-green").addClass("btn-red").find("i").removeClass("icon-ok").addClass("icon-pencil");
+                    form.removeClass("deleting").find(".icon-remove-sign").hide().end().find(".edit").css("width", "100%");
+                }
+            });
+
+            $("body").on("click.deleteCell", ".icon-remove-sign", function () {
+                var form = $(this).closest(".form-group");
+                if (form.find(".extra").length == 1)
+                    form.removeClass("deleting").find(".btn-delete").hide().removeClass("btn-green").addClass("btn-red").find("i").removeClass("icon-ok").addClass("icon-pencil");
+
+                $(this).closest(".extra").remove();
+            });
+            /* End of Add & Delete Contact Fields */
+
+            /* Add & Delete Group */
+            $("body").on("click.addGroup", "#addNewGroup", function () {
+                var group = $("#userDetails .name");
+                if (group.val() !== '') {
+                    var formData = $("#userDetails").serializeObject();
+                    api.addContactGroup(formData, function (result) {
+                        initGroups();
+                        group.val('');
+                    });
+                }
+            });
+
+            var deleted = false;
+            var reloadTable = function () {
+                if (deleted) {
+                    oTable.fnReloadAjax();
+                    deleted = false;
+                }
+            }
+
+            $("body").on("click.removeGroup", "#userDetails .icon-remove-sign", function () {
+                var id = $(this).closest(".btn").data("id");
+                var formData = { "IdContactGroup": id };
+                api.deleteContactGroup(formData, function () {
+                    initGroups();
+                    deleted = true;
+                });
+            });
+
+            $("body").on("click.refreshTable", "#closeGroup", function () {
+                reloadTable();
+            });
+
+            $("body").on("hide.bs.modal", ".modal[data-title='Edit Groups']", function () {
+                reloadTable();
+            });
+            /* End of Add & Delete Group */
+        },
+
+        renderMobile: function (options) {
+            this.$el.html(UIManager.getTemplate({ template: "contactmanager", data: options }));
+            UIManager.formatView(this);
+
+            var initGroups = $.proxy(this.initGroups, this);
+
+            var oTable = this.$("#myContacts table").dataTable({
+                "bJQueryUI": false,
+                "bAutoWidth": false,
+                "bLengthChange": false,
+                "oLanguage": { "sLoadingRecords": "<i class='icon-spinner icon-spin'></i><span> Loading...</span>",
+                    "sEmptyTable": "<span> No records found ...</span>"
+                },
+                "sPaginationType": "full_numbers",
+                "sDom": "<\"table-header\"fl>t<\"table-footer\"ip>",
+                "sAjaxSource": "",
+                "fnServerData": function (sSource, aoData, fnCallback) {
+                    api.getContacts({}, function (result) {
+                        fnCallback({ "aaData": result });
+                    });
+                },
+                "aoColumns": [
+                    { "mData": "Name" },
+                    { "mData": "ContactGroupName", "sWidth": "80px" },
+                    { "mData": "Phone", "sWidth": "164px" }
+                ],
+                "aoColumnDefs": [
+                    { "bSearchable": false, "aTargets": [1, 2] },
+                    { "bSortable": false, "aTargets": [2] },
+                    { "sClass": "center", "aTargets": [1, 2] }
+                ],
+                "fnRowCallback": function (nRow, aData, iDisplayIndex, iDisplayIndexFull) {
+                    $('td:eq(0)', nRow).html('<a href="javascript:void(0);" data-id="' + aData.IdContact + '" class="btn-contact-detail">' + aData.Name + '</a>');
+                    var mobileActionContext = { row: [{ idlead: aData.IdContact, idagent: null, phone: aData.Phone, isMobile: true}] };
+                    var mobileactionhtml = UIManager.getTemplate({ path: "misc/", template: "action", data: mobileActionContext });
+                    $('td:eq(2)', nRow).html(mobileactionhtml);
+                },
+                "fnFooterCallback": function (nFoot, aData, iStart, iEnd, aiDisplay) {
+                    $("#lbl_count").html(aiDisplay.length);
+                }
+            });
+
+            $("#myContacts .table-header").append('<div id="contactGroups" class="clearfix"><label>Group:</label></div>').addClass("clearfix");
+
+            UIManager.loadModal('modal-contactgroup', { "title": "Edit Groups" });
+            initGroups();
+
+            /* Filter Groups */
+            $("#contactGroups").on('click.toggleGroup', 'li', function (e) {
+                var contactGroups = $("#contactGroups");
+                var title = $.trim(contactGroups.find(".title").text());
+                var group = $.trim($(this).find("a").text());
+
+                if (group !== title) {
+                    contactGroups.find(".title").text(group).show();
+                    contactGroups.find(".icon-group").hide();
+                    contactGroups.find(".icon-check").removeClass("icon-check").addClass("icon-check-empty");
+                    $(this).find("i").removeClass("icon-check-empty").addClass("icon-check");
+
+                    if (group == "All") {
+                        group = "";
+                        contactGroups.find(".icon-group").show();
+                        contactGroups.find(".title").hide();
+                    }
+                    oTable.fnFilter(group, 1);
+                }
+            });
+
+            /* End of Filter Groups */
 
             /* Add & Delete Contact Fields */
             $("body").on("click.addMode", ".btn-add", function () {
@@ -324,10 +476,11 @@
             // Reset Logic
             modal.find(".btn-green").removeClass("btn-green").addClass("btn-red").find("i").removeClass("icon-ok").addClass("icon-pencil");
             modal.find(".deleting").removeClass("deleting").end().find(".btn-delete").hide();
-            modal.find(".phone").remove();
-            modal.find(".email").remove();
-            modal.find(".other").remove();
-            modal.find(".address").remove();
+            modal.find(".extra").remove();
+            //            modal.find(".phone").remove();
+            //            modal.find(".email").remove();
+            //            modal.find(".other").remove();
+            //            modal.find(".address").remove();
 
             // Apply Values
             $.each(extraInfo, function (ind, ele) {
@@ -358,6 +511,9 @@
 
         initGroups: function () {
             api.getContactGroups({}, function (data) {
+                if ($(".modal[data-title='Add Contact']").length > 0) $(".modal[data-title='Add Contact']").remove();
+                if ($(".modal[data-title='Edit Contact']").length > 0) $(".modal[data-title='Edit Contact']").remove();
+
                 UIManager.loadModal('modal-contact', { "title": "Add Contact", "contactgroup": data });
 
                 $("#contactGroups").find(".btn-group").empty();
@@ -419,6 +575,11 @@
                 $("#moveGroup").children("label").addClass("disabled");
                 $("#moveGroup").find(".dropdown-toggle").addClass("disabled");
             }
+        },
+
+        makeCall: function (e) {
+            var phone = $(e.target).data("phone");
+            mobile.makeCall(phone);
         }
     });
 });
