@@ -272,6 +272,7 @@
 
 /* Contact Details */
 #detailContact .address { border-bottom: 1px solid #eeeeee; margin-bottom: 5px; padding-bottom: 5px; }
+#detailContact .address:last-child { border-bottom: medium none; margin-bottom: 0; padding-bottom: 0; }
 #detailContact .address p { margin-bottom: 0; }
 #detailContact .address span { padding-right: 2px; }
 
