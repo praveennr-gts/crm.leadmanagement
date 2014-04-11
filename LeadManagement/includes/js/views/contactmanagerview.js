@@ -79,7 +79,7 @@
             initGroups();
 
             /* Filter & Move Groups */
-            $("#contactGroups").on('click.toggleGroup', 'li', function (e) {
+            $("#contactGroups").on('click.filterGroup', 'li', function (e) {
                 var contactGroups = $("#contactGroups");
                 var title = $.trim(contactGroups.find(".title").text());
                 var group = $.trim($(this).find("a").text());
@@ -227,7 +227,7 @@
             initGroups();
 
             /* Filter Groups */
-            $("#contactGroups").on('click.toggleGroup', 'li', function (e) {
+            $("#contactGroups").on('click.filterGroup', 'li', function (e) {
                 var contactGroups = $("#contactGroups");
                 var title = $.trim(contactGroups.find(".title").text());
                 var group = $.trim($(this).find("a").text());
