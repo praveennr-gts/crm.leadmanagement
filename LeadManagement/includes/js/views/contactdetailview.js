@@ -26,8 +26,8 @@
             api.getContactGroups({}, function (data) {
                 UIManager.loadModal('modal-contact', { "title": "Edit Contact", "contactgroup": data });
             });
-            
-            /* Add & Delete Contact Fields */    
+
+            /* Add & Delete Contact Fields */
             $("body").on("click.addMode", ".btn-add", function () {
                 var form = $(this).closest(".form-group");
                 var template = "#tpl_" + $(this).data("field");
@@ -58,17 +58,20 @@
             });
             /* End of Add & Delete Contact Fields */
         },
-       
+
         deleteContact: function () {
             var params = $.extend({}, { idcontact: this.idContact });
-            api.deleteContact(params, function (result) {
-                if (result.Status) {
-                    UIManager.promptResult(result, "Contact has been deleted");
-                    setTimeout(function () { UIManager.navigateTo("contactmanager"); }, 500);
-                } else {
-                    UIManager.promptResult(result, "Error deleting contact.");
+            var modal = UIManager.loadModal('modal-delete-contact', { "title": "Delete Contact" }, {},
+                function (formData, modalComplete) {
+                    api.deleteContact(params, function (result) {
+                        modalComplete(result);
+                        if (result.Status) {
+                            setTimeout(function () { UIManager.navigateTo("contactmanager"); }, 500);
+                        }
+                    });
                 }
-            });
+            );
+            modal.modal("show");
         },
 
         loadContactData: function () {
@@ -103,17 +106,17 @@
                                 result.ExtraInfoAddresses = $.grep(extraInfo, function (o) {
                                     return o.control == "address";
                                 });
-                                
+
                                 break;
                             }
-                       case "other":
+                        case "other":
                             {
-                                    result.ExtraInfoOther = $.grep(extraInfo, function (o) {
+                                result.ExtraInfoOther = $.grep(extraInfo, function (o) {
                                     return o.control == "other";
                                 });
                                 break;
                             }
-                    default:
+                        default:
                             {
                                 //add here user created extra info
                                 break;

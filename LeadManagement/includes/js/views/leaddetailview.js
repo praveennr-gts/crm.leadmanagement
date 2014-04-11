@@ -62,7 +62,7 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
         },
 
         deleteLead: function () {
-            modal = UIManager.loadModal('modal-delete', { "title": "Delete Lead", idcontact: this.leadContext.IdContact }, {},
+            modal = UIManager.loadModal('modal-delete-lead', { "title": "Delete Lead", idcontact: this.leadContext.IdContact }, {},
                 $.proxy(function (formData, modalComplete) {
                     api.deleteLead($.extend({}, formData, { idlead: this.idLead }), function (result) {
                         modalComplete(result);
