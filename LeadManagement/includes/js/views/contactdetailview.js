@@ -5,16 +5,15 @@
         initialize: function (options) {
             this.contactContext = null;
             this.idContact = options.id;
-
-            this.init();
             this.render(options);
         },
 
         render: function (options) {
             this.$el.html(UIManager.getTemplate({ template: "contactdetail", data: options }));
-
-            UIManager.formatView(this);
+            this.init();
             this.loadContactData();
+            UIManager.formatView(this);
+
             return this;
         },
 
@@ -22,28 +21,14 @@
             "click #toolBar #btn_edit": "processContact",
             "click #btn_delete": "deleteContact"
         },
+
         init: function () {
             api.getContactGroups({}, function (data) {
                 UIManager.loadModal('modal-contact', { "title": "Edit Contact", "contactgroup": data });
-
-                $("#contactGroups").find(".btn-group").empty();
-                $("#moveGroup").find(".btn-group").empty();
-
-                var r = '<div class="btn-group"><button class="btn btn-default dropdown-toggle" data-toggle="dropdown"><span class="title">All</span><i class="icon-group"></i>  <span class="caret"></span></button><ul class="dropdown-menu">';
-                $.each(data, function (ind, ele) {
-                    r += '<li><a data-status="' + ele.Key + '"><i class="icon-check-empty"></i>' + ele.Value + '</a></li>';
-                });
-                r += '<li class="divider"></li><li><a data-status=""><i class="icon-check"></i>All</a></li></ul></div>';
-
-                var s = '<div class="btn-group"><button class="btn btn-default dropdown-toggle disabled" data-toggle="dropdown"><i class="icon-folder-open"></i>  <span class="caret"></span></button><ul class="dropdown-menu">';
-                $.each(data, function (ind, ele) {
-                    s += '<li><a data-status="' + ele.Key + '">' + ele.Value + '</a></li>';
-                });
-
-                $("#contactGroups").append(r).find(".title").hide();
-                $("#moveGroup").append(s);
-                
-                $("body").on("click.addMode", ".btn-add", function () {
+            });
+            
+            /* Add & Delete Contact Fields */    
+            $("body").off('.addMode').on("click.addMode", ".btn-add", function () {
                 var form = $(this).closest(".form-group");
                 var template = "#tpl_" + $(this).data("field");
                 form.append(Mustache.render($(template).html(), {})).find(".uniform").uniform();
@@ -53,7 +38,7 @@
                 }
             });
 
-            $("body").on("click.deleteMode", ".btn-delete", function () {
+            $("body").off('.deleteMode').on("click.deleteMode", ".btn-delete", function () {
                 var form = $(this).closest(".form-group");
                 if (!form.hasClass("deleting")) {
                     $(this).removeClass("btn-red").addClass("btn-green").find("i").removeClass("icon-pencil").addClass("icon-ok");
@@ -64,7 +49,7 @@
                 }
             });
 
-            $("body").on("click.deleteCell", ".icon-remove-sign", function () {
+            $("body").off('.deleteCell').on("click.deleteCell", ".icon-remove-sign", function () {
                 var form = $(this).closest(".form-group");
                 if (form.find(".extra").length == 1)
                     form.removeClass("deleting").find(".btn-delete").hide().removeClass("btn-green").addClass("btn-red").find("i").removeClass("icon-ok").addClass("icon-pencil");
@@ -72,8 +57,6 @@
                 $(this).closest(".extra").remove();
             });
             /* End of Add & Delete Contact Fields */
-
-            });
         },
        
         deleteContact: function () {
@@ -137,10 +120,13 @@
                             }
                     }
                 });
+
                 var contacthtml = UIManager.getTemplate({ path: "misc/", template: "contact", data: result });
                 $("#dataContact").html(contacthtml);
+
             }, this));
         },
+
         processContact: function (e) {
             var id = this.idContact;
             var extraInfo = [];
@@ -168,6 +154,7 @@
             this.configContactModal(modal, extraInfo);
             modal.modal("show");
         },
+
         getContactInfo: function (newContact) {
             var info = [];
 
@@ -202,16 +189,12 @@
 
             return info;
         },
+
         configContactModal: function (modal, extraInfo) {
-            modal.find(".icon-remove-sign").remove().end().find(".address").removeClass("extra").end().find(".edit").removeClass("edit").addClass("firstadd");
-
-            modal.find(".btn-delete").hide();
-
             // Reset Logic
-            modal.find(".phone").remove();
-            modal.find(".email").remove();
-            modal.find(".other").remove();
-            modal.find(".address").remove();
+            modal.find(".btn-green").removeClass("btn-green").addClass("btn-red").find("i").removeClass("icon-ok").addClass("icon-pencil");
+            modal.find(".deleting").removeClass("deleting").end().find(".btn-delete").hide();
+            modal.find(".extra").remove();
 
             // Apply Values
             $.each(extraInfo, function (ind, ele) {
@@ -223,21 +206,21 @@
                 var template = $("#tpl_" + ele.control).text();
                 var html = Mustache.render(template, ele);
 
-                modal.find(".btn-add[data-field='" + ele.control + "']").closest(".form-group").append(html).find(".uniform").uniform();
-                modal.find(".btn-add[data-field='" + ele.control + "']").closest(".form-group").find(".btn-delete").show();
+                modal.find(".btn-add[data-field='" + ele.control + "']").closest(".form-group").append(html).find(".uniform").uniform().end().find(".btn-delete").show();
 
             });
 
             // PlaceHolder Logic
             if (modal.find(".address").length == 0) {
                 modal.find(".btn-add[data-field='address']").trigger("click");
-                modal.find(".btn-add[data-field='address']").closest(".form-group").find(".btn-delete").hide();
+                modal.find(".btn-add[data-field='address']").closest(".form-group").find(".btn-delete").hide().end().find(".icon-remove-sign").hide().end().find(".edit").css("width", "100%");
             }
 
             if (modal.find(".other").length == 0) {
                 modal.find(".btn-add[data-field='other']").trigger("click");
-                modal.find(".btn-add[data-field='other']").closest(".form-group").find(".btn-delete").hide();
+                modal.find(".btn-add[data-field='other']").closest(".form-group").find(".btn-delete").hide().end().find(".icon-remove-sign").hide().end().find(".edit").css("width", "100%");
             }
-        },
+        }
+
     });
 });

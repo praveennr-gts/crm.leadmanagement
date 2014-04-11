@@ -122,6 +122,8 @@
 
             if (UIManager.masterView) {
                 UIManager.subview.remove();
+                // delete all modals
+                $(".modal.fade").remove();
                 options = $.extend({ view: view, curUser: api.getUserName(), isMobile: true, platform: platform }, params);
                 UIManager.masterView.render(options);
                 navHistory.push(options);
@@ -233,10 +235,8 @@
             modal.find(".chzn-select").trigger("change");
             $(".modal .btn-group .btn input[type='radio']:checked").closest('.btn').addClass("active");
             $.uniform.update();
-            modal.find(".extra").remove();
 
-            if ("title" in defaults)
-            {
+            if ("title" in defaults) {
                 modal.find(".modal-header h6").text(defaults.title);
                 modal.data("title", defaults.title);
             }
