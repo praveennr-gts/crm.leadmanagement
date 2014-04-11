@@ -7,6 +7,11 @@
         },
 
         render: function (options) {
+            // delete all modals
+            $(".modal.fade").remove();
+            // remove all event handlers
+            $("body").off();
+
             var template = "master";
 
             if (options.isMobile)
@@ -21,6 +26,7 @@
             });
 
             UIManager.formatView(this);
+
             return this;
         }
     });
