@@ -124,6 +124,9 @@
                 UIManager.subview.remove();
                 // delete all modals
                 $(".modal.fade").remove();
+                // remove all event handlers
+                $("body").off();
+
                 options = $.extend({ view: view, curUser: api.getUserName(), isMobile: true, platform: platform }, params);
                 UIManager.masterView.render(options);
                 navHistory.push(options);

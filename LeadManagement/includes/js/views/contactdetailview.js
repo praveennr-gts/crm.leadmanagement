@@ -28,7 +28,7 @@
             });
             
             /* Add & Delete Contact Fields */    
-            $("body").off('.addMode').on("click.addMode", ".btn-add", function () {
+            $("body").on("click.addMode", ".btn-add", function () {
                 var form = $(this).closest(".form-group");
                 var template = "#tpl_" + $(this).data("field");
                 form.append(Mustache.render($(template).html(), {})).find(".uniform").uniform();
@@ -38,7 +38,7 @@
                 }
             });
 
-            $("body").off('.deleteMode').on("click.deleteMode", ".btn-delete", function () {
+            $("body").on("click.deleteMode", ".btn-delete", function () {
                 var form = $(this).closest(".form-group");
                 if (!form.hasClass("deleting")) {
                     $(this).removeClass("btn-red").addClass("btn-green").find("i").removeClass("icon-pencil").addClass("icon-ok");
@@ -49,7 +49,7 @@
                 }
             });
 
-            $("body").off('.deleteCell').on("click.deleteCell", ".icon-remove-sign", function () {
+            $("body").on("click.deleteCell", ".icon-remove-sign", function () {
                 var form = $(this).closest(".form-group");
                 if (form.find(".extra").length == 1)
                     form.removeClass("deleting").find(".btn-delete").hide().removeClass("btn-green").addClass("btn-red").find("i").removeClass("icon-ok").addClass("icon-pencil");

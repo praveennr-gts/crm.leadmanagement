@@ -227,7 +227,7 @@
             initGroups();
 
             /* Filter Groups */
-            $("#contactGroups").off('.filterGroup').on('click.filterGroup', 'li', function (e) {
+            $("#contactGroups").on('click.filterGroup', 'li', function (e) {
                 var contactGroups = $("#contactGroups");
                 var title = $.trim(contactGroups.find(".title").text());
                 var group = $.trim($(this).find("a").text());
@@ -250,7 +250,7 @@
             /* End of Filter Groups */
 
             /* Add & Delete Contact Fields */
-            $("body").off('.addMode').on("click.addMode", ".btn-add", function () {
+            $("body").on("click.addMode", ".btn-add", function () {
                 var form = $(this).closest(".form-group");
                 var template = "#tpl_" + $(this).data("field");
                 form.append(Mustache.render($(template).html(), {})).find(".uniform").uniform();
@@ -260,7 +260,7 @@
                 }
             });
 
-            $("body").off('.deleteMode').on("click.deleteMode", ".btn-delete", function () {
+            $("body").on("click.deleteMode", ".btn-delete", function () {
                 var form = $(this).closest(".form-group");
                 if (!form.hasClass("deleting")) {
                     $(this).removeClass("btn-red").addClass("btn-green").find("i").removeClass("icon-pencil").addClass("icon-ok");
@@ -271,7 +271,7 @@
                 }
             });
 
-            $("body").off('.deleteCell').on("click.deleteCell", ".icon-remove-sign", function () {
+            $("body").on("click.deleteCell", ".icon-remove-sign", function () {
                 var form = $(this).closest(".form-group");
                 if (form.find(".extra").length == 1)
                     form.removeClass("deleting").find(".btn-delete").hide().removeClass("btn-green").addClass("btn-red").find("i").removeClass("icon-ok").addClass("icon-pencil");
@@ -281,7 +281,7 @@
             /* End of Add & Delete Contact Fields */
 
             /* Add & Delete Group */
-            $("body").off('.addGroup').on("click.addGroup", "#addNewGroup", function () {
+            $("body").on("click.addGroup", "#addNewGroup", function () {
                 var group = $("#userDetails .name");
                 if (group.val() !== '') {
                     var formData = $("#userDetails").serializeObject();
@@ -300,7 +300,7 @@
                 }
             }
 
-            $("body").off('.removeGroup').on("click.removeGroup", "#userDetails .icon-remove-sign", function () {
+            $("body").on("click.removeGroup", "#userDetails .icon-remove-sign", function () {
                 var id = $(this).closest(".btn").data("id");
                 var formData = { "IdContactGroup": id };
                 api.deleteContactGroup(formData, function () {
@@ -309,11 +309,11 @@
                 });
             });
 
-            $("body").off('.refreshTable').on("click.refreshTable", "#closeGroup", function () {
+            $("body").on("click.refreshTable", "#closeGroup", function () {
                 reloadTable();
             });
 
-            $("body").off('hide.bs.modal').on("hide.bs.modal", ".modal[data-title='Edit Groups']", function () {
+            $("body").on("hide.bs.modal", ".modal[data-title='Edit Groups']", function () {
                 reloadTable();
             });
             /* End of Add & Delete Group */
@@ -369,18 +369,18 @@
 
         processContact: function () {
             var myTable = $("#myContacts table").dataTable();
+            var getContactInfo = $.proxy(this.getContactInfo, this);
             var modal = UIManager.getModal(
                 'modal-contact',
                 { "Name": "", "Email": "", "Phone": "", "IdContactGroup": 0, "title": "Add Contact" },
                 function (formData, modalComplete) {
                     var newContact = $("#contactDetails");
-                    var info = this.getContactInfo(newContact);
+                    var info = getContactInfo(newContact);
 
                     formData = $.extend(formData, { "extraInfo": JSON.stringify(info) });
                     api.addContact(formData, function (result) {
                         modalComplete(result);
                         myTable.fnReloadAjax();
-                        newContact.find(".extra").remove();
                     });
 
                 });
