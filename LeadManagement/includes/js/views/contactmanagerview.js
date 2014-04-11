@@ -1,4 +1,4 @@
-﻿define(["mustache", "uimanager", "api", "backbone", "mobile"], function (Mustache, UIManager, api, mobile) {
+﻿define(["mustache", "uimanager", "api", "mobile", "backbone"], function (Mustache, UIManager, api, mobile) {
     return Backbone.View.extend({
         el: "#mainContentView",
 
@@ -250,7 +250,8 @@
             /* End of Filter Groups */
 
             /* Add & Delete Contact Fields */
-            $("body").on("click.addMode", ".btn-add", function () {
+            $("body").on("click.addMode", ".btn-add", function (e) {
+                e.preventDefault();
                 var form = $(this).closest(".form-group");
                 var template = "#tpl_" + $(this).data("field");
                 form.append(Mustache.render($(template).html(), {})).find(".uniform").uniform();
@@ -260,7 +261,8 @@
                 }
             });
 
-            $("body").on("click.deleteMode", ".btn-delete", function () {
+            $("body").on("click.deleteMode", ".btn-delete", function (e) {
+                e.preventDefault();
                 var form = $(this).closest(".form-group");
                 if (!form.hasClass("deleting")) {
                     $(this).removeClass("btn-red").addClass("btn-green").find("i").removeClass("icon-pencil").addClass("icon-ok");
@@ -271,12 +273,13 @@
                 }
             });
 
-            $("body").on("click.deleteCell", ".icon-remove-sign", function () {
+            $("body").on("click.deleteCell", ".icon-remove-sign", function (e) {
                 var form = $(this).closest(".form-group");
                 if (form.find(".extra").length == 1)
                     form.removeClass("deleting").find(".btn-delete").hide().removeClass("btn-green").addClass("btn-red").find("i").removeClass("icon-ok").addClass("icon-pencil");
 
                 $(this).closest(".extra").remove();
+                e.stopPropagation();
             });
             /* End of Add & Delete Contact Fields */
 
@@ -300,13 +303,14 @@
                 }
             }
 
-            $("body").on("click.removeGroup", "#userDetails .icon-remove-sign", function () {
+            $("body").on("click.removeGroup", "#userDetails .icon-remove-sign", function (e) {
                 var id = $(this).closest(".btn").data("id");
                 var formData = { "IdContactGroup": id };
                 api.deleteContactGroup(formData, function () {
                     initGroups();
                     deleted = true;
                 });
+                e.stopPropagation();
             });
 
             $("body").on("click.refreshTable", "#closeGroup", function () {
