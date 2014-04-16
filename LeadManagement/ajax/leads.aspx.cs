@@ -42,22 +42,32 @@ namespace LeadManagement.Includes.ajax
                 case PageAction.AddLeadNotes:
                     try
                     {
+
                         Lead lead = curLoginUser.GetLead(ActionParameters.GetInt("idlead"));
-                        KeyValuePair<string, string> kvpIdName =
+                        if(ActionParameters.GetString("idagent")==string.Empty)
+                        {
+                            returnValue = LeadManagementHelper.Serialize(new ProcessActionResult
+                                              {Status = false, Message = "Adding activity to unassigned lead"});
+                        }
+                        else
+                        {
+                            KeyValuePair<string, string> kvpIdName =
                                    curLoginUser.Agents.FindAll(A => A.Key == ActionParameters.GetString("idagent")).FirstOrDefault();
 
-                        if (String.IsNullOrEmpty(kvpIdName.Key) || !lead.Valid || ActionParameters.GetInt("activitytype") == (int)ActivityType.Undefined)
-                        {
-                            //set error 500
-                            HandleError((int)HttpStatusCode.InternalServerError, "Invalid parameters");
-                        }
+                            if (String.IsNullOrEmpty(kvpIdName.Key) || !lead.Valid || ActionParameters.GetInt("activitytype") == (int)ActivityType.Undefined)
+                            {
+                                //set error 500
+                                HandleError((int)HttpStatusCode.InternalServerError, "Invalid parameters");
+                            }
 
-                        ProcessActionResult actionResult = curLoginUser.ProcessAction(PageAction.AddLeadActivity, ActionParameters);
-                        returnValue = LeadManagementHelper.Serialize(actionResult);
+                            ProcessActionResult actionResult = curLoginUser.ProcessAction(PageAction.AddLeadActivity, ActionParameters);
+                            returnValue = LeadManagementHelper.Serialize(actionResult);
+                        }
+                        
                     }
                     catch (Exception ex)
                     {
-                        ExceptionLogger.LogException(new CRMException("lead add note", ex));
+                        ExceptionLogger.LogException(new CRMException(String.Format("lead add note {0}", LeadManagementHelper.Serialize(ActionParameters)), ex));
                     }
                     break;
                 case PageAction.Detail:
