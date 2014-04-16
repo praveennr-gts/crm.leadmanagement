@@ -365,7 +365,7 @@
             $('td:eq(1)', nRow).html('<a href="javascript:void(0);" data-id="' + aData.IdContact + '" class="btn-contact-detail">' + aData.Name + '</a>');
             $('td:eq(4)', nRow).html(displayPhoneFormatter(aData.Phone));
 
-            var actionhtml = "<button class='tip btn btn-blue edit' title='Edit' data-id='" + aData.IdContact + "'><i class='icon-edit'></i></button><button class='tip btn btn-red delete' title='Delete'  data-id='" + aData.IdContact + "'><i class='icon-remove'></i></button><span id='spinner_" + aData.IdContact + "'/>";
+            var actionhtml = "<button class='tip btn btn-blue edit' title='Edit' data-id='" + aData.IdContact + "'><i class='icon-edit'></i></button><button class='tip btn btn-red delete' title='Delete From Lead'  data-id='" + aData.IdContact + "'><i class='icon-remove'></i></button><span id='spinner_" + aData.IdContact + "'/>";
 
             $('td:eq(5)', nRow).html(actionhtml);
             $(nRow).find(".tip").tooltip("destroy").tooltip();

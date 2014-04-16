@@ -42,7 +42,7 @@
       config: {
         'api' : {
     		  'host' : '',
-    		  'isMobile': localTesting,
+    		  'isMobile': localTesting
         },
         'uimanager': {
     		  'isMobile': localTesting,
