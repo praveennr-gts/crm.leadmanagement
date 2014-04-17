@@ -36,8 +36,41 @@
             </div>
             </div>
     </div>
-  
-        <!--Activity History -->
+
+	<!--Lead Child Contacts-->
+	{{#allowChildContactsPerAccount}}
+		  <div class="box">
+				<div class="box-header">
+					<span class="title">Contacts</span>
+					<ul class="box-toolbar">
+						<li><span class="label label-green">{{ContactsCount}}</span></li>
+					</ul>
+				</div>
+				<div class="box-content">
+					<div id="childContacts" >
+						<table class="dataTable table-normal"  >
+							<thead>
+								<tr>
+									<th><div>Name</div></th>                                           
+									<th><div>Email</div></th>
+									<th><div>Phone</div></th>
+								</tr>
+							</thead>
+							<tbody>
+								{{#ChildContacts}}
+								<tr class="datarow">
+									<td><div>{{Name}}</div></td>                                           
+									<td><div>{{Email}}</div></td>
+									<td><div>{{Phone}}</div></td>
+								</tr>
+								{{/ChildContacts}}
+							</tbody>
+						</table>    
+						</div>
+				</div>  
+			</div>
+	{{/allowChildContactsPerAccount}}  
+	<!--Activity History -->
         <div class="box">
             <div class="box-header">
                 <span class="title">Activity History</span>
@@ -75,41 +108,6 @@
                     </div>
             </div>  
         </div>
-		
-<!--Lead Child Contacts-->
-{{#allowChildContactsPerAccount}}
-      <div class="box">
-            <div class="box-header">
-                <span class="title">Contacts</span>
-				<ul class="box-toolbar">
-					<li><span class="label label-green">{{ContactsCount}}</span></li>
-				</ul>
-            </div>
-            <div class="box-content">
-                <div id="childContacts" >
-                    <table class="dataTable table-normal"  >
-                        <thead>
-                            <tr>
-                                <th><div>Name</div></th>                                           
-                                <th><div>Email</div></th>
-                                <th><div>Phone</div></th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {{#ChildContacts}}
-                            <tr class="datarow">
-                                <td><div>{{Name}}</div></td>                                           
-                                <td><div>{{Email}}</div></td>
-                                <td><div>{{Phone}}</div></td>
-                            </tr>
-                            {{/ChildContacts}}
-                        </tbody>
-                    </table>    
-                    </div>
-            </div>  
-        </div>
-{{/allowChildContactsPerAccount}}
-
 {{^isMobile}}
         <div class="box">
             <div class="box-header">
@@ -187,7 +185,8 @@
 {{/isMobile}}
 
 <!--End Lead Campaigns-->
-
+<!--Portfolio related data-->
+{{#showMyPortfolio}}
 		{{^isMobile}}
         <!--Contacted listings -->
         <div class="box">
@@ -306,38 +305,40 @@
     </div>
 
         <!--Saved Searches -->
-        <div class="box">
-        <div class="box-header">
+<div class="box">
+    <div class="box-header">
         <span class="title">User Saved Searches</span>
         <ul class="box-toolbar">
             <li><span class="label label-green">{{SavedSearchesCount}}</span></li>
         </ul>
-        </div>
-        <div class="box-content">
-            <div id="savedSearches">
-                <table class="dataTable table-normal">
-                    <thead>
-                        <tr>
-                            <th width="60"><div></div></th>
-                            <th><div>Search Title</div></th>                            
-                            <th width="160"><div>Date Saved</div></th>                            
-                        </tr>
-                        </thead>
-                        <tbody>
-                        {{#SavedSearches}}
-                            <tr>
-                                <td><div><span class="label label-{{Channel}}">{{Channel}}</span></div></td>
-                                {{#SeoURL}}
-                                <td><div><a href="{{SeoURL}}">{{DisplayTitle}}</a></div></td>
-                                {{/SeoURL}}
-                                {{^SeoURL}}
-                                <td><div>{{DisplayTitle}}</div></td>
-                                {{/SeoURL}}                                
-                                <td><div>{{DateCreated}}</div></td>                                
-                            </tr>
-                          {{/SavedSearches}}
-                        </tbody>
-                </table>    
-                </div>
+    </div>
+    <div class="box-content">
+        <div id="savedSearches">
+            <table class="dataTable table-normal">
+                <thead>
+                    <tr>
+                        <th width="60"><div></div></th>
+                        <th><div>Search Title</div></th>                            
+                        <th width="160"><div>Date Saved</div></th>                            
+                    </tr>
+                </thead>
+                <tbody>
+                    {{#SavedSearches}}
+                    <tr>
+                        <td><div><span class="label label-{{Channel}}">{{Channel}}</span></div></td>
+                        {{#SeoURL}}
+                        <td><div><a href="{{SeoURL}}">{{DisplayTitle}}</a></div></td>
+                        {{/SeoURL}}
+                        {{^SeoURL}}
+                        <td><div>{{DisplayTitle}}</div></td>
+                        {{/SeoURL}}                                
+                        <td><div>{{DateCreated}}</div></td>                                
+                    </tr>
+                    {{/SavedSearches}}
+                </tbody>
+            </table>    
         </div>
     </div>
+</div>
+{{/showMyPortfolio}}
+<!--End Portfolio related data-->

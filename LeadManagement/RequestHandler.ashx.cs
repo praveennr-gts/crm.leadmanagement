@@ -58,7 +58,14 @@ namespace LeadManagement
             }
             else if (!String.IsNullOrEmpty(context.Request["config"]))
             {
-                configuration = new {host = "", isMobiel = false, tplBaseUrl = "/includes/templates/", allowChildContactsPerAccount=true};
+                //TODO: not to cache...
+
+                // Stop Caching in IE
+                context.Response.Cache.SetCacheability(HttpCacheability.NoCache);
+                context.Response.Cache.SetNoStore();
+                context.Response.Cache.SetExpires(DateTime.UtcNow.AddHours(-1));
+
+                configuration = new {host = "", isMobile = false, tplBaseUrl = "/includes/templates/", allowChildContactsPerAccount=true, showMyPortfolio=true};
                 template = "~/includes/templates/js/userconfig.txt";
 
             }

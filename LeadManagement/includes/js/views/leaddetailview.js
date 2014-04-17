@@ -1,4 +1,4 @@
-define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mobile) {
+define(["uimanager", "api", "mobile", "config", "backbone"], function (UIManager, api, mobile, config) {
     return Backbone.View.extend({
         el: "#mainContentView",
 
@@ -7,14 +7,13 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
             this.LeadStatusLookup = {};
             this.idLead = options.id;
             this.initLeadAction();
-
             this.render(options);
         },
 
         render: function (options) {
             this.$el.html(UIManager.getTemplate({ template: "leaddetail", data: options }));
             UIManager.formatView(this);
-            this.loadLeadData(options);
+            this.loadLeadData();
             return this;
         },
 
@@ -86,7 +85,7 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
 
         },
 
-        loadLeadData: function (options) {
+        loadLeadData: function () {
             api.getLeadDetail(this.idLead, $.proxy(function (result) {
                 this.leadContext = result;
                 if (result.LeadStatus) {
@@ -117,7 +116,7 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
                 result.ActivityCount = result.Activities.length;
                 result.ContactsCount = result.ChildContacts.length;
                 if (result.Valid) {
-                    result = $.extend({}, result, options);
+                    result = $.extend({}, result, config);
 
                     var leadhtml = UIManager.getTemplate({ path: "misc/", template: "lead", data: result });
                     UIManager.loadModal('modal-add-contact', { "title": "Add To PhoneBook", "name": this.leadContext.Name, "phone": this.leadContext.Phone, "email": this.leadContext.Email });
