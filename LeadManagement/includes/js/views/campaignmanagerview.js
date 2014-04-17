@@ -105,7 +105,6 @@
             "click #btn_addCampaign": "addCampaign"
         },
         setupiButton: function (table) {
-            console.log("here");
             $(".iButton-icons").iButton({
                 labelOn: "<i class='icon-ok'></i>",
                 labelOff: "<i class='icon-remove'></i>",
