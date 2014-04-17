@@ -62,6 +62,7 @@ namespace LeadManagement.Includes.ajax
                                             Phone = curLoginUser.Phone,
                                             Fax = curLoginUser.Fax,
                                             OfficePhone = curLoginUser.OfficePhone,
+                                            PhotoUrl = curLoginUser.PhotoUrl,
                                             Message = ActionParameters.GetString("comments")
                                         };
 

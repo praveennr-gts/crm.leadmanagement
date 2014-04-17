@@ -13,6 +13,7 @@ namespace Gabriels.CRM.LeadManagement
         string Phone { get; }
         string Fax { get; }
         string OfficePhone { get; }
+        string PhotoUrl { get; }
 
         string Email { get; set; }
         string FacebookUrl { get; set; }

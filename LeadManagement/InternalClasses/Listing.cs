@@ -6,7 +6,7 @@ namespace Gabriels.CRM.LeadManagement
 {
     public class Listing
     {
-        #region Fields
+        #region Fields and Properties
         
         private Dictionary<string, string> _EneListing = new Dictionary<string, string>();
 
@@ -88,9 +88,27 @@ namespace Gabriels.CRM.LeadManagement
             set { _commentsLong = value; }
         }
         
-        public string DaysOnMarket { get { return !_EneListing.ContainsKey("DaysOnMarket") ? "" : Convert.ToString(_EneListing["DaysOnMarket"]); } set { }
+        public int DaysOnMarket { get { return !_EneListing.ContainsKey("DaysOnMarket") ? -1 : Convert.ToInt32(_EneListing["DaysOnMarket"]); } set { }
         }
-        
+        public string PostedDaysAgo
+        {
+            get
+            {
+                
+            switch(DaysOnMarket)
+            {
+                case -1:
+                    return "";
+                case 0:
+                    return "Today";
+                case 1:
+                    return "Yesterday";
+                default:
+                    return String.Format("{0} days ago", DaysOnMarket);
+            }
+            }
+            set { }
+        }
         public string DecodePropertyType { get { return !_EneListing.ContainsKey("DecodePropertyType") ?"" : Convert.ToString(_EneListing["DecodePropertyType"]); }set { }
         }
         

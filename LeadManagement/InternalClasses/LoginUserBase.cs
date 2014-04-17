@@ -55,6 +55,11 @@ namespace Gabriels.CRM.LeadManagement
         {
             get { return !_EneRecord.ContainsKey("IdAccountGroup") ? -1 : Convert.ToInt32(_EneRecord["IdAccountGroup"]); }
         }
+        public  string PhotoUrl
+        {
+            get { return !_EneRecord.ContainsKey("Agent1Photo") ? "http://npgimages.gabriels.net/CRM/emails/profile.png" : Convert.ToString(_EneRecord["Agent1Photo"]); }
+        }
+
         
         public string Email{ get; set; }
         public string FacebookUrl { get; set; }

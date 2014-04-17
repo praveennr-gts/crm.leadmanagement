@@ -38,6 +38,7 @@ namespace LeadManagement.test
                                     Phone = curLoginUser.Phone,
                                     Fax = curLoginUser.Fax,
                                     OfficePhone = curLoginUser.OfficePhone,
+                                    PhotoUrl = curLoginUser.PhotoUrl,
                                     Message = "Campaign Listings"
                                 };
 

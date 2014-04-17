@@ -1,10 +1,9 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Data;
 using System.Linq;
 using Gabriels.CRM.LeadCore;
 using Gabriels.CRM.LeadCore.Utilities;
-using Gabriels.CRM.LeadCore.Exceptions;
+
 
 
 namespace Gabriels.CRM.LeadManagement
@@ -78,7 +77,8 @@ namespace Gabriels.CRM.LeadManagement
                                                                      "IdAgentForeignKey",
                                                                      "IdBroker",
                                                                      "IdClient",
-                                                                     "IdListing"
+                                                                     "IdListing",
+                                                                     "Agent1Photo"
                                                                  });
 
                 foreach (Dictionary<string, string> record in eneResult)

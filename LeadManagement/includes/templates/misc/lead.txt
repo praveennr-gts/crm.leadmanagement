@@ -180,7 +180,7 @@
                                     <tr>
                                         <td style="text-align:center;">
                                             {{#PropertyThumbnail}}
-                                            <img src="{{PropertyThumbnail}}" class="thumb" />
+                                            <img src="http://gimagesr.gabriels.net/RENO/ImageReader.aspx?IDListing=CRM&Option=O&ImageUrl={{PropertyThumbnail}}" class="thumb" />
                                           {{/PropertyThumbnail}}
                                           {{^PropertyThumbnail}}
                                           <div class="no-image"><i class="icon-picture icon-4x"></i></div>
@@ -219,7 +219,7 @@
                                     {{/Title}}
                                     <div style="width:78px; text-align:center; margin-top:5px; float:left; margin-right:8px;">
                                         {{#PropertyThumbnail}}
-                                            <img src="{{PropertyThumbnail}}" class="thumb" />
+                                            <img src="http://gimagesr.gabriels.net/RENO/ImageReader.aspx?IDListing=CRM&Option=O&ImageUrl={{PropertyThumbnail}}" class="thumb" />
                                         {{/PropertyThumbnail}}
                                         {{^PropertyThumbnail}}
                                             <div class="no-image"><i class="icon-picture icon-4x"></i></div>
