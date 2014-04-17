@@ -37,7 +37,7 @@
                     { "mData": "DateCreated", "sWidth": "105px" },
                     { "mData": null, "sWidth": "105px" },
                     { "mData": null, "sWidth": "65px" },
-                    { "mData": null, "sWidth": "95px" },
+                    { "mData": null, "sWidth": "145px" },
                     { "mData": "Active" }
                 ],
                 "aoColumnDefs": [
@@ -55,7 +55,7 @@
                     $(nRow).data("frequency", aData.Frequency);
                     $(nRow).data("dateunsubscribed", aData.DateUnsubscribed);
 
-                    $('td:eq(0)', nRow).html('<a class="btn-lead-detail" >' + aData.LeadName + '</a>');
+                    $('td:eq(0)', nRow).html('<a class="btn-lead-detail" data-type="lead">' + aData.LeadName + '</a>');
                     $('td:eq(1)', nRow).html('<a class="btn-campaign-name editable-click" data-original-title="Change Campaign Name" >' + aData.Name + '</a>');
                     $('td:eq(2)', nRow).html('<a class="btn-campaign-frequency editable-click" data-original-title="Change Frequency">' + getValueByKey([{ Key: 0, Value: "Daily" }, { Key: 1, Value: "Weekly" }, { Key: 2, Value: "Monthly"}], aData.Frequency) + '</a>');
 
@@ -70,7 +70,7 @@
                         "<button class='" + "tip btn-campaign-toggle btn btn-" + color + "' title='Change Status'><i class='icon-off'></i></button>";
 
                     actionhtml += "<button class='tip btn btn-gold btn-campaign-filters' title='Change Campaign'><i class='icon-filter'></i></button><span id='spinner_" + aData.Id + "'/>";
-
+                    actionhtml += "<button class='tip btn-campaign-detail btn btn-blue' data-type='campaign' title='Details'><i class='icon-book'></i></button>";
                     $('td:eq(6)', nRow).html(actionhtml);
                     $(nRow).find(".tip").tooltip("destroy").tooltip();
                 },
@@ -98,6 +98,7 @@
 
         events: {
             "click .btn-lead-detail": "navigateToDetail",
+            "click .btn-campaign-detail": "navigateToDetail",
             "click .btn-campaign-name": "editCompaignName",
             "click .btn-campaign-filters": "editCampaignFilters",
             "click .btn-campaign-frequency": "editCampaignFrequency",
@@ -208,8 +209,17 @@
         },
 
         navigateToDetail: function (e) {
-            var idCampaign = $(e.target).closest("tr").data("id");
-            UIManager.navigateTo("CampaignDetail", { id: idCampaign });
+            var id, view;
+            
+            if ($(e.target).data("type") == "lead") {
+                id = $(e.target).closest("tr").data("idlead");
+                view = "LeadDetail";
+            }
+            else if ($(e.target).data("type") == "campaign") {
+                id = $(e.target).closest("tr").data("id");
+                view = "CampaignDetail";
+            }
+            UIManager.navigateTo(view, { id: id });
         },
 
         editCampaignFilters: function (e) {

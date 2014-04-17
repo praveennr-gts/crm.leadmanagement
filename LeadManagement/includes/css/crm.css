@@ -234,7 +234,7 @@
 #myCampaigns .btn-default { color: #C5C5C5; }
 #myCampaigns .btn-campaign-reset-toggle { position: relative; }
 #myCampaigns .btn-campaign-reset-toggle .icon-warning-sign { position: absolute; right: -3px; top: -3px; font-size: 10px; color: #C9922F; }
-#myCampaigns .btn-campaign-filters { padding: 4px 7px; margin-left:5px; }
+#myCampaigns .btn-campaign-filters, .btn-campaign-detail { padding: 4px 7px; margin-left:5px; }
 #myCampaigns .progress { margin-bottom: 0; } 
 #myCampaigns .stats-label { text-align: center; }
 
