@@ -58,7 +58,7 @@ namespace LeadManagement
             }
             else if (!String.IsNullOrEmpty(context.Request["config"]))
             {
-                configuration = new {host = "", isMobiel = false, tplBaseUrl = "/includes/templates/"};
+                configuration = new {host = "", isMobiel = false, tplBaseUrl = "/includes/templates/", allowChildContactsPerAccount=true};
                 template = "~/includes/templates/js/userconfig.txt";
 
             }

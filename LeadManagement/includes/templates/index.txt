@@ -48,8 +48,9 @@
               UIManager.navigateTo('home');
             });
     			} else {
-            require(["views/masterview"], function (View) {
-              var view = new View({{{options}}});
+            require(["views/masterview", "config"], function (View, config) {
+              var options = $.extend({}, {{{options}}}, config);
+              var view = new View(options);
             });
           }
         });

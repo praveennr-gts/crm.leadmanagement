@@ -173,6 +173,10 @@ define(['config'], function (config) {
         var params = $.extend({ "mode": 1 }, formData);
         apiRequest("/ajax/leads.aspx", "ViewAll", params, callback);
     };
+    api.getLeadChildContacts = function (formData, callback) {
+        var params = $.extend({ }, formData);
+        apiRequest("/ajax/leads.aspx", "GetChildContacts", params, callback);
+    };
     api.leadsToCSV = function (formData, callback) {
         return host + 'ajax/leads.aspx?action=ToCSV';
     };

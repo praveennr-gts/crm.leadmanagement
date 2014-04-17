@@ -76,7 +76,39 @@
             </div>  
         </div>
 		
-<!--Lead Campaigns-->
+<!--Lead Child Contacts-->
+{{#allowChildContactsPerAccount}}
+      <div class="box">
+            <div class="box-header">
+                <span class="title">Contacts</span>
+				<ul class="box-toolbar">
+					<li><span class="label label-green">{{ContactsCount}}</span></li>
+				</ul>
+            </div>
+            <div class="box-content">
+                <div id="childContacts" >
+                    <table class="dataTable table-normal"  >
+                        <thead>
+                            <tr>
+                                <th><div>Name</div></th>                                           
+                                <th><div>Email</div></th>
+                                <th><div>Phone</div></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {{#ChildContacts}}
+                            <tr class="datarow">
+                                <td><div>{{Name}}</div></td>                                           
+                                <td><div>{{Email}}</div></td>
+                                <td><div>{{Phone}}</div></td>
+                            </tr>
+                            {{/ChildContacts}}
+                        </tbody>
+                    </table>    
+                    </div>
+            </div>  
+        </div>
+{{/allowChildContactsPerAccount}}
 
 {{^isMobile}}
         <div class="box">

@@ -40,6 +40,7 @@ namespace Gabriels.CRM.LeadManagement
         public Activity[] Activities { get; set; }
         public ContactListing[] ContactListings { get; set; }
         public Campaign[] Campaigns { get; set; }
+        public Contact[] ChildContacts { get; set; }
 
         public new bool Valid
         {

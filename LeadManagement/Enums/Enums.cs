@@ -97,6 +97,7 @@
         GetLeadCount,
         GetLeadMessage,
         GetCampaignEmails,
+        GetChildContacts,
 
         Email,
         ToCSV

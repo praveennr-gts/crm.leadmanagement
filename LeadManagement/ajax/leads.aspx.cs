@@ -37,7 +37,22 @@ namespace LeadManagement.Includes.ajax
                         break;
 
                     }
-                
+                case PageAction.GetChildContacts:
+                    {
+                        if (ActionParameters.GetInt("idlead") > 0)
+                        {
+                            Lead lead = curLoginUser.GetLead(ActionParameters.GetInt("idlead"));
+                            if (!lead.Valid)
+                            {
+                                //set error 500
+                                HandleError((int) HttpStatusCode.InternalServerError, "Unauthorized lead");
+                            }
+                            lead.ChildContacts = LeadController.GetChildContacs(lead.IdLead).ToArray();
+                            returnValue = LeadManagementHelper.Serialize(new ProcessActionResult{Message="", Status=true, Data=lead});
+                        }
+
+                        break;
+                    }
                 case PageAction.AddLeadActivity:
                 case PageAction.AddLeadNotes:
                     try
@@ -81,6 +96,7 @@ namespace LeadManagement.Includes.ajax
                                 HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized lead");
                             }
                             lead.ContactListings = LeadController.GetContactListings(lead.IdLead, curLoginUser.Website).ToArray();
+                            lead.ChildContacts = LeadController.GetChildContacs(lead.IdContact).ToArray();
                             lead.Campaigns = CampaignController.GetCampaignsByIdLead(lead.IdLead).ToArray();
                             lead.ContactListingsCount = lead.ContactListings.Length;
                             if (lead.IsRegistered)

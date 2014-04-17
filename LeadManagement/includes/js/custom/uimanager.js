@@ -1,6 +1,6 @@
 ﻿define(["mustache", "api", "config"], function (Mustache, api, config) {
     var tplBaseUrl = config.tplBaseUrl;
-    var isMobile = config.isMobile;
+    var isMobile = config.isMobile;    
     var UIManager = {};
     var navHistory = [];
 
