@@ -91,6 +91,7 @@
     <Content Include="Includes\js\modals\filter-listings.js" />
     <Content Include="Includes\js\remote\api.js" />
     <Content Include="Includes\js\remote\browser.js" />
+    <Content Include="Includes\js\remote\config.js" />
     <Content Include="Includes\js\remote\mobile.js" />
     <Content Include="Includes\js\views\campaigndetailview.js" />
     <Content Include="Includes\js\views\campaignmanagerview.js" />
@@ -302,6 +303,7 @@
     <Content Include="UploadHandler.ashx" />
   </ItemGroup>
   <ItemGroup>
+    <Content Include="Includes\templates\userconfig.txt" />
     <None Include="InternalTemplates\DripEmailTemplate_Default.nustache" />
     <None Include="InternalTemplates\DripEmailTemplate_ForRent.nustache" />
     <None Include="InternalTemplates\DripEmailTemplate_ForSale.nustache" />

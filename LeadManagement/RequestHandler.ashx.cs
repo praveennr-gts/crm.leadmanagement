@@ -21,43 +21,63 @@ namespace LeadManagement
 
         public void ProcessRequest(HttpContext context)
         {
-            var config = new Dictionary<string, string>();
             
             ILoginUser curLoginUser = (context.Session["CRM_LoginUser"] != null) ? (ILoginUser)(context.Session["CRM_LoginUser"]) : null;
-
-            // all view names will be lowercase. 02/06/2014 / Brian 
-            config["view"] = (context.Request["view"] + "View").ToLower();
-
-            if (curLoginUser == null)
+            string template = "";
+            Object configuration = new Object();
+            if (!String.IsNullOrEmpty(context.Request["view"]))
             {
-                if (config["view"] != "homeview" && config["view"] != "signupview")
+                var config = new Dictionary<string, string>();
+                config = new Dictionary<string, string>();
+                config["view"] = (context.Request["view"] + "View").ToLower();
+
+                if (curLoginUser == null)
                 {
-                    context.Response.Redirect(DEFAULT_LOGIN_PAGE, true);
-                    return;
+                    if (config["view"] != "homeview" && config["view"] != "signupview")
+                    {
+                        context.Response.Redirect(DEFAULT_LOGIN_PAGE, true);
+                        return;
+                    }
+
+
                 }
-                
-                
+                else
+                {
+                    if (config["view"] == "homeview" || config["view"] == "signupview")
+                    {
+                        context.Response.Redirect(DEFAULT_LANDING_PAGE, true);
+                        return;
+                    }
+                    config["curUser"] = curLoginUser.Name;
+                    config["id"] = context.Request["id"];
+
+                };
+                configuration = config;
+                template = "~/includes/templates/index.txt";
+
             }
-            else
+            else if (!String.IsNullOrEmpty(context.Request["config"]))
             {
-                if (config["view"] == "homeview" || config["view"] == "signupview")
-                {
-                    context.Response.Redirect(DEFAULT_LANDING_PAGE, true);
-                    return;
-                }
-                config["curUser"] = curLoginUser.Name;
-                config["id"] = context.Request["id"];
-                
-            };
+                configuration = new {host = "", isMobiel = false, tplBaseUrl = "/includes/templates/"};
+                template = "~/includes/templates/userconfig.txt";
 
+            }
 
-            context.Response.Write(
-                Nustache.Core.Render.FileToString(
-                    System.Web.HttpContext.Current.Server.MapPath("~/includes/templates/index.txt"),
-                    new Dictionary<string, string>(){
-                        {"options", LeadManagementHelper.Serialize(config)}
-                    })
-               );                     
+            context.Response.Write(ProcessTemplate(template, new Dictionary<string, string>()
+                                                                         {
+                                                                             {
+                                                                                 "options",
+                                                                                 LeadManagementHelper.Serialize(configuration)
+                                                                                 }
+                                                                         }, context));
+            
+        }
+
+        private string ProcessTemplate(string TemplatePath, Object Data, HttpContext Context)
+        {
+            return Nustache.Core.Render.FileToString(
+                Context.Server.MapPath(TemplatePath),
+                Data);
         }
     }
 }

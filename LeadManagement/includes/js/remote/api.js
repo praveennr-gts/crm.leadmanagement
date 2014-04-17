@@ -1,7 +1,7 @@
-define(['module'], function (module) {
+define(['config'], function (config) {
     // service url will change depending on web / mobile
-    var host = module.config().host;
-    var isMobile = module.config().isMobile;
+    var host = config.host;
+    var isMobile = config.isMobile;
     var accessToken = "";
     var api = {};
     var userDetail = null;

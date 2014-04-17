@@ -1,0 +1,12 @@
+﻿define(function() {
+    var config = {
+        'host': '',
+        'isMobile': false,
+        'tplBaseUrl': '/includes/templates/'
+    };
+    
+	
+	config = $.extend({ }, config, {{{options}}});
+	return config;
+});
+

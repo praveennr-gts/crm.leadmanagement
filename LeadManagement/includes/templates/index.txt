@@ -30,23 +30,13 @@
         'mustache': 'libs/mustache',
         'uimanager': 'custom/uimanager',
         'api': 'remote/api',
-        'mobile' : 'remote/browser'
+        'mobile' : 'remote/browser',
+        'config' : 'remote/config'
       },
 
       shim: {
         'backbone': {
           exports: 'Backbone'
-        }
-      },
-
-      config: {
-        'api' : {
-    		  'host' : '',
-    		  'isMobile': localTesting
-        },
-        'uimanager': {
-    		  'isMobile': localTesting,
-    		  'tplBaseUrl' : '/includes/templates/'
         }
       },
 
