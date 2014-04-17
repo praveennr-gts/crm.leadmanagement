@@ -303,7 +303,7 @@
     <Content Include="UploadHandler.ashx" />
   </ItemGroup>
   <ItemGroup>
-    <Content Include="Includes\templates\userconfig.txt" />
+    <Content Include="Includes\templates\js\userconfig.txt" />
     <None Include="InternalTemplates\DripEmailTemplate_Default.nustache" />
     <None Include="InternalTemplates\DripEmailTemplate_ForRent.nustache" />
     <None Include="InternalTemplates\DripEmailTemplate_ForSale.nustache" />
