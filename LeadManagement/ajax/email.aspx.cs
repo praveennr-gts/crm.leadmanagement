@@ -43,6 +43,14 @@ namespace LeadManagement.Includes.ajax
                         { id: "5", name: "Price Reduced"}
                          * */
 
+                        string[] arrTemplateName = {
+                                                       "Default",
+                                                       "For Sale",
+                                                       "For Rent",
+                                                       "Just Listed",
+                                                       "Open House",
+                                                       "Price Reduced"
+                                                   };
                         string[] arrTemplate = {
                                        "DripEmailTemplate_Default.nustache",
                                        "DripEmailTemplate_ForSale.nustache",
@@ -82,7 +90,17 @@ namespace LeadManagement.Includes.ajax
 
                         if (doSendEmail)
                         {
-                            SendEmail(message, leads);
+                            string activityComments = String.Format("Template:{0} -- Listings:{1} -- Message: {2}",
+                                                                    arrTemplateName[
+                                                                        ActionParameters.GetInt("idtemplate")],
+                                                                    ActionParameters.GetString("idlistings"),
+                                                                    ActionParameters.GetString("comments"));
+                            SendEmail(message, leads, activityComments);
+                            //TODO: record new activity on a lead
+                           
+                            
+
+                           
                         }
                         else
                         {
@@ -93,7 +111,7 @@ namespace LeadManagement.Includes.ajax
             }
             
        }
-       private void SendEmail(string Message, IEnumerable<Lead> Recipients  )
+       private void SendEmail(string Message, IEnumerable<Lead> Recipients, String ActivityComments )
        {
            bool status = true;
            foreach(Lead lead in Recipients)
@@ -105,6 +123,8 @@ namespace LeadManagement.Includes.ajax
                    MailMessage mailMessage = MailUtility.GetMailMessage("leadmanagement@gabriels.net", lead.Email, BaseConfiguration.SmtpSenderEmail, String.Format("Listings for {0} - {1}", lead.Name, DateTime.Now.ToShortDateString()), Message,
                        lead.Name, LocalTestEmail:BaseConfiguration.LocalTestEmail);
                    smtpClient.Send(mailMessage);
+
+                   LeadController.AddLeadActivity(lead.IdLead, (int)ActivityType.EmailSent, curLoginUser.IdUser, "", ActivityComments);
 
                }
                catch (Exception ex)

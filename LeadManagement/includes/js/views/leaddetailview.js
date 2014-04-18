@@ -1,4 +1,4 @@
-define(["mustache","uimanager", "api", "mobile", "config", "backbone"], function (Mustache, UIManager, api, mobile, config) {
+define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], function (Mustache, UIManager, api, mobile, config) {
     return Backbone.View.extend({
         el: "#mainContentView",
 
@@ -63,7 +63,7 @@ define(["mustache","uimanager", "api", "mobile", "config", "backbone"], function
 
         },
         initContactGroups: function () {
-            if (!config.allowChildContactsPerAccount) return; 
+            if (!config.allowChildContactsPerAccount) return;
             api.getContactGroups({}, function (data) {
                 $(".modal[data-type='contact']").remove();
                 UIManager.loadModal('modal-contact', { "title": "Add Contact", "contactgroup": data });
@@ -241,6 +241,9 @@ define(["mustache","uimanager", "api", "mobile", "config", "backbone"], function
                 result.Campaigns = camp;
                 result.LeadCampaignCount = camp.length;
                 result.ActivityCount = result.Activities.length;
+                result.ActivitiesFiltered = result.Activities.filter(function (item) {
+                    return item.Type != 40;
+                });
                 result.ContactsCount = result.ChildContacts.length;
                 if (result.Valid) {
                     result = $.extend({}, result, config);

@@ -98,13 +98,13 @@
                             </tr>
                         </tfoot>
                         <tbody>
-                            {{#Activities}}
+                            {{#ActivitiesFiltered}}
                             <tr class="datarow">
                                 <td><div>{{DisplayType}}</div></td>                                           
                                 <td><div>{{DateCreated}}</div></td>
                                 <td><div>{{Comments}}</div></td>
                             </tr>
-                            {{/Activities}}
+                            {{/ActivitiesFiltered}}
                         </tbody>
                     </table>    
                     </div>
