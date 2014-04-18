@@ -36,6 +36,7 @@ namespace LeadManagement.Includes.ajax{
                             returnValue = LeadManagementHelper.Serialize(contact);
                             break;
                         }
+
                     case PageAction.ViewAllGroups:
                         List<KeyValuePair<int, string>> groups = curLoginUser.GetContactGroups();
                         returnValue = LeadManagementHelper.Serialize(groups.ToArray());

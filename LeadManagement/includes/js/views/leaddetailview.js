@@ -1,4 +1,4 @@
-define(["uimanager", "api", "mobile", "config", "backbone"], function (UIManager, api, mobile, config) {
+define(["mustache","uimanager", "api", "mobile", "config", "backbone"], function (Mustache, UIManager, api, mobile, config) {
     return Backbone.View.extend({
         el: "#mainContentView",
 
@@ -7,6 +7,7 @@ define(["uimanager", "api", "mobile", "config", "backbone"], function (UIManager
             this.LeadStatusLookup = {};
             this.idLead = options.id;
             this.initLeadAction();
+            this.initContactGroups();
             this.render(options);
         },
 
@@ -14,6 +15,37 @@ define(["uimanager", "api", "mobile", "config", "backbone"], function (UIManager
             this.$el.html(UIManager.getTemplate({ template: "leaddetail", data: options }));
             UIManager.formatView(this);
             this.loadLeadData();
+
+            $("body").on("click.addMode", ".btn-add", function () {
+                var form = $(this).closest(".form-group");
+                var template = "#tpl_" + $(this).data("field");
+                form.append(Mustache.render($(template).html(), {})).find(".uniform").uniform();
+                if (form.find(".extra").length > 0) form.find(".btn-delete").show();
+                if (form.hasClass("deleting")) {
+                    form.find(".icon-remove-sign").show().end().find(".edit").css("width", "90%");
+                }
+            });
+
+            $("body").on("click.deleteMode", ".btn-delete", function () {
+                var form = $(this).closest(".form-group");
+                if (!form.hasClass("deleting")) {
+                    $(this).removeClass("btn-red").addClass("btn-green").find("i").removeClass("icon-pencil").addClass("icon-ok");
+                    form.addClass("deleting").find(".icon-remove-sign").show().end().find(".edit").css("width", "90%");
+                } else {
+                    $(this).removeClass("btn-green").addClass("btn-red").find("i").removeClass("icon-ok").addClass("icon-pencil");
+                    form.removeClass("deleting").find(".icon-remove-sign").hide().end().find(".edit").css("width", "100%");
+                }
+            });
+
+            $("body").on("click.deleteCell", ".icon-remove-sign", function () {
+                var form = $(this).closest(".form-group");
+                if (form.find(".extra").length == 1)
+                    form.removeClass("deleting").find(".btn-delete").hide().removeClass("btn-green").addClass("btn-red").find("i").removeClass("icon-ok").addClass("icon-pencil");
+
+                $(this).closest(".extra").remove();
+            });
+
+
             return this;
         },
 
@@ -24,9 +56,104 @@ define(["uimanager", "api", "mobile", "config", "backbone"], function (UIManager
             "click #btn_addContact": "addToContacts",
             "click #btn_call": "makeCall",
             "click #btn_delete": "deleteLead",
+            "click #btn_add_contact": "processContact",
             "click .listing-picker": "showListingPicker",
             "click #showall": "toggleShowAll",
             "click .btn_detailCampaign": "navigateToCampaignDetail"
+
+        },
+        initContactGroups: function () {
+            if (!config.allowChildContactsPerAccount) return; 
+            api.getContactGroups({}, function (data) {
+                $(".modal[data-type='contact']").remove();
+                UIManager.loadModal('modal-contact', { "title": "Add Contact", "contactgroup": data });
+            });
+        },
+        processContact: function (e) {
+            var loadLeadData = $.proxy(this.loadLeadData, this);
+            var getContactInfo = $.proxy(this.getContactInfo, this);
+            var idParentContact = this.leadContext.IdContact;
+            var modal = UIManager.getModal(
+                'modal-contact',
+                { "Name": "", "Email": "", "Phone": "", "IdContactGroup": 0, "title": "Add Contact" },
+                function (formData, modalComplete) {
+                    var newContact = $("#contactDetails");
+                    var info = getContactInfo(newContact);
+                    formData = $.extend(formData, { "extraInfo": JSON.stringify(info), "idparentcontact": idParentContact });
+                    api.addContact(formData, function (result) {
+                        modalComplete(result);
+                        loadLeadData();
+                    });
+
+                });
+            this.configContactModal(modal, []);
+            modal.modal("show");
+        },
+        getContactInfo: function (newContact) {
+            var info = [];
+
+            newContact.find(".phone").each(function () {
+                var control = $.extend($(this).serializeObjectById(), { "control": "phone" });
+                if (control.phone)
+                    info.push(control);
+            });
+
+            newContact.find(".email").each(function () {
+                var control = $.extend($.extend($(this).serializeObjectById(), { "control": "email" }));
+                if (control.email)
+                    info.push(control);
+            });
+
+            newContact.find(".address").each(function () {
+                var address = $.extend($(this).serializeObjectById(), { "control": "address" });
+                //Save address only if there is at least one address field set
+                if (address.address1 || address.address2 || address.city || address.state || address.zip) {
+                    info.push(address);
+                }
+            });
+
+            newContact.find(".other").each(function () {
+                var other = $.extend($(this).serializeObjectById(), { "control": "other" });
+                //do not save any of the empty controls
+                if (other.othervalue != '') {
+                    other.othername = other.othername || "Other";
+                    info.push(other);
+                }
+            });
+
+            return info;
+        },
+
+        configContactModal: function (modal, extraInfo) {
+            // Reset Logic
+            modal.find(".btn-green").removeClass("btn-green").addClass("btn-red").find("i").removeClass("icon-ok").addClass("icon-pencil");
+            modal.find(".deleting").removeClass("deleting").end().find(".btn-delete").hide();
+            modal.find(".extra").remove();
+
+            // Apply Values
+            $.each(extraInfo, function (ind, ele) {
+                ele.ptSelected = function () {
+                    return function (val, render) {
+                        return (ele.phonetype == val) ? "selected" : "";
+                    };
+                };
+                var template = $("#tpl_" + ele.control).text();
+                var html = Mustache.render(template, ele);
+
+                modal.find(".btn-add[data-field='" + ele.control + "']").closest(".form-group").append(html).find(".uniform").uniform().end().find(".btn-delete").show();
+
+            });
+
+            // PlaceHolder Logic
+            if (modal.find(".address").length == 0) {
+                modal.find(".btn-add[data-field='address']").trigger("click");
+                modal.find(".btn-add[data-field='address']").closest(".form-group").find(".btn-delete").hide().end().find(".icon-remove-sign").hide().end().find(".edit").css("width", "100%");
+            }
+
+            if (modal.find(".other").length == 0) {
+                modal.find(".btn-add[data-field='other']").trigger("click");
+                modal.find(".btn-add[data-field='other']").closest(".form-group").find(".btn-delete").hide().end().find(".icon-remove-sign").hide().end().find(".edit").css("width", "100%");
+            }
         },
         navigateToCampaignDetail: function (e) {
             var idCampaign = $(e.target).data("id");

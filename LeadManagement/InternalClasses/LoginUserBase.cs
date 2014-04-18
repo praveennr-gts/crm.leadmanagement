@@ -344,6 +344,7 @@ namespace Gabriels.CRM.LeadManagement
                                                                    Parameters.GetString("Email"),
                                                                    Parameters.GetString("Phone"),
                                                                    Parameters.GetString("ExtraInfo"),
+                                                                   (Parameters.Exists("IdParentContact")?Parameters.GetInt("IdParentContact"):0),
                                                                   UserType == UserType.Agent ? IdUser : null);
                         return new ProcessActionResult { Status = status, Message = (status) ? "New contact has been created" : "Error creating group" };
                     #endregion

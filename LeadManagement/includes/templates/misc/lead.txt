@@ -43,7 +43,8 @@
 				<div class="box-header">
 					<span class="title">Contacts</span>
 					<ul class="box-toolbar">
-						<li><span class="label label-green">{{ContactsCount}}</span></li>
+					    <li><span class="label label-green">{{ContactsCount}}</span></li>
+						<li><button class='tip btn btn-blue add' id="btn_add_contact"  title='Add' data-id = '{{IdContact}}'><i class='icon-plus'></i></button></li>
 					</ul>
 				</div>
 				<div class="box-content">
@@ -75,7 +76,8 @@
             <div class="box-header">
                 <span class="title">Activity History</span>
 				<ul class="box-toolbar">
-					<li><span class="label label-green">{{ActivityCount}}</span></li>
+				    <li><span class="label label-green">{{ActivityCount}}</span></li>
+
 				</ul>
             </div>
             <div class="box-content">
