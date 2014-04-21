@@ -137,7 +137,7 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region Get Contact
-            public static Contact GetContact(int IdContact, int IdAccount, int IdAccountGroup, string IdAgent = null)
+            public static Contact GetContact(int IdContact)
             {
                 SqlParameter[] parameters = new SqlParameter[]
                                         {

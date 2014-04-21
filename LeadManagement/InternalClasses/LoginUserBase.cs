@@ -436,8 +436,7 @@ namespace Gabriels.CRM.LeadManagement
 
         public Contact GetContact(int IdContact)
         {
-            return ContactController.GetContact(IdContact, IdAccount, IdAccountGroup,
-                                                UserType == UserType.Agent ? IdUser : null);
+            return ContactController.GetContact(IdContact);
         }
 
         public List<KeyValuePair<int, string>> GetContactGroups()

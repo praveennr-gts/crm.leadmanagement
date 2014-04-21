@@ -12,11 +12,15 @@ namespace Gabriels.CRM.LeadManagement
         public string AgentName { get; set; }
         public string DateCreated { get; set; }
         public string Comments { get; set; }
+        private Contact Contact { get; set; }
 
         public Activity(DataRow Record)
         {
-
             this.Type = (ActivityType)Convert.ToInt32(Record["ActivityType"]);
+            this.Contact = (Record["IdContact"] is DBNull)
+                               ? null
+                               : ContactController.GetContact(Convert.ToInt32(Record["IdContact"]));
+            string name = (Contact != null && !String.IsNullOrEmpty(Contact.Name)) ? Contact.Name : "";
             switch (this.Type)
             {
                 case ActivityType.Undefined:
@@ -39,12 +43,17 @@ namespace Gabriels.CRM.LeadManagement
                     break;
             }
 
+            if (!String.IsNullOrEmpty(name) && (this.Type == ActivityType.EmailSent || this.Type == ActivityType.Called))
+            {
+                this.DisplayType += " to " + name;
+            }
             this.IdRecord = Convert.ToString(Record["IdRecord"]);
             this.IdAgent = Convert.ToString(Record["IdAgent"]);
             this.AgentName = ""; //we will lookup the agent name from the currLoginUserAgents session lookup
             this.DateCreated = Convert.ToString(Record["DateCreated"]);
             this.Comments = Convert.ToString(Record["Comments"]);
-           
+            
+
         }
     }
 }
