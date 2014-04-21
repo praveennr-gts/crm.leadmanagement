@@ -98,6 +98,8 @@
         GetLeadMessage,
         GetCampaignEmails,
         GetChildContacts,
+        //calendar
+        AddEvent,
 
         Email,
         ToCSV

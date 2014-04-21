@@ -376,6 +376,24 @@ namespace Gabriels.CRM.LeadManagement
                         return new ProcessActionResult { Status = status, Message = (status) ? "Contact has been deleted" : "Error deleting contact" };
                     #endregion
 
+                    #region Case Add Calendar Event
+                        case PageAction.AddEvent:
+                        status = CalendarController.AddEvent(IdAccountGroup,
+                                                             IdAccount,
+                                                             Parameters.GetString("title"),
+                                                             Parameters.GetString("description"),
+                                                             (Parameters.Exists("isprivate")? (Parameters.GetBool("isPrivate") ? 'Y' : 'N'):'N'),
+                                                             Parameters.GetString("eventdate"),
+                                                             !Parameters.Exists("ideventtype")? 10 : Parameters.GetInt("ideventtype"),
+                                                             !Parameters.Exists("eventduration")?-1:Parameters.GetInt("eventduration"),
+                                                             !Parameters.Exists("idlead")? -1 :Parameters.GetInt( "idlead"),
+                                                             !Parameters.Exists("idcontact")? -1 :Parameters.GetInt( "idcontact"),
+                                                             UserType == UserType.Agent? IdUser:null);
+                        
+                        return new ProcessActionResult { Status = status, Message = (status) ? "New calendar event is added" : "Error creating calendar event" };
+                   
+                    #endregion
+
                 }
 
             }

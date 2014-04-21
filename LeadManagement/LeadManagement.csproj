@@ -70,6 +70,7 @@
     <Reference Include="System.Web.ApplicationServices" />
   </ItemGroup>
   <ItemGroup>
+    <Content Include="ajax\calendar.aspx" />
     <Content Include="ajax\campaigns.aspx" />
     <Content Include="ajax\contacts.aspx" />
     <Content Include="ajax\misc.aspx" />
@@ -168,6 +169,10 @@
     </Content>
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="ajax\calendar.aspx.cs">
+      <DependentUpon>calendar.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
     <Compile Include="ajax\campaigns.aspx.cs">
       <DependentUpon>campaigns.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
@@ -198,6 +203,7 @@
       <DependentUpon>stats.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
     </Compile>
+    <Compile Include="InternalClasses\CalendarController.cs" />
     <Compile Include="UploadHandler.ashx.cs">
       <DependentUpon>UploadHandler.ashx</DependentUpon>
     </Compile>
