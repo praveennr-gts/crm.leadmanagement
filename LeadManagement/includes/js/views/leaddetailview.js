@@ -320,9 +320,12 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
                     break;
                 default:
                     context = { title: 'Add Activity', commentsLabel: "Comments", showActivityTypeDropdown: true };
+                    if (this.leadContext.ChildContacts.length > 0) {
+                        context = $.extend(context, { childContacts: this.leadContext.ChildContacts, showChildContacts: true });
+                    }
+                   
                     break;
             }
-
             modal = modal || UIManager.loadModal(
                     'modal-activity',
                     context,

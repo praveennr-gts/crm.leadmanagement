@@ -124,7 +124,7 @@ namespace LeadManagement.Includes.ajax
                        lead.Name, LocalTestEmail:BaseConfiguration.LocalTestEmail);
                    smtpClient.Send(mailMessage);
 
-                   LeadController.AddLeadActivity(lead.IdLead, (int)ActivityType.EmailSent, curLoginUser.IdUser, "", ActivityComments);
+                   LeadController.AddLeadActivity(lead.IdLead, (int)ActivityType.EmailSent, curLoginUser.IdUser, "", ActivityComments, -1);
 
                }
                catch (Exception ex)

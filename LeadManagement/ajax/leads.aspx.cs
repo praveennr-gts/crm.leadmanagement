@@ -47,8 +47,8 @@ namespace LeadManagement.Includes.ajax
                                 //set error 500
                                 HandleError((int) HttpStatusCode.InternalServerError, "Unauthorized lead");
                             }
-                            lead.ChildContacts = LeadController.GetChildContacs(lead.IdLead).ToArray();
-                            returnValue = LeadManagementHelper.Serialize(new ProcessActionResult{Message="", Status=true, Data=lead});
+                            lead.ChildContacts = LeadController.GetChildContacs(lead.IdContact).ToArray();
+                            returnValue = LeadManagementHelper.Serialize(new ProcessActionResult { Message = "", Status = true, Data = lead.ChildContacts});
                         }
 
                         break;

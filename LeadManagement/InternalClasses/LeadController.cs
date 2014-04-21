@@ -377,9 +377,9 @@ namespace Gabriels.CRM.LeadManagement
             return false;
             
         }
-       public static bool AddLeadActivity(int IdLead, int ActivityType,string IdAgent,string IdRecord,string Comments)
+       public static bool AddLeadActivity(int IdLead, int ActivityType,string IdAgent,string IdRecord,string Comments, int IdContact)
         {
-            SqlParameter[] parameters = new SqlParameter[]
+          List<SqlParameter> parameters = new List<SqlParameter>
                                         {
                                             new SqlParameter("@IdLead", IdLead),
                                             new SqlParameter("@ActivityType ", ActivityType),
@@ -387,10 +387,14 @@ namespace Gabriels.CRM.LeadManagement
                                             new SqlParameter("@IdRecord ", IdRecord ),
                                             new SqlParameter("@Comments", Comments)
                                         };
-            try
+           if(IdContact>-1)
+           {
+               parameters.Add(new SqlParameter("@IdContact", IdContact));
+           }
+           try
             {
                 int RowsAffected = 0;
-                DbHelperSQL.RunProcedure("usp_CRM_AppendLeadActivity", parameters, out RowsAffected);
+                DbHelperSQL.RunProcedure("usp_CRM_AppendLeadActivity", parameters.ToArray(), out RowsAffected);
                 return (RowsAffected > 0);
             }
             catch (Exception ex)

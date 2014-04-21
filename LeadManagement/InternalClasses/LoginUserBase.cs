@@ -304,7 +304,8 @@ namespace Gabriels.CRM.LeadManagement
                     case PageAction.AddLeadActivity:
                         status = LeadController.AddLeadActivity(Parameters.GetInt("idlead"), Parameters.GetInt("activitytype"), Parameters.GetString("idagent"),
                                                  String.IsNullOrEmpty(Parameters.GetString("idrecord")) ? "" : Parameters.GetString("idrecord"),
-                                                 String.IsNullOrEmpty(Parameters.GetString("comments")) ? "" : Parameters.GetString("comments"));
+                                                 String.IsNullOrEmpty(Parameters.GetString("comments")) ? "" : Parameters.GetString("comments"),
+                                                 Parameters.Exists("idcontact")? Parameters.GetInt("IdContact"): -1);
 
                         message = (!status) ? "Error Adding Lead Activity" : "";
                         return new ProcessActionResult() { Status = status, Message = message, Data = GetLead(Parameters.GetInt("idlead")) };

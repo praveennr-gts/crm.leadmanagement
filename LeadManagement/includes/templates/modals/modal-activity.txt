@@ -17,7 +17,15 @@
                   {{/showActivityTypeDropdown}}
                   {{^showActivityTypeDropdown}}
                   <input type="hidden" name="activitytype" />
-                  {{/showActivityTypeDropdown}}
+                    {{/showActivityTypeDropdown}}
+                    {{#showChildContacts}}
+					 <label>Contact :</label>
+					<select name="idcontact" class="uniform">
+						{{#childContacts}}
+							<option value="{{IdContact}}">{{Name}}</option>
+						{{/childContacts}}
+					</select>
+				  {{/showChildContacts}}
                   <label>{{commentsLabel}}:</label>
                     <textarea rows="6" name="Comments" class="validate[required] textarea" data-prompt-position="topLeft" data-errormessage-value-missing="Your {{commentsLabel}}  Required!"/>
                 </form>

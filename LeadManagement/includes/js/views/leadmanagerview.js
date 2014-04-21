@@ -231,15 +231,15 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
         leadsToCSV: function (e) {
             //TODO - how to make sure its only one iframe appended (for iphone)
             $("<iframe/>").attr({
-                                    src: api.leadsToCSV(),
-                                    style: "visibility:hidden;display:none"
-                                }).appendTo('body');
+                src: api.leadsToCSV(),
+                style: "visibility:hidden;display:none"
+            }).appendTo('body');
             /*            
             api.leadsToCSV({}, function (result) {
-                if (result != "") {
-                    var uri = 'data:application/csv;charset=UTF-8,' + encodeURIComponent(result);
-                    var iframe = 
-                }
+            if (result != "") {
+            var uri = 'data:application/csv;charset=UTF-8,' + encodeURIComponent(result);
+            var iframe = 
+            }
             });
             */
         },
@@ -305,7 +305,7 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
                                 myTable.fnUpdate(aData, nRow);
                                 loadRowData(nRow, aData);
                             });
-                        });
+                        }).modal("show");
                     break;
                 case ActivityTypeEnum.ADDNOTE:
                     context = { title: 'Add Notes', commentsLabel: "Notes", showActivityTypeDropdown: false };
@@ -314,7 +314,14 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
                     context = { title: 'Add Activity', commentsLabel: "Comments", showActivityTypeDropdown: true };
                     break;
             }
-            modal = modal || UIManager.loadModal(
+            api.getLeadChildContacts({ idlead: idlead }, function (data) {
+                var showChildContacts = false;
+                if (data || data.Data) {
+                    showChildContacts = (data.Data.length > 0) && (activitytype == ActivityTypeEnum.EMAILSENT ||activitytype == ActivityTypeEnum.CALLED) ;
+                }
+                context = $.extend(context, { childContacts: data.Data, showChildContacts: showChildContacts });
+                console.log(context);
+                modal = modal || UIManager.loadModal(
                         'modal-activity',
                         context,
                         { "activitytype": activitytype },
@@ -325,9 +332,8 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
                                 myTable.fnUpdate(aData, nRow);
                                 loadRowData(nRow, aData);
                             });
-                        });
-
-            modal.modal("show");
+                        }).modal("show");
+            });
 
         },
 
