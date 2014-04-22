@@ -51,8 +51,11 @@ namespace Gabriels.CRM.LeadManagement
 
         List<Listing> GetListingsByIds(string Ids);
 
-        ProcessActionResult ProcessAction(PageAction Action, ActionParams Parameters);
+        //calendar
+        List<CalendarEvent> GetCalendarEvents();
 
+
+        ProcessActionResult ProcessAction(PageAction Action, ActionParams Parameters);
         bool Exists();
 
         Website Website { get; }

@@ -20,6 +20,13 @@ namespace LeadManagement.Includes.ajax
                         break;
                         break;
                     }
+                case PageAction.ViewAll:
+                    {
+                        List<CalendarEvent> myEvents = curLoginUser.GetCalendarEvents();
+                        returnValue = LeadManagementHelper.Serialize(myEvents.ToArray());
+                        break;
+
+                    }
             }
             if (!Response.IsClientConnected) return;
             // TODO: enable for loader testing and then remove it!

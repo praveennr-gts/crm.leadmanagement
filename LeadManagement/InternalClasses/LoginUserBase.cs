@@ -119,6 +119,12 @@ namespace Gabriels.CRM.LeadManagement
 
         #region Methods
         #region ProcessAction
+
+        public List<CalendarEvent> GetCalendarEvents()
+        {
+            return CalendarController.GetEvents(IdAccountGroup, IdAccount, (UserType == UserType.Agent) ? IdUser : null);
+        }
+
         public ProcessActionResult ProcessAction(PageAction Action, ActionParams Parameters)
         {
             try

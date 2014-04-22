@@ -53,5 +53,33 @@ namespace Gabriels.CRM.LeadManagement
         }
 
         #endregion
+        #region Get Events
+        public static List<CalendarEvent> GetEvents(int IdAccountGroup, int IdAccount, string IdAgent)
+        {
+            List<CalendarEvent> events = new List<CalendarEvent>();
+            SqlParameter[] parameters = new SqlParameter[]
+                                            {
+                                                new SqlParameter("@IdAccountGroup", IdAccountGroup),
+                                                new SqlParameter("@IdAccount", IdAccount),
+                                                new SqlParameter("@IdAgent", IdAgent)
+                                            };
+            try
+            {
+                DataSet eventResult = DbHelperSQL.RunProcedure("usp_CRM_GetCalendarEvent", parameters, "Events");
+                if (eventResult != null)
+                {
+                    events.AddRange(from DataRow record in eventResult.Tables[0].Rows select new CalendarEvent(record));
+                }
+
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("CRM Retrieving Calendar Events for {0} Error ", IdAgent ?? IdAccount.ToString()), ex));
+
+            }
+
+            return events;
+        }
+        #endregion
     }
 }

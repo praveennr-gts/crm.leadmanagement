@@ -41,7 +41,7 @@ namespace Gabriels.CRM.LeadManagement
             EventDate = Convert.ToString(Record["EventDate"]);
             IsPrivate = Convert.ToChar(Record["IsPrivate"]);
             DateCreated = Convert.ToDateTime(Record["DateCreated"]).ToShortDateString();
-            Duration = Convert.ToInt32(Record["Duration"]);
+            Duration = Convert.ToInt32(Record["EventDuration"]);
             
         }
 

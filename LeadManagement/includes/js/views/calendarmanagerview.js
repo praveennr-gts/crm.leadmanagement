@@ -40,8 +40,10 @@
         },
         renderBrowser: function (options) {
             this.$el.html(UIManager.getTemplate({ template: "calendarmanager", data: options }));
-
             UIManager.formatView(this);
+            api.getCalendarEvents({}, function (data) {
+                console.log(data);
+            });
         },
         addEvent: function (e) {
 
