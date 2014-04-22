@@ -285,9 +285,9 @@
             modal.modal("show");
         },
         initTools: function () {
-            api.getLeads({ "mode": 0 }, $.proxy(function (result) {
+            api.getLeads({ "mode": 0 }, function (result) {
                 UIManager.loadModal('modal-save-campaign', { "leads": result, "title": "Add Campaign", showFilters: false });
-            }));
+            });
         }
     });
 });

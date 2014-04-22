@@ -1,0 +1,24 @@
+﻿<div class="container">
+    <div class="row">
+        <div class="area-top clearfix">
+            <div class="pull-left header">
+                <h3 class="title"><i class="icon-calendar"></i>Calendar</h3> 
+            </div>
+
+        </div>
+    </div>
+</div>
+<div class="container">
+    <div class="row">
+        <div id="toolBar" class="col-md-6 action-nav-normal action-nav-line">
+            <div class="row action-nav-row">
+               <div class="col-sm-4 action-nav-button ">
+                    <a href="javascript:void(0);" id="btn_addEvent">                      
+                        <span>Add Event</span>
+                    </a>
+                    <span class="triangle-button orange"><i class="icon-plus"></i></span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

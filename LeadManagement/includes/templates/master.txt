@@ -84,11 +84,18 @@
                 <span>Campaigns</span>
             </a>
         </li>
-		<li>
+        <li>
             <span class="glow"></span>
             <a data-ref="contactmanager">
                 <i class="icon-phone icon-2x"></i>
                 <span>Contacts</span>
+            </a>
+        </li>
+		<li>
+            <span class="glow"></span>
+            <a data-ref="calendar">
+                <i class="icon-calendar icon-2x"></i>
+                <span>Calendar</span>
             </a>
         </li>
     </ul>

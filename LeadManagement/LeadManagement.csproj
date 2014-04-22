@@ -94,6 +94,7 @@
     <Content Include="Includes\js\remote\browser.js" />
     <Content Include="Includes\js\remote\config.js" />
     <Content Include="Includes\js\remote\mobile.js" />
+    <Content Include="Includes\js\views\calendarmanagerview.js" />
     <Content Include="Includes\js\views\campaigndetailview.js" />
     <Content Include="Includes\js\views\campaignmanagerview.js" />
     <Content Include="Includes\js\views\contactdetailview.js" />
@@ -128,6 +129,7 @@
     <Content Include="Includes\splash\Default-Portrait%402x~ipad.png" />
     <Content Include="Includes\splash\Default-Portrait~ipad.png" />
     <Content Include="Includes\splash\Default~iphone.png" />
+    <Content Include="Includes\templates\calendarmanager.txt" />
     <Content Include="Includes\templates\campaigndetail.txt" />
     <Content Include="Includes\templates\contactdetail.txt" />
     <Content Include="Includes\templates\campaignmanager.txt" />
@@ -138,6 +140,7 @@
     <Content Include="Includes\templates\misc\leadstatuscount.txt" />
     <Content Include="Includes\templates\misc\confirmselected.txt" />
     <Content Include="Includes\templates\contactmanager.txt" />
+    <Content Include="Includes\templates\modals\modal-add-event.txt" />
     <Content Include="Includes\templates\modals\modal-confirm-reset.txt" />
     <Content Include="Includes\templates\modals\modal-contact.txt" />
     <Content Include="Includes\templates\modals\modal-contactgroup.txt" />
@@ -204,6 +207,7 @@
       <SubType>ASPXCodeBehind</SubType>
     </Compile>
     <Compile Include="InternalClasses\CalendarController.cs" />
+    <Compile Include="InternalClasses\CalendarEvent.cs" />
     <Compile Include="UploadHandler.ashx.cs">
       <DependentUpon>UploadHandler.ashx</DependentUpon>
     </Compile>

@@ -79,12 +79,15 @@ function getValueByKey(arrKvpLookup, value) {
     return result;
 };
 
-function getTodayDate  () {
+function getTodayDate(format) {
+    format = format || "mm/dd/yyyy";
+    
             var today = new Date();
-            var dd = today.getDate();
-            var mm = today.getMonth() + 1; //January is 0!
+            var dd = today.getDate() < 10 ? "0" + today.getDate() : today.getDate();
+            var mm = (today.getMonth() + 1) < 10 ? "0" + (today.getMonth() + 1) : today.getMonth() + 1; //January is 0!
             var yyyy = today.getFullYear();
-    return mm + "/" + dd + "/" + yyyy;
+    
+    return format.replace("mm", mm).replace("dd", dd).replace("yyyy", yyyy);
 };
 
 function getCurrentTime  () {

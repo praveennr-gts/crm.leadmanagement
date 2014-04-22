@@ -382,7 +382,7 @@ namespace Gabriels.CRM.LeadManagement
                                                              IdAccount,
                                                              Parameters.GetString("title"),
                                                              Parameters.GetString("description"),
-                                                             (Parameters.Exists("isprivate")? (Parameters.GetBool("isPrivate") ? 'Y' : 'N'):'N'),
+                                                             (Parameters.Exists("isprivate")? (Parameters.GetString("isPrivate") == "Y"? 'Y' : 'N'):'N'),
                                                              Parameters.GetString("eventdate"),
                                                              !Parameters.Exists("ideventtype")? 10 : Parameters.GetInt("ideventtype"),
                                                              !Parameters.Exists("eventduration")?-1:Parameters.GetInt("eventduration"),
