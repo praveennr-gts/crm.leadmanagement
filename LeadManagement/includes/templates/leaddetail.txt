@@ -101,6 +101,14 @@
     </div>
 </div>
 
+<div class="container">
+    <div class="row">
+        <div  class="col-md-9">
+            <div id="leadChart"></div>
+        </div>
+    </div>
+</div>
+
 <div class="container" id="dataLead"></div><!--end container-->
 
 {{=<% %>=}}

@@ -1,4 +1,4 @@
-define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], function (Mustache, UIManager, api, mobile, config) {
+define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart", "backbone"], function (Mustache, UIManager, api, mobile, config, leadchart) {
     return Backbone.View.extend({
         el: "#mainContentView",
 
@@ -261,6 +261,12 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
                     $("#dataLead").html("Invalid Lead");
                 }
 
+                /* draw lead chart */
+                if ($("#leadChart").length > 0) {
+                    var leadChart = new leadchart(result, "#leadChart");
+                    leadChart.drawChart();
+                }
+
             }, this));
         },
 
@@ -323,7 +329,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
                     if (this.leadContext.ChildContacts.length > 0) {
                         context = $.extend(context, { childContacts: this.leadContext.ChildContacts, showChildContacts: true });
                     }
-                   
+
                     break;
             }
             modal = modal || UIManager.loadModal(

@@ -176,6 +176,74 @@
 #leadCampaigns .progress { margin-bottom: 0; } 
 #leadCampaigns .stats-label { text-align: center; }
 
+    /* Lead Chart */
+    #leadChart { height: 130px; margin-bottom: 20px; }
+
+        #leadChart svg {
+          border: 1px solid #CDCDCD; border-radius: 3px; box-shadow: 0 2px 2px -2px #CCCCCC; -webkit-box-shadow:  0 2px 2px -2px #CCCCCC;
+          background: none repeat scroll 0 0 #FBFBFB;
+          font-family: Arial, sans-serif;
+          font-size: 10px;
+        }
+        #leadChart text {
+          fill: #737373;
+          font-weight: bold;
+        }
+        #leadChart circle { 
+          cursor: pointer; 
+          fill: #616F7A;
+          stroke: #eee;
+        }
+        #leadChart line, #leadChart path {
+          fill: none;
+          stroke: #b6b6b6;
+          shape-rendering: crispEdges;
+        }
+        #leadChart .x path {
+          display: none;
+        }
+        #leadChart .line { fill: #EEEEEE; }
+        #leadChart .title { font-size: 11px; }
+        #leadChart .dots { stroke-width:2; }
+        #leadChart .dots[highlight=true] { 
+            stroke: #c32c2c !important;
+            stroke-width:2;
+            -webkit-transition: stroke 200ms linear;
+            -moz-transition: stroke 200ms linear;
+            -o-transition: stroke 200ms linear;
+            -ms-transition: stroke 200ms linear;
+            transition: stroke 200ms linear;
+        }
+        .d3-tip {
+          line-height: 1;
+          font-weight: bold;
+          padding: 8px;
+          background: rgba(0, 0, 0, 0.65);
+          color: #fff;
+          border-radius: 2px;
+          font-size: 10px;
+          font-family: Arial, sans-serif;
+        }
+        /* Creates a small triangle extender for the tooltip */
+        .d3-tip:after {
+          box-sizing: border-box;
+          display: inline;
+          font-size: 10px;
+          width: 100%;
+          line-height: 1;
+          color: rgba(0, 0, 0, 0.8);
+          content: "\25BC";
+          position: absolute;
+          text-align: center;
+        }
+        /* Style northward tooltips differently */
+        .d3-tip.n:after {
+          margin: -2px 0 0 0;
+          top: 100%;
+          left: 0;
+        }
+
+
 /* Listings */
 #btn_filter { float: left; margin-right: 20px; }
 #filters { width: 85%; float: left; }
