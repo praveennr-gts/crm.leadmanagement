@@ -208,6 +208,7 @@
     </Compile>
     <Compile Include="InternalClasses\CalendarController.cs" />
     <Compile Include="InternalClasses\CalendarEvent.cs" />
+    <Compile Include="InternalClasses\Configuration.cs" />
     <Compile Include="UploadHandler.ashx.cs">
       <DependentUpon>UploadHandler.ashx</DependentUpon>
     </Compile>

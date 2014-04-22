@@ -19,6 +19,7 @@ namespace Gabriels.CRM.LeadManagement
         string FacebookUrl { get; set; }
         string TwitterUrl { get; set; }
         string LinkedInUrl { get; set; }
+        Configuration Configuration { get; }
 
         List<KeyValuePair<string, string>> Agents { get; }
 
@@ -59,5 +60,6 @@ namespace Gabriels.CRM.LeadManagement
         bool Exists();
 
         Website Website { get; }
+        
     }
 }

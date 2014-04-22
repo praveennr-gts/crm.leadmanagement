@@ -19,6 +19,13 @@ namespace Gabriels.CRM.LeadManagement
         }
 
         private List<KeyValuePair<string, string>> _Agents { get; set; }
+
+        private Configuration _Configuration = new Configuration();
+        public Configuration Configuration
+        {
+            get { return _Configuration; }
+        }
+
         public List<KeyValuePair<string, string>> Agents
         {
             get { return _Agents ?? (_Agents = GetAgents()); }
@@ -71,7 +78,7 @@ namespace Gabriels.CRM.LeadManagement
 
         #region Constructor
 
-        protected LoginUserBase(string IdUser, string UserEmail, string UserFacebookUrl, string UserTwitterUrl, string UserLinkedInUrl, Website Website, RecordType RecordType)
+        protected LoginUserBase(string IdUser, string UserEmail, string UserFacebookUrl, string UserTwitterUrl, string UserLinkedInUrl, Website Website, RecordType RecordType, string Configuration = null)
         {
             _Website = Website;
             LoginUserEndecaId = (RecordType == RecordType.Broker) ? String.Format("{0}-b-{1}", this.Website.IdWebsite, IdUser) : String.Format("{0}-a-{1}", this.Website.IdWebsite, IdUser);
@@ -88,6 +95,7 @@ namespace Gabriels.CRM.LeadManagement
             FacebookUrl = UserFacebookUrl;
             TwitterUrl = UserTwitterUrl;
             LinkedInUrl = UserLinkedInUrl;
+            _Configuration = new Configuration(Configuration);
         }
         #endregion
 

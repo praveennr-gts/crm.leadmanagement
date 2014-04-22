@@ -24,7 +24,7 @@ namespace LeadManagement
             
             ILoginUser curLoginUser = (context.Session["CRM_LoginUser"] != null) ? (ILoginUser)(context.Session["CRM_LoginUser"]) : null;
             string template = "";
-            Object configuration = new Object();
+            string configuration = "";
             if (!String.IsNullOrEmpty(context.Request["view"]))
             {
                 var config = new Dictionary<string, string>();
@@ -38,8 +38,6 @@ namespace LeadManagement
                         context.Response.Redirect(DEFAULT_LOGIN_PAGE, true);
                         return;
                     }
-
-
                 }
                 else
                 {
@@ -52,7 +50,7 @@ namespace LeadManagement
                     config["id"] = context.Request["id"];
 
                 };
-                configuration = config;
+                configuration = LeadManagementHelper.Serialize(config);
                 template = "~/includes/templates/index.txt";
 
             }
@@ -65,7 +63,10 @@ namespace LeadManagement
                 context.Response.Cache.SetNoStore();
                 context.Response.Cache.SetExpires(DateTime.UtcNow.AddHours(-1));
 
-                configuration = new {host = "", isMobile = false, tplBaseUrl = "/includes/templates/", allowChildContactsPerAccount=true, showMyPortfolio=true};
+                configuration = curLoginUser != null
+                                    ? curLoginUser.Configuration.JSONConfiguration
+                                    : (new Configuration()).JSONConfiguration;
+                
                 template = "~/includes/templates/js/userconfig.txt";
 
             }
@@ -74,7 +75,7 @@ namespace LeadManagement
                                                                          {
                                                                              {
                                                                                  "options",
-                                                                                 LeadManagementHelper.Serialize(configuration)
+                                                                                 configuration
                                                                                  }
                                                                          }, context));
             

@@ -58,7 +58,10 @@ namespace Gabriels.CRM.LeadManagement
                         if (website != null)
                         {
                             user = (Convert.ToInt32(record["RecordType"]) == (int)RecordType.Broker) ? (ILoginUser)new Broker(idAccount, email, facebookUrl, twitterUrl, linkedInUrl, website) : (ILoginUser)new Agent(idRecord, email, facebookUrl, twitterUrl, linkedInUrl, website);
-                            if (user.Exists()) _loginUsers.Add(user);
+                            if (user.Exists())
+                            {
+                                _loginUsers.Add(user);
+                            }
                         }
                     }
                     
