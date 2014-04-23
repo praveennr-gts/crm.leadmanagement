@@ -3,7 +3,7 @@
         var defaults = {
             marginLeft: 60,
             marginRight: 20,
-            marginBottom: 20,
+            marginBottom: 25,
             axisHeight: 80,
 
             dateFormat: d3.time.format("%x %X %p").parse,

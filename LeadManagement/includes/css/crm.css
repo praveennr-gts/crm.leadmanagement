@@ -137,6 +137,8 @@
 #btnMore { display: block; padding: 10px 0; text-align: center; background-color: #EFEFEF; color: #A2A2A2; text-shadow: 0 1px white; font-weight: 600; }
 #btnMore:hover { color: #5A6573; }
 
+#xchart-sine .xchart .axis text { fill: #999999; stroke: none; font-weight: bold; }
+
 
 /* Leads */
 #myLeads { position: relative; }
@@ -177,16 +179,16 @@
 #leadCampaigns .stats-label { text-align: center; }
 
     /* Lead Chart */
-    #leadChart { height: 130px; margin-bottom: 20px; }
+    #leadChart { height: 135px; }
 
         #leadChart svg {
-          border: 1px solid #CDCDCD; border-radius: 3px; box-shadow: 0 2px 2px -2px #CCCCCC; -webkit-box-shadow:  0 2px 2px -2px #CCCCCC;
-          background: none repeat scroll 0 0 #FBFBFB;
+          /*border: 1px solid #CDCDCD; border-radius: 3px; box-shadow: 0 2px 2px -2px #CCCCCC; -webkit-box-shadow:  0 2px 2px -2px #CCCCCC;
+          background: none repeat scroll 0 0 #FBFBFB;*/
           font-family: Arial, sans-serif;
           font-size: 10px;
         }
         #leadChart text {
-          fill: #737373;
+          fill: #999999;
           font-weight: bold;
         }
         #leadChart circle { 
@@ -218,7 +220,7 @@
           line-height: 1;
           font-weight: bold;
           padding: 8px;
-          background: rgba(0, 0, 0, 0.65);
+          background: rgba(0, 0, 0, 0.85);
           color: #fff;
           border-radius: 2px;
           font-size: 10px;

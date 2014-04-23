@@ -263,6 +263,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
 
                 /* draw lead chart */
                 if ($("#leadChart").length > 0) {
+                    $("#leadChart").empty();
                     var leadChart = new leadchart(result, "#leadChart");
                     leadChart.drawChart();
                 }
