@@ -1,10 +1,11 @@
 ﻿define(["uimanager", "api", "modals/filter-listings", "backbone"], function (UIManager, api, filter) {
     return Backbone.View.extend({
         el: "#mainContentView",
-        initialize: function (options) {
 
+        initialize: function (options) {
             this.render(options);
         },
+
         render: function (options) {
             this.$el.html(UIManager.getTemplate({ template: "campaignmanager", data: options }));
             UIManager.formatView(this);
@@ -21,8 +22,6 @@
                 "sDom": "<\"table-header\"fl>t<\"table-footer\"ip>",
                 "sAjaxSource": ""
             };
-
-
 
             var listTableConfig = $.extend(tableDefaults, {
                 "fnServerData": function (sSource, aoData, fnCallback) {
@@ -82,11 +81,9 @@
 
             var listingTable = this.$("#myListingSearch table").dataTable(listTableConfig);
 
-
             $(".campaign .table-header").addClass("clearfix").append("<div id='activeStatus' class='clearfix'><label>Show All:</label><input class='iButton-icons' type='checkbox' /></div>");
             this.initTools();
             UIManager.formatView(this);
-
 
             var setupEditable = this.setupEditable;
             var setupiButton = this.setupiButton;
@@ -94,6 +91,8 @@
                 setupEditable($(ele));
                 setupiButton($(ele));
             });
+
+            return this;
         },
 
         events: {
@@ -104,6 +103,7 @@
             "click .btn-campaign-frequency": "editCampaignFrequency",
             "click #btn_addCampaign": "addCampaign"
         },
+
         setupiButton: function (table) {
             $(".iButton-icons").iButton({
                 labelOn: "<i class='icon-ok'></i>",
@@ -115,6 +115,7 @@
                 }
             });
         },
+
         setupEditable: function (table) {
             var campaigntype = table.data("campaigntype");
 
@@ -209,7 +210,7 @@
 
         navigateToDetail: function (e) {
             var id, view;
-            
+
             if ($(e.target).data("type") == "lead") {
                 id = $(e.target).closest("tr").data("idlead");
                 view = "LeadDetail";
@@ -270,6 +271,7 @@
             });
 
         },
+
         addCampaign: function (e) {
             var modal = UIManager.getModal(
                     'modal-save-campaign',
@@ -284,6 +286,7 @@
             );
             modal.modal("show");
         },
+
         initTools: function () {
             api.getLeads({ "mode": 0 }, function (result) {
                 UIManager.loadModal('modal-save-campaign', { "leads": result, "title": "Add Campaign", showFilters: false });

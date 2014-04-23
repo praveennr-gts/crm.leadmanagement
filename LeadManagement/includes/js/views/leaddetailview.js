@@ -45,7 +45,6 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
                 $(this).closest(".extra").remove();
             });
 
-
             return this;
         },
 
