@@ -178,7 +178,15 @@
                 api.updateCampaignStatus(params, function (response) {
                     if (response.Status) {
                         UIManager.promptResult({ Status: true }, "Success Updating Campaign Status");
-                        table.dataTable().fnReloadAjax();
+                        if (ele.hasClass("btn-green")) {
+                            ele.removeClass("btn-green").addClass("btn-default");
+                        } else {
+                            ele.removeClass("btn-default").addClass("btn-green");
+                        }
+                        ele.closest("tr").data("active", !active);
+                        var statusText = (active) ? "Inactive" : "Active";
+                        ele.closest("tr").find("td:nth-last-child(2)").text(statusText);
+                        ele.tooltip("destroy").tooltip();
                     } else {
                         UIManager.promptResult({ Status: false }, "Error Updating Campaign Status");
                     }
@@ -199,8 +207,17 @@
                 function (formData, modalComplete) {
                     formData = $.extend(formData, params);
                     api.updateCampaignStatus(formData, function (response) {
-                        modalComplete(response);
-                        table.dataTable().fnReloadAjax();
+                        if (response.Status) {
+                            modalComplete(response);
+                            ele.closest("tr").data("dateunsubscribed", null);
+                            ele.find(".icon-warning-sign").remove();
+                            ele.removeClass("btn-campaign-reset-toggle btn-default").addClass("btn-campaign-toggle btn-green");
+                            ele.attr('title', 'Change Status');
+                            ele.closest("tr").data("active", true);
+                            ele.closest("tr").find("td:nth-last-child(2)").text("Active");
+                            ele.closest("tr").find("td:nth-last-child(3)").html('<div class="progress tip" title="0 Checked"><div class="progress-bar progress-blue" data-percent="0" style="width: 0%"></div></div><div class="stats-label">0 Total</div>');
+                            ele.tooltip("destroy").tooltip();
+                        }
                     });
                 });
                 modal.modal("show");
