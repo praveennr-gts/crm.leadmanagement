@@ -44,6 +44,7 @@
             var resizeLock;
 
             container = d3.select(selector);
+            if (svg) svg.remove();
             drawSvg();
             draw();
             setData(data);

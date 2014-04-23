@@ -180,9 +180,12 @@
 
 #dataLead .change-format { padding-right: 18px; }
 #dataLead .ibutton-container { float: right; }
+#dataLead .box-content { position: relative; }
+#dataLead .box-content .label-green { position: absolute; top: -27px; right: 10px; }
 
     /* Lead Chart */
     #leadChart { height: 135px; }
+    #activityHistory { display: none; }
 
         #leadChart svg {
           /*border: 1px solid #CDCDCD; border-radius: 3px; box-shadow: 0 2px 2px -2px #CCCCCC; -webkit-box-shadow:  0 2px 2px -2px #CCCCCC;

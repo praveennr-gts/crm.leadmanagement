@@ -284,6 +284,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
                             else {
                                 $("#activityHistory").hide();
                                 $("#leadChart").show();
+                                leadChart.drawChart();
                             }
                         }
                     });
