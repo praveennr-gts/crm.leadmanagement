@@ -17,7 +17,7 @@ namespace Gabriels.CRM.LeadManagement
                     host = "",
                     isMobile = false,
                     tplBaseUrl = "/includes/templates/",
-                    allowChildContactsPerAccount = true,
+                    allowChildContactsPerAccount = false,
                     showMyPortfolio = true
                 };
 
