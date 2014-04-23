@@ -44,21 +44,12 @@
                 'mustache': 'libs/mustache',
                 'uimanager': 'custom/uimanager',
                 'api': 'remote/api',
-                'mobile': 'remote/mobile'
+                'mobile': 'remote/mobile',
+                'config': 'remote/config'
             },
             shim: {
                 'backbone': {
                     exports: 'Backbone'
-                }
-            },
-            config: {
-                'api': {
-                    'host': 'http://crm.cms-staging.gabriels.net',
-                    'isMobile': true
-                },
-                'uimanager': {
-                    'isMobile': true,
-                    'tplBaseUrl': 'templates/'
                 }
             },
             callback: function () {
