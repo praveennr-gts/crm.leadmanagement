@@ -272,8 +272,8 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
                     $("#leadCampaigns table").find(".tip").tooltip("destroy").tooltip();
 
                     $(".iButton-icons").iButton({
-                        labelOn: "<i class='icon-ok'></i>",
-                        labelOff: "<i class='icon-remove'></i>",
+                        labelOn: "<i class='icon-table'></i>",
+                        labelOff: "<i class='icon-bar-chart'></i>",
                         handleWidth: 30,
                         change: function ($input) {
                             var checked = $input.is(":checked") ? true : false;

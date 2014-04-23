@@ -77,7 +77,7 @@
     <div class="box-header">
         <span class="title">Activity History</span>
 		<ul class="box-toolbar clearfix">
-            <li><span class="change-format">Switch to Table:</span><input class='iButton-icons' type='checkbox' /></li>
+            <li><input class='iButton-icons' type='checkbox' /></li>
 		    <li><span class="label label-green">{{ActivityCount}}</span></li>
 		</ul>
     </div>

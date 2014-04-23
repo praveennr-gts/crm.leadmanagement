@@ -178,7 +178,6 @@
 #leadCampaigns .progress { margin-bottom: 0; } 
 #leadCampaigns .stats-label { text-align: center; }
 
-#dataLead .change-format { padding-right: 18px; }
 #dataLead .ibutton-container { float: right; }
 #dataLead .box-content { position: relative; }
 #dataLead .box-content .label-green { position: absolute; top: -27px; right: 10px; }
