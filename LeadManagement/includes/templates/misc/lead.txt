@@ -75,14 +75,16 @@
         <div class="box">
             <div class="box-header">
                 <span class="title">Activity History</span>
-				<ul class="box-toolbar">
+				<ul class="box-toolbar clearfix">
+                    <li><span class="change-format">Switch to Table:</span><input class='iButton-icons' type='checkbox' /></li>
 				    <li><span class="label label-green">{{ActivityCount}}</span></li>
-
 				</ul>
             </div>
             <div class="box-content">
-                <div id="activityHistory" >
-                    <table class="dataTable table-normal"  >
+                <div id="leadChart"></div>
+
+                <div id="activityHistory" style="display: none;">
+                    <table class="dataTable table-normal">
                         <thead>
                             <tr>
                                 <th><div>Activity Type</div></th>                                           
@@ -98,7 +100,6 @@
                             </tr>
                         </tfoot>
                         <tbody>
-                            <div id="leadChart"></div>
                             {{#ActivitiesFiltered}}
                             <tr class="datarow">
                                 <td><div>{{DisplayType}}</div></td>                                           

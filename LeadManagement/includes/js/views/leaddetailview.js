@@ -61,6 +61,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
             "click .btn_detailCampaign": "navigateToCampaignDetail"
 
         },
+
         initContactGroups: function () {
             if (!config.allowChildContactsPerAccount) return;
             api.getContactGroups({}, function (data) {
@@ -68,6 +69,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
                 UIManager.loadModal('modal-contact', { "title": "Add Contact", "contactgroup": data });
             });
         },
+
         processContact: function (e) {
             var loadLeadData = $.proxy(this.loadLeadData, this);
             var getContactInfo = $.proxy(this.getContactInfo, this);
@@ -88,6 +90,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
             this.configContactModal(modal, []);
             modal.modal("show");
         },
+
         getContactInfo: function (newContact) {
             var info = [];
 
@@ -154,10 +157,12 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
                 modal.find(".btn-add[data-field='other']").closest(".form-group").find(".btn-delete").hide().end().find(".icon-remove-sign").hide().end().find(".edit").css("width", "100%");
             }
         },
+
         navigateToCampaignDetail: function (e) {
             var idCampaign = $(e.target).data("id");
             UIManager.navigateTo("CampaignDetail", { id: idCampaign });
         },
+
         toggleShowAll: function (e) {
             var ele = $(e.target);
             if (ele.data("action") == "show") {
@@ -171,6 +176,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
                 ele.data("action", "show");
             }
         },
+
         makeCall: function () {
             var phone = this.leadContext.Phone;
             var idLead = this.idLead;
@@ -244,27 +250,46 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
                     return item.Type != 40;
                 });
                 result.ContactsCount = result.ChildContacts.length;
+
                 if (result.Valid) {
                     result = $.extend({}, result, config);
 
                     var leadhtml = UIManager.getTemplate({ path: "misc/", template: "lead", data: result });
                     UIManager.loadModal('modal-add-contact', { "title": "Add To PhoneBook", "name": this.leadContext.Name, "phone": this.leadContext.Phone, "email": this.leadContext.Email });
                     $("#dataLead").html(leadhtml);
+
+                    /* draw lead activity chart */
+                    if ($("#leadChart").length > 0) {
+                        var leadChart = new leadchart(result, "#leadChart");
+                        leadChart.drawChart();
+                    }
+
                     if (result.Activities.length <= 10) {
                         $("#showall").closest("tr").hide();
                     }
                     $("#activityHistory table").find('tr.datarow:gt(10)').hide();
+
                     $("#leadCampaigns table").find(".tip").tooltip("destroy").tooltip();
+
+                    $(".iButton-icons").iButton({
+                        labelOn: "<i class='icon-ok'></i>",
+                        labelOff: "<i class='icon-remove'></i>",
+                        handleWidth: 30,
+                        change: function ($input) {
+                            var checked = $input.is(":checked") ? true : false;
+                            if (checked) {
+                                $("#activityHistory").show();
+                                $("#leadChart").hide();
+                            }
+                            else {
+                                $("#activityHistory").hide();
+                                $("#leadChart").show();
+                            }
+                        }
+                    });
                 }
                 else {
                     $("#dataLead").html("Invalid Lead");
-                }
-
-                /* draw lead chart */
-                if ($("#leadChart").length > 0) {
-                    $("#leadChart").empty();
-                    var leadChart = new leadchart(result, "#leadChart");
-                    leadChart.drawChart();
                 }
 
             }, this));
