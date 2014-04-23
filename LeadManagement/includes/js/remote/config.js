@@ -2,7 +2,7 @@
     var config = {
         'host': 'http://crm.cms-staging.gabriels.net',
         'isMobile': true,
-        'tplBaseUrl': '/includes/templates/'
+        'tplBaseUrl': 'templates/'
     };
     return config;
 });
