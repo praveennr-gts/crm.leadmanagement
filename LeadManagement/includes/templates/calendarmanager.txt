@@ -12,13 +12,25 @@
     <div class="row">
         <div id="toolBar" class="col-md-6 action-nav-normal action-nav-line">
             <div class="row action-nav-row">
-               <div class="col-sm-4 action-nav-button ">
+               <div class="col-sm-3 action-nav-button ">
                     <a href="javascript:void(0);" id="btn_addEvent">                      
                         <span>Add Event</span>
                     </a>
                     <span class="triangle-button orange"><i class="icon-plus"></i></span>
                 </div>
             </div>
+        </div>
+    </div>
+</div>
+
+<div class="container">
+    <div class="box">
+        <div class="box-header">
+            <div class="title">Calendar</div>
+        </div>
+
+        <div class="box-content">
+            <div id="myCalendar"></div>
         </div>
     </div>
 </div>

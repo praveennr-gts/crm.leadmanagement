@@ -6,7 +6,7 @@
                 <h6 id="modal-formLabel">Add Event</h6>
             </div>
            <div class="modal-body">
-               <form id="frm_activity" class="form-horizontal fill-up separate-sections" >
+               <form id="frm_activity" class="fill-up" >
                  <div class ="row">
                       <div class="col-lg-12">
                           <div class="form-group">
@@ -59,11 +59,17 @@
                        </div>
 				  </div> 
 				  <div class ="row">
-                       <div class="col-lg-12">
-                           <div>
-                           <label>Privacy:</label>
-                               <input type="radio" name="isprivate" value="N" >Public
-							   <input type="radio" name="isprivate" value="Y" checked>Private
+                       <div class="col-lg-6">
+                           <div class="form-group">
+                                <label>Privacy:</label>
+                                <div class="btn-group clearfix" data-toggle="buttons">
+                                    <label class="btn btn-default">
+                                        <input type="radio" name="isprivate" value="N"> Public
+                                    </label>
+                                    <label class="btn btn-default">
+                                        <input type="radio" name="isprivate" value="Y"> Private
+                                    </label>
+                                </div>
                            </div>
                        </div>
                    </div> 
