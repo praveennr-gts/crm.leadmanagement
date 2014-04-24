@@ -7,8 +7,8 @@
         },
 
         render: function (options) {
-            // delete all modals
-            $(".modal.fade").remove();
+            // delete all modals & tooltips
+            $(".modal.fade, .d3-tip, .ex-tooltip").remove();
             // remove all event handlers
             $("body").off();
 
