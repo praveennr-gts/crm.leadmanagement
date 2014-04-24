@@ -179,8 +179,6 @@
 #leadCampaigns .stats-label { text-align: center; }
 
 #dataLead .ibutton-container { float: right; }
-#dataLead .box-content { position: relative; }
-#dataLead .box-content .label-green { position: absolute; top: -27px; right: 10px; }
 
     /* Lead Chart */
     #leadChart { height: 135px; }

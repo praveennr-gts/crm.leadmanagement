@@ -117,11 +117,35 @@
 <div class="box">
   <div class="box-header">
     <ul class="nav nav-tabs nav-tabs-left">
-      <li class="active"><a href="#campaigns" data-toggle="tab"><i class="icon-bullhorn"></i><span>Campaigns</span></a></li>
+      <li class="active">
+        <a href="#campaigns" data-toggle="tab">
+            <i class="icon-bullhorn"></i>
+            <span>Campaigns</span>
+            <span class="label label-green">{{LeadCampaignCount}}</span>   
+        </a>
+      </li>
       {{#showMyPortfolio}}
-        <li><a href="#contactedlistings" data-toggle="tab"><i class="icon-home"></i><span>Contacted Listings</span></a></li>
-        <li><a href="#savedlistings" data-toggle="tab"><i class="icon-home"></i><span>Saved Listings</span></a></li>
-        <li><a href="#savedsearches" data-toggle="tab"><i class="icon-search"></i><span>Saved Searches</span></a></li>
+        <li>
+            <a href="#contactedlistings" data-toggle="tab">
+                <i class="icon-home"></i>
+                <span>Contacted Listings</span>
+                <span class="label label-green">{{ContactListingsCount}}</span> 
+            </a>
+        </li>
+        <li>
+            <a href="#savedlistings" data-toggle="tab">
+                <i class="icon-home"></i>
+                <span>Saved Listings</span>
+                <span class="label label-green">{{SavedListingsCount}}</span>
+            </a>
+        </li>
+        <li>
+            <a href="#savedsearches" data-toggle="tab">
+                <i class="icon-search"></i>
+                <span>Saved Searches</span>
+                <span class="label label-green">{{SavedSearchesCount}}</span> 
+            </a>
+        </li>
       {{/showMyPortfolio}}
     </ul>
   </div>
@@ -187,8 +211,6 @@
                 </tbody>
             </table>    
             {{/isMobile}}
-
-            <span class="label label-green">{{LeadCampaignCount}}</span>   
         </div>
       </div>
 
@@ -259,8 +281,6 @@
                     </tbody>
                 </table>    
                 {{/isMobile}}
-
-                <span class="label label-green">{{ContactListingsCount}}</span> 
             </div>
       </div>
 
@@ -292,7 +312,6 @@
                       {{/SavedListings}}
                     </tbody>
             </table>    
-            <span class="label label-green">{{SavedListingsCount}}</span>
         </div>
       </div>
 
@@ -324,7 +343,6 @@
                     {{/SavedSearches}}
                 </tbody>
             </table>   
-            <span class="label label-green">{{SavedSearchesCount}}</span> 
         </div>
       </div>
       {{/showMyPortfolio}}
