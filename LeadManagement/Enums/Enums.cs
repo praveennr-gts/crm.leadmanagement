@@ -56,8 +56,10 @@
         GetAccounts,
 
         ViewAll,
+        GetLeadsGroupsContacts,
         ViewAllGroups,
         Detail,
+
 
 
         DeleteLead,

@@ -7,6 +7,7 @@ using Gabriels.CRM.LeadCore.Exceptions;
 using Gabriels.CRM.LeadCore.Utilities;
 using Gabriels.CRM.LeadManagement;
 using Nustache.Core;
+using System.Linq;
 
 namespace LeadManagement.Includes.ajax
 {
@@ -23,12 +24,64 @@ namespace LeadManagement.Includes.ajax
                         // new test link - updated on 2/24/2014 - Brian
                         // http://crm-dev.gabriels.net/ajax/email.aspx?action=Email&params={%22idleads%22%3A%225221%22%2C%22idtemplates%22%3A%221%22%2C%22idlistings%22%3A%22258-l-948-2x6z5x%2C258-l-948-5qj2vc%2C258-l-948-2yhww7%22}&token=                         
                         if (String.IsNullOrEmpty(ActionParameters.GetString("idlistings")) ||
-                            String.IsNullOrEmpty(ActionParameters.GetString("idleads")))
+                            (String.IsNullOrEmpty(ActionParameters.GetString("idleads")) &&
+                            String.IsNullOrEmpty(ActionParameters.GetString("idstatusgroups")) &&
+                            String.IsNullOrEmpty(ActionParameters.GetString("idgroups"))))
                         {
                             HandleError((int)HttpStatusCode.InternalServerError, "Invalid call");
                             return;
                         }
-                        List<Lead> leads = curLoginUser.GetLeads(0, ActionParameters.GetString("idleads"));
+                        List<Recipient> recipients = new List<Recipient>();
+                        List<Lead> leads;
+                        List<Contact> contacts;
+                        List<string> arrGroupIds;
+                        bool AddActivity = true;
+                        if (ActionParameters.Exists("idleads"))
+                        {
+                            leads = curLoginUser.GetLeads(0, ActionParameters.GetString("idleads"));
+                            recipients = leads.Select(L => new Recipient { Name = L.Name, Id = L.IdLead, Email = L.Email }).ToList();
+                        }
+                        else if (ActionParameters.Exists("idgroups"))
+                        {
+                            //contact groups
+                            contacts = curLoginUser.GetContacts();
+                           
+                            if(ActionParameters.GetString("idgroups").Contains(","))
+                            {
+                                arrGroupIds =
+                                    new List<string>(ActionParameters.GetString("idgroups").Split(','));
+                            }
+                            else
+                            {
+                                arrGroupIds = new List<string>();
+                                arrGroupIds.Add(ActionParameters.GetString("idgroups"));
+                            }
+
+                            recipients =
+                                contacts.Where(C => arrGroupIds.Contains(C.IdContactGroup.ToString())).ToList().Select(
+                                    L => new Recipient {Name = L.Name, Id = L.IdContact, Email = L.Email}).ToList();
+                            AddActivity = false;
+                        }
+                        else if(ActionParameters.Exists("idstatusgroups"))
+                        {
+                            leads = curLoginUser.GetLeads();
+                           
+                            if (ActionParameters.GetString("idstatusgroups").Contains(","))
+                            {
+                                arrGroupIds =
+                                    new List<string>(ActionParameters.GetString("idstatusgroups").Split(','));
+                            }
+                            else
+                            {
+                                arrGroupIds = new List<string>();
+                                arrGroupIds.Add(ActionParameters.GetString("idstatusgroups"));
+                            }
+                            bool r = arrGroupIds.Contains(20.ToString());
+                            recipients = leads.Where(C => arrGroupIds.Contains(C.LeadStatus.ToString())).
+                                Select(L => new Recipient { Name = L.Name, Id = L.IdLead, Email = L.Email }).ToList();
+                        }
+
+
 
                         Dictionary<string, object> renderData = new Dictionary<string, object>();
 
@@ -95,11 +148,7 @@ namespace LeadManagement.Includes.ajax
                                                                         ActionParameters.GetInt("idtemplate")],
                                                                     ActionParameters.GetString("idlistings"),
                                                                     ActionParameters.GetString("comments"));
-                            SendEmail(message, leads, activityComments);
-                            //TODO: record new activity on a lead
-                           
-                            
-
+                            SendEmail(message, recipients, activityComments, AddActivity);
                            
                         }
                         else
@@ -111,10 +160,10 @@ namespace LeadManagement.Includes.ajax
             }
             
        }
-       private void SendEmail(string Message, IEnumerable<Lead> Recipients, String ActivityComments )
+        private void SendEmail(string Message, IEnumerable<Recipient> Recipients, String ActivityComments, bool AddActivity=true)
        {
            bool status = true;
-           foreach(Lead lead in Recipients)
+           foreach (Recipient lead in Recipients)
            {
                try
                {
@@ -123,18 +172,26 @@ namespace LeadManagement.Includes.ajax
                    MailMessage mailMessage = MailUtility.GetMailMessage("leadmanagement@gabriels.net", lead.Email, BaseConfiguration.SmtpSenderEmail, String.Format("Listings for {0} - {1}", lead.Name, DateTime.Now.ToShortDateString()), Message,
                        lead.Name, LocalTestEmail:BaseConfiguration.LocalTestEmail);
                    smtpClient.Send(mailMessage);
-
-                   LeadController.AddLeadActivity(lead.IdLead, (int)ActivityType.EmailSent, curLoginUser.IdUser, "", ActivityComments, -1);
-
+                   if(AddActivity)
+                   {
+                       LeadController.AddLeadActivity(lead.Id, (int)ActivityType.EmailSent, curLoginUser.IdUser, "", ActivityComments, -1);
+                   }
+                   
                }
                catch (Exception ex)
                {
-                   ExceptionLogger.LogException(new CRMException(string.Format("CMA Send Email Exception for lead {0}", lead.IdLead), ex));
+                   ExceptionLogger.LogException(new CRMException(string.Format("CMA Send Email Exception for lead or contact {0}", lead.Id), ex));
                    status = false;
                }
            }
            ProcessActionResult result = new ProcessActionResult() {Status = status};
            Response.Write(LeadManagementHelper.Serialize( result));
        }
+    }
+    public class Recipient
+    {
+        public String Email { get; set; }
+        public String Name { get; set; }
+        public int Id { get; set; }
     }
 } 

@@ -1,39 +1,67 @@
 ﻿<div class="wizard" id="wizard-listing-picker"  data-title="Listings">
-	<div class="wizard-card" data-cardname="leads" >
-	    <h3>Lead</h3>
+    <div class="wizard-card" data-cardname="type" >
+	    <h3>Choose recipients</h3>
 	    <div>
-	        <span class="error" data-prompt="Please select lead" data-placement="top"></span>
-	        <p>select the lead that you want to send email to</p>
-	        <select class="uniform" name="idleads" id="idleads" data-placeholder="enter lead names">
-	            <option value="">--Select Lead--</option>
-	            {{#leads}}
-	            <option value="{{IdLead}}">
-	                {{Name}}
-	            </option>
-	            {{/leads}}
-	        </select>
-	    </div>
+	        <input type="radio" name="recipients" value="lead" checked />Individual Leads
+	        <input type="radio" name="recipients"  value="statusgroup"  />Lead Status Group
+			<input type="radio" name="recipients"  value="group"  />Contact Groups
+	   </div>
 	</div>
-	<div class="wizard-card" data-cardname="templates">
-		<h3>Template</h3>
-		<div>
-			<span class="error" data-prompt="Please select template" data-placement="top"></span>
-			<p>select the email template you want to use</p>
-			<select class="uniform"  name="idtemplate" >        	
-				{{#templates}}
-				<option value="{{id}}">{{name}}</option>
-				{{/templates}}
-			</select>
-		</div>
-	</div>
-
-	<div class="wizard-card" data-cardname="message">
-		<h3>Message</h3>
-		 <p>Customize email message</p>
-			<div>
-				<textarea name="comments" rows="6">&nbsp;</textarea>
-			</div>
-	</div>
+    <div class="wizard-card" data-cardname="recipients" >
+        <h3 class="nav">Recipients</h3>
+        <div id="lead" class="recipient">
+            <span class="error" data-prompt="Please select lead" data-placement="top"></span>
+            <p>select the leads that you want to send email to</p>
+            <select class="chzn-select" multiple name="idleads" id="idleads" data-placeholder="--Select Lead--" >
+               {{#leads}}
+                <option value="{{IdLead}}">
+                    {{Name}}
+                </option>
+                {{/leads}}
+            </select>
+        </div>
+        <div id="statusgroup" class="recipient">
+            <span class="error" data-prompt="Please select lead status group" data-placement="top"></span>
+            <p>select the lead status group that you want to send email to</p>
+            <select class="chzn-select" multiple name="idstatusgroups" id="idstatusgroups" data-placeholder="--Select Status Group--" >
+                {{#statusgroups}}
+                <option value="{{IdStatusGroup}}">
+                    {{Name}}
+                </option>
+                {{/statusgroups}}
+            </select>
+        </div>
+        <div id="group" class="recipient">
+           <span class="error" data-prompt="Please select contact group" data-placement="top"></span>
+            <p>select the groups that you want to send email to</p>
+            <select class="chzn-select" multiple name="idgroups" id="idgroups" data-placeholder="--Select Group--" >
+               {{#groups}}
+                <option value="{{IdGroup}}">
+                    {{Name}}
+                </option>
+                {{/groups}}
+            </select>
+        </div>
+    </div>
+    <div class="wizard-card" data-cardname="templates">
+        <h3>Template</h3>
+        <div>
+            <span class="error" data-prompt="Please select template" data-placement="top"></span>
+            <p>select the email template you want to use</p>
+            <select class="uniform"  name="idtemplate" >        	
+                {{#templates}}
+                <option value="{{id}}">{{name}}</option>
+                {{/templates}}
+            </select>
+        </div>
+    </div>
+    <div class="wizard-card" data-cardname="message">
+        <h3>Message</h3>
+        <p>Customize email message</p>
+        <div>
+            <textarea name="comments" rows="6">&nbsp;</textarea>
+        </div>
+    </div>
 
     <div class="wizard-card" data-cardname="confirm">
         <h3>Confirm</h3>

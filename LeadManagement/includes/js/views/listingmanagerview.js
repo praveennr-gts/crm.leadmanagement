@@ -6,6 +6,8 @@ define(["uimanager", "api", "modals/filter-listings", "backbone"], function (UIM
 
             this.selectedListingIds = [];
             this.leads = [];
+            this.groups = [];
+            this.statusgroups = [];
             this.listingsLookup = [];
 
             this.filter = null;
@@ -279,11 +281,16 @@ define(["uimanager", "api", "modals/filter-listings", "backbone"], function (UIM
             //no reference to the context of the view ('this' will no longer refer to 
             //view but to the window object
 
-            api.getLeads({ "mode": 0 }, $.proxy(function (result) {
-                this.leads = result;
-                this.initSaveCampaignModal({ "leads": this.leads, "title": "Save Campaign", showFilters: true });
-                this.initDripEmailWizard({ "leads": this.leads, templates: this.templates });
+            api.getLeadsGroupsContacts({ "mode": 0 }, $.proxy(function (result) {
+                if (result.Status) {
+                    this.leads = result.Data.leads;
+                    this.groups = result.Data.groups;
+                    this.statusgroups = result.Data.statusgroups;
+                    this.initSaveCampaignModal({ "leads": this.leads, "title": "Save Campaign", showFilters: true });
+                    this.initDripEmailWizard({ "leads": this.leads, "groups": this.groups, statusgroups: this.statusgroups, templates: this.templates });
+                }
             }, this));
+
         },
         //FUNCTIONS RELATED TO SAVE CAMPAIGN
 
@@ -310,16 +317,19 @@ define(["uimanager", "api", "modals/filter-listings", "backbone"], function (UIM
         initDripEmailWizard: function (context) {
 
             var wizardModal = UIManager.loadWizard("wizard-drip-email", context);
+            var recipientType = "lead";
+            var arrTitle = { "statusgroup": "Status Group", "lead": "Lead", "group": "Contact Group" };
             wizardModal.on("submit", function (wizard) {
                 var form = $(".wizard-modal form");
                 var data = form.serializeObject();
-
-                $.each(data, function (key, value) {
+                var temp = data;
+                $.each(temp, function (key, value) {
                     if (typeof (value) == "object")
-                        value = value.join(",");
+                        data[key] = value.join(",");
                 });
 
                 data = $.extend(data, { "idlistings": wizardModal.selectedListingIds.join(",") });
+                console.log(data);
                 api.emailLeads(data, function (oResult) {
                     if (oResult.Status) {
                         wizard.submitSuccess();
@@ -338,13 +348,22 @@ define(["uimanager", "api", "modals/filter-listings", "backbone"], function (UIM
 
 
             $.each(wizardModal.cards, function (ind, card) {
+                //return;
                 var errorlabel = card.el.find(".error");
 
                 card.on("validate", function (elecard) {
-                    var result = true;
-                    var select = elecard.el.find("select");
+                    //ok validation is here
 
-                    //for cards that will not require validation
+                    var result = true;
+                    var select;
+
+                    if (elecard.name == "recipients") {
+                        select = elecard.el.find("#" + recipientType).find("select");
+                    } else {
+                        select = elecard.el.find("select");
+                    }
+                    console.log(select);
+                    //for elements of the card that will not require validation
                     if (select.length == 0 && errorlabel.length == 0) return true;
 
                     var values = select.val();
@@ -359,6 +378,22 @@ define(["uimanager", "api", "modals/filter-listings", "backbone"], function (UIM
                 card.el.find("select").on("change", function () {
                     errorlabel.popover("destroy");
                 });
+
+
+            });
+
+            wizardModal.cards["type"].on("loaded", function (card) {
+                card.el.find("input[name=recipients]").on("click", function () {
+                    $.each(card.wizard.el.find(".chzn-select"), function () {
+                        $(this).select2("val", "");
+                    });
+                    recipientType = $(this).val();
+                });
+            });
+            wizardModal.cards["recipients"].on("selected", function (card) {
+                card.el.find('.recipient').hide();
+                card.el.find('h3.nav').text(arrTitle[recipientType]);
+                card.el.find('div[id="' + recipientType + '"]').show();
             });
 
             wizardModal.on("reset", function (wizard) {
@@ -366,8 +401,10 @@ define(["uimanager", "api", "modals/filter-listings", "backbone"], function (UIM
                     card.el.find(".error").popover("destroy");
                 });
 
-                $("#confirm").html();
-                wizard.el.deserializeJSON({ idleads: "", idtemplate: 0 });
+                $("#confirm").html("");
+                //this is to check the first radio button - why attr("checked", true); is not working ???
+                $('input[name=recipients]:first-child').trigger('click');
+                wizard.el.deserializeJSON({ idleads: "", idgroups: "", idstatusgroups: "", idtemplate: 0 });
                 wizard.el.find(".chzn-select").trigger("change");
                 $.uniform.update();
                 $("textarea[name='Comments']").val("");
@@ -375,14 +412,36 @@ define(["uimanager", "api", "modals/filter-listings", "backbone"], function (UIM
             });
 
             wizardModal.cards["confirm"].on("selected", function (card) {
+
                 var selectedLeadIds = $("select[name='idleads']").val();
-                //TODO: uncomment for multiselect and coment the following after that line
-                //var selectedLeads = $.grep(wizardModal.leads, function (lead) { return ($.inArray(lead.IdLead.toString(), selectedLeadIds) > -1); });
-                var selectedLeads = $.grep(wizardModal.leads, function (lead) { return (lead.IdLead.toString() == selectedLeadIds); });
+                var selectedLeads = $.grep(wizardModal.leads, function (lead) { return ($.inArray(lead.IdLead.toString(), selectedLeadIds) > -1); });
+
+
+                var selectedGroupIds = $("select[name='idgroups']").val();
+                var selectedGroups = $.grep(wizardModal.groups, function (group) { return ($.inArray(group.IdGroup.toString(), selectedGroupIds) > -1); });
+
+
+                var selectedStatusIds = $("select[name='idstatusgroups']").val();
+                var selectedStatusGroups = $.grep(wizardModal.statusgroups, function (group) { return ($.inArray(group.IdStatusGroup.toString(), selectedStatusIds) > -1); });
+
+                //                var selectedLeadIds = $("select[name='idleads']").val();
+                //                //TODO: uncomment for multiselect and coment the following after that line
+                //                //var selectedLeads = $.grep(wizardModal.leads, function (lead) { return ($.inArray(lead.IdLead.toString(), selectedLeadIds) > -1); });
+                //                var selectedLeads = $.grep(wizardModal.leads, function (lead) { return (lead.IdLead.toString() == selectedLeadIds); });
+
                 var selectedTemplate = $.grep(wizardModal.templates, function (item) { return item.id == $("select[name='idtemplate']").val(); });
                 var selectedListings = $.grep(wizardModal.listingsLookup, function (listing) { return ($.inArray(listing.IdListing, wizardModal.selectedListingIds) > -1); });
                 var message = $.trim($("textarea[name='comments']").val());
-                $("#confirm").html(UIManager.getTemplate({ path: "misc/", template: "confirmselected", data: { "listings": selectedListings, "leads": selectedLeads, "templates": selectedTemplate, "message": message} }));
+
+                $("#confirm").html(UIManager.getTemplate({ path: "misc/", template: "confirmselected",
+                    data: { "listings": selectedListings,
+                        "leads": selectedLeads,
+                        "groups": selectedGroups,
+                        "statusgroups": selectedStatusGroups,
+                        "templates": selectedTemplate,
+                        "message": message
+                    }
+                }));
             });
         },
 
@@ -391,9 +450,12 @@ define(["uimanager", "api", "modals/filter-listings", "backbone"], function (UIM
             var wizard = UIManager.getWizard("wizard-drip-email");
             //pass all settings to the wizard
             wizard.leads = this.leads;
+            wizard.groups = this.groups;
+            wizard.statusgroups = this.statusgroups;
             wizard.templates = this.templates;
             wizard.listingsLookup = this.listingsLookup;
             wizard.selectedListingIds = this.selectedListingIds;
+            wizard.recipientType = 'lead';
             wizard.show();
         },
 

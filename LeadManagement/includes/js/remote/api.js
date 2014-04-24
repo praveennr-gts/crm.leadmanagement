@@ -191,6 +191,10 @@ define(['config'], function (config) {
         var params = $.extend({ "mode": 1 }, formData);
         apiRequest("/ajax/leads.aspx", "ViewAll", params, callback);
     };
+    api.getLeadsGroupsContacts = function (formData, callback) {
+        var params = $.extend({ "mode": 0 }, formData);
+        apiRequest("/ajax/leads.aspx", "GetLeadsGroupsContacts", params, callback);
+    };
     api.getLeadChildContacts = function (formData, callback) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/leads.aspx", "GetChildContacts", params, callback);
@@ -275,8 +279,8 @@ define(['config'], function (config) {
         apiRequest("/ajax/leads.aspx", "Update", params, callback);
     };
     api.emailLeads = function (formData, callback) {
-        if (typeof (formData.idleads) != "string")
-            formData.idleads = formData.idleads.join(",");
+    //        if (typeof (formData.idleads) != "string")
+    //            formData.idleads = formData.idleads.join(",");    
         var params = $.extend({}, formData);
         apiRequest("/ajax/email.aspx", "Email", params, callback);
     };

@@ -1,8 +1,22 @@
-﻿<h6 class="text-info">Leads</h6>
+﻿{{#leads}}
+<h6 class="text-info">Leads</h6>
+{{/leads}}
+{{#groups}}
+<h6 class="text-info">Groups</h6>
+{{/groups}}
+{{#statusgroups}}
+<h6 class="text-info">Lead Status Groups</h6>
+{{/statusgroups}}
 <ul>
     {{#leads}}
     <li>{{Name}}</li>
     {{/leads}}
+	{{#groups}}
+    <li>{{Name}}</li>
+    {{/groups}}
+	{{#statusgroups}}
+    <li>{{Name}}</li>
+	{{/statusgroups}}
 </ul>
 
 <h6 class="text-info">Template</h6>

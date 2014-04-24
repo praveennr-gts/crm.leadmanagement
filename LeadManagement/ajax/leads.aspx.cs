@@ -15,6 +15,7 @@ namespace LeadManagement.Includes.ajax
             bool result = false;
             switch (Action)
             {
+                #region ViewAll, ToCSV
                 case PageAction.ViewAll:
                 case PageAction.ToCSV:
                     {
@@ -37,6 +38,8 @@ namespace LeadManagement.Includes.ajax
                         break;
 
                     }
+                #endregion
+                #region GetChildContacts
                 case PageAction.GetChildContacts:
                     {
                         if (ActionParameters.GetInt("idlead") > 0)
@@ -53,6 +56,45 @@ namespace LeadManagement.Includes.ajax
 
                         break;
                     }
+                #endregion
+                #region GetLeadsGroupsContacts
+                case PageAction.GetLeadsGroupsContacts:
+                    {
+                        ProcessActionResult actionResult;
+                        try
+                        {
+                            List<Lead> myleads = curLoginUser.GetLeads(0, ActionParameters.GetString("idleads"));
+                            var leads = myleads.Select(L => new {Name=L.Name,IdLead=L.IdLead}).ToArray();
+                            //List<Contact> mycontacts = curLoginUser.GetContacts();
+                            //var contacts = mycontacts.Select(C => new KeyValuePair<int, string>(C.IdContact, C.Name)).ToArray();
+                            List<KeyValuePair<int, string>> groups = curLoginUser.GetContactGroups();
+                            var gr = groups.Select(G => new {IdGroup=G.Key, Name=G.Value}).ToArray();
+                            List<KeyValuePair<string, int>> leadStatus = curLoginUser.GetLeadStatus();
+                        var statusgroup = leadStatus.Select(S => new {Name = S.Key, IdStatusGroup = S.Value}).ToArray();
+                            actionResult = new ProcessActionResult
+                            {
+                                Status = true,
+                                Message = "",
+                                Data =
+                                    new
+                                    {
+                                        leads = leads,
+                                        //contacts = contacts,
+                                        groups = gr,
+                                        statusgroups = statusgroup
+                                    }
+                            };
+                        }
+                        catch(Exception ex)
+                        {
+                            actionResult = new ProcessActionResult{Status = false, Message="Error retrieving leads, groups and contacts"};
+                            ExceptionLogger.LogException(new CRMException(String.Format("GetLeadsGroupsContacts {0}", LeadManagementHelper.Serialize(ActionParameters)), ex));
+                        }
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+                        break;
+                    }
+                #endregion
+                #region Add Activity, notes
                 case PageAction.AddLeadActivity:
                 case PageAction.AddLeadNotes:
                     try
@@ -85,6 +127,8 @@ namespace LeadManagement.Includes.ajax
                         ExceptionLogger.LogException(new CRMException(String.Format("lead add note {0}", LeadManagementHelper.Serialize(ActionParameters)), ex));
                     }
                     break;
+                #endregion
+                #region Detail
                 case PageAction.Detail:
                     {
                         if (ActionParameters.GetInt("idlead") > 0)
@@ -143,6 +187,8 @@ namespace LeadManagement.Includes.ajax
                         }
                         break;
                     }
+                #endregion
+                #region Reassign, Update, Delete
                 case PageAction.ReassignLead:
                 case PageAction.Update:
                 case PageAction.DeleteLead:
@@ -163,6 +209,7 @@ namespace LeadManagement.Includes.ajax
                         returnValue = LeadManagementHelper.Serialize(actionResult);
                         break;
                     }
+                #endregion
 
 
             }
