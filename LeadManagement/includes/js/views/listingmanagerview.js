@@ -1,4 +1,4 @@
-define(["uimanager", "api", "modals/filter-listings", "backbone"], function (UIManager, api, filter) {
+define(["uimanager", "api", "modals/filter-listings", "config", "backbone"], function (UIManager, api, filter, config) {
     return Backbone.View.extend({
         el: "#mainContentView",
 
@@ -23,7 +23,8 @@ define(["uimanager", "api", "modals/filter-listings", "backbone"], function (UIM
         },
 
         render: function (options) {
-
+            ///TODO: Brian this is easy test in browswer for select settings - remove after done
+            //config.isMobile = false;
             if (options.isMobile) {
                 this.renderMobile(options);
             }
@@ -319,6 +320,7 @@ define(["uimanager", "api", "modals/filter-listings", "backbone"], function (UIM
             var wizardModal = UIManager.loadWizard("wizard-drip-email", context);
             var recipientType = "lead";
             var arrTitle = { "statusgroup": "Status Groups", "lead": "Leads", "group": "Contact Groups" };
+
             wizardModal.on("submit", function (wizard) {
                 var form = $(".wizard-modal form");
                 var data = form.serializeObject();
@@ -327,9 +329,8 @@ define(["uimanager", "api", "modals/filter-listings", "backbone"], function (UIM
                     if (typeof (value) == "object")
                         data[key] = value.join(",");
                 });
-
                 data = $.extend(data, { "idlistings": wizardModal.selectedListingIds.join(",") });
-                console.log(data);
+
                 api.emailLeads(data, function (oResult) {
                     if (oResult.Status) {
                         wizard.submitSuccess();
@@ -383,10 +384,30 @@ define(["uimanager", "api", "modals/filter-listings", "backbone"], function (UIM
 
             wizardModal.cards["type"].on("loaded", function (card) {
                 card.el.find("input[name=recipients]").on("click", function () {
-                    $.each(card.wizard.el.find(".chzn-select"), function () {
-                        $(this).select2("val", "");
+                    $.each(card.wizard.el.find(".select-recipient"), function () {
+                        if (config.isMobile) {
+                            $(this).val("");
+                            $(this).uniform.update();
+                        } else
+                            $(this).select2("val", "");
                     });
+
                     recipientType = $(this).val();
+                });
+            });
+            wizardModal.cards["recipients"].on("loaded", function (card) {
+                $.each(card.el.find(".select-recipient"), function (ind, ele) {
+                    $(ele).attr("multiple", (config.isMobile) ? false : true);
+                    if (config.isMobile) {
+                        $(ele).addClass("uniform").uniform();
+                        $(ele).prepend($("<option value=''>" + $(ele).data("placeholder") + "</option>"));
+                        $(ele).data("placeholder", "");
+                        $(ele).val("");
+                        $(this).uniform.update();
+                    } else {
+                        $(ele).select2({ placeholder: $(ele).data("placeholder") }).select2("val", "");
+                    }
+
                 });
             });
             wizardModal.cards["recipients"].on("selected", function (card) {
@@ -404,8 +425,11 @@ define(["uimanager", "api", "modals/filter-listings", "backbone"], function (UIM
                 //this is to check the first radio button - why attr("checked", true); is not working ???
                 $('input[name=recipients]:first-child').trigger('click');
                 wizard.el.deserializeJSON({ idleads: "", idgroups: "", idstatusgroups: "", idtemplate: 0 });
-                wizard.el.find(".chzn-select").trigger("change");
-                $.uniform.update();
+                if (config.isMobile) {
+                    $.uniform.update();
+                } else
+                    $(this).select2("val", "");
+
                 $("textarea[name='Comments']").val("");
 
             });
@@ -413,15 +437,23 @@ define(["uimanager", "api", "modals/filter-listings", "backbone"], function (UIM
             wizardModal.cards["confirm"].on("selected", function (card) {
 
                 var selectedLeadIds = $("select[name='idleads']").val();
-                var selectedLeads = $.grep(wizardModal.leads, function (lead) { return ($.inArray(lead.IdLead.toString(), selectedLeadIds) > -1); });
 
+                var selectedLeads = $.grep(wizardModal.leads, function (lead) {
+                    return (config.isMobile) ? (lead.IdLead.toString() == selectedLeadIds) :
+                    ($.inArray(lead.IdLead.toString(), selectedLeadIds) > -1);
+                });
 
                 var selectedGroupIds = $("select[name='idgroups']").val();
-                var selectedGroups = $.grep(wizardModal.groups, function (group) { return ($.inArray(group.IdGroup.toString(), selectedGroupIds) > -1); });
-
+                var selectedGroups = $.grep(wizardModal.groups, function (group) {
+                    return (config.isMobile) ? (group.IdGroup.toString() == selectedGroupIds) :
+                         ($.inArray(group.IdGroup.toString(), selectedGroupIds) > -1);
+                });
 
                 var selectedStatusIds = $("select[name='idstatusgroups']").val();
-                var selectedStatusGroups = $.grep(wizardModal.statusgroups, function (group) { return ($.inArray(group.IdStatusGroup.toString(), selectedStatusIds) > -1); });
+                var selectedStatusGroups = $.grep(wizardModal.statusgroups, function (group) {
+                    return (config.isMobile) ? (group.IdStatusGroup.toString() == selectedStatusIds) :
+                         ($.inArray(group.IdStatusGroup.toString(), selectedStatusIds) > -1);
+                });
 
                 //                var selectedLeadIds = $("select[name='idleads']").val();
                 //                //TODO: uncomment for multiselect and coment the following after that line
@@ -432,7 +464,7 @@ define(["uimanager", "api", "modals/filter-listings", "backbone"], function (UIM
                 var selectedListings = $.grep(wizardModal.listingsLookup, function (listing) { return ($.inArray(listing.IdListing, wizardModal.selectedListingIds) > -1); });
                 var message = $.trim($("textarea[name='comments']").val());
 
-                
+
                 $("#confirm").html(UIManager.getTemplate({ path: "misc/", template: "confirmselected",
                     data: { "listings": selectedListings,
                         "leads": selectedLeads,

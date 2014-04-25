@@ -159,7 +159,7 @@
 
 /*TODO for Yan Review CLM-229*/
 #agents { float: left; height: 28px; line-height: 28px; }
-#agents > label { float: left; margin-right: 18px;margin-left:18px }
+#agents > label { float: left; margin-right: 18px; margin-left:18px }
 #agents > div { float: left; }
 
 /* Lead Detail */

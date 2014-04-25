@@ -12,7 +12,7 @@
         <div id="lead" class="recipient">
             <span class="error" data-prompt="Please select lead" data-placement="top"></span>
             <p>select the leads that you want to send email to</p>
-            <select class="chzn-select" multiple name="idleads" id="idleads" data-placeholder="--Select Lead--" >
+            <select class="select-recipient" name="idleads" id="idleads" data-placeholder="--Select Lead--" >
                {{#leads}}
                 <option value="{{IdLead}}">
                     {{Name}}
@@ -23,7 +23,7 @@
         <div id="statusgroup" class="recipient">
             <span class="error" data-prompt="Please select lead status group" data-placement="top"></span>
             <p>select the lead status group that you want to send email to</p>
-            <select class="chzn-select" multiple name="idstatusgroups" id="idstatusgroups" data-placeholder="--Select Status Group--" >
+            <select class="select-recipient" name="idstatusgroups" id="idstatusgroups" data-placeholder="--Select Status Group--" >
                 {{#statusgroups}}
                 <option value="{{IdStatusGroup}}">
                     {{Name}}
@@ -34,7 +34,7 @@
         <div id="group" class="recipient">
            <span class="error" data-prompt="Please select contact group" data-placement="top"></span>
             <p>select the groups that you want to send email to</p>
-            <select class="chzn-select" multiple name="idgroups" id="idgroups" data-placeholder="--Select Group--" >
+            <select class="select-recipient" name="idgroups" id="idgroups" data-placeholder="--Select Group--" >
                {{#groups}}
                 <option value="{{IdGroup}}">
                     {{Name}}

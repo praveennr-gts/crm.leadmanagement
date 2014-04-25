@@ -31,7 +31,7 @@ namespace LeadManagement.Includes.ajax
                                 KeyValuePair<string, string> kvpIdName =
                                     LeadManagementHelper.AgentLookupById(curLoginUser.Agents, lead.IdAgent);
 
-                                lead.AgentName = kvpIdName.Value;
+                                lead.AgentName = String.IsNullOrEmpty(kvpIdName.Value)?"unassigned":kvpIdName.Value;
                             }
                         }
                         returnValue = Action == PageAction.ToCSV ? LeadManagementHelper.ToCsv<Lead>(",", myleads, new List<string>{ "Name", "Email", "Phone", "LeadStatusName","LeadTypeName", "LastActive", "AgentName" }) : LeadManagementHelper.Serialize(myleads.ToArray());

@@ -76,7 +76,6 @@ namespace LeadManagement.Includes.ajax
                                 arrGroupIds = new List<string>();
                                 arrGroupIds.Add(ActionParameters.GetString("idstatusgroups"));
                             }
-                            bool r = arrGroupIds.Contains(20.ToString());
                             recipients = leads.Where(C => arrGroupIds.Contains(C.LeadStatus.ToString())).
                                 Select(L => new Recipient { Name = L.Name, Id = L.IdLead, Email = L.Email }).ToList();
                         }

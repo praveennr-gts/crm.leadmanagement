@@ -5,9 +5,9 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
         $('td:eq(0)', nRow).html('<a class="btn-lead-detail" data-id="' + aData.IdLead + '">' + aData.Name + '</a>');
         $('td:eq(1)', nRow).html(displayPhoneFormatter(aData.Phone));
         $('td:eq(2)', nRow).html(getKeyByValue(api.getLeadStatus(), aData.LeadStatus));
-        if (aData.AgentName == null) {
+        if (aData.AgentName == "unassigned") {
             $('td:eq(4)', nRow).html('[unassigned]');
-        } 
+        }
         var infoContext = { ContactListingsCount: aData.ContactListingsCount, SavedListingsCount: aData.SavedListingsCount, SavedSearchesCount: aData.SavedSearchesCount };
 
         var infohtml = UIManager.getTemplate({ path: "misc/", template: "portfolio", data: infoContext });
@@ -104,6 +104,7 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
             });
 
             $("#myLeads .table-header").append('<div id="leadStatus" class="clearfix"><label>Status:</label></div>').addClass("clearfix");
+            
             $("#leadStatus").append(this.loadSelect()).find(".title").hide();
 
             var status = window.location.hash.substr(1);
@@ -143,12 +144,12 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
             });
 
 
-            $("#myLeads .table-header").append('<div id="agents" class="clearfix"><label>Agent Name:</label></div>').addClass("clearfix");
-            $("#agents").append(this.loadAgentSelect()).find(".title").hide();
-
-            $("#agents").on('click.toggleAgents', 'li', function (e) {
-                var index = $(this).find("a").data("idagent");
-                console.log(index);
+            $("#myLeads .table-header").append('<div id="agents" class="clearfix"><label>Agent Name:</label></div>');
+            
+            $("#agents").append(this.loadAgentSelect());
+            $("select.chzn-select").select2();
+            $("#agents").on('change.toggleAgents', 'select', function (e) {
+                var index = $(this).val();
                 oTable.fnFilter(index, 4);
             });
 
@@ -239,7 +240,7 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
             });
 
             $("#myLeads .table-header").append('<div id="agents" class="clearfix"><label>Agent Name:</label></div>').addClass("clearfix");
-            $("#agents").append(this.loadAgentSelect()).find(".title").hide();
+            $("#agents").append(this.loadAgentSelect());
 
             $("#agents").on('click.toggleAgents', 'li', function (e) {
                 var index = $(this).find("a").data("idagent");
@@ -271,13 +272,13 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
         },
 
         loadAgentSelect: function () {
-            var r = '<div class="btn-group"><button class="btn btn-default dropdown-toggle" data-toggle="dropdown"><span class="title">All</span><i class="icon-search"></i><span class="caret"></span></button><ul class="dropdown-menu">';
+            var r = '<select class="chzn-select">';
+            r += '<option value="unassigned">[unassigned]</option>';
             var agents = this.agents;
             $.each(agents, function (ind, ele) {
-                r += '<li><a data-idagent="' + ele.Value + '">' + ele.Value + '</a></li>';
+                r += '<option value="' + ele.Value + '">' + ele.Value + '</option>';
             });
-            r += '<li><a data-idagent="[unassigned]">[unassigned]</a></li>';
-            return r + '<li class="divider"></li><li><a data-idagent="">All</a></li></ul></div>';
+            return r + '<option value="">All</a></options></select>';
         },
 
         navigateToDetail: function (e) {
