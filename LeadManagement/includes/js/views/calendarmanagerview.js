@@ -13,6 +13,7 @@
 
             api.getLeads({ "mode": 0 }, function (result) {
                 UIManager.loadModal('modal-add-event', { "leads": result });
+                UIManager.loadModal('modal-edit-event', { "leads": result });
 
                 $(".form_datetime").datetimepicker({ format: "mm/dd/yyyy - hh:ii",
                     autoclose: true,
@@ -47,14 +48,50 @@
         renderBrowser: function (options) {
             this.$el.html(UIManager.getTemplate({ template: "calendarmanager", data: options }));
             UIManager.formatView(this);
-            this.loadEventData();
+
+            var loadEventData = $.proxy(this.loadEventData, this);
+            api.getCalendarEvents({}, function (data) {
+                console.log(data);
+
+                var sourceArr = [];
+                $.each(data, function (i, l) {
+                    sourceArr.push({ title: l.Title, start: l.EventDate, description: l.Description });
+                });
+                console.log(sourceArr);
+
+                $("#myCalendar").fullCalendar({
+                    header: {
+                        left: "prev,next",
+                        center: "title",
+                        right: "month,agendaWeek,agendaDay"
+                    },
+                    height: 400,
+                    editable: true,
+                    droppable: true,
+                    events: sourceArr,
+                    eventClick: function (calEvent, jsEvent, view) {
+                        var modal = UIManager.getModal(
+                                    'modal-edit-event',
+                                    { "title": "", "idlead": "", "eventdate": "", "isprivate": "" },
+                                    function (formData, modalComplete) {
+                                        console.log(formData);
+//                                        api.addEvent($.extend({}, formData), function (result) {
+//                                            modalComplete(result);
+//                                            loadEventData();
+//                                        });
+                                    }
+                                );
+                        modal.modal("show");
+                    }
+                });
+            });
         },
 
         addEvent: function (e) {
             var loadEventData = $.proxy(this.loadEventData, this);
             var modal = UIManager.getModal(
                     'modal-add-event',
-                    { "idlead": "", "eventdate": "" },
+                    { "title": "Add Event", "idlead": "", "eventdate": "", "isprivate": "N" },
                     function (formData, modalComplete) {
                         console.log(formData);
                         api.addEvent($.extend({}, formData), function (result) {
@@ -67,30 +104,16 @@
         },
 
         loadEventData: function () {
-
             api.getCalendarEvents({}, function (data) {
-                //console.log(data);
+                console.log(data);
+
                 var sourceArr = [];
                 $.each(data, function (i, l) {
                     sourceArr.push({ title: l.Title, start: l.EventDate, description: l.Description });
                 });
-                //console.log(sourceArr);
+                console.log(sourceArr);
 
-                if ($("#myCalendar").children().length > 0) {
-                    $("#myCalendar").fullCalendar("updateEvent", sourceArr);
-                } else {
-                    $("#myCalendar").fullCalendar({
-                        header: {
-                            left: "prev,next",
-                            center: "title",
-                            right: "month,agendaWeek,agendaDay"
-                        },
-                        height: 400,
-                        editable: true,
-                        droppable: true,
-                        events: sourceArr
-                    });
-                }
+                $("#myCalendar").fullCalendar("updateEvent", sourceArr);
             });
         }
     });

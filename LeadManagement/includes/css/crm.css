@@ -359,6 +359,9 @@
 #detailContact .address span { padding-right: 2px; }
 
 
+/* Calendar */
+.datetimepicker { font-size: 12px; } 
+.datetimepicker legend { font-size: 14px; }
 
 
 @media (max-width: 991px) {
