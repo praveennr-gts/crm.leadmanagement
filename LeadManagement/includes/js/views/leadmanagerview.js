@@ -7,8 +7,7 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
         $('td:eq(2)', nRow).html(getKeyByValue(api.getLeadStatus(), aData.LeadStatus));
         if (aData.AgentName == null) {
             $('td:eq(4)', nRow).html('[unassigned]');
-        }
-
+        } 
         var infoContext = { ContactListingsCount: aData.ContactListingsCount, SavedListingsCount: aData.SavedListingsCount, SavedSearchesCount: aData.SavedSearchesCount };
 
         var infohtml = UIManager.getTemplate({ path: "misc/", template: "portfolio", data: infoContext });
@@ -33,6 +32,7 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
 
         initialize: function (options) {
             this.render(options);
+            this.agents = [];
         },
 
         render: function (options) {
@@ -142,6 +142,17 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
                 }
             });
 
+
+            $("#myLeads .table-header").append('<div id="agents" class="clearfix"><label>Agent Name:</label></div>').addClass("clearfix");
+            $("#agents").append(this.loadAgentSelect()).find(".title").hide();
+
+            $("#agents").on('click.toggleAgents', 'li', function (e) {
+                var index = $(this).find("a").data("idagent");
+                console.log(index);
+                oTable.fnFilter(index, 4);
+            });
+
+
             var onResize = function () { UIManager.resizeTables(oTable, [3, 4, 5, 6]); };
             $(window).bind("resize", onResize);
             onResize();
@@ -227,6 +238,14 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
                 }
             });
 
+            $("#myLeads .table-header").append('<div id="agents" class="clearfix"><label>Agent Name:</label></div>').addClass("clearfix");
+            $("#agents").append(this.loadAgentSelect()).find(".title").hide();
+
+            $("#agents").on('click.toggleAgents', 'li', function (e) {
+                var index = $(this).find("a").data("idagent");
+                oTable.fnFilter(index, 4);
+            });
+
         },
         leadsToCSV: function (e) {
             //TODO - how to make sure its only one iframe appended (for iphone)
@@ -248,8 +267,17 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
             $.each(api.getLeadStatus(), function (ind, ele) {
                 r += '<li><a data-status="' + ele.Value + '"><i class="icon-check-empty"></i>' + ele.Key + '</a></li>';
             });
-
             return r + '<li class="divider"></li><li><a data-status=""><i class="icon-check"></i>All</a></li></ul></div>';
+        },
+
+        loadAgentSelect: function () {
+            var r = '<div class="btn-group"><button class="btn btn-default dropdown-toggle" data-toggle="dropdown"><span class="title">All</span><i class="icon-search"></i><span class="caret"></span></button><ul class="dropdown-menu">';
+            var agents = this.agents;
+            $.each(agents, function (ind, ele) {
+                r += '<li><a data-idagent="' + ele.Value + '">' + ele.Value + '</a></li>';
+            });
+            r += '<li><a data-idagent="[unassigned]">[unassigned]</a></li>';
+            return r + '<li class="divider"></li><li><a data-idagent="">All</a></li></ul></div>';
         },
 
         navigateToDetail: function (e) {
@@ -259,10 +287,11 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
         },
 
         initLeadAction: function () {
-            api.getAgents(function (result) {
-                var context = { "title": "Reassing Leads", "agents": result };
+            api.getAgents($.proxy(function (result) {
+                this.agents = result;
+                var context = { "title": "Reassign Leads", "agents": this.agents };
                 UIManager.loadModal('modal-reassign', context);
-            });
+            }, this));
             UIManager.loadModal('modal-lead', { "title": "Add Lead", "leadstatus": api.getLeadStatus() });
         },
 
@@ -317,7 +346,7 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
             api.getLeadChildContacts({ idlead: idlead }, function (data) {
                 var showChildContacts = false;
                 if (data || data.Data) {
-                    showChildContacts = (data.Data.length > 0) && (activitytype == ActivityTypeEnum.EMAILSENT ||activitytype == ActivityTypeEnum.CALLED) ;
+                    showChildContacts = (data.Data.length > 0) && (activitytype == ActivityTypeEnum.EMAILSENT || activitytype == ActivityTypeEnum.CALLED);
                 }
                 context = $.extend(context, { childContacts: data.Data, showChildContacts: showChildContacts });
                 console.log(context);
