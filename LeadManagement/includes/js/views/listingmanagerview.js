@@ -318,7 +318,7 @@ define(["uimanager", "api", "modals/filter-listings", "backbone"], function (UIM
 
             var wizardModal = UIManager.loadWizard("wizard-drip-email", context);
             var recipientType = "lead";
-            var arrTitle = { "statusgroup": "Status Group", "lead": "Lead", "group": "Contact Group" };
+            var arrTitle = { "statusgroup": "Status Groups", "lead": "Leads", "group": "Contact Groups" };
             wizardModal.on("submit", function (wizard) {
                 var form = $(".wizard-modal form");
                 var data = form.serializeObject();
@@ -362,7 +362,6 @@ define(["uimanager", "api", "modals/filter-listings", "backbone"], function (UIM
                     } else {
                         select = elecard.el.find("select");
                     }
-                    console.log(select);
                     //for elements of the card that will not require validation
                     if (select.length == 0 && errorlabel.length == 0) return true;
 
@@ -433,11 +432,13 @@ define(["uimanager", "api", "modals/filter-listings", "backbone"], function (UIM
                 var selectedListings = $.grep(wizardModal.listingsLookup, function (listing) { return ($.inArray(listing.IdListing, wizardModal.selectedListingIds) > -1); });
                 var message = $.trim($("textarea[name='comments']").val());
 
+                
                 $("#confirm").html(UIManager.getTemplate({ path: "misc/", template: "confirmselected",
                     data: { "listings": selectedListings,
                         "leads": selectedLeads,
                         "groups": selectedGroups,
                         "statusgroups": selectedStatusGroups,
+                        "title": arrTitle[recipientType],
                         "templates": selectedTemplate,
                         "message": message
                     }
