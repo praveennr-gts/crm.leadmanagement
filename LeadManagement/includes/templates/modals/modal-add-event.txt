@@ -11,7 +11,7 @@
                       <div class="col-lg-12">
                           <div class="form-group">
                               <label>Title:</label>
-                               <input type="text" id="title" name="title" placeholder="" class="validate[required]" data-prompt-position="topLeft" data-errormessage-value-missing="Title is required!"/>  
+                               <input type="text" id="title" name="title" placeholder="Event Title" class="validate[required]" data-prompt-position="topLeft" data-errormessage-value-missing="Title is required!"/>  
                           </div>
                       </div>
                   </div>

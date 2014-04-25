@@ -15,7 +15,8 @@
                 UIManager.loadModal('modal-add-event', { "leads": result });
                 UIManager.loadModal('modal-edit-event', { "leads": result });
 
-                $(".form_datetime").datetimepicker({ format: "mm/dd/yyyy - hh:ii",
+                $(".form_datetime").datetimepicker({
+                    format: "mm/dd/yyyy hh:ii:ss P",
                     autoclose: true,
                     todayBtn: true,
                     minuteStep: 15,
@@ -51,11 +52,9 @@
 
             var loadEventData = $.proxy(this.loadEventData, this);
             api.getCalendarEvents({}, function (data) {
-                console.log(data);
-
                 var sourceArr = [];
                 $.each(data, function (i, l) {
-                    sourceArr.push({ title: l.Title, start: l.EventDate, description: l.Description });
+                    sourceArr.push({ title: l.Title, start: l.EventDate, description: l.Description, eventduration: l.Duration, idlead: l.IdLead, isprivate: l.IsPrivate });
                 });
                 console.log(sourceArr);
 
@@ -69,13 +68,20 @@
                     editable: true,
                     droppable: true,
                     events: sourceArr,
-                    eventClick: function (calEvent, jsEvent, view) {
+                    eventClick: function (event, jsEvent, view) {
+                        var title = event.title;
+                        var description = $.trim(event.description) || "";
+                        var eventdate = $.fullCalendar.formatDate(event.start, "MM/dd/yyyy HH:mm:ss TT");
+                        var eventduration = event.eventduration || "";
+                        var idlead = event.idlead || "";
+                        var isprivate = event.isprivate || "N";
+
                         var modal = UIManager.getModal(
                                     'modal-edit-event',
-                                    { "title": "", "idlead": "", "eventdate": "", "isprivate": "" },
+                                    { "title": title, "Description": description, "eventdate": eventdate, "eventduration": eventduration, "idlead": idlead, "isprivate": isprivate },
                                     function (formData, modalComplete) {
                                         console.log(formData);
-//                                        api.addEvent($.extend({}, formData), function (result) {
+//                                        api.editEvent($.extend({}, formData), function (result) {
 //                                            modalComplete(result);
 //                                            loadEventData();
 //                                        });
@@ -91,7 +97,7 @@
             var loadEventData = $.proxy(this.loadEventData, this);
             var modal = UIManager.getModal(
                     'modal-add-event',
-                    { "title": "Add Event", "idlead": "", "eventdate": "", "isprivate": "N" },
+                    { "idlead": "", "eventdate": "", "isprivate": "N" },
                     function (formData, modalComplete) {
                         console.log(formData);
                         api.addEvent($.extend({}, formData), function (result) {
@@ -106,10 +112,9 @@
         loadEventData: function () {
             api.getCalendarEvents({}, function (data) {
                 console.log(data);
-
                 var sourceArr = [];
                 $.each(data, function (i, l) {
-                    sourceArr.push({ title: l.Title, start: l.EventDate, description: l.Description });
+                    sourceArr.push({ title: l.Title, start: l.EventDate, description: l.Description, eventduration: l.Duration, idlead: l.IdLead, isprivate: l.IsPrivate });
                 });
                 console.log(sourceArr);
 
