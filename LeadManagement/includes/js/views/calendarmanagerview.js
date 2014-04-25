@@ -3,6 +3,7 @@
         el: "#mainContentView",
 
         initialize: function (options) {
+            this.oldSource = {};
             this.render(options);
             this.initTools();
         },
@@ -13,7 +14,6 @@
 
             api.getLeads({ "mode": 0 }, function (result) {
                 UIManager.loadModal('modal-add-event', { "leads": result });
-                UIManager.loadModal('modal-edit-event', { "leads": result });
 
                 $(".form_datetime").datetimepicker({
                     format: "mm/dd/yyyy hh:ii:ss P",
@@ -47,17 +47,18 @@
         },
 
         renderBrowser: function (options) {
+            var loadEventData = $.proxy(this.loadEventData, this);
+
             this.$el.html(UIManager.getTemplate({ template: "calendarmanager", data: options }));
             UIManager.formatView(this);
 
-            var loadEventData = $.proxy(this.loadEventData, this);
             api.getCalendarEvents({}, function (data) {
+                //console.log(data);
                 var sourceArr = [];
                 $.each(data, function (i, l) {
                     sourceArr.push({ title: l.Title, start: l.EventDate, description: l.Description, eventduration: l.Duration, idlead: l.IdLead, isprivate: l.IsPrivate });
                 });
-                console.log(sourceArr);
-
+                //console.log(sourceArr);
                 $("#myCalendar").fullCalendar({
                     header: {
                         left: "prev,next",
@@ -77,19 +78,20 @@
                         var isprivate = event.isprivate || "N";
 
                         var modal = UIManager.getModal(
-                                    'modal-edit-event',
-                                    { "title": title, "Description": description, "eventdate": eventdate, "eventduration": eventduration, "idlead": idlead, "isprivate": isprivate },
+                                    'modal-add-event',
+                                    { "title": "Edit Event", "eventTitle": title, "description": description, "eventDate": eventdate, "eventDuration": eventduration, "idLead": idlead, "isPrivate": isprivate },
                                     function (formData, modalComplete) {
                                         console.log(formData);
-//                                        api.editEvent($.extend({}, formData), function (result) {
-//                                            modalComplete(result);
-//                                            loadEventData();
-//                                        });
+                                        //                                        api.editEvent($.extend({}, formData, { "title": formData.eventTitle }), function (result) {
+                                        //                                            modalComplete(result);
+                                        //                                            loadEventData();
+                                        //                                        });
                                     }
                                 );
                         modal.modal("show");
                     }
                 });
+                this.oldSource = sourceArr;
             });
         },
 
@@ -97,10 +99,9 @@
             var loadEventData = $.proxy(this.loadEventData, this);
             var modal = UIManager.getModal(
                     'modal-add-event',
-                    { "idlead": "", "eventdate": "", "isprivate": "N" },
+                    { "title": "Add Event", "eventTitle": "", "description": "", "eventDate": "", "eventDuration": "", "idLead": "", "isPrivate": "N" },
                     function (formData, modalComplete) {
-                        console.log(formData);
-                        api.addEvent($.extend({}, formData), function (result) {
+                        api.addEvent($.extend({}, formData, { "title": formData.eventTitle }), function (result) {
                             modalComplete(result);
                             loadEventData();
                         });
@@ -111,14 +112,19 @@
 
         loadEventData: function () {
             api.getCalendarEvents({}, function (data) {
-                console.log(data);
+                //console.log(data);
                 var sourceArr = [];
                 $.each(data, function (i, l) {
                     sourceArr.push({ title: l.Title, start: l.EventDate, description: l.Description, eventduration: l.Duration, idlead: l.IdLead, isprivate: l.IsPrivate });
                 });
-                console.log(sourceArr);
 
-                $("#myCalendar").fullCalendar("updateEvent", sourceArr);
+                $("#myCalendar").fullCalendar("removeEventSource", this.oldSource);
+                $("#myCalendar").fullCalendar("removeEvents");
+                $("#myCalendar").fullCalendar("addEventSource", sourceArr);
+                $("#myCalendar").fullCalendar("rerenderEvents");
+
+                this.oldSource = sourceArr;
+                //console.log(this.oldSource);
             });
         }
     });

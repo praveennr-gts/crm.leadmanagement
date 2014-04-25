@@ -1,9 +1,9 @@
-﻿<div class="modal fade" data-title="Add Event">
+﻿<div class="modal fade" data-title="{{title}}">
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header">
                 <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
-                <h6 id="modal-formLabel">Add Event</h6>
+                <h6 id="modal-formLabel">{{title}}</h6>
             </div>
            <div class="modal-body">
                <form id="frm_activity" class="fill-up" >
@@ -11,7 +11,7 @@
                       <div class="col-lg-12">
                           <div class="form-group">
                               <label>Title:</label>
-                               <input type="text" id="title" name="title" placeholder="Event Title" class="validate[required]" data-prompt-position="topLeft" data-errormessage-value-missing="Title is required!"/>  
+                               <input type="text" name="eventTitle" placeholder="Event Title" class="validate[required]" data-prompt-position="topLeft" data-errormessage-value-missing="Title is required!"/>  
                           </div>
                       </div>
                   </div>
@@ -19,7 +19,7 @@
                        <div class="col-lg-12">
                            <div class="form-group">
                                <label>Description:</label>
-                               <textarea name="Description">&nbsp;</textarea>
+                               <textarea name="description">&nbsp;</textarea>
                            </div>
                        </div>
                    </div>
@@ -27,13 +27,13 @@
                        <div class="col-lg-6">
                            <div class="form-group">
                                <label>Event Date:</label>
-                               <input type="text" class="form_datetime validate[required]" readonly placeholder="Event Date" name="eventdate" id="eventdate"  />
+                               <input type="text" class="form_datetime validate[required]" readonly placeholder="Event Date" name="eventDate" />
 						   </div>
                        </div>
                        <div class="col-lg-6">
                            <div class="form-group">
                                <label>Event Duration:</label>
-                               <select name="eventduration" id="eventduration" class="uniform">
+                               <select name="eventDuration" class="uniform">
                                    <option value="-1">N/A</option>
                                    <option value="15">15 min</option>
                                    <option value="30">30 min</option>
@@ -47,7 +47,7 @@
                        <div class="col-lg-12">
                            <div class="form-group">
                            <label>Leads:</label>
-							<select class="uniform" name="idlead" id="idlead" data-placeholder="enter lead name" >
+							<select class="uniform" name="idLead" data-placeholder="enter lead name" >
 								<option value="">--Select Lead--</option>
 								{{#leads}}
 								<option value="{{IdLead}}">
@@ -64,10 +64,10 @@
                                 <label>Privacy:</label>
                                 <div class="btn-group clearfix" data-toggle="buttons">
                                     <label class="btn btn-default">
-                                        <input type="radio" name="isprivate" value="N"> Public
+                                        <input type="radio" name="isPrivate" value="N"> Public
                                     </label>
                                     <label class="btn btn-default">
-                                        <input type="radio" name="isprivate" value="Y"> Private
+                                        <input type="radio" name="isPrivate" value="Y"> Private
                                     </label>
                                 </div>
                            </div>
