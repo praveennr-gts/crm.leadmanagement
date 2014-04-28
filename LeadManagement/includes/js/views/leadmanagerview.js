@@ -145,7 +145,7 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
 
             $("#myLeads .table-header").append('<div id="agents" class="clearfix"><label>Agent Name:</label></div>');
             $("#agents").append(this.loadAgentSelect());
-            $("select.chzn-select").select2();
+            $("select.chzn-select").select2().select2("val", "");
             $("#agents").on('change.toggleAgents', 'select', function (e) {
                 var index = $(this).val();
                 oTable.fnFilter(index, 4);
@@ -238,8 +238,8 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
             });
 
             $("#myLeads .table-header").append('<div id="agents" class="clearfix"><label>Agent Name:</label></div>').addClass("clearfix");
-            this.loadAgentSelect();
-
+            $("#agents").append(this.loadAgentSelect());
+            $("select.chzn-select").select2().select2("val", "");
 
             $("#agents").on('click.toggleAgents', 'li', function (e) {
                 var index = $(this).find("a").data("idagent");
@@ -262,6 +262,7 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
             });
             */
         },
+
         loadSelect: function () {
             var r = '<div class="btn-group"><button class="btn btn-default dropdown-toggle" data-toggle="dropdown"><span class="title">All</span><i class="icon-magic"></i>  <span class="caret"></span></button><ul class="dropdown-menu">';
             $.each(api.getLeadStatus(), function (ind, ele) {
@@ -275,11 +276,10 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
             console.log(this.agents);
             this.getAgentsWithCallback(function (agents) {
                 var r = '<select class="chzn-select">';
-                r += '<option value="unassigned">[unassigned]</option>';
                 $.each(agents, function (ind, ele) {
                     r += '<option value="' + ele.Value + '">' + ele.Value + '</option>';
                 });
-                $("#agents").append(r + '<option value="">All</a></options></select>');
+                $("#agents").append(r + '<option value="">All</option></select>');
             });
         },
 
