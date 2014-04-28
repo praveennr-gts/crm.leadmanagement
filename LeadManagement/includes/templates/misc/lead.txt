@@ -105,7 +105,7 @@
                     <tr class="datarow">
                         <td><div>{{DisplayType}}</div></td>                                           
                         <td><div>{{DateCreated}}</div></td>
-                        <td><div>{{Comments}}</div></td>
+                        <td><div>{{#wrapped}}{{Comments}}{{/wrapped}}</div></td>
                     </tr>
                     {{/ActivitiesFiltered}}
                 </tbody>

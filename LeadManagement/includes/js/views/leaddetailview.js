@@ -252,11 +252,29 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
                 result.ContactsCount = result.ChildContacts.length;
 
                 if (result.Valid) {
-                    result = $.extend({}, result, config);
+                    result = $.extend({}, result, config,
+                            { wrapped: function () {
+                                return function (text, render) {
+                                    var text = render(text);
+                                    if (text == "") return text;
+                                    var comments = text.split("--");
+                                    if (comments.length > 1) {
+                                        var rendered = '';
+                                        comments.forEach(function (v, i, arr) {
+                                            v = v.split(":");
+                                            if (i == (arr.length - 1)) rendered += ($.trim(v[0]) + ":<span class='space'>" + $.trim(v[1]) + "</span>");
+                                            else rendered += ($.trim(v[0]) + ":<span class='space'>" + $.trim(v[1]) + "</span><br />");
+                                        });
+                                        return rendered;
+                                    } else return text;
+                                };
+                            }
+                            });
 
                     var leadhtml = UIManager.getTemplate({ path: "misc/", template: "lead", data: result });
-                    UIManager.loadModal('modal-add-contact', { "title": "Add To PhoneBook", "name": this.leadContext.Name, "phone": this.leadContext.Phone, "email": this.leadContext.Email });
                     $("#dataLead").html(leadhtml);
+
+                    UIManager.loadModal('modal-add-contact', { "title": "Add To PhoneBook", "name": this.leadContext.Name, "phone": this.leadContext.Phone, "email": this.leadContext.Email });
 
                     /* draw lead activity chart */
                     if ($("#leadChart").length > 0) {

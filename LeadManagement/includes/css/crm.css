@@ -186,6 +186,7 @@
     /* Lead Chart */
     #leadChart { height: 135px; }
     #activityHistory { display: none; }
+    #activityHistory .space { padding-left: 5px; } 
 
     #leadChart svg { font-family: Arial, sans-serif; font-size: 10px; }
     #leadChart text { fill: #999999; font-weight: bold; }
