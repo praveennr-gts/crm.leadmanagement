@@ -10,14 +10,56 @@ namespace Gabriels.CRM.LeadManagement
 {
     public static class CalendarController
     {
-        #region Add New Calendar Event
+        #region Update Calendar Event
+        public static bool UpdateEvent(int IdCalendarEvent, 
+                                        string Title, 
+                                        string Description, 
+                                        char IsPrivate, 
+                                        string StartDate,
+                                        string EndDate,
+                                        char IsAllDay, 
+                                        int IdEventType = 10,
+                                        int IdLead = -1, 
+                                        int IdContact = -1)
+        {
+            SqlParameter[] parameters = new SqlParameter[]
+                                            {
+                                                new SqlParameter("@IdCalendarEvent", IdCalendarEvent),
+                                                new SqlParameter("@IdEventType", IdEventType),
+                                                new SqlParameter("@Title", Title),
+                                                new SqlParameter("@Description", Description),
+                                                new SqlParameter("@IsPrivate", IsPrivate),
+                                                new SqlParameter("@EventStartDate", StartDate),
+                                                new SqlParameter("@EventEndDate", EndDate),
+                                                new SqlParameter("@IsAllDayE", IsAllDay),
+                                                new SqlParameter("@IdLead", IdLead ),
+                                                new SqlParameter("@IdContact", IdContact )
+                                               
+                                            };
+            try
+            {
+                int rowsAffected = 0;
+                DbHelperSQL.RunProcedure("usp_CRM_UpdateCalendarEvent", parameters, out rowsAffected);
+                return (rowsAffected > 0);
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException("CreateCalendarEvent", ex));
+            }
+            return false;
 
+        }
+#endregion
+
+        #region Add Calendar Event
         public static bool AddEvent(int IdAccountGroup, 
                                     int IdAccount, 
                                     string Title, 
                                     string Description, 
                                     char IsPrivate,
-                                    string EventDate, 
+                                    string StartDate,
+                                    string EndDate, 
+                                    char IsAllDay ,
                                     int IdEventType = 10,
                                     int EventDuration = -1, 
                                     int IdLead = -1, 
@@ -33,7 +75,9 @@ namespace Gabriels.CRM.LeadManagement
                                                 new SqlParameter("@Title", Title),
                                                 new SqlParameter("@Description", Description),
                                                 new SqlParameter("@IsPrivate", IsPrivate),
-                                                new SqlParameter("@EventDate", EventDate),
+                                                new SqlParameter("@StartDate", StartDate),
+                                                new SqlParameter("@EndDate", EndDate),
+                                                new SqlParameter("@IsAllDay", IsAllDay),
                                                 new SqlParameter("@EventDuration  ", EventDuration),
                                                 new SqlParameter("@IdLead", IdLead ),
                                                 new SqlParameter("@IdContact", IdContact )
@@ -53,6 +97,7 @@ namespace Gabriels.CRM.LeadManagement
         }
 
         #endregion
+
         #region Get Events
         public static List<CalendarEvent> GetEvents(int IdAccountGroup, int IdAccount, string IdAgent)
         {

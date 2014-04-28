@@ -14,9 +14,10 @@ namespace Gabriels.CRM.LeadManagement
         public string LeadName { get; set; }
         public string IdAgent { get; set; }
         public string AgentName { get; set; }
-        public int Duration { get; set; } //frequency
         public string DateCreated { get; set; }
-        public string EventDate { get; set; }
+        public string StartDate { get; set; }
+        public string EndDate { get; set; }
+        public char isAllDay { get; set; }
         public char IsPrivate { get; set; }
         public int IdEventType { get; set; }
         public int IdContact { get; set; }
@@ -38,11 +39,11 @@ namespace Gabriels.CRM.LeadManagement
             Title = Convert.ToString(Record["Title"]);
             Description = Convert.ToString(Record["Description"]);
             IdAgent = (Record["IdAgent"] is DBNull) ? null : Convert.ToString(Record["IdAgent"]);
-            EventDate = Convert.ToString(Record["EventDate"]);
+            StartDate = Convert.ToString(Record["StartDate"]);
+            EndDate = Convert.ToString(Record["EndDate"]);
             IsPrivate = Convert.ToChar(Record["IsPrivate"]);
             DateCreated = Convert.ToDateTime(Record["DateCreated"]).ToShortDateString();
-            Duration = Convert.ToInt32(Record["EventDuration"]);
-            
+            isAllDay = Convert.ToChar(Record["IsAllDay"]);
         }
 
 

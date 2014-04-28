@@ -73,6 +73,7 @@
         UpdateCampaignStatus,
         UpdateCampaignFrequency,
         UpdateCampaignName,
+        UpdateEvent,
 
         GetSearchFilters,
         GetSuggest,

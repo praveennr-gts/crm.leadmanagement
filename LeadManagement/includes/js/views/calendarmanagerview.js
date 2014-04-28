@@ -56,7 +56,7 @@
                 //console.log(data);
                 var sourceArr = [];
                 $.each(data, function (i, l) {
-                    sourceArr.push({ title: l.Title, start: l.EventDate, description: l.Description, eventduration: l.Duration, idlead: l.IdLead, isprivate: l.IsPrivate });
+                    sourceArr.push({ title: l.Title, start: l.StartDate, end:l.EndDate, description: l.Description,  idlead: l.IdLead, isprivate: l.IsPrivate, isallday:l.IsAllDay });
                 });
                 //console.log(sourceArr);
                 $("#myCalendar").fullCalendar({
@@ -72,14 +72,15 @@
                     eventClick: function (event, jsEvent, view) {
                         var title = event.title;
                         var description = $.trim(event.description) || "";
-                        var eventdate = $.fullCalendar.formatDate(event.start, "MM/dd/yyyy HH:mm:ss TT");
-                        var eventduration = event.eventduration || "";
+                        var startdate = $.fullCalendar.formatDate(event.start, "MM/dd/yyyy HH:mm:ss TT");
+                        var enddate = $.fullCalendar.formatDate(event.end, "MM/dd/yyyy HH:mm:ss TT");
                         var idlead = event.idlead || "";
                         var isprivate = event.isprivate || "N";
-
+                        var isallday = event.isallday || false;
+                        
                         var modal = UIManager.getModal(
                                     'modal-add-event',
-                                    { "title": "Edit Event", "eventTitle": title, "description": description, "eventDate": eventdate, "eventDuration": eventduration, "idLead": idlead, "isPrivate": isprivate },
+                                    { "title": "Edit Event", "eventTitle": title, "description": description, "startDate": startdate, "endDate":enddate, "idLead": idlead, "isPrivate": isprivate, "isAllDay":isallday },
                                     function (formData, modalComplete) {
                                         console.log(formData);
                                         //                                        api.editEvent($.extend({}, formData, { "title": formData.eventTitle }), function (result) {

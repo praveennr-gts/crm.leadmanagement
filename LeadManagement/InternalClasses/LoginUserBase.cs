@@ -397,7 +397,9 @@ namespace Gabriels.CRM.LeadManagement
                                                              Parameters.GetString("title"),
                                                              Parameters.GetString("description"),
                                                              (Parameters.Exists("isprivate")? (Parameters.GetString("isPrivate") == "Y"? 'Y' : 'N'):'N'),
-                                                             Parameters.GetString("eventdate"),
+                                                             Parameters.GetString("startdate"),
+                                                             Parameters.GetString("enddate"),
+                                                             (Parameters.Exists("isallday") ? (Parameters.GetString("isallday") == "Y" ? 'Y' : 'N') : 'N'),
                                                              !Parameters.Exists("ideventtype")? 10 : Parameters.GetInt("ideventtype"),
                                                              !Parameters.Exists("eventduration")?-1:Parameters.GetInt("eventduration"),
                                                              !Parameters.Exists("idlead")? -1 :Parameters.GetInt( "idlead"),
@@ -406,6 +408,23 @@ namespace Gabriels.CRM.LeadManagement
                         
                         return new ProcessActionResult { Status = status, Message = (status) ? "New calendar event is added" : "Error creating calendar event" };
                    
+                    #endregion
+
+                    #region Case Update Calendar Event
+                        case PageAction.UpdateEvent:
+                        status = CalendarController.UpdateEvent(Parameters.GetInt("idevent"),
+                                                             Parameters.GetString("title"),
+                                                             Parameters.GetString("description"),
+                                                             (Parameters.Exists("isprivate") ? (Parameters.GetString("isPrivate") == "Y" ? 'Y' : 'N') : 'N'),
+                                                             Parameters.GetString("startdate"),
+                                                             Parameters.GetString("enddate"),
+                                                             (Parameters.Exists("isallday") ? (Parameters.GetString("isallday") == "Y" ? 'Y' : 'N') : 'N'),
+                                                             !Parameters.Exists("ideventtype") ? 10 : Parameters.GetInt("ideventtype"),
+                                                             !Parameters.Exists("idlead") ? -1 : Parameters.GetInt("idlead"),
+                                                             !Parameters.Exists("idcontact") ? -1 : Parameters.GetInt("idcontact"));
+
+                        return new ProcessActionResult {Status = status, Message = (status) ? "Success updating calendar event" : "Error updating calendar event" };
+
                     #endregion
 
                 }
