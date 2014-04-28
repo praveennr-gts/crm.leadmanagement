@@ -104,7 +104,6 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
             });
 
             $("#myLeads .table-header").append('<div id="leadStatus" class="clearfix"><label>Status:</label></div>').addClass("clearfix");
-            
             $("#leadStatus").append(this.loadSelect()).find(".title").hide();
 
             var status = window.location.hash.substr(1);
@@ -145,7 +144,6 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
 
 
             $("#myLeads .table-header").append('<div id="agents" class="clearfix"><label>Agent Name:</label></div>');
-            
             $("#agents").append(this.loadAgentSelect());
             $("select.chzn-select").select2();
             $("#agents").on('change.toggleAgents', 'select', function (e) {
@@ -240,7 +238,8 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
             });
 
             $("#myLeads .table-header").append('<div id="agents" class="clearfix"><label>Agent Name:</label></div>').addClass("clearfix");
-            $("#agents").append(this.loadAgentSelect());
+            this.loadAgentSelect();
+
 
             $("#agents").on('click.toggleAgents', 'li', function (e) {
                 var index = $(this).find("a").data("idagent");
@@ -272,13 +271,16 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
         },
 
         loadAgentSelect: function () {
-            var r = '<select class="chzn-select">';
-            r += '<option value="unassigned">[unassigned]</option>';
-            var agents = this.agents;
-            $.each(agents, function (ind, ele) {
-                r += '<option value="' + ele.Value + '">' + ele.Value + '</option>';
+            console.log("loadAgentSelect - this.agents are...");
+            console.log(this.agents);
+            this.getAgentsWithCallback(function (agents) {
+                var r = '<select class="chzn-select">';
+                r += '<option value="unassigned">[unassigned]</option>';
+                $.each(agents, function (ind, ele) {
+                    r += '<option value="' + ele.Value + '">' + ele.Value + '</option>';
+                });
+                $("#agents").append(r + '<option value="">All</a></options></select>');
             });
-            return r + '<option value="">All</a></options></select>';
         },
 
         navigateToDetail: function (e) {
@@ -287,12 +289,25 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
             UIManager.navigateTo("LeadDetail", { id: id });
         },
 
+        getAgentsWithCallback: function (callback) {
+            //only will load once...
+            if (this.agents) {
+                callback(this.agents);
+            } else {
+                console.log("loading agents first time...");
+                api.getAgents($.proxy(function (result) {
+                    this.agents = result;
+                    callback(this.agents);
+                }, this));
+            }
+
+        },
         initLeadAction: function () {
-            api.getAgents($.proxy(function (result) {
-                this.agents = result;
-                var context = { "title": "Reassign Leads", "agents": this.agents };
-                UIManager.loadModal('modal-reassign', context);
-            }, this));
+            console.log("initLeadAction - this.agents are...");
+            console.log(this.agents);
+            this.getAgentsWithCallback(function (agents) {
+                UIManager.loadModal('modal-reassign', { "title": "Reassign Leads", "agents": agents });
+            });
             UIManager.loadModal('modal-lead', { "title": "Add Lead", "leadstatus": api.getLeadStatus() });
         },
 
