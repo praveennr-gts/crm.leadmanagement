@@ -1,6 +1,6 @@
 ﻿define(["mustache", "api", "config"], function (Mustache, api, config) {
     var tplBaseUrl = config.tplBaseUrl;
-    var isMobile = config.isMobile;    
+    var isMobile = config.isMobile;
     var UIManager = {};
     var navHistory = [];
 
@@ -274,6 +274,7 @@
             wizardModal.el.deserializeJSON(defaults);
             wizardModal.el.find(".chzn-select").trigger("change");
             $.uniform.update();
+            wizardModal.el.find(".icheck").iCheck("update");
         }
 
         return wizardModal;
@@ -289,11 +290,14 @@
 
         wizardModal.find(".chzn-select").select2();
         wizardModal.find(".uniform").uniform();
+        wizardModal.find('.icheck').iCheck({
+            checkboxClass: 'icheckbox_flat-aero',
+            radioClass: 'iradio_flat-aero'
+        });
 
         wizardModal = wizardModal.wizard(options);
         wizardModal.el.find("form").addClass("fill-up " + name);
         modals[name] = wizardModal;
-
 
         return wizardModal;
     };

@@ -2,9 +2,18 @@
     <div class="wizard-card" data-cardname="type" >
 	    <h3>Choose Recipients</h3>
 	    <div>
-	        <input type="radio" name="recipients" value="lead" checked />Individual Leads
-	        <input type="radio" name="recipients"  value="statusgroup"  />Lead Status Groups
-			<input type="radio" name="recipients"  value="group"  />Contact Groups
+            <div>
+                <input type="radio" name="recipients" class="icheck" value="lead" checked>
+                <label>Individual Leads</label>
+            </div>
+            <div>
+                <input type="radio" name="recipients" class="icheck" value="statusgroup">
+                <label>Lead Status Groups</label>
+            </div>
+            <div>
+                <input type="radio" name="recipients" class="icheck" value="group">
+                <label>Contact Groups</label>
+            </div>
 	   </div>
 	</div>
     <div class="wizard-card" data-cardname="recipients" >

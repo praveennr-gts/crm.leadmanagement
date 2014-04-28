@@ -383,7 +383,7 @@ define(["uimanager", "api", "modals/filter-listings", "config", "backbone"], fun
             });
 
             wizardModal.cards["type"].on("loaded", function (card) {
-                card.el.find("input[name=recipients]").on("click", function () {
+                card.el.on("ifChanged", "input", function () {
                     $.each(card.wizard.el.find(".select-recipient"), function () {
                         if (config.isMobile) {
                             $(this).val("");
@@ -395,6 +395,7 @@ define(["uimanager", "api", "modals/filter-listings", "config", "backbone"], fun
                     recipientType = $(this).val();
                 });
             });
+
             wizardModal.cards["recipients"].on("loaded", function (card) {
                 $.each(card.el.find(".select-recipient"), function (ind, ele) {
                     $(ele).attr("multiple", (config.isMobile) ? false : true);

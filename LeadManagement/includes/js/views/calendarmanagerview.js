@@ -103,7 +103,7 @@
                     { "title": "Add Event", "eventTitle": "", "description": "", "eventDate": "", "eventDuration": "", "idLead": "", "isPrivate": "N" },
                     function (formData, modalComplete) {
                         console.log(formData);
-                        api.addEvent($.extend({}, formData, { "title": formData.eventTitle }), function (result) {
+                        api.addCalendarEvent($.extend({}, formData, { "title": formData.eventTitle }), function (result) {
                             modalComplete(result);
                             loadEventData();
                         });

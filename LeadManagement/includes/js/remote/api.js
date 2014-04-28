@@ -130,7 +130,7 @@ define(['config'], function (config) {
         });
     };
     //calendar
-    api.addEvent = function (formData, callback) {
+    api.addCalendarEvent = function (formData, callback) {
         //TODO: 
         //form params as follows
         //title, 
@@ -143,6 +143,12 @@ define(['config'], function (config) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/calendar.aspx", "AddEvent", params, callback);
     };
+
+    api.editCalendarEvent = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/calendar.aspx", "UpdateEvent", params, callback);
+    };
+
     api.getCalendarEvents = function (formData, callback) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/calendar.aspx", "ViewAll", params, callback);
