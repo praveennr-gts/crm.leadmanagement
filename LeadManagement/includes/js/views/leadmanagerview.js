@@ -237,15 +237,6 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
                 }
             });
 
-            $("#myLeads .table-header").append('<div id="agents" class="clearfix"><label>Agent Name:</label></div>').addClass("clearfix");
-            $("#agents").append(this.loadAgentSelect());
-            $("select.chzn-select").select2().select2("val", "");
-
-            $("#agents").on('click.toggleAgents', 'li', function (e) {
-                var index = $(this).find("a").data("idagent");
-                oTable.fnFilter(index, 4);
-            });
-
         },
         leadsToCSV: function (e) {
             //TODO - how to make sure its only one iframe appended (for iphone)
@@ -272,9 +263,7 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
         },
 
         loadAgentSelect: function () {
-            console.log("loadAgentSelect - this.agents are...");
-            console.log(this.agents);
-            this.getAgentsWithCallback(function (agents) {
+                       this.getAgentsWithCallback(function (agents) {
                 var r = '<select class="chzn-select">';
                 $.each(agents, function (ind, ele) {
                     r += '<option value="' + ele.Value + '">' + ele.Value + '</option>';
@@ -290,11 +279,9 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
         },
 
         getAgentsWithCallback: function (callback) {
-            //only will load once...
-            if (this.agents) {
+           if (this.agents) {
                 callback(this.agents);
             } else {
-                console.log("loading agents first time...");
                 api.getAgents($.proxy(function (result) {
                     this.agents = result;
                     callback(this.agents);
@@ -303,8 +290,6 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
 
         },
         initLeadAction: function () {
-            console.log("initLeadAction - this.agents are...");
-            console.log(this.agents);
             this.getAgentsWithCallback(function (agents) {
                 UIManager.loadModal('modal-reassign', { "title": "Reassign Leads", "agents": agents });
             });
