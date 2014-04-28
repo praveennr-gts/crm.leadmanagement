@@ -21,7 +21,7 @@ namespace Gabriels.CRM.LeadManagement
         string LinkedInUrl { get; set; }
         Configuration Configuration { get; }
 
-        List<KeyValuePair<string, string>> Agents { get; }
+        List<AgentInfo> Agents { get; }
 
 
         List<Lead> GetLeads(int Mode = 1, string IdLeads = null);

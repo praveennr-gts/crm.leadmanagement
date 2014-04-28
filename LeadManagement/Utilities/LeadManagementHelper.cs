@@ -122,13 +122,15 @@ namespace Gabriels.CRM.LeadManagement
             return result;            
         }
 
-        public static KeyValuePair<string, string> AgentLookupById(List<KeyValuePair<string, string>> AgentLookup, string IdAgent)
+        public static AgentInfo AgentLookupById(List<AgentInfo> AgentLookup, string IdAgent)
         {
-            return AgentLookup.FindAll(A => A.Key == IdAgent).FirstOrDefault();
+             AgentInfo agentInfo = AgentLookup.FindAll(A => A.AgentId == IdAgent).FirstOrDefault();
+             return agentInfo ?? new AgentInfo();
         }
-        public static KeyValuePair<string, string> AgentLookupByName(List<KeyValuePair<string, string>> AgentLookup, string AgentName)
+        public static AgentInfo AgentLookupByName(List<AgentInfo> AgentLookup, string AgentName)
         {
-            return AgentLookup.FindAll(A => A.Value.ToLower() == AgentName.ToLower()).FirstOrDefault(); // or should I say contains
+            AgentInfo agentInfo = AgentLookup.FindAll(A => A.AgentName.ToLower() == AgentName.ToLower()).FirstOrDefault();
+            return agentInfo ?? new AgentInfo();
         }
 
         public static string Serialize(Object obj)

@@ -74,7 +74,7 @@ namespace Gabriels.CRM.LeadManagement
                 else
                 {
                     SavedListingsCount = (!Record.Table.Columns.Contains("SavedListingsCount") || Record["SavedListingsCount"] is DBNull) ? 0 : Convert.ToInt32(Record["SavedListingsCount"]);
-                    SavedSearchesCount = (!Record.Table.Columns.Contains("SavedSearchesCount") || Record["SavedListingsCount"] is DBNull) ? 0 : Convert.ToInt32(Record["SavedSearchesCount"]);
+                    SavedSearchesCount = (!Record.Table.Columns.Contains("SavedSearchesCount") || Record["SavedSearchesCount"] is DBNull) ? 0 : Convert.ToInt32(Record["SavedSearchesCount"]);
                 }
 
                 ContactListingsCount = (!Record.Table.Columns.Contains("ContactListingsCount") || Record["ContactListingsCount"] is DBNull) ? 0 : Convert.ToInt32(Record["ContactListingsCount"]);

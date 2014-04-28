@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Data;
 
 
@@ -6,10 +7,18 @@ namespace Gabriels.CRM.LeadManagement
 {
     public class Configuration
     {
+        #region Fields and Properties
         /// <summary>
         /// Used to set configuration options for user
         /// </summary>
         public string JSONConfiguration { get; set; }
+
+        private Dictionary<string, object> _options = new Dictionary<string, object>();
+        
+        //public Dictionary<string, object> Options
+        //{
+        //    get { return _options; }
+        //}
 
         private object _defaultConfiguration =
             new
@@ -18,9 +27,12 @@ namespace Gabriels.CRM.LeadManagement
                     isMobile = false,
                     tplBaseUrl = "/includes/templates/",
                     allowChildContactsPerAccount = false,
-                    showMyPortfolio = true
+                    showMyPortfolio = true,
+                    ShouldSendNotificationUponReassign=true
                 };
+        #endregion
 
+        #region Constructor
         public Configuration(string Configuration = null)
         {
             //validate the string? 
@@ -28,7 +40,47 @@ namespace Gabriels.CRM.LeadManagement
                                      ? LeadManagementHelper.Serialize(_defaultConfiguration)
                                      : Configuration);
 
+            Dictionary<string, object> temp = (Dictionary<string, object>)LeadManagementHelper.Deserialize(JSONConfiguration, typeof(Dictionary<string, object>));
+            foreach (string key in temp.Keys)
+            {
+                _options.Add(key.ToLower(), temp[key]);
+            }
         }
+        #endregion
+
+        #region Access Methods
+        public int GetInt(string Key)
+        {
+            try
+            {
+                return Convert.ToInt32(_options[Key.ToLower()]); ;
+            }
+            catch (Exception ex)
+            {
+                return 0;
+            }
+        }
+        public string GetString(string Key)
+        {
+            try
+            {
+                return Convert.ToString(_options[Key.ToLower()]);
+            }
+            catch (Exception ex)
+            {
+                return null;
+            }
+        }
+        public bool GetBool(string Key)
+        {
+            return Convert.ToBoolean(_options[Key.ToLower()]);
+        }
+        public bool Exists(string Key)
+        {
+            return _options.ContainsKey(Key.ToLower());
+
+        }
+        #endregion
 
     }
 

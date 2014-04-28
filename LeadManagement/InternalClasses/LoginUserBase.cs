@@ -18,7 +18,7 @@ namespace Gabriels.CRM.LeadManagement
             return _EneRecord.Count > 0;
         }
 
-        private List<KeyValuePair<string, string>> _Agents { get; set; }
+        private List<AgentInfo> _Agents { get; set; }
 
         private Configuration _Configuration = new Configuration();
         public Configuration Configuration
@@ -26,7 +26,7 @@ namespace Gabriels.CRM.LeadManagement
             get { return _Configuration; }
         }
 
-        public List<KeyValuePair<string, string>> Agents
+        public List<AgentInfo> Agents
         {
             get { return _Agents ?? (_Agents = GetAgents()); }
         }
@@ -104,7 +104,7 @@ namespace Gabriels.CRM.LeadManagement
         public virtual UserType UserType { get; set; }
         public virtual string Phone { get; set; }
         public virtual string OfficePhone { get; set; }
-        protected virtual List<KeyValuePair<string, string>> GetAgents()
+        protected virtual List<AgentInfo> GetAgents()
         {
             throw new NotImplementedException();
         }

@@ -19,7 +19,7 @@ namespace LeadManagement
     /// </summary>
     public class UploadHandlerashx : IHttpHandler, IReadOnlySessionState
     {
-        protected string SUPPORT_TEMPLATE = "SupportFeedbackTemplate.nustache";
+        protected string SUPPORT_TEMPLATE = "SupportTemplate.nustache";
         public void ProcessRequest(HttpContext context)
         {
             ILoginUser curLoginUser = (context.Session["CRM_LoginUser"] != null) ? (ILoginUser)(context.Session["CRM_LoginUser"]) : null;
@@ -64,6 +64,7 @@ namespace LeadManagement
                 try
                 {
                     Dictionary<string, object> renderData = new Dictionary<string, object>();
+                    renderData.Add("Feedback", true);
                     renderData.Add("Comments", context.Request["comments"]);
                     renderData.Add("UploadedFile", uploadedFileUrl);
                     string message =

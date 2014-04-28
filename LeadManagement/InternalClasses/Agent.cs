@@ -51,11 +51,11 @@ namespace Gabriels.CRM.LeadManagement
             return ListingController.GetAgentFilteredListings(this.LoginUserEndecaId, this.Website, Parameters);
         }
 
-        protected override List<KeyValuePair<string, string>> GetAgents()
+        protected override List<AgentInfo> GetAgents()
         {
-            List<KeyValuePair<string, string>> _agents = new List<KeyValuePair<string, string>>();
+            List<AgentInfo> _agents = new List<AgentInfo>();
             if (!this.Exists()) return _agents;
-            _agents.Add(new KeyValuePair<string, string>(this.IdUser, this.Name));
+            _agents.Add(new AgentInfo{AgentId=this.IdUser, AgentName=this.Name, Email= this.Email});
             return _agents;
         }
         public override Lead GetLead(int IdLead)

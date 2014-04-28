@@ -45,19 +45,18 @@ namespace Gabriels.CRM.LeadManagement
         public override Lead GetLead(int IdLead)
         {
             Lead lead = LeadController.GetBrokerLead(IdLead, this.IdAccount);
-            KeyValuePair<string, string> kvpIdName =
-                                    LeadManagementHelper.AgentLookupById(this.Agents, lead.IdAgent);
+            AgentInfo agentInfo = LeadManagementHelper.AgentLookupById(this.Agents, lead.IdAgent);
 
-            lead.AgentName = kvpIdName.Value;
+            lead.AgentName = agentInfo.AgentName;
             return lead;
         }
         public override List<Listing> GetFilteredListings(ActionParams Parameters)
         {
             return ListingController.GetBrokerFilteredListings(this.LoginUserEndecaId, this.Website, Parameters);
         }
-        protected override List<KeyValuePair<string, string>> GetAgents()
+        protected override List<AgentInfo> GetAgents()
         {
-            List<KeyValuePair<string, string>> agents = new List<KeyValuePair<string, string>>();
+            List<AgentInfo> agents = new List<AgentInfo>();
             if (this.Exists())
             {
                 EndecaUtility.SetConnection(Website.IdWebsite);
@@ -89,13 +88,26 @@ namespace Gabriels.CRM.LeadManagement
                         string[] parts = idAgent.Split('-');
                         idAgent = (parts.Length > 3) ? String.Format("{0}-{1}", parts[2], parts[3]) : idAgent;
                     }
-                    agents.Add(new KeyValuePair<string, string>(idAgent, Convert.ToString(record["Agent1Name"])));
+                    //agents.Add(new KeyValuePair<string, string>(idAgent, Convert.ToString(record["Agent1Name"])));
+                    agents.Add(new AgentInfo
+                                   {
+                                       AgentName = Convert.ToString(record["Agent1Name"]),
+                                       Email = Convert.ToString(record["Agent1Email"]),
+                                       AgentId = idAgent
+                                   });
                 }
-                agents = agents.OrderBy(A => A.Value).ToList();
+                agents = agents.OrderBy(A => A.AgentName).ToList();
             }
             return agents;
         }
         #endregion
+    }
+
+    public class AgentInfo
+    {
+        public string AgentName { get; set; }
+        public string AgentId { get; set; }
+        public string Email { get; set; }
     }
 
 }

@@ -26,13 +26,10 @@ namespace LeadManagement.Includes.ajax{
                                 HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized lead");
                             }
 
-                            List<KeyValuePair<string, string>> myagents = curLoginUser.Agents;
-
-                            
-                                KeyValuePair<string, string> kvpIdName =
+                        AgentInfo agentInfo =
                                     LeadManagementHelper.AgentLookupById(curLoginUser.Agents, contact.IdAgent);
 
-                                contact.AgentName = kvpIdName.Value;
+                        contact.AgentName = agentInfo.AgentName;
                             returnValue = LeadManagementHelper.Serialize(contact);
                             break;
                         }

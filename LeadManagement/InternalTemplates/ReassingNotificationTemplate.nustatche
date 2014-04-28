@@ -1,0 +1,16 @@
+﻿<div style="margin:0;padding:0;background-color:#F1F1F1;width:100%!important;line-height:100%!important;">
+{{#Reassign}}
+ 
+  <p style="margin-bottom:10px;margin-top:10px;">
+     Dear {{AgentName}}! <br/>
+	 A new lead has be reassigned to you! <br/> 
+	 Lead Details: 
+	 <ul>
+	 <li>Name - {{LeadName}}</li>
+	 <li>Email - {{LeadEmail}}</li>
+	 <li>Phone - {{LeadPhone}}</li>
+	 </ul>
+  </p>
+{{/Reassign}}
+    
+</div>

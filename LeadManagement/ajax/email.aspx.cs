@@ -17,7 +17,7 @@ namespace LeadManagement.Includes.ajax
         {
             switch (Action)
             {
-
+                #region Email
                 case PageAction.Email:
                     {
 
@@ -156,10 +156,12 @@ namespace LeadManagement.Includes.ajax
                         }
                         break;
                     }
+                #endregion
             }
             
-       }
-        private void SendEmail(string Message, IEnumerable<Recipient> Recipients, String ActivityComments, bool AddActivity=true)
+        }
+
+       private void SendEmail(string Message, IEnumerable<Recipient> Recipients, String ActivityComments, bool AddActivity=true)
        {
            bool status = true;
            foreach (Recipient lead in Recipients)

@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Net;
 
 using Gabriels.CRM.LeadManagement;
@@ -15,7 +16,8 @@ namespace LeadManagement.Includes.ajax
             {
                 case PageAction.ViewAll:
                     {
-                        List<KeyValuePair<string, string>> myagents = curLoginUser.Agents;
+                        List<KeyValuePair<string, string>> myagents = curLoginUser.Agents.Select(A => new KeyValuePair<string, string>(A.AgentId , A.AgentName)).ToList();
+                        
                         returnValue = LeadManagementHelper.Serialize(myagents.ToArray());
                         break;
                     }

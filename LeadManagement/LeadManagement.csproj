@@ -321,8 +321,9 @@
     <None Include="InternalTemplates\DripEmailTemplate_JustListed.nustache" />
     <None Include="InternalTemplates\DripEmailTemplate_OpenHouse.nustache" />
     <None Include="InternalTemplates\DripEmailTemplate_PriceReduced.nustache" />
+    <None Include="InternalTemplates\ReassingNotificationTemplate.nustatche" />
     <None Include="InternalTemplates\SignUpConfirmation.nustache" />
-    <None Include="InternalTemplates\SupportFeedbackTemplate.nustache" />
+    <None Include="InternalTemplates\SupportTemplate.nustache" />
   </ItemGroup>
   <Import Project="$(MSBuildBinPath)\Microsoft.CSharp.targets" />
   <Import Project="$(MSBuildExtensionsPath32)\Microsoft\VisualStudio\v10.0\WebApplications\Microsoft.WebApplication.targets" />

@@ -2,7 +2,9 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Net;
+using System.Net.Mail;
 using Gabriels.CRM.LeadCore.Exceptions;
+using Gabriels.CRM.LeadCore.Utilities;
 using Gabriels.CRM.LeadManagement;
 
 namespace LeadManagement.Includes.ajax
@@ -12,7 +14,8 @@ namespace LeadManagement.Includes.ajax
         protected void Page_Load(object Sender, EventArgs E)
         {
             String returnValue = "";
-            bool result = false;
+            bool sendNotification = false;
+         
             switch (Action)
             {
                 #region ViewAll, ToCSV
@@ -24,14 +27,14 @@ namespace LeadManagement.Includes.ajax
 
                         if (mode > 0)
                         {
-                            List<KeyValuePair<string, string>> myagents = curLoginUser.Agents;
+                            List<AgentInfo> myagents = curLoginUser.Agents;
 
                             foreach (Lead lead in myleads)
                             {
-                                KeyValuePair<string, string> kvpIdName =
+                                AgentInfo agentInfo =
                                     LeadManagementHelper.AgentLookupById(curLoginUser.Agents, lead.IdAgent);
 
-                                lead.AgentName = String.IsNullOrEmpty(kvpIdName.Value)?"unassigned":kvpIdName.Value;
+                                lead.AgentName = String.IsNullOrEmpty(agentInfo.AgentName) ? "unassigned" : agentInfo.AgentName;
                             }
                         }
                         returnValue = Action == PageAction.ToCSV ? LeadManagementHelper.ToCsv<Lead>(",", myleads, new List<string>{ "Name", "Email", "Phone", "LeadStatusName","LeadTypeName", "LastActive", "AgentName" }) : LeadManagementHelper.Serialize(myleads.ToArray());
@@ -101,17 +104,16 @@ namespace LeadManagement.Includes.ajax
                     {
 
                         Lead lead = curLoginUser.GetLead(ActionParameters.GetInt("idlead"));
-                        if(ActionParameters.GetString("idagent")==string.Empty)
-                        {
-                            returnValue = LeadManagementHelper.Serialize(new ProcessActionResult
-                                              {Status = false, Message = "Adding activity to unassigned lead"});
-                        }
-                        else
-                        {
-                            KeyValuePair<string, string> kvpIdName =
-                                   curLoginUser.Agents.FindAll(A => A.Key == ActionParameters.GetString("idagent")).FirstOrDefault();
-
-                            if (String.IsNullOrEmpty(kvpIdName.Key) || !lead.Valid || ActionParameters.GetInt("activitytype") == (int)ActivityType.Undefined)
+                        //we no longer checking the idagent for the lead..
+                        
+                        //if(ActionParameters.GetString("idagent")==string.Empty)
+                        //{
+                        //    returnValue = LeadManagementHelper.Serialize(new ProcessActionResult
+                        //                      {Status = false, Message = "Adding activity to unassigned lead"});
+                        //}
+                        //else
+                        //{
+                           if (!lead.Valid || ActionParameters.GetInt("activitytype") == (int)ActivityType.Undefined)
                             {
                                 //set error 500
                                 HandleError((int)HttpStatusCode.InternalServerError, "Invalid parameters");
@@ -119,7 +121,7 @@ namespace LeadManagement.Includes.ajax
 
                             ProcessActionResult actionResult = curLoginUser.ProcessAction(PageAction.AddLeadActivity, ActionParameters);
                             returnValue = LeadManagementHelper.Serialize(actionResult);
-                        }
+                        //}
                         
                     }
                     catch (Exception ex)
@@ -169,9 +171,9 @@ namespace LeadManagement.Includes.ajax
                             {
                                 if (act.Type == ActivityType.Reassigned)
                                 {
-                                    KeyValuePair<string, string> kvpIdName =
+                                    AgentInfo agentInfo =
                                     LeadManagementHelper.AgentLookupById(curLoginUser.Agents, act.IdAgent);
-                                    act.AgentName = kvpIdName.Value;
+                                    act.AgentName = agentInfo.AgentName;
 
                                     act.DisplayType = (!String.IsNullOrEmpty(act.AgentName))
                                                            ? "ReAssigned to " + act.AgentName
@@ -200,6 +202,20 @@ namespace LeadManagement.Includes.ajax
                             HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized lead");
                         }
                         ProcessActionResult actionResult = curLoginUser.ProcessAction(Action, ActionParameters);
+                        if(Action == PageAction.ReassignLead)
+                        {
+                            sendNotification =
+                                (curLoginUser.Configuration.Exists("ShouldSendNotificationUponReassign") && curLoginUser.Configuration.GetBool("ShouldSendNotificationUponReassign"));
+                        }
+                        if(sendNotification && actionResult.Status)
+                        {
+                           
+                           AgentInfo agentInfo =
+                                     LeadManagementHelper.AgentLookupById(curLoginUser.Agents, ActionParameters.GetString("idagent"));
+
+                           SendNotificationEmail(lead, agentInfo);
+
+                        }
                         returnValue = LeadManagementHelper.Serialize(actionResult);
                         break;
                     }
@@ -233,6 +249,33 @@ namespace LeadManagement.Includes.ajax
             
             Response.Write(returnValue);
         }
-        
+
+        private void SendNotificationEmail(Lead Lead, AgentInfo Agent)
+        {
+            Dictionary<string, object> renderData = new Dictionary<string, object>
+                                                        {
+                                                            {"AgentName", Agent.AgentName},
+                                                            {"Reassign", true},
+                                                            {"LeadName", Lead.Name},
+                                                            {"LeadPhone", Lead.Phone},
+                                                            {"LeadEmail", Lead.Email}
+                                                        };
+
+            string message =
+                           Nustache.Core.Render.FileToString(
+                               System.Web.HttpContext.Current.Server.MapPath("~/InternalTemplates/ReassingNotificationTemplate.nustatche"),
+                               renderData);
+            try
+            {
+                SmtpClient smtpClient = MailUtility.GetSmtpClient(BaseConfiguration.SmtpPort, BaseConfiguration.SmtpHost);
+                MailMessage mailMessage = MailUtility.GetMailMessage("leadmanagement@gabriels.net", Agent.Email, BaseConfiguration.SmtpSenderEmail, "New Lead Notification", message,
+                    Agent.AgentName, LocalTestEmail: BaseConfiguration.LocalTestEmail);
+                smtpClient.Send(mailMessage);
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(string.Format("CMA Send Email Lead {0} Reassign Notification for {1}", Lead.IdLead, Agent.AgentId), ex));
+            }
+        }
     }
 }
