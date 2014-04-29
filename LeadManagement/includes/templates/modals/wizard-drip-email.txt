@@ -2,15 +2,15 @@
     <div class="wizard-card" data-cardname="type" >
 	    <h3>Choose Recipients</h3>
 	    <div>
-            <div>
+            <div class="reci-type">
                 <input type="radio" name="recipients" class="icheck" value="lead" checked>
                 <label>Individual Leads</label>
             </div>
-            <div>
+            <div class="reci-type">
                 <input type="radio" name="recipients" class="icheck" value="statusgroup">
                 <label>Lead Status Groups</label>
             </div>
-            <div>
+            <div class="reci-type">
                 <input type="radio" name="recipients" class="icheck" value="group">
                 <label>Contact Groups</label>
             </div>

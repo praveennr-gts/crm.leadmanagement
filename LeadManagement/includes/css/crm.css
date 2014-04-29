@@ -161,6 +161,10 @@
 #agents > label { float: left; margin-right: 18px; }
 #agents > div { width: auto !important; min-width: 150px; }
 
+.wizard-card .reci-type { width: 200px; }
+.wizard-card .recipient .select2-default { color: #858585 !important; }
+
+
 /* Lead Detail */
 #toolBar.action-nav-normal .action-nav-button a { padding: 19px; min-height: 20px; }
 #toolBar.action-nav-normal .triangle-button i { top: 2px; right: 3px; }

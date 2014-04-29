@@ -383,7 +383,7 @@ define(["uimanager", "api", "modals/filter-listings", "config", "backbone"], fun
             });
 
             wizardModal.cards["type"].on("loaded", function (card) {
-                card.el.on("ifChanged", "input", function () {
+                card.el.on("click", ".reci-type", function () {
                     $.each(card.wizard.el.find(".select-recipient"), function () {
                         if (config.isMobile) {
                             $(this).val("");
@@ -392,7 +392,10 @@ define(["uimanager", "api", "modals/filter-listings", "config", "backbone"], fun
                             $(this).select2("val", "");
                     });
 
-                    recipientType = $(this).val();
+                    var input = $(this).find("input");
+                    card.el.find("input").iCheck('uncheck');
+                    input.iCheck('check');
+                    recipientType = input.val(); 
                 });
             });
 
@@ -411,6 +414,7 @@ define(["uimanager", "api", "modals/filter-listings", "config", "backbone"], fun
 
                 });
             });
+
             wizardModal.cards["recipients"].on("selected", function (card) {
                 card.el.find('.recipient').hide();
                 card.el.find('h3.nav').text(arrTitle[recipientType]);
