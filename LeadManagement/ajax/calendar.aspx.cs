@@ -14,6 +14,7 @@ namespace LeadManagement.Includes.ajax
             switch (Action)
             {
                 case PageAction.AddEvent:
+                case PageAction.UpdateEvent:
                     {
                         ProcessActionResult actionResult = curLoginUser.ProcessAction(Action, ActionParameters);
                         returnValue = LeadManagementHelper.Serialize(actionResult);

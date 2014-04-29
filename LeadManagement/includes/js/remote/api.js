@@ -131,15 +131,6 @@ define(['config'], function (config) {
     };
     //calendar
     api.addCalendarEvent = function (formData, callback) {
-        //TODO: 
-        //form params as follows
-        //title, 
-        //description, 
-        //isprivate(optional - set to N if not supplied)
-        //eventdate, 
-        //ideventtype (optional - set to 10), 
-        //eventduration(optional - set to -1),
-        //idlead, idcontact - both optional (set to -1)
         var params = $.extend({}, formData);
         apiRequest("/ajax/calendar.aspx", "AddEvent", params, callback);
     };
