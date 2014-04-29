@@ -16,12 +16,14 @@
                 UIManager.loadModal('modal-add-event', { "leads": result });
 
                 $(".form_datetime").datetimepicker({
-                    format: "mm/dd/yyyy hh:ii:ss P",
+                    format: "mm/dd/yyyy",
                     autoclose: true,
+                    startView: "month",
+                    minView: "month",
+                    maxView: "month",
                     todayBtn: true,
                     minuteStep: 15,
                     startDate: startDate,
-                    showMeridian: true,
                     pickerPosition: "bottom-left"
                 });
 
@@ -48,15 +50,16 @@
 
         renderBrowser: function (options) {
             var loadEventData = $.proxy(this.loadEventData, this);
+            var setAllDay = { "N": false, "Y": true };
 
             this.$el.html(UIManager.getTemplate({ template: "calendarmanager", data: options }));
             UIManager.formatView(this);
 
             api.getCalendarEvents({}, function (data) {
-                //console.log(data);
+                console.log(data);
                 var sourceArr = [];
                 $.each(data, function (i, l) {
-                    sourceArr.push({ title: l.Title, start: l.StartDate, end:l.EndDate, description: l.Description,  idlead: l.IdLead, isprivate: l.IsPrivate, isallday:l.IsAllDay });
+                    sourceArr.push({ title: l.Title, start: l.StartDate, end: l.EndDate, allDay: setAllDay[l.isAllDay], description: l.Description, idlead: l.IdLead, isprivate: l.IsPrivate });
                 });
                 //console.log(sourceArr);
                 $("#myCalendar").fullCalendar({
@@ -76,14 +79,14 @@
                         var enddate = $.fullCalendar.formatDate(event.end, "MM/dd/yyyy HH:mm:ss TT");
                         var idlead = event.idlead || "";
                         var isprivate = event.isprivate || "N";
-                        var isallday = event.isallday || false;
-                        
+                        var isallday = event.allDay || false;
+
                         var modal = UIManager.getModal(
                                     'modal-add-event',
-                                    { "title": "Edit Event", "eventTitle": title, "description": description, "startDate": startdate, "endDate":enddate, "idLead": idlead, "isPrivate": isprivate, "isAllDay":isallday },
+                                    { "title": "Edit Event", "eventTitle": title, "description": description, "startDate": startdate, "endDate": enddate, "idLead": idlead, "isPrivate": isprivate, "isAllDay": isallday },
                                     function (formData, modalComplete) {
                                         console.log(formData);
-                                        //                                        api.editEvent($.extend({}, formData, { "title": formData.eventTitle }), function (result) {
+                                        //                                        api.editCalendarEvent($.extend({}, formData, { "title": formData.eventTitle }), function (result) {
                                         //                                            modalComplete(result);
                                         //                                            loadEventData();
                                         //                                        });
@@ -92,23 +95,47 @@
                         modal.modal("show");
                     }
                 });
+
                 this.oldSource = sourceArr;
             });
+
+            var show = true;
+            $("body").on("click.setAllDay", ".all-day", function () {
+                if (show) {
+                    $(this).find(".icheck").iCheck("check");
+                    $("#frm_activity").find(".ev-time").hide();
+                    show = false;
+                } else {
+                    $(this).find(".icheck").iCheck("uncheck");
+                    $("#frm_activity").find(".ev-time").show();
+                    show = true;
+                }
+            });
+
         },
 
         addEvent: function (e) {
             var loadEventData = $.proxy(this.loadEventData, this);
             var modal = UIManager.getModal(
                     'modal-add-event',
-                    { "title": "Add Event", "eventTitle": "", "description": "", "eventDate": "", "eventDuration": "", "idLead": "", "isPrivate": "N" },
+                    { "title": "Add Event", "eventTitle": "", "description": "", "startDate": "", "endDate": "", "idLead": "", "isPrivate": "N" },
                     function (formData, modalComplete) {
+                        if (!formData.isAllDay) { formData.isAllDay = "N" }
+                        var starttime = formData.startTime.split(" ");
+                        var endtime = formData.endTime.split(" ");
+                        formData.startTime = starttime[0] + ":00 " + starttime[1];
+                        formData.endTime = endtime[0] + ":00 " + endtime[1];
+                        formData = $.extend({}, formData, { "title": formData.eventTitle, "startDate": formData.date + " " + formData.startTime, "endDate": formData.date + " " + formData.endTime });
                         console.log(formData);
-                        api.addCalendarEvent($.extend({}, formData, { "title": formData.eventTitle }), function (result) {
+
+                        api.addCalendarEvent(formData, function (result) {
                             modalComplete(result);
                             loadEventData();
                         });
                     }
             );
+            modal.find(".icheck").iCheck("uncheck");
+            modal.find(".ev-time").show();
             modal.modal("show");
         },
 
@@ -116,8 +143,10 @@
             api.getCalendarEvents({}, function (data) {
                 //console.log(data);
                 var sourceArr = [];
+                var setAllDay = { "N": false, "Y": true };
+
                 $.each(data, function (i, l) {
-                    sourceArr.push({ title: l.Title, start: l.EventDate, description: l.Description, eventduration: l.Duration, idlead: l.IdLead, isprivate: l.IsPrivate });
+                    sourceArr.push({ title: l.Title, start: l.StartDate, end: l.EndDate, allDay: setAllDay[l.isAllDay], description: l.Description, idlead: l.IdLead, isprivate: l.IsPrivate });
                 });
 
                 $("#myCalendar").fullCalendar("removeEventSource", this.oldSource);

@@ -225,12 +225,14 @@
     function setupModal(modal, defaults, callback) {
         if (modal.find("form:first")) modal.find("form").validationEngine("hide");
         $(".modal .btn-group .btn input[type='radio']").prop("checked", false);
+        $(".icheck").iCheck('uncheck');
         $(".modal .btn-group .btn.active").removeClass("active");
 
         if (defaults) {
             modal.deserializeJSON(defaults);
             //hide validation on the form
             modal.find(".chzn-select").trigger("change");
+            modal.find(".icheck").iCheck('update');
             $(".modal .btn-group .btn input[type='radio']:checked").closest('.btn').addClass("active");
             $.uniform.update();
 
