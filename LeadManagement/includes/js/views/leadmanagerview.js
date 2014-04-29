@@ -2,7 +2,7 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
 
     function loadRowData(nRow, aData) {
         //TODO: Refactor Into NavigateManager
-        $('td:eq(0)', nRow).html('<a class="btn-lead-detail" data-id="' + aData.IdLead + '">' + aData.Name + '</a>');
+        $('td:eq(0)', nRow).html('<a class="btn-lead-detail" data-id="' + aData.IdLead + '">' + aData.Name + '</a>' + (aData.IsRegistered ? ' <icon class="icon-star"></icon>' : ''));
         $('td:eq(1)', nRow).html(displayPhoneFormatter(aData.Phone));
         $('td:eq(2)', nRow).html(getKeyByValue(api.getLeadStatus(), aData.LeadStatus));
         if (aData.AgentName == "unassigned") {
