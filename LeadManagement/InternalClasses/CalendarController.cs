@@ -61,7 +61,6 @@ namespace Gabriels.CRM.LeadManagement
                                     string EndDate, 
                                     char IsAllDay ,
                                     int IdEventType = 10,
-                                    int EventDuration = -1, 
                                     int IdLead = -1, 
                                     int IdContact = -1, 
                                     string IdAgent = null)
@@ -78,7 +77,6 @@ namespace Gabriels.CRM.LeadManagement
                                                 new SqlParameter("@StartDate", StartDate),
                                                 new SqlParameter("@EndDate", EndDate),
                                                 new SqlParameter("@IsAllDay", IsAllDay),
-                                                new SqlParameter("@EventDuration  ", EventDuration),
                                                 new SqlParameter("@IdLead", IdLead ),
                                                 new SqlParameter("@IdContact", IdContact )
                                                

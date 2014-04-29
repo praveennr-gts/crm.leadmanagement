@@ -401,7 +401,6 @@ namespace Gabriels.CRM.LeadManagement
                                                              Parameters.GetString("enddate"),
                                                              (Parameters.Exists("isallday") ? (Parameters.GetString("isallday") == "Y" ? 'Y' : 'N') : 'N'),
                                                              !Parameters.Exists("ideventtype")? 10 : Parameters.GetInt("ideventtype"),
-                                                             !Parameters.Exists("eventduration")?-1:Parameters.GetInt("eventduration"),
                                                              !Parameters.Exists("idlead")? -1 :Parameters.GetInt( "idlead"),
                                                              !Parameters.Exists("idcontact")? -1 :Parameters.GetInt( "idcontact"),
                                                              UserType == UserType.Agent? IdUser:null);
