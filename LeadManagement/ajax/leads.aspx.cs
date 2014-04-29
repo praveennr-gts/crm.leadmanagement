@@ -226,7 +226,14 @@ namespace LeadManagement.Includes.ajax
                         break;
                     }
                 #endregion
-
+                #region ViewAllPortfolioUsers
+                case PageAction.ViewAllPortfolioUsers:
+                    {
+                        List<MyPortfolioUser> data = curLoginUser.GetPortfolioUsers();
+                        returnValue = LeadManagementHelper.Serialize(data.ToArray());
+                        break;
+                    }
+                #endregion
 
             }
 

@@ -683,7 +683,7 @@ jQuery.extend({
 
 	// results is for internal usage only
 	makeArray: function( arr, results ) {
-		var ret = results || [];
+	    var ret = results || [];
 
 		if ( arr != null ) {
 			if ( isArraylike( Object(arr) ) ) {
@@ -7305,10 +7305,10 @@ jQuery.fn.extend({
 		return jQuery.param( this.serializeArray() );
 	},
 	serializeArray: function() {
-		return this.map(function(){
+	    return this.map(function(){
 			// Can add propHook for "elements" to filter or add form elements
 			var elements = jQuery.prop( this, "elements" );
-			return elements ? jQuery.makeArray( elements ) : this;
+	        return elements ? jQuery.makeArray( elements ) : this;
 		})
 		.filter(function(){
 			var type = this.type;
@@ -7318,9 +7318,10 @@ jQuery.fn.extend({
 				( this.checked || !manipulation_rcheckableType.test( type ) );
 		})
 		.map(function( i, elem ){
+		    console.log(elem.name);
 			var val = jQuery( this ).val();
-
-			return val == null ?
+		    console.log(val);
+		    return val == null ?
 				null :
 				jQuery.isArray( val ) ?
 					jQuery.map( val, function( val ){

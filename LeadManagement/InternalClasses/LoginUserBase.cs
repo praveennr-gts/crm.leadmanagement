@@ -119,6 +119,8 @@ namespace Gabriels.CRM.LeadManagement
         {
             throw new NotImplementedException();
         }
+
+
         public virtual List<Lead> GetLeads(int Mode = 1, string IdLeads = null)
         {
             throw new NotImplementedException();
@@ -394,7 +396,7 @@ namespace Gabriels.CRM.LeadManagement
                         case PageAction.AddEvent:
                         status = CalendarController.AddEvent(IdAccountGroup,
                                                              IdAccount,
-                                                             Parameters.GetString("title"),
+                                                             Parameters.GetString("eventtitle"),
                                                              Parameters.GetString("description"),
                                                              (Parameters.Exists("isprivate")? (Parameters.GetString("isPrivate") == "Y"? 'Y' : 'N'):'N'),
                                                              Parameters.GetString("startdate"),
@@ -437,6 +439,12 @@ namespace Gabriels.CRM.LeadManagement
             return new ProcessActionResult() { Status = false, Message = "" };
         }
         #endregion
+
+
+            public List<MyPortfolioUser> GetPortfolioUsers()
+            {
+                return LeadController.GetPortfolioUser(Website);
+            }
             public List<KeyValuePair<string, int>> GetLatestLeadCount(int Mode)
             {
                 return LeadController.GetLatestLeadCount(IdAccount, IdAccountGroup, Mode, (UserType == UserType.Agent) ? IdUser : null);

@@ -558,6 +558,30 @@ namespace Gabriels.CRM.LeadManagement
 
            return childContacts;
        }
+
+       public static List<MyPortfolioUser> GetPortfolioUser(Website Website)
+       {
+           List<MyPortfolioUser> users = new List<MyPortfolioUser>();
+           //TODO: procedure for getting registered users
+           //SqlParameter[] parameters = new SqlParameter[]
+           //                             {
+           //                                 new SqlParameter("@IdWebsite", Website.IdWebsite)
+           //                             };
+           //try
+           //{
+           //    DataSet websiteUsers = DbHelperSQL.RunProcedure("", parameters, "Users");
+           //    if (websiteUsers != null)
+           //    {
+           //        users.AddRange(from DataRow record in websiteUsers.Tables[0].Rows select new MyPortfolioUser(record));
+
+           //    }
+           //}
+           //catch (Exception ex)
+           //{
+           //    ExceptionLogger.LogException(new CRMException(String.Format("Getting MyPortfolio users for IdWebsite:{0}; Url:{1}", Website.IdWebsite.ToString(), Website.WebsiteUrl), ex));
+           //}
+           return users;
+       }
     }
 
 }

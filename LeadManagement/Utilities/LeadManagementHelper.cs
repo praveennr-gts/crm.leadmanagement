@@ -81,7 +81,6 @@ namespace Gabriels.CRM.LeadManagement
 
         #endregion
 
-
         public static List<KeyValuePair< int, string>> GetActiveAccountGroups(string HostName)
         {
             List<KeyValuePair<int, string>> result = new List<KeyValuePair<int, string>>();
@@ -97,7 +96,7 @@ namespace Gabriels.CRM.LeadManagement
             }
             return result;  
         }
-
+        
         public static Website GetAccountWebsite(int idAccountGroup, int idAccount)
         {
             Website result = null;

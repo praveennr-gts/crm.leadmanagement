@@ -59,6 +59,7 @@
         GetLeadsGroupsContacts,
         ViewAllGroups,
         Detail,
+        ViewAllPortfolioUsers,
 
 
 

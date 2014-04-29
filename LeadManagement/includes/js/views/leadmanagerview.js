@@ -33,6 +33,7 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
         initialize: function (options) {
             this.render(options);
             this.agents = [];
+            this.portfolioUsers = [];
         },
 
         render: function (options) {
@@ -53,12 +54,14 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
             "click #myLeads .activity": "processActivity",
             "click .btn-lead-detail": "navigateToDetail",
             "click .btn-call-mobile": "makeCall",
-            "click  #btnToCSV": "leadsToCSV"
+            "click  #btnToCSV": "leadsToCSV",
+            "click #toolBar #btnShowPortfolioUsers": "showMyPortfolioUsers"
         },
 
         renderBrowser: function (options) {
 
             this.initLeadAction();
+            this.initMyPortfolio();
             getLatestLeadCounts();
 
             this.$el.html(UIManager.getTemplate({ template: "leadmanager", data: options }));
@@ -239,7 +242,21 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
             });
 
         },
-
+        initMyPortfolio: function () {
+            api.getPortfolioUsers({}, function (data) {
+                var users = data || [];
+                var showUsers = users.length==0?false:true;
+                UIManager.loadModal('modal-portfolio-users', { User: users, showUsers: showUsers });
+            });
+        },
+        showMyPortfolioUsers: function (e) {
+            var modal = UIManager.getModal(
+                        "modal-portfolio-users",
+                        {},
+                        function (formData, modalComplete) {
+                            modalComplete({ Status: true });
+                        }).modal("show");
+        },
         leadsToCSV: function (e) {
             //TODO - how to make sure its only one iframe appended (for iphone)
             $("<iframe/>").attr({
@@ -281,7 +298,7 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
         },
 
         getAgentsWithCallback: function (callback) {
-           if (this.agents) {
+            if (this.agents) {
                 callback(this.agents);
             } else {
                 api.getAgents($.proxy(function (result) {

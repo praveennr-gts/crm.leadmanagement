@@ -230,7 +230,6 @@ define(["uimanager", "api", "modals/filter-listings", "config", "backbone"], fun
             $("#saveCampaignFilters").html("");
 
             for (key in displayFilters) {
-                console.log(displayFilters[key]);
                 if (displayFilters[key] != "" && displayFilters[key] != "$0" && displayFilters[key] != "$Max") {
 
                     var ele = $("<a />").data("filter", key).addClass("filter label label-blue").attr("href", "javascript:void(0)").html("<i class='icon-remove'></i> ");

@@ -31,7 +31,7 @@
                             <div class="form-group">
                                 <label>Property Type:</label>
                                 <select class="chzn-select" multiple="multiple" name="propertytype" id="propertytype" data-placeholder="Property Type">
-                                    {{#propertytype}}
+                                   {{#propertytype}}
                                     <option value="{{Value}}">
                                         {{Key}}
                                     </option>

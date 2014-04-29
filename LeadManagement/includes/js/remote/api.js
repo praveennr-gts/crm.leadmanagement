@@ -188,6 +188,10 @@ define(['config'], function (config) {
         var params = $.extend({ "mode": 1 }, formData);
         apiRequest("/ajax/leads.aspx", "ViewAll", params, callback);
     };
+    api.getPortfolioUsers = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/leads.aspx", "ViewAllPortfolioUsers", params, callback);
+    };
     api.getLeadsGroupsContacts = function (formData, callback) {
         var params = $.extend({ "mode": 0 }, formData);
         apiRequest("/ajax/leads.aspx", "GetLeadsGroupsContacts", params, callback);
