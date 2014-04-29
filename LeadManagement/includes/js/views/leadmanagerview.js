@@ -145,12 +145,13 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
 
             $("#myLeads .table-header").append('<div id="agents" class="clearfix"><label>Agent Name:</label></div>');
             $("#agents").append(this.loadAgentSelect());
-            $("select.chzn-select").select2().select2("val", "");
+            $("select.chzn-select").select2();
+            $("select.chzn-select").select2("val", "");
+
             $("#agents").on('change.toggleAgents', 'select', function (e) {
                 var index = $(this).val();
                 oTable.fnFilter(index, 4);
             });
-
 
             var onResize = function () { UIManager.resizeTables(oTable, [3, 4, 5, 6]); };
             $(window).bind("resize", onResize);
@@ -238,6 +239,7 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
             });
 
         },
+
         leadsToCSV: function (e) {
             //TODO - how to make sure its only one iframe appended (for iphone)
             $("<iframe/>").attr({
@@ -263,7 +265,7 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
         },
 
         loadAgentSelect: function () {
-                       this.getAgentsWithCallback(function (agents) {
+            this.getAgentsWithCallback(function (agents) {
                 var r = '<select class="chzn-select">';
                 $.each(agents, function (ind, ele) {
                     r += '<option value="' + ele.Value + '">' + ele.Value + '</option>';
