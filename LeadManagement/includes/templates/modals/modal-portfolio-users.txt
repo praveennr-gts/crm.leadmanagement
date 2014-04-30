@@ -1,4 +1,4 @@
-﻿<div class="modal fade" data-title="My Portfolio Users">
+﻿<div class="modal fade" data-title="My Portfolio Users" >
 	<div class="modal-dialog">
 		<div class="modal-content">
 			<div class="modal-header">
@@ -7,36 +7,50 @@
 			</div>
 			<div class="modal-body">
 				<form class="form-horizontal fill-up separate-sections" enctype="multipart/form-data" >
-					<label>Use the action button to convert user to lead. </label>
+					<label>Check to convert portfolio user to lead. </label>
 				    <div id="myPortfolioUsers">
 				        {{#showUsers}}
-				        <table class="table-normal" >
+				        <table>
 				            <thead>
 				                <tr>
-				                    <th><div>Name</div></th>                                           
-				                    <th><div>Email</div></th>
-				                    <th><div>Phone</div></th>
-				                    <th><div>My Portfolio</div></th>
-				                    <th><div>Action</div></th>
+				                    <th><i class="icon-star-empty" style="float:right; margin-right:12px"></i></th>
+				                    <th>Name</th>                                           
+				                    <th>Email</th>
+				                    <th>Phone</th>
+				                    <th>My Portfolio</th>
 				                </tr>
 				            </thead>
-				            <tbody style="height:300px;">
+				            <tbody>
 				                {{#User}}
 				                <tr class="datarow">
-				                    <td><div>{{Name}}</div></td>                                           
-				                    <td><div>{{Email}}</div></td>
-				                    <td><div>{{Phone}}</div></td>
-				                    <td><div>{{MyPortfolio}}</div></td>
-							
-				                    <td><div>
-				                            {{#IsLead}}
-				                            <input type="checkbox" class="btn_convertToLead" value="{{IdLead}}"  />
-				                            {{/IsLead}}
-				                            {{^IsLead}}
-				                            <input type="checkbox" class="btn_convertToLead" value="{{IdLead}}" checked disabled="disabled" />
-				                            {{/IsLead}}
-				                        </div></td>
-
+				                    <td>
+				                        {{#IdLead}}
+											<input type="checkbox" class="btn_convertToLead" value="{{IdUser}}" checked disabled="disabled" />
+				                        {{/IdLead}}
+				                        {{^IdLead}}
+											<input type="checkbox" class="btn_convertToLead" value="{{IdUser}}" id="user_{{IdUser}}" />
+				                        {{/IdLead}}
+				                         
+				                    </td>
+				                    <td>
+				                        {{#IdLead}}
+											<a class="btn-lead-detail" data-id="{{IdLead}}" >{{Name}}</a>
+				                        {{/IdLead}}
+				                        {{^IdLead}}
+											{{Name}}
+										{{/IdLead}}
+				                    </td>                                           
+				                    <td>{{Email}}</td>
+				                    <td>{{Phone}}</td>
+				                    <td>
+										<a href="#" class="tip" title="Saved Listings" >
+											<i class="icon-home blue"></i>{{SavedListingsCount}}
+										</a>
+										<a href="#" class="tip" title="Saved Searches" style="float:right;">
+											<i class="icon-search blue"></i>{{SavedSearchesCount}}
+										</a>
+										
+									</td>
 				                </tr>
 				                {{/User}}
 				            </tbody>

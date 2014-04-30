@@ -245,7 +245,7 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
         initMyPortfolio: function () {
             api.getPortfolioUsers({}, function (data) {
                 var users = data || [];
-                var showUsers = users.length==0?false:true;
+                var showUsers = users.length == 0 ? false : true;
                 UIManager.loadModal('modal-portfolio-users', { User: users, showUsers: showUsers });
             });
         },
@@ -254,8 +254,9 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
                         "modal-portfolio-users",
                         {},
                         function (formData, modalComplete) {
-                            modalComplete({ Status: true });
+                            modal.modal("hide");
                         }).modal("show");
+            modal.on("click", ".btn-lead-detail", this.navigateToDetail);
         },
         leadsToCSV: function (e) {
             //TODO - how to make sure its only one iframe appended (for iphone)
@@ -293,7 +294,6 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
 
         navigateToDetail: function (e) {
             var id = $(e.target).data("id");
-            //console.log(id);
             UIManager.navigateTo("LeadDetail", { id: id });
         },
 

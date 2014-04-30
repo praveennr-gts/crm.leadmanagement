@@ -469,57 +469,56 @@ namespace Gabriels.CRM.LeadManagement
         {
             return ListingController.GetFilteredListings(this.Website, Parameters);
         }
-            public List<MyPortfolioUser> GetPortfolioUsers()
-            {
-                return LeadController.GetPortfolioUser(Website);
-            }
-            public List<KeyValuePair<string, int>> GetLatestLeadCount(int Mode)
-            {
-                return LeadController.GetLatestLeadCount(IdAccount, IdAccountGroup, Mode, (UserType == UserType.Agent) ? IdUser : null);
-            }
-            public List<KeyValuePair<string, int>> GetLeadStatusCount()
-            {
-                return LeadController.GetLeadStatusCount(IdAccountGroup, IdAccount, (UserType == UserType.Agent) ? IdUser : null);
-            }
-            public List<KeyValuePair<string, int>> GetLeadStatus()
-            {
-                return LeadController.GetLeadStatus(IdAccount, IdAccountGroup);
-            }
-            public List<KeyValuePair<string, int>> GetLeadType()
-            {
-                return LeadController.GetLeadType(IdAccount, IdAccountGroup);
-            }
-            public List<LatestLeadMessage> GetLatestLeadMessage(int RecordCount)
-            {
-                return LeadController.GetLatestLeadMessage(IdAccountGroup, Website, (UserType == UserType.Agent) ? -1 : IdAccount, RecordCount, (UserType == UserType.Agent) ? IdUser : null);
+        public List<MyPortfolioUser> GetPortfolioUsers()
+        {
+            return LeadController.GetPortfolioUser(Website, IdAccount, IdAccountGroup);
+        }
+        public List<KeyValuePair<string, int>> GetLatestLeadCount(int Mode)
+        {
+            return LeadController.GetLatestLeadCount(IdAccount, IdAccountGroup, Mode, (UserType == UserType.Agent) ? IdUser : null);
+        }
+        public List<KeyValuePair<string, int>> GetLeadStatusCount()
+        {
+            return LeadController.GetLeadStatusCount(IdAccountGroup, IdAccount, (UserType == UserType.Agent) ? IdUser : null);
+        }
+        public List<KeyValuePair<string, int>> GetLeadStatus()
+        {
+            return LeadController.GetLeadStatus(IdAccount, IdAccountGroup);
+        }
+        public List<KeyValuePair<string, int>> GetLeadType()
+        {
+            return LeadController.GetLeadType(IdAccount, IdAccountGroup);
+        }
+        public List<LatestLeadMessage> GetLatestLeadMessage(int RecordCount)
+        {
+            return LeadController.GetLatestLeadMessage(IdAccountGroup, Website, (UserType == UserType.Agent) ? -1 : IdAccount, RecordCount, (UserType == UserType.Agent) ? IdUser : null);
 
-            }
-            public Listing GetListing(string IdListing)
-            {
-                return ListingController.GetListing(IdListing, this._Website);
-            }
-            public List<Listing> GetListingsByIds(string Ids)
-            {
-                return ListingController.GetListingsByIds(Ids, this._Website.WebsiteUrl);
-            }
-            public List<ListingSearch> GetListingSearches()
-            {
-                return CampaignController.GetListingSearches(IdAccount, IdAccountGroup, (UserType == UserType.Agent) ? IdUser : null);
-            }
-            public Campaign GetCampaign(int ID)
-            {
-                Campaign campaign = CampaignController.GetCampaignById(ID, IdAccount, (UserType == UserType.Agent) ? IdUser : null);
-                return campaign; 
-            }
-            public List<Workflow> GetWorkflows()
-            {
-                return CampaignController.GetWorkflows(IdAccount, IdAccountGroup, (UserType == UserType.Agent) ? IdUser : null);
-            }
-            public List<Contact> GetContacts()
-            {
-                return ContactController.GetContacts(this.UserType, this.IdUser, this.IdAccount, this.IdAccountGroup);
-            }
-
+        }
+        public Listing GetListing(string IdListing)
+        {
+            return ListingController.GetListing(IdListing, this._Website);
+        }
+        public List<Listing> GetListingsByIds(string Ids)
+        {
+            return ListingController.GetListingsByIds(Ids, this._Website.WebsiteUrl);
+        }
+        public List<ListingSearch> GetListingSearches()
+        {
+            return CampaignController.GetListingSearches(IdAccount, IdAccountGroup, (UserType == UserType.Agent) ? IdUser : null);
+        }
+        public Campaign GetCampaign(int ID)
+        {
+            Campaign campaign = CampaignController.GetCampaignById(ID, IdAccount, (UserType == UserType.Agent) ? IdUser : null);
+            return campaign; 
+        }
+        public List<Workflow> GetWorkflows()
+        {
+            return CampaignController.GetWorkflows(IdAccount, IdAccountGroup, (UserType == UserType.Agent) ? IdUser : null);
+        }
+        public List<Contact> GetContacts()
+        {
+            return ContactController.GetContacts(this.UserType, this.IdUser, this.IdAccount, this.IdAccountGroup);
+        }
         public Contact GetContact(int IdContact)
         {
             return ContactController.GetContact(IdContact);

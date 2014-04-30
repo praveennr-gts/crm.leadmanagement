@@ -252,9 +252,9 @@ define(["uimanager", "api", "modals/filter-listings", "config", "backbone"], fun
             if (displayFilters["channel"] != "")
                 arrCampaignNameParts.push(displayFilters["channel"]);
             if (displayFilters["openhouse"] != "")
-                arrCampaignNameParts.push(displayFilters["openhouse"]);
-            if (displayFilters["brokerlistings"] != "")
-                arrCampaignNameParts.push(displayFilters["brokerlistings"]);
+                arrCampaignNameParts.push("Open House");
+            if (displayFilters["datasourcetype"] != "")
+                arrCampaignNameParts.push(displayFilters["datasourcetype"]);
 
             $("#frm_saveCampaign input[name='name']").attr("value", arrCampaignNameParts.join(" / "));
             if ($("#saveCampaignFilters").html() != "") {
@@ -386,7 +386,7 @@ define(["uimanager", "api", "modals/filter-listings", "config", "backbone"], fun
             });
 
             wizardModal.cards["type"].on("loaded", function (card) {
-                card.el.on("click", ".reci-type", function () {
+                var cb = function (e) {
                     $.each(card.wizard.el.find(".select-recipient"), function () {
                         if (config.isMobile) {
                             $(this).val("");
@@ -396,10 +396,18 @@ define(["uimanager", "api", "modals/filter-listings", "config", "backbone"], fun
                     });
 
                     var input = $(this).find("input");
-                    card.el.find("input").iCheck('uncheck');
-                    input.iCheck('check');
-                    recipientType = input.val(); 
-                });
+
+                    if (e.type != "ifChanged") {
+                        console.log("in condition");
+                        card.el.find("input").iCheck('uncheck');
+                        input.iCheck('check');
+                    }
+
+                    recipientType = input.val();
+                };
+
+                card.el.on("click", ".reci-type", cb);
+                card.el.on("ifChanged", ".reci-type", cb);
             });
 
             wizardModal.cards["recipients"].on("loaded", function (card) {

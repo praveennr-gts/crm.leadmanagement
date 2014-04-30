@@ -226,7 +226,7 @@ namespace Gabriels.CRM.LeadManagement
             try
             {
                 int rowsAffected = 0;
-                DbHelperSQL.RunProcedure("usp_DeleteContact", parameters, out rowsAffected);
+                DbHelperSQL.RunProcedure("usp_CRM_DeleteContact", parameters, out rowsAffected);
                 return (rowsAffected > 0);
             }
             catch (Exception ex)

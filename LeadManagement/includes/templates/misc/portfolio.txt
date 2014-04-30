@@ -1,12 +1,10 @@
 ﻿<ul class="action-nav-normal">
-    {{#isLead}}
-    <li class="action-nav-button">
+   <li class="action-nav-button">
         <a href="#" class="tip" title="Contact Listings">
             <i class="icon-home green"></i>
         </a>
         <span class="label">{{ContactListingsCount}}</span>
     </li>
-    {{/isLead}}
     <li class="action-nav-button">
         <a href="#" class="tip" title="Saved Listings">
             <i class="icon-home blue"></i>

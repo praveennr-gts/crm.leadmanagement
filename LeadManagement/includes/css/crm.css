@@ -162,6 +162,7 @@
 #agents > div { width: auto !important; min-width: 150px; }
 
 .wizard-card .reci-type { width: 200px; }
+.wizard-card .reci-type label {cursor: pointer }
 .wizard-card .recipient .select2-default { color: #858585 !important; }
 
 

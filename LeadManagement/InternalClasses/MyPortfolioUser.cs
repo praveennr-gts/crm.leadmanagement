@@ -10,10 +10,12 @@ namespace Gabriels.CRM.LeadManagement
         public string Name { get; set; }
         public string Phone { get; set; }
         public string Email { get; set; }
-        public bool IsLead { get; set; }
+        public string IdLead { get; set; }
         public int IdUser { get; set; }
         public int SavedListingsCount { get; set; }
         public int SavedSearchesCount { get; set; }
+        public string DateRegistered { get; set; }
+
         #endregion
 
         #region Constructor
@@ -22,10 +24,11 @@ namespace Gabriels.CRM.LeadManagement
             Name = Record["Name"].ToString();
             Phone = Record["Phone"].ToString();
             Email = Record["Email"].ToString();
-            IsLead = Convert.ToBoolean(Record["IsLead"]);
+            IdLead = (Record["IdLead"] is DBNull) ? null : Record["IdLead"].ToString();
             IdUser = Convert.ToInt32(Record["IdUser"]);
             SavedListingsCount = (!Record.Table.Columns.Contains("SavedListingsCount") || Record["SavedListingsCount"] is DBNull) ? 0 : Convert.ToInt32(Record["SavedListingsCount"]);
             SavedSearchesCount = (!Record.Table.Columns.Contains("SavedSearchesCount") || Record["SavedSearchesCount"] is DBNull) ? 0 : Convert.ToInt32(Record["SavedSearchesCount"]);
+            DateRegistered = (Record["DateCreated"] is DBNull) ? null : Convert.ToDateTime(Record["DateCreated"]).ToShortDateString();
         }
         #endregion
     }
