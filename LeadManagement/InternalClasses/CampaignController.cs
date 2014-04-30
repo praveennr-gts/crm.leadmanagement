@@ -100,7 +100,9 @@ namespace Gabriels.CRM.LeadManagement
             string Keyword, 
             string PropertyType,
             string LifeStyles,
-            string Channel, 
+            string Channel,
+            string OpenHouse,
+            string DataSourceType,
             int Beds, 
             int Baths, 
             string PriceMin, 
@@ -115,7 +117,9 @@ namespace Gabriels.CRM.LeadManagement
                                   SearchKeyword: Keyword,
                                   SearchPropertyTypes: PropertyType, 
                                   SearchLifeStyles:LifeStyles ,
-                                  SearchChannel: Channel, 
+                                  SearchChannel: Channel,
+                                  OpenHouse:OpenHouse ,
+                                  DataSourceType:DataSourceType,
                                   SearchBedroom: Beds,
                                   SearchBathroom: Baths,
                                   SearchPriceMax: (Int32.TryParse(PriceMax, out priceMax) && !String.IsNullOrEmpty(PriceMax) ? priceMax.ToString() : null),
@@ -327,6 +331,8 @@ namespace Gabriels.CRM.LeadManagement
         /// <param name="PropertyTypes"></param>
         /// <param name="LifeStyles"></param>
         /// <param name="Channel"></param>
+        /// <param name="OpenHouse"></param>
+        /// <param name="DataSourceType"></param>
         /// <param name="IdRegion"></param>
         /// <param name="PriceMax"></param>
         /// <param name="PriceMin"></param>
@@ -342,6 +348,8 @@ namespace Gabriels.CRM.LeadManagement
                                             string PropertyTypes, 
                                             string LifeStyles,
                                             string Channel, 
+                                            string OpenHouse, 
+                                            string DataSourceType,
                                             string IdRegion, 
                                             string PriceMax, 
                                             string PriceMin, 
@@ -367,6 +375,8 @@ namespace Gabriels.CRM.LeadManagement
                                                 new SqlParameter("@SearchPropertyType", PropertyTypes),
                                                 new SqlParameter("@SearchLifeStyle", LifeStyles),
                                                 new SqlParameter("@SearchChannel", Channel ),
+                                                //new SqlParameter("@OpenHouse", OpenHouse ),
+                                                //new SqlParameter("@DataSourceType", DataSourceType ),
                                                 new SqlParameter("@SearchBedroom ", Beds ),
                                                 new SqlParameter("@SearchBathroom", Baths),
                                                 new SqlParameter("@SearchPriceMin", priceMin),
@@ -399,6 +409,8 @@ namespace Gabriels.CRM.LeadManagement
                             string SearchPropertyTypes = null,
                             string SearchLifeStyles = null,
                             string SearchChannel = null,
+                            string OpenHouse = null,
+                            string DataSourceType = null, 
                             int? SearchBedroom = null,
                             int? SearchBathroom = null,
                             string SearchPriceMin = null,
@@ -412,7 +424,7 @@ namespace Gabriels.CRM.LeadManagement
             string procedure = "usp_CRM_UpdateCampaign";
             SqlParameter[] parameters = new SqlParameter[]
                                             {
-                                                new SqlParameter( "@IdCampaign", IdCampaign),
+                                                new SqlParameter("@IdCampaign", IdCampaign),
                                                 new SqlParameter("@Name",Name),
                                                 new SqlParameter("@IdLead", IdLead),
                                                 new SqlParameter("@Frequency ", Frequency ),
@@ -421,6 +433,8 @@ namespace Gabriels.CRM.LeadManagement
                                                 new SqlParameter("@SearchPropertyType", SearchPropertyTypes),
                                                 new SqlParameter("@SearchLifeStyle", SearchLifeStyles),
                                                 new SqlParameter("@SearchChannel", SearchChannel ),
+                                                //new SqlParameter("@OpenHouse", OpenHouse), 
+                                                //new SqlParameter("@DataSourceType", DataSourceType), 
                                                 new SqlParameter("@SearchBedroom ", SearchBedroom ),
                                                 new SqlParameter("@SearchBathroom", SearchBathroom),
                                                 new SqlParameter("@SearchPriceMin", SearchPriceMin),

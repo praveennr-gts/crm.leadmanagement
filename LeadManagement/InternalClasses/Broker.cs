@@ -50,10 +50,6 @@ namespace Gabriels.CRM.LeadManagement
             lead.AgentName = agentInfo.AgentName;
             return lead;
         }
-        public override List<Listing> GetFilteredListings(ActionParams Parameters)
-        {
-            return ListingController.GetBrokerFilteredListings(this.LoginUserEndecaId, this.Website, Parameters);
-        }
         protected override List<AgentInfo> GetAgents()
         {
             List<AgentInfo> agents = new List<AgentInfo>();

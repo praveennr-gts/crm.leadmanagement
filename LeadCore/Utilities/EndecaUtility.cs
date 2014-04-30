@@ -190,7 +190,7 @@ namespace Gabriels.CRM.LeadCore.Utilities
                 NavRecordStructureExpr = (!string.IsNullOrEmpty(type)) ? String.Format("collection()/record[RecordType=\"{0}\"]", type) : "",
                 NavDescriptors = new DimValIdList(),
                 NavRangeFilters = new RangeFilterList(),
-                NavNumERecs = 5000
+                NavNumERecs = 500
             };
             //that will create a navigation query?
             eneQuery.NavDescriptors.AddDimValueId(0);
@@ -335,13 +335,76 @@ namespace Gabriels.CRM.LeadCore.Utilities
         #endregion
 
         #region Filtered Listings
-        public static IEnumerable<Dictionary<string, string>> GetBrokerFilteredListings(string BrokerId, IEnumerable<long> Refinements, string Keyword, double PriceMin, double PriceMax, List<string> RecordAttributes = null)
+        public static IEnumerable<Dictionary<string, string>> GetFilteredListings(int IdWebsite, IEnumerable<long> Refinements, string Keyword, double PriceMin, double PriceMax, List<string> RecordAttributes = null)
         {
-            return GetFilteredListings(BrokerId, "IdBroker", Refinements, Keyword, PriceMin, PriceMax, RecordAttributes);
-        }
-        public static IEnumerable<Dictionary< string, string>> GetAgentFilteredListings(string AgentId, IEnumerable<long> Refinements, string Keyword, double PriceMin, double PriceMax, List<string> RecordAttributes = null)
-        {
-            return GetFilteredListings(AgentId, "IdAgents", Refinements, Keyword, PriceMin, PriceMax, RecordAttributes);
+
+            List<Dictionary<string, string>> recList = new List<Dictionary<string, string>>();
+            ENEQuery eneQuery = new ENEQuery
+            {
+                NavRecordStructureExpr = String.Format("collection()/record[RecordType=\"L\" and IdClient={0}]", IdWebsite.ToString()),
+                NavDescriptors = new DimValIdList(),
+                NavRangeFilters = new RangeFilterList(),
+                NavNumERecs = 500
+            };
+            //that will create a navigation query?
+            if (Refinements != null && Refinements.Any())
+            {
+                foreach (long refinement in Refinements)
+                {
+                    eneQuery.NavDescriptors.AddDimValueId(refinement);
+                }
+
+            }
+            eneQuery.NavDescriptors.AddDimValueId(0);
+
+            //max value of the price ?
+            if (PriceMax != 999000000 || PriceMin != 0)
+            {
+                if (PriceMax > PriceMin) //valid filter values
+                {
+
+                    eneQuery.NavRangeFilters.Add(0,
+                                                 new RangeFilter(String.Format("Price|BTWN {0} {1}", PriceMin.ToString(),
+                                                                               PriceMax.ToString())));
+
+
+                }
+            }
+
+            if (!string.IsNullOrEmpty(Keyword))
+            {
+                ERecSearchList erecSearchList = new ERecSearchList { { 0, new ERecSearch("SI_AddrSearch", Keyword) } };
+                eneQuery.NavERecSearches = erecSearchList;
+            }
+
+            try
+            {
+                if (RecordAttributes != null && RecordAttributes.Any())
+                {
+                    eneQuery.Selection = SetIncludedRecordAttributes(RecordAttributes);
+                }
+                ENEQueryResults eneQueryResults = _httpEneConnection.Query(eneQuery);
+                if (eneQueryResults == null)
+                {
+                    return recList;
+                }
+                if (!eneQueryResults.ContainsNavigation())
+                {
+                    return recList;
+                }
+                if (eneQueryResults.Navigation.ERecs == null) { return recList; }
+                ERecList records = eneQueryResults.Navigation.ERecs;
+                recList.AddRange(from ERec rec in records
+                                 select
+                                     rec.Properties.Keys.Cast<string>().ToDictionary(Key => Key, Key => rec.Properties[Key].ToString()));
+                return recList;
+
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("Querying Endeca GetFilteredListings IdWebsite = {0}", IdWebsite)));
+                return recList;
+            }
         }
         #endregion
 
@@ -437,81 +500,6 @@ namespace Gabriels.CRM.LeadCore.Utilities
                 return null;
             }
 
-        }
-        private static IEnumerable<Dictionary<string, string>> GetFilteredListings(string SearchId, string Term, IEnumerable<long> Refinements, string Keyword, double PriceMin, double PriceMax, List<string> RecordAttributes = null)
-        {
-
-            List<Dictionary<string, string>> recList = new List<Dictionary<string, string>>();
-            if (String.IsNullOrEmpty(SearchId))
-            {
-                return recList;
-            }
-            ENEQuery eneQuery = new ENEQuery
-            {
-                NavRecordStructureExpr = "collection()/record[RecordType=\"L\"]",
-                NavDescriptors = new DimValIdList(),
-                NavRangeFilters = new RangeFilterList(),
-                NavNumERecs = 5000
-            };
-            //that will create a navigation query?
-            if (Refinements != null && Refinements.Any())
-            {
-                foreach (long refinement in Refinements)
-                {
-                    eneQuery.NavDescriptors.AddDimValueId(refinement);
-                }
-
-            }
-            eneQuery.NavDescriptors.AddDimValueId(0);
-
-            //max value of the price ?
-            if (PriceMax != 999000000 || PriceMin != 0)
-            {
-                if (PriceMax > PriceMin) //valid filter values
-                {
-
-                    eneQuery.NavRangeFilters.Add(0,
-                                                 new RangeFilter(String.Format("Price|BTWN {0} {1}", PriceMin.ToString(),
-                                                                               PriceMax.ToString())));
-
-
-                }
-            }
-
-            ERecSearchList erecSearchList = new ERecSearchList { { 0, new ERecSearch(Term, SearchId) } };
-            if (!string.IsNullOrEmpty(Keyword))
-            {
-                erecSearchList.Add(1, new ERecSearch("SI_AddrSearch", Keyword));
-            }
-            eneQuery.NavERecSearches = erecSearchList;
-            try
-            {
-                if (RecordAttributes != null && RecordAttributes.Any())
-                {
-                    eneQuery.Selection = SetIncludedRecordAttributes(RecordAttributes);
-                }
-                ENEQueryResults eneQueryResults = _httpEneConnection.Query(eneQuery);
-                if (eneQueryResults == null)
-                {
-                    return recList;
-                }
-                if (!eneQueryResults.ContainsNavigation())
-                {
-                    return recList;
-                }
-                if (eneQueryResults.Navigation.ERecs == null) { return recList; }
-                ERecList records = eneQueryResults.Navigation.ERecs;
-                recList.AddRange(from ERec rec in records
-                                 select
-                                     rec.Properties.Keys.Cast<string>().ToDictionary(Key => Key, Key => rec.Properties[Key].ToString()));
-                return recList;
-
-            }
-            catch (Exception ex)
-            {
-                ExceptionLogger.LogException(new CRMException(String.Format("Querying Endeca GetFilteredListings {0}{1}", SearchId, Term)));
-                return recList;
-            }
         }
         private static FieldList SetIncludedRecordAttributes(IEnumerable<string> Attributes)
         {

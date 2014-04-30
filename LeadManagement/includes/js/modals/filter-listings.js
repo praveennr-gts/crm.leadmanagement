@@ -13,7 +13,9 @@
                 "channel": "",
                 "location": "",
                 "pricemin": "0|$0",
-                "pricemax": "999000000|$Max"
+                "pricemax": "999000000|$Max",
+                "openhouse":"",
+                "datasourcetype":""
             }, defaults);
 
         var selectedFilters = {};

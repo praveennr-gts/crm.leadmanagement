@@ -10,93 +10,6 @@ namespace Gabriels.CRM.LeadManagement
 {
     public static class ListingController
     {
-        public static List<Listing> GetAgentFilteredListings(string EndecaAgentId, Website Website, ActionParams Parameters)
-        {
-            List<Listing> listings = new List<Listing>();
-
-            try
-            {
-                EndecaUtility.SetConnection(Website.IdWebsite);
-
-                List<long> refinements = new List<long>();
-                if (!String.IsNullOrEmpty(Parameters.GetString("channel")))
-                {
-                    refinements.Add(Convert.ToInt64(Parameters.GetString("channel")));
-                }
-                if (!String.IsNullOrEmpty(Parameters.GetString("location")))
-                {
-                    long dimvalid = long.Parse(Parameters.GetString("location").Split(':')[0]);
-                    refinements.Add(dimvalid);
-                }
-                if (!String.IsNullOrEmpty(Parameters.GetString("propertytype")))
-                {
-                    refinements.AddRange(Parameters.GetString("propertytype").Split(',').Select(long.Parse).ToList());
-                }
-               
-                refinements.RemoveAll(R => R == 0);
-
-                double priceMin;
-                if (!Double.TryParse(Parameters.GetString("pricemin"), out priceMin))
-                {
-                    priceMin = 0;
-                }
-
-                double priceMax;
-                if (!Double.TryParse(Parameters.GetString("pricemax"), out priceMax))
-                {
-                    priceMax = 999000000;
-                }
-
-
-                IEnumerable<Dictionary<string, string>> eneResult = EndecaUtility.GetAgentFilteredListings(EndecaAgentId, refinements, Parameters.GetString("keyword"), priceMin, priceMax, new List<string>
-                                                                 {
-                                                                     "PropertyThumbnail",
-                                                                     "RecordType",
-                                                                     "Address",
-                                                                     "AddrStateAbbr",
-                                                                     "AddrCity",
-                                                                     "AddrZip",
-                                                                     "NameCountryISO3",
-                                                                     "BathsFull",
-                                                                     "BathsPartial",
-                                                                     "Bedroom",
-                                                                     "BuiltYear",
-                                                                     "CommentsLong",
-                                                                     "DaysOnMarket",
-                                                                     "DecodePropertyType",
-                                                                     "IdAccount",
-                                                                     "IdAccountGroup",
-                                                                     "IdListing",
-                                                                     "IdClient",
-                                                                     "IdBroker",
-                                                                     "IdAgents", 
-                                                                     "IdMLS",
-                                                                     "Price",
-                                                                     "PriceDisplay"
-                                                                 });
-                if (!String.IsNullOrEmpty(Parameters.GetString("beds")))
-                {
-                    eneResult = eneResult.Where(
-                        S => (S.ContainsKey("Bedroom") && Convert.ToInt32(S["Bedroom"]) >= Convert.ToInt32(Parameters.GetString("beds")))).ToList();
-                }
-
-                if (!String.IsNullOrEmpty(Parameters.GetString("baths")))
-                {
-                    eneResult = eneResult.Where(
-                        S => (S.ContainsKey("BathsFull") && Convert.ToInt32(S["BathsFull"]) >= Convert.ToInt32(Parameters.GetString("baths")))).ToList();
-                }
-                listings.AddRange(eneResult.Select(ENERecord => new Listing(ENERecord, Website.WebsiteUrl)));
-            }
-            catch (Exception ex)
-            {
-                ExceptionLogger.LogException(
-                    new CRMException(String.Format("ListingController GetAgentFitleredListings {0}", EndecaAgentId), ex));
-            }
-
-            return listings;
-
-
-        }
         public static Listing GetListing(string IdListing, Website Website)
         {
             EndecaUtility.SetConnection(Website.IdWebsite);
@@ -129,7 +42,7 @@ namespace Gabriels.CRM.LeadManagement
                                                                  });
             return new Listing(eneListing, Website.WebsiteUrl);
         }
-        public static List<Listing> GetBrokerFilteredListings(string EndecaBrokerId, Website Website, ActionParams Parameters)
+        public static List<Listing> GetFilteredListings(Website Website, ActionParams Parameters)
         {
             List<Listing> listings = new List<Listing>();
            
@@ -138,6 +51,15 @@ namespace Gabriels.CRM.LeadManagement
                 EndecaUtility.SetConnection(Website.IdWebsite);
 
                 List<long> refinements = new List<long>();
+                if (!String.IsNullOrEmpty(Parameters.GetString("openhouse")))
+                {
+                    refinements.Add(Convert.ToInt64(Parameters.GetString("openhouse")));
+                }
+                if (!String.IsNullOrEmpty(Parameters.GetString("datasourcetype")))
+                {
+                    refinements.Add(Convert.ToInt64(Parameters.GetString("datasourcetype")));
+                }
+                
                 if (!String.IsNullOrEmpty(Parameters.GetString("channel")))
                 {
                     refinements.Add(Convert.ToInt64(Parameters.GetString("channel")));
@@ -165,8 +87,8 @@ namespace Gabriels.CRM.LeadManagement
                 {
                     priceMax = 999000000;
                 }
-
-                IEnumerable<Dictionary<string, string>> eneResult = EndecaUtility.GetBrokerFilteredListings(EndecaBrokerId, refinements, Parameters.GetString("keyword"), priceMin, priceMax, new List<string>
+                
+                IEnumerable<Dictionary<string, string>> eneResult = EndecaUtility.GetFilteredListings(Website.IdWebsite , refinements, Parameters.GetString("keyword"), priceMin, priceMax, new List<string>
                                                                  {
                                                                      "PropertyThumbnail",
                                                                      "RecordType",
@@ -210,7 +132,7 @@ namespace Gabriels.CRM.LeadManagement
             catch (Exception ex)
             {
                 ExceptionLogger.LogException(
-                    new CRMException(String.Format("ListingController GetBrokerFitleredListings {0}", EndecaBrokerId), ex));
+                    new CRMException(String.Format("ListingController GetFitleredListings {0}", Website.IdWebsite.ToString()), ex));
             }
 
             return listings;

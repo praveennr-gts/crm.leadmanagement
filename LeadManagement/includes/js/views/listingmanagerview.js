@@ -250,7 +250,10 @@ define(["uimanager", "api", "modals/filter-listings", "config", "backbone"], fun
                 arrCampaignNameParts.push(displayFilters["pricemin"] + "-" + displayFilters["pricemax"]);
             if (displayFilters["channel"] != "")
                 arrCampaignNameParts.push(displayFilters["channel"]);
-
+            if (displayFilters["openhouse"] != "")
+                arrCampaignNameParts.push(displayFilters["openhouse"]);
+            if (displayFilters["brokerlistings"] != "")
+                arrCampaignNameParts.push(displayFilters["brokerlistings"]);
 
             $("#frm_saveCampaign input[name='name']").attr("value", arrCampaignNameParts.join(" / "));
             if ($("#saveCampaignFilters").html() != "") {

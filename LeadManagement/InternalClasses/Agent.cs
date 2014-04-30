@@ -46,11 +46,7 @@ namespace Gabriels.CRM.LeadManagement
         {
             return LeadController.GetLeadsByAgentId(this.IdUser, this.IdAccountGroup, Mode, IdLeads);
         }
-        public override List<Listing> GetFilteredListings(ActionParams Parameters)
-        {
-            return ListingController.GetAgentFilteredListings(this.LoginUserEndecaId, this.Website, Parameters);
-        }
-
+        
         protected override List<AgentInfo> GetAgents()
         {
             List<AgentInfo> _agents = new List<AgentInfo>();
