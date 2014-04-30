@@ -243,6 +243,7 @@ define(["mustache", "uimanager", "api", "mobile", "backbone"], function (Mustach
 
         },
         loadPortfolioUsers: function (modal, offset) {
+            //TODO: need to pass pagination calculation and use it in template
             api.getPortfolioUsers({ recordoffset: offset }, function (data) {
                 //THIS IS THE WAY TO USE PAGINATION ON THE MODAL
                 var users = data || [];
@@ -289,14 +290,6 @@ define(["mustache", "uimanager", "api", "mobile", "backbone"], function (Mustach
 
                 //TODO: calculate properly offset for the last page - 
                 //TODO: disable the buttons if offset == 0 or if offset is the last page
-
-//                if (page == "next") {
-//                    paginateButton.data("offset", pageoffset + 10);
-//                    //TODO: find the prev button as well
-//                } else {
-//                    paginateButton.data("offset", pageoffset - 10);
-//                    //TODO: find the next button as well
-//                }
 
                 this.loadPortfolioUsers(modal, pageoffset+10);
 
