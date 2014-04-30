@@ -1,4 +1,4 @@
-define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mobile) {
+define(["mustache", "uimanager", "api", "mobile", "backbone"], function (Mustache, UIManager, api, mobile) {
 
     function loadRowData(nRow, aData) {
         //TODO: Refactor Into NavigateManager
@@ -242,15 +242,23 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
             });
 
         },
-        initMyPortfolio: function () {
-            api.getPortfolioUsers({ recordoffset: 0 }, function (data) {
+        loadPortfolioUsers: function (modal, offset) {
+            api.getPortfolioUsers({ recordoffset: offset }, function (data) {
+                //THIS IS THE WAY TO USE PAGINATION ON THE MODAL
                 var users = data || [];
                 var showUsers = users.length == 0 ? false : true;
+                var template = "#tpl_portfolio_users";
 
-                UIManager.loadModal('modal-portfolio-users', { User: users, showUsers: showUsers });
+                var html = Mustache.render($(template).html(), { User: users, showUsers: showUsers });
+                modal.find("#myPortfolioUsers").html(html);
             });
         },
+        initMyPortfolio: function () {
+            var modal = UIManager.loadModal('modal-portfolio-users', {});
+            this.loadPortfolioUsers(modal, 0);
+        },
         showMyPortfolioUsers: function (e) {
+
             var modal = UIManager.getModal(
                         "modal-portfolio-users",
                         {},
@@ -265,24 +273,35 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
                         var idlead = result.Data.IdLead;
                         console.log(idlead);
                         //we need to disable button,
-                        $(e.target).attr("disabled","true" ).removeClass("btn-blue").addClass("btn-red").html("Converted!");
+                        $(e.target).attr("disabled", "true").removeClass("btn-blue").addClass("btn-red").html("Converted!");
                         $("#id_" + iduser).addClass("btn-lead-detail").data("id", idlead);
-                        
-                        //add the link to name
-                        //class="btn-lead-detail" data-id="{{IdLead}}" 
                     } else {
                         //ERROR - must handle properly
                     }
                 });
             });
-            modal.on("click", ".pagination", function (e) {
-
+            modal.on("click", ".pagination", $.proxy(function (e) {
                 var paginateButton = $(e.target);
                 var pageoffset = paginateButton.data("offset");
                 console.log(pageoffset);
-                //TODO: oh we need to turn part of the modal into script template - load it from there and reload from paging - TOMORROW
+                var page = paginateButton.data("page");
+                console.log(page);
 
-            });
+                //TODO: calculate properly offset for the last page - 
+                //TODO: disable the buttons if offset == 0 or if offset is the last page
+
+//                if (page == "next") {
+//                    paginateButton.data("offset", pageoffset + 10);
+//                    //TODO: find the prev button as well
+//                } else {
+//                    paginateButton.data("offset", pageoffset - 10);
+//                    //TODO: find the next button as well
+//                }
+
+                this.loadPortfolioUsers(modal, pageoffset+10);
+
+
+            }, this));
         },
 
         leadsToCSV: function (e) {

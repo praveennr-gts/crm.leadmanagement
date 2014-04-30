@@ -1,70 +1,20 @@
 ﻿<div class="modal fade" data-title="My Portfolio Users" >
-	<div class="modal-dialog">
-		<div class="modal-content">
-			<div class="modal-header">
-				<button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
-				<p id="modal-formLabel">My Portfolio Users</p>
-			</div>
-			<div class="modal-body">
-				<form class="form-horizontal fill-up separate-sections" enctype="multipart/form-data" >
-					<label>Check to convert portfolio user to lead. </label>
-				    <div id="myPortfolioUsers">
-				        {{#showUsers}}
-				        <table >
-				            <thead>
-				                <tr>
-				                    <th >Name</th>                                           
-				                    <th >Date Registered</th>
-				                    <th >My Portfolio</th>
-									<th >Action</th>
-				                </tr>
-				            </thead>
-				            <tbody>
-				                {{#User}}
-				                <tr class="datarow">
-				                    <td>
-				                        {{#IdLead}}
-											<a class="btn-lead-detail" data-id="{{IdLead}}" id="id_{{IdUser}}">{{Name}}</a>
-				                        {{/IdLead}}
-				                        {{^IdLead}}
-											<a id="id_{{IdUser}}">{{Name}}</a>
-										{{/IdLead}}
-				                    </td> 
-									<td>{{DateRegistered}}</td>                                          
-				                    <td>
-				                        <a href="#" class="tip" title="Saved Listings" >
-				                            <i class="icon-home blue"></i>{{SavedListingsCount}}
-				                        </a>
-				                        <a href="#" class="tip" title="Saved Searches" style="float:right;">
-				                            <i class="icon-search blue"></i>{{SavedSearchesCount}}
-				                        </a>
-										
-				                    </td>
-									<td>
-									     {{#IdLead}}
-											<button class="btn btn-red" data-user="{{IdUser}}" disabled = "disabled" style="margin: 10px 10px">Converted!</button>
-				                        {{/IdLead}}
-				                        {{^IdLead}}
-											<button class="btn btn-blue btn_convertToLead" data-user="{{IdUser}}" style="margin: 10px 10px">Convert To Lead</button>
-				                        {{/IdLead}}
-				                         
-				                    </td>
-				                </tr>
-				                {{/User}}
-				            </tbody>
-				        </table> 
-						<button class="btn btn-blue pagination" data-offset="0" data-page="prev" disabled = "disabled">Prev</button><button data-page="next" class="btn btn-blue pagination" data-offset="10">Next</button>
-				        {{/showUsers}}
-				        {{^showUsers}}
-						No Registered Users 
-						{{/showUsers}}
-				    </div>
-				</form>
-			</div>
-			<div class="modal-footer">
-				<button class="btn btn-default" data-dismiss="modal">Cancel</button>
-				<button class="btn btn-blue btn-submit">Close</button>
-			</div>
-			</div>
-	</div>
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
+                <p id="modal-formLabel">My Portfolio Users</p>
+            </div>
+            <div class="modal-body">
+                <form class="form-horizontal fill-up separate-sections" enctype="multipart/form-data" >
+                    <label>Check to convert portfolio user to lead. </label>
+                    <div id="myPortfolioUsers"></div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-default" data-dismiss="modal">Cancel</button>
+                <button class="btn btn-blue btn-submit">Close</button>
+            </div>
+        </div>
+    </div>
 </div>
