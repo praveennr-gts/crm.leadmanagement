@@ -75,6 +75,7 @@
         UpdateCampaignFrequency,
         UpdateCampaignName,
         UpdateEvent,
+        ConvertPortfolioUserToLead,
 
         GetSearchFilters,
         GetSuggest,

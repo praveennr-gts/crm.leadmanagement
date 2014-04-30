@@ -469,10 +469,15 @@ namespace Gabriels.CRM.LeadManagement
         {
             return ListingController.GetFilteredListings(this.Website, Parameters);
         }
-        public List<MyPortfolioUser> GetPortfolioUsers()
+        public List<MyPortfolioUser> GetPortfolioUsers(int RecordOffset = 0)
         {
-            return LeadController.GetPortfolioUser(Website, IdAccount, IdAccountGroup);
+            return LeadController.GetPortfolioUser(Website, IdAccount, IdAccountGroup, RecordOffset);
         }
+        public int ConvertPortfolioUserToLead(int IdUser)
+        {
+            return LeadController.ConvertPortfolioUserToLead(IdUser, Website, IdAccount, IdAccountGroup);
+        }
+
         public List<KeyValuePair<string, int>> GetLatestLeadCount(int Mode)
         {
             return LeadController.GetLatestLeadCount(IdAccount, IdAccountGroup, Mode, (UserType == UserType.Agent) ? IdUser : null);

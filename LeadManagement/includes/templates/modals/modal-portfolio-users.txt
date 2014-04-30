@@ -10,14 +10,13 @@
 					<label>Check to convert portfolio user to lead. </label>
 				    <div id="myPortfolioUsers">
 				        {{#showUsers}}
-				        <table>
+				        <table >
 				            <thead>
 				                <tr>
-				                    <th><i class="icon-star-empty" style="float:right; margin-right:12px"></i></th>
-				                    <th>Name</th>                                           
-				                    <th>Email</th>
-				                    <th>Phone</th>
-				                    <th>My Portfolio</th>
+				                    <th >Name</th>                                           
+				                    <th >Date Registered</th>
+				                    <th >My Portfolio</th>
+									<th >Action</th>
 				                </tr>
 				            </thead>
 				            <tbody>
@@ -25,36 +24,36 @@
 				                <tr class="datarow">
 				                    <td>
 				                        {{#IdLead}}
-											<input type="checkbox" class="btn_convertToLead" value="{{IdUser}}" checked disabled="disabled" />
+											<a class="btn-lead-detail" data-id="{{IdLead}}" id="id_{{IdUser}}">{{Name}}</a>
 				                        {{/IdLead}}
 				                        {{^IdLead}}
-											<input type="checkbox" class="btn_convertToLead" value="{{IdUser}}" id="user_{{IdUser}}" />
+											<a id="id_{{IdUser}}">{{Name}}</a>
+										{{/IdLead}}
+				                    </td> 
+									<td>{{DateRegistered}}</td>                                          
+				                    <td>
+				                        <a href="#" class="tip" title="Saved Listings" >
+				                            <i class="icon-home blue"></i>{{SavedListingsCount}}
+				                        </a>
+				                        <a href="#" class="tip" title="Saved Searches" style="float:right;">
+				                            <i class="icon-search blue"></i>{{SavedSearchesCount}}
+				                        </a>
+										
+				                    </td>
+									<td>
+									     {{#IdLead}}
+											<button class="btn btn-red" data-user="{{IdUser}}" disabled = "disabled" style="margin: 10px 10px">Converted!</button>
+				                        {{/IdLead}}
+				                        {{^IdLead}}
+											<button class="btn btn-blue btn_convertToLead" data-user="{{IdUser}}" style="margin: 10px 10px">Convert To Lead</button>
 				                        {{/IdLead}}
 				                         
 				                    </td>
-				                    <td>
-				                        {{#IdLead}}
-											<a class="btn-lead-detail" data-id="{{IdLead}}" >{{Name}}</a>
-				                        {{/IdLead}}
-				                        {{^IdLead}}
-											{{Name}}
-										{{/IdLead}}
-				                    </td>                                           
-				                    <td>{{Email}}</td>
-				                    <td>{{Phone}}</td>
-				                    <td>
-										<a href="#" class="tip" title="Saved Listings" >
-											<i class="icon-home blue"></i>{{SavedListingsCount}}
-										</a>
-										<a href="#" class="tip" title="Saved Searches" style="float:right;">
-											<i class="icon-search blue"></i>{{SavedSearchesCount}}
-										</a>
-										
-									</td>
 				                </tr>
 				                {{/User}}
 				            </tbody>
 				        </table> 
+						<button class="btn btn-blue pagination" data-offset="0" data-page="prev" disabled = "disabled">Prev</button><button data-page="next" class="btn btn-blue pagination" data-offset="10">Next</button>
 				        {{/showUsers}}
 				        {{^showUsers}}
 						No Registered Users 

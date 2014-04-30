@@ -559,7 +559,7 @@ namespace Gabriels.CRM.LeadManagement
            return childContacts;
        }
 
-       public static List<MyPortfolioUser> GetPortfolioUser(Website Website, int IdAccount, int IdAccountGroup, int PageOffcet)
+       public static List<MyPortfolioUser> GetPortfolioUser(Website Website, int IdAccount, int IdAccountGroup, int RecordOffset)
        {
            List<MyPortfolioUser> users = new List<MyPortfolioUser>();
            //TODO: procedure for getting registered users
@@ -575,7 +575,8 @@ namespace Gabriels.CRM.LeadManagement
                if (websiteUsers != null)
                {
                    users.AddRange(from DataRow record in websiteUsers.Tables[0].Rows select new MyPortfolioUser(record));
-
+                   int next = (users.Count - RecordOffset > 10) ? 10 : users.Count - 10;
+                   users = users.Skip(RecordOffset).Take(next).ToList();
                }
            }
            catch (Exception ex)
@@ -583,6 +584,34 @@ namespace Gabriels.CRM.LeadManagement
                ExceptionLogger.LogException(new CRMException(String.Format("Getting MyPortfolio users for IdWebsite:{0}; Url:{1}", Website.IdWebsite.ToString(), Website.WebsiteUrl), ex));
            }
            return users;
+       }
+       public static int ConvertPortfolioUserToLead(int IdUser, Website Website, int IdAccount, int IdAccountGroup)
+       {
+           int leadId = -1;
+           //TODO: procedure for getting registered users
+           SqlParameter[] parameters = new SqlParameter[]
+                                        {
+                                            new SqlParameter("@IdUser", IdUser),
+                                            new SqlParameter("@IdWebsite", Website.IdWebsite),
+                                            new SqlParameter("@IdAccount", IdAccount),
+                                            new SqlParameter("@IdAccountGroup", IdAccountGroup)
+                                        };
+           try
+           {
+               DataSet lead = DbHelperSQL.RunProcedure("usp_CRM_ConvertMyPortfolioUserToLead", parameters, "Lead");
+               if (lead != null)
+               {
+                   DataRow r = lead.Tables[0].Rows[0];
+                   leadId = Convert.ToInt32(r["IdLead"]);
+               }
+           }
+           catch (Exception ex)
+           {
+               ExceptionLogger.LogException(new CRMException(String.Format("ConvertPortfolioUserToLead:{0}", IdUser), ex));
+           }
+           return leadId;
+
+           
        }
     }
 

@@ -229,11 +229,24 @@ namespace LeadManagement.Includes.ajax
                 #region ViewAllPortfolioUsers
                 case PageAction.ViewAllPortfolioUsers:
                     {
-                        List<MyPortfolioUser> data = curLoginUser.GetPortfolioUsers();
+                        List<MyPortfolioUser> data = curLoginUser.GetPortfolioUsers(ActionParameters.GetInt("recordoffset"));
                         returnValue = LeadManagementHelper.Serialize(data.ToArray());
                         break;
                     }
                 #endregion
+                #region ConvertPortfolioUserToLead
+                case PageAction.ConvertPortfolioUserToLead:
+                    {
+                        int idLead = -1;
+                        if(ActionParameters.Exists("IdUser"))
+                        {
+                            idLead = curLoginUser.ConvertPortfolioUserToLead(ActionParameters.GetInt("IdUser"));
+                        }
+                        returnValue = LeadManagementHelper.Serialize((idLead > 0) ? new ProcessActionResult { Status = true, Message = "", Data = new {IdLead=idLead} } : new ProcessActionResult { Status = false, Message = "Error", Data = null });
+                        break;
+                    }
+
+                    #endregion
 
             }
 

@@ -243,9 +243,10 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
 
         },
         initMyPortfolio: function () {
-            api.getPortfolioUsers({}, function (data) {
+            api.getPortfolioUsers({ recordoffset: 0 }, function (data) {
                 var users = data || [];
                 var showUsers = users.length == 0 ? false : true;
+
                 UIManager.loadModal('modal-portfolio-users', { User: users, showUsers: showUsers });
             });
         },
@@ -257,7 +258,33 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
                             modal.modal("hide");
                         }).modal("show");
             modal.on("click", ".btn-lead-detail", this.navigateToDetail);
+            modal.on("click", ".btn_convertToLead", function (e) {
+                var iduser = $(e.target).data("user");
+                api.convertToLead({ iduser: iduser }, function (result) {
+                    if (result.Status) {
+                        var idlead = result.Data.IdLead;
+                        console.log(idlead);
+                        //we need to disable button,
+                        $(e.target).attr("disabled","true" ).removeClass("btn-blue").addClass("btn-red").html("Converted!");
+                        $("#id_" + iduser).addClass("btn-lead-detail").data("id", idlead);
+                        
+                        //add the link to name
+                        //class="btn-lead-detail" data-id="{{IdLead}}" 
+                    } else {
+                        //ERROR - must handle properly
+                    }
+                });
+            });
+            modal.on("click", ".pagination", function (e) {
+
+                var paginateButton = $(e.target);
+                var pageoffset = paginateButton.data("offset");
+                console.log(pageoffset);
+                //TODO: oh we need to turn part of the modal into script template - load it from there and reload from paging - TOMORROW
+
+            });
         },
+
         leadsToCSV: function (e) {
             //TODO - how to make sure its only one iframe appended (for iphone)
             $("<iframe/>").attr({
