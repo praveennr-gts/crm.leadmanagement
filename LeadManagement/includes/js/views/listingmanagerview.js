@@ -233,9 +233,10 @@ define(["uimanager", "api", "modals/filter-listings", "config", "backbone"], fun
                 if (displayFilters[key] != "" && displayFilters[key] != "$0" && displayFilters[key] != "$Max") {
 
                     var ele = $("<a />").data("filter", key).addClass("filter label label-blue").attr("href", "javascript:void(0)").html("<i class='icon-remove'></i> ");
-                    ele.append($('<span>' + key.toUpperCase() + ":" + displayFilters[key] + '</span>'));
+                    ele.append($('<span>' + (key.toUpperCase() == "DATASOURCETYPE" ? "LISTINGS" : key.toUpperCase()) + ":" + displayFilters[key] + '</span>'));
                     $("#filters").append(ele);
-                    $("#saveCampaignFilters").append($('<span>' + key.toUpperCase() + ":" + displayFilters[key] + '</span>').addClass("filter label label-blue"));
+
+                    $("#saveCampaignFilters").append($('<span>' + (key.toUpperCase() == "DATASOURCETYPE" ? "LISTINGS" : key.toUpperCase()) + ":" + displayFilters[key] + '</span>').addClass("filter label label-blue"));
                 }
             }
 
