@@ -51,6 +51,7 @@
         renderBrowser: function (options) {
             var loadEventData = $.proxy(this.loadEventData, this);
             var formatTime = $.proxy(this.formatTime, this);
+            var changeTime = $.proxy(this.changeTime, this);
             var setAllDay = { "N": false, "Y": true };
 
             this.$el.html(UIManager.getTemplate({ template: "calendarmanager", data: options }));
@@ -114,28 +115,13 @@
 
                         modal.modal("show");
                     },
-                    eventResize: function (event, dayDelta, minuteDelta, revertFunc, jsEvent, ui, view) {
-                        var fomrData, isAllDay;
-                        var title = event.title;
-                        var description = $.trim(event.description) || "";
-                        var startdate = $.fullCalendar.formatDate(event.start, "M/d/yyyy h:mm:ss TT");
-                        var enddate = $.fullCalendar.formatDate(event.end, "M/d/yyyy h:mm:ss TT");
-                        var idlead = event.idlead || "";
-                        var isprivate = event.isprivate;
-                        var isallday = event.allDay;
-                        var starttime = formatTime(startdate);
-                        var endtime = formatTime(enddate);
-
-                        if (isallday) isAllDay = "Y";
-                        else isAllDay = "N";
-                        formData = { "title": title, "description": description, "startDate": startdate, "endDate": enddate, "idLead": idlead, "isPrivate": isprivate, "isAllDay": isAllDay };
-                        console.log(formData);
-
-                        api.editCalendarEvent(formData, function (result) {
-                            UIManager.promptResult(result, "Edit time");
-                            loadEventData();
-                        });
+                    eventResize: function (event) {
+                        changeTime(event);
+                    },
+                    eventDrop: function (event) {
+                        changeTime(event);
                     }
+
                 });
 
                 this.oldSource = sourceArr;
@@ -218,6 +204,28 @@
             if (parseInt(time[1]) < 30) time[1] = "00";
             else time[1] = "30"
             return time[0] + ":" + time[1] + " " + arr[2];
+        },
+
+        changeTime: function (event) {
+            var loadEventData = $.proxy(this.loadEventData, this);
+            var fomrData, isAllDay;
+            var title = event.title;
+            var description = $.trim(event.description) || "";
+            var startdate = $.fullCalendar.formatDate(event.start, "M/d/yyyy h:mm:ss TT");
+            var enddate = $.fullCalendar.formatDate(event.end, "M/d/yyyy h:mm:ss TT");
+            var idlead = event.idlead || "";
+            var isprivate = event.isprivate;
+            var isallday = event.allDay;
+
+            if (isallday) isAllDay = "Y";
+            else isAllDay = "N";
+            formData = { "title": title, "description": description, "startDate": startdate, "endDate": enddate, "idLead": idlead, "isPrivate": isprivate, "isAllDay": isAllDay };
+            console.log(formData);
+
+            api.editCalendarEvent(formData, function (result) {
+                UIManager.promptResult(result, "Edit time");
+                loadEventData();
+            });
         }
 
     });
