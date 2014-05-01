@@ -147,9 +147,7 @@ define(["mustache", "uimanager", "api", "mobile", "backbone"], function (Mustach
 
 
             $("#myLeads .table-header").append('<div id="agents" class="clearfix"><label>Agent Name:</label></div>');
-            $("#agents").append(this.loadAgentSelect());
-            $("select.chzn-select").select2();
-            $("select.chzn-select").select2("val", "");
+            this.loadAgentSelect();
 
             $("#agents").on('change.toggleAgents', 'select', function (e) {
                 var index = $(this).val();
@@ -291,7 +289,7 @@ define(["mustache", "uimanager", "api", "mobile", "backbone"], function (Mustach
                 //TODO: calculate properly offset for the last page - 
                 //TODO: disable the buttons if offset == 0 or if offset is the last page
 
-                this.loadPortfolioUsers(modal, pageoffset+10);
+                this.loadPortfolioUsers(modal, pageoffset + 10);
 
 
             }, this));
@@ -329,6 +327,8 @@ define(["mustache", "uimanager", "api", "mobile", "backbone"], function (Mustach
                 });
                 $("#agents").append(r + '<option value="">All</option></select>');
             });
+            UIManager.formatView(this);
+            $("#agents").find("select.chzn-select").select2("val", "");
         },
 
         navigateToDetail: function (e) {
