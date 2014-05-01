@@ -169,8 +169,8 @@
                         }
                     });
 
-            table.on("click.toggleStatus", ".btn-campaign-toggle", function (e) {
-                var ele = $(e.target);
+            table.on("click.toggleStatus", ".btn-campaign-toggle", function () {
+                var ele = $(this);
                 var id = ele.closest("tr").data("id");
                 var active = ele.closest("tr").data("active");
                 var params = $.extend({}, { idcampaign: id, status: (!active), campaigntype: campaigntype });
@@ -193,8 +193,8 @@
                 });
             });
 
-            table.on("click.toggleStatus", ".btn-campaign-reset-toggle", function (e) {
-                var ele = $(e.target);
+            table.on("click.toggleStatus", ".btn-campaign-reset-toggle", function () {
+                var ele = $(this);
                 var id = ele.closest("tr").data("id");
                 var active = ele.closest("tr").data("active");
                 var dateUnsubscribed = ele.closest("tr").data("dateunsubscribed");
