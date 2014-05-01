@@ -186,7 +186,7 @@
                         ele.closest("tr").data("active", !active);
                         var statusText = (active) ? "Inactive" : "Active";
                         ele.closest("tr").find("td:nth-last-child(2)").text(statusText);
-                        ele.tooltip("destroy").tooltip();
+                        //ele.tooltip("destroy").tooltip();
                     } else {
                         UIManager.promptResult({ Status: false }, "Error Updating Campaign Status");
                     }
