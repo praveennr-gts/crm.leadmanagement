@@ -359,7 +359,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
                 case ActivityTypeEnum.REASSIGNLEAD:
                     modal = UIManager.getModal(
                         "modal-reassign",
-                        { "idagent": idAgent },
+                        { "idagent": idAgent, Comments:"" },
                         function (formData, modalComplete) {
                             api.reassignLead(idLead, formData, function (result) {
                                 modalComplete(result);

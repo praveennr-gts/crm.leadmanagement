@@ -357,12 +357,13 @@ namespace Gabriels.CRM.LeadManagement
            return idLead;
        }
       
-       public static bool ReassignAgentLead(int IdLead, string IdAgent)
+       public static bool ReassignAgentLead(int IdLead, string IdAgent, string Comments)
         {
             SqlParameter[] parameters = new SqlParameter[]
                                         {
                                             new SqlParameter("@IdLead", IdLead),
-                                            new SqlParameter("@IdAgent", IdAgent)
+                                            new SqlParameter("@IdAgent", IdAgent),
+                                            new SqlParameter( "@Comments", Comments)
                                         };
             try
             {

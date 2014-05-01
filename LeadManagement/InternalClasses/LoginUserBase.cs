@@ -119,13 +119,11 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region Methods
-        #region ProcessAction
-
         public List<CalendarEvent> GetCalendarEvents()
         {
             return CalendarController.GetEvents(IdAccountGroup, IdAccount, (UserType == UserType.Agent) ? IdUser : null);
         }
-
+        #region ProcessAction
         public ProcessActionResult ProcessAction(PageAction Action, ActionParams Parameters)
         {
             try
@@ -337,7 +335,7 @@ namespace Gabriels.CRM.LeadManagement
                         if (UserType == UserType.Agent)
                             return new ProcessActionResult() { Status = false, Message = "UnauthorizedAction" };
 
-                        status = LeadController.ReassignAgentLead(Parameters.GetInt("idlead"), Parameters.GetString("idagent"));
+                        status = LeadController.ReassignAgentLead(Parameters.GetInt("idlead"), Parameters.GetString("idagent"), Parameters.GetString("comments"));
                         message = (status) ? "" : "Error Reassinging the Lead";
                         return new ProcessActionResult { Status = status, Message = message, Data = GetLead(Parameters.GetInt("idlead")) };
                     #endregion

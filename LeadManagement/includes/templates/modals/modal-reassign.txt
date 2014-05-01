@@ -9,14 +9,19 @@
                 <form class="form-horizontal fill-up separate-sections" >
                     <div>
                         <label>Agent:</label>
-                        <select class="chzn-select" name="idagent" >
-                            {{#agents}}
-                            <option value="{{Key}}">
-                              {{Value}}
-                            </option>
-                            {{/agents}}
-                        </select>
+                    <select class="chzn-select" name="idagent" >
+                        {{#agents}}
+                        <option value="{{Key}}">
+                            {{Value}}
+                        </option>
+                        {{/agents}}
+                    </select>
+					</div>
+                    <div>
+                        <label>Comments:</label>
+                        <textarea rows="6" name="Comments" class="textarea" data-prompt-position="topLeft" />
                     </div>
+
                 </form>
             </div>
             <div class="modal-footer">
