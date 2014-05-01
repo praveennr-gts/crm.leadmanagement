@@ -344,7 +344,7 @@ namespace Gabriels.CRM.LeadCore.Utilities
                 NavRecordStructureExpr = String.Format("collection()/record[RecordType=\"L\" and IdClient={0}]", IdWebsite.ToString()),
                 NavDescriptors = new DimValIdList(),
                 NavRangeFilters = new RangeFilterList(),
-                NavNumERecs = 500
+                NavNumERecs = 100
             };
             //that will create a navigation query?
             if (Refinements != null && Refinements.Any())
