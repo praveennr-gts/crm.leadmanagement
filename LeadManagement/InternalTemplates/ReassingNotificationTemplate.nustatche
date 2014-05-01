@@ -4,6 +4,13 @@
   <p style="margin-bottom:10px;margin-top:10px;">
      Dear {{AgentName}}! <br/>
 	 A new lead has be reassigned to you! <br/> 
+  </p>
+  <p>
+    {{#Comments}}
+      Comments: {{Comments}}
+    {{/Comments}}
+  </p>
+  <p>  
 	 Lead Details: 
 	 <ul>
 	 <li>Name - {{LeadName}}</li>

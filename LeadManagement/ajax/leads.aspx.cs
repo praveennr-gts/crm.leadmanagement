@@ -209,11 +209,11 @@ namespace LeadManagement.Includes.ajax
                         }
                         if(sendNotification && actionResult.Status)
                         {
-                           
+                            string comments = ActionParameters.GetString("comments");
                            AgentInfo agentInfo =
                                      LeadManagementHelper.AgentLookupById(curLoginUser.Agents, ActionParameters.GetString("idagent"));
 
-                           SendNotificationEmail(lead, agentInfo);
+                           SendNotificationEmail(lead, agentInfo, comments);
 
                         }
                         returnValue = LeadManagementHelper.Serialize(actionResult);
@@ -287,7 +287,7 @@ namespace LeadManagement.Includes.ajax
             Response.Write(returnValue);
         }
 
-        private void SendNotificationEmail(Lead Lead, AgentInfo Agent)
+        private void SendNotificationEmail(Lead Lead, AgentInfo Agent, string Comments)
         {
             Dictionary<string, object> renderData = new Dictionary<string, object>
                                                         {
@@ -295,7 +295,8 @@ namespace LeadManagement.Includes.ajax
                                                             {"Reassign", true},
                                                             {"LeadName", Lead.Name},
                                                             {"LeadPhone", Lead.Phone},
-                                                            {"LeadEmail", Lead.Email}
+                                                            {"LeadEmail", Lead.Email},
+                                                            {"Comments", Comments }
                                                         };
 
             string message =
