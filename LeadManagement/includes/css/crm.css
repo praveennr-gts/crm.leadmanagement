@@ -157,9 +157,9 @@
 #leadStatus > label { float: left; margin-right: 18px; }
 #leadStatus > div { float: left; }
 
-#agents { float: left; height: 33px; line-height: 33px; }
+#agents { float: left; height: 33px; line-height: 33px; min-width: 300px;}
 #agents > label { float: left; margin-right: 18px; }
-#agents > div { width: auto !important; min-width: 150px; }
+#agents > div { width: auto important!; min-width: 150px; max-width: 200px;}
 
 .wizard-card .reci-type { width: 200px; }
 .wizard-card .reci-type label {cursor: pointer }

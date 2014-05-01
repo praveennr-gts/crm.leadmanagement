@@ -326,9 +326,9 @@ define(["mustache", "uimanager", "api", "mobile", "backbone"], function (Mustach
                     r += '<option value="' + ele.Value + '">' + ele.Value + '</option>';
                 });
                 $("#agents").append(r + '<option value="">All</option></select>');
-            });
-            UIManager.formatView(this);
-            $("#agents").find("select.chzn-select").select2("val", "");
+                $("#agents").find("select.chzn-select").select2();
+                $("#agents").find("select.chzn-select").select2("val", "");
+            });           
         },
 
         navigateToDetail: function (e) {
