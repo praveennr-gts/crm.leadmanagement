@@ -191,7 +191,8 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
         },
 
         deleteLead: function () {
-            modal = UIManager.loadModal('modal-delete-lead', { "title": "Delete Lead", idcontact: this.leadContext.IdContact }, {},
+            var title = config.allowChildContactsPerAccount ? "Delete Account" : "Delete Lead";
+            modal = UIManager.loadModal('modal-delete-lead', { "title": title, idcontact: this.leadContext.IdContact }, {},
                 $.proxy(function (formData, modalComplete) {
                     api.deleteLead($.extend({}, formData, { idlead: this.idLead }), function (result) {
                         modalComplete(result);
@@ -251,7 +252,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
                     return item.Type != 40;
                 });
                 result.ContactsCount = result.ChildContacts.length;
-                var title =(config.allowChildContactsPerAccount) ? "Account Detail":"Lead Detail";
+                var title = (config.allowChildContactsPerAccount) ? "Account Detail" : "Lead Detail";
                 if (result.Valid) {
                     result = $.extend({ title: title }, result, config,
                             { wrapped: function () {
