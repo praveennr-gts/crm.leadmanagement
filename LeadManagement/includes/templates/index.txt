@@ -49,6 +49,7 @@
             });
     			} else {
             require(["views/masterview", "config"], function (View, config) {
+                
               var options = $.extend({}, {{{options}}}, config);
               var view = new View(options);
             });

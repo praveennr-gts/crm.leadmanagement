@@ -207,7 +207,8 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
 
         initLeadAction: function () {
             api.getAgents(function (result) {
-                UIManager.loadModal('modal-reassign', { "title": "Reassign Leads", "agents": result });
+                var title = config.allowChildContactsPerAccount ? "Reassign Account" : "Reassign Lead";
+                UIManager.loadModal('modal-reassign', { "title": title, "agents": result });
             });
 
             //save in cache and return - one sync call will be made to get leadstatus
@@ -250,9 +251,9 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
                     return item.Type != 40;
                 });
                 result.ContactsCount = result.ChildContacts.length;
-
+                var title =(config.allowChildContactsPerAccount) ? "Account Detail":"Lead Detail";
                 if (result.Valid) {
-                    result = $.extend({}, result, config,
+                    result = $.extend({ title: title }, result, config,
                             { wrapped: function () {
                                 return function (text, render) {
                                     var text = render(text);

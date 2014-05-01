@@ -1,7 +1,7 @@
 ﻿<!--User Info -->
 <div class="box">
     <div class="box-header">
-        <span class="title">Lead Details</span>
+        <span class="title">{{title}}</span>
     </div>
     <div class="box-content">
         <div id="detailLead">

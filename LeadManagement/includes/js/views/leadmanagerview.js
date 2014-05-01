@@ -1,4 +1,4 @@
-define(["mustache", "uimanager", "api", "mobile", "backbone"], function (Mustache, UIManager, api, mobile) {
+define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], function (Mustache, UIManager, api, mobile, config) {
 
     function loadRowData(nRow, aData) {
         //TODO: Refactor Into NavigateManager
@@ -200,7 +200,8 @@ define(["mustache", "uimanager", "api", "mobile", "backbone"], function (Mustach
                     $("#lbl_count").html(aiDisplay.length);
                 }
             });
-            UIManager.loadModal('modal-lead', { "title": "Add Lead", "leadstatus": api.getLeadStatus() });
+            var title = (config.allowChildContactsPerAccount) ? "Add Account" : "Add Lead";
+            UIManager.loadModal('modal-lead', { "title": title, "leadstatus": api.getLeadStatus() });
 
             $("#myLeads .table-header").append('<div id="leadStatus" class="clearfix"><label>Status:</label></div>').addClass("clearfix");
             $("#leadStatus").append(this.loadSelect()).find(".title").hide();
@@ -394,9 +395,11 @@ define(["mustache", "uimanager", "api", "mobile", "backbone"], function (Mustach
         },
         initLeadAction: function () {
             this.getAgentsWithCallback(function (agents) {
-                UIManager.loadModal('modal-reassign', { "title": "Reassign Leads", "agents": agents });
+                var title = config.allowChildContactsPerAccount ? "Reassign Account" : "Reassign Lead";
+                UIManager.loadModal('modal-reassign', { "title": title, "agents": agents });
             });
-            UIManager.loadModal('modal-lead', { "title": "Add Lead", "leadstatus": api.getLeadStatus() });
+            var title = (config.allowChildContactsPerAccount) ? "Add Account" : "Add Lead";
+            UIManager.loadModal('modal-lead', { "title": title, "leadstatus": api.getLeadStatus() });
         },
 
         makeCall: function (e) {

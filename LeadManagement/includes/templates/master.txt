@@ -67,7 +67,15 @@
             <span class="glow"></span>
             <a data-ref="leadmanager">
                 <i class="icon-user icon-2x"></i>
-                <span>Leads</span>
+                <span>
+                    {{#allowChildContactsPerAccount}}
+						Accounts
+					{{/allowChildContactsPerAccount}}
+					 {{^allowChildContactsPerAccount}}
+						Leads
+					{{/allowChildContactsPerAccount}}
+                </span>
+				
             </a>
         </li>
         <li>
