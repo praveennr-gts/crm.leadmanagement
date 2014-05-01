@@ -171,8 +171,8 @@
 				                {{/User}}
 				            </tbody>
 				        </table> 
-						<button class="btn btn-blue pagination" data-offset="0" data-page="prev" disabled = "disabled"> Prev </button>
-						<button data-page="next" class="btn btn-blue pagination" data-offset="10"> Next </button>
+						<button class="btn btn-blue pagination-prev"> Prev </button>
+						<button data-page="next" class="btn btn-blue pagination-next"> Next </button>
 				        {{/showUsers}}
 				        {{^showUsers}}
 						No Registered Users 

@@ -254,16 +254,34 @@ define(["mustache", "uimanager", "api", "mobile", "backbone"], function (Mustach
         },
         initMyPortfolio: function () {
             var modal = UIManager.loadModal('modal-portfolio-users', {});
-            this.loadPortfolioUsers(modal, 0);
-        },
-        showMyPortfolioUsers: function (e) {
 
-            var modal = UIManager.getModal(
-                        "modal-portfolio-users",
-                        {},
-                        function (formData, modalComplete) {
-                            modal.modal("hide");
-                        }).modal("show");
+            var pagination = new function () {
+                var pageoffset = 0;
+
+                function nextPage() {
+                    pageoffset += 10;
+                    return pageoffset;
+                }
+
+                function prevPage() {
+                    pageoffset -= 10;
+                    return pageoffset;
+                }
+
+                function reset() {
+                    pageoffset = 0;
+                    return pageoffset;
+                }
+
+                return {
+                    nextPage: nextPage,
+                    prevPage: prevPage,
+                    reset: reset
+                };
+            };
+
+            modal.pagination = pagination;
+
             modal.on("click", ".btn-lead-detail", this.navigateToDetail);
             modal.on("click", ".btn_convertToLead", function (e) {
                 var iduser = $(e.target).data("user");
@@ -279,20 +297,28 @@ define(["mustache", "uimanager", "api", "mobile", "backbone"], function (Mustach
                     }
                 });
             });
-            modal.on("click", ".pagination", $.proxy(function (e) {
-                var paginateButton = $(e.target);
-                var pageoffset = paginateButton.data("offset");
-                console.log(pageoffset);
-                var page = paginateButton.data("page");
-                console.log(page);
 
-                //TODO: calculate properly offset for the last page - 
-                //TODO: disable the buttons if offset == 0 or if offset is the last page
+            var fnLoadPortfolioUsers = $.proxy(this.loadPortfolioUsers, this);
 
-                this.loadPortfolioUsers(modal, pageoffset + 10);
+            modal.on("click", ".pagination-prev", function () {
+                fnLoadPortfolioUsers(modal, pagination.prevPage());
+            });
 
+            modal.on("click", ".pagination-next", function () {
+                fnLoadPortfolioUsers(modal, pagination.nextPage());
+            });
+        },
 
-            }, this));
+        showMyPortfolioUsers: function (e) {
+
+            var modal = UIManager.getModal(
+                        "modal-portfolio-users",
+                        {},
+                        function (formData, modalComplete) {
+                            modal.modal("hide");
+                        }).modal("show");
+            
+            this.loadPortfolioUsers(modal, modal.pagination.reset());
         },
 
         leadsToCSV: function (e) {
