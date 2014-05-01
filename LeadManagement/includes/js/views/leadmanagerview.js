@@ -242,14 +242,26 @@ define(["mustache", "uimanager", "api", "mobile", "backbone"], function (Mustach
         },
         loadPortfolioUsers: function (modal, offset) {
             //TODO: need to pass pagination calculation and use it in template
-            api.getPortfolioUsers({ recordoffset: offset }, function (data) {
-                //THIS IS THE WAY TO USE PAGINATION ON THE MODAL
-                var users = data || [];
-                var showUsers = users.length == 0 ? false : true;
-                var template = "#tpl_portfolio_users";
+            api.getPortfolioUsers({ recordoffset: offset }, function (result) {
+                var users = result.Data.Users || [];
+                var showUsers = result.Data.TotalCount.length == 0 ? false : true;
 
+                var template = "#tpl_portfolio_users";
                 var html = Mustache.render($(template).html(), { User: users, showUsers: showUsers });
                 modal.find("#myPortfolioUsers").html(html);
+                //make sure the pagination is disabled for first and last pages 
+
+                if (result.Data.FirstPage) {
+                    modal.find(".pagination-prev").addClass("disabled");
+                } else {
+                    modal.find(".pagination-prev").removeClass("disabled");
+                }
+
+                if (result.Data.LastPage) {
+                    modal.find(".pagination-next").addClass("disabled");
+                } else {
+                    modal.find(".pagination-next").removeClass("disabled");
+                }
             });
         },
         initMyPortfolio: function () {
@@ -257,7 +269,6 @@ define(["mustache", "uimanager", "api", "mobile", "backbone"], function (Mustach
 
             var pagination = new function () {
                 var pageoffset = 0;
-
                 function nextPage() {
                     pageoffset += 10;
                     return pageoffset;
@@ -294,6 +305,7 @@ define(["mustache", "uimanager", "api", "mobile", "backbone"], function (Mustach
                         $("#id_" + iduser).addClass("btn-lead-detail").data("id", idlead);
                     } else {
                         //ERROR - must handle properly
+                        $(e.target).html("Error!");
                     }
                 });
             });
@@ -302,10 +314,18 @@ define(["mustache", "uimanager", "api", "mobile", "backbone"], function (Mustach
 
             modal.on("click", ".pagination-prev", function () {
                 fnLoadPortfolioUsers(modal, pagination.prevPage());
+                if (modal.pagination.firstPage) {
+                    //disable the button
+                    $(this).attr("disabled", true);
+                }
             });
 
             modal.on("click", ".pagination-next", function () {
                 fnLoadPortfolioUsers(modal, pagination.nextPage());
+                if (modal.pagination.lastPage) {
+                    //disable the button
+                    $(this).attr("disabled", true);
+                }
             });
         },
 
@@ -317,7 +337,6 @@ define(["mustache", "uimanager", "api", "mobile", "backbone"], function (Mustach
                         function (formData, modalComplete) {
                             modal.modal("hide");
                         }).modal("show");
-            
             this.loadPortfolioUsers(modal, modal.pagination.reset());
         },
 
@@ -354,7 +373,7 @@ define(["mustache", "uimanager", "api", "mobile", "backbone"], function (Mustach
                 $("#agents").append(r + '<option value="">All</option></select>');
                 $("#agents").find("select.chzn-select").select2();
                 $("#agents").find("select.chzn-select").select2("val", "");
-            });           
+            });
         },
 
         navigateToDetail: function (e) {

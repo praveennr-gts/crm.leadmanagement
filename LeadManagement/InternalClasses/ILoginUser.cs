@@ -22,7 +22,7 @@ namespace Gabriels.CRM.LeadManagement
         Configuration Configuration { get; }
 
         List<AgentInfo> Agents { get; }
-        List<MyPortfolioUser> GetPortfolioUsers(int RecordOffset = 0);
+        List<MyPortfolioUser> GetPortfolioUsers();
 
         int ConvertPortfolioUserToLead(int IdUser);
         List<Lead> GetLeads(int Mode = 1, string IdLeads = null);

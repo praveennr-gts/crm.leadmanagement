@@ -469,9 +469,9 @@ namespace Gabriels.CRM.LeadManagement
         {
             return ListingController.GetFilteredListings(this.Website, Parameters);
         }
-        public List<MyPortfolioUser> GetPortfolioUsers(int RecordOffset = 0)
+        public List<MyPortfolioUser> GetPortfolioUsers()
         {
-            return LeadController.GetPortfolioUser(Website, IdAccount, IdAccountGroup, RecordOffset);
+            return LeadController.GetPortfolioUser(Website, IdAccount, IdAccountGroup);
         }
         public int ConvertPortfolioUserToLead(int IdUser)
         {

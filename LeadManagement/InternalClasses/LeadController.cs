@@ -559,7 +559,7 @@ namespace Gabriels.CRM.LeadManagement
            return childContacts;
        }
 
-       public static List<MyPortfolioUser> GetPortfolioUser(Website Website, int IdAccount, int IdAccountGroup, int RecordOffset)
+       public static List<MyPortfolioUser> GetPortfolioUser(Website Website, int IdAccount, int IdAccountGroup)
        {
            List<MyPortfolioUser> users = new List<MyPortfolioUser>();
            //TODO: procedure for getting registered users
@@ -575,8 +575,7 @@ namespace Gabriels.CRM.LeadManagement
                if (websiteUsers != null)
                {
                    users.AddRange(from DataRow record in websiteUsers.Tables[0].Rows select new MyPortfolioUser(record));
-                   int next = (users.Count - RecordOffset > 10) ? 10 : users.Count - 10;
-                   users = users.Skip(RecordOffset).Take(next).ToList();
+                   
                }
            }
            catch (Exception ex)

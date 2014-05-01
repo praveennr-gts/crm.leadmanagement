@@ -229,8 +229,25 @@ namespace LeadManagement.Includes.ajax
                 #region ViewAllPortfolioUsers
                 case PageAction.ViewAllPortfolioUsers:
                     {
-                        List<MyPortfolioUser> data = curLoginUser.GetPortfolioUsers(ActionParameters.GetInt("recordoffset"));
-                        returnValue = LeadManagementHelper.Serialize(data.ToArray());
+                        List<MyPortfolioUser> users = curLoginUser.GetPortfolioUsers();
+                        int recordOffset = ActionParameters.GetInt("recordoffset");
+                        bool lastPage = (users.Count - recordOffset <= 10);
+                        int count = users.Count;
+                        int next = (!lastPage) ? 10 : users.Count - 10;
+                        users = users.Skip(recordOffset).Take(next).ToList();
+                        ProcessActionResult result = new ProcessActionResult
+                                                         {
+                                                             Status = true,
+                                                             Message = "",
+                                                             Data = new
+                                                                        {
+                                                                            Users = users.ToArray(), 
+                                                                            FirstPage = (recordOffset == 0), 
+                                                                            LastPage = lastPage, 
+                                                                            TotalCount = count
+                                                                        }
+                                                         };
+                        returnValue = LeadManagementHelper.Serialize(result);
                         break;
                     }
                 #endregion
