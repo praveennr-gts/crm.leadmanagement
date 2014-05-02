@@ -244,7 +244,7 @@
             var id = nRow.data("id");
             var idlead = nRow.data("idlead");
             var defaults = nRow.data("filters");
-            console.log($("#spinner_" + id));
+            //console.log($("#spinner_" + id));
             (new filter("Campaign Filters", defaults, $("#spinner_" + id), $("<i class='icon-spinner icon-spin'></i>"))).showModal(function (selectedFilters) {
 
                 var formDataFilters = {};

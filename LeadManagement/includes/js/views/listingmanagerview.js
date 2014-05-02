@@ -281,7 +281,7 @@ define(["uimanager", "api", "modals/filter-listings", "modals/drip-email", "conf
 
         initTools: function () {
             api.getLeads({ "mode": 0 }, $.proxy(function (result) {
-                console.log(result);
+                //console.log(result);
                 this.initSaveCampaignModal({ "leads": result, "title": "Save Campaign", showFilters: true });
                
             }, this));

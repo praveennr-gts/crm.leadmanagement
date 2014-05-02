@@ -1,4 +1,4 @@
-define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart", "backbone"], function (Mustache, UIManager, api, mobile, config, leadchart) {
+define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart","modals/drip-email", "backbone"], function (Mustache, UIManager, api, mobile, config, leadchart, dripEmail) {
     return Backbone.View.extend({
         el: "#mainContentView",
 
@@ -58,8 +58,15 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
             "click #btn_add_contact": "processContact",
             "click .listing-picker": "showListingPicker",
             "click #showall": "toggleShowAll",
-            "click .btn_detailCampaign": "navigateToCampaignDetail"
+            "click .btn_detailCampaign": "navigateToCampaignDetail",
+            "click #btn_drip": "dripEmailWizzard"
 
+        },
+        dripEmailWizzard: function (e) {
+           
+            if (!this.wizardDripEmail) this.wizardDripEmail = new dripEmail({});
+            //do we need to pass callback?
+            this.wizardDripEmail.showWizard();
         },
 
         initContactGroups: function () {

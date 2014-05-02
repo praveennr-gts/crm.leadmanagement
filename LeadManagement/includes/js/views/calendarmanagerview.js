@@ -58,7 +58,7 @@
             UIManager.formatView(this);
 
             api.getCalendarEvents({}, function (data) {
-                console.log(data);
+                //console.log(data);
                 var sourceArr = [];
                 $.each(data, function (i, l) {
                     sourceArr.push({ title: l.Title, start: l.StartDate, end: l.EndDate, allDay: setAllDay[l.isAllDay], description: l.Description, idlead: l.IdLead, isprivate: l.IsPrivate });
@@ -99,7 +99,7 @@
                                     function (formData, modalComplete) {
                                         if (!formData.isAllDay) { formData.isAllDay = "N" }
                                         formData = $.extend({}, formData, { "title": formData.eventTitle, "startDate": formData.date + " " + formData.startTime, "endDate": formData.date + " " + formData.endTime });
-                                        console.log(formData);
+                                        //console.log(formData);
 
                                         api.editCalendarEvent(formData, function (result) {
                                             modalComplete(result);
@@ -165,7 +165,7 @@
                         //formData.startTime = starttime[0] + ":00 " + starttime[1];
                         //formData.endTime = endtime[0] + ":00 " + endtime[1];
                         formData = $.extend({}, formData, { "title": formData.eventTitle, "startDate": formData.date + " " + formData.startTime, "endDate": formData.date + " " + formData.endTime });
-                        console.log(formData);
+                        //console.log(formData);
 
                         api.addCalendarEvent(formData, function (result) {
                             modalComplete(result);
@@ -220,7 +220,7 @@
             if (isallday) isAllDay = "Y";
             else isAllDay = "N";
             formData = { "title": title, "description": description, "startDate": startdate, "endDate": enddate, "idLead": idlead, "isPrivate": isprivate, "isAllDay": isAllDay };
-            console.log(formData);
+            //console.log(formData);
 
             api.editCalendarEvent(formData, function (result) {
                 UIManager.promptResult(result, "Edit time");

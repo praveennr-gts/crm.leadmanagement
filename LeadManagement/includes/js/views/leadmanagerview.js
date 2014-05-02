@@ -300,7 +300,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
                 api.convertToLead({ iduser: iduser }, function (result) {
                     if (result.Status) {
                         var idlead = result.Data.IdLead;
-                        console.log(idlead);
+                        //console.log(idlead);
                         //we need to disable button,
                         $(e.target).attr("disabled", "true").removeClass("btn-blue").addClass("btn-red").html("Converted!");
                         $("#id_" + iduser).addClass("btn-lead-detail").data("id", idlead);
@@ -456,7 +456,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
                     showChildContacts = (data.Data.length > 0) && (activitytype == ActivityTypeEnum.EMAILSENT || activitytype == ActivityTypeEnum.CALLED);
                 }
                 context = $.extend(context, { childContacts: data.Data, showChildContacts: showChildContacts });
-                console.log(context);
+                //console.log(context);
                 modal = modal || UIManager.loadModal(
                         'modal-activity',
                         context,
