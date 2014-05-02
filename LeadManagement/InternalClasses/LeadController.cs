@@ -60,9 +60,10 @@ namespace Gabriels.CRM.LeadManagement
                DataSet agentLeads = DbHelperSQL.RunProcedure("usp_CRM_GetSavedLeads", parameters, "Leads");
                if (agentLeads != null)
                {
-                   leads.AddRange(from DataRow record in agentLeads.Tables[0].Rows select new Lead(record));
+                   foreach (DataRow row in agentLeads.Tables[0].Rows) leads.Add(new Lead(row));
                }
-
+               // Limits added by Brian for GTS account
+               // leads.RemoveRange(1000, leads.Count - 1000);
            }
            catch (Exception ex)
            {
