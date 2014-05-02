@@ -1,4 +1,4 @@
-define(["uimanager", "api", "modals/filter-listings", "config", "backbone"], function (UIManager, api, filter, config) {
+define(["uimanager", "api", "modals/filter-listings", "modals/drip-email", "config", "backbone"], function (UIManager, api, filter, dripEmail, config) {
     return Backbone.View.extend({
         el: "#mainContentView",
 
@@ -11,7 +11,7 @@ define(["uimanager", "api", "modals/filter-listings", "config", "backbone"], fun
             this.listingsLookup = [];
 
             this.filter = null;
-
+            this.wizardDripEmail = null;
             this.templates = [{ id: 0, name: "Default" },
                                 { id: 1, name: "For Sale" },
                                 { id: 2, name: "For Rent" },
@@ -280,22 +280,26 @@ define(["uimanager", "api", "modals/filter-listings", "config", "backbone"], fun
         },
 
         initTools: function () {
-            //we are using proxy to be able to set the view's properties in the 
-            //callback wich otherwise will run in window's context and will have 
-            //no reference to the context of the view ('this' will no longer refer to 
-            //view but to the window object
-
-            api.getLeadsGroupsContacts({ "mode": 0 }, $.proxy(function (result) {
-                if (result.Status) {
-                    this.leads = result.Data.leads;
-                    this.groups = result.Data.groups;
-                    this.statusgroups = result.Data.statusgroups;
-                    this.initSaveCampaignModal({ "leads": this.leads, "title": "Save Campaign", showFilters: true });
-                    this.initDripEmailWizard({ "leads": this.leads, "groups": this.groups, statusgroups: this.statusgroups, templates: this.templates });
-                }
+            api.getLeads({ "mode": 0 }, $.proxy(function (result) {
+                console.log(result);
+                this.initSaveCampaignModal({ "leads": result, "title": "Save Campaign", showFilters: true });
+               
             }, this));
 
         },
+
+        //        initTools: function () {
+        //             api.getLeadsGroupsContacts({ "mode": 0 }, $.proxy(function (result) {
+        //                if (result.Status) {
+        //                    this.leads = result.Data.leads;
+        //                    this.groups = result.Data.groups;
+        //                    this.statusgroups = result.Data.statusgroups;
+        //                    this.initSaveCampaignModal({ "leads": this.leads, "title": "Save Campaign", showFilters: true });
+        //                    this.initDripEmailWizard({ "leads": this.leads, "groups": this.groups, statusgroups: this.statusgroups, templates: this.templates });
+        //                }
+        //            }, this));
+
+        //        },
         //FUNCTIONS RELATED TO SAVE CAMPAIGN
 
         initSaveCampaignModal: function (context) {
@@ -317,195 +321,18 @@ define(["uimanager", "api", "modals/filter-listings", "config", "backbone"], fun
             modal.modal("show");
         },
 
-        //FUNCTIONS RELATED TO DRIP EMAIL WIZARD
-        initDripEmailWizard: function (context) {
-
-            var wizardModal = UIManager.loadWizard("wizard-drip-email", context);
-            var recipientType = "lead";
-            var arrTitle = { "statusgroup": "Status Groups", "lead": "Leads", "group": "Contact Groups" };
-
-            wizardModal.on("submit", function (wizard) {
-                var form = $(".wizard-modal form");
-                var data = form.serializeObject();
-                var temp = data;
-                $.each(temp, function (key, value) {
-                    if (typeof (value) == "object")
-                        data[key] = value.join(",");
-                });
-                data = $.extend(data, { "idlistings": wizardModal.selectedListingIds.join(",") });
-
-                api.emailLeads(data, function (oResult) {
-                    if (oResult.Status) {
-                        wizard.submitSuccess();
-                        wizard.hideButtons();
-                        wizard.updateProgressBar(0);
-                    } else {
-                        wizard.submitFailure();
-                        wizard.hideButtons();
-                    }
-                    UIManager.promptResult(oResult, "drip email");
-
-                    wizard.reset();
-                    wizard.hide();
-                });
-            });
-
-
-            $.each(wizardModal.cards, function (ind, card) {
-                //return;
-                var errorlabel = card.el.find(".error");
-
-                card.on("validate", function (elecard) {
-                    //ok validation is here
-
-                    var result = true;
-                    var select;
-
-                    if (elecard.name == "recipients") {
-                        select = elecard.el.find("#" + recipientType).find("select");
-                    } else {
-                        select = elecard.el.find("select");
-                    }
-                    //for elements of the card that will not require validation
-                    if (select.length == 0 && errorlabel.length == 0) return true;
-
-                    var values = select.val();
-                    if (!values) {
-                        elecard.wizard.errorPopover($(errorlabel), $(errorlabel).data("prompt"));
-                        result = false;
-                    }
-
-                    return result;
-                });
-
-                card.el.find("select").on("change", function () {
-                    errorlabel.popover("destroy");
-                });
-
-
-            });
-
-            wizardModal.cards["type"].on("loaded", function (card) {
-                var cb = function (e) {
-                    $.each(card.wizard.el.find(".select-recipient"), function () {
-                        if (config.isMobile) {
-                            $(this).val("");
-                            $(this).uniform.update();
-                        } else
-                            $(this).select2("val", "");
-                    });
-
-                    var input = $(this).find("input");
-
-                    if (e.type != "ifChanged") {
-                        console.log("in condition");
-                        card.el.find("input").iCheck('uncheck');
-                        input.iCheck('check');
-                    }
-
-                    recipientType = input.val();
-                };
-
-                card.el.on("click", ".reci-type", cb);
-                card.el.on("ifChanged", ".reci-type", cb);
-            });
-
-            wizardModal.cards["recipients"].on("loaded", function (card) {
-                $.each(card.el.find(".select-recipient"), function (ind, ele) {
-                    $(ele).attr("multiple", (config.isMobile) ? false : true);
-                    if (config.isMobile) {
-                        $(ele).addClass("uniform").uniform();
-                        $(ele).prepend($("<option value=''>" + $(ele).data("placeholder") + "</option>"));
-                        $(ele).data("placeholder", "");
-                        $(ele).val("");
-                        $(this).uniform.update();
-                    } else {
-                        $(ele).select2({ placeholder: $(ele).data("placeholder") }).select2("val", "");
-                    }
-
-                });
-            });
-
-            wizardModal.cards["recipients"].on("selected", function (card) {
-                card.el.find('.recipient').hide();
-                card.el.find('h3.nav').text(arrTitle[recipientType]);
-                card.el.find('div[id="' + recipientType + '"]').show();
-            });
-
-            wizardModal.on("reset", function (wizard) {
-                $.each(wizard.cards, function (ind, card) {
-                    card.el.find(".error").popover("destroy");
-                });
-
-                $("#confirm").html("");
-                //this is to check the first radio button - why attr("checked", true); is not working ???
-                $('input[name=recipients]:first-child').trigger('click');
-                wizard.el.deserializeJSON({ idleads: "", idgroups: "", idstatusgroups: "", idtemplate: 0 });
-                if (config.isMobile) {
-                    $.uniform.update();
-                } else
-                    $(this).select2("val", "");
-
-                $("textarea[name='Comments']").val("");
-
-            });
-
-            wizardModal.cards["confirm"].on("selected", function (card) {
-
-                var selectedLeadIds = $("select[name='idleads']").val();
-
-                var selectedLeads = $.grep(wizardModal.leads, function (lead) {
-                    return (config.isMobile) ? (lead.IdLead.toString() == selectedLeadIds) :
-                    ($.inArray(lead.IdLead.toString(), selectedLeadIds) > -1);
-                });
-
-                var selectedGroupIds = $("select[name='idgroups']").val();
-                var selectedGroups = $.grep(wizardModal.groups, function (group) {
-                    return (config.isMobile) ? (group.IdGroup.toString() == selectedGroupIds) :
-                         ($.inArray(group.IdGroup.toString(), selectedGroupIds) > -1);
-                });
-
-                var selectedStatusIds = $("select[name='idstatusgroups']").val();
-                var selectedStatusGroups = $.grep(wizardModal.statusgroups, function (group) {
-                    return (config.isMobile) ? (group.IdStatusGroup.toString() == selectedStatusIds) :
-                         ($.inArray(group.IdStatusGroup.toString(), selectedStatusIds) > -1);
-                });
-
-                //                var selectedLeadIds = $("select[name='idleads']").val();
-                //                //TODO: uncomment for multiselect and coment the following after that line
-                //                //var selectedLeads = $.grep(wizardModal.leads, function (lead) { return ($.inArray(lead.IdLead.toString(), selectedLeadIds) > -1); });
-                //                var selectedLeads = $.grep(wizardModal.leads, function (lead) { return (lead.IdLead.toString() == selectedLeadIds); });
-
-                var selectedTemplate = $.grep(wizardModal.templates, function (item) { return item.id == $("select[name='idtemplate']").val(); });
-                var selectedListings = $.grep(wizardModal.listingsLookup, function (listing) { return ($.inArray(listing.IdListing, wizardModal.selectedListingIds) > -1); });
-                var message = $.trim($("textarea[name='comments']").val());
-
-
-                $("#confirm").html(UIManager.getTemplate({ path: "misc/", template: "confirmselected",
-                    data: { "listings": selectedListings,
-                        "leads": selectedLeads,
-                        "groups": selectedGroups,
-                        "statusgroups": selectedStatusGroups,
-                        "title": arrTitle[recipientType],
-                        "templates": selectedTemplate,
-                        "message": message
-                    }
-                }));
-            });
-        },
 
         dripEmailWizzard: function (e) {
             if (this.selectedListingIds.length == 0) return;
-            var wizard = UIManager.getWizard("wizard-drip-email");
-            //pass all settings to the wizard
-            wizard.leads = this.leads;
-            wizard.groups = this.groups;
-            wizard.statusgroups = this.statusgroups;
-            wizard.templates = this.templates;
-            wizard.listingsLookup = this.listingsLookup;
-            wizard.selectedListingIds = this.selectedListingIds;
-            wizard.recipientType = 'lead';
-            wizard.show();
+            var defaults = {
+                listingsLookup: this.listingsLookup,
+                selectedListingIds: this.selectedListingIds,
+                templates: this.templates
+            };
+            //we will add more options maybe cards configuration title and so on 
+            if (!this.wizardDripEmail) this.wizardDripEmail = new dripEmail(defaults);
+            //do we need to pass callback?
+            this.wizardDripEmail.showWizard();
         },
 
         toggleCheckAll: function (e) {

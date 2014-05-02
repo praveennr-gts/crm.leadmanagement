@@ -89,6 +89,7 @@
     <Content Include="Includes\js\libs\backbone.js" />
     <Content Include="Includes\js\libs\mustache.js" />
     <Content Include="Includes\js\libs\require.js" />
+    <Content Include="Includes\js\modals\drip-email.js" />
     <Content Include="Includes\js\modals\filter-listings.js" />
     <Content Include="Includes\js\modals\lead-chart.js" />
     <Content Include="Includes\js\remote\api.js" />
