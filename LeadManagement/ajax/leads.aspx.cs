@@ -41,30 +41,33 @@ namespace LeadManagement.Includes.ajax
                             returnValue = LeadManagementHelper.ToCsv<Lead>(",", myleads, new List<string> { "Name", "Email", "Phone", "LeadStatusName", "LeadTypeName", "LastActive", "AgentName" });
                         else
                         {
-                            List<object> sleads = new List<object>();
+                            returnValue = LeadManagementHelper.Serialize<Lead>(myleads, new List<string> { "Name", "Email", "Phone", "LeadStatusName","LeadStatus", "LeadTypeName", "LastActive", "AgentName", "IdAgent", "IdLead", "ContactListingsCount", "SavedListingsCount", "SavedSearchesCount" ,"IsRegistered", "IdUser"});
+                            //List<object> sleads = new List<object>();
 
-                            foreach (Lead lead in myleads)
-                            {
-                                Dictionary<string, object> slead = new Dictionary<string, object>();
-                                slead["Name"] = lead.Name;
-                                slead["Email"] = lead.Email;
-                                slead["Phone"] = lead.Phone;
-                                slead["LeadStatus"] = lead.LeadStatus;
-                                slead["LeadStatusName"] = lead.LeadStatusName;
-                                slead["LeadTypeName"] = lead.LeadTypeName;
-                                slead["LastActive"] = lead.LastActive;
-                                slead["AgentName"] = lead.AgentName;
-                                slead["IdAgent"] = lead.IdAgent;
-                                slead["IdLead"] = lead.IdLead;
-                                slead["ContactListingsCount"] = lead.ContactListingsCount;
-                                slead["SavedListingsCount"] = lead.SavedListingsCount;
-                                slead["SavedSearchesCount"] = lead.SavedSearchesCount;
+                            //foreach (Lead lead in myleads)
+                            //{
+                            //    Dictionary<string, object> slead = new Dictionary<string, object>();
+                            //    slead["Name"] = lead.Name;
+                            //    slead["Email"] = lead.Email;
+                            //    slead["Phone"] = lead.Phone;
+                            //    slead["LeadStatus"] = lead.LeadStatus;
+                            //    slead["LeadStatusName"] = lead.LeadStatusName;
+                            //    slead["LeadTypeName"] = lead.LeadTypeName;
+                            //    slead["LastActive"] = lead.LastActive;
+                            //    slead["AgentName"] = lead.AgentName;
+                            //    slead["IdAgent"] = lead.IdAgent;
+                            //    slead["IdLead"] = lead.IdLead;
+                            //    slead["ContactListingsCount"] = lead.ContactListingsCount;
+                            //    slead["SavedListingsCount"] = lead.SavedListingsCount;
+                            //    slead["SavedSearchesCount"] = lead.SavedSearchesCount;
 
-                                sleads.Add(slead);
-                            }
+                            //    sleads.Add(slead);
+                            //}
 
-                            returnValue = LeadManagementHelper.Serialize(sleads.ToArray());
+                            //returnValue = LeadManagementHelper.Serialize(sleads.ToArray());
+                            //returnValue = LeadManagementHelper.Serialize(myleads.ToArray());
                         }
+
                         break;
 
                     }

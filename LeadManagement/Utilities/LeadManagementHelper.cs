@@ -137,8 +137,31 @@ namespace Gabriels.CRM.LeadManagement
             // Is this limited by size / buffer
             // limited by number of records
             // limited by number of records * fields
-            return new JavaScriptSerializer().Serialize(obj);
+            string serializedObject = "";
+            JavaScriptSerializer serializer = new JavaScriptSerializer {MaxJsonLength = Int32.MaxValue};
+            return serializer.Serialize(obj);
         }
+        public static string Serialize<T>(IEnumerable<T> ObjectList, IEnumerable<string> PropNames  )
+        {
+            //in order to optimize the serialization we can limit the property list to be serialized.
+            //but we need to use reflection on the type to get the property and its value from an object
+
+            string serializedObject = "";
+            JavaScriptSerializer serializer = new JavaScriptSerializer { MaxJsonLength = Int32.MaxValue };
+            try
+            {
+                Type t = typeof(T);
+                List<PropertyInfo> prop = PropNames.Select(t.GetProperty).ToList();
+                serializedObject = serializer.Serialize(ObjectList.Select(Obj => prop.ToDictionary(P => P.Name, P => P.GetValue(Obj, null))).ToArray());
+          
+            }
+            catch(Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("LeadManagementHelper Serialize<{0}> - Properties [{1}]", typeof(T).Name, Serialize(PropNames)), ex));
+            }
+            return serializedObject;
+        }
+
         public static object Deserialize(string JsonString, Type ObjectType)
         {
             return new JavaScriptSerializer().Deserialize(JsonString, ObjectType);
