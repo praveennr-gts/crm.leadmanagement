@@ -161,6 +161,24 @@ namespace Gabriels.CRM.LeadManagement
             }
             return serializedObject;
         }
+        public static string Serialize<T>(T ObjectToSerialize, IEnumerable<string> PropNames)
+        {
+            string serializedObject = "";
+            JavaScriptSerializer serializer = new JavaScriptSerializer { MaxJsonLength = Int32.MaxValue };
+            try
+            {
+                Type t = typeof(T);
+                List<PropertyInfo> prop = PropNames.Select(t.GetProperty).ToList();
+                serializedObject = serializer.Serialize(prop.ToDictionary(P => P.Name, P => P.GetValue(ObjectToSerialize, null)));
+
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("LeadManagementHelper Serialize<{0}> - Properties [{1}]", typeof(T).Name, Serialize(PropNames)), ex));
+            }
+            return serializedObject;
+        }
+
 
         public static object Deserialize(string JsonString, Type ObjectType)
         {
