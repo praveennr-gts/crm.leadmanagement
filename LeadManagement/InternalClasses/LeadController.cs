@@ -63,7 +63,7 @@ namespace Gabriels.CRM.LeadManagement
                    foreach (DataRow row in agentLeads.Tables[0].Rows) leads.Add(new Lead(row));
                }
                // Limits added by Brian for GTS account
-               // leads.RemoveRange(1000, leads.Count - 1000);
+               // leads = leads.Take(1000).ToList();
            }
            catch (Exception ex)
            {

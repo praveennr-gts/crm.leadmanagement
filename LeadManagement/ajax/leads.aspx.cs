@@ -37,7 +37,34 @@ namespace LeadManagement.Includes.ajax
                                 lead.AgentName = String.IsNullOrEmpty(agentInfo.AgentName) ? "unassigned" : agentInfo.AgentName;
                             }
                         }
-                        returnValue = Action == PageAction.ToCSV ? LeadManagementHelper.ToCsv<Lead>(",", myleads, new List<string>{ "Name", "Email", "Phone", "LeadStatusName","LeadTypeName", "LastActive", "AgentName" }) : LeadManagementHelper.Serialize(myleads.ToArray());
+                        if (Action == PageAction.ToCSV)
+                            returnValue = LeadManagementHelper.ToCsv<Lead>(",", myleads, new List<string> { "Name", "Email", "Phone", "LeadStatusName", "LeadTypeName", "LastActive", "AgentName" });
+                        else
+                        {
+                            List<object> sleads = new List<object>();
+
+                            foreach (Lead lead in myleads)
+                            {
+                                Dictionary<string, object> slead = new Dictionary<string, object>();
+                                slead["Name"] = lead.Name;
+                                slead["Email"] = lead.Email;
+                                slead["Phone"] = lead.Phone;
+                                slead["LeadStatus"] = lead.LeadStatus;
+                                slead["LeadStatusName"] = lead.LeadStatusName;
+                                slead["LeadTypeName"] = lead.LeadTypeName;
+                                slead["LastActive"] = lead.LastActive;
+                                slead["AgentName"] = lead.AgentName;
+                                slead["IdAgent"] = lead.IdAgent;
+                                slead["IdLead"] = lead.IdLead;
+                                slead["ContactListingsCount"] = lead.ContactListingsCount;
+                                slead["SavedListingsCount"] = lead.SavedListingsCount;
+                                slead["SavedSearchesCount"] = lead.SavedSearchesCount;
+
+                                sleads.Add(slead);
+                            }
+
+                            returnValue = LeadManagementHelper.Serialize(sleads.ToArray());
+                        }
                         break;
 
                     }
