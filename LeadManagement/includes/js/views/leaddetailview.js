@@ -284,13 +284,6 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
                         leadChart.drawChart();
                     }
 
-                    if (result.Activities.length <= 10) {
-                        $("#showall").closest("tr").hide();
-                    }
-                    $("#activityHistory table").find('tr.datarow:gt(10)').hide();
-
-                    $("#leadCampaigns table").find(".tip").tooltip("destroy").tooltip();
-
                     $(".iButton-icons").iButton({
                         labelOn: "<i class='icon-table'></i>",
                         labelOff: "<i class='icon-bar-chart'></i>",
@@ -308,6 +301,17 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
                             }
                         }
                     });
+
+                    if (result.Activities.length <= 10) {
+                        $("#showall").closest("tr").hide();
+                        $(".iButton-icons").iButton("toggle");
+                        $("#activityHistory").show();
+                        $("#leadChart").hide();
+                    }
+
+                    $("#activityHistory table").find('tr.datarow:gt(10)').hide();
+                    $("#leadCampaigns table").find(".tip").tooltip("destroy").tooltip();
+
                 }
                 else {
                     $("#dataLead").html("Invalid Lead");
@@ -359,7 +363,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
                 case ActivityTypeEnum.REASSIGNLEAD:
                     modal = UIManager.getModal(
                         "modal-reassign",
-                        { "idagent": idAgent, Comments:"" },
+                        { "idagent": idAgent, Comments: "" },
                         function (formData, modalComplete) {
                             api.reassignLead(idLead, formData, function (result) {
                                 modalComplete(result);
