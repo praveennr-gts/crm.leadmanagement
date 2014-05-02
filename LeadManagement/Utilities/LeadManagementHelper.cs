@@ -134,6 +134,9 @@ namespace Gabriels.CRM.LeadManagement
 
         public static string Serialize(Object obj)
         {
+            // Is this limited by size / buffer
+            // limited by number of records
+            // limited by number of records * fields
             return new JavaScriptSerializer().Serialize(obj);
         }
         public static object Deserialize(string JsonString, Type ObjectType)
