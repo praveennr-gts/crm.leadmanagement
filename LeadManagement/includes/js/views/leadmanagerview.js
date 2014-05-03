@@ -250,6 +250,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
                 var template = "#tpl_portfolio_users";
                 var html = Mustache.render($(template).html(), { User: users, showUsers: showUsers });
                 modal.find("#myPortfolioUsers").html(html);
+                modal.find(".tip").tooltip();
                 //make sure the pagination is disabled for first and last pages 
 
                 if (result.Data.FirstPage) {
@@ -331,13 +332,13 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
         },
 
         showMyPortfolioUsers: function (e) {
-
             var modal = UIManager.getModal(
                         "modal-portfolio-users",
                         {},
                         function (formData, modalComplete) {
                             modal.modal("hide");
                         }).modal("show");
+
             this.loadPortfolioUsers(modal, modal.pagination.reset());
         },
 
@@ -432,7 +433,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
                 case ActivityTypeEnum.REASSIGNLEAD:
                     modal = UIManager.getModal(
                         "modal-reassign",
-                        { "idagent": idagent, Comments:"" },
+                        { "idagent": idagent, Comments: "" },
                         function (formData, modalComplete) {
                             api.reassignLead(idlead, formData, function (result) {
                                 modalComplete(result);

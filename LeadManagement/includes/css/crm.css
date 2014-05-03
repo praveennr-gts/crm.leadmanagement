@@ -165,6 +165,9 @@
 .wizard-card .reci-type label {cursor: pointer }
 .wizard-card .recipient .select2-default { color: #858585 !important; }
 
+#myPortfolioUsers .table-normal tbody td { vertical-align: middle; }
+#myPortfolioUsers .box-footer { padding: 10px; text-align: center; }
+
 
 /* Lead Detail */
 #toolBar.action-nav-normal .action-nav-button a { padding: 19px; min-height: 20px; }
