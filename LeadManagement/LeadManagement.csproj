@@ -45,7 +45,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Reference Include="log4net">
-      <HintPath>\\dotnetdev72\Development\DLL_BIN\NET3.5\Log4Net\1.2.11\Debug\log4net.dll</HintPath>
+      <HintPath>..\LeadCore\lib\log4net.dll</HintPath>
     </Reference>
     <Reference Include="Microsoft.CSharp" />
     <Reference Include="Nustache.Core">
