@@ -160,7 +160,7 @@
 			    <td>Name</td>                                           
 			    <td>Date Registered</td>
 			    <td>My Portfolio</td>
-			    <td width="95">Action</td>
+			    <td width="65">Action</td>
 		    </tr>
 	    </thead>
 	    <tbody>
@@ -168,7 +168,7 @@
 		    <tr class="datarow">
 			    <td>
 				    {{#IdLead}}
-					    <a class="btn-lead-detail" data-id="{{IdLead}}" id="id_{{IdUser}}">{{Name}}</a>
+					    <a class="btn-lead-detail" data-id="{{IdLead}}" id="id_{{IdUser}}">{{Name}}</a><i class="icon-star"></i>
 				    {{/IdLead}}
 				    {{^IdLead}}
 					    <a id="id_{{IdUser}}">{{Name}}</a>
@@ -176,23 +176,18 @@
 			    </td> 
 			    <td>{{DateRegistered}}</td>                                          
 			    <td style="text-align:center">
-				    <a href="#" class="tip" title="Saved Listings" >
+				    <a href="#" class="tip" title="Saved Listings">
 				        <i class="icon-home blue"></i>{{SavedListingsCount}}
 				    </a>
 				    <a href="#" class="tip" title="Saved Searches" style="margin-left:5px;">
 				        <i class="icon-search blue"></i>{{SavedSearchesCount}}
 				    </a>										
 			    </td>
-			    <td>
-					{{#IdLead}}
-					    <button class="btn btn-red" data-user="{{IdUser}}" disabled="disabled">
-                            <i class="icon-star"></i>Lead
-                        </button>
-				    {{/IdLead}}
+			    <td style="text-align:center">
 				    {{^IdLead}}
-					    <button class="btn btn-blue btn_convertToLead" data-user="{{IdUser}}">
-                            <i class="icon-arrow-right"></i>To Lead
-                        </button>
+                        <a href="#" class="tip btn_convertToLead" data-user="{{IdUser}}" title="Convert to Lead">
+                            <i class="icon-star"></i>
+                        </a>
 				    {{/IdLead}}				                         
 			    </td>
 		    </tr>

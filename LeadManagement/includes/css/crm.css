@@ -165,8 +165,16 @@
 .wizard-card .reci-type label {cursor: pointer }
 .wizard-card .recipient .select2-default { color: #858585 !important; }
 
+.modal .box-header .ps { color: #9D9C9C; display: block; font-size: 10px; padding-top: 3px; text-shadow: none; }
 #myPortfolioUsers .table-normal tbody td { vertical-align: middle; }
 #myPortfolioUsers .box-footer { padding: 10px; text-align: center; }
+
+#myPortfolioUsers .datarow td:first-child a { cursor: default; }
+#myPortfolioUsers .datarow td:first-child a:hover { color: #78808A; }
+#myPortfolioUsers .datarow td:first-child a.btn-lead-detail { color: #3D94C0; margin-right: 5px; }
+#myPortfolioUsers .datarow td:first-child a.btn-lead-detail:hover { color: #5BA5CB; text-decoration: underline; cursor: pointer; }
+#myPortfolioUsers .datarow td:first-child .icon-star { color: #3D94C0; }
+#myPortfolioUsers .datarow .btn_convertToLead .icon-star { font-size: 16px; }
 
 
 /* Lead Detail */

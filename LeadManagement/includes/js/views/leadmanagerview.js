@@ -297,17 +297,20 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
 
             modal.on("click", ".btn-lead-detail", this.navigateToDetail);
             modal.on("click", ".btn_convertToLead", function (e) {
-                var iduser = $(e.target).data("user");
+                var iduser = $(this).data("user");
+                $(e.target).closest(".tip").tooltip("destroy");
+
                 api.convertToLead({ iduser: iduser }, function (result) {
                     if (result.Status) {
                         var idlead = result.Data.IdLead;
                         //console.log(idlead);
                         //we need to disable button,
-                        $(e.target).attr("disabled", "true").removeClass("btn-blue").addClass("btn-red").html("Converted!");
+                        $(e.target).parent().remove();
                         $("#id_" + iduser).addClass("btn-lead-detail").data("id", idlead);
+                        $("<i class='icon-star'></i>").insertAfter("#id_" + iduser).hide().fadeIn(600);
                     } else {
                         //ERROR - must handle properly
-                        $(e.target).html("Error!");
+                        $(e.target).parent().html("Error!");
                     }
                 });
             });
