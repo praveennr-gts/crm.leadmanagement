@@ -29,9 +29,9 @@ namespace Gabriels.CRM.LeadManagement
                                                 new SqlParameter("@Title", Title),
                                                 new SqlParameter("@Description", Description),
                                                 new SqlParameter("@IsPrivate", IsPrivate),
-                                                new SqlParameter("@EventStartDate", StartDate),
-                                                new SqlParameter("@EventEndDate", EndDate),
-                                                new SqlParameter("@IsAllDayE", IsAllDay),
+                                                new SqlParameter("@StartDate", StartDate),
+                                                new SqlParameter("@EndDate", EndDate),
+                                                new SqlParameter("@IsAllDay", IsAllDay),
                                                 new SqlParameter("@IdLead", IdLead ),
                                                 new SqlParameter("@IdContact", IdContact )
                                                

@@ -19,7 +19,6 @@ namespace LeadManagement.Includes.ajax
                         ProcessActionResult actionResult = curLoginUser.ProcessAction(Action, ActionParameters);
                         returnValue = LeadManagementHelper.Serialize(actionResult);
                         break;
-                        break;
                     }
                 case PageAction.ViewAll:
                     {

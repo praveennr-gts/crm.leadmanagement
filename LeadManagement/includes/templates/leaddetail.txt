@@ -106,7 +106,7 @@
                     <span class="triangle-button grey"><i class="icon-envelope"></i></span>
                 </div>
 
-                <div class="col-sm-3 action-nav-button">
+                <div class="col-sm-2 action-nav-button">
                     <a href="javascript:void(0);" id="btn_delete" data-type='40'>
                         <span>{{#allowChildContactsPerAccount}}
 						Delete Account
