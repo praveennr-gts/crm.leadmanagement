@@ -38,40 +38,19 @@
 
     		<div class="box">
     		  <div class="box-header">
-    		      <div class="title">
-    		          {{#allowChildContactsPerAccount}}
-    		          Account
-    		          {{/allowChildContactsPerAccount}}
-    		          {{^allowChildContactsPerAccount}}
-    		          Lead
-    		          {{/allowChildContactsPerAccount}} Summary
-    		      </div>
+    			<div class="title">Lead Summary</div>
     		  </div>
 
     		  <div class="box-content padded">
     			<div class="row">
     			  <div style="margin-top: 5px;" class="col-md-4 separate-sections">
-    			      <h6 style="margin-top:0;">
-    			    {{#allowChildContactsPerAccount}}
-						Account
-					{{/allowChildContactsPerAccount}}
-					 {{^allowChildContactsPerAccount}}
-						Lead
-					{{/allowChildContactsPerAccount}}
-						   Status Subtotal
-    			      </h6>
+                    <h6 style="margin-top:0;">Lead Status Subtotal</h6>
     				<div class="row" id="leadStatusCount">
     				 
     				</div>
     			  </div>
     			    <div class="col-md-8">   			        
-    			        <label>Recent
-						{{#allowChildContactsPerAccount}}
-							Account
-						{{/allowChildContactsPerAccount}}
-						{{^allowChildContactsPerAccount}}
-							Lead
-						{{/allowChildContactsPerAccount}} Count By </label>
+                        <label>Recent Lead Count By </label>
                         <div class="btn-group chart-mode" data-toggle="buttons" style="display:inline-block">
                             <label class="btn btn-default active">
                                 <input type="radio" name="mode"  value="0" checked="checked"> DAY

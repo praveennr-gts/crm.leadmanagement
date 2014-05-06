@@ -1,4 +1,4 @@
-﻿define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], function (Mustache, UIManager, api, mobile, config) {
+﻿define(["mustache", "uimanager", "api", "mobile", "backbone"], function (Mustache, UIManager, api, mobile) {
     return Backbone.View.extend({
         el: "#mainContentView",
 
@@ -364,8 +364,8 @@
             $('td:eq(0)', nRow).html('<input type="checkbox"' + checked + ' class="icheck" id="' + aData.IdContact + '"/>');
             $('td:eq(1)', nRow).html('<a href="javascript:void(0);" data-id="' + aData.IdContact + '" class="btn-contact-detail">' + aData.Name + '</a>');
             $('td:eq(4)', nRow).html(displayPhoneFormatter(aData.Phone));
-            var title = config.allowChildContactsPerAccount ? "Delete From Account" : "Delete From Lead";
-            var actionhtml = "<button class='tip btn btn-blue edit' title='Edit' data-id='" + aData.IdContact + "'><i class='icon-edit'></i></button><button class='tip btn btn-red delete' title='" + title + "'  data-id='" + aData.IdContact + "'><i class='icon-remove'></i></button><span id='spinner_" + aData.IdContact + "'/>";
+
+            var actionhtml = "<button class='tip btn btn-blue edit' title='Edit' data-id='" + aData.IdContact + "'><i class='icon-edit'></i></button><button class='tip btn btn-red delete' title='Delete From Lead'  data-id='" + aData.IdContact + "'><i class='icon-remove'></i></button><span id='spinner_" + aData.IdContact + "'/>";
 
             $('td:eq(5)', nRow).html(actionhtml);
             $(nRow).find(".tip").tooltip("destroy").tooltip();
@@ -502,10 +502,10 @@
                 modal.find(".btn-add[data-field='address']").trigger("click");
                 modal.find(".btn-add[data-field='address']").closest(".form-group").find(".btn-delete").hide().end().find(".icon-remove-sign").hide().end().find(".edit").css("width", "100%");
             }
-
+            
             if (modal.find(".other").length == 0) {
-                modal.find(".btn-add[data-field='other']").trigger("click");
-                modal.find(".btn-add[data-field='other']").closest(".form-group").find(".btn-delete").hide().end().find(".icon-remove-sign").hide().end().find(".edit").css("width", "100%");
+            modal.find(".btn-add[data-field='other']").trigger("click");
+            modal.find(".btn-add[data-field='other']").closest(".form-group").find(".btn-delete").hide().end().find(".icon-remove-sign").hide().end().find(".edit").css("width", "100%");
             }
         },
 

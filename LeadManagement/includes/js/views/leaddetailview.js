@@ -198,8 +198,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
         },
 
         deleteLead: function () {
-            var title = config.allowChildContactsPerAccount ? "Delete Account" : "Delete Lead";
-            modal = UIManager.loadModal('modal-delete-lead', { "title": title, idcontact: this.leadContext.IdContact }, {},
+            modal = UIManager.loadModal('modal-delete-lead', { "title": "Delete Lead", idcontact: this.leadContext.IdContact }, {},
                 $.proxy(function (formData, modalComplete) {
                     api.deleteLead($.extend({}, formData, { idlead: this.idLead }), function (result) {
                         modalComplete(result);
@@ -215,8 +214,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
 
         initLeadAction: function () {
             api.getAgents(function (result) {
-                var title = config.allowChildContactsPerAccount ? "Reassign Account" : "Reassign Lead";
-                UIManager.loadModal('modal-reassign', { "title": title, "agents": result });
+                UIManager.loadModal('modal-reassign', { "title": "Reassign Leads", "agents": result });
             });
 
             //save in cache and return - one sync call will be made to get leadstatus
@@ -259,9 +257,9 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
                     return item.Type != 40;
                 });
                 result.ContactsCount = result.ChildContacts.length;
-                var title = (config.allowChildContactsPerAccount) ? "Account Detail" : "Lead Detail";
+
                 if (result.Valid) {
-                    result = $.extend({ title: title }, result, config,
+                    result = $.extend({}, result, config,
                             { wrapped: function () {
                                 return function (text, render) {
                                     var text = render(text);
