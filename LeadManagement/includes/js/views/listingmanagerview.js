@@ -324,9 +324,12 @@ define(["uimanager", "api", "modals/filter-listings", "modals/drip-email", "conf
 
         dripEmailWizzard: function (e) {
             if (this.selectedListingIds.length == 0) return;
+            var listingsLookup = this.listingsLookup;
+            var selectedListingIds = this.selectedListingIds;
+            var selectedListings = $.grep(listingsLookup, function(listing) { return ($.inArray(listing.IdListing, selectedListingIds) > -1); });
+            
             var defaults = {
-                listingsLookup: this.listingsLookup,
-                selectedListingIds: this.selectedListingIds,
+                selectedListings: selectedListings,
                 templates: this.templates
             };
             //we will add more options maybe cards configuration title and so on 

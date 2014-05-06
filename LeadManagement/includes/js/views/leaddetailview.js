@@ -63,8 +63,8 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
 
         },
         dripEmailWizzard: function (e) {
-           
-            if (!this.wizardDripEmail) this.wizardDripEmail = new dripEmail({});
+
+            if (!this.wizardDripEmail) this.wizardDripEmail = new dripEmail({ IdLead: this.idLead });
             //do we need to pass callback?
             this.wizardDripEmail.showWizard();
         },

@@ -21,14 +21,14 @@
     <li>{{name}}</li>
     {{/templates}}
 </ul>
-
-<h6 class="text-info">Listings</h6>
-<ul>
-    {{#listings}}
-    <li>{{Address}}, {{AddrZip}}</li>
-    {{/listings}}
-</ul>
-
+{{#showListings}}
+	<h6 class="text-info">Listings</h6>
+	<ul>
+		{{#listings}}
+		<li>{{Address}}, {{AddrZip}}</li>
+		{{/listings}}
+	</ul>
+{{/showListings}}
 <h6 class="text-info">Message</h6>
 <ul>
     {{#message}}

@@ -8,11 +8,10 @@
                 groups: [],
                 statusgroups: [],
                 templates: [{ id: 0, name: "Default"}],
-                listingsLookup: [],
-                selectedListingIds: [],
+                selectedListings: [],
                 recipientType: 'lead',
-                lead:"",
-                title:"Drip Email"
+                lead: "",
+                title: "Drip Email"
 
             }, defaults);
 
@@ -30,8 +29,7 @@
                 wizard.groups = wizardContext.groups;
                 wizard.statusgroups = wizardContext.statusgroups;
                 wizard.templates = wizardContext.templates;
-                wizard.listingsLookup = wizardContext.listingsLookup;
-                wizard.selectedListingIds = wizardContext.selectedListingIds;
+                wizard.selectedListings = wizardContext.selectedListings;
                 wizard.recipientType = 'lead';
 
                 wizard.show();
@@ -62,10 +60,9 @@
             wizardModal.groups = wizardContext.groups;
             wizardModal.statusgroups = wizardContext.statusgroups;
             wizardModal.templates = wizardContext.templates;
-            wizardModal.listingsLookup = wizardContext.listingsLookup;
-            wizardModal.selectedListingIds = wizardContext.selectedListingIds;
+            wizardModal.selectedListings = wizardContext.selectedListings;
             var recipientType = wizardContext.recipientType;
-            
+
             var arrTitle = { "statusgroup": "Status Groups", "lead": "Leads", "group": "Contact Groups" };
 
             wizardModal.on("submit", function (wizard) {
@@ -76,7 +73,15 @@
                     if (typeof (value) == "object")
                         data[key] = value.join(",");
                 });
-                data = $.extend(data, { "idlistings": wizardModal.selectedListingIds.join(",") });
+                //data = $.extend(data, { "idlistings": wizardModal.selectedListingIds.join(",") });
+                var idlistings = [];
+                idlistings = wizardModal.selectedListings.map(function (listing) {
+                    return listing.IdListing;
+                });
+                
+                if (idlistings) {
+                    data = $.extend(data, { "idlistings": idlistings.join(",") });
+                }
 
                 api.emailLeads(data, function (oResult) {
                     if (oResult.Status) {
@@ -215,12 +220,14 @@
                 });
 
                 var selectedTemplate = $.grep(wizardModal.templates, function (item) { return item.id == $("select[name='idtemplate']").val(); });
-                var selectedListings = $.grep(wizardModal.listingsLookup, function (listing) { return ($.inArray(listing.IdListing, wizardModal.selectedListingIds) > -1); });
+                //var selectedListings = $.grep(wizardModal.listingsLookup, function (listing) { return ($.inArray(listing.IdListing, wizardModal.selectedListingIds) > -1); });
+
                 var message = $.trim($("textarea[name='comments']").val());
 
-
                 $("#confirm").html(UIManager.getTemplate({ path: "misc/", template: "confirmselected",
-                    data: { "listings": selectedListings,
+                    data: {
+                        "showListings": (wizardModal.selectedListings) ? true : false,
+                        "listings": wizardModal.selectedListings,
                         "leads": selectedLeads,
                         "groups": selectedGroups,
                         "statusgroups": selectedStatusGroups,
