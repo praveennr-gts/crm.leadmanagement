@@ -68,7 +68,7 @@
                         center: "title",
                         right: "month,agendaWeek,agendaDay"
                     },
-                    height: 400,
+                    height: 600,
                     editable: true,
                     droppable: true,
                     events: sourceArr,
@@ -188,7 +188,7 @@
                                 event.description = formData.description;
                                 event.idlead = formData.idLead;
                                 event.isprivate = formData.isPrivate;
-                                //event.calendarevent = formData.idevent;
+                                event.calendarevent = result.Data.IdCalendarEvent;
                                 source.push(event);
                                 $('#myCalendar').fullCalendar('addEventSource', source);
                             }
