@@ -247,7 +247,7 @@
     #suggestBox > ul li:hover a { color: #fff; }
 
 #filterListings .btn-group .btn { padding: 6px 10px; }
-#filterListings .channel .btn-group .btn { padding: 6px 26px; }
+#filterListings .channel .btn-group .btn { padding: 6px 22px; }
 #userDetails .btn-group .btn { padding: 6px 4.7px; }
 
 #filterListings .btn-group .btn-default:hover, 
