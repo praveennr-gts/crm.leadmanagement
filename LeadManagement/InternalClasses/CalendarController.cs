@@ -52,7 +52,7 @@ namespace Gabriels.CRM.LeadManagement
 #endregion
 
         #region Add Calendar Event
-        public static bool AddEvent(int IdAccountGroup, 
+        public static int AddEvent(int IdAccountGroup, 
                                     int IdAccount, 
                                     string Title, 
                                     string Description, 
@@ -65,6 +65,7 @@ namespace Gabriels.CRM.LeadManagement
                                     int IdContact = -1, 
                                     string IdAgent = null)
         {
+            
             SqlParameter[] parameters = new SqlParameter[]
                                             {
                                                 new SqlParameter("@IdAccountGroup", IdAccountGroup ),
@@ -81,17 +82,22 @@ namespace Gabriels.CRM.LeadManagement
                                                 new SqlParameter("@IdContact", IdContact )
                                                
                                             };
-            try
-            {
-                int rowsAffected = 0;
-                DbHelperSQL.RunProcedure("usp_CRM_CreateCalendarEvent", parameters, out rowsAffected);
-                return (rowsAffected > 0);
+           try
+           {
+               DataSet newEvent = DbHelperSQL.RunProcedure("usp_CRM_CreateCalendarEvent", parameters, "Event");
+                if (newEvent != null)
+                {
+                    DataRow row = newEvent.Tables[0].Rows[0];
+                    return Convert.ToInt32(row["IdCalendarEvent"]);
+                }
+
             }
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(new CRMException("CreateCalendarEvent", ex));
+                ExceptionLogger.LogException(new CRMException(String.Format("CRM Adding Calendar Events for {0} Error ", IdAgent ?? IdAccount.ToString()), ex));
+
             }
-            return false;
+            return -1;
         }
 
         #endregion

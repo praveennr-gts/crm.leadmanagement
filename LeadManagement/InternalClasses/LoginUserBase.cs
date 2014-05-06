@@ -414,10 +414,9 @@ namespace Gabriels.CRM.LeadManagement
                         status = ContactController.DeleteContact(Parameters.GetInt("idcontact"));
                         return new ProcessActionResult { Status = status, Message = (status) ? "Contact has been deleted" : "Error deleting contact" };
                     #endregion
-
                     #region Case Add Calendar Event
                         case PageAction.AddEvent:
-                        status = CalendarController.AddEvent(IdAccountGroup,
+                        Int32 idCalendarEvent = CalendarController.AddEvent(IdAccountGroup,
                                                              IdAccount,
                                                              Parameters.GetString("eventtitle"),
                                                              Parameters.GetString("description"),
@@ -429,11 +428,14 @@ namespace Gabriels.CRM.LeadManagement
                                                              !Parameters.Exists("idlead")? -1 :Parameters.GetInt( "idlead"),
                                                              !Parameters.Exists("idcontact")? -1 :Parameters.GetInt( "idcontact"),
                                                              UserType == UserType.Agent? IdUser:null);
-                        
-                        return new ProcessActionResult { Status = status, Message = (status) ? "New calendar event is added" : "Error creating calendar event" };
+                        if (idCalendarEvent > 0)
+                        {
+                            status = true;
+                        }
+
+                        return new ProcessActionResult { Status = status, Message = (status) ? "New calendar event is added" : "Error creating calendar event", Data = new { IdCalendarEvent = idCalendarEvent } };
                    
                     #endregion
-
                     #region Case Update Calendar Event
                         case PageAction.UpdateEvent:
                         status = CalendarController.UpdateEvent(Parameters.GetInt("idevent"),
