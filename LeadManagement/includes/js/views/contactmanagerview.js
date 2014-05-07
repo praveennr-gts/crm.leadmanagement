@@ -203,7 +203,7 @@
                 "aoColumns": [
                     { "mData": "Name" },
                     { "mData": "ContactGroupName", "sWidth": "80px" },
-                    { "mData": "Phone", "sWidth": "168px" }
+                    { "mData": "Phone", "sWidth": "172px" }
                 ],
                 "aoColumnDefs": [
                     { "bSearchable": false, "aTargets": [1, 2] },
