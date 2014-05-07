@@ -279,7 +279,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
                             });
 
                     var leadhtml = UIManager.getTemplate({ path: "misc/", template: "lead", data: result });
-                    $("#dataLead").html(leadhtml);
+                    $("#dataLead").html(leadhtml).find(".tip").tooltip();
 
                     UIManager.loadModal('modal-add-contact', { "title": "Add To PhoneBook", "name": this.leadContext.Name, "phone": this.leadContext.Phone, "email": this.leadContext.Email });
 

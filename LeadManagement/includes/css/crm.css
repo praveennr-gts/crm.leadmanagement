@@ -181,6 +181,7 @@
 #toolBar.action-nav-normal .action-nav-button a { padding: 19px; min-height: 20px; }
 #toolBar.action-nav-normal .triangle-button i { top: 2px; right: 3px; }
 #toolBar .triangle-button.grey:before { border-right-color: #758294; }
+#toolBar .triangle-button.gold:before { border-right-color: #C9922F; }
 
 #dataLead table.dataTable thead th { cursor: default; }
 

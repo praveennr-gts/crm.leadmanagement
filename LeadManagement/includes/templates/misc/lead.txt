@@ -44,7 +44,9 @@
 			<span class="title">Contacts</span>
 			<ul class="box-toolbar">
 			    <li><span class="label label-green">{{ContactsCount}}</span></li>
-				<li><button class='tip btn btn-blue add' id="btn_add_contact"  title='Add' data-id = '{{IdContact}}'><i class='icon-plus'></i></button></li>
+				<li class="toolbar-link">
+                    <a id="btn_add_contact" class="tip" data-id='{{IdContact}}' title="Add Contact"><i class="icon-plus-sign"></i></a>
+                </li>
 			</ul>
 		</div>
 		<div class="box-content">
