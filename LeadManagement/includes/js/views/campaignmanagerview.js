@@ -227,12 +227,11 @@
 
         navigateToDetail: function (e) {
             var id, view;
-
-            if ($(e.target).data("type") == "lead") {
+            if ($(e.currentTarget).data("type") == "lead") {
                 id = $(e.target).closest("tr").data("idlead");
                 view = "LeadDetail";
             }
-            else if ($(e.target).data("type") == "campaign") {
+            else if ($(e.currentTarget).data("type") == "campaign") {
                 id = $(e.target).closest("tr").data("id");
                 view = "CampaignDetail";
             }
