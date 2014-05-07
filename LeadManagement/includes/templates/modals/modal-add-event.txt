@@ -27,7 +27,7 @@
                        <div class="col-lg-6">
                            <div class="form-group">
                                <label>Date</label>
-                               <input type="text" class="form_datetime validate[required]" readonly placeholder="Event Date" name="date" />
+                               <input type="text" class="form_datetime validate[required]" placeholder="Event Date" name="date" />
 						   </div>
                        </div>    
                         <div class="col-lg-6">

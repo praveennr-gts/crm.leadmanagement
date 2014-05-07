@@ -24391,7 +24391,15 @@ $.effects.effect.transfer = function( o, done ) {
         place: function(){
             if(this.isInline) return;
             var zIndex = parseInt(this.element.parents().filter(function() {
-                return $(this).css('z-index') != 'auto';
+                //return $(this).css('z-index') != 'auto';
+
+                /* ====================================================================
+                 * Fixed a z-index issue while inside modals 
+                 * https://github.com/eternicode/bootstrap-datepicker/pull/609/files */
+                var zIndex = $(this).css('z-index');
+                return zIndex != 'auto' && zIndex != '0';
+                /* ==================================================================== */
+
             }).first().css('z-index'))+10;
             var offset, top, left;
             if (this.component) {
