@@ -37,7 +37,7 @@
 
 <div class="container">
     <div class="row">
-        <div id="toolBar" class="col-md-9 action-nav-normal action-nav-line">
+        <div id="toolBar" class="col-md-11 action-nav-normal action-nav-line">
             <div class="row action-nav-row">
                 <div class="col-sm-2 action-nav-button show-mobile">
                     <a href="javascript:void(0);" id="btn_call" data-type='30'>
