@@ -9,7 +9,7 @@
                 statusgroups: [],
                 templates: [{ id: 0, name: "Default"}],
                 template: null,
-                selectedListings: [],
+                selectedListings: null,
                 recipientType: null,
                 recipient: null,
                 comments: null,
@@ -97,10 +97,12 @@
                         data[key] = value.join(",");
                 });
                 //data = $.extend(data, { "idlistings": wizardModal.selectedListingIds.join(",") });
-                var idlistings = [];
-                idlistings = wizardModal.selectedListings.map(function (listing) {
-                    return listing.IdListing;
-                });
+                var idlistings = null;
+                if (wizardModal.selectedListings) {
+                    idlistings = wizardModal.selectedListings.map(function (listing) {
+                        return listing.IdListing;
+                    });
+                }
 
                 if (idlistings) {
                     data = $.extend(data, { "idlistings": idlistings.join(",") });
@@ -218,7 +220,7 @@
 
             wizardModal.cards["message"].on("loaded", function (card) {
                 console.log("message card is loaded");
-                card.el.find("textarea[name='comments']").val(wizardContext.comments||"");
+                card.el.find("textarea[name='comments']").val(wizardContext.comments || "");
             });
             wizardModal.on("reset", function (wizard) {
                 $.each(wizard.cards, function (ind, card) {
@@ -226,17 +228,17 @@
                 });
 
                 $("#confirm").html("");
-                
+
                 $('input[name=recipients]:first-child').trigger('click');
-                wizard.el.deserializeJSON({ idleads: (wizardContext.recipientType == 'lead')? wizardContext.recipient || "":"",
+                wizard.el.deserializeJSON({ idleads: (wizardContext.recipientType == 'lead') ? wizardContext.recipient || "" : "",
                     idgroups: (wizardContext.recipientType == 'group') ? wizardContext.recipient || "" : "", idstatusgroups: (wizardContext.recipientType == 'statusgroup') ? wizardContext.recipient || "" : "", idtemplate: wizardContext.template ? wizardContext.template : 0
                 });
                 if (config.isMobile) {
                     $.uniform.update();
                 } else
-                    $(this).select2("val", (wizardContext.recipient||"")).change();
+                    $(this).select2("val", (wizardContext.recipient || "")).change();
 
-                $("textarea[name='comments']").val(wizardContext.comments||"");
+                $("textarea[name='comments']").val(wizardContext.comments || "");
 
             });
 
@@ -263,10 +265,10 @@
                 var selectedTemplate = $.grep(wizardModal.templates, function (item) { return item.id == $("select[name='idtemplate']").val(); });
 
                 var message = $.trim($("textarea[name='comments']").val());
-
+                console.log(wizardModal.selectedListings);
                 $("#confirm").html(UIManager.getTemplate({ path: "misc/", template: "confirmselected",
                     data: {
-                        "showListings": (wizardModal.selectedListings.count > 0) ? "show" : "",
+                        "showListings": (wizardModal.selectedListings) ? "show" : "",
                         "listings": wizardModal.selectedListings,
                         "leads": selectedLeads,
                         "groups": selectedGroups,
@@ -282,6 +284,6 @@
 
         }
 
-      };
+    };
 
 });
