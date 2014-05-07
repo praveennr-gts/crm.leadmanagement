@@ -277,7 +277,7 @@
             this.getAgentsWithCallback(function (agents) {
                 UIManager.loadModal('modal-reassign', { "title": "Reassign Leads", "agents": agents });
             });
-            UIManager.loadModal('modal-lead', { "title": "Add Customer", "leadstatus": api.getCustomerStatus(), "hideLeadType" : "true"});
+            UIManager.loadModal('modal-lead', { "title": "Add Customer", "leadstatus": api.getCustomerStatus(), "hideLeadType" : true});
         },
 
         makeCall: function (e) {
