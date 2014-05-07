@@ -260,7 +260,10 @@ define(['config'], function (config) {
         }
         return cache["LeadStatusLookup"];
     };
-
+    api.getCustomerStatus = function () {
+        
+        return  [{ "Key": "Active", "Value": 100 }, { "Key": "Inactive", "Value": 120}];
+    };
     api.getLeadType = function () {
         if (!cache["LeadTypeLookup"]) {
             apiRequest("/ajax/stats.aspx", "GetLeadType", {}, function (result) {

@@ -218,7 +218,7 @@
             });
 
             //save in cache and return - one sync call will be made to get leadstatus
-            this.LeadStatusLookup = api.getLeadStatus();
+            this.LeadStatusLookup = api.getCustomerStatus();
 
             UIManager.loadModal('modal-lead', { "title": "Edit Details", "leadstatus": this.LeadStatusLookup });
 
@@ -278,7 +278,7 @@
                             }
                             });
 
-                    var leadhtml = UIManager.getTemplate({ path: "misc/", template: "lead", data: result });
+                    var leadhtml = UIManager.getTemplate({ path: "misc/", template: "customer", data: result });
                     $("#dataLead").html(leadhtml).find(".tip").tooltip();
 
                     UIManager.loadModal('modal-add-contact', { "title": "Add To PhoneBook", "name": this.leadContext.Name, "phone": this.leadContext.Phone, "email": this.leadContext.Email });
