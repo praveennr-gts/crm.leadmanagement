@@ -1,0 +1,410 @@
+﻿define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart", "modals/drip-email", "backbone"], function (Mustache, UIManager, api, mobile, config, leadchart, dripEmail) {
+    return Backbone.View.extend({
+        el: "#mainContentView",
+
+        initialize: function (options) {
+            this.leadContext = null;
+            this.LeadStatusLookup = {};
+            this.idLead = options.id;
+            this.initLeadAction();
+            this.initContactGroups();
+            this.render(options);
+        },
+
+        render: function (options) {
+            this.$el.html(UIManager.getTemplate({ template: "customerdetail", data: options }));
+            UIManager.formatView(this);
+            this.loadLeadData();
+
+            $("body").on("click.addMode", ".btn-add", function () {
+                var form = $(this).closest(".form-group");
+                var template = "#tpl_" + $(this).data("field");
+                form.append(Mustache.render($(template).html(), {})).find(".uniform").uniform();
+                if (form.find(".extra").length > 0) form.find(".btn-delete").show();
+                if (form.hasClass("deleting")) {
+                    form.find(".icon-remove-sign").show().end().find(".edit").css("width", "90%");
+                }
+            });
+
+            $("body").on("click.deleteMode", ".btn-delete", function () {
+                var form = $(this).closest(".form-group");
+                if (!form.hasClass("deleting")) {
+                    $(this).removeClass("btn-red").addClass("btn-green").find("i").removeClass("icon-pencil").addClass("icon-ok");
+                    form.addClass("deleting").find(".icon-remove-sign").show().end().find(".edit").css("width", "90%");
+                } else {
+                    $(this).removeClass("btn-green").addClass("btn-red").find("i").removeClass("icon-ok").addClass("icon-pencil");
+                    form.removeClass("deleting").find(".icon-remove-sign").hide().end().find(".edit").css("width", "100%");
+                }
+            });
+
+            $("body").on("click.deleteCell", ".icon-remove-sign", function () {
+                var form = $(this).closest(".form-group");
+                if (form.find(".extra").length == 1)
+                    form.removeClass("deleting").find(".btn-delete").hide().removeClass("btn-green").addClass("btn-red").find("i").removeClass("icon-ok").addClass("icon-pencil");
+
+                $(this).closest(".extra").remove();
+            });
+
+            return this;
+        },
+
+        events: {
+            "click #toolBar #btn_edit": "processLead",
+            "click #toolBar .activity": "processActivity",
+            "click .navLink": "onNavLink",
+            "click #btn_addContact": "addToContacts",
+            "click #btn_call": "makeCall",
+            "click #btn_delete": "deleteLead",
+            "click #btn_add_contact": "processContact",
+            "click .listing-picker": "showListingPicker",
+            "click #showall": "toggleShowAll",
+            "click .btn_detailCampaign": "navigateToCampaignDetail",
+            "click #btn_drip": "dripEmailWizzard"
+
+        },
+        dripEmailWizzard: function (e) {
+
+            if (!this.wizardDripEmail) this.wizardDripEmail = new dripEmail({ IdLead: this.idLead });
+            //do we need to pass callback?
+            this.wizardDripEmail.showWizard();
+        },
+
+        initContactGroups: function () {
+            if (!config.allowChildContactsPerAccount) return;
+            api.getContactGroups({}, function (data) {
+                $(".modal[data-type='contact']").remove();
+                UIManager.loadModal('modal-contact', { "title": "Add Contact", "contactgroup": data });
+            });
+        },
+
+        processContact: function (e) {
+            var loadLeadData = $.proxy(this.loadLeadData, this);
+            var getContactInfo = $.proxy(this.getContactInfo, this);
+            var idParentContact = this.leadContext.IdContact;
+            var modal = UIManager.getModal(
+                'modal-contact',
+                { "Name": "", "Email": "", "Phone": "", "IdContactGroup": 0, "title": "Add Contact" },
+                function (formData, modalComplete) {
+                    var newContact = $("#contactDetails");
+                    var info = getContactInfo(newContact);
+                    formData = $.extend(formData, { "extraInfo": JSON.stringify(info), "idparentcontact": idParentContact });
+                    api.addContact(formData, function (result) {
+                        modalComplete(result);
+                        loadLeadData();
+                    });
+
+                });
+            this.configContactModal(modal, []);
+            modal.modal("show");
+        },
+
+        getContactInfo: function (newContact) {
+            var info = [];
+
+            newContact.find(".phone").each(function () {
+                var control = $.extend($(this).serializeObjectById(), { "control": "phone" });
+                if (control.phone)
+                    info.push(control);
+            });
+
+            newContact.find(".email").each(function () {
+                var control = $.extend($.extend($(this).serializeObjectById(), { "control": "email" }));
+                if (control.email)
+                    info.push(control);
+            });
+
+            newContact.find(".address").each(function () {
+                var address = $.extend($(this).serializeObjectById(), { "control": "address" });
+                //Save address only if there is at least one address field set
+                if (address.address1 || address.address2 || address.city || address.state || address.zip) {
+                    info.push(address);
+                }
+            });
+
+            newContact.find(".other").each(function () {
+                var other = $.extend($(this).serializeObjectById(), { "control": "other" });
+                //do not save any of the empty controls
+                if (other.othervalue != '') {
+                    other.othername = other.othername || "Other";
+                    info.push(other);
+                }
+            });
+
+            return info;
+        },
+
+        configContactModal: function (modal, extraInfo) {
+            // Reset Logic
+            modal.find(".btn-green").removeClass("btn-green").addClass("btn-red").find("i").removeClass("icon-ok").addClass("icon-pencil");
+            modal.find(".deleting").removeClass("deleting").end().find(".btn-delete").hide();
+            modal.find(".extra").remove();
+
+            // Apply Values
+            $.each(extraInfo, function (ind, ele) {
+                ele.ptSelected = function () {
+                    return function (val, render) {
+                        return (ele.phonetype == val) ? "selected" : "";
+                    };
+                };
+                var template = $("#tpl_" + ele.control).text();
+                var html = Mustache.render(template, ele);
+
+                modal.find(".btn-add[data-field='" + ele.control + "']").closest(".form-group").append(html).find(".uniform").uniform().end().find(".btn-delete").show();
+
+            });
+
+            // PlaceHolder Logic
+            if (modal.find(".address").length == 0) {
+                modal.find(".btn-add[data-field='address']").trigger("click");
+                modal.find(".btn-add[data-field='address']").closest(".form-group").find(".btn-delete").hide().end().find(".icon-remove-sign").hide().end().find(".edit").css("width", "100%");
+            }
+
+            if (modal.find(".other").length == 0) {
+                modal.find(".btn-add[data-field='other']").trigger("click");
+                modal.find(".btn-add[data-field='other']").closest(".form-group").find(".btn-delete").hide().end().find(".icon-remove-sign").hide().end().find(".edit").css("width", "100%");
+            }
+        },
+
+        navigateToCampaignDetail: function (e) {
+            var idCampaign = $(e.target).data("id");
+            UIManager.navigateTo("CampaignDetail", { id: idCampaign });
+        },
+
+        toggleShowAll: function (e) {
+            var ele = $(e.target);
+            if (ele.data("action") == "show") {
+                //show all the records
+                $("#activityHistory table").find('tr.datarow').show();
+                ele.html("Hide <i class='icon-sort-up'></i>");
+                ele.data("action", "hide");
+            } else {
+                $("#activityHistory table").find('tr.datarow:gt(10)').hide();
+                ele.html("Show All <i class='icon-sort-down'></i>");
+                ele.data("action", "show");
+            }
+        },
+
+        makeCall: function () {
+            var phone = this.leadContext.Phone;
+            var idLead = this.idLead;
+            var idAgent = this.leadContext.IdAgent;
+            var me = this;
+
+            api.logCall(idLead, idAgent, function (result) {
+                UIManager.promptResult(result, "Add Acctivity", function (result) { me.loadLeadData(); });
+            });
+
+            mobile.makeCall(phone);
+        },
+
+        deleteLead: function () {
+            modal = UIManager.loadModal('modal-delete-lead', { "title": "Delete Lead", idcontact: this.leadContext.IdContact }, {},
+                $.proxy(function (formData, modalComplete) {
+                    api.deleteLead($.extend({}, formData, { idlead: this.idLead }), function (result) {
+                        modalComplete(result);
+                        if (result.Status) {
+                            //TODO: is it ok to use setTimeout in the view?
+                            setTimeout(function () { UIManager.navigateTo("leadmanager"); }, 500);
+                        }
+                    });
+                }, this)
+                );
+            modal.modal("show");
+        },
+
+        initLeadAction: function () {
+            api.getAgents(function (result) {
+                UIManager.loadModal('modal-reassign', { "title": "Reassign Leads", "agents": result });
+            });
+
+            //save in cache and return - one sync call will be made to get leadstatus
+            this.LeadStatusLookup = api.getLeadStatus();
+
+            UIManager.loadModal('modal-lead', { "title": "Edit Details", "leadstatus": this.LeadStatusLookup });
+
+        },
+
+        loadLeadData: function () {
+            api.getLeadDetail(this.idLead, $.proxy(function (result) {
+                this.leadContext = result;
+                if (result.LeadStatus) {
+                    result.LeadStatus = getKeyByValue(this.LeadStatusLookup, result.LeadStatus);
+                }
+                if (result.LeadType) {
+                    result.LeadType = getKeyByValue(api.getLeadType(), result.LeadType);
+                }
+                if (result.Phone) {
+                    var regexPhoneUsa = /^\(?([0-9]{3})\)?[-. ]?([0-9]{3})[-. ]?([0-9]{4})$/;
+                    if (regexPhoneUsa.test(result.Phone)) {
+                        result.PhoneDisplay = result.Phone.replace(regexPhoneUsa, "($1) $2-$3");
+                    } else
+                        result.PhoneDisplay = result.Phone;
+                }
+                var camp = new Array();
+                if (result.Campaigns.length > 0) {
+                    $.each(result.Campaigns, function (ind, ele) {
+                        ele.Active = (ele.Active) ? 'Active' : 'Inactive';
+                        ele.Ratio = ((ele.EmailSentValidated / (ele.EmailSentValidated + ele.EmailSentPending)) * 100).toFixed();
+                        ele.EmailsSent = ele.EmailSentValidated + ele.EmailSentPending;
+                        ele.Frequency = getValueByKey([{ Key: 0, Value: "Daily" }, { Key: 1, Value: "Weekly" }, { Key: 2, Value: "Monthly"}], ele.Frequency);
+                        camp.push(ele);
+                    });
+                }
+                result.Campaigns = camp;
+                result.LeadCampaignCount = camp.length;
+                result.ActivityCount = result.Activities.length;
+                result.ActivitiesFiltered = result.Activities.filter(function (item) {
+                    return item.Type != 40;
+                });
+                result.ContactsCount = result.ChildContacts.length;
+
+                if (result.Valid) {
+                    result = $.extend({}, result, config,
+                            { wrapped: function () {
+                                return function (text, render) {
+                                    var text = render(text);
+                                    if (text == "") return text;
+                                    var comments = text.split("--");
+                                    if (comments.length > 1) {
+                                        var rendered = '';
+                                        comments.forEach(function (v, i, arr) {
+                                            v = v.split(":");
+                                            if (i == (arr.length - 1)) rendered += ($.trim(v[0]) + ":<span class='space'>" + $.trim(v[1]) + "</span>");
+                                            else rendered += ($.trim(v[0]) + ":<span class='space'>" + $.trim(v[1]) + "</span><br />");
+                                        });
+                                        return rendered;
+                                    } else return text;
+                                };
+                            }
+                            });
+
+                    var leadhtml = UIManager.getTemplate({ path: "misc/", template: "lead", data: result });
+                    $("#dataLead").html(leadhtml);
+
+                    UIManager.loadModal('modal-add-contact', { "title": "Add To PhoneBook", "name": this.leadContext.Name, "phone": this.leadContext.Phone, "email": this.leadContext.Email });
+
+                    /* draw lead activity chart */
+                    if ($("#leadChart").length > 0) {
+                        var leadChart = new leadchart(result, "#leadChart");
+                        leadChart.drawChart();
+                    }
+
+                    $(".iButton-icons").iButton({
+                        labelOn: "<i class='icon-table'></i>",
+                        labelOff: "<i class='icon-bar-chart'></i>",
+                        handleWidth: 30,
+                        change: function ($input) {
+                            var checked = $input.is(":checked") ? true : false;
+                            if (checked) {
+                                $("#activityHistory").show();
+                                $("#leadChart").hide();
+                            }
+                            else {
+                                $("#activityHistory").hide();
+                                $("#leadChart").show();
+                                leadChart.drawChart();
+                            }
+                        }
+                    });
+
+                    if (result.Activities.length <= 10) {
+                        $("#showall").closest("tr").hide();
+                        $(".iButton-icons").iButton("toggle");
+                        $("#activityHistory").show();
+                        $("#leadChart").hide();
+                    }
+
+                    $("#activityHistory table").find('tr.datarow:gt(10)').hide();
+                    $("#leadCampaigns table").find(".tip").tooltip("destroy").tooltip();
+
+                }
+                else {
+                    $("#dataLead").html("Invalid Lead");
+                }
+
+            }, this));
+        },
+
+        processLead: function (e) {
+            var name = this.leadContext.Name;
+            var email = this.leadContext.Email;
+            var phone = this.leadContext.Phone;
+            var lastActive = this.leadContext.LastActive;
+            var leadStatus = getValueByKey(this.LeadStatusLookup, this.leadContext.LeadStatus);
+            //console.log("leadstatus : " + leadStatus);
+            var me = this;
+            var modal = UIManager.getModal(
+                    'modal-lead',
+                    { "Name": name, "Email": email, "Phone": phone, "Comments": "", "LastActive": lastActive, "LeadStatus": leadStatus },
+                    function (formData, modalComplete) {
+                        api.updateLead(me.idLead, formData, function (result) {
+                            modalComplete(result);
+                            me.loadLeadData();
+                        });
+                    }
+            );
+            modal.modal("show");
+        },
+
+        addToContacts: function () {
+            var params = { "name": this.leadContext.Name, "phone": this.leadContext.Phone, "email": this.leadContext.Email };
+            modal = UIManager.getModal("modal-add-contact");
+            modal.modal("show");
+            modal.on("click.modalManager", ".btn-submit", function () {
+                modal.modal('hide');
+                mobile.addToContact(params);
+            });
+        },
+
+        processActivity: function (e) {
+            var context = {};
+            var modal = null;
+            var activitytype = $(e.target).closest(".activity").data("type");
+            var idLead = this.idLead;
+            var idAgent = this.leadContext.IdAgent;
+            var me = this;
+
+            switch (activitytype) {
+                case ActivityTypeEnum.REASSIGNLEAD:
+                    modal = UIManager.getModal(
+                        "modal-reassign",
+                        { "idagent": idAgent, Comments: "" },
+                        function (formData, modalComplete) {
+                            api.reassignLead(idLead, formData, function (result) {
+                                modalComplete(result);
+                                me.loadLeadData();
+                            });
+                        });
+                    break;
+                case ActivityTypeEnum.ADDNOTE:
+                    context = { title: 'Add Notes', commentsLabel: "Notes", showActivityTypeDropdown: false };
+                    break;
+                default:
+                    context = { title: 'Add Activity', commentsLabel: "Comments", showActivityTypeDropdown: true };
+                    if (this.leadContext.ChildContacts.length > 0) {
+                        context = $.extend(context, { childContacts: this.leadContext.ChildContacts, showChildContacts: true });
+                    }
+
+                    break;
+            }
+            modal = modal || UIManager.loadModal(
+                    'modal-activity',
+                    context,
+                    { "activitytype": activitytype },
+                    function (formData, modalComplete) {
+                        api.addLeadActivity(idLead, idAgent, formData, function (result) {
+                            modalComplete(result);
+                            me.loadLeadData();
+                        });
+                    });
+
+            modal.modal("show");
+
+        },
+
+        onNavLink: function (e) {
+            var view = $(e.target).data("ref");
+            UIManager.navigateTo(view);
+        }
+    });
+});

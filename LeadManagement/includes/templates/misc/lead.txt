@@ -126,7 +126,7 @@
             <span class="label label-green">{{LeadCampaignCount}}</span>   
         </a>
       </li>
-      {{#showMyPortfolio}}
+      {{^enableGTS}}
         <li>
             <a href="#contactedlistings" data-toggle="tab">
                 <i class="icon-home"></i>
@@ -148,7 +148,7 @@
                 <span class="label label-green">{{SavedSearchesCount}}</span> 
             </a>
         </li>
-      {{/showMyPortfolio}}
+      {{/enableGTS}}
     </ul>
   </div>
 
@@ -216,7 +216,7 @@
         </div>
       </div>
 
-      {{#showMyPortfolio}}
+      {{^enableGTS}}
       <div class="tab-pane" id="contactedlistings">
             <div id="contactListings">
                 {{^isMobile}}
@@ -347,7 +347,7 @@
             </table>   
         </div>
       </div>
-      {{/showMyPortfolio}}
+      {{/enableGTS}}
 
     </div>
 

@@ -27,7 +27,7 @@ namespace Gabriels.CRM.LeadManagement
                     isMobile = false,
                     tplBaseUrl = "/includes/templates/",
                     allowChildContactsPerAccount = false,
-                    showMyPortfolio = true,
+                    enableGTS = false,
                     ShouldSendNotificationUponReassign=true
                 };
         #endregion
