@@ -8,9 +8,11 @@
                 groups: [],
                 statusgroups: [],
                 templates: [{ id: 0, name: "Default"}],
+                template: null,
                 selectedListings: [],
-                recipientType: 'lead',
-                lead: "",
+                recipientType: null,
+                recipient: null,
+                comments: null,
                 title: "Drip Email"
 
             }, defaults);
@@ -18,8 +20,6 @@
         //Do we need callback? maybe customization for the callback? 
         this.showWizard = function (callback) {
             var wizard;
-
-
             if (wizardContext) {
 
                 wizard = UIManager.getWizard("wizard-drip-email");
@@ -30,9 +30,10 @@
                 wizard.statusgroups = wizardContext.statusgroups;
                 wizard.templates = wizardContext.templates;
                 wizard.selectedListings = wizardContext.selectedListings;
-                wizard.recipientType = 'lead';
-
+                wizard.recipientType = wizardContext.recipientType;
+                wizard.recipient = wizardContext.recipient;
                 wizard.show();
+                wizard.setCard(getActiveCardIndex(wizard));
 
             } else { //first time initializing wizard
 
@@ -43,7 +44,10 @@
                         wizardContext.groups = result.Data.groups;
                         wizardContext.statusgroups = result.Data.statusgroups;
                         wizardContext = $.extend({}, wizardDefaults, wizardContext);
-                        initDripEmailWizard(callback);
+                        wizard = initDripEmailWizard(callback);
+                        wizard.show();
+                        var ind = getActiveCardIndex(wizard);
+                        wizard.setCard(ind);
                     }
                 });
             }
@@ -51,7 +55,26 @@
 
 
         };
+        function getActiveCardIndex(wizard) {
+            var ind = 0;
+            if (wizardContext.recipientType) {
+                ind = 1;
+                //2. moving to recipients if the recipients set
+                if (wizardContext.recipient) {
+                    ind = 2;
+                    //3. moving to selected template if one is selected
+                    if (wizardContext.template) {
+                        ind = 3;
+                        //4. confirmation
+                        if (wizardContext.comments) {
+                            ind = 4;
+                        }
+                    }
 
+                }
+            }
+            return ind;
+        }
         function initDripEmailWizard(callback) {
 
             var wizardModal = UIManager.loadWizard("wizard-drip-email", wizardContext);
@@ -61,7 +84,7 @@
             wizardModal.statusgroups = wizardContext.statusgroups;
             wizardModal.templates = wizardContext.templates;
             wizardModal.selectedListings = wizardContext.selectedListings;
-            var recipientType = wizardContext.recipientType;
+            var recipientType = wizardContext.recipientType || 'lead';
 
             var arrTitle = { "statusgroup": "Status Groups", "lead": "Leads", "group": "Contact Groups" };
 
@@ -78,7 +101,7 @@
                 idlistings = wizardModal.selectedListings.map(function (listing) {
                     return listing.IdListing;
                 });
-                
+
                 if (idlistings) {
                     data = $.extend(data, { "idlistings": idlistings.join(",") });
                 }
@@ -135,13 +158,14 @@
             });
 
             wizardModal.cards["type"].on("loaded", function (card) {
+                console.log("type card is loaded");
                 var cb = function (e) {
                     $.each(card.wizard.el.find(".select-recipient"), function () {
                         if (config.isMobile) {
                             $(this).val("");
                             $(this).uniform.update();
                         } else
-                            $(this).select2("val", "");
+                            $(this).select2("val", "").change();
                     });
 
                     var input = $(this).find("input");
@@ -156,19 +180,24 @@
 
                 card.el.on("click", ".reci-type", cb);
                 card.el.on("ifChanged", ".reci-type", cb);
+
+                wizard.el.find("input.icheck[value=" + wizardContext.recipientType + "]").iCheck("check");
+
             });
 
             wizardModal.cards["recipients"].on("loaded", function (card) {
+                console.log("recipients card is loaded");
                 $.each(card.el.find(".select-recipient"), function (ind, ele) {
                     $(ele).attr("multiple", (config.isMobile) ? false : true);
+                    var value = wizardContext.recipient || "";
                     if (config.isMobile) {
                         $(ele).addClass("uniform").uniform();
                         $(ele).prepend($("<option value=''>" + $(ele).data("placeholder") + "</option>"));
                         $(ele).data("placeholder", "");
-                        $(ele).val("");
+                        $(ele).val(value);
                         $(this).uniform.update();
                     } else {
-                        $(ele).select2({ placeholder: $(ele).data("placeholder") }).select2("val", "");
+                        $(ele).select2({ placeholder: $(ele).data("placeholder") }).select2("val", value).change();
                     }
 
                 });
@@ -180,21 +209,34 @@
                 card.el.find('div[id="' + recipientType + '"]').show();
             });
 
+            wizardModal.cards["templates"].on("loaded", function (card) {
+                console.log("templages card is loaded");
+                var objTemplate = card.el.find("select[name='idtemplate']");
+                objTemplate.val(wizardContext.template || "");
+                objTemplate.uniform.update();
+            });
+
+            wizardModal.cards["message"].on("loaded", function (card) {
+                console.log("message card is loaded");
+                card.el.find("textarea[name='comments']").val(wizardContext.comments||"");
+            });
             wizardModal.on("reset", function (wizard) {
                 $.each(wizard.cards, function (ind, card) {
                     card.el.find(".error").popover("destroy");
                 });
 
                 $("#confirm").html("");
-                //this is to check the first radio button - why attr("checked", true); is not working ???
+                
                 $('input[name=recipients]:first-child').trigger('click');
-                wizard.el.deserializeJSON({ idleads: "", idgroups: "", idstatusgroups: "", idtemplate: 0 });
+                wizard.el.deserializeJSON({ idleads: (wizardContext.recipientType == 'lead')? wizardContext.recipient || "":"",
+                    idgroups: (wizardContext.recipientType == 'group') ? wizardContext.recipient || "" : "", idstatusgroups: (wizardContext.recipientType == 'statusgroup') ? wizardContext.recipient || "" : "", idtemplate: wizardContext.template ? wizardContext.template : 0
+                });
                 if (config.isMobile) {
                     $.uniform.update();
                 } else
-                    $(this).select2("val", "");
+                    $(this).select2("val", (wizardContext.recipient||"")).change();
 
-                $("textarea[name='Comments']").val("");
+                $("textarea[name='comments']").val(wizardContext.comments||"");
 
             });
 
@@ -206,7 +248,6 @@
                     return (config.isMobile) ? (lead.IdLead.toString() == selectedLeadIds) :
                     ($.inArray(lead.IdLead.toString(), selectedLeadIds) > -1);
                 });
-
                 var selectedGroupIds = $("select[name='idgroups']").val();
                 var selectedGroups = $.grep(wizardModal.groups, function (group) {
                     return (config.isMobile) ? (group.IdGroup.toString() == selectedGroupIds) :
@@ -220,13 +261,12 @@
                 });
 
                 var selectedTemplate = $.grep(wizardModal.templates, function (item) { return item.id == $("select[name='idtemplate']").val(); });
-                //var selectedListings = $.grep(wizardModal.listingsLookup, function (listing) { return ($.inArray(listing.IdListing, wizardModal.selectedListingIds) > -1); });
 
                 var message = $.trim($("textarea[name='comments']").val());
 
                 $("#confirm").html(UIManager.getTemplate({ path: "misc/", template: "confirmselected",
                     data: {
-                        "showListings": (wizardModal.selectedListings) ? true : false,
+                        "showListings": (wizardModal.selectedListings.count > 0) ? "show" : "",
                         "listings": wizardModal.selectedListings,
                         "leads": selectedLeads,
                         "groups": selectedGroups,
@@ -238,9 +278,10 @@
                 }));
             });
 
-            wizardModal.show();
+            return wizardModal;
+
         }
 
-    };
+      };
 
 });

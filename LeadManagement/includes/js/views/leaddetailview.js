@@ -64,7 +64,15 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
         },
         dripEmailWizzard: function (e) {
 
-            if (!this.wizardDripEmail) this.wizardDripEmail = new dripEmail({ IdLead: this.idLead });
+            if (!this.wizardDripEmail) this.wizardDripEmail = new dripEmail(
+                                            { recipientType: "lead",
+                                              recipient: this.idLead,
+                                              templates: [{ id: 0, name: "Default" },
+                                                          { id: 1, name: "For Sale"}],
+                                             template: 1,
+                                             comments: "here we are setting default comments and skipping right to the confirmation"
+                                            }
+            );
             //do we need to pass callback?
             this.wizardDripEmail.showWizard();
         },
