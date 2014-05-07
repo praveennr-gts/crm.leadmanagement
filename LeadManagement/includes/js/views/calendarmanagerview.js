@@ -29,14 +29,14 @@
             });
         },
 
-        render: function (options) {
-            if (options.isMobile) {
-                this.renderMobile(options);
-            } else {
-                this.renderBrowser(options);
-            }
-            return this;
-        },
+        //        render: function (options) {
+        //            if (options.isMobile) {
+        //                this.renderMobile(options);
+        //            } else {
+        //                this.renderBrowser(options);
+        //            }
+        //            return this;
+        //        },
 
         events: {
             "click #btn_addEvent": "addEvent"
@@ -47,7 +47,7 @@
             UIManager.formatView(this);
         },
 
-        renderBrowser: function (options) {
+        render: function (options) {
             var formatTime = $.proxy(this.formatTime, this);
             var changeTime = $.proxy(this.changeTime, this);
             var validateTime = $.proxy(this.validateTime, this);
@@ -164,6 +164,7 @@
                 validateTime(value);
             });
 
+            return this;
         },
 
         addEvent: function (e) {
