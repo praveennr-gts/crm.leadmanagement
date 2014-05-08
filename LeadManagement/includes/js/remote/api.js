@@ -204,8 +204,9 @@ define(['config'], function (config) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/leads.aspx", "GetChildContacts", params, callback);
     };
-    api.leadsToCSV = function (formData, callback) {
-        return host + 'ajax/leads.aspx?action=ToCSV';
+    api.leadsToCSV = function (mode) {
+        mode = mode || 1;
+        return host + 'ajax/leads.aspx?action=ToCSV&mode=' + mode;
     };
     api.deleteLead = function (formData, callback) {
         var params = $.extend({}, formData);
@@ -258,7 +259,7 @@ define(['config'], function (config) {
         //2 - customer status
         if (!cache["LeadStatusLookup"]) {
             apiRequest("/ajax/stats.aspx", "GetLeadStatus", {}, function (result) {
-                cache["LeadStatusLookup"] = result.filter(function(status) {
+                cache["LeadStatusLookup"] = result.filter(function (status) {
                     return status.Value < 1000;
                 });
                 cache["CustomerStatusLookup"] = result.filter(function (status) {

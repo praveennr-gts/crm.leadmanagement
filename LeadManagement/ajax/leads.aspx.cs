@@ -22,7 +22,7 @@ namespace LeadManagement.Includes.ajax
                 case PageAction.ViewAll:
                 case PageAction.ToCSV:
                     {
-                        int mode = (Action==PageAction.ToCSV)? 1 : ActionParameters.GetInt("mode");
+                        int mode = ActionParameters.GetInt("mode");
                         List<Lead> myleads = curLoginUser.GetLeads(mode, ActionParameters.GetString("idleads"));
 
                         if (mode > 0)

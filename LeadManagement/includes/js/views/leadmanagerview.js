@@ -352,7 +352,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
         leadsToCSV: function (e) {
             //TODO - how to make sure its only one iframe appended (for iphone)
             $("<iframe/>").attr({
-                src: api.leadsToCSV(),
+                src: api.leadsToCSV(1),
                 style: "visibility:hidden;display:none"
             }).appendTo('body');
             /*            

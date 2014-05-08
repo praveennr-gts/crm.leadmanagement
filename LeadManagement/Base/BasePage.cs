@@ -71,7 +71,10 @@ namespace Gabriels.CRM.LeadManagement
                     ActionParameters.Add("value", Request["value"]);
                 if (Request["campaigntype"] != null)
                     ActionParameters.Add("campaigntype", Request["campaigntype"]);
-            
+                if(Request["mode"] != null) //used in toCSV on leads and customers
+                    ActionParameters.Add("mode", Request["mode"]);
+                
+
         }
 
         protected void HandleError(int StatusCode, string Message)

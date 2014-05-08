@@ -224,7 +224,7 @@
         leadsToCSV: function (e) {
             //TODO - how to make sure its only one iframe appended (for iphone)
             $("<iframe/>").attr({
-                src: api.leadsToCSV(),
+                src: api.leadsToCSV(2),
                 style: "visibility:hidden;display:none"
             }).appendTo('body');
             /*            
