@@ -202,7 +202,7 @@
                 },
                 "aoColumns": [
                     { "mData": "Name" },
-                    { "mData": "ContactGroupName", "sWidth": "80px" },
+                    { "mData": "ContactGroupName" },
                     { "mData": "Phone", "sWidth": "172px" }
                 ],
                 "aoColumnDefs": [
