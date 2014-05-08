@@ -23,8 +23,7 @@ namespace LeadManagement.Includes.ajax
 
                         // new test link - updated on 2/24/2014 - Brian
                         // http://crm-dev.gabriels.net/ajax/email.aspx?action=Email&params={%22idleads%22%3A%225221%22%2C%22idtemplates%22%3A%221%22%2C%22idlistings%22%3A%22258-l-948-2x6z5x%2C258-l-948-5qj2vc%2C258-l-948-2yhww7%22}&token=                         
-                        if (String.IsNullOrEmpty(ActionParameters.GetString("idlistings")) ||
-                            (String.IsNullOrEmpty(ActionParameters.GetString("idleads")) &&
+                        if ((String.IsNullOrEmpty(ActionParameters.GetString("idleads")) &&
                             String.IsNullOrEmpty(ActionParameters.GetString("idstatusgroups")) &&
                             String.IsNullOrEmpty(ActionParameters.GetString("idgroups"))))
                         {
@@ -83,8 +82,12 @@ namespace LeadManagement.Includes.ajax
 
 
                         Dictionary<string, object> renderData = new Dictionary<string, object>();
-
-                        List<Listing> listings = curLoginUser.GetListingsByIds(ActionParameters.GetString("idlistings"));
+                        List<Listing> listings = null;
+                        if(!String.IsNullOrEmpty(ActionParameters.GetString("idlistings")))
+                        {
+                            listings = curLoginUser.GetListingsByIds(ActionParameters.GetString("idlistings"));
+                        }
+                        
 
                         /*
                          * { id: "0", name: "Default"},
