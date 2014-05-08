@@ -65,6 +65,9 @@
                                 <th>
                                     <div>Name</div>
                                 </th>
+								 <th>
+                                    <div>Company</div>
+                                </th>
                                 <th>
                                     <div>Group</div>
                                 </th>

@@ -40,12 +40,10 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
 
         render: function (options) {
             if (options.isMobile) {
-
                 this.renderMobile(options);
             }
             else {
-
-                this.renderBrowser(options);
+                 this.renderBrowser(options);
             }
 
             return this;

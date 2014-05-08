@@ -55,15 +55,18 @@
                 "aoColumns": [
                     { "mData": null, "sWidth": "40px" },
                     { "mData": "Name", "sWidth": "160px" },
+                    { "mData": "ParentContactName", "sWidth": "160px" },
                     { "mData": "ContactGroupName", "sWidth": "130px" },
                     { "mData": "Email" },
                     { "mData": null, "sWidth": "170px" },
-                    { "mData": "DateCreated", "sWidth": "120px" }
+                    { "mData": "DateCreated", "sWidth": "120px" },
+                    { "mData": "ContactType" }
                 ],
                 "aoColumnDefs": [
-                    { "bSearchable": false, "aTargets": [0, 2, 3, 4, 5] },
-                    { "bSortable": false, "aTargets": [0, 4, 5] },
-                    { "sClass": "center", "aTargets": [5] }
+                    { "bSearchable": false, "aTargets": [0, 2, 3, 4, 5, 6] },
+                    { "bSortable": false, "aTargets": [0, 5, 6] },
+                    { "sClass": "center", "aTargets": [6] },
+                    { "bVisible": false, "aTargets": [7] }
                 ],
                 "fnRowCallback": function (nRow, aData, iDisplayIndex, iDisplayIndexFull) {
                     loadRowData(nRow, aData);
@@ -73,12 +76,34 @@
                 }
             });
 
-            $("#myContacts .table-header").append('<div id="contactGroups" class="clearfix"><label>Group:</label></div><div id="moveGroup" class="clearfix"><label class="disabled">Move to:</label></div>').addClass("clearfix");
+            $("#myContacts .table-header").append('<div id="contactGroups" class="clearfix"><label>Group:</label></div>'
+                + '<div id="moveGroup" class="clearfix"><label class="disabled">Move to:</label></div>'
+                + '<div id="contactType" class="clearfix"><label>Type:</label></div>').addClass("clearfix");
 
             UIManager.loadModal('modal-contactgroup', { "title": "Edit Groups" });
             initGroups();
+            this.initType();
 
             /* Filter & Move Groups */
+            $("#contactType").on('click.filterType', 'li', function (e) {
+                var contactType = $("#contactType");
+                var title = $.trim(contactType.find(".title").text());
+                var type = $.trim($(this).find("a").text());
+                if (type !== title) {
+                    contactType.find(".title").text(type).show();
+                    contactType.find(".icon-sitemap").hide();
+                    contactType.find(".icon-check").removeClass("icon-check").addClass("icon-check-empty");
+                    $(this).find("i").removeClass("icon-check-empty").addClass("icon-check");
+
+                    if (type == "All") {
+                        type = "";
+                        contactType.find(".icon-sitemap").show();
+                        contactType.find(".title").hide();
+                    }
+                    oTable.fnFilter(type, 7);
+                }
+            });
+
             $("#contactGroups").on('click.filterGroup', 'li', function (e) {
                 var contactGroups = $("#contactGroups");
                 var title = $.trim(contactGroups.find(".title").text());
@@ -98,6 +123,9 @@
                     oTable.fnFilter(group, 2);
                 }
             });
+
+
+
 
             $("#moveGroup").on("click.moveGroup", 'li', function () {
                 var IdContactGroup = $.trim($(this).find("a").data("status"));
@@ -203,12 +231,14 @@
                 "aoColumns": [
                     { "mData": "Name" },
                     { "mData": "ContactGroupName" },
-                    { "mData": "Phone", "sWidth": "172px" }
+                    { "mData": "Phone", "sWidth": "172px" },
+                    { "mData": "ContactType" }
                 ],
                 "aoColumnDefs": [
                     { "bSearchable": false, "aTargets": [1, 2] },
                     { "bSortable": false, "aTargets": [2] },
-                    { "sClass": "center", "aTargets": [1, 2] }
+                    { "sClass": "center", "aTargets": [1, 2] },
+                    { "bVisible": false, "aTargets": [3] }
                 ],
                 "fnRowCallback": function (nRow, aData, iDisplayIndex, iDisplayIndexFull) {
                     $('td:eq(0)', nRow).html('<a href="javascript:void(0);" data-id="' + aData.IdContact + '" class="btn-contact-detail">' + aData.Name + '</a>');
@@ -221,12 +251,32 @@
                 }
             });
 
-            $("#myContacts .table-header").append('<div id="contactGroups" class="clearfix"><label>Group:</label></div>').addClass("clearfix");
+            $("#myContacts .table-header").append('<div id="contactGroups" class="clearfix"><label>Group:</label></div>' +
+            '<div id="contactType" class="clearfix"><label>Type:</label></div>').addClass("clearfix");
 
             UIManager.loadModal('modal-contactgroup', { "title": "Edit Groups" });
             initGroups();
+            this.initType();
 
             /* Filter Groups */
+            $("#contactType").on('click.filterType', 'li', function (e) {
+                var contactType = $("#contactType");
+                var title = $.trim(contactType.find(".title").text());
+                var type = $.trim($(this).find("a").text());
+                if (type !== title) {
+                    contactType.find(".title").text(type).show();
+                    contactType.find(".icon-sitemap").hide();
+                    contactType.find(".icon-check").removeClass("icon-check").addClass("icon-check-empty");
+                    $(this).find("i").removeClass("icon-check-empty").addClass("icon-check");
+
+                    if (type == "All") {
+                        type = "";
+                        contactType.find(".icon-sitemap").show();
+                        contactType.find(".title").hide();
+                    }
+                    oTable.fnFilter(type, 4);
+                }
+            });
             $("#contactGroups").on('click.filterGroup', 'li', function (e) {
                 var contactGroups = $("#contactGroups");
                 var title = $.trim(contactGroups.find(".title").text());
@@ -363,11 +413,12 @@
 
             $('td:eq(0)', nRow).html('<input type="checkbox"' + checked + ' class="icheck" id="' + aData.IdContact + '"/>');
             $('td:eq(1)', nRow).html('<a href="javascript:void(0);" data-id="' + aData.IdContact + '" class="btn-contact-detail">' + aData.Name + '</a>');
-            $('td:eq(4)', nRow).html(displayPhoneFormatter(aData.Phone));
+            $('td:eq(2)', nRow).html((aData.IdParentContact > 0) ? '<a href="javascript:void(0);" data-id="' + aData.IdParentContact + '" class="btn-contact-detail">' + aData.ParentContactName + '</a>' : "--");
+            $('td:eq(5)', nRow).html(displayPhoneFormatter(aData.Phone));
 
             var actionhtml = "<button class='tip btn btn-blue edit' title='Edit' data-id='" + aData.IdContact + "'><i class='icon-edit'></i></button><button class='tip btn btn-red delete' title='Delete From Lead'  data-id='" + aData.IdContact + "'><i class='icon-remove'></i></button><span id='spinner_" + aData.IdContact + "'/>";
 
-            $('td:eq(5)', nRow).html(actionhtml);
+            $('td:eq(6)', nRow).html(actionhtml);
             $(nRow).find(".tip").tooltip("destroy").tooltip();
         },
 
@@ -502,13 +553,20 @@
                 modal.find(".btn-add[data-field='address']").trigger("click");
                 modal.find(".btn-add[data-field='address']").closest(".form-group").find(".btn-delete").hide().end().find(".icon-remove-sign").hide().end().find(".edit").css("width", "100%");
             }
-            
+
             if (modal.find(".other").length == 0) {
-            modal.find(".btn-add[data-field='other']").trigger("click");
-            modal.find(".btn-add[data-field='other']").closest(".form-group").find(".btn-delete").hide().end().find(".icon-remove-sign").hide().end().find(".edit").css("width", "100%");
+                modal.find(".btn-add[data-field='other']").trigger("click");
+                modal.find(".btn-add[data-field='other']").closest(".form-group").find(".btn-delete").hide().end().find(".icon-remove-sign").hide().end().find(".edit").css("width", "100%");
             }
         },
-
+        initType: function () {
+            var r = '<div class="btn-group"><button class="btn btn-default dropdown-toggle" data-toggle="dropdown">'
+            + '<span class="title">All</span><i class="icon-sitemap"></i>  <span class="caret"></span></button><ul class="dropdown-menu">';
+            r += '<li><a><i class="icon-check-empty"></i>Company</a></li>';
+            r += '<li><a><i class="icon-check-empty"></i>Contact</a></li>';
+            r += '<li class="divider"></li><li><a><i class="icon-check"></i>All</a></li></ul></div>';
+            $("#contactType").append(r).find(".title").hide();
+        },
         initGroups: function () {
             api.getContactGroups({}, function (data) {
                 $(".modal[data-type='contact']").remove();

@@ -76,7 +76,7 @@ namespace LeadManagement.Includes.ajax
                                 //set error 500
                                 HandleError((int) HttpStatusCode.InternalServerError, "Unauthorized lead");
                             }
-                            lead.ChildContacts = LeadController.GetChildContacs(lead.IdContact).ToArray();
+                            lead.ChildContacts = ContactController.GetChildContacs(lead.IdContact).ToArray();
                             returnValue = LeadManagementHelper.Serialize(new ProcessActionResult { Message = "", Status = true, Data = lead.ChildContacts});
                         }
 
@@ -165,7 +165,7 @@ namespace LeadManagement.Includes.ajax
                                 HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized lead");
                             }
                             lead.ContactListings = LeadController.GetContactListings(lead.IdLead, curLoginUser.Website).ToArray();
-                            lead.ChildContacts = LeadController.GetChildContacs(lead.IdContact).ToArray();
+                            lead.ChildContacts = ContactController.GetChildContacs(lead.IdContact).ToArray();
                             lead.Campaigns = CampaignController.GetCampaignsByIdLead(lead.IdLead).ToArray();
                             lead.ContactListingsCount = lead.ContactListings.Length;
                             if (lead.IsRegistered)

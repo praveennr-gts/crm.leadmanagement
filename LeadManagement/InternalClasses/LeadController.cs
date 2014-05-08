@@ -535,32 +535,6 @@ namespace Gabriels.CRM.LeadManagement
 
             return contactListings;
         }
-       public static List<Contact> GetChildContacs(int IdContact)
-       {
-           List<Contact> childContacts = new List<Contact>();
-           if (IdContact > 0)
-           {
-               SqlParameter[] parameters = new SqlParameter[]
-                                        {
-                                            new SqlParameter("@IdParentContact", IdContact )
-                                        };
-               try
-               {
-                   DataSet contacts = DbHelperSQL.RunProcedure("usp_CRM_GetContactByParentContactId", parameters, "ChildContacts");
-                   if (contacts != null)
-                   {
-                       childContacts.AddRange(from DataRow record in contacts.Tables[0].Rows select new Contact(record));
-                   }
-               }
-               catch (Exception ex)
-               {
-                   ExceptionLogger.LogException(new CRMException(String.Format("LeadConteroller GetChildContacts  IdContact={0}", IdContact), ex));
-               }
-           }
-
-           return childContacts;
-       }
-
        public static List<MyPortfolioUser> GetPortfolioUser(Website Website, int IdAccount, int IdAccountGroup)
        {
            List<MyPortfolioUser> users = new List<MyPortfolioUser>();

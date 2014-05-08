@@ -11,6 +11,19 @@ namespace Gabriels.CRM.LeadManagement
         /// Id Contact
         /// </summary>
         public int IdContact { get; set; }
+
+        /// <summary>
+        /// IdParentContact
+        /// </summary>
+        public int IdParentContact { get; set; }
+
+        public string ContactType { get; set; }
+
+        /// <summary>
+        /// ParentContactName
+        /// </summary>
+        public string ParentContactName { get; set; }
+
         /// <summary>
         /// Id Group 
         /// </summary>
@@ -68,7 +81,7 @@ namespace Gabriels.CRM.LeadManagement
         /// </summary>
         public bool Active { get; set; }
 
-
+        public Contact[] ChildContacts { get; set; }
         public bool Valid
         {
             get { return IdContact  > 0; }
@@ -82,6 +95,9 @@ namespace Gabriels.CRM.LeadManagement
             try
             {
                 IdContact = (Record.Table.Columns.Contains("IdContact")) ? Convert.ToInt32(Record["IdContact"]) : 0;
+                IdParentContact = (Record.Table.Columns.Contains("IdParentContact")) ? Convert.ToInt32(Record["IdParentContact"]) : -1;
+                ContactType = (IdParentContact != -1) ? (IdParentContact > 0 ? "Contact" : "Company") : "";
+                ParentContactName = (Record.Table.Columns.Contains("ParentContactName")) ? Convert.ToString(Record["ParentContactName"]) : "";
                 IdContactGroup = (Record.Table.Columns.Contains("IdContactGroup"))
                                      ? Convert.ToInt32(Record["IdContactGroup"])
                                      : 0;

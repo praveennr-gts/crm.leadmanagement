@@ -294,9 +294,9 @@
 
 
 /* Contacts */
-#contactGroups, #moveGroup { float: left; height: 32px; line-height: 32px; margin-right: 20px; }
-#contactGroups > label, #moveGroup > label { float: left; margin-right: 18px; }
-#contactGroups > div, #moveGroup > div { float: left; }
+#contactGroups, #moveGroup, #contactType { float: left; height: 32px; line-height: 32px; margin-right: 20px; }
+#contactGroups > label, #moveGroup > label, #contactType > label { float: left; margin-right: 18px; }
+#contactGroups > div, #moveGroup > div, #contactType > div { float: left; }
 #moveGroup label.disabled { opacity: 0.65; }
 
 #contactDetails .addfield, #contactDetails .extra { margin-bottom: 5px; }
