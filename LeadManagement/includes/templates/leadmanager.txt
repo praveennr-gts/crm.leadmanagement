@@ -59,12 +59,14 @@
                     </a>
                     <span class="triangle-button green"><i class="icon-download"></i></span>
                 </div>
-				<div class="col-sm-4 action-nav-button">
+				{{^enableGTS}}
+                <div class="col-sm-4 action-nav-button">
                     <a href="javascript:void(0);" id="btnShowPortfolioUsers">                      
                         <span>My Portfolio Users</span>
                     </a>
                     <span class="triangle-button blue"><i class="icon-star"></i></span>
                 </div>
+				{{/enableGTS}}
             </div>
         </div>
     </div>
@@ -111,9 +113,11 @@
                             <th>
                                 <div>Agent Name</div>
                             </th>
+							{{^enableGTS}}
                             <th>
                                 <div>My Portfolio</div>
                             </th>
+							{{/enableGTS}}
                             <th><div>Action</div></th>
                         </tr>
                     </thead>
@@ -124,7 +128,7 @@
         </div>
     </div>
 </div>
-
+{{^enableGTS}}
 {{=<% %>=}}
 <script type="text/mustache-template" id="tpl_portfolio_users">
 {{#showUsers}}
@@ -180,7 +184,7 @@
 	{{/showUsers}}
 </script>
 <%={{ }}=%>
-
+{{/enableGTS}}
 
 
 

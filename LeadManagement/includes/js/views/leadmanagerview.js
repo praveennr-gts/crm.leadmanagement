@@ -1,4 +1,4 @@
-define(["mustache", "uimanager", "api", "mobile", "backbone"], function (Mustache, UIManager, api, mobile) {
+define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], function (Mustache, UIManager, api, mobile, config) {
 
     function loadRowData(nRow, aData) {
         //TODO: Refactor Into NavigateManager
@@ -8,14 +8,16 @@ define(["mustache", "uimanager", "api", "mobile", "backbone"], function (Mustach
         if (aData.AgentName == "unassigned") {
             $('td:eq(4)', nRow).html('[unassigned]');
         }
-        var infoContext = { ContactListingsCount: aData.ContactListingsCount, SavedListingsCount: aData.SavedListingsCount, SavedSearchesCount: aData.SavedSearchesCount };
+        if (!config.enableGTS) {
+            var infoContext = { ContactListingsCount: aData.ContactListingsCount, SavedListingsCount: aData.SavedListingsCount, SavedSearchesCount: aData.SavedSearchesCount };
 
-        var infohtml = UIManager.getTemplate({ path: "misc/", template: "portfolio", data: infoContext });
-        $('td:eq(5)', nRow).html(infohtml).find('.tip').tooltip();
-
+            var infohtml = UIManager.getTemplate({ path: "misc/", template: "portfolio", data: infoContext });
+            $('td:eq(5)', nRow).html(infohtml).find('.tip').tooltip();
+        }
         var actionContext = { row: [{ idlead: aData.IdLead, idagent: aData.IdAgent, isMobile: false}] };
         var actionhtml = UIManager.getTemplate({ path: "misc/", template: "action", data: actionContext });
-        $('td:eq(6)', nRow).html(actionhtml);
+        (!config.enableGTS) ? $('td:eq(6)', nRow).html(actionhtml) : $('td:eq(5)', nRow).html(actionhtml); ;
+
     };
 
     function getLatestLeadCounts() {
@@ -61,12 +63,14 @@ define(["mustache", "uimanager", "api", "mobile", "backbone"], function (Mustach
         renderBrowser: function (options) {
 
             this.initLeadAction();
-            this.initMyPortfolio();
+            if(!config.enableGTS) {
+                this.initMyPortfolio();
+            }
+           
             getLatestLeadCounts();
 
             this.$el.html(UIManager.getTemplate({ template: "leadmanager", data: options }));
             UIManager.formatView(this);
-
             var oTable = this.$("#myLeads table").dataTable({
                 "bJQueryUI": false,
                 "bAutoWidth": false,
@@ -94,7 +98,8 @@ define(["mustache", "uimanager", "api", "mobile", "backbone"], function (Mustach
                 "aoColumnDefs": [
                     { "bSearchable": false, "aTargets": [1, 2, 3, 4, 5, 6] },
                     { "bSortable": false, "aTargets": [1, 5, 6] },
-                    { "sClass": "center", "aTargets": [2, 5, 6] }
+                    { "sClass": "center", "aTargets": [2, 5, 6] },
+                    { "bVisible": false, "aTargets": [5] }
                 ],
                 "fnRowCallback": function (nRow, aData, iDisplayIndex, iDisplayIndexFull) {
                     //We are referencing module not a view function here as we are reusing it when the row is updated
