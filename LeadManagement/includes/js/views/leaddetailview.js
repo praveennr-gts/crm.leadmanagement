@@ -1,10 +1,11 @@
-define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart","modals/drip-email", "backbone"], function (Mustache, UIManager, api, mobile, config, leadchart, dripEmail) {
+define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart", "modals/drip-email", "backbone"], function (Mustache, UIManager, api, mobile, config, leadchart, dripEmail) {
     return Backbone.View.extend({
         el: "#mainContentView",
 
         initialize: function (options) {
             this.leadContext = null;
             this.LeadStatusLookup = {};
+            this.CustomerStatusLookup = {};
             this.idLead = options.id;
             this.initLeadAction();
             this.initContactGroups();
@@ -59,18 +60,45 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
             "click .listing-picker": "showListingPicker",
             "click #showall": "toggleShowAll",
             "click .btn_detailCampaign": "navigateToCampaignDetail",
-            "click #btn_drip": "dripEmailWizzard"
+            "click #btn_drip": "dripEmailWizzard",
+            "click #btn_toCustomer": "convertToCustomer"
 
+        },
+        convertToCustomer: function (e) {
+            //we will update the lead status to convert to customer
+            //and redirect to customer detail page
+            var idLead = this.idLead;
+            var status = getValueByKey(this.CustomerStatusLookup, "Active Customer");
+            var name = this.leadContext.Name;
+            var email = this.leadContext.Email;
+            var phone = this.leadContext.Phone;
+
+            modal = UIManager.loadModal('modal-convert-customer', { "title": "Convert To Customer"}, {}, function (formData, modalComplete) {
+                api.updateLead(idLead,
+                    $.extend({  "LeadStatus": status,
+                                "LeadType": "10",
+                                "Name": name,
+                                "Email": email,
+                                "Phone": phone
+                            }, formData), 
+                    function (result) {
+                        modalComplete(result);
+                        if (result.Status) {
+                            setTimeout(function () { UIManager.navigateTo("customerdetail", {id:idLead}); }, 500);
+                        }
+                    });
+                });
+            modal.modal("show");
         },
         dripEmailWizzard: function (e) {
 
             if (!this.wizardDripEmail) this.wizardDripEmail = new dripEmail(
                                             { recipientType: "lead",
-                                              recipient: this.idLead,
-                                              templates: [{ id: 0, name: "Default" },
+                                                recipient: this.idLead,
+                                                templates: [{ id: 0, name: "Default" },
                                                           { id: 1, name: "For Sale"}],
-                                             template: 1,
-                                             comments: "here we are setting default comments and skipping right to the confirmation"
+                                                template: 1,
+                                                comments: "here we are setting default comments and skipping right to the confirmation"
                                             }
             );
             //do we need to pass callback?
@@ -227,6 +255,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
 
             //save in cache and return - one sync call will be made to get leadstatus
             this.LeadStatusLookup = api.getLeadStatus();
+            this.CustomerStatusLookup = api.getLeadStatus(2);
 
             UIManager.loadModal('modal-lead', { "title": "Edit Details", "leadstatus": this.LeadStatusLookup });
 

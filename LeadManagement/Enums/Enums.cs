@@ -20,7 +20,9 @@
         Future = 30, 
         Active = 40,
         Closed = 50,
-        Removed = 100
+        Removed = 100,
+        ActiveCustomer = 1000,
+        InactiveCustomer = 1100
     }
 
     public enum LeadType

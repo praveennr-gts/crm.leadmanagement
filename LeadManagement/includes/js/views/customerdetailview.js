@@ -218,7 +218,7 @@
             });
 
             //save in cache and return - one sync call will be made to get leadstatus
-            this.LeadStatusLookup = api.getCustomerStatus();
+            this.LeadStatusLookup = api.getLeadStatus(2);
 
             UIManager.loadModal('modal-lead', { "title": "Edit Details", "leadstatus": this.LeadStatusLookup, "hideLeadType": true });
 

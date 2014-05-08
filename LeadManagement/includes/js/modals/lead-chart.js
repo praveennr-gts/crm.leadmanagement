@@ -117,9 +117,11 @@
 
         function setData(data) {
             // parse data
-            var activityArr = data.Activities;
+            var activityArr = data.Activities || [];
             var data = {};
 
+            //TODO: will not work when no activity defined
+            //TODO: to change
             data.end = activityArr[0].DateCreated;
             data.start = activityArr[activityArr.length - 1].DateCreated;
 

@@ -252,17 +252,21 @@ define(['config'], function (config) {
         apiRequest("/ajax/stats.aspx", "GetLeadStatusCount", {}, callback);
     };
 
-    api.getLeadStatus = function () {
+    api.getLeadStatus = function (mode) {
+        mode = mode || 1;
+        //1 - lead status
+        //2 - customer status
         if (!cache["LeadStatusLookup"]) {
             apiRequest("/ajax/stats.aspx", "GetLeadStatus", {}, function (result) {
-                cache["LeadStatusLookup"] = result;
+                cache["LeadStatusLookup"] = result.filter(function(status) {
+                    return status.Value < 1000;
+                });
+                cache["CustomerStatusLookup"] = result.filter(function (status) {
+                    return status.Value >= 1000;
+                });
             }, true);
         }
-        return cache["LeadStatusLookup"];
-    };
-    api.getCustomerStatus = function () {
-        
-        return  [{ "Key": "Active", "Value": 100 }, { "Key": "Inactive", "Value": 120}];
+        return mode == 1 ? cache["LeadStatusLookup"] : cache["CustomerStatusLookup"];
     };
     api.getLeadType = function () {
         if (!cache["LeadTypeLookup"]) {

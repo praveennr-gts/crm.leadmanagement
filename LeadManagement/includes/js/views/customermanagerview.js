@@ -4,7 +4,7 @@
         //TODO: Refactor Into NavigateManager
         $('td:eq(0)', nRow).html('<a class="btn-lead-detail" data-id="' + aData.IdLead + '">' + aData.Name + '</a>' + (aData.IsRegistered ? ' <icon class="icon-star"></icon>' : ''));
         $('td:eq(1)', nRow).html(displayPhoneFormatter(aData.Phone));
-        $('td:eq(2)', nRow).html(getKeyByValue(api.getCustomerStatus(), aData.LeadStatus));
+        $('td:eq(2)', nRow).html(getKeyByValue(api.getLeadStatus(2), aData.LeadStatus));
         if (aData.AgentName == "unassigned") {
             $('td:eq(4)', nRow).html('[unassigned]');
         }
@@ -60,7 +60,7 @@
                 "sDom": "<\"table-header\"fl>t<\"table-footer\"ip>",
                 "sAjaxSource": "",
                 "fnServerData": function (sSource, aoData, fnCallback) {
-                    api.getLeads({}, function (result) {
+                    api.getLeads({mode:2}, function (result) {
                         fnCallback({ "aaData": result });
                     });
                 },
@@ -92,7 +92,7 @@
 
             var status = window.location.hash.substr(1);
             if (status) {
-                var index = getValueByKey(api.getCustomerStatus(), status);
+                var index = getValueByKey(api.getLeadStatus(2), status);
 
                 $("#leadStatus").find(".title").text(status).show();
                 $("#leadStatus").find(".icon-magic").hide();
@@ -181,14 +181,14 @@
                     $("#lbl_count").html(aiDisplay.length);
                 }
             });
-            UIManager.loadModal('modal-lead', { "title": "Add Customer", "leadstatus": api.getCustomerStatus() });
+            UIManager.loadModal('modal-lead', { "title": "Add Customer", "leadstatus": api.getLeadStatus(2) });
 
             $("#myLeads .table-header").append('<div id="leadStatus" class="clearfix"><label>Status:</label></div>').addClass("clearfix");
             $("#leadStatus").append(this.loadSelect()).find(".title").hide();
 
             var status = options.status;
             if (status) {
-                var index = getValueByKey(api.getCustomerStatus(), status);
+                var index = getValueByKey(api.getLeadStatus(2), status);
 
                 $("#leadStatus").find(".title").text(status).show();
                 $("#leadStatus").find(".icon-magic").hide();
@@ -239,7 +239,7 @@
 
         loadSelect: function () {
             var r = '<div class="btn-group"><button class="btn btn-default dropdown-toggle" data-toggle="dropdown"><span class="title">All</span><i class="icon-magic"></i>  <span class="caret"></span></button><ul class="dropdown-menu">';
-            $.each(api.getCustomerStatus(), function (ind, ele) {
+            $.each(api.getLeadStatus(2), function (ind, ele) {
                 r += '<li><a data-status="' + ele.Value + '"><i class="icon-check-empty"></i>' + ele.Key + '</a></li>';
             });
             return r + '<li class="divider"></li><li><a data-status=""><i class="icon-check"></i>All</a></li></ul></div>';
@@ -277,7 +277,7 @@
             this.getAgentsWithCallback(function (agents) {
                 UIManager.loadModal('modal-reassign', { "title": "Reassign Leads", "agents": agents });
             });
-            UIManager.loadModal('modal-lead', { "title": "Add Customer", "leadstatus": api.getCustomerStatus(), "hideLeadType" : true});
+            UIManager.loadModal('modal-lead', { "title": "Add Customer", "leadstatus": api.getLeadStatus(2), "hideLeadType": true });
         },
 
         makeCall: function (e) {
@@ -355,7 +355,7 @@
             var myTable = $("#myLeads table").dataTable();
             var modal = UIManager.getModal(
                     'modal-lead',
-                    { "Name": "", "Email": "", "Phone": "", "Comments": "", "LastActive": getTodayDate(), "LeadStatus": api.getCustomerStatus()[0].Value },
+                    { "Name": "", "Email": "", "Phone": "", "Comments": "", "LastActive": getTodayDate(), "LeadStatus": api.getLeadStatus(2)[0].Value },
                     function (formData, modalComplete) {
                         api.createLead(formData, function (result) {
                             modalComplete(result);
