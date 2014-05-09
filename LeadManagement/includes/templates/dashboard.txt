@@ -73,7 +73,7 @@
 
     
     <div class="row">
-        <div class="col-md-6">
+        <!--div class="col-md-6">
             <div class="box">
                 <div class="box-header">
                     <div class="title">Calendar</div>
@@ -83,7 +83,35 @@
                     <div id="myCalendar"></div>
                 </div>
             </div>
+        </div-->
+		
+		<div class="col-md-6">
+            <div class="box">
+                <div class="box-header">
+                    <span class="title">Upcoming Events</span>
+					
+                    <ul class="box-toolbar">
+                        <li><span class="label label-green" id="evtNum"></span></li>
+                    </ul>
+                </div>
+                
+                {{#isMobile}}
+                <div id="upcomingEvents" class="box-content scrollable">
+                {{/isMobile}}
+
+                {{^isMobile}}
+                    <div id="upcomingEvents" class="box-content scrollable" style="height: 400px; overflow-y: auto">
+                        {{/isMobile}}
+
+                    </div>
+					
+					
+                    <div>
+                        <a href="javascript:void(0);" id="btnViewCalendar" >View Calendar</a>
+                    </div>				
+                </div>
         </div>
+    </div>
 
         <div class="col-md-6">
             <div class="box">
@@ -104,7 +132,7 @@
                 {{/isMobile}}
 
                     <div>
-                        <a href="javascript:void(0);" id="btnMore" data-isMobile="{{isMobile}}">More</a>
+                        <a href="javascript:void(0);" id="btnMore" >More</a>
                     </div>
                 </div>				
             </div>

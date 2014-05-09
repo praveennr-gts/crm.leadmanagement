@@ -1,4 +1,4 @@
-define(["uimanager", "api", "backbone"], function (UIManager, api) {
+define(["uimanager", "api", "config", "backbone"], function (UIManager, api, config) {
     return Backbone.View.extend({
         el: "#mainContentView",
 
@@ -15,40 +15,41 @@ define(["uimanager", "api", "backbone"], function (UIManager, api) {
             //initialize message template
             $("#latestMessages").data("isMobile", options.isMobile);
             this.getLeadMessage();
+            this.getUpcomingEvents();
 
             api.getLeadStatusCount(function (result) {
                 var context = { records: result };
                 $("#leadStatusCount").html(UIManager.getTemplate({ path: "misc/", template: "leadstatuscount", data: context }));
             });
             this.getChart();
-            //initialize calendar
-            $("#myCalendar").fullCalendar({
-                header: {
-                    left: "prev,next",
-                    center: "title",
-                    right: "month"
-                },
-                height: 400,
-                editable: true,
-                droppable: true,
-                drop: function (date, allDay) {
-                    var copiedEventObject, originalEventObject;
-                    originalEventObject = $(this).data('eventObject');
-                    copiedEventObject = $.extend({}, originalEventObject);
-                    copiedEventObject.start = date;
-                    copiedEventObject.allDay = allDay;
-                    $("#myCalendar").fullCalendar('renderEvent', copiedEventObject, true);
-                    if ($("#drop-remove").is(":checked")) {
-                        return $(this).remove();
-                    }
-                },
-                events: [
-                    {
-                        title: "CRM Demo",
-                        start: new Date(2014, 0, 14)
-                    }
-                ]
-            });
+            //            initialize calendar
+            //            $("#myCalendar").fullCalendar({
+            //                header: {
+            //                    left: "prev,next",
+            //                    center: "title",
+            //                    right: "month"
+            //                },
+            //                height: 400,
+            //                editable: true,
+            //                droppable: true,
+            //                drop: function (date, allDay) {
+            //                    var copiedEventObject, originalEventObject;
+            //                    originalEventObject = $(this).data('eventObject');
+            //                    copiedEventObject = $.extend({}, originalEventObject);
+            //                    copiedEventObject.start = date;
+            //                    copiedEventObject.allDay = allDay;
+            //                    $("#myCalendar").fullCalendar('renderEvent', copiedEventObject, true);
+            //                    if ($("#drop-remove").is(":checked")) {
+            //                        return $(this).remove();
+            //                    }
+            //                },
+            //                events: [
+            //                    {
+            //                        title: "CRM Demo",
+            //                        start: new Date(2014, 0, 14)
+            //                    }
+            //                ]
+            //            });
 
             return this;
         },
@@ -58,7 +59,8 @@ define(["uimanager", "api", "backbone"], function (UIManager, api) {
             "click .listing-title": "openListingUrl",
             "click .glyph": "navigateToLead",
             "click #btnMore": "getLeadMessage",
-            "change input[name='mode']": "getChart"
+            "change input[name='mode']": "getChart",
+            "click #btnViewCalendar": "navigateToCalendar"
         },
 
         getChart: function () {
@@ -126,6 +128,57 @@ define(["uimanager", "api", "backbone"], function (UIManager, api) {
             });
 
         },
+        navigateToCalendar: function () {
+            UIManager.navigateTo("CalendarManager");
+        },
+        getUpcomingEvents: function () {
+
+            api.getCalendarEvents({}, function (result) {
+                result = result.filter(function (evt) {
+                  return (new Date(evt.StartDate)).getTime() >= (new Date()).getTime();
+                });
+                var eventsData = "No Upcoming Events";
+                if (result.length > 0) {
+                    var context = {
+                        event: result.length > 10 ? result.slice(0, 10) : result,
+                        wrappedDate: function () {
+                            return function (text, render) {
+                                var date = render(text).split(" ")[0].split("/");
+                                var month = ["", "jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+                                var day = (date[1].length == 1) ? "0" + date[1] : date[1];
+                                month = month[date[0]];
+
+                                return "<span>" + day + "</span>" + month;
+                            };
+                        },
+                        wrappedFromTo: function () {
+                            return function (text, render) {
+                                var isAllDay = render(text).split(",")[0];
+                                var startDate = render(text).split(",")[1];
+                                var endDated = render(text).split(",")[2];
+                                if (isAllDay == "Y") return "<span>All Day</span>";
+
+                                var fromTime = startDate.split(" ")[1];
+                                fromTime = fromTime.split(":")[0] + ":" + fromTime.split(":")[1] + " " + startDate.split(" ")[2];
+
+                                var toTime = endDated.split(" ")[1];
+                                toTime = toTime.split(":")[0] + ":" + toTime.split(":")[1] + " " + endDated.split(" ")[2];
+
+                                return "<span>" + " from " + fromTime + " to " + toTime + "</span>";
+                            };
+                        },
+
+                        isMobile: config.isMobile
+                    };
+                    eventsData = UIManager.getTemplate({ path: "misc/", template: "event", data: context });
+                    $("#evtNum").html(context.event.length);
+                }
+
+                $("#upcomingEvents").html(eventsData);
+
+
+            });
+        },
         getLeadMessage: function (e) {
             //this function is called on click of btnMore as well as first time from the render
             var count = $("#latestMessages > div").length + 9;
@@ -143,7 +196,7 @@ define(["uimanager", "api", "backbone"], function (UIManager, api) {
                             return "<span>" + day + "</span>" + month;
                         };
                     },
-                    isMobile: $("#latestMessages").data("isMobile")
+                    isMobile: config.isMobile
                 };
 
                 var btn_more = $("#latestMessages > div:last");

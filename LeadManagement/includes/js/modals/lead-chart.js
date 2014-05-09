@@ -116,8 +116,10 @@
         };
 
         function setData(data) {
+
             // parse data
             var activityArr = data.Activities || [];
+            if (activityArr.length == 0) return;
             var data = {};
 
             //TODO: will not work when no activity defined

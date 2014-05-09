@@ -144,6 +144,7 @@
     <Content Include="Includes\templates\misc\campaign.txt" />
     <Content Include="Includes\templates\misc\contact.txt" />
     <Content Include="Includes\templates\misc\customer.txt" />
+    <Content Include="Includes\templates\misc\event.txt" />
     <Content Include="Includes\templates\misc\leadstatuscount.txt" />
     <Content Include="Includes\templates\misc\confirmselected.txt" />
     <Content Include="Includes\templates\contactmanager.txt" />
