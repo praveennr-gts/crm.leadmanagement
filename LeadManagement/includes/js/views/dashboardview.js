@@ -11,11 +11,10 @@ define(["uimanager", "api", "config", "backbone"], function (UIManager, api, con
             this.$el.html(UIManager.getTemplate({ template: "dashboard", data: options }));
 
             UIManager.formatView(this);
-
-            //initialize message template
-            $("#latestMessages").data("isMobile", options.isMobile);
-            this.getLeadMessage();
+            
             this.getUpcomingEvents();
+            this.getLeadMessage();
+           
 
             api.getLeadStatusCount(function (result) {
                 var context = { records: result };
