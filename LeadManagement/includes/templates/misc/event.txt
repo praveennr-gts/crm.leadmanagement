@@ -1,0 +1,39 @@
+﻿{{^isMobile}}
+{{#event}}
+<div class="box-section news with-icons">
+   <div class="news-content">
+       <div class="news-list">
+           {{#Title}}
+			<a href="javascript:void(0);" data-id="{{IdCalendarEvent}}">{{Title}}</a>
+		   {{/Title}}
+       </div>
+      <div>{{DateCreated}} {{#wrappedFromTo}}{{isAllDay}},{{StartDate}},{{EndDate}}{{/wrappedFromTo}}</div>
+       {{#IdLead}}
+			<div class="news-title"><a class="btn-lead-detail" data-id="{{IdLead}}">{{LeadName}}</a></div>
+       {{/IdLead}}
+        <div class="news-text">
+            {{Description}}
+        </div>
+    </div>
+</div>
+{{/event}}
+{{/isMobile}}
+
+{{#isMobile}}
+{{#event}}
+<div class="box-section news with-icons mobile">
+   <div class="news-content">
+          {{#Title}}
+			<a href="javascript:void(0);" data-id="{{IdCalendarEvent}}">{{Title}}</a>
+		   {{/Title}}
+	   <div>{{DateCreated}} {{#wrappedFromTo}}{{isAllDay}},{{StartDate}},{{EndDate}}{{/wrappedFromTo}}</div>
+       {{#IdLead}}
+			<div class="news-title"><a class="btn-lead-detail" data-id="{{IdLead}}">{{LeadName}}<button class="btn btn-xs btn-gold" data-id="{{IdLead}}">View details</button></a></div>
+       {{/IdLead}}
+        <div class="news-text">
+            {{Description}}
+        </div>
+    </div>
+</div>
+{{/event}}
+{{/isMobile}}
