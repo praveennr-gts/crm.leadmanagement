@@ -62,8 +62,7 @@
                     { "data": "DateCreated", "width": "120px" }
                 ],
                 "columnDefs": [
-                //{ "bSearchable": false, "aTargets": [0, 2, 3, 4, 5, 6] },
-                    {"orderable": false, "targets": [0, 5, 6] },
+                    { "orderable": false, "targets": [0, 5, 6] },
                     { "className": "center", "targets": [6] }
                 ],
                 "rowCallback": function (nRow, aData) {
@@ -103,7 +102,6 @@
                         contactType.find(".icon-sitemap").show();
                         contactType.find(".title").hide();
                     }
-                    //oTable.fnFilter(type, 7);
                     oTable.column(5).search(type).draw();
                 }
             });
@@ -123,7 +121,6 @@
                         contactGroups.find(".icon-group").show();
                         contactGroups.find(".title").hide();
                     }
-                    //oTable.fnFilter(group, 2);
                     oTable.column(3).search(status).draw();
                 }
             });
@@ -277,7 +274,6 @@
                         contactType.find(".icon-sitemap").show();
                         contactType.find(".title").hide();
                     }
-                    //oTable.fnFilter(type, 4);
                     oTable.column(2).search(type).draw();
                 }
             });
@@ -297,7 +293,6 @@
                         contactGroups.find(".icon-group").show();
                         contactGroups.find(".title").hide();
                     }
-                    //oTable.fnFilter(group, 1);
                     oTable.column(1).search(status).draw();
                 }
             });
@@ -456,7 +451,6 @@
 
             api.deleteContact({ idcontact: id }, function (result) {
                 if (result.Status) {
-                    //myTable.fnDeleteRow(nRow);
                     myTable.row(nRow).remove();
                 }
                 UIManager.promptResult(result, result.Message);
@@ -487,9 +481,7 @@
                         if (response.Status) {
                             //TODO: Data must include Contact object in Data on C#
                             var aData = response.Data;
-                            //myTable.fnUpdate(aData, nRow);
                             myTable.row(nRow).data(aData).draw();
-                            //loadRowData(nRow, aData);
                         }
                         modalComplete(response);
                     });

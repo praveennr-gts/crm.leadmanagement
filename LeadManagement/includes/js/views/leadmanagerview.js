@@ -445,7 +445,6 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
 
                                 var aData = result.Data;
                                 myTable.row(nRow).data(aData).draw();
-                                //loadRowData(nRow, aData);
                             });
                         }).modal("show");
                     break;
@@ -472,7 +471,6 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
                                 modalComplete(result);
                                 var aData = result.Data;
                                 myTable.row(nRow).data(aData).draw();
-                                //loadRowData(nRow, aData);
                             });
                         }).modal("show");
             });
@@ -488,7 +486,6 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
                         api.createLead(formData, function (result) {
                             modalComplete(result);
                             var aData = result.Data;
-                            //myTable.fnAddData(aData);
                             myTable.row.add(aData).draw();
                             $(".box-header .box-toolbar .label-green").html(parseInt($(".box-header .box-toolbar .label-green").html()) + 1);
                             getLatestLeadCounts();
