@@ -178,7 +178,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
                     "emptyTable": "<span> No records found ...</span>"
                 },
                 "pagingType": "full_numbers",
-                "dom": "<\"table-header\"fl>t<\"table-footer\"ip>",
+                "dom": "<\"table-header\">t<\"table-footer\"ip>",
                 "ajax": function (data, callback, settings) {
                     api.getLeads({}, function (result) {
                         callback({ "data": result });
@@ -186,7 +186,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
                 },
                 "columns": [
                     { "data": "Name" },
-                    { "data": "LeadStatus", "width": "164px" }
+                    { "data": "LeadStatusName", "width": "164px" }
 //                    ,
 //                    { "data": "LeadStatus", "width": "78px" }
                 ],
