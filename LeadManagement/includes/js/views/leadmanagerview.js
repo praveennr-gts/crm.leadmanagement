@@ -112,7 +112,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
                 }
             });
 
-            $("#myLeads .table-header").append('<div id="leadFilter" class="clearfix"><label>Search:</label><input type="text" /></div>');
+            $("#myLeads .table-header").append('<div id="tableFilter" class="clearfix"><label>Search:</label><input type="text" /></div>');
             $("#myLeads .table-header").append('<div id="leadStatus" class="clearfix"><label>Status:</label></div>').addClass("clearfix");
             $("#leadStatus").append(this.loadSelect()).find(".title").hide();
             $("#myLeads .table-header").append('<div id="agents" class="clearfix"><label>Agent Name:</label></div>');
@@ -131,7 +131,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
                 oTable.column(2).search(status).draw();
             }
 
-            $("#leadFilter").on('keyup change', 'input', function () {
+            $("#tableFilter").on('keyup change', 'input', function () {
                 oTable.column(0).search(this.value).draw();
             });
 
@@ -203,7 +203,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
             });
             UIManager.loadModal('modal-lead', { "title": "Add Lead", "leadstatus": api.getLeadStatus() });
 
-            $("#myLeads .table-header").append('<div id="leadFilter" class="clearfix"><label>Search:</label><input type="text" /></div>');
+            $("#myLeads .table-header").append('<div id="tableFilter" class="clearfix"><label>Search:</label><input type="text" /></div>');
             $("#myLeads .table-header").append('<div id="leadStatus" class="clearfix"><label>Status:</label></div>').addClass("clearfix");
             $("#leadStatus").append(this.loadSelect()).find(".title").hide();
 
@@ -220,7 +220,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
                 oTable.column(1).search(status).draw();
             }
 
-            $("#leadFilter").on('keyup change', 'input', function () {
+            $("#tableFilter").on('keyup change', 'input', function () {
                 oTable.column(0).search(this.value).draw();
             });
 
@@ -444,9 +444,8 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
                                 modalComplete(result);
 
                                 var aData = result.Data;
-                                //myTable.fnUpdate(aData, nRow);
                                 myTable.row(nRow).data(aData).draw();
-                                loadRowData(nRow, aData);
+                                //loadRowData(nRow, aData);
                             });
                         }).modal("show");
                     break;
@@ -472,9 +471,8 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
                             api.addLeadActivity(idlead, idagent, formData, function (result) {
                                 modalComplete(result);
                                 var aData = result.Data;
-                                //myTable.fnUpdate(aData, nRow);
                                 myTable.row(nRow).data(aData).draw();
-                                loadRowData(nRow, aData);
+                                //loadRowData(nRow, aData);
                             });
                         }).modal("show");
             });

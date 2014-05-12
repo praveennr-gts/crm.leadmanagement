@@ -4,7 +4,6 @@
         //TODO: Refactor Into NavigateManager
         $('td:eq(0)', nRow).html('<a class="btn-lead-detail" data-id="' + aData.IdLead + '">' + aData.Name + '</a>' + (aData.IsRegistered ? ' <icon class="icon-star"></icon>' : ''));
         $('td:eq(1)', nRow).html(displayPhoneFormatter(aData.Phone));
-        $('td:eq(2)', nRow).html(getKeyByValue(api.getLeadStatus(2), aData.LeadStatus));
         if (aData.AgentName == "unassigned") {
             $('td:eq(4)', nRow).html('[unassigned]');
         }
@@ -49,51 +48,50 @@
             this.$el.html(UIManager.getTemplate({ template: "customermanager", data: options }));
             UIManager.formatView(this);
 
-            var oTable = this.$("#myLeads table").dataTable({
-                "bJQueryUI": false,
-                "bAutoWidth": false,
-                "bLengthChange": false,
-                "oLanguage": { "sLoadingRecords": "<i class='icon-spinner icon-spin'></i><span> Loading...</span>",
-                    "sEmptyTable": "<span> No records found ...</span>"
+            var oTable = this.$("#myLeads table").DataTable({
+                "autoWidth": false,
+                "lengthChange": false,
+                "language": {
+                    "loadingRecords": "<i class='icon-spinner icon-spin'></i><span> Loading...</span>",
+                    "emptyTable": "<span> No records found ...</span>"
                 },
-                "sPaginationType": "full_numbers",
-                "sDom": "<\"table-header\"fl>t<\"table-footer\"ip>",
-                "sAjaxSource": "",
-                "fnServerData": function (sSource, aoData, fnCallback) {
+                "pagingType": "full_numbers",
+                "dom": "<\"table-header\">t<\"table-footer\"ip>",
+                "ajax": function (data, callback, settings) {
                     api.getLeads({mode:2}, function (result) {
-                        fnCallback({ "aaData": result });
+                        callback({ "data": result });
                     });
                 },
-                "aoColumns": [
-                    { "mData": "Name" },
-                    { "mData": null, "sWidth": "146px" },
-                    { "mData": "LeadStatus", "sWidth": "78px" },
-                    { "mData": "LastActive", "sWidth": "103px" },
-                    { "mData": "AgentName" },
-                    { "mData": null, "sWidth": "86px" }
+                "columns": [
+                    { "data": "Name" },
+                    { "data": null, "width": "146px" },
+                    { "data": "LeadStatusName", "width": "78px" },
+                    { "data": "LastActive", "width": "103px" },
+                    { "data": "AgentName" },
+                    { "data": null },
                 ],
-                "aoColumnDefs": [
-                    { "bSearchable": false, "aTargets": [1, 2, 3, 4, 5] },
-                    { "bSortable": false, "aTargets": [1, 5] },
-                    { "sClass": "center", "aTargets": [2, 5] }
+                "columnDefs": [
+                    { "orderable": false, "targets": [1, 5] },
+                    { "className": "center", "targets": [2, 5] }
                 ],
-                "fnRowCallback": function (nRow, aData, iDisplayIndex, iDisplayIndexFull) {
+                "rowCallback": function (nRow, aData) {
                     //We are referencing module not a view function here as we are reusing it when the row is updated
                     //for browser only
                     loadRowData(nRow, aData);
                 },
-                "fnFooterCallback": function (nFoot, aData, iStart, iEnd, aiDisplay) {
-                    $("#lbl_count").html(aiDisplay.length);
+                "footerCallback": function (thead, data, start, end, display) {
+                    $("#lbl_count").html(display.length);
                 }
             });
 
+            $("#myLeads .table-header").append('<div id="tableFilter" class="clearfix"><label>Search:</label><input type="text" /></div>');
             $("#myLeads .table-header").append('<div id="leadStatus" class="clearfix"><label>Status:</label></div>').addClass("clearfix");
             $("#leadStatus").append(this.loadSelect()).find(".title").hide();
+            $("#myLeads .table-header").append('<div id="agents" class="clearfix"><label>Agent Name:</label></div>');
+            this.loadAgentSelect();
 
             var status = window.location.hash.substr(1);
             if (status) {
-                var index = getValueByKey(api.getLeadStatus(2), status);
-
                 $("#leadStatus").find(".title").text(status).show();
                 $("#leadStatus").find(".icon-magic").hide();
                 $("#leadStatus").find("a").each(function () {
@@ -102,13 +100,16 @@
                         $(this).find("i").removeClass("icon-check-empty").addClass("icon-check");
                     }
                 });
-                oTable.fnFilter(index, 2);
+                oTable.column(2).search(status).draw();
             }
+
+            $("#tableFilter").on('keyup change', 'input', function () {
+                oTable.column(0).search(this.value).draw();
+            });
 
             $("#leadStatus").on('click.toggleStatus', 'li', function (e) {
                 var title = $.trim($("#leadStatus").find(".title").text());
-                var status = $.trim($(this).find("a").text());
-                var index = $(this).find("a").data("status");
+                var status = $(this).find("a").data("status");
 
                 if (status !== title) {
                     window.location.hash = status;
@@ -117,22 +118,17 @@
                     $("#leadStatus").find(".icon-check").removeClass("icon-check").addClass("icon-check-empty");
                     $(this).find("i").removeClass("icon-check-empty").addClass("icon-check");
 
-                    if (status == "All") {
+                    if (status == "") {
                         history.pushState('', document.title, window.location.pathname);
                         $("#leadStatus").find(".icon-magic").show();
                         $("#leadStatus").find(".title").hide();
                     }
-                    oTable.fnFilter(index, 2);
+                    oTable.column(2).search(status).draw();
                 }
             });
 
-
-            $("#myLeads .table-header").append('<div id="agents" class="clearfix"><label>Agent Name:</label></div>');
-            this.loadAgentSelect();
-
             $("#agents").on('change.toggleAgents', 'select', function (e) {
-                var index = $(this).val();
-                oTable.fnFilter(index, 4);
+                oTable.column(4).search(this.value).draw();
             });
 
             var onResize = function () { UIManager.resizeTables(oTable, [3, 4, 5]); };
@@ -146,65 +142,63 @@
             this.$el.html(UIManager.getTemplate({ template: "leadmanager", data: options }));
             UIManager.formatView(this);
 
-            var oTable = this.$("#myLeads table").dataTable({
-                "bJQueryUI": false,
-                "bAutoWidth": false,
-                "bLengthChange": false,
-                "oLanguage": { "sLoadingRecords": "<i class='icon-spinner icon-spin'></i><span> Loading...</span>",
-                    "sEmptyTable": "<span> No records found ...</span>"
+            var oTable = this.$("#myLeads table").DataTable({
+                "autoWidth": false,
+                "lengthChange": false,
+                "language": {
+                    "loadingRecords": "<i class='icon-spinner icon-spin'></i><span> Loading...</span>",
+                    "emptyTable": "<span> No records found ...</span>"
                 },
-                "sPaginationType": "full_numbers",
-                "sDom": "<\"table-header\"fl>t<\"table-footer\"ip>",
-                "sAjaxSource": "",
-                "fnServerData": function (sSource, aoData, fnCallback) {
-                    api.getLeads({}, function (result) {
-                        fnCallback({ "aaData": result });
+                "pagingType": "full_numbers",
+                "dom": "<\"table-header\">t<\"table-footer\"ip>",
+                "ajax": function (data, callback, settings) {
+                    api.getLeads({mode:2}, function (result) {
+                        callback({ "data": result });
                     });
                 },
-                "aoColumns": [
-                    { "mData": "Name" },
-                    { "mData": null, "sWidth": "164px" },
-                    { "mData": "LeadStatus", "sWidth": "78px" }
+                "columns": [
+                    { "data": "Name" },
+                    { "data": "LeadStatusName", "width": "164px" }
                 ],
-                "aoColumnDefs": [
-                    { "bSearchable": false, "aTargets": [1] },
-                    { "bSortable": false, "aTargets": [1] },
-                    { "bVisible": false, "aTargets": [2] }
+                "columnDefs": [
+                    { "orderable": false, "targets": [1] }
                 ],
-                "fnRowCallback": function (nRow, aData, iDisplayIndex, iDisplayIndexFull) {
+                "rowCallback": function (nRow, aData) {
                     $('td:eq(0)', nRow).html('<a class="btn-lead-detail" data-id="' + aData.IdLead + '">' + aData.Name + '</a>');
                     var mobileActionContext = { row: [{ idlead: aData.IdLead, idagent: aData.IdAgent, phone: aData.Phone, isMobile: true}] };
                     var mobileactionhtml = UIManager.getTemplate({ path: "misc/", template: "action", data: mobileActionContext });
                     $('td:eq(1)', nRow).html(mobileactionhtml);
                 },
-                "fnFooterCallback": function (nFoot, aData, iStart, iEnd, aiDisplay) {
-                    $("#lbl_count").html(aiDisplay.length);
+                "footerCallback": function (thead, data, start, end, display) {
+                    $("#lbl_count").html(display.length);
                 }
             });
             UIManager.loadModal('modal-lead', { "title": "Add Customer", "leadstatus": api.getLeadStatus(2) });
 
+            $("#myLeads .table-header").append('<div id="tableFilter" class="clearfix"><label>Search:</label><input type="text" /></div>');
             $("#myLeads .table-header").append('<div id="leadStatus" class="clearfix"><label>Status:</label></div>').addClass("clearfix");
             $("#leadStatus").append(this.loadSelect()).find(".title").hide();
 
             var status = options.status;
             if (status) {
-                var index = getValueByKey(api.getLeadStatus(2), status);
-
                 $("#leadStatus").find(".title").text(status).show();
                 $("#leadStatus").find(".icon-magic").hide();
                 $("#leadStatus").find("a").each(function () {
-                    if ($(this).data("status") == index) {
+                    if ($(this).data("status") == status) {
                         $("#leadStatus").find(".icon-check").removeClass("icon-check").addClass("icon-check-empty");
                         $(this).find("i").removeClass("icon-check-empty").addClass("icon-check");
                     }
                 });
-                oTable.fnFilter(index, 2);
+                oTable.column(1).search(status).draw();
             }
+
+            $("#tableFilter").on('keyup change', 'input', function () {
+                oTable.column(0).search(this.value).draw();
+            });
 
             $("#leadStatus").on('click.toggleStatus', 'li', function (e) {
                 var title = $.trim($("#leadStatus").find(".title").text());
-                var status = $.trim($(this).find("a").text());
-                var index = $(this).find("a").data("status");
+                var status = $(this).find("a").data("status");
 
                 if (status !== title) {
                     $("#leadStatus").find(".title").text(status).show();
@@ -212,15 +206,16 @@
                     $("#leadStatus").find(".icon-check").removeClass("icon-check").addClass("icon-check-empty");
                     $(this).find("i").removeClass("icon-check-empty").addClass("icon-check");
 
-                    if (status == "All") {
+                    if (status == "") {
                         $("#leadStatus").find(".icon-magic").show();
                         $("#leadStatus").find(".title").hide();
                     }
-                    oTable.fnFilter(index, 2);
+                    oTable.column(1).search(status).draw();
                 }
             });
 
         },
+
         leadsToCSV: function (e) {
             //TODO - how to make sure its only one iframe appended (for iphone)
             $("<iframe/>").attr({
@@ -240,7 +235,7 @@
         loadSelect: function () {
             var r = '<div class="btn-group"><button class="btn btn-default dropdown-toggle" data-toggle="dropdown"><span class="title">All</span><i class="icon-magic"></i>  <span class="caret"></span></button><ul class="dropdown-menu">';
             $.each(api.getLeadStatus(2), function (ind, ele) {
-                r += '<li><a data-status="' + ele.Value + '"><i class="icon-check-empty"></i>' + ele.Key + '</a></li>';
+                r += '<li><a data-status="' + ele.Key + '"><i class="icon-check-empty"></i>' + ele.Key + '</a></li>';
             });
             return r + '<li class="divider"></li><li><a data-status=""><i class="icon-check"></i>All</a></li></ul></div>';
         },
@@ -273,6 +268,7 @@
             }
 
         },
+
         initLeadAction: function () {
             this.getAgentsWithCallback(function (agents) {
                 UIManager.loadModal('modal-reassign', { "title": "Reassign Leads", "agents": agents });
@@ -303,7 +299,7 @@
             var nRow = $(ele).closest("tr")[0];
             var context = {};
             var modal = null;
-            var myTable = $("#myLeads table").dataTable();
+            var myTable = $("#myLeads table").DataTable();
 
             switch (activitytype) {
 
@@ -316,8 +312,8 @@
                                 modalComplete(result);
 
                                 var aData = result.Data;
-                                myTable.fnUpdate(aData, nRow);
-                                loadRowData(nRow, aData);
+                                myTable.row(nRow).data(aData).draw();
+                                //loadRowData(nRow, aData);
                             });
                         }).modal("show");
                     break;
@@ -343,8 +339,8 @@
                             api.addLeadActivity(idlead, idagent, formData, function (result) {
                                 modalComplete(result);
                                 var aData = result.Data;
-                                myTable.fnUpdate(aData, nRow);
-                                loadRowData(nRow, aData);
+                                myTable.row(nRow).data(aData).draw();
+                                //loadRowData(nRow, aData);
                             });
                         }).modal("show");
             });

@@ -153,10 +153,10 @@
 #myLeads .action-nav-normal .label { display: inline-block; position: relative; top: -2px; right: 5px; color: #808080; padding: 0 0 0 5px; font-size: 14px; }
 #myLeads .btn-group > .btn { float: none; }
 
-#leadStatus, #leadFilter { float: left; height: 33px; line-height: 33px; margin-right: 20px; }
-#leadStatus > label, #leadFilter > label { float: left; margin-right: 18px; }
-#leadStatus > div, #leadFilter > input { float: left; }
-#leadFilter > input { padding: 2px 20px 2px 7px; height: auto; margin-top: 2px; }
+#leadStatus, #tableFilter { float: left; height: 33px; line-height: 33px; margin-right: 20px; }
+#leadStatus > label, #tableFilter > label { float: left; margin-right: 18px; }
+#leadStatus > div, #tableFilter > input { float: left; }
+#tableFilter > input { padding: 2px 20px 2px 7px; height: auto; margin-top: 2px; }
 
 #agents { float: left; height: 33px; line-height: 33px; min-width: 300px;}
 #agents > label { float: left; margin-right: 18px; }
