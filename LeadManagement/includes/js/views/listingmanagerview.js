@@ -55,48 +55,41 @@ define(["uimanager", "api", "modals/filter-listings", "modals/drip-email", "conf
             });
 
             var loadRowData = $.proxy(this.loadRowData, this);
-            var callback = $.proxy(function (result, fnCallback) {
+            var loadCallback = $.proxy(function (result, callback) {
                 this.listingsLookup = result;
-                fnCallback({ "aaData": result });
+                callback({ "data": result });
             }, this);
 
-            var myListings = $("#myListings table").dataTable({
-                "bJQueryUI": false,
-                "bAutoWidth": false,
-                "bLengthChange": false,
-                "oLanguage": { "sLoadingRecords": "<i class='icon-spinner icon-spin'></i><span> Loading...</span>",
-                    "sEmptyTable": "<span> No records found ...</span>"
+            var myListings = $("#myListings table").DataTable({
+                "autoWidth": false,
+                "lengthChange": false,
+                "language": { "LoadingRecords": "<i class='icon-spinner icon-spin'></i><span> Loading...</span>",
+                    "emptyTable": "<span> No records found ...</span>"
                 },
-                "sPaginationType": "full_numbers",
-                "sDom": "<\"table-header\">t<\"table-footer\"ip>",
-                "sAjaxSource": "",
-                "fnServerData": function (sSource, aoData, fnCallback) {
-                    var data = $("#filters").data("filters");
-                    api.getListings(data, function (result) {
-                        callback(result, fnCallback);
+                "pagingType": "full_numbers",
+                "dom": "<\"table-header\">t<\"table-footer\"ip>",
+                "ajax": function (data, callback, settings) {
+                    var filters = $("#filters").data("filters");
+                    api.getListings(filters, function (result) {
+                        loadCallback(result, callback);
                     });
                 },
-                "aoColumns": [
-                    { "mData": null, "sWidth": "40px" },
-                    { "mData": "PropertyThumbnail", "sWidth": "84px" },
-                    { "mData": "AddressDisplay" },
-                    { "mData": "DecodePropertyType", "sWidth": "150px" },
-                    { "mData": "Price", "sWidth": "150px" },
-                    { "mData": "Bedroom", "sWidth": "70px" },
-                    { "mData": "BathsFull", "sWidth": "80px" }
+                "columns": [
+                    { "data": null, "width": "40px" },
+                    { "data": "PropertyThumbnail", "width": "84px" },
+                    { "data": "AddressDisplay" },
+                    { "data": "DecodePropertyType", "width": "150px" },
+                    { "data": "Price", "width": "150px" },
+                    { "data": "Bedroom", "width": "70px" },
+                    { "data": "BathsFull", "width": "80px" }
                 ],
-                "aoColumnDefs": [
-                    { "bSearchable": false, "aTargets": [] },
-                    { "bSortable": false, "aTargets": [] },
-                    { "sClass": "center", "aTargets": [] }
-                ],
-                "fnRowCallback": function (nRow, aData, iDisplayIndex, iDisplayIndexFull) {
+                "rowCallback": function (nRow, aData, iDisplayIndex, iDisplayIndexFull) {
                     loadRowData(nRow, aData, options.isMobile);
                 }
             });
-
             $("#myListings .table-header").addClass("clearfix").append("<button class='btn btn-gold' id='btn_filter'><i class='icon-filter'></i> Filter Listings</button>");
             $("#myListings .table-header").append("<span id='filters'/>");
+
             var onResize = function () { UIManager.resizeTables(myListings, [1, 3, 4, 5, 6]); };
             $(window).bind("resize", onResize);
             onResize();
@@ -115,38 +108,31 @@ define(["uimanager", "api", "modals/filter-listings", "modals/drip-email", "conf
             });
 
             var loadRowData = $.proxy(this.loadRowData, this);
-
-            var callback = $.proxy(function (result, fnCallback) {
+            var loadCallback = $.proxy(function (result, callback) {
                 this.listingsLookup = result;
-                fnCallback({ "aaData": result });
+                callback({ "data": result });
             }, this);
 
-            var myListings = $("#myListings table").dataTable({
-                "bJQueryUI": false,
-                "bAutoWidth": false,
-                "bLengthChange": false,
-                "oLanguage": { "sLoadingRecords": "<i class='icon-spinner icon-spin'></i><span> Loading...</span>",
+
+            var myListings = $("#myListings table").DataTable({
+                "autoWidth": false,
+                "lengthChange": false,
+                "language": { "sLoadingRecords": "<i class='icon-spinner icon-spin'></i><span> Loading...</span>",
                     "sEmptyTable": "<span> No records found ...</span>"
                 },
-                "sPaginationType": "full_numbers",
-                "sDom": "<\"table-header\"fl>t<\"table-footer\"ip>",
-                "sAjaxSource": "",
-                "fnServerData": function (sSource, aoData, fnCallback) {
-                    var data = $("#filters").data("filters");
-                    api.getListings(data, function (result) {
-                        callback(result, fnCallback);
+                "pagingType": "full_numbers",
+                "dom": "<\"table-header\"fl>t<\"table-footer\"ip>",
+                "ajax": function (data, callback, settings) {
+                    var filters = $("#filters").data("filters");
+                    api.getListings(filters, function (result) {
+                        loadCallback(result, callback);
                     });
                 },
-                "aoColumns": [
-                    { "mData": null, "sWidth": "40px" },
-                    { "mData": "AddressDisplay" }
+                "columns": [
+                    { "data": null, "width": "40px" },
+                    { "data": "AddressDisplay" }
                 ],
-                "aoColumnDefs": [
-                    { "bSearchable": false, "aTargets": [] },
-                    { "bSortable": false, "aTargets": [] },
-                    { "sClass": "center", "aTargets": [] }
-                ],
-                "fnRowCallback": function (nRow, aData, iDisplayIndex, iDisplayIndexFull) {
+                "rowCallback": function (nRow, aData) {
                     loadRowData(nRow, aData, options.isMobile);
                 }
             });
