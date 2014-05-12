@@ -161,7 +161,8 @@
     UIManager.resizeTables = function (target, arr) {
 
         for (var i = 0; i < arr.length; i++) {
-            target.fnSetColumnVis(arr[i], ($(window).width() > 767));
+            //target.fnSetColumnVis(arr[i], ($(window).width() > 767));
+            target.column(arr[i]).visible($(window).width() > 767).draw();
         }
 
     };

@@ -4,20 +4,27 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
         //TODO: Refactor Into NavigateManager
         $('td:eq(0)', nRow).html('<a class="btn-lead-detail" data-id="' + aData.IdLead + '">' + aData.Name + '</a>' + (aData.IsRegistered ? ' <icon class="icon-star"></icon>' : ''));
         $('td:eq(1)', nRow).html(displayPhoneFormatter(aData.Phone));
-        $('td:eq(2)', nRow).html(getKeyByValue(api.getLeadStatus(), aData.LeadStatus));
+        //$('td:eq(2)', nRow).html(getKeyByValue(api.getLeadStatus(), aData.LeadStatus));
         if (aData.AgentName == "unassigned") {
             $('td:eq(4)', nRow).html('[unassigned]');
         }
+
         if (!config.enableGTS) {
             var infoContext = { ContactListingsCount: aData.ContactListingsCount, SavedListingsCount: aData.SavedListingsCount, SavedSearchesCount: aData.SavedSearchesCount };
 
             var infohtml = UIManager.getTemplate({ path: "misc/", template: "portfolio", data: infoContext });
             $('td:eq(5)', nRow).html(infohtml).find('.tip').tooltip();
         }
+
         var actionContext = { row: [{ idlead: aData.IdLead, idagent: aData.IdAgent, isMobile: false}] };
         var actionhtml = UIManager.getTemplate({ path: "misc/", template: "action", data: actionContext });
-        (!config.enableGTS) ? $('td:eq(6)', nRow).html(actionhtml) : $('td:eq(5)', nRow).html(actionhtml); ;
-
+        //(!config.enableGTS) ? $('td:eq(6)', nRow).html(actionhtml) : $('td:eq(5)', nRow).html(actionhtml);
+        if (!config.enableGTS) {
+            $('td:eq(6)', nRow).html(actionhtml);
+        } else {
+            $('td:eq(5)', nRow).html(actionhtml);
+            $('td:eq(6)', nRow).remove();
+        }
     };
 
     function getLatestLeadCounts() {
@@ -43,7 +50,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
                 this.renderMobile(options);
             }
             else {
-                 this.renderBrowser(options);
+                this.renderBrowser(options);
             }
 
             return this;
@@ -61,76 +68,85 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
         renderBrowser: function (options) {
 
             this.initLeadAction();
-            if(!config.enableGTS) {
+            if (!config.enableGTS) {
                 this.initMyPortfolio();
             }
-           
+
             getLatestLeadCounts();
 
             this.$el.html(UIManager.getTemplate({ template: "leadmanager", data: options }));
             UIManager.formatView(this);
-            var oTable = this.$("#myLeads table").dataTable({
-                "bJQueryUI": false,
-                "bAutoWidth": false,
-                "bLengthChange": false,
-                "oLanguage": { "sLoadingRecords": "<i class='icon-spinner icon-spin'></i><span> Loading...</span>",
-                    "sEmptyTable": "<span> No records found ...</span>"
+
+            var oTable = this.$("#myLeads table").DataTable({
+                "autoWidth": false,
+                "lengthChange": false,
+                "language": {
+                    "loadingRecords": "<i class='icon-spinner icon-spin'></i><span> Loading...</span>",
+                    "emptyTable": "<span> No records found ...</span>"
                 },
-                "sPaginationType": "full_numbers",
-                "sDom": "<\"table-header\"fl>t<\"table-footer\"ip>",
-                "sAjaxSource": "",
-                "fnServerData": function (sSource, aoData, fnCallback) {
+                "pagingType": "full_numbers",
+                "dom": "<\"table-header\">t<\"table-footer\"ip>",
+                "ajax": function (data, callback, settings) {
                     api.getLeads({}, function (result) {
-                        fnCallback({ "aaData": result });
+                        callback({ "data": result });
                     });
                 },
-                "aoColumns": [
-                    { "mData": "Name" },
-                    { "mData": null, "sWidth": "146px" },
-                    { "mData": "LeadStatus", "sWidth": "78px" },
-                    { "mData": "LastActive", "sWidth": "103px" },
-                    { "mData": "AgentName" },
-                    { "mData": null, "sWidth": "188px" },
-                    { "mData": null, "sWidth": "86px" }
+                "columns": [
+                    { "data": "Name" },
+                    { "data": null, "width": "146px" },
+                    { "data": "LeadStatusName", "width": "78px" },
+                    { "data": "LastActive", "width": "103px" },
+                    { "data": "AgentName" },
+                    { "data": null },
+                    { "data": null }
                 ],
-                "aoColumnDefs": [
-                    { "bSearchable": false, "aTargets": [1, 2, 3, 4, 5, 6] },
-                    { "bSortable": false, "aTargets": [1, 5, 6] },
-                    { "sClass": "center", "aTargets": [2, 5, 6] },
-                    { "bVisible": false, "aTargets": [5] }
+                "columnDefs": [
+                //{ "searchable": false, "targets": [1, 2, 3, 4, 5, 6] },
+                    {"orderable": false, "targets": [1, 5, 6] },
+                    { "className": "center", "targets": [2, 5, 6] }
+                //,
+                //{ "bVisible": false, "targets": [5] }
                 ],
-                "fnRowCallback": function (nRow, aData, iDisplayIndex, iDisplayIndexFull) {
+                "rowCallback": function (nRow, aData) {
                     //We are referencing module not a view function here as we are reusing it when the row is updated
                     //for browser only
                     loadRowData(nRow, aData);
                 },
-                "fnFooterCallback": function (nFoot, aData, iStart, iEnd, aiDisplay) {
-                    $("#lbl_count").html(aiDisplay.length);
+                "footerCallback": function (thead, data, start, end, display) {
+                    $("#lbl_count").html(display.length);
                 }
             });
 
+            $("#myLeads .table-header").append('<div id="leadFilter" class="clearfix"><label>Search:</label><input type="text" /></div>');
             $("#myLeads .table-header").append('<div id="leadStatus" class="clearfix"><label>Status:</label></div>').addClass("clearfix");
             $("#leadStatus").append(this.loadSelect()).find(".title").hide();
+            $("#myLeads .table-header").append('<div id="agents" class="clearfix"><label>Agent Name:</label></div>');
+            this.loadAgentSelect();
 
             var status = window.location.hash.substr(1);
             if (status) {
-                var index = getValueByKey(api.getLeadStatus(), status);
+                //var index = getValueByKey(api.getLeadStatus(), status);
 
                 $("#leadStatus").find(".title").text(status).show();
                 $("#leadStatus").find(".icon-magic").hide();
                 $("#leadStatus").find("a").each(function () {
-                    if ($(this).data("status") == index) {
+                    if ($(this).data("status") == status) {
                         $("#leadStatus").find(".icon-check").removeClass("icon-check").addClass("icon-check-empty");
                         $(this).find("i").removeClass("icon-check-empty").addClass("icon-check");
                     }
                 });
-                oTable.fnFilter(index, 2);
+                //oTable.fnFilter(index, 2);
+                oTable.column(2).search(status).draw();
             }
+
+            $("#leadFilter").on('keyup change', 'input', function () {
+                oTable.column(0).search(this.value).draw();
+            });
 
             $("#leadStatus").on('click.toggleStatus', 'li', function (e) {
                 var title = $.trim($("#leadStatus").find(".title").text());
-                var status = $.trim($(this).find("a").text());
-                var index = $(this).find("a").data("status");
+                //var status = $.trim($(this).find("a").text());
+                var status = $(this).find("a").data("status");
 
                 if (status !== title) {
                     window.location.hash = status;
@@ -139,22 +155,22 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
                     $("#leadStatus").find(".icon-check").removeClass("icon-check").addClass("icon-check-empty");
                     $(this).find("i").removeClass("icon-check-empty").addClass("icon-check");
 
-                    if (status == "All") {
+                    if (status == "") {
                         history.pushState('', document.title, window.location.pathname);
                         $("#leadStatus").find(".icon-magic").show();
                         $("#leadStatus").find(".title").hide();
                     }
-                    oTable.fnFilter(index, 2);
+                    //oTable.fnFilter(index, 2);
+                    //console.log(oTable.column(2).data());
+                    oTable.column(2).search(status).draw();
                 }
             });
 
-
-            $("#myLeads .table-header").append('<div id="agents" class="clearfix"><label>Agent Name:</label></div>');
-            this.loadAgentSelect();
-
             $("#agents").on('change.toggleAgents', 'select', function (e) {
-                var index = $(this).val();
-                oTable.fnFilter(index, 4);
+                //var index = $(this).val();
+                //oTable.fnFilter(index, 4);
+                //console.log(oTable.column(4).data());
+                oTable.column(4).search(this.value).draw();
             });
 
             var onResize = function () { UIManager.resizeTables(oTable, [3, 4, 5, 6]); };
@@ -243,6 +259,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
             });
 
         },
+
         loadPortfolioUsers: function (modal, offset) {
             //TODO: need to pass pagination calculation and use it in template
             api.getPortfolioUsers({ recordoffset: offset }, function (result) {
@@ -268,6 +285,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
                 }
             });
         },
+
         initMyPortfolio: function () {
             var modal = UIManager.loadModal('modal-portfolio-users', {});
 
@@ -366,7 +384,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
         loadSelect: function () {
             var r = '<div class="btn-group"><button class="btn btn-default dropdown-toggle" data-toggle="dropdown"><span class="title">All</span><i class="icon-magic"></i>  <span class="caret"></span></button><ul class="dropdown-menu">';
             $.each(api.getLeadStatus(), function (ind, ele) {
-                r += '<li><a data-status="' + ele.Value + '"><i class="icon-check-empty"></i>' + ele.Key + '</a></li>';
+                r += '<li><a data-status="' + ele.Key + '"><i class="icon-check-empty"></i>' + ele.Key + '</a></li>';
             });
             return r + '<li class="divider"></li><li><a data-status=""><i class="icon-check"></i>All</a></li></ul></div>';
         },
@@ -429,7 +447,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
             var nRow = $(ele).closest("tr")[0];
             var context = {};
             var modal = null;
-            var myTable = $("#myLeads table").dataTable();
+            var myTable = $("#myLeads table").DataTable();
 
             switch (activitytype) {
 
@@ -442,7 +460,8 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
                                 modalComplete(result);
 
                                 var aData = result.Data;
-                                myTable.fnUpdate(aData, nRow);
+                                //myTable.fnUpdate(aData, nRow);
+                                myTable.row(nRow).data(aData).draw();
                                 loadRowData(nRow, aData);
                             });
                         }).modal("show");
@@ -469,7 +488,8 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
                             api.addLeadActivity(idlead, idagent, formData, function (result) {
                                 modalComplete(result);
                                 var aData = result.Data;
-                                myTable.fnUpdate(aData, nRow);
+                                //myTable.fnUpdate(aData, nRow);
+                                myTable.row(nRow).data(aData).draw();
                                 loadRowData(nRow, aData);
                             });
                         }).modal("show");
@@ -478,7 +498,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
         },
 
         processLead: function () {
-            var myTable = $("#myLeads table").dataTable();
+            var myTable = $("#myLeads table").DataTable();
             var modal = UIManager.getModal(
                     'modal-lead',
                     { "Name": "", "Email": "", "Phone": "", "Comments": "", "LastActive": getTodayDate(), "LeadStatus": api.getLeadStatus()[0].Value },
@@ -486,7 +506,8 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
                         api.createLead(formData, function (result) {
                             modalComplete(result);
                             var aData = result.Data;
-                            myTable.fnAddData(aData);
+                            //myTable.fnAddData(aData);
+                            myTable.row.add(aData).draw();
                             $(".box-header .box-toolbar .label-green").html(parseInt($(".box-header .box-toolbar .label-green").html()) + 1);
                             getLatestLeadCounts();
                         });
