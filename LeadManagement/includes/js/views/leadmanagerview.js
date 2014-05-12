@@ -4,7 +4,6 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
         //TODO: Refactor Into NavigateManager
         $('td:eq(0)', nRow).html('<a class="btn-lead-detail" data-id="' + aData.IdLead + '">' + aData.Name + '</a>' + (aData.IsRegistered ? ' <icon class="icon-star"></icon>' : ''));
         $('td:eq(1)', nRow).html(displayPhoneFormatter(aData.Phone));
-        //$('td:eq(2)', nRow).html(getKeyByValue(api.getLeadStatus(), aData.LeadStatus));
         if (aData.AgentName == "unassigned") {
             $('td:eq(4)', nRow).html('[unassigned]');
         }
@@ -18,7 +17,6 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
 
         var actionContext = { row: [{ idlead: aData.IdLead, idagent: aData.IdAgent, isMobile: false}] };
         var actionhtml = UIManager.getTemplate({ path: "misc/", template: "action", data: actionContext });
-        //(!config.enableGTS) ? $('td:eq(6)', nRow).html(actionhtml) : $('td:eq(5)', nRow).html(actionhtml);
         if (!config.enableGTS) {
             $('td:eq(6)', nRow).html(actionhtml);
         } else {
@@ -101,11 +99,8 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
                     { "data": null }
                 ],
                 "columnDefs": [
-                //{ "searchable": false, "targets": [1, 2, 3, 4, 5, 6] },
-                    {"orderable": false, "targets": [1, 5, 6] },
+                    { "orderable": false, "targets": [1, 5, 6] },
                     { "className": "center", "targets": [2, 5, 6] }
-                //,
-                //{ "bVisible": false, "targets": [5] }
                 ],
                 "rowCallback": function (nRow, aData) {
                     //We are referencing module not a view function here as we are reusing it when the row is updated
@@ -125,8 +120,6 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
 
             var status = window.location.hash.substr(1);
             if (status) {
-                //var index = getValueByKey(api.getLeadStatus(), status);
-
                 $("#leadStatus").find(".title").text(status).show();
                 $("#leadStatus").find(".icon-magic").hide();
                 $("#leadStatus").find("a").each(function () {
@@ -135,7 +128,6 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
                         $(this).find("i").removeClass("icon-check-empty").addClass("icon-check");
                     }
                 });
-                //oTable.fnFilter(index, 2);
                 oTable.column(2).search(status).draw();
             }
 
@@ -145,7 +137,6 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
 
             $("#leadStatus").on('click.toggleStatus', 'li', function (e) {
                 var title = $.trim($("#leadStatus").find(".title").text());
-                //var status = $.trim($(this).find("a").text());
                 var status = $(this).find("a").data("status");
 
                 if (status !== title) {
@@ -160,16 +151,11 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
                         $("#leadStatus").find(".icon-magic").show();
                         $("#leadStatus").find(".title").hide();
                     }
-                    //oTable.fnFilter(index, 2);
-                    //console.log(oTable.column(2).data());
                     oTable.column(2).search(status).draw();
                 }
             });
 
             $("#agents").on('change.toggleAgents', 'select', function (e) {
-                //var index = $(this).val();
-                //oTable.fnFilter(index, 4);
-                //console.log(oTable.column(4).data());
                 oTable.column(4).search(this.value).draw();
             });
 
@@ -184,65 +170,67 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
             this.$el.html(UIManager.getTemplate({ template: "leadmanager", data: options }));
             UIManager.formatView(this);
 
-            var oTable = this.$("#myLeads table").dataTable({
-                "bJQueryUI": false,
-                "bAutoWidth": false,
-                "bLengthChange": false,
-                "oLanguage": { "sLoadingRecords": "<i class='icon-spinner icon-spin'></i><span> Loading...</span>",
-                    "sEmptyTable": "<span> No records found ...</span>"
+            var oTable = this.$("#myLeads table").DataTable({
+                "autoWidth": false,
+                "lengthChange": false,
+                "language": {
+                    "loadingRecords": "<i class='icon-spinner icon-spin'></i><span> Loading...</span>",
+                    "emptyTable": "<span> No records found ...</span>"
                 },
-                "sPaginationType": "full_numbers",
-                "sDom": "<\"table-header\"fl>t<\"table-footer\"ip>",
-                "sAjaxSource": "",
-                "fnServerData": function (sSource, aoData, fnCallback) {
+                "pagingType": "full_numbers",
+                "dom": "<\"table-header\"fl>t<\"table-footer\"ip>",
+                "ajax": function (data, callback, settings) {
                     api.getLeads({}, function (result) {
-                        fnCallback({ "aaData": result });
+                        callback({ "data": result });
                     });
                 },
-                "aoColumns": [
-                    { "mData": "Name" },
-                    { "mData": null, "sWidth": "164px" },
-                    { "mData": "LeadStatus", "sWidth": "78px" }
+                "columns": [
+                    { "data": "Name" },
+                    { "data": "LeadStatus", "width": "164px" }
+//                    ,
+//                    { "data": "LeadStatus", "width": "78px" }
                 ],
-                "aoColumnDefs": [
-                    { "bSearchable": false, "aTargets": [1] },
-                    { "bSortable": false, "aTargets": [1] },
-                    { "bVisible": false, "aTargets": [2] }
+                "columnDefs": [
+                    { "orderable": false, "targets": [1] }
+//                    ,
+//                    { "bVisible": false, "targets": [2] }
                 ],
-                "fnRowCallback": function (nRow, aData, iDisplayIndex, iDisplayIndexFull) {
+                "rowCallback": function (nRow, aData) {
                     $('td:eq(0)', nRow).html('<a class="btn-lead-detail" data-id="' + aData.IdLead + '">' + aData.Name + '</a>');
-                    var mobileActionContext = { row: [{ idlead: aData.IdLead, idagent: aData.IdAgent, phone: aData.Phone, isMobile: true}] };
+                    var mobileActionContext = { row: [{ status: aData.LeadStatusName, idlead: aData.IdLead, idagent: aData.IdAgent, phone: aData.Phone, isMobile: true}] };
                     var mobileactionhtml = UIManager.getTemplate({ path: "misc/", template: "action", data: mobileActionContext });
                     $('td:eq(1)', nRow).html(mobileactionhtml);
                 },
-                "fnFooterCallback": function (nFoot, aData, iStart, iEnd, aiDisplay) {
-                    $("#lbl_count").html(aiDisplay.length);
+                "footerCallback": function (thead, data, start, end, display) {
+                    $("#lbl_count").html(display.length);
                 }
             });
             UIManager.loadModal('modal-lead', { "title": "Add Lead", "leadstatus": api.getLeadStatus() });
 
+            $("#myLeads .table-header").append('<div id="leadFilter" class="clearfix"><label>Search:</label><input type="text" /></div>');
             $("#myLeads .table-header").append('<div id="leadStatus" class="clearfix"><label>Status:</label></div>').addClass("clearfix");
             $("#leadStatus").append(this.loadSelect()).find(".title").hide();
 
             var status = options.status;
             if (status) {
-                var index = getValueByKey(api.getLeadStatus(), status);
-
                 $("#leadStatus").find(".title").text(status).show();
                 $("#leadStatus").find(".icon-magic").hide();
                 $("#leadStatus").find("a").each(function () {
-                    if ($(this).data("status") == index) {
+                    if ($(this).data("status") == status) {
                         $("#leadStatus").find(".icon-check").removeClass("icon-check").addClass("icon-check-empty");
                         $(this).find("i").removeClass("icon-check-empty").addClass("icon-check");
                     }
                 });
-                oTable.fnFilter(index, 2);
+                oTable.column(1).search(status).draw();
             }
+
+            $("#leadFilter").on('keyup change', 'input', function () {
+                oTable.column(0).search(this.value).draw();
+            });
 
             $("#leadStatus").on('click.toggleStatus', 'li', function (e) {
                 var title = $.trim($("#leadStatus").find(".title").text());
-                var status = $.trim($(this).find("a").text());
-                var index = $(this).find("a").data("status");
+                var status = $(this).find("a").data("status");
 
                 if (status !== title) {
                     $("#leadStatus").find(".title").text(status).show();
@@ -250,11 +238,11 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
                     $("#leadStatus").find(".icon-check").removeClass("icon-check").addClass("icon-check-empty");
                     $(this).find("i").removeClass("icon-check-empty").addClass("icon-check");
 
-                    if (status == "All") {
+                    if (status == "") {
                         $("#leadStatus").find(".icon-magic").show();
                         $("#leadStatus").find(".title").hide();
                     }
-                    oTable.fnFilter(index, 2);
+                    oTable.column(1).search(status).draw();
                 }
             });
 
