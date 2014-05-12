@@ -1,6 +1,6 @@
 ﻿{{#row}}
 	{{#isMobile}}
-		<div data-search="{{status}}">
+		<div>
             <button class="btn btn-green btn-call-mobile" data-phone="{{phone}}" data-id="{{idlead}}" data-idagent="{{idagent}}" ><i class="icon-phone"></i> Call</button>
             <button class="btn btn-black btn-lead-detail" data-id="{{idlead}}" ><i class="icon-book"></i> Detail</button>
 		</div>

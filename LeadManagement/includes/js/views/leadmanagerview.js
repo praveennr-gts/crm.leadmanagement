@@ -187,17 +187,13 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
                 "columns": [
                     { "data": "Name" },
                     { "data": "LeadStatusName", "width": "164px" }
-//                    ,
-//                    { "data": "LeadStatus", "width": "78px" }
                 ],
                 "columnDefs": [
                     { "orderable": false, "targets": [1] }
-//                    ,
-//                    { "bVisible": false, "targets": [2] }
                 ],
                 "rowCallback": function (nRow, aData) {
                     $('td:eq(0)', nRow).html('<a class="btn-lead-detail" data-id="' + aData.IdLead + '">' + aData.Name + '</a>');
-                    var mobileActionContext = { row: [{ status: aData.LeadStatusName, idlead: aData.IdLead, idagent: aData.IdAgent, phone: aData.Phone, isMobile: true}] };
+                    var mobileActionContext = { row: [{ idlead: aData.IdLead, idagent: aData.IdAgent, phone: aData.Phone, isMobile: true}] };
                     var mobileactionhtml = UIManager.getTemplate({ path: "misc/", template: "action", data: mobileActionContext });
                     $('td:eq(1)', nRow).html(mobileactionhtml);
                 },
