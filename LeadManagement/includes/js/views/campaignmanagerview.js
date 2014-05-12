@@ -11,41 +11,38 @@
             UIManager.formatView(this);
 
             var tableDefaults = {
-                "bJQueryUI": false,
-                "bAutoWidth": false,
-                "bLengthChange": false,
-                "oLanguage": {
+                "autoWidth": false,
+                "lengthChange": false,
+                "language": {
                     "sLoadingRecords": "<i class='icon-spinner icon-spin'></i><span> Loading...</span>",
                     "sEmptyTable": "<span> No records found ...</span>"
                 },
-                "sPaginationType": "full_numbers",
-                "sDom": "<\"table-header\"fl>t<\"table-footer\"ip>",
-                "sAjaxSource": ""
+                "pagingType": "full_numbers",
+                "dom": "<\"table-header\">t<\"table-footer\"ip>"
             };
 
             var listTableConfig = $.extend(tableDefaults, {
-                "fnServerData": function (sSource, aoData, fnCallback) {
+                "ajax": function (data, callback, settings) {
                     api.getCampaigns({ campaigntype: CampaignTypeEnum.LISTINGSEARCH }, function (result) {
-                        fnCallback({ "aaData": result });
+                        callback({ "data": result });
                     });
                 },
-                "aoColumns": [
-                    { "mData": "LeadName" },
-                    { "mData": "Name" },
-                    { "mData": null, "sWidth": "85px" },
-                    { "mData": "DateCreated", "sWidth": "105px" },
-                    { "mData": null, "sWidth": "105px" },
-                    { "mData": null, "sWidth": "65px" },
-                    { "mData": null, "sWidth": "145px" },
-                    { "mData": "Active" }
+                "columns": [
+                    { "data": "LeadName" },
+                    { "data": "Name" },
+                    { "data": null, "width": "85px" },
+                    { "data": "DateCreated", "width": "105px" },
+                    { "data": null, "width": "105px" },
+                    { "data": "Active", "width": "65px" },
+                    { "data": null, "width": "145px" }
+
                 ],
-                "aoColumnDefs": [
-                    { "bSearchable": false, "aTargets": [0, 2, 3, 4, 5, 6, 7] },
-                    { "bSortable": false, "aTargets": [1, 2, 3, 4, 5, 6, 7] },
-                    { "sClass": "center", "aTargets": [6] },
-                    { "bVisible": false, "aTargets": [7] }
+                "columnDefs": [
+                    { "sortable": false, "target": [1, 2, 3, 4, 5, 6] },
+                    { "className": "center", "target": [6] }
+
                 ],
-                "fnRowCallback": function (nRow, aData, iDisplayIndex, iDisplayIndexFull) {
+                "rowCallback": function (nRow, aData, iDisplayIndex, iDisplayIndexFull) {
                     //TODO: Refactor Into NavigateManager
                     $(nRow).data("filters", JSON.parse(aData.SerializedFilters));
                     $(nRow).data("id", aData.Id);
@@ -60,6 +57,7 @@
 
                     var ratio = ((aData.EmailSentValidated / (aData.EmailSentValidated + aData.EmailSentPending)) * 100).toFixed();
                     $('td:eq(4)', nRow).html('<div class="progress tip" title="' + aData.EmailSentValidated + ' Checked"><div class="progress-bar progress-blue" data-percent="' + ratio + '" style="width: ' + ratio + '%"></div></div><div class="stats-label">' + (aData.EmailSentValidated + aData.EmailSentPending) + ' Total</div>');
+                    console.log(aData.Active);
                     var status = aData.Active ? "Active" : "Inactive";
                     $('td:eq(5)', nRow).html(status);
 
@@ -79,9 +77,9 @@
                 }
             });
 
-            var listingTable = this.$("#myListingSearch table").dataTable(listTableConfig);
-
-            $(".campaign .table-header").addClass("clearfix").append("<div id='activeStatus' class='clearfix'><label>Show All:</label><input class='iButton-icons' type='checkbox' /></div>");
+            var listingTable = this.$("#myListingSearch table").DataTable(listTableConfig);
+            $("#myListingSearch .table-header").append('<div id="tableFilter" class="clearfix"><label>Search:</label><input type="text" /></div>');
+            $(".campaign .table-header").append("<div id='activeStatus' class='clearfix'><label>Show All:</label><input class='iButton-icons' type='checkbox' /></div>").addClass("clearfix");
             this.initTools();
             UIManager.formatView(this);
 
@@ -90,6 +88,10 @@
             $(".campaign table").each(function (index, ele) {
                 setupEditable($(ele));
                 setupiButton($(ele));
+            });
+
+            $("#tableFilter").on('keyup change', 'input', function () {
+                listingTable.column(1).search(this.value).draw();
             });
 
             return this;
@@ -110,8 +112,8 @@
                 labelOff: "<i class='icon-remove'></i>",
                 handleWidth: 30,
                 change: function ($input) {
-                    var checked = $input.is(":checked") ? "true" : "";
-                    table.dataTable().fnFilter(checked, 7);
+                    var checked = $input.is(":checked") ? true : "";
+                    table.DataTable().columns(5).search(checked).draw();
                 }
             });
         },
@@ -136,9 +138,9 @@
                 success: function () {
                     UIManager.promptResult({ Status: true }, "Success Updating  Name");
                     if (campaigntype == CampaignTypeEnum.LISTINGSEARCH) {
-                        table.dataTable().fnReloadAjax();
-                    }
-                    ;
+                        //table.dataTable().fnReloadAjax();
+                        table.DataTable().ajax.reload();
+                    };
                 },
                 error: function () {
                     UIManager.promptResult({ Status: false }, "Error Updating  Name");
@@ -162,7 +164,8 @@
                         send: 'always',
                         success: function () {
                             UIManager.promptResult({ Status: true }, "Success Updating Campaign Frequency");
-                            table.dataTable().fnReloadAjax();
+                            //table.dataTable().fnReloadAjax();
+                            table.DataTable().ajax.reload();
                         },
                         error: function () {
                             UIManager.promptResult({ Status: false }, "Error Updating Campaign Frequency");
@@ -295,7 +298,7 @@
                     function (formData, modalComplete) {
                         api.addLeadCampaign($.extend({}, formData), function (result) {
                             modalComplete(result);
-                            this.$("#myListingSearch table").dataTable().fnReloadAjax();
+                            this.$("#myListingSearch table").DataTable().ajax.reload();
 
                         });
                     }

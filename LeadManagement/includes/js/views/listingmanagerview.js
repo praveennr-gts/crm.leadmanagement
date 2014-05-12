@@ -251,8 +251,8 @@ define(["uimanager", "api", "modals/filter-listings", "modals/drip-email", "conf
                 $("#btn_saveCampaign").hide();
             }
 
-            var oTable = $("#myListings table").dataTable();
-            oTable.fnReloadAjax();
+            var oTable = $("#myListings table").DataTable();
+            oTable.ajax.reload();
         },
 
         showFilterListingsWizard: function (e) {
