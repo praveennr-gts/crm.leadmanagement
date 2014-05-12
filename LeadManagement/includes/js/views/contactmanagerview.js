@@ -37,45 +37,44 @@
             var moveGroup = $.proxy(this.moveGroup, this);
             var initGroups = $.proxy(this.initGroups, this);
 
-            var oTable = this.$("#myContacts table").dataTable({
-                "bJQueryUI": false,
-                "bAutoWidth": false,
-                "bLengthChange": false,
-                "oLanguage": { "sLoadingRecords": "<i class='icon-spinner icon-spin'></i><span> Loading...</span>",
-                    "sEmptyTable": "<span> No records found ...</span>"
+            var oTable = this.$("#myContacts table").DataTable({
+                "autoWidth": false,
+                "lengthChange": false,
+                "language": {
+                    "loadingRecords": "<i class='icon-spinner icon-spin'></i><span> Loading...</span>",
+                    "emptyTable": "<span> No records found ...</span>"
                 },
-                "sPaginationType": "full_numbers",
-                "sDom": "<\"table-header\"fl>t<\"table-footer\"ip>",
+                "pagingType": "full_numbers",
+                "dom": "<\"table-header\">t<\"table-footer\"ip>",
                 "sAjaxSource": "",
-                "fnServerData": function (sSource, aoData, fnCallback) {
+                "ajax": function (data, callback, settings) {
                     api.getContacts({}, function (result) {
-                        fnCallback({ "aaData": result });
+                        callback({ "data": result });
                     });
                 },
-                "aoColumns": [
-                    { "mData": null, "sWidth": "40px" },
-                    { "mData": "Name", "sWidth": "160px" },
-                    { "mData": "ParentContactName", "sWidth": "160px" },
-                    { "mData": "ContactGroupName", "sWidth": "130px" },
-                    { "mData": "Email" },
-                    { "mData": null, "sWidth": "170px" },
-                    { "mData": "DateCreated", "sWidth": "120px" },
-                    { "mData": "ContactType" }
+                "columns": [
+                    { "data": null, "width": "40px" },
+                    { "data": "Name", "width": "160px" },
+                    { "data": "ParentContactName", "width": "160px" },
+                    { "data": "ContactGroupName", "width": "130px" },
+                    { "data": "Email" },
+                    { "data": "ContactType", "width": "170px" },
+                    { "data": "DateCreated", "width": "120px" }
                 ],
-                "aoColumnDefs": [
-                    { "bSearchable": false, "aTargets": [0, 2, 3, 4, 5, 6] },
-                    { "bSortable": false, "aTargets": [0, 5, 6] },
-                    { "sClass": "center", "aTargets": [6] },
-                    { "bVisible": false, "aTargets": [7] }
+                "columnDefs": [
+                //{ "bSearchable": false, "aTargets": [0, 2, 3, 4, 5, 6] },
+                    {"orderable": false, "targets": [0, 5, 6] },
+                    { "className": "center", "targets": [6] }
                 ],
-                "fnRowCallback": function (nRow, aData, iDisplayIndex, iDisplayIndexFull) {
+                "rowCallback": function (nRow, aData) {
                     loadRowData(nRow, aData);
                 },
-                "fnFooterCallback": function (nFoot, aData, iStart, iEnd, aiDisplay) {
-                    $("#lbl_count").html(aiDisplay.length);
+                "footerCallback": function (thead, data, start, end, display) {
+                    $("#lbl_count").html(display.length);
                 }
             });
 
+            $("#myContacts .table-header").append('<div id="tableFilter" class="clearfix"><label>Search:</label><input type="text" /></div>');
             $("#myContacts .table-header").append('<div id="contactGroups" class="clearfix"><label>Group:</label></div>'
                 + '<div id="moveGroup" class="clearfix"><label class="disabled">Move to:</label></div>'
                 + '<div id="contactType" class="clearfix"><label>Type:</label></div>').addClass("clearfix");
@@ -83,6 +82,10 @@
             UIManager.loadModal('modal-contactgroup', { "title": "Edit Groups" });
             initGroups();
             this.initType();
+
+            $("#tableFilter").on('keyup change', 'input', function () {
+                oTable.column(1).search(this.value).draw();
+            });
 
             /* Filter & Move Groups */
             $("#contactType").on('click.filterType', 'li', function (e) {
@@ -100,32 +103,30 @@
                         contactType.find(".icon-sitemap").show();
                         contactType.find(".title").hide();
                     }
-                    oTable.fnFilter(type, 7);
+                    //oTable.fnFilter(type, 7);
+                    oTable.column(5).search(type).draw();
                 }
             });
 
             $("#contactGroups").on('click.filterGroup', 'li', function (e) {
                 var contactGroups = $("#contactGroups");
                 var title = $.trim(contactGroups.find(".title").text());
-                var group = $.trim($(this).find("a").text());
+                var status = $(this).find("a").data("status");
 
-                if (group !== title) {
-                    contactGroups.find(".title").text(group).show();
+                if (status !== title) {
+                    contactGroups.find(".title").text(status).show();
                     contactGroups.find(".icon-group").hide();
                     contactGroups.find(".icon-check").removeClass("icon-check").addClass("icon-check-empty");
                     $(this).find("i").removeClass("icon-check-empty").addClass("icon-check");
 
-                    if (group == "All") {
-                        group = "";
+                    if (status == "") {
                         contactGroups.find(".icon-group").show();
                         contactGroups.find(".title").hide();
                     }
-                    oTable.fnFilter(group, 2);
+                    //oTable.fnFilter(group, 2);
+                    oTable.column(3).search(status).draw();
                 }
             });
-
-
-
 
             $("#moveGroup").on("click.moveGroup", 'li', function () {
                 var IdContactGroup = $.trim($(this).find("a").data("status"));
@@ -183,7 +184,7 @@
             var deleted = false;
             var reloadTable = function () {
                 if (deleted) {
-                    oTable.fnReloadAjax();
+                    oTable.ajax.reload();
                     deleted = false;
                 }
             }
@@ -213,50 +214,52 @@
 
             var initGroups = $.proxy(this.initGroups, this);
 
-            var oTable = this.$("#myContacts table").dataTable({
-                "bJQueryUI": false,
-                "bAutoWidth": false,
-                "bLengthChange": false,
-                "oLanguage": { "sLoadingRecords": "<i class='icon-spinner icon-spin'></i><span> Loading...</span>",
-                    "sEmptyTable": "<span> No records found ...</span>"
+            var oTable = this.$("#myContacts table").DataTable({
+                "autoWidth": false,
+                "lengthChange": false,
+                "language": {
+                    "loadingRecords": "<i class='icon-spinner icon-spin'></i><span> Loading...</span>",
+                    "emptyTable": "<span> No records found ...</span>"
                 },
-                "sPaginationType": "full_numbers",
-                "sDom": "<\"table-header\"fl>t<\"table-footer\"ip>",
+                "pagingType": "full_numbers",
+                "dom": "<\"table-header\">t<\"table-footer\"ip>",
                 "sAjaxSource": "",
-                "fnServerData": function (sSource, aoData, fnCallback) {
+                "ajax": function (data, callback, settings) {
                     api.getContacts({}, function (result) {
-                        fnCallback({ "aaData": result });
+                        callback({ "data": result });
                     });
                 },
-                "aoColumns": [
-                    { "mData": "Name" },
-                    { "mData": "ContactGroupName" },
-                    { "mData": "Phone", "sWidth": "172px" },
-                    { "mData": "ContactType" }
+                "columns": [
+                    { "data": "Name" },
+                    { "data": "ContactGroupName" },
+                    { "data": "ContactType", "width": "172px" }
                 ],
-                "aoColumnDefs": [
-                    { "bSearchable": false, "aTargets": [1, 2] },
-                    { "bSortable": false, "aTargets": [2] },
-                    { "sClass": "center", "aTargets": [1, 2] },
-                    { "bVisible": false, "aTargets": [3] }
+                "columnDefs": [
+                    { "orderable": false, "targets": [2] },
+                    { "className": "center", "targets": [1, 2] }
                 ],
-                "fnRowCallback": function (nRow, aData, iDisplayIndex, iDisplayIndexFull) {
+                "rowCallback": function (nRow, aData) {
                     $('td:eq(0)', nRow).html('<a href="javascript:void(0);" data-id="' + aData.IdContact + '" class="btn-contact-detail">' + aData.Name + '</a>');
                     var mobileActionContext = { row: [{ idlead: aData.IdContact, idagent: null, phone: aData.Phone, isMobile: true}] };
                     var mobileactionhtml = UIManager.getTemplate({ path: "misc/", template: "action", data: mobileActionContext });
                     $('td:eq(2)', nRow).html(mobileactionhtml);
                 },
-                "fnFooterCallback": function (nFoot, aData, iStart, iEnd, aiDisplay) {
-                    $("#lbl_count").html(aiDisplay.length);
+                "footerCallback": function (thead, data, start, end, display) {
+                    $("#lbl_count").html(display.length);
                 }
             });
 
+            $("#myContacts .table-header").append('<div id="tableFilter" class="clearfix"><label>Search:</label><input type="text" /></div>');
             $("#myContacts .table-header").append('<div id="contactGroups" class="clearfix"><label>Group:</label></div>' +
             '<div id="contactType" class="clearfix"><label>Type:</label></div>').addClass("clearfix");
 
             UIManager.loadModal('modal-contactgroup', { "title": "Edit Groups" });
             initGroups();
             this.initType();
+
+            $("#tableFilter").on('keyup change', 'input', function () {
+                oTable.column(0).search(this.value).draw();
+            });
 
             /* Filter Groups */
             $("#contactType").on('click.filterType', 'li', function (e) {
@@ -274,26 +277,28 @@
                         contactType.find(".icon-sitemap").show();
                         contactType.find(".title").hide();
                     }
-                    oTable.fnFilter(type, 4);
+                    //oTable.fnFilter(type, 4);
+                    oTable.column(2).search(type).draw();
                 }
             });
+
             $("#contactGroups").on('click.filterGroup', 'li', function (e) {
                 var contactGroups = $("#contactGroups");
                 var title = $.trim(contactGroups.find(".title").text());
-                var group = $.trim($(this).find("a").text());
+                var status = $(this).find("a").data("status");
 
-                if (group !== title) {
-                    contactGroups.find(".title").text(group).show();
+                if (status !== title) {
+                    contactGroups.find(".title").text(status).show();
                     contactGroups.find(".icon-group").hide();
                     contactGroups.find(".icon-check").removeClass("icon-check").addClass("icon-check-empty");
                     $(this).find("i").removeClass("icon-check-empty").addClass("icon-check");
 
-                    if (group == "All") {
-                        group = "";
+                    if (status == "") {
                         contactGroups.find(".icon-group").show();
                         contactGroups.find(".title").hide();
                     }
-                    oTable.fnFilter(group, 1);
+                    //oTable.fnFilter(group, 1);
+                    oTable.column(1).search(status).draw();
                 }
             });
 
@@ -348,7 +353,7 @@
             var deleted = false;
             var reloadTable = function () {
                 if (deleted) {
-                    oTable.fnReloadAjax();
+                    oTable.ajax.reload();
                     deleted = false;
                 }
             }
@@ -387,7 +392,7 @@
         },
 
         moveGroup: function (IdContactGroup) {
-            var myTable = $("#myContacts table").dataTable();
+            var myTable = $("#myContacts table").DataTable();
             var params = $.extend({ "IdContacts": this.selectedContacts.join(",") }, { "IdContactGroup": IdContactGroup });
 
             var callback = $.proxy(function () {
@@ -396,7 +401,7 @@
             }, this);
 
             api.moveContactGroup(params, function (result) {
-                myTable.fnReloadAjax();
+                myTable.ajax.reload();
                 $(".icheck").prop("checked", false).trigger("change");
                 $("#btn_checkAll").prop("checked", false).trigger("change");
                 callback();
@@ -423,7 +428,7 @@
         },
 
         processContact: function () {
-            var myTable = $("#myContacts table").dataTable();
+            var myTable = $("#myContacts table").DataTable();
             var getContactInfo = $.proxy(this.getContactInfo, this);
             var modal = UIManager.getModal(
                 'modal-contact',
@@ -435,7 +440,7 @@
                     formData = $.extend(formData, { "extraInfo": JSON.stringify(info) });
                     api.addContact(formData, function (result) {
                         modalComplete(result);
-                        myTable.fnReloadAjax();
+                        myTable.ajax.reload();
                     });
 
                 });
@@ -447,11 +452,12 @@
         deleteContact: function (e) {
             var id = $(e.target).data("id");
             var nRow = $(e.target).closest("tr")[0];
-            var myTable = $("#myContacts table").dataTable();
+            var myTable = $("#myContacts table").DataTable();
 
             api.deleteContact({ idcontact: id }, function (result) {
                 if (result.Status) {
-                    myTable.fnDeleteRow(nRow);
+                    //myTable.fnDeleteRow(nRow);
+                    myTable.row(nRow).remove();
                 }
                 UIManager.promptResult(result, result.Message);
             });
@@ -460,7 +466,7 @@
         editContact: function (e) {
             var id = $(e.target).data("id");
             var nRow = $(e.target).closest("tr")[0];
-            var myTable = $("#myContacts table").dataTable();
+            var myTable = $("#myContacts table").DataTable();
             var loadRowData = $.proxy(this.loadRowData, this);
             var configContactModal = $.proxy(this.configContactModal, this);
             var getContactInfo = $.proxy(this.getContactInfo, this);
@@ -481,8 +487,9 @@
                         if (response.Status) {
                             //TODO: Data must include Contact object in Data on C#
                             var aData = response.Data;
-                            myTable.fnUpdate(aData, nRow);
-                            loadRowData(nRow, aData);
+                            //myTable.fnUpdate(aData, nRow);
+                            myTable.row(nRow).data(aData).draw();
+                            //loadRowData(nRow, aData);
                         }
                         modalComplete(response);
                     });
@@ -559,6 +566,7 @@
                 modal.find(".btn-add[data-field='other']").closest(".form-group").find(".btn-delete").hide().end().find(".icon-remove-sign").hide().end().find(".edit").css("width", "100%");
             }
         },
+
         initType: function () {
             var r = '<div class="btn-group"><button class="btn btn-default dropdown-toggle" data-toggle="dropdown">'
             + '<span class="title">All</span><i class="icon-sitemap"></i>  <span class="caret"></span></button><ul class="dropdown-menu">';
@@ -567,6 +575,7 @@
             r += '<li class="divider"></li><li><a><i class="icon-check"></i>All</a></li></ul></div>';
             $("#contactType").append(r).find(".title").hide();
         },
+
         initGroups: function () {
             api.getContactGroups({}, function (data) {
                 $(".modal[data-type='contact']").remove();
@@ -579,7 +588,7 @@
 
                 var r = '<div class="btn-group"><button class="btn btn-default dropdown-toggle" data-toggle="dropdown"><span class="title">All</span><i class="icon-group"></i>  <span class="caret"></span></button><ul class="dropdown-menu">';
                 $.each(data, function (ind, ele) {
-                    r += '<li><a data-status="' + ele.Key + '"><i class="icon-check-empty"></i>' + ele.Value + '</a></li>';
+                    r += '<li><a data-status="' + ele.Value + '"><i class="icon-check-empty"></i>' + ele.Value + '</a></li>';
                 });
                 r += '<li class="divider"></li><li><a data-status=""><i class="icon-check"></i>All</a></li></ul></div>';
 

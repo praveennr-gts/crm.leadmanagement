@@ -340,7 +340,7 @@
   .action-nav-normal .action-nav-button { display: inline-block; width: 49.999%; float: left; }
   #leadStatusCount .col-md-6 { width: 33.33%; float: left; }
 
-  #leadStatus, #agents, #activeStatus, #contactGroups, #moveGroup { width: 100%; display: block; margin-top: 8px; }
+  #leadStatus, #agents, #activeStatus, #contactGroups, #moveGroup, #contactType { width: 100%; display: block; margin-top: 8px; }
   #userDetails .name { margin-bottom: 10px; width: 100%; }
 }
 
