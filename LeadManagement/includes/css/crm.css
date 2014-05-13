@@ -252,7 +252,7 @@
 #filterListings .channel .btn-group .btn { padding: 6px 22px; }
 #filterListings .channel #Listings .btn { padding: 6px 12px; }
 #userDetails .btn-group .btn { padding: 6px 4.7px; }
-
+/*TODO clean up for ACTIVE CLASS - to Yan*/
 #filterListings .btn-group .btn-default:hover, 
 #filterListings .btn-group .btn-default:focus, 
 #filterListings .btn-group .btn-default:active, 
@@ -265,7 +265,12 @@
 #frm_activity .btn-group .btn-default:focus, 
 #frm_activity .btn-group .btn-default:active, 
 #frm_activity .btn-group .btn-default.active,
-.chart-mode.btn-group .btn-default.active {     
+.chart-mode.btn-group .btn-default.active,
+#templateDetails .btn-group .btn-default:hover, 
+#templateDetails .btn-group .btn-default:focus, 
+#templateDetails .btn-group .btn-default:active, 
+#templateDetails .btn-group .btn-default.active
+{     
     color: #FFF;
     border: 1px solid #3692bb;
     -webkit-box-shadow: inset 0 1px 2px #81bfdb;

@@ -77,6 +77,7 @@
     <Content Include="ajax\mobile.aspx" />
     <Content Include="ajax\stats.aspx" />
     <Content Include="ajax\subscribe.aspx" />
+    <Content Include="ajax\templates.aspx" />
     <Content Include="Includes\css\application.css" />
     <Content Include="Includes\css\crm.css" />
     <Content Include="Includes\icon\72x72.png" />
@@ -126,6 +127,7 @@
     <Content Include="Includes\images\select2x2.png" />
     <Content Include="Includes\js\views\masterview.js" />
     <Content Include="Includes\js\views\signupview.js" />
+    <Content Include="Includes\js\views\templatemanagerview.js" />
     <Content Include="Includes\splash\Default%402x~iphone.png" />
     <Content Include="Includes\splash\Default-568h%402x~iphone.png" />
     <Content Include="Includes\splash\Default-Landscape%402x~ipad.png" />
@@ -161,10 +163,12 @@
     <Content Include="Includes\templates\modals\modal-profile.txt" />
     <Content Include="Includes\templates\modals\modal-save-campaign.txt" />
     <Content Include="Includes\templates\modals\modal-support.txt" />
+    <Content Include="Includes\templates\modals\modal-template.txt" />
     <Content Include="Includes\templates\modals\wizard-drip-email.txt" />
     <Content Include="Includes\templates\modals\wizard-filter-listings.txt" />
     <Content Include="Includes\templates\modals\wizard-listing-picker.txt" />
     <Content Include="Includes\templates\signup.txt" />
+    <Content Include="Includes\templates\templatemanager.txt" />
     <Content Include="subscribe.html" />
     <Content Include="test\emailCampaign.aspx" />
     <Content Include="test\tracking.aspx" />
@@ -201,6 +205,10 @@
       <DependentUpon>subscribe.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
     </Compile>
+    <Compile Include="ajax\templates.aspx.cs">
+      <DependentUpon>templates.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
     <Compile Include="Base\BaseAjaxPage.cs">
       <SubType>ASPXCodeBehind</SubType>
     </Compile>
@@ -219,6 +227,8 @@
     <Compile Include="InternalClasses\CalendarEvent.cs" />
     <Compile Include="InternalClasses\Configuration.cs" />
     <Compile Include="InternalClasses\MyPortfolioUser.cs" />
+    <Compile Include="InternalClasses\Template.cs" />
+    <Compile Include="InternalClasses\TemplateController.cs" />
     <Compile Include="UploadHandler.ashx.cs">
       <DependentUpon>UploadHandler.ashx</DependentUpon>
     </Compile>

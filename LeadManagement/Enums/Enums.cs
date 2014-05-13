@@ -68,9 +68,10 @@
         DeleteLead,
         DeleteContact,
         DeleteContactGroup,
-
+       
         UpdateProfile,
         UpdateContact,
+        UpdateTemplate,
         Update,
         UpdateCampaignFilters,
         UpdateCampaignStatus,
@@ -87,8 +88,8 @@
         AddLeadNotes,
         AddLeadCampaign,
         AddContactGroup,
-      
         AddContact,
+        AddTemplate,
 
     
         MoveContactGroup,

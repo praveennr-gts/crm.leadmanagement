@@ -452,6 +452,46 @@ namespace Gabriels.CRM.LeadManagement
                         return new ProcessActionResult {Status = status, Message = (status) ? "Success updating calendar event" : "Error updating calendar event" };
 
                     #endregion
+                    #region Case AddTemplate
+                    case PageAction.AddTemplate:
+                    status = TemplateController.AddTemplate(this.IdAccount,
+                                                            this.IdAccountGroup,
+                                                                Parameters.GetString("Name"),
+                                                                (Parameters.Exists("DefaultCC") ? Parameters.GetString("DefaultCC") : null),
+                                                                (Parameters.Exists("DefaultBCC") ? Parameters.GetString("DefaultBCC") : null),
+                                                                Parameters.GetString("Subject"),
+                                                                Parameters.GetString("Body"),
+                                                                Parameters.GetInt("IdTriggerEvent"),
+                                                                Parameters.GetString("Active"));
+                    return new ProcessActionResult { Status = status, Message = (status) ? "New template has been created" : "Error creating template" };
+                    #endregion
+                    #region Case AddTemplate
+                    case PageAction.UpdateTemplate:
+                        status = TemplateController.UpdateTemplate(Parameters.GetInt("IdEmailTemplate"),
+                                                                   (Parameters.Exists("Name")
+                                                                        ? Parameters.GetString("Name")
+                                                                        : null),
+                                                                   (Parameters.Exists("DefaultCC")
+                                                                        ? Parameters.GetString("DefaultCC")
+                                                                        : null),
+                                                                   (Parameters.Exists("DefaultBCC")
+                                                                        ? Parameters.GetString("DefaultBCC")
+                                                                        : null),
+                                                                   (Parameters.Exists("Subject")
+                                                                        ? Parameters.GetString("Subject")
+                                                                        : null),
+                                                                   (Parameters.Exists("Body")
+                                                                        ? Parameters.GetString("Body")
+                                                                        : null),
+                                                                   (Parameters.Exists("IdTriggerEvent")
+                                                                        ? Parameters.GetString("IdTriggerEvent")
+                                                                        : null),
+                                                                   (Parameters.Exists("Active")
+                                                                        ? Parameters.GetString("Active")
+                                                                        : null));
+                                                               
+                    return new ProcessActionResult { Status = status, Message = (status) ? "Success updating template": "Error updating template" };
+                    #endregion
 
                 }
 
@@ -464,6 +504,16 @@ namespace Gabriels.CRM.LeadManagement
             return new ProcessActionResult() { Status = false, Message = "" };
         }
         #endregion
+
+        public List<Template> GetTemplates()
+        {
+            return TemplateController.GetTemplates(this.IdAccount, this.IdAccountGroup);
+        }
+
+        public Template GetTemplate(int ID)
+        {
+            return TemplateController.GetTemplate(ID);
+        }
 
         public  List<Listing> GetFilteredListings(ActionParams Parameters)
         {

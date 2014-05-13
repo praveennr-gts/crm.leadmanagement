@@ -1,0 +1,92 @@
+﻿<div class="modal fade" data-title="{{title}}" data-type="template">
+    <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header">
+            <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
+            <h6 class="modal-title">{{title}}</h6>
+          </div>
+
+            <div class="modal-body">
+                <form id="templateDetails" class="fill-up">
+                    <div class="row">
+                        <div class="col-lg-6">
+                            <div class="form-group">
+                                <label>Name:</label>
+                                <input type="text" placeholder="Template Name" name="Name" class="validate[required]" data-prompt-position="topLeft" data-errormessage-value-missing="Name is required!" />
+                            </div>
+                        </div>
+                        <div class="col-lg-6">
+                            <div class="form-group">
+                                <label>Subject:</label>
+                                <input type="text" placeholder="Subject" name="Subject" class="validate[required]" data-prompt-position="topLeft" data-errormessage-value-missing="Subject is required!" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="divider"><span></span></div>
+
+                    <div class="row">
+                        <div class="col-lg-6">
+                            <div class="form-group">
+                                <label>DefaultCC:</label>
+                                <input type="text" placeholder="DefaultCC" name="DefaultCC" />
+                            </div>
+                        </div>
+                        <div class="col-lg-6">
+                            <div class="form-group">
+                                <label>DefaultBCC:</label>
+                                <input type="text" placeholder="DefaultBCC" name="DefaultBCC" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="divider"><span></span></div>     
+                    
+					
+					<div class="row">
+                        <div class="col-lg-6">
+                           <div class="form-group">
+                                <label>Event:</label>
+                                <div class="btn-group clearfix" data-toggle="buttons">
+                                    <label class="btn btn-default">
+                                        <input type="radio" name="IdTriggerEvent" value="1000"> New Lead 
+                                    </label>
+                                     <label class="btn btn-default">
+                                        <input type="radio" name="IdTriggerEvent" value="2000"> Reassign Lead 
+                                    </label>
+                                </div>
+                            </div> 
+                        </div>
+                        <div class="col-lg-6">
+                            <div class="form-group">
+                                <label>Status:</label>
+                                <div class="btn-group clearfix" data-toggle="buttons">
+                                    <label class="btn btn-default">
+                                        <input type="radio" name="Active" value="Y" > Active
+                                    </label>
+                                     <label class="btn btn-default">
+                                        <input type="radio" name="Active" value="N"> Inactive
+                                    </label>
+                                </div>
+                            </div> 
+                        </div>
+                    </div>
+                        
+					<div class="row">
+                        <div class="col-lg-12">
+                            <div class="form-group">
+                                <label>Body:</label>
+                                <textarea placeholder="Body" name="Body" rows="6" class="texarea">&nbsp;</textarea>
+                            </div>
+                        </div>
+                    </div>  
+                </form>
+            </div>
+          
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-blue btn-submit">Save changes</button>
+            </div>
+        </div>
+    </div>
+</div>

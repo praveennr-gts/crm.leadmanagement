@@ -180,6 +180,24 @@ define(['config'], function (config) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/contacts.aspx", "DeleteContact", params, callback);
     };
+    //--templates--
+    api.getTemplates = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/templates.aspx", "ViewAll", params, callback);
+    };
+    api.getTemplate = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/templates.aspx", "Detail", params, callback);
+    };
+    api.addTemplate = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/templates.aspx", "AddTemplate", params, callback);
+    };
+    api.updateTemplate = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/templates.aspx", "UpdateTemplate", params, callback);
+    };
+    //--end templates--
     api.getCampaignEmails = function (formData, callback) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/campaigns.aspx", "GetCampaignEmails", params, callback);

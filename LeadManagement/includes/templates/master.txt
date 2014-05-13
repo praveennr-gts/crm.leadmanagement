@@ -107,6 +107,13 @@
                 <span>Calendar</span>
             </a>
         </li>
+		<li>
+            <span class="glow"></span>
+            <a data-ref="templatemanager">
+                <i class="icon-picture icon-2x"></i>
+                <span>Templates</span>
+            </a>
+        </li>
 		
     </ul>
 </div>

@@ -33,7 +33,9 @@ namespace Gabriels.CRM.LeadManagement
         List<Workflow> GetWorkflows();
         List<ListingSearch> GetListingSearches();
         Campaign GetCampaign(int ID);
-        
+
+        List<Template> GetTemplates();
+        Template GetTemplate(int ID);
 
         List<Listing> GetFilteredListings(ActionParams Parameters);
 
