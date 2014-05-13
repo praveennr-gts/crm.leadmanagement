@@ -11,44 +11,16 @@ define(["uimanager", "api", "config", "backbone"], function (UIManager, api, con
             this.$el.html(UIManager.getTemplate({ template: "dashboard", data: options }));
 
             UIManager.formatView(this);
-            
+
             this.getUpcomingEvents();
             this.getLeadMessage();
-           
+
 
             api.getLeadStatusCount(function (result) {
                 var context = { records: result };
                 $("#leadStatusCount").html(UIManager.getTemplate({ path: "misc/", template: "leadstatuscount", data: context }));
             });
             this.getChart();
-            //            initialize calendar
-            //            $("#myCalendar").fullCalendar({
-            //                header: {
-            //                    left: "prev,next",
-            //                    center: "title",
-            //                    right: "month"
-            //                },
-            //                height: 400,
-            //                editable: true,
-            //                droppable: true,
-            //                drop: function (date, allDay) {
-            //                    var copiedEventObject, originalEventObject;
-            //                    originalEventObject = $(this).data('eventObject');
-            //                    copiedEventObject = $.extend({}, originalEventObject);
-            //                    copiedEventObject.start = date;
-            //                    copiedEventObject.allDay = allDay;
-            //                    $("#myCalendar").fullCalendar('renderEvent', copiedEventObject, true);
-            //                    if ($("#drop-remove").is(":checked")) {
-            //                        return $(this).remove();
-            //                    }
-            //                },
-            //                events: [
-            //                    {
-            //                        title: "CRM Demo",
-            //                        start: new Date(2014, 0, 14)
-            //                    }
-            //                ]
-            //            });
 
             return this;
         },
@@ -127,35 +99,38 @@ define(["uimanager", "api", "config", "backbone"], function (UIManager, api, con
             });
 
         },
+
         navigateToCalendar: function () {
             UIManager.navigateTo("CalendarManager");
         },
+
         getUpcomingEvents: function () {
 
             api.getCalendarEvents({}, function (result) {
                 result = result.filter(function (evt) {
-                  return (new Date(evt.StartDate)).getTime() >= (new Date()).getTime();
+                    return (new Date(evt.StartDate)).getTime() >= (new Date()).getTime();
+                    //return false;
                 });
                 var eventsData = "No Upcoming Events";
                 if (result.length > 0) {
                     var context = {
                         event: result.length > 10 ? result.slice(0, 10) : result,
-                        wrappedDate: function () {
-                            return function (text, render) {
-                                var date = render(text).split(" ")[0].split("/");
-                                var month = ["", "jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
-                                var day = (date[1].length == 1) ? "0" + date[1] : date[1];
-                                month = month[date[0]];
+//                        wrappedDate: function () {
+//                            return function (text, render) {
+//                                var date = render(text).split(" ")[0].split("/");
+//                                var month = ["", "jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+//                                var day = (date[1].length == 1) ? "0" + date[1] : date[1];
+//                                month = month[date[0]];
 
-                                return "<span>" + day + "</span>" + month;
-                            };
-                        },
+//                                return "<span>" + day + "</span>" + month;
+//                            };
+//                        },
                         wrappedFromTo: function () {
                             return function (text, render) {
                                 var isAllDay = render(text).split(",")[0];
                                 var startDate = render(text).split(",")[1];
                                 var endDated = render(text).split(",")[2];
-                                if (isAllDay == "Y") return "<span>All Day</span>";
+                                if (isAllDay == "Y") return "All Day";
 
                                 var fromTime = startDate.split(" ")[1];
                                 fromTime = fromTime.split(":")[0] + ":" + fromTime.split(":")[1] + " " + startDate.split(" ")[2];
@@ -163,7 +138,7 @@ define(["uimanager", "api", "config", "backbone"], function (UIManager, api, con
                                 var toTime = endDated.split(" ")[1];
                                 toTime = toTime.split(":")[0] + ":" + toTime.split(":")[1] + " " + endDated.split(" ")[2];
 
-                                return "<span>" + " from " + fromTime + " to " + toTime + "</span>";
+                                return fromTime + " - " + toTime;
                             };
                         },
 
@@ -173,11 +148,12 @@ define(["uimanager", "api", "config", "backbone"], function (UIManager, api, con
                     $("#evtNum").html(context.event.length);
                 }
 
-                $("#upcomingEvents").html(eventsData);
+                $("#upcomingEvents").prepend(eventsData);
 
 
             });
         },
+
         getLeadMessage: function (e) {
             //this function is called on click of btnMore as well as first time from the render
             var count = $("#latestMessages > div").length + 9;
@@ -206,6 +182,7 @@ define(["uimanager", "api", "config", "backbone"], function (UIManager, api, con
                 $("#mesNum").html($("#latestMessages > div").length - 1);
             });
         },
+
         navigateToDetail: function (e) {
             var id = $(e.target).data("id");
             UIManager.navigateTo("leaddetail", { id: id });

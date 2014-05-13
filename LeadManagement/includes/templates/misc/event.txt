@@ -1,19 +1,20 @@
 ﻿{{^isMobile}}
 {{#event}}
 <div class="box-section news with-icons">
+   <div class="news-time"><span>{{DateCreated}}</span> {{#wrappedFromTo}}{{isAllDay}},{{StartDate}},{{EndDate}}{{/wrappedFromTo}}</div>
    <div class="news-content">
-       <div class="news-list">
+       <div class="news-content">
            {{#Title}}
-			<a href="javascript:void(0);" data-id="{{IdCalendarEvent}}">{{Title}}</a>
+           <div class="news-title">{{Title}}</div>
 		   {{/Title}}
+           <div class="news-text">{{Description}}</div>
        </div>
-      <div>{{DateCreated}} {{#wrappedFromTo}}{{isAllDay}},{{StartDate}},{{EndDate}}{{/wrappedFromTo}}</div>
        {{#IdLead}}
-			<div class="news-title"><a class="btn-lead-detail" data-id="{{IdLead}}">{{LeadName}}</a></div>
+	   <div class="news-list">
+            <span class="label label-red">Lead</span>
+            <a class="btn-lead-detail" data-id="{{IdLead}}">{{LeadName}}</a>
+       </div>
        {{/IdLead}}
-        <div class="news-text">
-            {{Description}}
-        </div>
     </div>
 </div>
 {{/event}}
