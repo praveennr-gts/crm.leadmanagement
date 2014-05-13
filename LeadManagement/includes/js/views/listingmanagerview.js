@@ -5,7 +5,7 @@ define(["uimanager", "api", "modals/filter-listings", "modals/drip-email", "conf
         initialize: function (options) {
 
             this.selectedListingIds = [];
-            this.leads = [];
+            this.leads = null;
             this.groups = [];
             this.statusgroups = [];
             this.listingsLookup = [];
@@ -94,7 +94,7 @@ define(["uimanager", "api", "modals/filter-listings", "modals/drip-email", "conf
             $(window).bind("resize", onResize);
             onResize();
 
-            this.initTools();
+            //this.initTools();
             UIManager.formatView(this);
         },
 
@@ -139,7 +139,7 @@ define(["uimanager", "api", "modals/filter-listings", "modals/drip-email", "conf
 
             $("#myListings .table-header").addClass("clearfix");
 
-            this.initTools();
+            //this.initTools();
             UIManager.formatView(this);
         },
 
@@ -267,45 +267,48 @@ define(["uimanager", "api", "modals/filter-listings", "modals/drip-email", "conf
 
         initTools: function () {
             api.getLeads({ "mode": 0 }, $.proxy(function (result) {
-                //console.log(result);
-                this.initSaveCampaignModal({ "leads": result, "title": "Save Campaign", showFilters: true });
-               
+               this.initSaveCampaignModal({ "leads": result, "title": "Save Campaign", showFilters: true });
             }, this));
 
         },
-
-        //        initTools: function () {
-        //             api.getLeadsGroupsContacts({ "mode": 0 }, $.proxy(function (result) {
-        //                if (result.Status) {
-        //                    this.leads = result.Data.leads;
-        //                    this.groups = result.Data.groups;
-        //                    this.statusgroups = result.Data.statusgroups;
-        //                    this.initSaveCampaignModal({ "leads": this.leads, "title": "Save Campaign", showFilters: true });
-        //                    this.initDripEmailWizard({ "leads": this.leads, "groups": this.groups, statusgroups: this.statusgroups, templates: this.templates });
-        //                }
-        //            }, this));
-
-        //        },
         //FUNCTIONS RELATED TO SAVE CAMPAIGN
 
-        initSaveCampaignModal: function (context) {
-            UIManager.loadModal('modal-save-campaign', context);
+       initSaveCampaignModal: function (context) {
+           UIManager.loadModal('modal-save-campaign', context);
         },
 
         addLeadCampaign: function (e) {
             var filters = $("#saveCampaignFilters").data("filters");
             var params = $("#filters").data("filters");
-            var modal = UIManager.getModal(
+           
+            if (this.leads) {
+               var modal = UIManager.getModal(
                     'modal-save-campaign',
                     { "idlead": "", "mode": "" },
-                    function (formData, modalComplete) {
-                        api.addLeadCampaign($.extend({}, formData, params, { "filters": JSON.stringify(filters) }), function (result) {
+                    function(formData, modalComplete) {
+                        api.addLeadCampaign($.extend({ }, formData, params, { "filters": JSON.stringify(filters) }), function(result) {
                             modalComplete(result);
                         });
-                    }
-            );
-            modal.modal("show");
-        },
+                    });
+                modal.modal("show");
+            } else {
+                api.getLeads({ "mode": 0 }, $.proxy(function(result) {
+                    this.leads = result;
+                    var context = { "leads": result, "title": "Save Campaign", showFilters: true };
+                    var modal = UIManager.loadModal(
+                        'modal-save-campaign',
+                        context,
+                        { "idlead": "", "mode": "" },
+                        function(formData, modalComplete) {
+                            api.addLeadCampaign($.extend({ }, formData, params, { "filters": JSON.stringify(filters) }), function(data) {
+                                modalComplete(data);
+                            });
+                        }
+                    );
+                    modal.modal("show");
+                }), this);
+            }
+    },
 
 
         dripEmailWizzard: function (e) {
