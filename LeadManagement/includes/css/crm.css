@@ -250,6 +250,7 @@
 
 #filterListings .btn-group .btn { padding: 6px 10px; }
 #filterListings .channel .btn-group .btn { padding: 6px 22px; }
+#filterListings .channel #Listings .btn { padding: 6px 12px; }
 #userDetails .btn-group .btn { padding: 6px 4.7px; }
 
 #filterListings .btn-group .btn-default:hover, 

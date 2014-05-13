@@ -14,8 +14,8 @@
                 "location": "",
                 "pricemin": "0|$0",
                 "pricemax": "999000000|$Max",
-                "openhouse":"",
-                "datasourcetype":""
+                "openhouse": "",
+                "datasourcetype": ""
             }, defaults);
 
         var selectedFilters = {};
@@ -62,7 +62,16 @@
             } else {
                 api.getSearchFilters(function (result) {
                     if (result.Status) {
-                        wizardContext = { "title": title };
+                        wizardContext = {
+                            "title": title,
+                            "wrapped": function () {
+                                return function (text, render) {
+                                    if (render(text) == "Local MLS Listings") {
+                                        return "MLS Listings";
+                                    } else return render(text);
+                                }
+                            }
+                        };
                         for (key in result.Data)
                             wizardContext[key.replace(" ", "").toLowerCase()] = result.Data[key];
                         initializeModal(callback);
@@ -116,10 +125,6 @@
                 });
 
             });
-
-
-
-
 
             var defaultPriceMin = parseInt(wizardDefaults["pricemin"].split("|")[0]);
             var defaultPriceMax = parseInt(wizardDefaults["pricemax"].split("|")[0]);

@@ -136,7 +136,7 @@
                         </div>
                     </div>
 					<div class="row">		
-						<div class="col-lg-4">
+						<div class="col-lg-6">
 							<div class="form-group channel">
 								<label>Open House:</label>
 								<div class="btn-group clearfix" data-toggle="buttons">
@@ -151,13 +151,13 @@
 								</div>
 							</div>                 
 						</div>
-                        <div class="col-lg-8">
+                        <div class="col-lg-6">
 					         <div class="form-group channel">
 					             <label>Listings:</label>
-					             <div class="btn-group clearfix" data-toggle="buttons">
+					             <div class="btn-group clearfix" data-toggle="buttons" id="Listings">
 					                 {{#datasourcetype}}
 					                 <label class="btn btn-default">
-					                     <input type="radio" name="datasourcetype" value="{{Value}}"> {{Key}}
+					                     <input type="radio" name="datasourcetype" value="{{Value}}">{{#wrapped}}{{Key}}{{/wrapped}}
 					                 </label>
 					                 {{/datasourcetype}}
 					                 <label class="btn btn-default">
