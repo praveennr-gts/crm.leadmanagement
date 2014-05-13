@@ -95,7 +95,7 @@
                     <span class="triangle-button grey"><i class="icon-remove-sign"></i></span>
                 </div>
 				{{#enableGTS}}
-                <div class="col-sm-2 action-nav-button">
+                <div class="col-sm-3 action-nav-button">
                     <a href="javascript:void(0);" id="btn_toCustomer">
                         <span>Convert To Customer</span>
                     </a>
