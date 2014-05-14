@@ -12,7 +12,7 @@
                         <div class="col-lg-6">
                             <div class="form-group" style="position:relative;">
                                 <label>Location:</label>
-                                <input type="text" class="autocomplete-location" value="" allowdefault="false"></input>
+                                <input type="text" class="autocomplete-location" value="" allowdefault="false" name="location"></input>
                                 <div id="suggestBox"></div>
                             </div>
                         </div>

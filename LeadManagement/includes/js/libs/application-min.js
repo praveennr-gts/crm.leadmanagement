@@ -7318,9 +7318,7 @@ jQuery.fn.extend({
 				( this.checked || !manipulation_rcheckableType.test( type ) );
 		})
 		.map(function( i, elem ){
-		    console.log(elem.name);
-			var val = jQuery( this ).val();
-		    console.log(val);
+		    var val = jQuery( this ).val();
 		    return val == null ?
 				null :
 				jQuery.isArray( val ) ?

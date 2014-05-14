@@ -56,7 +56,7 @@
                     }
                 });
 
-                $(".ranged-slider-ui.normal").slider('option', 'values', [min, max]);              
+                $(".ranged-slider-ui.normal").slider('option', 'values', [min, max]);
             } else {
                 api.getSearchFilters(function (result) {
                     if (result.Status) {
@@ -105,7 +105,7 @@
             };
 
             selectedFilters.location = wizardDefaults["location"];
-            
+
             $(".autocomplete-location").val(wizardDefaults["location"].split("|")[1]);
 
             $(".autocomplete-location").one("keydown", function (e, ele) {

@@ -122,9 +122,7 @@
                         myTable.ajax.reload();
                     });
                 });
-                modal.modal("show");
-
-                //$(".btn-group .btn").find("input[type='radio']:checked").closest(".btn").button("toggle");
+                modal.modal("show");                
             });
 
         },

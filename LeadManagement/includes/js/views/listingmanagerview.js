@@ -210,40 +210,23 @@ define(["uimanager", "api", "modals/filter-listings", "modals/drip-email", "conf
                 }
             }
             $("#filters").data("filters", formDataFilters); //preserve in span
+            $("#filters").data("selectedfilters", selectedFilters);
+            $("#filters").data("displayfilters", displayFilters);
             $("#filters").html("");
 
-            $("#saveCampaignFilters").data("filters", selectedFilters);
             $("#saveCampaignFilters").html("");
-
+            var display = [];
             for (key in displayFilters) {
                 if (displayFilters[key] != "" && displayFilters[key] != "$0" && displayFilters[key] != "$Max") {
 
                     var ele = $("<a />").data("filter", key).addClass("filter label label-blue").attr("href", "javascript:void(0)").html("<i class='icon-remove'></i> ");
                     ele.append($('<span>' + (key.toUpperCase() == "DATASOURCETYPE" ? "LISTINGS" : key.toUpperCase()) + ":" + displayFilters[key] + '</span>'));
                     $("#filters").append(ele);
-
-                    $("#saveCampaignFilters").append($('<span>' + (key.toUpperCase() == "DATASOURCETYPE" ? "LISTINGS" : key.toUpperCase()) + ":" + displayFilters[key] + '</span>').addClass("filter label label-blue"));
+                    display.push((key.toUpperCase() == "DATASOURCETYPE" ? "LISTINGS" : key.toUpperCase()) + ":" + displayFilters[key]);
                 }
             }
-
-            //show save campaign and pass the filters to the hidden on the 
-            //modal-save-campaign
-            var arrCampaignNameParts = [];
-            if (displayFilters["keyword"] != "")
-                arrCampaignNameParts.push("Keyword:" + displayFilters["keyword"].toUpperCase());
-            if (displayFilters["location"] != "")
-                arrCampaignNameParts.push(displayFilters["location"]);
-            if (displayFilters["pricemin"] != "$0" || displayFilters["pricemax"] != "$Max")
-                arrCampaignNameParts.push(displayFilters["pricemin"] + "-" + displayFilters["pricemax"]);
-            if (displayFilters["channel"] != "")
-                arrCampaignNameParts.push(displayFilters["channel"]);
-            if (displayFilters["openhouse"] != "")
-                arrCampaignNameParts.push("Open House");
-            if (displayFilters["datasourcetype"] != "")
-                arrCampaignNameParts.push(displayFilters["datasourcetype"]);
-
-            $("#frm_saveCampaign input[name='name']").attr("value", arrCampaignNameParts.join(" / "));
-            if ($("#saveCampaignFilters").html() != "") {
+            $("#filters").data("display", display);
+            if (display.length) {
                 //show the saveCampaign button
                 $("#btn_saveCampaign").show();
             }
@@ -267,56 +250,83 @@ define(["uimanager", "api", "modals/filter-listings", "modals/drip-email", "conf
 
         initTools: function () {
             api.getLeads({ "mode": 0 }, $.proxy(function (result) {
-               this.initSaveCampaignModal({ "leads": result, "title": "Save Campaign", showFilters: true });
+                this.initSaveCampaignModal({ "leads": result, "title": "Save Campaign", showFilters: true });
             }, this));
 
         },
         //FUNCTIONS RELATED TO SAVE CAMPAIGN
 
-       initSaveCampaignModal: function (context) {
-           UIManager.loadModal('modal-save-campaign', context);
+        initSaveCampaignModal: function (context) {
+            UIManager.loadModal('modal-save-campaign', context);
         },
 
         addLeadCampaign: function (e) {
-            var filters = $("#saveCampaignFilters").data("filters");
+            var filters = $("#filters").data("selectedfilters");
             var params = $("#filters").data("filters");
-           
+            var displayFilters = $("#filters").data("displayfilters");
+            var display = $("#filters").data("display");
+
+            var arrCampaignNameParts = [];
+            if (displayFilters["keyword"] != "")
+                arrCampaignNameParts.push("Keyword:" + displayFilters["keyword"].toUpperCase());
+            if (displayFilters["location"] != "")
+                arrCampaignNameParts.push(displayFilters["location"]);
+            if (displayFilters["pricemin"] != "$0" || displayFilters["pricemax"] != "$Max")
+                arrCampaignNameParts.push(displayFilters["pricemin"] + "-" + displayFilters["pricemax"]);
+            if (displayFilters["channel"] != "")
+                arrCampaignNameParts.push(displayFilters["channel"]);
+            if (displayFilters["openhouse"] != "")
+                arrCampaignNameParts.push("Open House");
+            if (displayFilters["datasourcetype"] != "")
+                arrCampaignNameParts.push(displayFilters["datasourcetype"]);
+
             if (this.leads) {
-               var modal = UIManager.getModal(
+                var modal = UIManager.getModal(
                     'modal-save-campaign',
                     { "idlead": "", "mode": "" },
-                    function(formData, modalComplete) {
-                        api.addLeadCampaign($.extend({ }, formData, params, { "filters": JSON.stringify(filters) }), function(result) {
+                    function (formData, modalComplete) {
+                        api.addLeadCampaign($.extend({}, formData, params, { "filters": JSON.stringify(filters) }), function (result) {
                             modalComplete(result);
                         });
                     });
                 modal.modal("show");
+                $.each(display, function (ele) {
+                    $("#saveCampaignFilters").append($('<span>' + ele + '</span>').addClass("filter label label-blue"));
+                });
+                $("#frm_saveCampaign input[name='name']").attr("value", arrCampaignNameParts.join(" / "));
+
             } else {
-                api.getLeads({ "mode": 0 }, $.proxy(function(result) {
+                api.getLeads({ "mode": 0 }, $.proxy(function (result) {
                     this.leads = result;
                     var context = { "leads": result, "title": "Save Campaign", showFilters: true };
                     var modal = UIManager.loadModal(
                         'modal-save-campaign',
                         context,
                         { "idlead": "", "mode": "" },
-                        function(formData, modalComplete) {
-                            api.addLeadCampaign($.extend({ }, formData, params, { "filters": JSON.stringify(filters) }), function(data) {
+                        function (formData, modalComplete) {
+                            api.addLeadCampaign($.extend({}, formData, params, { "filters": JSON.stringify(filters) }), function (data) {
                                 modalComplete(data);
                             });
                         }
                     );
                     modal.modal("show");
+                    $.each(display, function (ind,ele) {
+                        $("#saveCampaignFilters").append($('<span>' + ele + '</span>').addClass("filter label label-blue"));
+                    });
+                    $("#frm_saveCampaign input[name='name']").attr("value", arrCampaignNameParts.join(" / "));
                 }), this);
             }
-    },
+
+
+        },
 
 
         dripEmailWizzard: function (e) {
             if (this.selectedListingIds.length == 0) return;
             var listingsLookup = this.listingsLookup;
             var selectedListingIds = this.selectedListingIds;
-            var selectedListings = $.grep(listingsLookup, function(listing) { return ($.inArray(listing.IdListing, selectedListingIds) > -1); });
-            
+            var selectedListings = $.grep(listingsLookup, function (listing) { return ($.inArray(listing.IdListing, selectedListingIds) > -1); });
+
             var defaults = {
                 selectedListings: selectedListings,
                 templates: this.templates
