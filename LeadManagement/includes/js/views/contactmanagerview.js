@@ -1,4 +1,4 @@
-﻿define(["mustache", "uimanager", "api", "mobile", "backbone"], function (Mustache, UIManager, api, mobile) {
+﻿define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], function (Mustache, UIManager, api, mobile, config) {
     return Backbone.View.extend({
         el: "#mainContentView",
 
@@ -75,36 +75,51 @@
 
             $("#myContacts .table-header").append('<div id="tableFilter" class="clearfix"><label>Search:</label><input type="text" /></div>');
             $("#myContacts .table-header").append('<div id="contactGroups" class="clearfix"><label>Group:</label></div>'
-                + '<div id="moveGroup" class="clearfix"><label class="disabled">Move to:</label></div>'
-                + '<div id="contactType" class="clearfix"><label>Type:</label></div>').addClass("clearfix");
+                + '<div id="moveGroup" class="clearfix"><label class="disabled">Move to:</label></div>');
+
 
             UIManager.loadModal('modal-contactgroup', { "title": "Edit Groups" });
             initGroups();
-            this.initType();
 
-            $("#tableFilter").on('keyup change', 'input', function () {
-                oTable.column(1).search(this.value).draw();
-            });
+            if (config.allowChildContactsPerAccount) {
+                //contact type is showing whether contact is having a parent account 
+                //enabled only for configurations that allow child accounts
+                $("#myContacts .table-header").append('<div id="contactType" class="clearfix"><label>Type:</label></div>');
+                this.initType();
+                $("#tableFilter").on('keyup change', 'input', function () {
+                    oTable.column(2).search(this.value).draw();
+                });
+                $("#contactType").on('click.filterType', 'li', function (e) {
+                    var contactType = $("#contactType");
+                    var title = $.trim(contactType.find(".title").text());
+                    var type = $.trim($(this).find("a").text());
+                    if (type !== title) {
+                        contactType.find(".title").text(type).show();
+                        contactType.find(".icon-sitemap").hide();
+                        contactType.find(".icon-check").removeClass("icon-check").addClass("icon-check-empty");
+                        $(this).find("i").removeClass("icon-check-empty").addClass("icon-check");
+
+                        if (type == "All") {
+                            type = "";
+                            contactType.find(".icon-sitemap").show();
+                            contactType.find(".title").hide();
+                        }
+                        oTable.column(5).search(type).draw();
+                    }
+                });
+
+            } else {
+
+                oTable.column(2).visible(false);
+                
+            }
+            $("#myContacts .table-header").addClass("clearfix");
+
+
+
 
             /* Filter & Move Groups */
-            $("#contactType").on('click.filterType', 'li', function (e) {
-                var contactType = $("#contactType");
-                var title = $.trim(contactType.find(".title").text());
-                var type = $.trim($(this).find("a").text());
-                if (type !== title) {
-                    contactType.find(".title").text(type).show();
-                    contactType.find(".icon-sitemap").hide();
-                    contactType.find(".icon-check").removeClass("icon-check").addClass("icon-check-empty");
-                    $(this).find("i").removeClass("icon-check-empty").addClass("icon-check");
-
-                    if (type == "All") {
-                        type = "";
-                        contactType.find(".icon-sitemap").show();
-                        contactType.find(".title").hide();
-                    }
-                    oTable.column(5).search(type).draw();
-                }
-            });
+            
 
             $("#contactGroups").on('click.filterGroup', 'li', function (e) {
                 var contactGroups = $("#contactGroups");
@@ -404,6 +419,7 @@
         },
 
         loadRowData: function (nRow, aData) {
+            console.log("displaying");
             var checked = "";
             var match = $.grep(this.selectedContacts, function (e) { return e == aData.IdContact; });
 
@@ -413,12 +429,20 @@
 
             $('td:eq(0)', nRow).html('<input type="checkbox"' + checked + ' class="icheck" id="' + aData.IdContact + '"/>');
             $('td:eq(1)', nRow).html('<a href="javascript:void(0);" data-id="' + aData.IdContact + '" class="btn-contact-detail">' + aData.Name + '</a>');
-            $('td:eq(2)', nRow).html((aData.IdParentContact > 0) ? '<a href="javascript:void(0);" data-id="' + aData.IdParentContact + '" class="btn-contact-detail">' + aData.ParentContactName + '</a>' : "--");
-            $('td:eq(5)', nRow).html(displayPhoneFormatter(aData.Phone));
+            if (config.allowChildContactsPerAccount) {
+                $('td:eq(2)', nRow).html((aData.IdParentContact > 0) ? '<a href="javascript:void(0);" data-id="' + aData.IdParentContact + '" class="btn-contact-detail">' + aData.ParentContactName + '</a>' : "--");
+                $('td:eq(5)', nRow).html(displayPhoneFormatter(aData.Phone));
 
-            var actionhtml = "<button class='tip btn btn-blue edit' title='Edit' data-id='" + aData.IdContact + "'><i class='icon-edit'></i></button><button class='tip btn btn-red delete' title='Delete From Lead'  data-id='" + aData.IdContact + "'><i class='icon-remove'></i></button><span id='spinner_" + aData.IdContact + "'/>";
+                var actionhtml = "<button class='tip btn btn-blue edit' title='Edit' data-id='" + aData.IdContact + "'><i class='icon-edit'></i></button><button class='tip btn btn-red delete' title='Delete From Lead'  data-id='" + aData.IdContact + "'><i class='icon-remove'></i></button><span id='spinner_" + aData.IdContact + "'/>";
 
-            $('td:eq(6)', nRow).html(actionhtml);
+                $('td:eq(6)', nRow).html(actionhtml);
+            } else {
+                $('td:eq(4)', nRow).html(displayPhoneFormatter(aData.Phone));
+                var actionhtml = "<button class='tip btn btn-blue edit' title='Edit' data-id='" + aData.IdContact + "'><i class='icon-edit'></i></button><button class='tip btn btn-red delete' title='Delete From Lead'  data-id='" + aData.IdContact + "'><i class='icon-remove'></i></button><span id='spinner_" + aData.IdContact + "'/>";
+                $('td:eq(5)', nRow).html(actionhtml);
+            }
+
+
             $(nRow).find(".tip").tooltip("destroy").tooltip();
         },
 

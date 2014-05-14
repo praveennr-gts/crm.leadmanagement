@@ -21,6 +21,7 @@
         },
 
         renderBrowser: function (options) {
+            console.log("here");
             this.$el.html(UIManager.getTemplate({ template: "templatemanager", data: options }));
             UIManager.formatView(this);
             this.initTools();
@@ -43,21 +44,21 @@
                     });
                 },
                 "columns": [
-                    //TODO: check the width - looks uggly
-                    { "data": "Name", "width": "160px" },
+                //TODO: check the width - looks uggly
+                    {"data": "Name", "width": "160px" },
                     { "data": "IdTriggerEvent", "width": "160px" },
                     { "data": "Active", "width": "130px" },
                     { "data": "DateModified" },
                     { "data": null, "width": "170px" }
                 ],
                 "columnDefs": [
-                    //TODO - set up the columns for sorting...
+                //TODO - set up the columns for sorting...
 
                 ],
                 "rowCallback": function (nRow, aData) {
                     $(nRow).data("id", aData.IdEmailTemplate);
                     $(nRow).data("active", aData.Active);
-                    
+
                     var displayEvent = (aData.IdTriggeredEvent == 1000) ? "New Lead" : "Reassign Lead";
                     $('td:eq(1)', nRow).html(displayEvent);
                     $('td:eq(2)', nRow).html(aData.Active == "N" ? "Inactive" : "Active");
@@ -113,9 +114,9 @@
                 var myTable = $("#myTemplates table").DataTable();
                 var modal = UIManager.getModal(
                 'modal-template',
-                $.extend({ title: "Edit Template"}, editTemplate[0]),
+                $.extend({ title: "Edit Template" }, editTemplate[0]),
                 function (formData, modalComplete) {
-                    formData = $.extend({IdEmailTemplate: id}, formData);
+                    formData = $.extend({ IdEmailTemplate: id }, formData);
                     api.updateTemplate(formData, function (result) {
                         modalComplete(result);
                         myTable.ajax.reload();

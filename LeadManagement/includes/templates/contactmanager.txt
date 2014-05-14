@@ -65,10 +65,10 @@
                                 <th>
                                     <div>Name</div>
                                 </th>
-								 <th>
+								<th>
                                     <div>Company</div>
                                 </th>
-                                <th>
+								<th>
                                     <div>Group</div>
                                 </th>
                                 <th>
