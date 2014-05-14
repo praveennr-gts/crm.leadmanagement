@@ -262,8 +262,8 @@
             });
 
             $("#myContacts .table-header").append('<div id="tableFilter" class="clearfix"><label>Search:</label><input type="text" /></div>');
-            $("#myContacts .table-header").append('<div id="contactGroups" class="clearfix"><label>Group:</label></div>' +
-            if(config.allowChildContactsPerAccount) {
+            $("#myContacts .table-header").append('<div id="contactGroups" class="clearfix"><label>Group:</label></div>');
+            if (config.allowChildContactsPerAccount) {
                 $("#myContacts .table-header").append('<div id="contactType" class="clearfix"><label>Type:</label></div>');
                 this.initType();
                 $("#contactType").on('click.filterType', 'li', function (e) {

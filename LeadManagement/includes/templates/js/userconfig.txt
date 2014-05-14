@@ -2,7 +2,9 @@
     var config = {
         'host': '',
         'isMobile': false,
-        'tplBaseUrl': '/includes/templates/'
+        'tplBaseUrl': '/includes/templates/',
+        'allowChildContactsPerAccount': false,
+        'enableGTS' : false        
     };
     
 	

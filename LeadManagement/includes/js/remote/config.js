@@ -3,6 +3,7 @@
         'host': 'http://crm.cms-staging.gabriels.net',
         'isMobile': true,
         'tplBaseUrl': 'templates/',
+        'allowChildContactsPerAccount': false,
         'enableGTS' : false
     };
     return config;
