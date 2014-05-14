@@ -226,7 +226,7 @@
     function setupModal(modal, defaults, callback) {
         if (modal.find("form:first")) modal.find("form").validationEngine("hide");
         $(".modal .btn-group .btn input[type='radio']").prop("checked", false);
-        $(".icheck").iCheck('uncheck');
+        $(".modal .icheck").iCheck('uncheck');
         $(".modal .btn-group .btn.active").removeClass("active");
 
         if (defaults) {
@@ -246,17 +246,16 @@
         if (callback) {
 
             var form = modal.find("form:first");
-
             modal.off(".modalManager");
-
             modal.on("click.modalManager", "input,textarea", function () {
                 $(this).validationEngine('hide');
             });
 
             modal.on("click.modalManager", ".btn-submit", function () {
                 if (form.validationEngine("validate")) {
+                    console.log($(".modal .btn-group .btn input[type='radio']:checked").length);
                     var data = form.serializeObject();
-
+                    console.log($(".modal .btn-group .btn input[type='radio']:checked").length);
                     callback(data, function (result, showPrompt) {
                         showPrompt = showPrompt !== false;
                         if (showPrompt)
