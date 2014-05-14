@@ -56,9 +56,7 @@
                     }
                 });
 
-                $(".ranged-slider-ui.normal").slider('option', 'values', [min, max]);
-                $(".btn-group .btn").find("input[type='radio']:checked").closest(".btn").button("toggle");
-
+                $(".ranged-slider-ui.normal").slider('option', 'values', [min, max]);              
             } else {
                 api.getSearchFilters(function (result) {
                     if (result.Status) {
@@ -69,7 +67,7 @@
                                     if (render(text) == "Local MLS Listings") {
                                         return "MLS Listings";
                                     } else return render(text);
-                                }
+                                };
                             }
                         };
                         for (key in result.Data)
@@ -107,6 +105,7 @@
             };
 
             selectedFilters.location = wizardDefaults["location"];
+            
             $(".autocomplete-location").val(wizardDefaults["location"].split("|")[1]);
 
             $(".autocomplete-location").one("keydown", function (e, ele) {
