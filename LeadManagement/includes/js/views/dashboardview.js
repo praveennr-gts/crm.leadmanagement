@@ -112,19 +112,20 @@ define(["uimanager", "api", "config", "backbone"], function (UIManager, api, con
                     //return false;
                 });
                 var eventsData = "No Upcoming Events";
+                console.log(result);
                 if (result.length > 0) {
                     var context = {
                         event: result.length > 10 ? result.slice(0, 10) : result,
-//                        wrappedDate: function () {
-//                            return function (text, render) {
-//                                var date = render(text).split(" ")[0].split("/");
-//                                var month = ["", "jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
-//                                var day = (date[1].length == 1) ? "0" + date[1] : date[1];
-//                                month = month[date[0]];
+                        wrappedDate: function () {
+                            return function (text, render) {
+                                var timeArr = render(text).split("/");
+                                var month = ["", "jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+                                var day = (timeArr[1].length == 1) ? "0" + timeArr[1] : timeArr[1];
+                                month = month[timeArr[0]];
 
-//                                return "<span>" + day + "</span>" + month;
-//                            };
-//                        },
+                                return "<span>" + day + "</span>" + month;
+                            };
+                        },
                         wrappedFromTo: function () {
                             return function (text, render) {
                                 var isAllDay = render(text).split(",")[0];
@@ -145,11 +146,11 @@ define(["uimanager", "api", "config", "backbone"], function (UIManager, api, con
                         isMobile: config.isMobile
                     };
                     eventsData = UIManager.getTemplate({ path: "misc/", template: "event", data: context });
-                    $("#evtNum").html(context.event.length);
+                    //$("#evtNum").html(context.event.length);
                 }
 
-                $("#upcomingEvents").prepend(eventsData);
-
+                //$("#upcomingEvents").prepend(eventsData);
+                $("#upcomingEvents").html(eventsData);
 
             });
         },

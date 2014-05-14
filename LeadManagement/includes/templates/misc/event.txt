@@ -1,20 +1,20 @@
 ﻿{{^isMobile}}
 {{#event}}
 <div class="box-section news with-icons">
-   <div class="news-time"><span>{{DateCreated}}</span> {{#wrappedFromTo}}{{isAllDay}},{{StartDate}},{{EndDate}}{{/wrappedFromTo}}</div>
+   <div class="avatar blue"><i class="icon-bell-alt"></i></div>
+   <div class="news-time">{{#wrappedDate}}{{{DateCreated}}}{{/wrappedDate}}</div>
    <div class="news-content">
-       <div class="news-content">
-           {{#Title}}
-           <div class="news-title">{{Title}}</div>
-		   {{/Title}}
-           <div class="news-text">{{Description}}</div>
-       </div>
-       {{#IdLead}}
-	   <div class="news-list">
-            <span class="label label-red">Lead</span>
-            <a class="btn-lead-detail" data-id="{{IdLead}}">{{LeadName}}</a>
-       </div>
-       {{/IdLead}}
+        {{#Title}}
+        <div class="news-title">
+            {{Title}}
+        </div>
+        {{/Title}}
+        <div class="news-list"><i class="icon-time"></i> {{#wrappedFromTo}}{{isAllDay}},{{StartDate}},{{EndDate}}{{/wrappedFromTo}}</div>
+        {{#IdLead}}
+        <div class="news-list">
+            <i class="icon-user"></i> <a class="btn-lead-detail" data-id="{{IdLead}}">{{LeadName}}</a>
+        </div>
+        {{/IdLead}}
     </div>
 </div>
 {{/event}}

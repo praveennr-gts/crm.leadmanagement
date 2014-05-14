@@ -131,23 +131,21 @@
 #latestMessages .news.mobile .news-title .btn-gold { margin-left: 8px; }
 #latestMessages .news.mobile .news-list .listing-title { text-decoration: none; }
 
-#upcomingEvents .box-section { padding: 10px; }
-#upcomingEvents .news .news-title { font-size: 14px; }
-#upcomingEvents .news .news-title .btn-lead-detail { color: #5F7D8F; }
-#upcomingEvents .news .news-time { font-size: 10px; }
-#upcomingEvents .news .news-time span { font-size: 18px; }
-#upcomingEvents .news .news-content { margin-left: 1px; margin-right: 35px; }
-#upcomingEvents .news .news-text { margin-top: 3px; }
-#upcomingEvents .news .news-list { margin-top: 12px; color: #949494; font-size: 10px; font-weight: 600; height: 20px; white-space: nowrap; overflow: hidden; }
-#upcomingEvents .news .news-list .label { margin-right: 8px; } 
-#upcomingEvents .news .news-list .listing-title { display: inline-block; text-decoration: underline; }
+#upcomingEvents .box-section { padding: 10px 18px; }
+#upcomingEvents .news .avatar { width: 28px; height: 28px; line-height: 28px; margin-top: 15px; }
+#upcomingEvents .news .avatar i { line-height: 28px; }
+#upcomingEvents .news .news-content { margin-left: 46px; margin-right: 35px; }
+#upcomingEvents .news .news-title { color: #78808A; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#upcomingEvents .news .news-list { margin-top: 3px; color: #949494; font-weight: 600; }
+#upcomingEvents .news .news-list i { margin-right: 5px; }
+#upcomingEvents .news .news-list .btn-lead-detail { color: #5F7D8F; text-decoration: underline; }
 #upcomingEvents .news.mobile .news-title .btn-lead-detail { display: inline-block; width: 100%; }
 #upcomingEvents .news.mobile .news-title .btn-gold { margin-left: 8px; }
 #upcomingEvents .news.mobile .news-list .listing-title { text-decoration: none; }
 
 #leadStatusCount .glyph { cursor: pointer; }
 
-#btnMore, #btnViewCalendar { display: block; padding: 10px 0; text-align: center; background-color: #EFEFEF; color: #A2A2A2; text-shadow: 0 1px white; font-weight: 600; }
+#btnMore { display: block; padding: 10px 0; text-align: center; background-color: #EFEFEF; color: #A2A2A2; text-shadow: 0 1px white; font-weight: 600; }
 #btnMore:hover, #btnViewCalendar:hover { color: #5A6573; }
 
 #xchart-sine .xchart .axis text { fill: #999999; stroke: none; font-weight: bold; }

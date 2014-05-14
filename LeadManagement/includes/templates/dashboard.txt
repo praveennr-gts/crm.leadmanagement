@@ -80,7 +80,7 @@
                     <span class="title">Upcoming Events</span>
 					
                     <ul class="box-toolbar">
-                        <li><span class="label label-green" id="evtNum"></span></li>
+                        <li><!---<span class="label label-green" id="evtNum"></span>---><a href="javascript:void(0);" id="btnViewCalendar" class="label label-cyan">View Calendar</a></li>
                     </ul>
                 </div>
                 
@@ -91,10 +91,7 @@
                 {{^isMobile}}
                 <div id="upcomingEvents" class="box-content scrollable" style="height: 400px; overflow-y: auto">
                 {{/isMobile}}
-
-                    <div>
-                        <a href="javascript:void(0);" id="btnViewCalendar" >View Calendar</a>
-                    </div>	
+	
                 </div>			
             </div>
         </div>
