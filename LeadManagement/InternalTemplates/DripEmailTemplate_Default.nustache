@@ -1,7 +1,7 @@
 ﻿<div style="display:none">
     <ul>
         {{#Listings}}
-        <li>{{AddrDisplay}}, {{AddrCity}}, {{AddrStateAbbr}}, {{Zip}}, {{AddrCountryAbbr}}</li>
+        <li>{{Address}}, {{AddrCity}}, {{AddrStateAbbr}}, {{AddrZip}}, {{NameCountryISO3}}</li>
         {{/Listings}}
     </ul>
 </div>
