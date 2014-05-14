@@ -263,35 +263,40 @@
 
             $("#myContacts .table-header").append('<div id="tableFilter" class="clearfix"><label>Search:</label><input type="text" /></div>');
             $("#myContacts .table-header").append('<div id="contactGroups" class="clearfix"><label>Group:</label></div>' +
-            '<div id="contactType" class="clearfix"><label>Type:</label></div>').addClass("clearfix");
+            if(config.allowChildContactsPerAccount) {
+                $("#myContacts .table-header").append('<div id="contactType" class="clearfix"><label>Type:</label></div>');
+                this.initType();
+                $("#contactType").on('click.filterType', 'li', function (e) {
+                    var contactType = $("#contactType");
+                    var title = $.trim(contactType.find(".title").text());
+                    var type = $.trim($(this).find("a").text());
+                    if (type !== title) {
+                        contactType.find(".title").text(type).show();
+                        contactType.find(".icon-sitemap").hide();
+                        contactType.find(".icon-check").removeClass("icon-check").addClass("icon-check-empty");
+                        $(this).find("i").removeClass("icon-check-empty").addClass("icon-check");
+
+                        if (type == "All") {
+                            type = "";
+                            contactType.find(".icon-sitemap").show();
+                            contactType.find(".title").hide();
+                        }
+                        oTable.column(2).search(type).draw();
+                    }
+                });
+            }
+            
+           $("#myContacts .table-header").addClass("clearfix");
 
             UIManager.loadModal('modal-contactgroup', { "title": "Edit Groups" });
             initGroups();
-            this.initType();
+            
 
             $("#tableFilter").on('keyup change', 'input', function () {
                 oTable.column(0).search(this.value).draw();
             });
 
             /* Filter Groups */
-            $("#contactType").on('click.filterType', 'li', function (e) {
-                var contactType = $("#contactType");
-                var title = $.trim(contactType.find(".title").text());
-                var type = $.trim($(this).find("a").text());
-                if (type !== title) {
-                    contactType.find(".title").text(type).show();
-                    contactType.find(".icon-sitemap").hide();
-                    contactType.find(".icon-check").removeClass("icon-check").addClass("icon-check-empty");
-                    $(this).find("i").removeClass("icon-check-empty").addClass("icon-check");
-
-                    if (type == "All") {
-                        type = "";
-                        contactType.find(".icon-sitemap").show();
-                        contactType.find(".title").hide();
-                    }
-                    oTable.column(2).search(type).draw();
-                }
-            });
 
             $("#contactGroups").on('click.filterGroup', 'li', function (e) {
                 var contactGroups = $("#contactGroups");
