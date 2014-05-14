@@ -225,16 +225,16 @@
 
     function setupModal(modal, defaults, callback) {
         if (modal.find("form:first")) modal.find("form").validationEngine("hide");
-        $(".modal .btn-group .btn input[type='radio']").prop("checked", false);
-        $(".modal .icheck").iCheck('uncheck');
-        $(".modal .btn-group .btn.active").removeClass("active");
+        modal.find(".btn-group .btn input[type='radio']").prop("checked", false);
+        modal.find(".icheck").iCheck('uncheck');
+        modal.find(".btn-group .btn.active").removeClass("active");
 
         if (defaults) {
             modal.deserializeJSON(defaults);
             //hide validation on the form
             modal.find(".chzn-select").trigger("change");
             modal.find(".icheck").iCheck('update');
-            $(".modal .btn-group .btn input[type='radio']:checked").closest('.btn').addClass("active");
+            modal.find(".btn-group .btn input[type='radio']:checked").closest('.btn').addClass("active");
             $.uniform.update();
 
             if ("title" in defaults) {
@@ -253,9 +253,7 @@
 
             modal.on("click.modalManager", ".btn-submit", function () {
                 if (form.validationEngine("validate")) {
-                    console.log($(".modal .btn-group .btn input[type='radio']:checked").length);
                     var data = form.serializeObject();
-                    console.log($(".modal .btn-group .btn input[type='radio']:checked").length);
                     callback(data, function (result, showPrompt) {
                         showPrompt = showPrompt !== false;
                         if (showPrompt)
