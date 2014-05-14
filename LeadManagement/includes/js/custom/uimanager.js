@@ -229,12 +229,14 @@
         modal.find(".icheck").iCheck('uncheck');
         modal.find(".btn-group .btn.active").removeClass("active");
 
+
         if (defaults) {
             modal.deserializeJSON(defaults);
             //hide validation on the form
             modal.find(".chzn-select").trigger("change");
             modal.find(".icheck").iCheck('update');
             modal.find(".btn-group .btn input[type='radio']:checked").closest('.btn').addClass("active");
+
             $.uniform.update();
 
             if ("title" in defaults) {
@@ -254,6 +256,13 @@
             modal.on("click.modalManager", ".btn-submit", function () {
                 if (form.validationEngine("validate")) {
                     var data = form.serializeObject();
+                    //TODO: FOR BRIAN's REVIEW
+                    //TODO: Brian I think it's the fix for all type of values passed - if its some parameter "normal" the data
+                    //TODO: will be properly serialized and then extending it will not be a problem
+                    //
+                    if (defaults["location"]) {
+                        $.extend(data, { "location": defaults["location"] });
+                    }
                     callback(data, function (result, showPrompt) {
                         showPrompt = showPrompt !== false;
                         if (showPrompt)
