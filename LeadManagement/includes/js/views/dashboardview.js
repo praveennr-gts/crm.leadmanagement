@@ -107,18 +107,23 @@ define(["uimanager", "api", "config", "backbone"], function (UIManager, api, con
         getUpcomingEvents: function () {
 
             api.getCalendarEvents({}, function (result) {
-                result = result.filter(function (evt) {
-                    return (new Date(evt.StartDate)).getTime() >= (new Date()).getTime();
-                    //return false;
+                var today = new Date();
+                today.setHours(0,0,0,0);
+                result = result.filter(function (evt) {                    
+                    return (new Date(evt.StartDate)).getTime() >= today.getTime();
                 });
-                var eventsData = "No Upcoming Events";
-                console.log(result);
+                result.sort(function(a,b){
+                    return a.StartDate > b.StartDate;
+                });
+                
+                var eventsData = "";
                 if (result.length > 0) {
                     var context = {
                         event: result.length > 10 ? result.slice(0, 10) : result,
                         wrappedDate: function () {
                             return function (text, render) {
                                 var timeArr = render(text).split("/");
+                                console.log(render(text));
                                 var month = ["", "jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
                                 var day = (timeArr[1].length == 1) ? "0" + timeArr[1] : timeArr[1];
                                 month = month[timeArr[0]];

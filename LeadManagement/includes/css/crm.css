@@ -138,7 +138,7 @@
 #upcomingEvents .news .news-title { color: #78808A; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #upcomingEvents .news .news-list { margin-top: 3px; color: #949494; font-weight: 600; }
 #upcomingEvents .news .news-list i { margin-right: 5px; }
-#upcomingEvents .news .news-list .btn-lead-detail { color: #5F7D8F; text-decoration: underline; }
+#upcomingEvents .news .news-list .btn-lead-detail { text-decoration: underline; }
 #upcomingEvents .news.mobile .news-title .btn-lead-detail { display: inline-block; width: 100%; }
 #upcomingEvents .news.mobile .news-title .btn-gold { margin-left: 8px; }
 #upcomingEvents .news.mobile .news-list .listing-title { text-decoration: none; }
@@ -146,7 +146,6 @@
 #leadStatusCount .glyph { cursor: pointer; }
 
 #btnMore { display: block; padding: 10px 0; text-align: center; background-color: #EFEFEF; color: #A2A2A2; text-shadow: 0 1px white; font-weight: 600; }
-#btnMore:hover, #btnViewCalendar:hover { color: #5A6573; }
 
 #xchart-sine .xchart .axis text { fill: #999999; stroke: none; font-weight: bold; }
 
