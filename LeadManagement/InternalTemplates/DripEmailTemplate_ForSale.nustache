@@ -1,4 +1,12 @@
-﻿<div style="margin:0;padding:0;background-color:#F1F1F1;width:100%!important;line-height:100%!important;">
+﻿<div style="display:none">
+    <ul>
+        {{#Listings}}
+        <li>{{AddrDisplay}}, {{AddrCity}}, {{AddrStateAbbr}}, {{Zip}}, {{AddrCountryAbbr}}</li>
+        {{/Listings}}
+    </ul>
+</div>
+
+<div style="margin:0;padding:0;background-color:#F1F1F1;width:100%!important;line-height:100%!important;">
 <center>
 
 <table border="0" cellpadding="0" cellspacing="20" height="100%" width="100%" style="margin:0;padding:0;background-color:#F1F1F1;width:100% !important;line-height:100%! important;height:100% !important;">
