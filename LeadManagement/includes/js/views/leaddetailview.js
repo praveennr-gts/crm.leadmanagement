@@ -64,7 +64,8 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
             "click #btn_toCustomer": "convertToCustomer"
 
         },
-        convertToCustomer: function (e) {
+
+        convertToCustomer: function () {
             //we will update the lead status to convert to customer
             //and redirect to customer detail page
             var idLead = this.idLead;
@@ -73,24 +74,25 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
             var email = this.leadContext.Email;
             var phone = this.leadContext.Phone;
 
-            modal = UIManager.loadModal('modal-convert-customer', { "title": "Convert To Customer"}, {}, function (formData, modalComplete) {
+            modal = UIManager.loadModal('modal-convert-customer', { "title": "Convert To Customer" }, {}, function (formData, modalComplete) {
                 api.updateLead(idLead,
-                    $.extend({  "LeadStatus": status,
-                                "LeadType": "10",
-                                "Name": name,
-                                "Email": email,
-                                "Phone": phone
-                            }, formData), 
+                    $.extend({ "LeadStatus": status,
+                        "LeadType": "10",
+                        "Name": name,
+                        "Email": email,
+                        "Phone": phone
+                    }, formData),
                     function (result) {
                         modalComplete(result);
                         if (result.Status) {
-                            setTimeout(function () { UIManager.navigateTo("customerdetail", {id:idLead}); }, 500);
+                            setTimeout(function () { UIManager.navigateTo("customerdetail", { id: idLead }); }, 500);
                         }
                     });
-                });
+            });
             modal.modal("show");
         },
-        dripEmailWizzard: function (e) {
+
+        dripEmailWizzard: function () {
 
             if (!this.wizardDripEmail) this.wizardDripEmail = new dripEmail(
                                             { recipientType: "lead",
@@ -113,7 +115,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
             });
         },
 
-        processContact: function (e) {
+        processContact: function () {
             var loadLeadData = $.proxy(this.loadLeadData, this);
             var getContactInfo = $.proxy(this.getContactInfo, this);
             var idParentContact = this.leadContext.IdContact;
@@ -160,7 +162,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
             newContact.find(".other").each(function () {
                 var other = $.extend($(this).serializeObjectById(), { "control": "other" });
                 //do not save any of the empty controls
-                if (other.othervalue != '') {
+                if (other.othervalue !== '') {
                     other.othername = other.othername || "Other";
                     info.push(other);
                 }
@@ -178,7 +180,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
             // Apply Values
             $.each(extraInfo, function (ind, ele) {
                 ele.ptSelected = function () {
-                    return function (val, render) {
+                    return function (val) {
                         return (ele.phonetype == val) ? "selected" : "";
                     };
                 };
@@ -277,7 +279,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
                     } else
                         result.PhoneDisplay = result.Phone;
                 }
-                var camp = new Array();
+                var camp = [];
                 if (result.Campaigns.length > 0) {
                     $.each(result.Campaigns, function (ind, ele) {
                         ele.Active = (ele.Active) ? 'Active' : 'Inactive';
@@ -362,7 +364,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
             }, this));
         },
 
-        processLead: function (e) {
+        processLead: function () {
             var name = this.leadContext.Name;
             var email = this.leadContext.Email;
             var phone = this.leadContext.Phone;
