@@ -1,4 +1,4 @@
-﻿define(["uimanager", "api", "backbone"], function (UIManager, api) {
+﻿define(["uimanager", "backbone"], function (UIManager) {
     return Backbone.View.extend({
         el: "#pageContent",
 
