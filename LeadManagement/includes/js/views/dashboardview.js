@@ -83,7 +83,7 @@ define(["uimanager", "api", "config", "backbone"], function (UIManager, api, con
                         if (y == parseInt(y)) { return y; }
                         return "";
                     },
-                    mouseover: function (d, i) {
+                    mouseover: function (d) {
                         var tt_text = (mode != 2) ? d3.time.format('%m/%d')(d.x) + ' : ' + d.y : d3.time.format('%b %y')(d.x) + ' : ' + d.y;
                         var pos = $(this).offset();
                         $(tt).text(tt_text)
@@ -108,14 +108,14 @@ define(["uimanager", "api", "config", "backbone"], function (UIManager, api, con
 
             api.getCalendarEvents({}, function (result) {
                 var today = new Date();
-                today.setHours(0,0,0,0);
-                result = result.filter(function (evt) {                    
+                today.setHours(0, 0, 0, 0);
+                result = result.filter(function (evt) {
                     return (new Date(evt.StartDate)).getTime() >= today.getTime();
                 });
-                result.sort(function(a,b){
+                result.sort(function (a, b) {
                     return a.StartDate > b.StartDate;
                 });
-                
+
                 var eventsData = "";
                 if (result.length > 0) {
                     var context = {
@@ -151,16 +151,14 @@ define(["uimanager", "api", "config", "backbone"], function (UIManager, api, con
                         isMobile: config.isMobile
                     };
                     eventsData = UIManager.getTemplate({ path: "misc/", template: "event", data: context });
-                    //$("#evtNum").html(context.event.length);
                 }
 
-                //$("#upcomingEvents").prepend(eventsData);
                 $("#upcomingEvents").html(eventsData);
 
             });
         },
 
-        getLeadMessage: function (e) {
+        getLeadMessage: function () {
             //this function is called on click of btnMore as well as first time from the render
             var count = $("#latestMessages > div").length + 9;
 
