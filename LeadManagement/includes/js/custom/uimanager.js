@@ -256,13 +256,6 @@
             modal.on("click.modalManager", ".btn-submit", function () {
                 if (form.validationEngine("validate")) {
                     var data = form.serializeObject();
-                    //TODO: FOR BRIAN's REVIEW
-                    //TODO: Brian I think it's the fix for all type of values passed - if its some parameter "normal" the data
-                    //TODO: will be properly serialized and then extending it will not be a problem
-                    //
-                    if (defaults["location"]) {
-                        $.extend(data, { "location": defaults["location"] });
-                    }
                     callback(data, function (result, showPrompt) {
                         showPrompt = showPrompt !== false;
                         if (showPrompt)

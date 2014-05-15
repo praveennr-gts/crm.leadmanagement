@@ -29,10 +29,12 @@
         this.showModal = function (callback) {
             if (wizardContext) {
                 selectedFilters = $.extend({}, wizardDefaults, selectedFilters);
+                //these are jquery custom controls that are not part of serialization
                 var modal = UIManager.getModal(name, selectedFilters,
                     function (formData, modalComplete) {
                         modalComplete(formData, false);
-                        selectedFilters = $.extend({}, wizardDefaults, formData);
+                        selectedFilters = $.extend(wizardDefaults, selectedFilters, formData);
+                        //console.log(selectedFilters);
                         callback(selectedFilters);
                     });
                 modal.modal("show");
@@ -43,6 +45,7 @@
 
                 var pricemin = selectedFilters["pricemin"];
                 var pricemax = selectedFilters["pricemax"];
+
                 $(".ranged-slider-label").html(pricemin.split("|")[1] + "-" + pricemax.split("|")[1]);
 
                 var min = 0;
@@ -55,7 +58,6 @@
                         max = ind;
                     }
                 });
-
                 $(".ranged-slider-ui.normal").slider('option', 'values', [min, max]);
             } else {
                 api.getSearchFilters(function (result) {
