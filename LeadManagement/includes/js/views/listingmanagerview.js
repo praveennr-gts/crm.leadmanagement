@@ -56,6 +56,7 @@ define(["uimanager", "api", "modals/filter-listings", "modals/drip-email", "conf
 
             var loadRowData = $.proxy(this.loadRowData, this);
             var loadCallback = $.proxy(function (result, callback) {
+                this.clearListingSelections();
                 this.listingsLookup = result;
                 callback({ "data": result });
             }, this);
@@ -110,6 +111,7 @@ define(["uimanager", "api", "modals/filter-listings", "modals/drip-email", "conf
             var loadRowData = $.proxy(this.loadRowData, this);
             var loadCallback = $.proxy(function (result, callback) {
                 this.listingsLookup = result;
+                this.clearListingSelections();
                 callback({ "data": result });
             }, this);
 
@@ -310,7 +312,7 @@ define(["uimanager", "api", "modals/filter-listings", "modals/drip-email", "conf
                         }
                     );
                     modal.modal("show");
-                    $.each(display, function (ind,ele) {
+                    $.each(display, function (ind, ele) {
                         $("#saveCampaignFilters").append($('<span>' + ele + '</span>').addClass("filter label label-blue"));
                     });
                     $("#frm_saveCampaign input[name='name']").attr("value", arrCampaignNameParts.join(" / "));
@@ -336,7 +338,12 @@ define(["uimanager", "api", "modals/filter-listings", "modals/drip-email", "conf
             //do we need to pass callback?
             this.wizardDripEmail.showWizard();
         },
-
+        clearListingSelections: function () {
+            $(".icheck").prop('checked', false);
+            $(".icheck").iCheck('update');
+            this.selectedListingIds = [];
+            this.updateCount();
+        },
         toggleCheckAll: function (e) {
             var eleCheck = e.target;
             this.selectedListingIds = [];
@@ -351,7 +358,6 @@ define(["uimanager", "api", "modals/filter-listings", "modals/drip-email", "conf
                 $(".icheck").prop('checked', false);
 
             $(".icheck").iCheck('update');
-
             this.updateCount();
         },
 
