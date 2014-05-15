@@ -28,18 +28,21 @@
 
         this.showModal = function (callback) {
             if (wizardContext) {
+                console.log(wizardDefaults);
                 selectedFilters = $.extend({}, wizardDefaults, selectedFilters);
+                console.log(selectedFilters);
                 //these are jquery custom controls that are not part of serialization
                 var modal = UIManager.getModal(name, selectedFilters,
                     function (formData, modalComplete) {
                         modalComplete(formData, false);
-                        selectedFilters = $.extend(wizardDefaults, selectedFilters, formData);
-                        //console.log(selectedFilters);
+                        console.log(selectedFilters);
+                        selectedFilters = $.extend({},wizardDefaults, selectedFilters, formData);
+                        console.log(selectedFilters);
                         callback(selectedFilters);
                     });
                 modal.modal("show");
 
-                if (selectedFilters["location"] == "") {
+                if (selectedFilters["location"] === "") {
                     $('.autocomplete-location').val(null);
                 }
 
@@ -72,7 +75,7 @@
                                 };
                             }
                         };
-                        for (key in result.Data)
+                        for (var key in result.Data)
                             wizardContext[key.replace(" ", "").toLowerCase()] = result.Data[key];
                         initializeModal(callback);
                     }
@@ -110,7 +113,7 @@
 
             $(".autocomplete-location").val(wizardDefaults["location"].split("|")[1]);
 
-            $(".autocomplete-location").one("keydown", function (e, ele) {
+            $(".autocomplete-location").one("keydown", function () {
 
                 $(".autocomplete-location").autocomplete({
                     source: ajaxSource,
@@ -121,7 +124,7 @@
                     appendTo: "#suggestBox"
                 });
 
-                $(".autocomplete-location").one("autocompletesearch", function (event, ui) {
+                $(".autocomplete-location").one("autocompletesearch", function () {
                     $(".autocomplete-location").autocomplete("option", "source", ajaxSource);
                 });
 
