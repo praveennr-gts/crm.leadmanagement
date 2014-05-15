@@ -1,4 +1,4 @@
-﻿define(["mustache", "uimanager", "api", "mobile", "backbone"], function (Mustache, UIManager, api, mobile) {
+﻿define([ "uimanager", "api", "mobile", "backbone"], function (UIManager, api, mobile) {
 
     function loadRowData(nRow, aData) {
         //TODO: Refactor Into NavigateManager
@@ -10,7 +10,7 @@
         var actionContext = { row: [{ idlead: aData.IdLead, idagent: aData.IdAgent, isMobile: false}] };
         var actionhtml = UIManager.getTemplate({ path: "misc/", template: "action", data: actionContext });
         $('td:eq(5)', nRow).html(actionhtml);
-    };
+    }
 
     return Backbone.View.extend({
         el: "#mainContentView",
@@ -57,7 +57,7 @@
                 },
                 "pagingType": "full_numbers",
                 "dom": "<\"table-header\">t<\"table-footer\"ip>",
-                "ajax": function (data, callback, settings) {
+                "ajax": function (data, callback) {
                     api.getLeads({mode:2}, function (result) {
                         callback({ "data": result });
                     });
@@ -94,7 +94,7 @@
             if (status) {
                 $("#leadStatus").find(".title").text(status).show();
                 $("#leadStatus").find(".icon-magic").hide();
-                $("#leadStatus").find("a").each(function () {
+                $("#leadStatus").find("a").each(function (index) {
                     if ($(this).data("status") == index) {
                         $("#leadStatus").find(".icon-check").removeClass("icon-check").addClass("icon-check-empty");
                         $(this).find("i").removeClass("icon-check-empty").addClass("icon-check");
@@ -107,7 +107,7 @@
                 oTable.column(0).search(this.value).draw();
             });
 
-            $("#leadStatus").on('click.toggleStatus', 'li', function (e) {
+            $("#leadStatus").on('click.toggleStatus', 'li', function () {
                 var title = $.trim($("#leadStatus").find(".title").text());
                 var status = $(this).find("a").data("status");
 
@@ -118,7 +118,7 @@
                     $("#leadStatus").find(".icon-check").removeClass("icon-check").addClass("icon-check-empty");
                     $(this).find("i").removeClass("icon-check-empty").addClass("icon-check");
 
-                    if (status == "") {
+                    if (status === "") {
                         history.pushState('', document.title, window.location.pathname);
                         $("#leadStatus").find(".icon-magic").show();
                         $("#leadStatus").find(".title").hide();
@@ -127,7 +127,7 @@
                 }
             });
 
-            $("#agents").on('change.toggleAgents', 'select', function (e) {
+            $("#agents").on('change.toggleAgents', 'select', function () {
                 oTable.column(4).search(this.value).draw();
             });
 
@@ -196,7 +196,7 @@
                 oTable.column(0).search(this.value).draw();
             });
 
-            $("#leadStatus").on('click.toggleStatus', 'li', function (e) {
+            $("#leadStatus").on('click.toggleStatus', 'li', function () {
                 var title = $.trim($("#leadStatus").find(".title").text());
                 var status = $(this).find("a").data("status");
 
@@ -216,7 +216,7 @@
 
         },
 
-        leadsToCSV: function (e) {
+        leadsToCSV: function () {
             //TODO - how to make sure its only one iframe appended (for iphone)
             $("<iframe/>").attr({
                 src: api.leadsToCSV(2),
