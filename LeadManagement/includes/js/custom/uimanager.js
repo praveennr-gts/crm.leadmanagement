@@ -43,7 +43,7 @@
                     $.each(files, function (key, value) {
                         filedata.append(key, value);
                     });
-                    api.sendFeedback(formData["Comments"], filedata, function (data) {
+                    api.sendFeedback(formData.comments, filedata, function (data) {
                         modalComplete(data);
                     });
                 });
@@ -218,7 +218,7 @@
     UIManager.promptResult = function (result, title, callback) {
         if (result.Status) {
             Growl.success({ title: "Success", text: title + " succeeded" });
-            callback && callback(result);
+            if (callback) callback(result);
         } else
             Growl.error({ title: "Error", text: title + " failed. Please retry." });
     };
@@ -266,7 +266,7 @@
                 }
             });
         }
-    };
+    }
 
     // Load existing wizards
     UIManager.getWizard = function (name, defaults) {
@@ -326,10 +326,10 @@
                     mustache_templates[options.template] = template = data;
                 }
             });
-        };
+        }
 
         return Mustache.render(template, options.data);
-    };
+    }
 
     return UIManager;
 });
