@@ -34,9 +34,8 @@
                 var modal = UIManager.getModal(name, selectedFilters,
                     function (formData, modalComplete) {
                         modalComplete(formData, false);
-                        console.log(selectedFilters);
-                        selectedFilters = $.extend({},wizardDefaults, selectedFilters, formData);
-                        console.log(selectedFilters);
+
+                        selectedFilters = $.extend({}, wizardDefaults, selectedFilters, formData);
                         callback(selectedFilters);
                     });
                 modal.modal("show");
@@ -74,8 +73,11 @@
                                 };
                             }
                         };
-                        for (var key in result.Data)
-                            wizardContext[key.replace(" ", "").toLowerCase()] = result.Data[key];
+                        for (var key in result.Data) {
+                            if (result.Data.hasOwnProperty(key)) {
+                                wizardContext[key.replace(" ", "").toLowerCase()] = result.Data[key];
+                            }
+                        }
                         initializeModal(callback);
                     }
 
@@ -107,7 +109,6 @@
                     }));
                 });
             };
-
             selectedFilters.location = wizardDefaults["location"];
 
             $(".autocomplete-location").val(wizardDefaults["location"].split("|")[1]);

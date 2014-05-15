@@ -22,7 +22,7 @@
             };
 
             var listTableConfig = $.extend(tableDefaults, {
-                "ajax": function (data, callback, settings) {
+                "ajax": function (data, callback) {
                     api.getCampaigns({ campaigntype: CampaignTypeEnum.LISTINGSEARCH }, function (result) {
                         callback({ "data": result });
                     });
@@ -42,7 +42,7 @@
                     { "className": "center", "target": [6] }
 
                 ],
-                "rowCallback": function (nRow, aData, iDisplayIndex, iDisplayIndexFull) {
+                "rowCallback": function (nRow, aData) {
                     //TODO: Refactor Into NavigateManager
                     $(nRow).data("filters", JSON.parse(aData.SerializedFilters));
                     $(nRow).data("id", aData.Id);
@@ -62,7 +62,7 @@
                     $('td:eq(5)', nRow).html(status);
 
                     var color = aData.Active ? "green" : "default";
-                    var actionhtml = (aData.DateUnsubscribed != null) ?
+                    var actionhtml = (aData.DateUnsubscribed !== null) ?
                         "<button class='" + "tip btn-campaign-reset-toggle btn btn-default' title='Reset'><i class='icon-off'></i><i class='icon-warning-sign'></i></button>" :
                         "<button class='" + "tip btn-campaign-toggle btn btn-" + color + "' title='Change Status'><i class='icon-off'></i></button>";
 
@@ -132,7 +132,7 @@
                 },
                 send: 'always',
                 validate: function (value) {
-                    if ($.trim(value) == '')
+                    if ($.trim(value) === '')
                         return 'This field is required';
                 },
                 success: function () {
@@ -140,7 +140,7 @@
                     if (campaigntype == CampaignTypeEnum.LISTINGSEARCH) {
                         //table.dataTable().fnReloadAjax();
                         table.DataTable().ajax.reload();
-                    };
+                    }
                 },
                 error: function () {
                     UIManager.promptResult({ Status: false }, "Error Updating  Name");
@@ -244,54 +244,51 @@
         editCampaignFilters: function (e) {
             var nRow = $(e.target).closest("tr");
             var id = nRow.data("id");
-            var idlead = nRow.data("idlead");
             var defaults = nRow.data("filters");
             //console.log($("#spinner_" + id));
             (new filter("Campaign Filters", defaults, $("#spinner_" + id), $("<i class='icon-spinner icon-spin'></i>"))).showModal(function (selectedFilters) {
 
                 var formDataFilters = {};
-                for (key in selectedFilters) {
+                for (var key in selectedFilters) {
+                    if(selectedFilters.hasOwnProperty(key)){
+                        var arrKeyValues = [];
+                            var arrKeyNames = [];
 
-                    var arrKeyValues = [];
-                    var arrKeyNames = [];
+                            if (typeof selectedFilters[key] == "object") {
+                                //for multiselect 
+                                $.each(selectedFilters[key], function(ind, o) {
+                                    arrKeyValues.push(o.split("|")[0]);
+                                    arrKeyNames.push(o.split("|")[1]);
+                                });
+                                formDataFilters[key] = arrKeyValues.join(",");
 
-                    if (typeof selectedFilters[key] == "object") {
-                        //for multiselect 
-                        $.each(selectedFilters[key], function (ind, o) {
-                            arrKeyValues.push(o.split("|")[0]);
-                            arrKeyNames.push(o.split("|")[1]);
-                        });
-                        formDataFilters[key] = arrKeyValues.join(",");
+                            } else {
 
-                    } else {
+                                if (selectedFilters[key].indexOf("|") > 0) {
+                                    formDataFilters[key] = selectedFilters[key].split("|")[0];
 
-                        if (selectedFilters[key].indexOf("|") > 0) {
-                            formDataFilters[key] = selectedFilters[key].split("|")[0];
+                                } else {
+                                    //keyword  doesnt have the value|display value 
+                                    formDataFilters[key] = selectedFilters[key];
 
-                        }
-                        else {
-                            //keyword  doesnt have the value|display value 
-                            formDataFilters[key] = selectedFilters[key];
-
-                        }
-                    }
+                                }
+                            }
                 }
-                var params = $.extend({}, { idcampaign: id }, formDataFilters, { filters: JSON.stringify(selectedFilters) });
-                api.updateCampaignFilters(params, function (response) {
-                    if (response.Status) {
-                        //TODO: we can include the name in response to suggest for update 
-                        UIManager.promptResult({ Status: true }, "Success Updating Campaign Filters");
-                        nRow.data("filters", selectedFilters);
-                    } else {
-                        UIManager.promptResult({ Status: false }, "Error Updating Campaign Filters");
-                    }
+            }
+            var params = $.extend({}, { idcampaign: id }, formDataFilters, { filters: JSON.stringify(selectedFilters) });
+            api.updateCampaignFilters(params, function (response) {
+                if (response.Status) {
+                    //TODO: we can include the name in response to suggest for update 
+                    UIManager.promptResult({ Status: true }, "Success Updating Campaign Filters");
+                    nRow.data("filters", selectedFilters);
+                } else {
+                    UIManager.promptResult({ Status: false }, "Error Updating Campaign Filters");
+                }
 
-                });
             });
-
+            });
         },
-
-        addCampaign: function (e) {
+        addCampaign: function () {
             var modal = UIManager.getModal(
                     'modal-save-campaign',
                     { "idlead": "", "mode": "", "name": "" },
