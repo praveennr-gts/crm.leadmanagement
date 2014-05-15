@@ -1,4 +1,4 @@
-define(["uimanager", "api", "modals/filter-listings", "modals/drip-email", "config", "backbone"], function (UIManager, api, filter, dripEmail, config) {
+define(["uimanager", "api", "modals/filter-listings", "modals/drip-email", "backbone"], function (UIManager, api, filter, dripEmail) {
     return Backbone.View.extend({
         el: "#mainContentView",
 
@@ -69,7 +69,7 @@ define(["uimanager", "api", "modals/filter-listings", "modals/drip-email", "conf
                 },
                 "pagingType": "full_numbers",
                 "dom": "<\"table-header\">t<\"table-footer\"ip>",
-                "ajax": function (data, callback, settings) {
+                "ajax": function (data, callback) {
                     var filters = $("#filters").data("filters");
                     api.getListings(filters, function (result) {
                         loadCallback(result, callback);
@@ -84,7 +84,7 @@ define(["uimanager", "api", "modals/filter-listings", "modals/drip-email", "conf
                     { "data": "Bedroom", "width": "70px" },
                     { "data": "BathsFull", "width": "80px" }
                 ],
-                "rowCallback": function (nRow, aData, iDisplayIndex, iDisplayIndexFull) {
+                "rowCallback": function (nRow, aData) {
                     loadRowData(nRow, aData, options.isMobile);
                 }
             });
@@ -124,7 +124,7 @@ define(["uimanager", "api", "modals/filter-listings", "modals/drip-email", "conf
                 },
                 "pagingType": "full_numbers",
                 "dom": "<\"table-header\"fl>t<\"table-footer\"ip>",
-                "ajax": function (data, callback, settings) {
+                "ajax": function (data, callback) {
                     var filters = $("#filters").data("filters");
                     api.getListings(filters, function (result) {
                         loadCallback(result, callback);
@@ -153,8 +153,7 @@ define(["uimanager", "api", "modals/filter-listings", "modals/drip-email", "conf
                 checked = " checked ";
             }
 
-            $('td:eq(0)', nRow).html('<input type="checkbox" ' + checked + ' class="icheck" id="' + aData.IdListing + '" data-address="' + aData.AddressDisplay
-                + '"/>');
+            $('td:eq(0)', nRow).html('<input type="checkbox" ' + checked + ' class="icheck" id="' + aData.IdListing + '" data-address="' + aData.AddressDisplay + '"/>');
 
             if (isMobile) {
                 $(nRow).addClass("checkRow");
@@ -185,7 +184,7 @@ define(["uimanager", "api", "modals/filter-listings", "modals/drip-email", "conf
             var formDataFilters = {};
             var displayFilters = {};
 
-            for (key in selectedFilters) {
+            for (var key in selectedFilters) {
 
                 var arrKeyValues = [];
                 var arrKeyNames = [];
@@ -219,9 +218,9 @@ define(["uimanager", "api", "modals/filter-listings", "modals/drip-email", "conf
             $("#saveCampaignFilters").html("");
             var display = [];
             for (key in displayFilters) {
-                if (displayFilters[key] != "" && displayFilters[key] != "$0" && displayFilters[key] != "$Max") {
+                if (displayFilters[key] !== "" && displayFilters[key] !== "$0" && displayFilters[key] !== "$Max") {
 
-                    var ele = $("<a />").data("filter", key).addClass("filter label label-blue").attr("href", "javascript:void(0)").html("<i class='icon-remove'></i> ");
+                    var ele = $("<a/>").data("filter", key).addClass("filter label label-blue").attr("href", "javascript:void(0)").html("<i class='icon-remove'></i>");
                     ele.append($('<span>' + (key.toUpperCase() == "DATASOURCETYPE" ? "LISTINGS" : key.toUpperCase()) + ":" + displayFilters[key] + '</span>'));
                     $("#filters").append(ele);
                     display.push((key.toUpperCase() == "DATASOURCETYPE" ? "LISTINGS" : key.toUpperCase()) + ":" + displayFilters[key]);
@@ -240,7 +239,7 @@ define(["uimanager", "api", "modals/filter-listings", "modals/drip-email", "conf
             oTable.ajax.reload();
         },
 
-        showFilterListingsWizard: function (e) {
+        showFilterListingsWizard: function () {
             if (!this.filter) this.filter = new filter("Filter Listings", {}, $("#filters"), $("<div/>").append("<i class='icon-spinner icon-spin'></i><span> Loading Filters...</span>"));
             this.filter.showModal(this.filterCallback);
         },
@@ -262,25 +261,25 @@ define(["uimanager", "api", "modals/filter-listings", "modals/drip-email", "conf
             UIManager.loadModal('modal-save-campaign', context);
         },
 
-        addLeadCampaign: function (e) {
+        addLeadCampaign: function () {
             var filters = $("#filters").data("selectedfilters");
             var params = $("#filters").data("filters");
             var displayFilters = $("#filters").data("displayfilters");
             var display = $("#filters").data("display");
 
             var arrCampaignNameParts = [];
-            if (displayFilters["keyword"] != "")
-                arrCampaignNameParts.push("Keyword:" + displayFilters["keyword"].toUpperCase());
-            if (displayFilters["location"] != "")
-                arrCampaignNameParts.push(displayFilters["location"]);
-            if (displayFilters["pricemin"] != "$0" || displayFilters["pricemax"] != "$Max")
-                arrCampaignNameParts.push(displayFilters["pricemin"] + "-" + displayFilters["pricemax"]);
-            if (displayFilters["channel"] != "")
-                arrCampaignNameParts.push(displayFilters["channel"]);
-            if (displayFilters["openhouse"] != "")
+            if (displayFilters.keyword !== "")
+                arrCampaignNameParts.push("Keyword:" + displayFilters.keyword.toUpperCase());
+            if (displayFilters.location !== "")
+                arrCampaignNameParts.push(displayFilters.location);
+            if (displayFilters.pricemin !== "$0" || displayFilters.pricemax != "$Max")
+                arrCampaignNameParts.push(displayFilters.pricemin + "-" + displayFilters.pricemax);
+            if (displayFilters.channel !== "")
+                arrCampaignNameParts.push(displayFilters.channel);
+            if (displayFilters.openhouse !== "")
                 arrCampaignNameParts.push("Open House");
-            if (displayFilters["datasourcetype"] != "")
-                arrCampaignNameParts.push(displayFilters["datasourcetype"]);
+            if (displayFilters.datasourcetype !== "")
+                arrCampaignNameParts.push(displayFilters.datasourcetype);
 
             if (this.leads) {
                 var modal = UIManager.getModal(
@@ -323,7 +322,7 @@ define(["uimanager", "api", "modals/filter-listings", "modals/drip-email", "conf
         },
 
 
-        dripEmailWizzard: function (e) {
+        dripEmailWizzard: function () {
             if (this.selectedListingIds.length == 0) return;
             var listingsLookup = this.listingsLookup;
             var selectedListingIds = this.selectedListingIds;
@@ -365,7 +364,7 @@ define(["uimanager", "api", "modals/filter-listings", "modals/drip-email", "conf
             var eleCheck = e.target;
             var id = eleCheck.id;
 
-            (eleCheck.checked) ? this.selectedListingIds.push(id) :
+            eleCheck.checked ? this.selectedListingIds.push(id) :
                 this.selectedListingIds = $.grep(this.selectedListingIds, function (value) {
                     return value != id;
                 });
