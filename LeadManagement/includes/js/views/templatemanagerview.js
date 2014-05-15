@@ -4,6 +4,7 @@
 
         initialize: function (options) {
             this.render(options);
+           
         },
 
         render: function (options) {
@@ -25,6 +26,7 @@
             this.$el.html(UIManager.getTemplate({ template: "templatemanager", data: options }));
             UIManager.formatView(this);
             this.initTools();
+            //TODO: if the templatesLookup will be used in other functins create a view variable
             var tempatesLookup = [];
 
             var oTable = this.$("#myTemplates table").DataTable({
@@ -58,8 +60,9 @@
                 "rowCallback": function (nRow, aData) {
                     $(nRow).data("id", aData.IdEmailTemplate);
                     $(nRow).data("active", aData.Active);
-
-                    var displayEvent = (aData.IdTriggeredEvent == 1000) ? "New Lead" : "Reassign Lead";
+                    console.log(typeof aData.IdTriggerEvent);
+                    console.log(aData.IdTriggeredEvent);
+                    var displayEvent = { "1000": "New Lead", 2000: "Reassign Lead", 0: "None"}[aData.IdTriggerEvent];
                     $('td:eq(1)', nRow).html(displayEvent);
                     $('td:eq(2)', nRow).html(aData.Active == "N" ? "Inactive" : "Active");
                     var color = aData.Active == "Y" ? "green" : "default";
@@ -105,12 +108,12 @@
             oTable.on("click.editTemplate", ".btn-edit-template", function () {
                 var ele = $(this);
                 var id = ele.closest("tr").data("id");
-
+                console.log(id);
                 //get the template data from the template lookup
                 var editTemplate = $.grep(tempatesLookup, function (template) {
-                    return template.IdEmailTemplate = id;
+                    return template.IdEmailTemplate == id;
                 });
-                //console.log($.extend({ title: "Edit Template", IdEmailTemplate: id }, editTemplate[0]));
+                console.log($.extend({ title: "Edit Template", IdEmailTemplate: id }, editTemplate[0]));
                 var myTable = $("#myTemplates table").DataTable();
                 var modal = UIManager.getModal(
                 'modal-template',
@@ -122,7 +125,7 @@
                         myTable.ajax.reload();
                     });
                 });
-                modal.modal("show");                
+                modal.modal("show");
             });
 
         },
@@ -142,7 +145,7 @@
             var myTable = $("#myTemplates table").DataTable();
             var modal = UIManager.getModal(
                 'modal-template',
-                { "title": "Add Template", "Name": "", "DefaultCC": "", "DefaultBCC": "", "Subject": "", "Body": "", "IdTriggerEvent": 1000, "Active": "N" },
+                { "title": "Add Template", "Name": "", "DefaultCC": "", "DefaultBCC": "", "Subject": "", "Body": "", "IdTriggerEvent": 0, "Active": "N" },
                 function (formData, modalComplete) {
                     formData = $.extend({}, formData);
                     api.addTemplate(formData, function (result) {

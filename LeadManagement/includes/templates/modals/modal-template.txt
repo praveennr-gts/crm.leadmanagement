@@ -47,14 +47,17 @@
                         <div class="col-lg-6">
                            <div class="form-group">
                                 <label>Event:</label>
-                                <div class="btn-group clearfix" data-toggle="buttons">
+                               <div class="btn-group clearfix" data-toggle="buttons">
                                     <label class="btn btn-default">
-                                        <input type="radio" name="IdTriggerEvent" value="1000"> New Lead 
+                                        <input type="radio" name="IdTriggerEvent" value="0"> None
                                     </label>
-                                     <label class="btn btn-default">
-                                        <input type="radio" name="IdTriggerEvent" value="2000"> Reassign Lead 
-                                    </label>
-                                </div>
+                                   <label class="btn btn-default">
+                                       <input type="radio" name="IdTriggerEvent" value="1000"> New Lead 
+                                   </label>
+                                   <label class="btn btn-default">
+                                       <input type="radio" name="IdTriggerEvent" value="2000"> Reassign Lead 
+                                   </label>
+                               </div>
                             </div> 
                         </div>
                         <div class="col-lg-6">
