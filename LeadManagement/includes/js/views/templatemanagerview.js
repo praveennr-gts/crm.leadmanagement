@@ -1,10 +1,10 @@
-﻿define(["mustache", "uimanager", "api", "mobile", "backbone"], function (Mustache, UIManager, api, mobile) {
+﻿define(["uimanager", "api", "backbone"], function (UIManager, api) {
     return Backbone.View.extend({
         el: "#mainContentView",
 
         initialize: function (options) {
             this.render(options);
-           
+
         },
 
         render: function (options) {
@@ -39,7 +39,7 @@
                 "pagingType": "full_numbers",
                 "dom": "<\"table-header\">t<\"table-footer\"ip>",
                 "sAjaxSource": "",
-                "ajax": function (data, callback, settings) {
+                "ajax": function (data, callback) {
                     api.getTemplates({}, function (result) {
                         tempatesLookup = result;
                         callback({ "data": result });
