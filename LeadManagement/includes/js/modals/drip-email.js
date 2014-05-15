@@ -1,4 +1,4 @@
-﻿define(["uimanager", "api", "config", 'module'], function (UIManager, api, config, module) {
+﻿define(["uimanager", "api", "config"], function (UIManager, api, config) {
     return function (defaults) {
         var wizardContext = null; //contains ajax filters to load initialy into dropdowns
 
@@ -75,7 +75,7 @@
             }
             return ind;
         }
-        function initDripEmailWizard(callback) {
+        function initDripEmailWizard() {
 
             var wizardModal = UIManager.loadWizard("wizard-drip-email", wizardContext);
             wizardContext = $.extend({}, wizardDefaults, wizardContext);
@@ -141,7 +141,7 @@
                         select = elecard.el.find("select");
                     }
                     //for elements of the card that will not require validation
-                    if (select.length == 0 && errorlabel.length == 0) return true;
+                    if (select.length === 0 && errorlabel.length === 0) return true;
 
                     var values = select.val();
                     if (!values) {
@@ -183,7 +183,7 @@
                 card.el.on("click", ".reci-type", cb);
                 card.el.on("ifChanged", ".reci-type", cb);
 
-                wizard.el.find("input.icheck[value=" + wizardContext.recipientType + "]").iCheck("check");
+                card.wizard.el.find("input.icheck[value=" + wizardContext.recipientType + "]").iCheck("check");
 
             });
 
@@ -242,8 +242,9 @@
 
             });
 
-            wizardModal.cards["confirm"].on("selected", function (card) {
-
+            wizardModal.cards["confirm"].on("selected", function () {
+                //TODO: discuss if we need to make sure we are looking for controls in context of card.wizard
+                //TODO: removed card from event params as it is not used.
                 var selectedLeadIds = $("select[name='idleads']").val();
 
                 var selectedLeads = $.grep(wizardModal.leads, function (lead) {
