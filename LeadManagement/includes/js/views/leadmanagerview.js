@@ -273,7 +273,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
         initMyPortfolio: function () {
             var modal = UIManager.loadModal('modal-portfolio-users', {});
 
-            var pagination = new function () {
+            var pagination = function () {
                 var pageoffset = 0;
                 function nextPage() {
                     pageoffset += 10;
@@ -295,7 +295,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
                     prevPage: prevPage,
                     reset: reset
                 };
-            };
+            }();
 
             modal.pagination = pagination;
 
