@@ -1,4 +1,4 @@
-define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], function (Mustache, UIManager, api, mobile, config) {
+define(["mustache", "uimanager", "api", "config", "backbone"], function (Mustache, UIManager, api, config) {
 
     function loadRowData(nRow, aData) {
         //TODO: Refactor Into NavigateManager
@@ -23,7 +23,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
             $('td:eq(5)', nRow).html(actionhtml);
             $('td:eq(6)', nRow).remove();
         }
-    };
+    }
 
     function getLatestLeadCounts() {
         //Disabled by Brian - 02/07/2013
@@ -32,7 +32,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
         $(".area-top .sparkline-box div.sparkline").sparkline(result, { type: 'bar', height: '29px', barColor: '#6e97aa', barWidth: '5' });
         });
         */
-    };
+    }
 
     return Backbone.View.extend({
         el: "#mainContentView",
@@ -84,7 +84,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
                 },
                 "pagingType": "full_numbers",
                 "dom": "<\"table-header\">t<\"table-footer\"ip>",
-                "ajax": function (data, callback, settings) {
+                "ajax": function (data, callback) {
                     api.getLeads({}, function (result) {
                         callback({ "data": result });
                     });
@@ -135,7 +135,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
                 oTable.column(0).search(this.value).draw();
             });
 
-            $("#leadStatus").on('click.toggleStatus', 'li', function (e) {
+            $("#leadStatus").on('click.toggleStatus', 'li', function () {
                 var title = $.trim($("#leadStatus").find(".title").text());
                 var status = $(this).find("a").data("status");
 
@@ -155,7 +155,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
                 }
             });
 
-            $("#agents").on('change.toggleAgents', 'select', function (e) {
+            $("#agents").on('change.toggleAgents', 'select', function () {
                 oTable.column(4).search(this.value).draw();
             });
 
@@ -179,7 +179,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
                 },
                 "pagingType": "full_numbers",
                 "dom": "<\"table-header\">t<\"table-footer\"ip>",
-                "ajax": function (data, callback, settings) {
+                "ajax": function (data, callback) {
                     api.getLeads({}, function (result) {
                         callback({ "data": result });
                     });
@@ -224,7 +224,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
                 oTable.column(0).search(this.value).draw();
             });
 
-            $("#leadStatus").on('click.toggleStatus', 'li', function (e) {
+            $("#leadStatus").on('click.toggleStatus', 'li', function () {
                 var title = $.trim($("#leadStatus").find(".title").text());
                 var status = $(this).find("a").data("status");
 
@@ -295,7 +295,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
                     prevPage: prevPage,
                     reset: reset
                 };
-            }();
+            } ();
 
             modal.pagination = pagination;
 
@@ -338,7 +338,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
             });
         },
 
-        showMyPortfolioUsers: function (e) {
+        showMyPortfolioUsers: function () {
             var modal = UIManager.getModal(
                         "modal-portfolio-users",
                         {},
@@ -349,7 +349,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
             this.loadPortfolioUsers(modal, modal.pagination.reset());
         },
 
-        leadsToCSV: function (e) {
+        leadsToCSV: function () {
             //TODO - how to make sure its only one iframe appended (for iphone)
             $("<iframe/>").attr({
                 src: api.leadsToCSV(1),
