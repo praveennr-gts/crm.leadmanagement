@@ -1,4 +1,4 @@
-﻿define(["uimanager", "api", 'module'], function (UIManager, api, module) {
+﻿define(["uimanager", "api"], function (UIManager, api) {
     return function (title, defaults, spinnerTarget, spinnerEle) {
         var priceLookup = [0, 500, 1000, 1500, 2000, 2500, 3000, 3500, 4000, 5000, 6000, 7000, 8000, 9000, 10000, 100000, 200000, 250000, 300000, 350000, 400000, 450000, 500000, 550000, 600000, 650000, 700000, 750000, 800000, 850000, 900000, 950000, 1000000, 2000000, 3000000, 4000000, 5000000, 6000000, 7000000, 8000000, 9000000, 10000000, 100000000, 999000000];
         var wizardContext = null; //contains ajax filters to load initialy into dropdowns
@@ -28,9 +28,8 @@
 
         this.showModal = function (callback) {
             if (wizardContext) {
-                console.log(wizardDefaults);
+                //TODO: if you want to poison someone's life remove empty {}!!!
                 selectedFilters = $.extend({}, wizardDefaults, selectedFilters);
-                console.log(selectedFilters);
                 //these are jquery custom controls that are not part of serialization
                 var modal = UIManager.getModal(name, selectedFilters,
                     function (formData, modalComplete) {
