@@ -62,7 +62,7 @@
             "click #btn_drip": "dripEmailWizzard"
 
         },
-        dripEmailWizzard: function (e) {
+        dripEmailWizzard: function () {
 
             if (!this.wizardDripEmail) this.wizardDripEmail = new dripEmail({ IdLead: this.idLead });
             //do we need to pass callback?
@@ -77,7 +77,7 @@
             });
         },
 
-        processContact: function (e) {
+        processContact: function () {
             var loadLeadData = $.proxy(this.loadLeadData, this);
             var getContactInfo = $.proxy(this.getContactInfo, this);
             var idParentContact = this.leadContext.IdContact;
@@ -124,7 +124,7 @@
             newContact.find(".other").each(function () {
                 var other = $.extend($(this).serializeObjectById(), { "control": "other" });
                 //do not save any of the empty controls
-                if (other.othervalue != '') {
+                if (other.othervalue !== '') {
                     other.othername = other.othername || "Other";
                     info.push(other);
                 }
@@ -154,12 +154,12 @@
             });
 
             // PlaceHolder Logic
-            if (modal.find(".address").length == 0) {
+            if (modal.find(".address").length === 0) {
                 modal.find(".btn-add[data-field='address']").trigger("click");
                 modal.find(".btn-add[data-field='address']").closest(".form-group").find(".btn-delete").hide().end().find(".icon-remove-sign").hide().end().find(".edit").css("width", "100%");
             }
 
-            if (modal.find(".other").length == 0) {
+            if (modal.find(".other").length === 0) {
                 modal.find(".btn-add[data-field='other']").trigger("click");
                 modal.find(".btn-add[data-field='other']").closest(".form-group").find(".btn-delete").hide().end().find(".icon-remove-sign").hide().end().find(".edit").css("width", "100%");
             }
@@ -198,7 +198,7 @@
         },
 
         deleteLead: function () {
-            modal = UIManager.loadModal('modal-delete-lead', { "title": "Delete Lead", idcontact: this.leadContext.IdContact }, {},
+            var modal = UIManager.loadModal('modal-delete-lead', { "title": "Delete Lead", idcontact: this.leadContext.IdContact }, {},
                 $.proxy(function (formData, modalComplete) {
                     api.deleteLead($.extend({}, formData, { idlead: this.idLead }), function (result) {
                         modalComplete(result);
@@ -240,7 +240,7 @@
                     } else
                         result.PhoneDisplay = result.Phone;
                 }
-                var camp = new Array();
+                var camp = [];
                 if (result.Campaigns.length > 0) {
                     $.each(result.Campaigns, function (ind, ele) {
                         ele.Active = (ele.Active) ? 'Active' : 'Inactive';
@@ -325,7 +325,7 @@
             }, this));
         },
 
-        processLead: function (e) {
+        processLead: function () {
             var name = this.leadContext.Name;
             var email = this.leadContext.Email;
             var phone = this.leadContext.Phone;
@@ -348,7 +348,7 @@
 
         addToContacts: function () {
             var params = { "name": this.leadContext.Name, "phone": this.leadContext.Phone, "email": this.leadContext.Email };
-            modal = UIManager.getModal("modal-add-contact");
+            var modal = UIManager.getModal("modal-add-contact");
             modal.modal("show");
             modal.on("click.modalManager", ".btn-submit", function () {
                 modal.modal('hide');
