@@ -56,11 +56,9 @@
                     events: sourceArr,
                     eventRender: function (event, element, view) {
                         if (view.name == "month")
-                        //element.resizable = false;
-                        //element.resizable("option", "disabled", true);
-                            element.find(".ui-resizable-handle").remove();
+                        element.find(".ui-resizable-handle").remove();
                     },
-                    eventClick: function (event, jsEvent, view) {
+                    eventClick: function (event) {
                         var title = event.title;
                         var calendarevent = event.calendarevent;
                         var description = $.trim(event.description) || "";
@@ -77,7 +75,9 @@
                                     'modal-add-event',
                                     { "title": "Edit Event", "eventTitle": title, "description": description, "date": date, "idLead": idlead, "isPrivate": isprivate, "startTime": starttime, "endTime": endtime },
                                     function (formData, modalComplete) {
-                                        if (!formData.isAllDay) { formData.isAllDay = "N" }
+                                        if (!formData.isAllDay) {
+                                            formData.isAllDay = "N";
+                                        }
                                         formData = $.extend({}, formData, { "title": formData.eventTitle, "startDate": formData.date + " " + formData.startTime, "endDate": formData.date + " " + formData.endTime, "idevent": calendarevent });
 
                                         api.editCalendarEvent(formData, function (result) {
@@ -116,7 +116,7 @@
             });
 
             var show = true;
-            $("body").on("click.setAllDay", ".all-day", function (e) {
+            $("body").on("click.setAllDay", ".all-day", function () {
                 if (show) {
                     $(this).find(".icheck").iCheck("check");
                     $("#frm_activity").find(".ev-time").hide().find("select").val("");
@@ -128,7 +128,7 @@
                     show = true;
                 }
             });
-            $("body").on("ifChanged.setAllDay", ".icheck", function (e) {
+            $("body").on("ifChanged.setAllDay", ".icheck", function () {
                 if (show) {
                     $(this).iCheck("check");
                     $("#frm_activity").find(".ev-time").hide().find("select").val("");
@@ -141,7 +141,7 @@
                 }
             });
 
-            $("body").on("change", "#Start", function (e) {
+            $("body").on("change", "#Start", function () {
                 var value = $(this).val();
                 validateTime(value);
             });
@@ -153,14 +153,16 @@
             "click #btn_addEvent": "addEvent"
         },
 
-        addEvent: function (e) {
+        addEvent: function () {
             var setAllDay = { "N": false, "Y": true };
             var validateTime = $.proxy(this.validateTime, this);
             var modal = UIManager.getModal(
                     'modal-add-event',
                     { "title": "Add Event", "eventTitle": "", "description": "", "date": "", "idLead": "", "isPrivate": "N", "startTime": "", "endTime": "" },
                     function (formData, modalComplete) {
-                        if (!formData.isAllDay) { formData.isAllDay = "N" }
+                        if (!formData.isAllDay) {
+                            formData.isAllDay = "N";
+                        }
                         formData = $.extend({}, formData, { "title": formData.eventTitle, "startDate": formData.date + " " + formData.startTime, "endDate": formData.date + " " + formData.endTime });
 
                         api.addCalendarEvent(formData, function (result) {
@@ -193,12 +195,12 @@
             var arr = date.split(" ");
             var time = arr[1].split(":");
             if (parseInt(time[1]) < 30) time[1] = "00";
-            else time[1] = "30"
+            else time[1] = "30";
             return time[0] + ":" + time[1] + " " + arr[2];
         },
 
         changeTime: function (event) {
-            var fomrData, isAllDay;
+            var formData, isAllDay;
             var title = event.title;
             var calendarevent = event.calendarevent;
             var description = $.trim(event.description) || "";
