@@ -1,4 +1,4 @@
-define(['module', 'api', 'uimanager'], function (module, api, UIManager) {
+define(['api', 'uimanager'], function (api, UIManager) {
     var mobile = {};
 
     var idRegistration = '';
@@ -155,8 +155,8 @@ define(['module', 'api', 'uimanager'], function (module, api, UIManager) {
                 break;
             default:
                 break;
-        };
-    }
+        }
+    };
 
     mobile.addToContact = function (params) {
         try {

@@ -19,10 +19,17 @@ define(['config'], function (config) {
     };
 
     api.saveData = function (k, v) {
-        if (v = JSON.stringify(v))
-            (localStorage) ? localStorage.setItem(k, v) : $.cookie(k, v);
+                v = JSON.stringify(v);
+        if (v)
+            if (localStorage) 
+              localStorage.setItem(k, v);
+            else
+              $.cookie(k, v);
         else
-            (localStorage) ? localStorage.removeItem(k) : $.removeCookie(k);
+            if (localStorage)
+              localStorage.removeItem(k);
+            else
+              $.removeCookie(k);
     };
 
     api.loadData = function (k) {
@@ -123,9 +130,6 @@ define(['config'], function (config) {
             contentType: false,
             success: function (response) {
                 callback(response);
-            },
-            error: function (jqXHR, textStatus, errorThrown) {
-
             }
         });
     };
@@ -275,25 +279,25 @@ define(['config'], function (config) {
         mode = mode || 1;
         //1 - lead status
         //2 - customer status
-        if (!cache["LeadStatusLookup"]) {
+        if (!cache.LeadStatusLookup) {
             apiRequest("/ajax/stats.aspx", "GetLeadStatus", {}, function (result) {
-                cache["LeadStatusLookup"] = result.filter(function (status) {
+                cache.LeadStatusLookup = result.filter(function (status) {
                     return status.Value < 1000;
                 });
-                cache["CustomerStatusLookup"] = result.filter(function (status) {
+                cache.CustomerStatusLookup = result.filter(function (status) {
                     return status.Value >= 1000;
                 });
             }, true);
         }
-        return mode == 1 ? cache["LeadStatusLookup"] : cache["CustomerStatusLookup"];
+        return mode == 1 ? cache.LeadStatusLookup : cache.CustomerStatusLookup;
     };
     api.getLeadType = function () {
-        if (!cache["LeadTypeLookup"]) {
+        if (!cache.LeadTypeLookup) {
             apiRequest("/ajax/stats.aspx", "GetLeadType", {}, function (result) {
-                cache["LeadTypeLookup"] = result;
+                cache.LeadTypeLookup = result;
             }, true);
         }
-        return cache["LeadTypeLookup"];
+        return cache.LeadTypeLookup;
     };
 
     api.getLeadCount = function (period, callback) {
@@ -377,7 +381,7 @@ define(['config'], function (config) {
 
 
         });
-    };
+    }
 
     return api;
 });
