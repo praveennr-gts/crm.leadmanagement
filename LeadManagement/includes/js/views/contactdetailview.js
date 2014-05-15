@@ -1,4 +1,4 @@
-﻿define(["mustache", "uimanager", "api", "mobile", "backbone"], function (Mustache, UIManager, api, mobile) {
+﻿define(["mustache", "uimanager", "api",  "backbone"], function (Mustache, UIManager, api ) {
     return Backbone.View.extend({
         el: "#mainContentView",
 
@@ -130,7 +130,7 @@
             }, this));
         },
 
-        processContact: function (e) {
+        processContact: function () {
             var id = this.idContact;
             var extraInfo = [];
             if (this.contactContext.ExtraInfo)
@@ -184,7 +184,7 @@
             newContact.find(".other").each(function () {
                 var other = $.extend($(this).serializeObjectById(), { "control": "other" });
                 //do not save any of the empty controls
-                if (other.othervalue != '') {
+                if (other.othervalue !== '') {
                     other.othername = other.othername || "Other";
                     info.push(other);
                 }
@@ -214,12 +214,12 @@
             });
 
             // PlaceHolder Logic
-            if (modal.find(".address").length == 0) {
+            if (modal.find(".address").length === 0) {
                 modal.find(".btn-add[data-field='address']").trigger("click");
                 modal.find(".btn-add[data-field='address']").closest(".form-group").find(".btn-delete").hide().end().find(".icon-remove-sign").hide().end().find(".edit").css("width", "100%");
             }
 
-            if (modal.find(".other").length == 0) {
+            if (modal.find(".other").length === 0) {
                 modal.find(".btn-add[data-field='other']").trigger("click");
                 modal.find(".btn-add[data-field='other']").closest(".form-group").find(".btn-delete").hide().end().find(".icon-remove-sign").hide().end().find(".edit").css("width", "100%");
             }
