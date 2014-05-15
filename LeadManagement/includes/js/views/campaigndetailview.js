@@ -1,4 +1,4 @@
-﻿define(["mustache", "uimanager", "api", "mobile", "backbone"], function (Mustache, UIManager, api, mobile) {
+﻿define(["uimanager", "api", "backbone"], function (UIManager, api) {
     return Backbone.View.extend({
         el: "#mainContentView",
 
@@ -11,7 +11,7 @@
 
             "click #btn-leadDetail": "navigateToDetail"
         },
-        navigateToDetail: function (e) {
+        navigateToDetail: function () {
             UIManager.navigateTo("LeadDetail", { id: this.campaignContext.IdLead });
         },
 
@@ -21,33 +21,31 @@
             this.loadCampaignData();
 
             var Id = this.idCampaign;
-            var campaignEmails = $("#campaignEmails table").dataTable({
-                "bJQueryUI": false,
-                "bAutoWidth": false,
-                "bLengthChange": false,
-                "oLanguage": { "sLoadingRecords": "<i class='icon-spinner icon-spin'></i><span> Loading...</span>",
-                    "sEmptyTable": "<span> No records found ...</span>"
+            $("#campaignEmails table").dataTable({
+                "autoWidth": false,
+                "lengthChange": false,
+                "language": {
+                    "loadingRecords": "<i class='icon-spinner icon-spin'></i><span> Loading...</span>",
+                    "emptyTable": "<span> No records found ...</span>"
                 },
-                "sPaginationType": "full_numbers",
-                "sDom": "t<\"table-footer\"ip>",
-                "sAjaxSource": "",
-                "fnServerData": function (sSource, aoData, fnCallback) {
+                "pagingType": "full_numbers",
+                "dom": "t<\"table-footer\"ip>",
+                "ajax": function (data, callback, settings) {
                     api.getCampaignEmails({ "idcampaign": Id }, function (result) {
-                        fnCallback({ "aaData": result });
+                        callback({ "data": result });
                     });
                 },
-                "aoColumns": [
-                    { "mData": "DateCreated" },
-                    { "mData": null },
-                    { "mData": "Status" },
-                    { "mData": "DateValidated" }
+                "columns": [
+                    { "data": "DateCreated" },
+                    { "data": null },
+                    { "data": "Status" },
+                    { "data": "DateValidated" }
                 ],
-                "aoColumnDefs": [
-                    { "bSearchable": false, "aTargets": [0,2,3] },
-                    { "bSortable": false, "aTargets": [0,1,2,3] },
+                "columnsDefs": [
+                    { "orderable": false, "aTargets": [0, 1, 2, 3] },
                     { "sClass": "center", "aTargets": [] }
                 ],
-                "fnRowCallback": function (nRow, aData, iDisplayIndex, iDisplayIndexFull) {
+                "rowCallback": function (nRow, aData) {
                     $(nRow).data("ValidationGuid", aData.ValidationGuid);
                     var html = "";
                     $.each(aData.Listings, function (ind, ele) {
@@ -56,11 +54,11 @@
                     $('td:eq(1)', nRow).html(html);
 
                 },
-                "fnFooterCallback": function (nFoot, aData, iStart, iEnd, aiDisplay) {
+                "footerCallback": function (nFoot, aData, iStart, iEnd, aiDisplay) {
                     $("#lbl_count").html(aiDisplay.length);
                 }
             });
-            //$("#campaignEmails .table-header").addClass("clearfix");
+            
             return this;
         },
 
