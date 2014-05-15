@@ -1,4 +1,4 @@
-﻿define(["api"], function (api) {
+﻿define(function () {
     return function (data, selector) {
         var defaults = {
             marginLeft: 60,
@@ -90,7 +90,7 @@
 
             g4 = svg.append("g")
             .attr("transform", "translate(" + defaults.marginLeft + "," + Math.round(height - defaults.marginBottom - defaults.axisHeight * (3 / 4)) + ")");
-        };
+        }
 
         function draw() {
             pathSpan = Math.round(defaults.axisHeight / 3 - 7);
@@ -113,7 +113,7 @@
             .attr("x", 0)
             .attr("y", function (d, i) { return i * pathSpan - 2; })
             .attr("class", "line");
-        };
+        }
 
         function setData(data) {
 
@@ -232,14 +232,14 @@
                 tip.hide(d);
             });
             //end of build circles
-        };
+        }
 
         function resize(data) {
             svg.remove();
             drawSvg();
             draw();
             setData(data);
-        };
+        }
 
     };
 });
