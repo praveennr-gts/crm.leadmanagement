@@ -38,7 +38,6 @@
                 function (formData, modalComplete) {
                     var filedata = new FormData();
 
-                    //console.log($('input[type=file]')[0].files);
                     var files = $('input[type=file]')[0].files;
                     $.each(files, function (key, value) {
                         filedata.append(key, value);

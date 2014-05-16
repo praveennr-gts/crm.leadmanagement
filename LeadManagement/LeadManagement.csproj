@@ -80,13 +80,13 @@
     <Content Include="ajax\templates.aspx" />
     <Content Include="Includes\css\application.css" />
     <Content Include="Includes\css\crm.css" />
+    <Content Include="Includes\css\mobile.css" />
     <Content Include="Includes\icon\72x72.png" />
     <Content Include="Includes\images\crm-logo.png" />
     <Content Include="Includes\index.html" />
     <Content Include="Includes\js\custom\extension.js" />
     <Content Include="Includes\js\custom\uimanager.js" />
     <Content Include="Includes\js\libs\application-min.js" />
-    <Content Include="Includes\js\libs\application.js" />
     <Content Include="Includes\js\libs\backbone.js" />
     <Content Include="Includes\js\libs\mustache.js" />
     <Content Include="Includes\js\libs\require.js" />
@@ -155,7 +155,10 @@
     <Content Include="Includes\templates\modals\modal-contact.txt" />
     <Content Include="Includes\templates\modals\modal-contactgroup.txt" />
     <Content Include="Includes\templates\modals\modal-convert-customer.txt" />
+    <Content Include="Includes\templates\modals\modal-delete-contact.txt" />
+    <Content Include="Includes\templates\modals\modal-delete-lead.txt" />
     <Content Include="Includes\templates\modals\modal-delete.txt" />
+    <Content Include="Includes\templates\modals\modal-drip-email.txt" />
     <Content Include="Includes\templates\modals\modal-filter-listings.txt" />
     <Content Include="Includes\templates\modals\modal-forgot-password.txt" />
     <Content Include="Includes\templates\modals\modal-add-contact.txt" />

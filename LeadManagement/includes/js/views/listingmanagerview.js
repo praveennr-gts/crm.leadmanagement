@@ -165,7 +165,7 @@ define(["uimanager", "api", "modals/filter-listings", "modals/drip-email", "back
                 }
                 else {
 
-                    if (aData.PropertyThumbnail == "") {
+                    if (aData.PropertyThumbnail === "") {
                         $('td:eq(1)', nRow).html('<div class="no-image"><i class="icon-picture icon-4x"></i></div>');
                     } else {
                         $('td:eq(1)', nRow).html('<img src="http://gimagesr.gabriels.net/RENO/ImageReader.aspx?IDListing=CRM&Option=O&ImageUrl=' + aData.PropertyThumbnail + '" class="thumb">');
@@ -323,7 +323,7 @@ define(["uimanager", "api", "modals/filter-listings", "modals/drip-email", "back
 
 
         dripEmailWizzard: function () {
-            if (this.selectedListingIds.length == 0) return;
+            if (this.selectedListingIds.length === 0) return;
             var listingsLookup = this.listingsLookup;
             var selectedListingIds = this.selectedListingIds;
             var selectedListings = $.grep(listingsLookup, function (listing) { return ($.inArray(listing.IdListing, selectedListingIds) > -1); });

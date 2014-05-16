@@ -146,7 +146,7 @@ define(["mustache", "uimanager", "api", "config", "backbone"], function (Mustach
                     $("#leadStatus").find(".icon-check").removeClass("icon-check").addClass("icon-check-empty");
                     $(this).find("i").removeClass("icon-check-empty").addClass("icon-check");
 
-                    if (status == "") {
+                    if (status === "") {
                         history.pushState('', document.title, window.location.pathname);
                         $("#leadStatus").find(".icon-magic").show();
                         $("#leadStatus").find(".title").hide();
@@ -234,7 +234,7 @@ define(["mustache", "uimanager", "api", "config", "backbone"], function (Mustach
                     $("#leadStatus").find(".icon-check").removeClass("icon-check").addClass("icon-check-empty");
                     $(this).find("i").removeClass("icon-check-empty").addClass("icon-check");
 
-                    if (status == "") {
+                    if (status === "") {
                         $("#leadStatus").find(".icon-magic").show();
                         $("#leadStatus").find(".title").hide();
                     }
@@ -248,7 +248,7 @@ define(["mustache", "uimanager", "api", "config", "backbone"], function (Mustach
             //TODO: need to pass pagination calculation and use it in template
             api.getPortfolioUsers({ recordoffset: offset }, function (result) {
                 var users = result.Data.Users || [];
-                var showUsers = result.Data.TotalCount.length == 0 ? false : true;
+                var showUsers = result.Data.TotalCount.length === 0 ? false : true;
 
                 var template = "#tpl_portfolio_users";
                 var html = Mustache.render($(template).html(), { User: users, showUsers: showUsers });

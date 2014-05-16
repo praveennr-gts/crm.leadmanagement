@@ -119,7 +119,7 @@
 
             // parse data
             var activityArr = data.Activities || [];
-            if (activityArr.length == 0) return;
+            if (activityArr.length === 0) return;
             var data = {};
 
             //TODO: will not work when no activity defined
@@ -185,8 +185,8 @@
             g2.selectAll("rect")
             .data(thStatus.range().map(function (color) {
                 var d = thStatus.invertExtent(color);
-                if (d[0] == null) d[0] = xStatus.domain()[0];
-                if (d[1] == null) d[1] = xStatus.domain()[1];
+                if (d[0] === undefined) d[0] = xStatus.domain()[0];
+                if (d[1] === undefined) d[1] = xStatus.domain()[1];
                 return d;
             }))
             .enter().append("rect")

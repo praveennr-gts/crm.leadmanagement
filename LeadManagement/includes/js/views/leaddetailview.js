@@ -192,12 +192,12 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
             });
 
             // PlaceHolder Logic
-            if (modal.find(".address").length == 0) {
+            if (modal.find(".address").length === 0) {
                 modal.find(".btn-add[data-field='address']").trigger("click");
                 modal.find(".btn-add[data-field='address']").closest(".form-group").find(".btn-delete").hide().end().find(".icon-remove-sign").hide().end().find(".edit").css("width", "100%");
             }
 
-            if (modal.find(".other").length == 0) {
+            if (modal.find(".other").length === 0) {
                 modal.find(".btn-add[data-field='other']").trigger("click");
                 modal.find(".btn-add[data-field='other']").closest(".form-group").find(".btn-delete").hide().end().find(".icon-remove-sign").hide().end().find(".edit").css("width", "100%");
             }
@@ -302,7 +302,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
                             { wrapped: function () {
                                 return function (text, render) {
                                     var text = render(text);
-                                    if (text == "") return text;
+                                    if (text === "") return text;
                                     var comments = text.split("--");
                                     if (comments.length > 1) {
                                         var rendered = '';

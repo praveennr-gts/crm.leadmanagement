@@ -1,10 +1,8 @@
-﻿<div style="margin:0;padding:0;background-color:#F1F1F1;width:100%!important;line-height:100%!important;">
+﻿<div style="margin:0;padding:0;width:100%!important;line-height:100%!important;color:#707070;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:12px;">
 {{#Reassign}}
  
-  <p style="margin-bottom:10px;margin-top:10px;">
-     Dear {{AgentName}}! <br/>
-	   A new lead has be reassigned to you! <br/> 
-  </p>
+  <p>Dear {{AgentName}},</p>
+  <p>A new lead has be reassigned to you!</p>
   <p>
     {{#Comments}}
       Comments: {{Comments}}
