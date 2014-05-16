@@ -74,7 +74,7 @@
         <li>
             <span class="glow"></span>
             <a data-ref="customer">
-                <i class="icon-bolt icon-2x"></i>
+                <i class="icon-globe icon-2x"></i>
                 <span>Customers</span>
             </a>
         </li>

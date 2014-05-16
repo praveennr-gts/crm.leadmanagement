@@ -99,7 +99,7 @@
                     <a href="javascript:void(0);" id="btn_toCustomer">
                         <span>Convert To Customer</span>
                     </a>
-                    <span class="triangle-button red"><i class="icon-bolt"></i></span>
+                    <span class="triangle-button red"><i class="icon-globe"></i></span>
                 </div>
 				{{/enableGTS}}
                 <!--

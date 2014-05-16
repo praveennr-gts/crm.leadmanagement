@@ -20,7 +20,7 @@
             </div>
       
             <div class="breadcrumb-button">
-                <a class="nav-link" data-ref="leadmanager"><span class="breadcrumb-label"><i class="icon-user"></i> Customers</span></a>
+                <a class="nav-link" data-ref="leadmanager"><span class="breadcrumb-label"><i class="icon-globe"></i> Customers</span></a>
                 <span class="breadcrumb-arrow"><span></span></span>
             </div>
 
