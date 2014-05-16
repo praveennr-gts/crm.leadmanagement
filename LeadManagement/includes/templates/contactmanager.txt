@@ -18,13 +18,14 @@
                     </a>
                     <span class="triangle-button orange"><i class="icon-plus"></i></span>
                 </div>
-
+				{{#showEditGroupButton}}
                 <div class="col-sm-3 action-nav-button">
                     <a href="javascript:void(0);" id="groupAdd">
                         <span>Edit Groups</span>
                     </a>
                     <span class="triangle-button green"><i class="icon-plus-sign"></i></span>
                 </div>
+				{{/showEditGroupButton}}
             </div>
         </div>
     </div>

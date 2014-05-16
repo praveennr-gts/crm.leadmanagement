@@ -29,7 +29,9 @@
         },
 
         renderBrowser: function (options) {
-            this.$el.html(UIManager.getTemplate({ template: "contactmanager", data: options }));
+
+            var data = $.extend({}, options, { showEditGroupButton: api.getUserType() == "Agent" ? false : true });
+            this.$el.html(UIManager.getTemplate({ template: "contactmanager", data: data }));
             UIManager.formatView(this);
 
             var loadRowData = $.proxy(this.loadRowData, this);

@@ -45,6 +45,15 @@ namespace LeadManagement.Includes.ajax{
                     case PageAction.DeleteContactGroup:
                     case PageAction.AddContactGroup:
                         {
+                            
+                            if((Action == PageAction.AddContactGroup || 
+                                Action == PageAction.DeleteContactGroup) &&
+                                curLoginUser.UserType == UserType.Agent)
+                            {
+                                //agents are not allowed to modify groups
+                                HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized action - cannot delete or edit group");
+                            }
+
                             if(ActionParameters.GetInt("idcontact") > 0)
                             {
                                 Contact contact = curLoginUser.GetContact(ActionParameters.GetInt("idcontact"));
