@@ -119,10 +119,7 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region Methods
-        public List<CalendarEvent> GetCalendarEvents()
-        {
-            return CalendarController.GetEvents(IdAccountGroup, IdAccount, (UserType == UserType.Agent) ? IdUser : null);
-        }
+        
         #region ProcessAction
         public ProcessActionResult ProcessAction(PageAction Action, ActionParams Parameters)
         {
@@ -452,6 +449,12 @@ namespace Gabriels.CRM.LeadManagement
                         return new ProcessActionResult {Status = status, Message = (status) ? "Success updating calendar event" : "Error updating calendar event" };
 
                     #endregion
+                        #region Case Delete Calendar Event
+                        case PageAction.DeleteEvent:
+                        status = CalendarController.DeleteEvent(IdAccount, IdAccountGroup, Parameters.GetInt("idevent"));
+                        return new ProcessActionResult { Status = status, Message = (status) ? "Success deleting calendar event" : "Error deleting calendar event" };
+
+                        #endregion
                     #region Case AddTemplate
                     case PageAction.AddTemplate:
                     status = TemplateController.AddTemplate(this.IdAccount,
@@ -505,16 +508,18 @@ namespace Gabriels.CRM.LeadManagement
         }
         #endregion
 
+        public List<CalendarEvent> GetCalendarEvents()
+        {
+            return CalendarController.GetEvents(IdAccountGroup, IdAccount, (UserType == UserType.Agent) ? IdUser : null);
+        }
         public List<Template> GetTemplates()
         {
             return TemplateController.GetTemplates(this.IdAccount, this.IdAccountGroup);
         }
-
         public Template GetTemplate(int ID)
         {
             return TemplateController.GetTemplate(ID);
         }
-
         public  List<Listing> GetFilteredListings(ActionParams Parameters)
         {
             return ListingController.GetFilteredListings(this.Website, Parameters);
@@ -527,7 +532,6 @@ namespace Gabriels.CRM.LeadManagement
         {
             return LeadController.ConvertPortfolioUserToLead(IdUser, Website, IdAccount, IdAccountGroup);
         }
-
         public List<KeyValuePair<string, int>> GetLatestLeadCount(int Mode)
         {
             return LeadController.GetLatestLeadCount(IdAccount, IdAccountGroup, Mode, (UserType == UserType.Agent) ? IdUser : null);
@@ -578,7 +582,6 @@ namespace Gabriels.CRM.LeadManagement
         {
             return ContactController.GetContact(IdContact);
         }
-
         public List<KeyValuePair<int, string>> GetContactGroups()
             {
                 return ContactController.GetContactGroups(this.UserType, this.IdUser, this.IdAccount, this.IdAccountGroup);

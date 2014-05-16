@@ -130,5 +130,29 @@ namespace Gabriels.CRM.LeadManagement
             return events;
         }
         #endregion
+        #region DeleteEvent
+        public static bool DeleteEvent(int IdAccount, int IdAccountGroup, int IdCalendarEvent)
+        {
+            return true;
+            //TODO: the procedure
+            SqlParameter[] parameters = new SqlParameter[]
+                                            {
+                                                new SqlParameter("@IdCalendarEvent", IdCalendarEvent),
+                                                new SqlParameter("@IdAccount", IdAccount),
+                                                new SqlParameter("@IdAccountGroup", IdAccountGroup)
+                                            };
+            try
+            {
+                int rowsAffected = 0;
+                DbHelperSQL.RunProcedure("usp_CRM_DeleteCalendarEvent", parameters, out rowsAffected);
+                return (rowsAffected > 0);
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("DeleteCalendarEvent {0}", IdCalendarEvent), ex));
+            }
+            return false;
+        }
+        #endregion
     }
 }

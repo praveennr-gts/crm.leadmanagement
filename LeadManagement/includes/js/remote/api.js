@@ -19,17 +19,17 @@ define(['config'], function (config) {
     };
 
     api.saveData = function (k, v) {
-                v = JSON.stringify(v);
+        v = JSON.stringify(v);
         if (v)
-            if (localStorage) 
-              localStorage.setItem(k, v);
+            if (localStorage)
+                localStorage.setItem(k, v);
             else
-              $.cookie(k, v);
+                $.cookie(k, v);
         else
             if (localStorage)
-              localStorage.removeItem(k);
+                localStorage.removeItem(k);
             else
-              $.removeCookie(k);
+                $.removeCookie(k);
     };
 
     api.loadData = function (k) {
@@ -143,7 +143,10 @@ define(['config'], function (config) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/calendar.aspx", "UpdateEvent", params, callback);
     };
-
+    api.deleteCalendarEvent = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/calendar.aspx", "DeleteEvent", params, callback);
+    };
     api.getCalendarEvents = function (formData, callback) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/calendar.aspx", "ViewAll", params, callback);
