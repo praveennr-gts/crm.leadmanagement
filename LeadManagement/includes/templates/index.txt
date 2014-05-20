@@ -49,8 +49,8 @@
             });
     			} else {
             require(["views/masterview", "config", "api"], function (View, config, api) {
-              api.setUserDetail({{{options.UserDetail}}});
               var options = $.extend({}, {{{options}}}, config);
+              api.setUserDetail(options.UserDetail);             
               var view = new View(options);
             });
           }

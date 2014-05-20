@@ -27,13 +27,14 @@ namespace LeadManagement
             string configuration = "";
             if (!String.IsNullOrEmpty(context.Request["view"]))
             {
-                var config = new Dictionary<string, string>();
-                config = new Dictionary<string, string>();
+                var config = new Dictionary<string, object>();
+                config = new Dictionary<string, object>();
+               
                 config["view"] = (context.Request["view"] + "View").ToLower();
 
                 if (curLoginUser == null)
                 {
-                    if (config["view"] != "homeview" && config["view"] != "signupview")
+                    if (config["view"].ToString() != "homeview" && config["view"].ToString() != "signupview")
                     {
                         context.Response.Redirect(DEFAULT_LOGIN_PAGE, true);
                         return;
@@ -41,12 +42,25 @@ namespace LeadManagement
                 }
                 else
                 {
-                    if (config["view"] == "homeview" || config["view"] == "signupview")
+                    if (config["view"].ToString() == "homeview" || config["view"].ToString() == "signupview")
                     {
                         context.Response.Redirect(DEFAULT_LANDING_PAGE, true);
                         return;
                     }
                     config["curUser"] = curLoginUser.Name;
+                    config["UserDetail"] = 
+                            new
+                            {
+                                IdAccount = curLoginUser.IdAccount,
+                                IdUser = curLoginUser.IdUser,
+                                UserType = Enum.GetName(typeof(UserType), curLoginUser.UserType),
+                                Name = curLoginUser.Name,
+                                Email = curLoginUser.Email,
+                                TwitterUrl = curLoginUser.TwitterUrl,
+                                FacebookUrl = curLoginUser.FacebookUrl,
+                                LinkedInUrl = curLoginUser.LinkedInUrl
+                            };
+                    
                     config["id"] = context.Request["id"];
 
                 };

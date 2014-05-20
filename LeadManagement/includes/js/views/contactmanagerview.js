@@ -8,6 +8,7 @@
         },
 
         render: function (options) {
+
             if (options.isMobile) {
                 this.renderMobile(options);
             } else {
@@ -82,7 +83,7 @@
 
             UIManager.loadModal('modal-contactgroup', { "title": "Edit Groups" });
             initGroups();
-
+            console.log(config.allowChildContactsPerAccount);
             if (config.allowChildContactsPerAccount) {
                 //contact type is showing whether contact is having a parent account 
                 //enabled only for configurations that allow child accounts
@@ -111,16 +112,12 @@
                 });
 
             } else {
-
                 oTable.column(2).visible(false);
                 $("#tableFilter").on('keyup change', 'input', function () {
                     oTable.column(1).search(this.value).draw();
                 });
             }
             $("#myContacts .table-header").addClass("clearfix");
-
-
-
 
             /* Filter & Move Groups */
 
@@ -225,7 +222,9 @@
         },
 
         renderMobile: function (options) {
-            this.$el.html(UIManager.getTemplate({ template: "contactmanager", data: options }));
+
+            var data = $.extend({}, options, { showEditGroupButton: api.getUserType() == "Agent" ? false : true });
+            this.$el.html(UIManager.getTemplate({ template: "contactmanager", data: data }));
             UIManager.formatView(this);
 
             var initGroups = $.proxy(this.initGroups, this);
@@ -451,8 +450,6 @@
                 actionhtml = "<button class='tip btn btn-blue edit' title='Edit' data-id='" + aData.IdContact + "'><i class='icon-edit'></i></button><button class='tip btn btn-red delete' title='Delete From Lead'  data-id='" + aData.IdContact + "'><i class='icon-remove'></i></button><span id='spinner_" + aData.IdContact + "'/>";
                 $('td:eq(5)', nRow).html(actionhtml);
             }
-
-
             $(nRow).find(".tip").tooltip("destroy").tooltip();
         },
 
