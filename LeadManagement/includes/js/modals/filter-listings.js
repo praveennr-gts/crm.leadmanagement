@@ -7,8 +7,8 @@
             {
                 "lifestyle": "",
                 "propertytype": "",
-                "beds": "",
-                "baths": "",
+                "beds": "0|0+",
+                "baths": "0|0+",
                 "keyword": "",
                 "channel": "",
                 "location": "",

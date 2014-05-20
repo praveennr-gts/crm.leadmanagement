@@ -60,7 +60,7 @@
                                 <label>Bedrooms:</label>
                                 <div class="btn-group clearfix" data-toggle="buttons">
                                     <label class="btn btn-default">
-                                        <input type="radio" name="beds" value=""> 0+
+                                        <input type="radio" name="beds" value="0|0+"> 0+
                                     </label>
                                     <label class="btn btn-default">
                                         <input type="radio" name="beds" value="1|1+"> 1+
@@ -88,7 +88,7 @@
                                 <label>Bathrooms:</label>
                                 <div class="btn-group clearfix" data-toggle="buttons">
                                     <label class="btn btn-default">
-                                        <input type="radio" name="baths" value=""> 0+
+                                        <input type="radio" name="baths" value="0|0+"> 0+
                                     </label>
                                     <label class="btn btn-default">
                                         <input type="radio" name="baths" value="1|1+"> 1+
