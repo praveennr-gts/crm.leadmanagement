@@ -449,9 +449,9 @@ namespace Gabriels.CRM.LeadManagement
                         return new ProcessActionResult {Status = status, Message = (status) ? "Success updating calendar event" : "Error updating calendar event" };
 
                     #endregion
-                        #region Case Delete Calendar Event
+                    #region Case Delete Calendar Event
                         case PageAction.DeleteEvent:
-                        status = CalendarController.DeleteEvent(IdAccount, IdAccountGroup, Parameters.GetInt("idevent"));
+                        status = CalendarController.DeleteEvent(Parameters.GetInt("idevent"));
                         return new ProcessActionResult { Status = status, Message = (status) ? "Success deleting calendar event" : "Error deleting calendar event" };
 
                         #endregion

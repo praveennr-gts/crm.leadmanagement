@@ -131,15 +131,13 @@ namespace Gabriels.CRM.LeadManagement
         }
         #endregion
         #region DeleteEvent
-        public static bool DeleteEvent(int IdAccount, int IdAccountGroup, int IdCalendarEvent)
+        public static bool DeleteEvent(int IdCalendarEvent)
         {
-            return true;
+            //return true;
             //TODO: the procedure
             SqlParameter[] parameters = new SqlParameter[]
                                             {
-                                                new SqlParameter("@IdCalendarEvent", IdCalendarEvent),
-                                                new SqlParameter("@IdAccount", IdAccount),
-                                                new SqlParameter("@IdAccountGroup", IdAccountGroup)
+                                                new SqlParameter("@IdCalendarEvent", IdCalendarEvent)
                                             };
             try
             {

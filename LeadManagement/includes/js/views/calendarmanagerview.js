@@ -42,7 +42,7 @@
             api.getCalendarEvents({}, function (data) {
                 var sourceArr = [];
                 $.each(data, function (i, l) {
-                    sourceArr.push({ title: l.Title, start: l.StartDate, end: l.EndDate, allDay: setAllDay[l.isAllDay], description: l.Description, idlead: l.IdLead, isprivate: l.IsPrivate, calendarevent: l.IdCalendarEvent });
+                    sourceArr.push({id:l.IdCalendarEvent, title: l.Title, start: l.StartDate, end: l.EndDate, allDay: setAllDay[l.isAllDay], description: l.Description, idlead: l.IdLead, isprivate: l.IsPrivate, calendarevent: l.IdCalendarEvent });
                 });
 
                 $("#myCalendar").fullCalendar({
@@ -85,9 +85,7 @@
                                             api.deleteCalendarEvent({ "idevent": calendarevent }, function (result) {
                                                 //TODO: should we change the title to Edit/Delete - this way the prompt will say success Edit/Delete...?
                                                 modalComplete(result);
-                                                //TODO: add logic here to remove the calendar event by id? and refresh the calendar...
-                                                //TODO: need to look into logic of this page to see if we are storing some lookups for the removed ids...
-                                                
+                                                $("#myCalendar").fullCalendar('removeEvents', calendarevent);
                                             });
 
                                         } else {
