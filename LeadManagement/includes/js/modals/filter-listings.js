@@ -34,7 +34,6 @@
                 var modal = UIManager.getModal(name, selectedFilters,
                     function (formData, modalComplete) {
                         modalComplete(formData, false);
-
                         selectedFilters = $.extend({}, wizardDefaults, selectedFilters, formData);
                         callback(selectedFilters);
                     });
