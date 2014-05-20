@@ -35,11 +35,16 @@
             this.$el.html(UIManager.getTemplate({ template: "contactmanager", data: data }));
             UIManager.formatView(this);
 
+            
+
             var loadRowData = $.proxy(this.loadRowData, this);
             var clearContact = $.proxy(this.clearContact, this);
             var moveGroup = $.proxy(this.moveGroup, this);
             var initGroups = $.proxy(this.initGroups, this);
-
+            
+            UIManager.loadModal('modal-contactgroup', { "title": "Edit Groups" });
+            initGroups();
+            
             var oTable = this.$("#myContacts table").DataTable({
                 "autoWidth": false,
                 "lengthChange": false,
@@ -81,8 +86,7 @@
                '<div id="moveGroup" class="clearfix"><label class="disabled">Move to:</label></div>');
 
 
-            UIManager.loadModal('modal-contactgroup', { "title": "Edit Groups" });
-            initGroups();
+           
             console.log(config.allowChildContactsPerAccount);
             if (config.allowChildContactsPerAccount) {
                 //contact type is showing whether contact is having a parent account 
@@ -629,6 +633,11 @@
                 $("#contactGroups").append(r).find(".title").hide();
                 $("#moveGroup").append(s);
                 $("#userDetails").find(".groups").append(t);
+
+
+
+
+
             });
         },
 
