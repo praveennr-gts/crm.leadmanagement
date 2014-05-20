@@ -60,6 +60,11 @@ define(['config'], function (config) {
         }
     };
 
+    api.setUserDetail = function(data)
+    {
+        userDetail = data;
+    };
+
     api.updateProfile = function (formData, callback) {
         apiRequest("/ajax/user.aspx", "UpdateProfile", formData, function (result) {
             if (result.success) {

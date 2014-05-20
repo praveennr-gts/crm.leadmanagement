@@ -48,7 +48,8 @@
               UIManager.navigateTo('home');
             });
     			} else {
-            require(["views/masterview", "config"], function (View, config) {
+            require(["views/masterview", "config", "api"], function (View, config, api) {
+              api.setUserDetail({{{options.UserDetail}}});
               var options = $.extend({}, {{{options}}}, config);
               var view = new View(options);
             });
