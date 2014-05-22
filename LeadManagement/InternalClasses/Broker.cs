@@ -31,7 +31,7 @@ namespace Gabriels.CRM.LeadManagement
 
         #region Constructor
         public Broker(int IdAccount, string UserEmail, string UserFacebookUrl, string UserTwitterUrl, string UserLinkedInUrl, Website Website, string FeatureConfiguration)
-            : base(IdAccount.ToString(), UserEmail, UserFacebookUrl, UserTwitterUrl, UserLinkedInUrl, Website, RecordType.Broker, FeatureConfiguration)
+            : base(IdAccount.ToString(), IdAccount, UserEmail, UserFacebookUrl, UserTwitterUrl, UserLinkedInUrl, Website, RecordType.Broker, FeatureConfiguration)
         {
         }
         #endregion
@@ -56,25 +56,29 @@ namespace Gabriels.CRM.LeadManagement
             if (this.Exists())
             {
                 EndecaUtility.SetConnection(Website.IdWebsite);
-                IEnumerable<Dictionary<string, string>> eneResult = EndecaUtility.GetBrokerAgents(this.LoginUserEndecaId, new List<string>
-                                                                 {
-                                                                     "AdvertiserListingURL",
-                                                                     "AdvertiserName",
-                                                                     "Agent1Email",
-                                                                     "Agent1Email2",
-                                                                     "Agent1Name",
-                                                                     "Agent1Phone1",
-                                                                     "Agent1Phone2",
-                                                                     "Agent1Photo",
-                                                                     "AgentActiveListingsCount",
-                                                                     "IdAccount",
-                                                                     "IdAccountGroup",
-                                                                     "IdAgentForeignKey",
-                                                                     "IdBroker",
-                                                                     "IdClient",
-                                                                     "IdListing",
-                                                                     "Agent1Photo"
-                                                                 });
+                List<string> eneProperties = new List<string>
+                                                 {
+                                                     "AdvertiserListingURL",
+                                                     "AdvertiserName",
+                                                     "Agent1Email",
+                                                     "Agent1Email2",
+                                                     "Agent1Name",
+                                                     "Agent1Phone1",
+                                                     "Agent1Phone2",
+                                                     "Agent1Photo",
+                                                     "AgentActiveListingsCount",
+                                                     "IdAccount",
+                                                     "IdAccountGroup",
+                                                     "IdAgentForeignKey",
+                                                     "IdBroker",
+                                                     "IdClient",
+                                                     "IdListing",
+                                                     "Agent1Photo"
+                                                 };
+                IEnumerable<Dictionary<string, string>> eneResult = 
+                    Configuration.GetBool("enableSingleAccount")?
+                    EndecaUtility.GetWebsiteAgents(this.Website.IdWebsite.ToString(),eneProperties):
+                    EndecaUtility.GetBrokerAgents(this.LoginUserEndecaId, eneProperties);
 
                 foreach (Dictionary<string, string> record in eneResult)
                 {

@@ -241,6 +241,17 @@ namespace Gabriels.CRM.LeadCore.Utilities
         }
 
 
+        /// <summary>
+        /// Gets the list of agents for Website
+        /// </summary>
+        /// <param name="IdWebsite">Endeca Broker Id</param>
+        /// <param name="RecordAttributes">Endeca record properties</param>
+        /// <returns></returns> 
+        public static IEnumerable<Dictionary<string, string>> GetWebsiteAgents(string IdWebsite, List<string> RecordAttributes = null)
+        {
+            return GetRecordsBySearchTerm(IdWebsite, "Client", RecordType.Agent, RecordAttributes);
+        }
+
         #region GetRecord and GetRecords
         /// <summary>
         /// used to get the list of enerecords as Dictionary from Endeca

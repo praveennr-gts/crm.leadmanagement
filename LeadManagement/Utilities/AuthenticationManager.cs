@@ -58,7 +58,7 @@ namespace Gabriels.CRM.LeadManagement
                         Website website = LeadManagementHelper.GetAccountWebsite(idAccountGroup, idAccount);
                         if (website != null)
                         {
-                            user = (Convert.ToInt32(record["RecordType"]) == (int)RecordType.Broker) ? (ILoginUser)new Broker(idAccount, email, facebookUrl, twitterUrl, linkedInUrl, website, featureConfiguration) : (ILoginUser)new Agent(idRecord, email, facebookUrl, twitterUrl, linkedInUrl, website, featureConfiguration);
+                            user = (Convert.ToInt32(record["RecordType"]) == (int)RecordType.Broker) ? (ILoginUser)new Broker(idAccount, email, facebookUrl, twitterUrl, linkedInUrl, website, featureConfiguration) : (ILoginUser)new Agent(idRecord, idAccount, email, facebookUrl, twitterUrl, linkedInUrl, website, featureConfiguration);
                             if (user.Exists())
                             {
                                 _loginUsers.Add(user);

@@ -28,6 +28,7 @@ namespace Gabriels.CRM.LeadManagement
                     tplBaseUrl = "/includes/templates/",
                     allowChildContactsPerAccount = false,
                     enableGTS = false,
+                    enableSingleAccount = false,
                     ShouldSendNotificationUponReassign=true
                 };
         #endregion

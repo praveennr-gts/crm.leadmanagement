@@ -50,9 +50,12 @@ namespace Gabriels.CRM.LeadManagement
         {
             get { return !_EneRecord.ContainsKey("AddrCountry") ? new KeyValuePair<string, string>() : new KeyValuePair<string, string>(Convert.ToString(_EneRecord["AddrCountry"]).Split(':')[0], Convert.ToString(_EneRecord["AddrCountry"]).Split(':')[1]); }
         }
+
+        private int _idAccount = -1;
         public int IdAccount
         {
-            get { return !_EneRecord.ContainsKey("IdAccount") ? -1 : Convert.ToInt32(_EneRecord["IdAccount"]); }
+            //get { return !_EneRecord.ContainsKey("IdAccount") ? -1 : Convert.ToInt32(_EneRecord["IdAccount"]); }
+            get { return _idAccount; }
         }
         public string Fax
         {
@@ -78,9 +81,10 @@ namespace Gabriels.CRM.LeadManagement
 
         #region Constructor
 
-        protected LoginUserBase(string IdUser, string UserEmail, string UserFacebookUrl, string UserTwitterUrl, string UserLinkedInUrl, Website Website, RecordType RecordType, string Configuration = null)
+        protected LoginUserBase(string IdUser, int IdAccount, string UserEmail, string UserFacebookUrl, string UserTwitterUrl, string UserLinkedInUrl, Website Website, RecordType RecordType, string Configuration = null)
         {
             _Website = Website;
+            _idAccount = IdAccount;
             LoginUserEndecaId = (RecordType == RecordType.Broker) ? String.Format("{0}-b-{1}", this.Website.IdWebsite, IdUser) : String.Format("{0}-a-{1}", this.Website.IdWebsite, IdUser);
             this.IdUser = (RecordType == RecordType.Broker) ? String.Format("{0}-{1}", IdUser, "admin") : IdUser;
             
