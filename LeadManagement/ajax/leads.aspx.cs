@@ -252,6 +252,12 @@ namespace LeadManagement.Includes.ajax
                 #region ViewAllPortfolioUsers
                 case PageAction.ViewAllPortfolioUsers:
                     {
+                        if(curLoginUser.UserType == UserType.Agent)
+                        {
+                            //not permitted
+                            HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized action - view all portfolio users not allowed to agent account");
+
+                        }
                         List<MyPortfolioUser> users = curLoginUser.GetPortfolioUsers();
                         int recordOffset = ActionParameters.GetInt("recordoffset");
                         bool lastPage = (users.Count - recordOffset <= 10);

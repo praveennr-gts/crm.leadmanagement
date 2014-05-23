@@ -42,6 +42,12 @@ namespace Gabriels.CRM.LeadManagement
         {
             return LeadController.GetLeadsByBrokerId(this.IdAccount, this.IdAccountGroup, Mode, IdLeads);
         }
+
+        public override List<MyPortfolioUser> GetPortfolioUsers()
+        {
+            return LeadController.GetPortfolioUser(Website, IdAccount, IdAccountGroup);
+        }
+
         public override Lead GetLead(int IdLead)
         {
             Lead lead = LeadController.GetBrokerLead(IdLead, this.IdAccount);

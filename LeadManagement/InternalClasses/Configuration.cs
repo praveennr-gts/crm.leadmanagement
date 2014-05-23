@@ -74,7 +74,11 @@ namespace Gabriels.CRM.LeadManagement
         }
         public bool GetBool(string Key)
         {
-            return Convert.ToBoolean(_options[Key.ToLower()]);
+            if(Exists(Key))
+            {
+                return Convert.ToBoolean(_options[Key.ToLower()]);
+            }
+            return false;
         }
         public bool Exists(string Key)
         {

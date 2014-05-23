@@ -1,11 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Data;
-using System.Linq;
 using Gabriels.CRM.LeadCore;
-using Gabriels.CRM.LeadCore.Exceptions;
-using Gabriels.CRM.LeadCore.Utilities;
-
 
 namespace Gabriels.CRM.LeadManagement
 {
@@ -46,7 +41,13 @@ namespace Gabriels.CRM.LeadManagement
         {
             return LeadController.GetLeadsByAgentId(this.IdUser, this.IdAccountGroup, Mode, IdLeads);
         }
-        
+
+        public override List<MyPortfolioUser> GetPortfolioUsers()
+        {
+            //no permissions
+            return new List<MyPortfolioUser>();
+        }
+
         protected override List<AgentInfo> GetAgents()
         {
             List<AgentInfo> _agents = new List<AgentInfo>();

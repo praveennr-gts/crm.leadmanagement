@@ -66,13 +66,14 @@ define(["mustache", "uimanager", "api", "config", "backbone"], function (Mustach
         renderBrowser: function (options) {
 
             this.initLeadAction();
-            if (!config.enableGTS) {
+            var showAllPortfolioUsers = !config.enableGTS && api.getUserType() == "Broker";
+            if (showAllPortfolioUsers) {
                 this.initMyPortfolio();
             }
 
             getLatestLeadCounts();
-
-            this.$el.html(UIManager.getTemplate({ template: "leadmanager", data: options }));
+            var data = $.extend({}, options, { showAllPortfolioUsers: showAllPortfolioUsers});
+            this.$el.html(UIManager.getTemplate({ template: "leadmanager", data: data }));
             UIManager.formatView(this);
 
             var oTable = this.$("#myLeads table").DataTable({
@@ -167,7 +168,18 @@ define(["mustache", "uimanager", "api", "config", "backbone"], function (Mustach
 
         renderMobile: function (options) {
 
-            this.$el.html(UIManager.getTemplate({ template: "leadmanager", data: options }));
+            var showAllPortfolioUsers = !config.enableGTS && api.getUserType() == "Broker";
+
+            if (showAllPortfolioUsers) {
+                this.initMyPortfolio();
+            }
+
+            getLatestLeadCounts();
+            var data = $.extend({}, options, { showAllPortfolioUsers: showAllPortfolioUsers });
+
+
+
+            this.$el.html(UIManager.getTemplate({ template: "leadmanager", data: data }));
             UIManager.formatView(this);
 
             var oTable = this.$("#myLeads table").DataTable({

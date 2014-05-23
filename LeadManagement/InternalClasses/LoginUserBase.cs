@@ -120,6 +120,10 @@ namespace Gabriels.CRM.LeadManagement
         {
             throw new NotImplementedException();
         }
+        public virtual List<MyPortfolioUser> GetPortfolioUsers()
+        {
+            throw new NotSupportedException();
+        }
         #endregion
 
         #region Methods
@@ -528,10 +532,7 @@ namespace Gabriels.CRM.LeadManagement
         {
             return ListingController.GetFilteredListings(this.Website, Parameters);
         }
-        public List<MyPortfolioUser> GetPortfolioUsers()
-        {
-            return LeadController.GetPortfolioUser(Website, IdAccount, IdAccountGroup);
-        }
+        
         public int ConvertPortfolioUserToLead(int IdUser)
         {
             return LeadController.ConvertPortfolioUserToLead(IdUser, Website, IdAccount, IdAccountGroup);

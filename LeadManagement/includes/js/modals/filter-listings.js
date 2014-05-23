@@ -23,7 +23,7 @@
 
         this.remove = function (filterkey, callback) {
             delete selectedFilters[filterkey];
-            callback(selectedFilters);
+            callback($.extend({}, wizardDefaults, selectedFilters));
         };
 
         this.showModal = function (callback) {
