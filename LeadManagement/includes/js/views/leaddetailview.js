@@ -7,6 +7,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
             this.LeadStatusLookup = {};
             this.CustomerStatusLookup = {};
             this.idLead = options.id;
+            this.emailTemplates = [];
             this.initLeadAction();
             this.initContactGroups();
             this.render(options);
@@ -97,9 +98,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
             if (!this.wizardDripEmail) this.wizardDripEmail = new dripEmail(
                                             { recipientType: "lead",
                                                 recipient: this.idLead,
-                                                templates: [{ id: 0, name: "Default" },
-                                                          { id: 1, name: "For Sale"}],
-                                                template: 1,
+                                                templates: this.emailTemplates,
                                                 comments: "here we are setting default comments and skipping right to the confirmation"
                                             }
             );
@@ -258,6 +257,15 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
             //save in cache and return - one sync call will be made to get leadstatus
             this.LeadStatusLookup = api.getLeadStatus();
             this.CustomerStatusLookup = api.getLeadStatus(2);
+
+            api.getTemplates({}, $.proxy(function (result) {
+                var tempTemplates = [];
+                $.each(result, function (ind, template) {
+                    tempTemplates.push({ "id": template.IdEmailTemplate, "name": template.Name });
+                });
+                this.emailTemplates = tempTemplates;
+            }, this));
+
 
             UIManager.loadModal('modal-lead', { "title": "Edit Details", "leadstatus": this.LeadStatusLookup });
 

@@ -171,6 +171,7 @@ define(["mustache", "uimanager", "api", "config", "backbone"], function (Mustach
             getLatestLeadCounts();
             var data = $.extend({}, options, { showAllPortfolioUsers: false });
 
+
             this.$el.html(UIManager.getTemplate({ template: "leadmanager", data: data }));
             UIManager.formatView(this);
 
