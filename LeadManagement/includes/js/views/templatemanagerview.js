@@ -119,6 +119,7 @@
                 'modal-template',
                 $.extend({ title: "Edit Template" }, editTemplate[0]),
                 function (formData, modalComplete) {
+
                     formData = $.extend({ IdEmailTemplate: id }, formData);
                     api.updateTemplate(formData, function (result) {
                         modalComplete(result);

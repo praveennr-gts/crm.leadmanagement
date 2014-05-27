@@ -12,6 +12,12 @@
         Unsubscribed = -1
     }
 
+    public enum EmailTemplateType
+    {
+        Listings = 10,
+        Customized = 20
+    }
+
     public enum Status
     {
         Undefined = 0,

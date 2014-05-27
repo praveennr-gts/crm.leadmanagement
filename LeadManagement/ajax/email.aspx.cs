@@ -8,6 +8,7 @@ using Gabriels.CRM.LeadCore.Utilities;
 using Gabriels.CRM.LeadManagement;
 using Nustache.Core;
 using System.Linq;
+using Template = Gabriels.CRM.LeadManagement.Template;
 
 namespace LeadManagement.Includes.ajax
 {
@@ -130,10 +131,26 @@ namespace LeadManagement.Includes.ajax
                                         };
 
                         renderData.Add("Agent", curLoginUserDetails);
-                        string message =
+                        string message = "";
+                        if(ActionParameters.GetInt("Type")==10)
+                        {
+                            message =
                             Nustache.Core.Render.FileToString(
                                 System.Web.HttpContext.Current.Server.MapPath("~/InternalTemplates/" + template),
                                 renderData);
+                        }
+                        else
+                        {
+                            //1. get the template by id
+                            Template dbtemplate = curLoginUser.GetTemplate(ActionParameters.GetInt("idtemplate"));
+                            if (dbtemplate!=null)
+                            {
+                                message = Nustache.Core.Render.StringToString(dbtemplate.Body, renderData);
+                            }
+                            
+                              
+                        }
+                        
 
                         //Use false if you want to preview the email templates in browser
                         bool doSendEmail = true;

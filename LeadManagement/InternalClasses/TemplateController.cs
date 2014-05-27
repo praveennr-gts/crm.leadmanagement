@@ -11,14 +11,15 @@ namespace Gabriels.CRM.LeadManagement
     public static class TemplateController
     {
         #region Get Templates
-        public static List<Template> GetTemplates(int IdAccount, int IdAccountGroup)
+        public static List<Template> GetTemplates(int IdAccount, int IdAccountGroup, int IdType = 20)
         {
 
             List<Template> templates = new List<Template>();
             SqlParameter[] parameters = new SqlParameter[]
                                             {
                                                 new SqlParameter("@IdAccountGroup", IdAccountGroup),
-                                                new SqlParameter("@IdAccount", IdAccount)
+                                                new SqlParameter("@IdAccount", IdAccount),
+                                                new SqlParameter("@IdEmailTemplateType", IdType)
                                             };
             try
             {
@@ -71,16 +72,15 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region Get Template by ID
-        //TODO?
         public static Template GetTemplate(int ID)
         {
             SqlParameter[] parameters = new SqlParameter[]
                                         {
-                                            new SqlParameter("@IdTemplate", ID)
+                                            new SqlParameter("@IdEmailTemplate", ID)
                                         };
             try
             {
-                DataSet templates = DbHelperSQL.RunProcedure("", parameters, "Template");
+                DataSet templates = DbHelperSQL.RunProcedure("usp_CRM_GetEmailTemplateById", parameters, "Template");
                 if (templates.Tables.Count > 0)
                 {
                     DataRowCollection rows = templates.Tables[0].Rows;

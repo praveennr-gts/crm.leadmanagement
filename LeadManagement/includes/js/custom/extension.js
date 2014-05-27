@@ -54,6 +54,10 @@ var CampaignTypeEnum = {
     WORKFLOW: 1
 };
 
+var EmailTemplateTypeEnum = { 
+    LISTINGS: 10,
+    CUSTOMIZED: 20 
+};
 
 
 function getKeyByValue(arrKvpLookup, value) {

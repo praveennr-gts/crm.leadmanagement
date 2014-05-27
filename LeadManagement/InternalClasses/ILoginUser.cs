@@ -34,7 +34,7 @@ namespace Gabriels.CRM.LeadManagement
         List<ListingSearch> GetListingSearches();
         Campaign GetCampaign(int ID);
 
-        List<Template> GetTemplates();
+        List<Template> GetTemplates(int Type = (int)EmailTemplateType.Customized);
         Template GetTemplate(int ID);
 
         List<Listing> GetFilteredListings(ActionParams Parameters);

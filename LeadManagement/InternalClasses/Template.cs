@@ -14,6 +14,7 @@ namespace Gabriels.CRM.LeadManagement
         public int IdTriggerEvent { get; set; }
         public string Active { get; set; }
         public string DateModified { get; set; }
+        //public int IdEmailTemplateType { get; set; }
 
         public Template(DataRow Record)
         {
@@ -26,6 +27,7 @@ namespace Gabriels.CRM.LeadManagement
             Subject = Convert.ToString(Record["Subject"]);
             Active = Convert.ToString(Record["Active"]);
             DateModified = Convert.ToString(Record["DateModified"]);
+            //IdEmailTemplateType = Convert.ToInt32(Record["IdEmailTemplateType"]);
         }
       
     }

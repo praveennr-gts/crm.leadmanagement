@@ -330,7 +330,8 @@ define(["uimanager", "api", "modals/filter-listings", "modals/drip-email", "back
 
             var defaults = {
                 selectedListings: selectedListings,
-                templates: this.templates
+                templates: this.templates,
+                type:EmailTemplateTypeEnum.LISTINGS
             };
             //we will add more options maybe cards configuration title and so on 
             if (!this.wizardDripEmail) this.wizardDripEmail = new dripEmail(defaults);

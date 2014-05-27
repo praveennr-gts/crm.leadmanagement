@@ -16,7 +16,16 @@ namespace LeadManagement.Includes.ajax
             {
                 case PageAction.ViewAll:
                     {
-                        List<Template> templates = curLoginUser.GetTemplates();
+                        List<Template> templates = new List<Template>();
+                        if(ActionParameters.Exists("Type"))
+                        {
+                             templates = curLoginUser.GetTemplates(ActionParameters.GetInt("Type"));
+                        }
+                        else
+                        {
+                            templates = curLoginUser.GetTemplates();
+                        }
+                        
                         returnValue = LeadManagementHelper.Serialize(templates.ToArray());
                         break;
                     }
@@ -34,6 +43,7 @@ namespace LeadManagement.Includes.ajax
 
                         if (Action == PageAction.AddTemplate || ActionParameters.GetInt("IdEmailTemplate") > 0)
                         {
+                           
                             ProcessActionResult actionResult = curLoginUser.ProcessAction(Action, ActionParameters);
                             returnValue = LeadManagementHelper.Serialize(actionResult);
 

@@ -520,9 +520,9 @@ namespace Gabriels.CRM.LeadManagement
         {
             return CalendarController.GetEvents(IdAccountGroup, IdAccount, (UserType == UserType.Agent) ? IdUser : null);
         }
-        public List<Template> GetTemplates()
+        public List<Template> GetTemplates(int IdType = 20)
         {
-            return TemplateController.GetTemplates(this.IdAccount, this.IdAccountGroup);
+            return TemplateController.GetTemplates(this.IdAccount, this.IdAccountGroup, IdType);
         }
         public Template GetTemplate(int ID)
         {

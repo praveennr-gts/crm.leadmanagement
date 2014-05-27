@@ -13,7 +13,8 @@
                 recipientType: null,
                 recipient: null,
                 comments: null,
-                title: "Drip Email"
+                title: "Drip Email",
+                type:0
 
             }, defaults);
 
@@ -108,7 +109,7 @@
                     data = $.extend(data, { "idlistings": idlistings.join(",") });
                 }
 
-                api.emailLeads(data, function (oResult) {
+                api.emailLeads($.extend({"type":wizardDefaults.type}, data), function (oResult) {
                     if (oResult.Status) {
                         wizard.submitSuccess();
                         wizard.hideButtons();
@@ -276,7 +277,8 @@
                         "statusgroups": selectedStatusGroups,
                         "title": arrTitle[recipientType],
                         "templates": selectedTemplate,
-                        "message": message
+                        "message": message,
+                        "type":wizardModal.Type
                     }
                 }));
             });

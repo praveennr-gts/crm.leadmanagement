@@ -96,9 +96,10 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
         dripEmailWizzard: function () {
 
             if (!this.wizardDripEmail) this.wizardDripEmail = new dripEmail(
-                                            { recipientType: "lead",
+                                            {   recipientType: "lead",
                                                 recipient: this.idLead,
                                                 templates: this.emailTemplates,
+                                                type : EmailTemplateTypeEnum.CUSTOMIZED,
                                                 comments: "here we are setting default comments and skipping right to the confirmation"
                                             }
             );
