@@ -7,7 +7,6 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
             this.LeadStatusLookup = {};
             this.CustomerStatusLookup = {};
             this.idLead = options.id;
-            this.emailTemplates = [];
             this.initLeadAction();
             this.initContactGroups();
             this.render(options);
@@ -95,16 +94,27 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
 
         dripEmailWizzard: function () {
 
-            if (!this.wizardDripEmail) this.wizardDripEmail = new dripEmail(
-                                            {   recipientType: "lead",
+            if (!this.wizardDripEmail)
+
+                api.getTemplates({}, $.proxy(function (result) {
+                    var tempTemplates = [];
+                    $.each(result, function (ind, template) {
+                        tempTemplates.push({ "id": template.IdEmailTemplate, "name": template.Name });
+                    });
+                    
+                    this.wizardDripEmail = new dripEmail(
+                                            { recipientType: "lead",
                                                 recipient: this.idLead,
-                                                templates: this.emailTemplates,
-                                                type : EmailTemplateTypeEnum.CUSTOMIZED,
-                                                comments: "here we are setting default comments and skipping right to the confirmation"
-                                            }
-            );
-            //do we need to pass callback?
-            this.wizardDripEmail.showWizard();
+                                                templates: tempTemplates,
+                                                type: EmailTemplateTypeEnum.CUSTOMIZED,
+                                                comments: "you can change comments or we can add logic to take the body from each template - will require changes in the wizard logic..."
+                                            });
+                   this.wizardDripEmail.showWizard();
+                }, this));
+            else {
+                this.wizardDripEmail.showWizard();
+            }
+            
         },
 
         initContactGroups: function () {
@@ -258,15 +268,6 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
             //save in cache and return - one sync call will be made to get leadstatus
             this.LeadStatusLookup = api.getLeadStatus();
             this.CustomerStatusLookup = api.getLeadStatus(2);
-
-            api.getTemplates({}, $.proxy(function (result) {
-                var tempTemplates = [];
-                $.each(result, function (ind, template) {
-                    tempTemplates.push({ "id": template.IdEmailTemplate, "name": template.Name });
-                });
-                this.emailTemplates = tempTemplates;
-            }, this));
-
 
             UIManager.loadModal('modal-lead', { "title": "Edit Details", "leadstatus": this.LeadStatusLookup });
 
