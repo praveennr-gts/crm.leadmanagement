@@ -132,7 +132,7 @@ namespace LeadManagement.Includes.ajax
 
                         renderData.Add("Agent", curLoginUserDetails);
                         string message = "";
-                        if(ActionParameters.GetInt("Type")==10)
+                        if (ActionParameters.GetInt("type") == 10)
                         {
                             message =
                             Nustache.Core.Render.FileToString(
