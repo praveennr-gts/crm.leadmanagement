@@ -48,6 +48,7 @@ namespace Gabriels.CRM.LeadManagement
             return new List<MyPortfolioUser>();
         }
 
+       
         protected override List<AgentInfo> GetAgents()
         {
             List<AgentInfo> _agents = new List<AgentInfo>();

@@ -270,9 +270,19 @@ define(['config'], function (config) {
     };
 
     api.getAgents = function (callback) {
-        apiRequest("/ajax/user.aspx", "ViewAll", {}, callback);
+        //apiRequest("/ajax/user.aspx", "ViewAll", { }, callback);
+        if (!cache.Agents) {
+        apiRequest("/ajax/user.aspx", "ViewAll", {}, function (result) {
+            cache.Agents = result;
+            callback(result);
+        });
+        } else {
+            callback(cache.Agents);
+        }
     };
-
+    api.getLeadRouting = function (callback) {
+        apiRequest("/ajax/leads.aspx", "GetLeadRouting", {}, callback);
+    };
     api.getLeadMessage = function (count, callback) {
         var params = $.extend({}, { "count": count });
         apiRequest("/ajax/stats.aspx", "GetLeadMessage", params, callback);

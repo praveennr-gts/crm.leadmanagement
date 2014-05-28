@@ -1,0 +1,55 @@
+﻿<div class="modal fade" data-title="Lead Routing">
+    <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header">
+            <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
+            <h6 class="modal-title">Lead Routing</h6>
+          </div>
+
+            <div class="modal-body">
+                <form id="leadRouting" >
+                    <div class ="row">
+                        <div class="col-lg-6">
+                            <div id="activeStatus" class="clearfix">
+                                <label class="clearfix">Enabled:</label>
+                                <input class='iButton-icons' type='checkbox' name="Active"/>
+                            </div>
+                        </div>
+						<div class="col-lg-6">
+                            <div class="clearfix">
+                                <label>Mode:</label>
+								 <select class="uniform" name="Mode">
+                                    <option value="0">Round Robin</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+             
+				
+                <div class="divider"><span></span></div>
+                  <div class ="row">
+                      <div class="col-lg-6">
+                          <div class="form-group">
+                              <label>Choose Agent Name:</label>
+                              <input type="text" class="autocomplete-agents clearfix" value="" allowdefault="false"  />
+                              <button type="button" class="btn btn-blue" id="btnAddAgent">Add</button>
+                              <div id="suggestBox"></div>
+                          </div>
+                      </div>
+					  <div class="col-lg-6">
+                          <div class="form-group">
+                              <label>Agents:</label>
+                              <ul class="sortable"></ul>
+                          </div>
+                      </div>
+                  </div>
+                </form>
+            </div>
+          
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-blue btn-submit">Save changes</button>
+            </div>
+        </div>
+    </div>
+</div>

@@ -63,6 +63,8 @@ namespace Gabriels.CRM.LeadManagement
         bool Exists();
 
         Website Website { get; }
-        
+
+        LeadRouting GetLeadRouting();
+
     }
 }

@@ -117,7 +117,9 @@
         AddEvent,
 
         Email,
-        ToCSV
+        ToCSV,
+        GetLeadRouting, 
+        UpdateLeadRouting
     }
 
     public enum ActivityType

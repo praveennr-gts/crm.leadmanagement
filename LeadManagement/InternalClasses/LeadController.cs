@@ -588,6 +588,11 @@ namespace Gabriels.CRM.LeadManagement
 
            
        }
+
+       public static LeadRouting GetLeadRouting(int IdAccount, int IdAccountGroup)
+        {
+            return new LeadRouting();
+        }
     }
 
 }

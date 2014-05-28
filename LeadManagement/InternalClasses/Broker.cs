@@ -48,6 +48,11 @@ namespace Gabriels.CRM.LeadManagement
             return LeadController.GetPortfolioUser(Website, IdAccount, IdAccountGroup);
         }
 
+        public override LeadRouting GetLeadRouting()
+        {
+           return LeadController.GetLeadRouting(IdAccount, IdAccountGroup);
+        }
+
         public override Lead GetLead(int IdLead)
         {
             Lead lead = LeadController.GetBrokerLead(IdLead, this.IdAccount);
@@ -107,6 +112,14 @@ namespace Gabriels.CRM.LeadManagement
             return agents;
         }
         #endregion
+    }
+
+
+    public class LeadRouting
+    {
+        public List<string> Agents { get; set; }
+        public bool Active { get; set; }
+        public int Mode { get; set; }
     }
 
     public class AgentInfo

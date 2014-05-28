@@ -293,6 +293,26 @@ namespace LeadManagement.Includes.ajax
                     }
 
                     #endregion
+                #region LeadRouting 
+                case PageAction.GetLeadRouting:
+                    if (curLoginUser.UserType == UserType.Agent)
+                    {
+                        //not permitted
+                        HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized action - cannot set lead routing");
+                    }
+                    LeadRouting lRouter = curLoginUser.GetLeadRouting();
+                    returnValue = LeadManagementHelper.Serialize(lRouter);
+                    break;
+                case PageAction.UpdateLeadRouting:
+                    if (curLoginUser.UserType == UserType.Agent)
+                    {
+                        //not permitted
+                        HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized action - cannot update lead routing");
+
+                    }
+                    break;
+
+                    #endregion
 
             }
 

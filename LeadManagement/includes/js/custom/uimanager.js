@@ -257,7 +257,7 @@
                     //TODO: Brian if data-submittype attribute is not defined the value is undefined
                     //should we add something else - empty string maybe?
                     var submittype = $(this).data("submittype");
-                    var data = $.extend({}, { submittype: submittype}, form.serializeObject());
+                    var data = $.extend({}, { submittype: submittype }, form.serializeObject());
                     callback(data, function (result, showPrompt) {
                         showPrompt = showPrompt !== false;
                         if (showPrompt)

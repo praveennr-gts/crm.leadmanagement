@@ -36,7 +36,9 @@ namespace Gabriels.CRM.LeadManagement
         {
             get { return _Website; }
         }
-        
+
+       
+
         private string _Token { get; set; }
         public string Token
         {
@@ -123,6 +125,10 @@ namespace Gabriels.CRM.LeadManagement
         public virtual List<MyPortfolioUser> GetPortfolioUsers()
         {
             throw new NotSupportedException();
+        }
+        public virtual LeadRouting GetLeadRouting()
+        {
+            throw new NotImplementedException();
         }
         #endregion
 

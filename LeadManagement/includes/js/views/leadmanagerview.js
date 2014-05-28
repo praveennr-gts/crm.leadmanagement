@@ -39,8 +39,8 @@ define(["mustache", "uimanager", "api", "config", "backbone"], function (Mustach
 
         initialize: function (options) {
             this.render(options);
-            this.agents = [];
             this.portfolioUsers = [];
+            this.agents = [];
         },
 
         render: function (options) {
@@ -60,19 +60,22 @@ define(["mustache", "uimanager", "api", "config", "backbone"], function (Mustach
             "click .btn-lead-detail": "navigateToDetail",
             "click .btn-call-mobile": "makeCall",
             "click  #btnToCSV": "leadsToCSV",
-            "click #toolBar #btnShowPortfolioUsers": "showMyPortfolioUsers"
+            "click #toolBar #btnShowPortfolioUsers": "showMyPortfolioUsers",
+            "click #btnLeadRouting": "setLeadRouting"
         },
 
         renderBrowser: function (options) {
 
             this.initLeadAction();
-            var showAllPortfolioUsers = !config.enableGTS && api.getUserType() == "Broker" ;
+            if (api.getUserType() == "Broker") {
+                this.initLeadRouting();
+            }
+            var showAllPortfolioUsers = !config.enableGTS && api.getUserType() == "Broker";
             if (showAllPortfolioUsers) {
                 this.initMyPortfolio();
             }
-
             getLatestLeadCounts();
-            var data = $.extend({}, options, { showAllPortfolioUsers: showAllPortfolioUsers});
+            var data = $.extend({}, options, { showAllPortfolioUsers: showAllPortfolioUsers, showLeadRouting: (api.getUserType() == "Broker") });
             this.$el.html(UIManager.getTemplate({ template: "leadmanager", data: data }));
             UIManager.formatView(this);
 
@@ -169,7 +172,7 @@ define(["mustache", "uimanager", "api", "config", "backbone"], function (Mustach
         renderMobile: function (options) {
 
             getLatestLeadCounts();
-            var data = $.extend({}, options, { showAllPortfolioUsers: false });
+            var data = $.extend({}, options, { showAllPortfolioUsers: false, showLeadRouting: (api.getUserType() == "Broker") });
 
 
             this.$el.html(UIManager.getTemplate({ template: "leadmanager", data: data }));
@@ -246,9 +249,59 @@ define(["mustache", "uimanager", "api", "config", "backbone"], function (Mustach
                     oTable.column(1).search(status).draw();
                 }
             });
+        },
+        setLeadRouting: function () {
+            api.getLeadRouting(function (result) {
+                var modal = UIManager.getModal(
+                    "modal-lead-routing",
+                    {},
+                    function (formData, modalComplete) {
+                        console.log(formData);
+                    }).modal("show");
+            });
+        },
+        initLeadRouting: function () {
+            this.getAgentsWithCallback(function (agents) {
+
+                var modal = UIManager.loadModal('modal-lead-routing');
+                modal.find("#btnAddAgent").prop("disabled", true);
+
+                modal.on("click", "#btnAddAgent", function (e) {
+                    console.log(modal.find(".autocomplete-agents").val());
+                    var ele = $("<li/>").html(modal.find(".autocomplete-agents").val());
+                    ele.append("<a href='javascript:void(0)' class='remove'><icon class='icon-remove'/></a>");
+                    modal.find(".sortable").append(ele);
+                    modal.find(".autocomplete-agents").val(null);
+                    modal.find("#btnAddAgent").prop("disabled", true);
+                });
+
+                modal.on("click", ".remove", function (e) {
+                    $(this).closest('li').remove();
+                });
+
+                modal.find(".iButton-icons").iButton({
+                    labelOn: "<i class='icon-ok'></i>",
+                    labelOff: "<i class='icon-remove'></i>",
+                    handleWidth: 30,
+                    change: function ($input) {
+                        //TODO: do we need it?
+                        var checked = $input.is(":checked") ? true : "";
+                    }
+                });
+                var source = $.map(agents, function (val, ind) {
+                    return { label: val.Value, value: val.Value };
+                });
+                modal.find(".autocomplete-agents").autocomplete({
+                    source: source,
+                    select: function (e, ui) {
+                        modal.find("#btnAddAgent").prop("disabled", false);
+                    },
+                    appendTo: "#suggestBox"
+                });
+                modal.find(".sortable").sortable();
+            });
 
         },
-
         loadPortfolioUsers: function (modal, offset) {
             //TODO: need to pass pagination calculation and use it in template
             api.getPortfolioUsers({ recordoffset: offset }, function (result) {
@@ -394,7 +447,13 @@ define(["mustache", "uimanager", "api", "config", "backbone"], function (Mustach
             var id = $(e.target).data("id");
             UIManager.navigateTo("LeadDetail", { id: id });
         },
-
+        initLeadAction: function () {
+            this.getAgentsWithCallback(function (agents) {
+                UIManager.loadModal('modal-reassign', { "title": "Reassign Leads", "agents": agents });
+            });
+            UIManager.loadModal('modal-lead', { "title": "Add Lead", "leadstatus": api.getLeadStatus() });
+        },
+        //TODO:function used before...
         getAgentsWithCallback: function (callback) {
             if (this.agents) {
                 callback(this.agents);
@@ -405,12 +464,6 @@ define(["mustache", "uimanager", "api", "config", "backbone"], function (Mustach
                 }, this));
             }
 
-        },
-        initLeadAction: function () {
-            this.getAgentsWithCallback(function (agents) {
-                UIManager.loadModal('modal-reassign', { "title": "Reassign Leads", "agents": agents });
-            });
-            UIManager.loadModal('modal-lead', { "title": "Add Lead", "leadstatus": api.getLeadStatus() });
         },
 
         makeCall: function (e) {
