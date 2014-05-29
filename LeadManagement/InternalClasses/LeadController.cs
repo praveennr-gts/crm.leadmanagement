@@ -250,6 +250,41 @@ namespace Gabriels.CRM.LeadManagement
        #endregion
 
 
+       #region LeadRouting
+       public static LeadRouting GetLeadRouting(int IdAccount, int IdAccountGroup)
+       {
+           return new LeadRouting();
+       }
+       public static bool UpdateLeadRouting(int IdAccountGroup, 
+                                            int IdAccount, 
+                                            bool Active, 
+                                            int RoutingMode, 
+                                            string RoutingAgentList, 
+                                            DateTime DateTimeModified)
+       {
+           SqlParameter[] parameters = new SqlParameter[]
+                                        {
+                                            new SqlParameter("@IdAccountGroup", IdAccountGroup),
+                                            new SqlParameter("@IdAccount", IdAccount),
+                                            new SqlParameter("@Active", Active ? 'Y':'N'),
+                                            new SqlParameter("@RoutingMode", RoutingMode),
+                                            new SqlParameter("@RoutingAgentList", RoutingAgentList),
+                                            new SqlParameter("@DateModified", DateTimeModified)
+                                        };
+           try
+           {
+               int rowsAffected = 0;
+               DbHelperSQL.RunProcedure("usp_CRM_UpdateLeadRoutingConfiguration", parameters, out rowsAffected);
+               return (rowsAffected > 0);
+           }
+           catch (Exception ex)
+           {
+               ExceptionLogger.LogException(new CRMException(String.Format("Update Lead Routing for {0}-{1}", IdAccountGroup, IdAccount), ex));
+           }
+           return false;
+       }
+       #endregion
+
        public static bool UpdateLead(int IdLead, string Name, string Email, string Phone, string Comments, string LStatus, string LType)
        {
            //validate status and type - not sure
@@ -588,11 +623,7 @@ namespace Gabriels.CRM.LeadManagement
 
            
        }
-
-       public static LeadRouting GetLeadRouting(int IdAccount, int IdAccountGroup)
-        {
-            return new LeadRouting();
-        }
+     
     }
 
 }

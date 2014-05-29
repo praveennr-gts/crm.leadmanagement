@@ -37,14 +37,13 @@ namespace Gabriels.CRM.LeadManagement
         }
         public bool GetBool(string Key)
         {
+            //do not return default value rather check if parameter exists!!! IMPORTANT
             return Convert.ToBoolean(parameters[Key.ToLower()]);
         }
         public bool Exists(string Key)
         {
             return parameters.ContainsKey(Key.ToLower());
-            
         }
-
         public void Deserialize(string Request)
         {
             Dictionary<string, object> temp = (Dictionary<string, object>)LeadManagementHelper.Deserialize(Request, typeof(Dictionary<string, object>));

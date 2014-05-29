@@ -116,7 +116,6 @@ namespace LeadManagement.Includes.ajax
                                        "DripEmailTemplate_PriceReduced.nustache"
                                    };
 
-                        string template = arrTemplate[ActionParameters.GetInt("idtemplate")];
                         string customMessage = ActionParameters.GetString("comments");
                         renderData.Add("Listings", listings);
                         var curLoginUserDetails =
@@ -134,6 +133,7 @@ namespace LeadManagement.Includes.ajax
                         string message = "";
                         if (ActionParameters.GetInt("type") == 10)
                         {
+                            string template = arrTemplate[ActionParameters.GetInt("idtemplate")];
                             message =
                             Nustache.Core.Render.FileToString(
                                 System.Web.HttpContext.Current.Server.MapPath("~/InternalTemplates/" + template),
@@ -163,8 +163,7 @@ namespace LeadManagement.Includes.ajax
                         if (doSendEmail)
                         {
                             string activityComments = String.Format("Template:{0} -- Listings:{1} -- Message: {2}",
-                                                                    arrTemplateName[
-                                                                        ActionParameters.GetInt("idtemplate")],
+                                                                    ActionParameters.GetInt("idtemplate").ToString(),
                                                                     ActionParameters.GetString("idlistings"),
                                                                     ActionParameters.GetString("comments"));
                             SendEmail(message, recipients, activityComments, AddActivity);

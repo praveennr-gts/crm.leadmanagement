@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Data;
 using System.Linq;
 using Gabriels.CRM.LeadCore;
 using Gabriels.CRM.LeadCore.Utilities;
@@ -50,7 +51,12 @@ namespace Gabriels.CRM.LeadManagement
 
         public override LeadRouting GetLeadRouting()
         {
-           return LeadController.GetLeadRouting(IdAccount, IdAccountGroup);
+            LeadRouting lRouting = LeadController.GetLeadRouting(IdAccount, IdAccountGroup);
+            if (lRouting.RoutingAgentList.Count > 0)
+            {
+                lRouting.Agents = this.Agents.Where(A => lRouting.RoutingAgentList.Contains(A.AgentId)).ToList();
+            }
+            return lRouting;
         }
 
         public override Lead GetLead(int IdLead)
@@ -117,9 +123,25 @@ namespace Gabriels.CRM.LeadManagement
 
     public class LeadRouting
     {
-        public List<string> Agents { get; set; }
+        public List<string> RoutingAgentList { get; set; }
         public bool Active { get; set; }
-        public int Mode { get; set; }
+        public int RoutingMode { get; set; }
+        public List<AgentInfo> Agents { get; set; }
+        public LeadRouting()
+        {
+            RoutingAgentList = new List<string>();
+            Active = false;
+            RoutingMode = 0;
+            Agents = new List<AgentInfo>();
+        }
+        public LeadRouting(DataRow Record)
+        {
+            string list = Convert.ToString(Record["RoutingAgentList"]);
+            RoutingAgentList = String.IsNullOrEmpty(list) ? new List<string>() : new List<string>(list.Split(','));
+            Active = Convert.ToBoolean(Record["Active"]);
+            RoutingMode = Convert.ToInt32(Record["RoutingMode"]);
+            Agents = new List<AgentInfo>();
+        }
     }
 
     public class AgentInfo

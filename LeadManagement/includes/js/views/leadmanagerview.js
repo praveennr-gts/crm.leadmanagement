@@ -63,7 +63,6 @@ define(["mustache", "uimanager", "api", "config", "backbone"], function (Mustach
             "click #toolBar #btnShowPortfolioUsers": "showMyPortfolioUsers",
             "click #btnLeadRouting": "setLeadRouting"
         },
-
         renderBrowser: function (options) {
 
             this.initLeadAction();
@@ -251,13 +250,23 @@ define(["mustache", "uimanager", "api", "config", "backbone"], function (Mustach
             });
         },
         setLeadRouting: function () {
-            api.getLeadRouting(function (result) {
+            api.getLeadRouting(function (data) {
+                console.log(data);
                 var modal = UIManager.getModal(
                     "modal-lead-routing",
                     {},
                     function (formData, modalComplete) {
-                        console.log(formData);
+                        var arrAgentNames = $('#routingAgents li').map(function (i, el) {
+                            return $(el).text();
+                        }).get();
+                        //console.log(arrAgentNames.join(","));
+                        var params = $.extend({}, { "RoutingAgentList": arrAgentNames.join(",") }, formData);
+                        api.updateLeadRouting(params, function (result) {
+                            modalComplete(result);
+                        });
                     }).modal("show");
+                modal.find(".btn-submit").prop("disabled", true);
+
             });
         },
         initLeadRouting: function () {
@@ -273,9 +282,12 @@ define(["mustache", "uimanager", "api", "config", "backbone"], function (Mustach
                     modal.find(".sortable").append(ele);
                     modal.find(".autocomplete-agents").val(null);
                     modal.find("#btnAddAgent").prop("disabled", true);
+                    modal.find(".btn-submit").prop("disabled", false);
                 });
 
                 modal.on("click", ".remove", function (e) {
+                    if ($(this).closest('li').siblings().length == 0)
+                        modal.find(".btn-submit").prop("disabled", true);
                     $(this).closest('li').remove();
                 });
 
@@ -283,13 +295,13 @@ define(["mustache", "uimanager", "api", "config", "backbone"], function (Mustach
                     labelOn: "<i class='icon-ok'></i>",
                     labelOff: "<i class='icon-remove'></i>",
                     handleWidth: 30,
+                    checkboxClass: 'icheckbox_flat-aero',
                     change: function ($input) {
-                        //TODO: do we need it?
-                        var checked = $input.is(":checked") ? true : "";
+                        $input.val($input.is(":checked") ? true : false);
                     }
                 });
                 var source = $.map(agents, function (val, ind) {
-                    return { label: val.Value, value: val.Value };
+                    return { label: val.Value, value: val.Value, id: val.Key };
                 });
                 modal.find(".autocomplete-agents").autocomplete({
                     source: source,
@@ -465,7 +477,6 @@ define(["mustache", "uimanager", "api", "config", "backbone"], function (Mustach
             }
 
         },
-
         makeCall: function (e) {
             var phone = $(e.target).data("phone");
             var idlead = $(e.target).data("id");
