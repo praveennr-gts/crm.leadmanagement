@@ -1,4 +1,4 @@
-﻿<div style="display:none">
+﻿<div style="display:none !important;">
     <ul>
         {{#Listings}}
         <li>{{Address}}, {{AddrCity}}, {{AddrStateAbbr}}, {{AddrZip}}, {{NameCountryISO3}}</li>
@@ -58,66 +58,66 @@
                     <tbody>
                         <tr>
                             <td align="center" valign="top" style="border-collapse:collapse">
-
-                                <table border="0" cellpadding="0" cellspacing="0" width="500">
+                                <table border="0" cellpadding="20" cellspacing="0" width="100%">
                                     <tbody>
                                         <tr>
-                                            <td valign="top" style="border-collapse:collapse;background-color:#ffffff">
-
-                                                <table border="0" cellpadding="20" cellspacing="0" width="100%">
+                                            <td align="center" style="border-collapse:collapse">
+                                                <table border="0" cellpadding="0" cellspacing="0" width="500">
                                                     <tbody>
                                                         <tr>
                                                             <td align="left" style="border-collapse:collapse">
 
 {{#Listings}}
-<table border="0" cellpadding="0" cellspacing="0" style="color:#707070;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:12px;line-height:160%;">
+<table border="0" cellpadding="0" cellspacing="0" style="color:#707070;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:12px;line-height:160%">
     <tbody>
         <tr>
             <td colspan="2">
-                <p style="margin-bottom:10px;margin-top:20px;font-weight:bold;">
-                    <img src="http://npgimages.gabriels.net/CRM/emails/dot-for-sale.png" alt="list 1" width="11" height="12"/>
-                    <a href="{{SeoURL}}" target="_blank" style="font-size:13px;color:#1c66c7 !important;">{{Address}}, {{AddrCity}}, {{AddrStateAbbr}}, {{AddrZip}}, {{NameCountryISO3}}</a>
-                </p>    
+                <img src="http://npgimages.gabriels.net/CRM/emails/dot-for-sale.png" width="11" height="12" alt="list 1" />
+                <a href="{{SeoURL}}" target="_blank" style="font-size:13px;color:#1c66c7;margin-left:3px;">
+                    <span style="color:#1c66c7;font-weight:bold">{{Address}}, {{AddrCity}}, {{AddrStateAbbr}}, {{AddrZip}}, {{NameCountryISO3}}</span>
+                </a>
             </td>
         </tr>
+        <tr height="10"></tr>
         <tr>
-            <td width="110">
-                <img src="http://gimagesr.gabriels.net/RENO/ImageReader.aspx?IDListing=CRM&Option=O&ImageUrl={{PropertyThumbnail}}"  width="100" height="100"/>
+            <td width="110" align="left">
+                <img src="http://gimagesr.gabriels.net/RENO/ImageReader.aspx?IDListing=CRM&Option=O&ImageUrl={{PropertyThumbnail}}" width="100" height="100" alt="Property Thumnail" />
             </td>
-            <td valign="top">
-                <p style="margin-bottom:3px;margin-top:0px;">
-                    {{#Bedroom}}
+            <td width="390" valign="top">
+                {{#Bedroom}}
+                <p style="margin-bottom:3px;margin-top:5px;">
                     <b>Bedrooms: </b> {{Bedroom}}
-                    {{/Bedroom}}
                 </p>
+                {{/Bedroom}}
+                {{#BathsFull}}
                 <p style="margin-bottom:3px;margin-top:0px;">
-                    {{#BathsFull}}
                     <b>Bathrooms: </b> {{BathsFull}}({{BathsPartial}})
-                    {{/BathsFull}}
                 </p>
+                {{/BathsFull}}
+                {{#Price}}
                 <p style="margin-bottom:3px;margin-top:0px;">
-                  {{#Price}}
-                  <b>Price: </b> {{Price}}
-                  {{/Price}}
+                    <b>Price: </b> {{Price}}
                 </p>
+                {{/Price}}
                 <p style="margin-bottom:3px;margin-top:0px;">
-                    <span style="vertical-align:top;">
-                        <!--<img src="../../includes/images/map-it.png" width="11" height="19" />-->
-                        <img src="http://gimagesr.gabriels.net/ImageReader.aspx?IDListing=CRM&Option=O&ImageUrl=https://cdn3.iconfinder.com/data/icons/places/100/map_pin_4-512.png"  width="19" height="19"/>
+                    <span style="vertical-align:bottom;">
+                        <img src="http://gimagesr.gabriels.net/ImageReader.aspx?IDListing=CRM&Option=O&ImageUrl=https://cdn3.iconfinder.com/data/icons/places/100/map_pin_4-512.png" width="19" height="19" />
                     </span>
-                    <a href="https://maps.google.com/?q={{AddressFormatted}}+{{AddrCity}}+{{AddrStateAbbr}}+{{AddrZip}}+{{NameCountryISO3}}" target="_blank" style="font-weight:bold;color:#707070 !important;text-decoration:none;"> Map it</a>
+                    <a href="https://maps.google.com/?q={{AddressFormatted}}+{{AddrCity}}+{{AddrStateAbbr}}+{{AddrZip}}+{{NameCountryISO3}}" target="_blank" style="color:#707070;text-decoration:none;margin-left:1px;">
+                        <span style="font-weight:bold;color:#707070;">Map it</span>
+                    </a>
                 </p>
             </td>
         </tr>
         <tr>
             <td colspan="2">
-                <p style="margin-top:10px; margin-bottom:5px;">{{{CommentsLong}}}</p>
-              {{#PostedDaysAgo}}
-              <p style="margin-top:0px; margin-bottom:25px;">Posted {{PostedDaysAgo}}</p>
-              {{/PostedDaysAgo}}
-
+                <p style="margin-top:10px; margin-bottom:0px;">{{{CommentsLong}}}</p>
+                {{#PostedDaysAgo}}
+                <p style="margin-top:10px; margin-bottom:0px;">Posted {{PostedDaysAgo}}</p>
+                {{/PostedDaysAgo}}
             </td>
         </tr>
+        <tr height="20"></tr>
     </tbody>
 </table>
 {{/Listings}}
@@ -151,7 +151,7 @@
     <tbody>
         <tr>
             <td width="120" align="left">
-                <img src="http://gimagesr.gabriels.net/RENO/ImageReader.aspx?IDListing=CRM&Option=O&ImageUrl={{PhotoUrl}}" width="100" height="100" alt="profile" />
+                <img src="http://gimagesr.gabriels.net/RENO/ImageReader.aspx?IDListing=CRM&Option=O&ImageUrl={{PhotoUrl}}"  alt="profile" width="100" height="100" />
             </td>
             <td valign="top">
               {{#Name}}
@@ -170,8 +170,9 @@
             </td>
         </tr>
     </tbody>
-</table>                                                            
-{{/Agent}}                                            </td>
+</table>
+{{/Agent}}
+                                            </td>
                                         </tr>
                                     </tbody>
                                 </table>
