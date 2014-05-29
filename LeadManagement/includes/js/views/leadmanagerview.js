@@ -251,7 +251,6 @@ define(["mustache", "uimanager", "api", "config", "backbone"], function (Mustach
         },
         setLeadRouting: function () {
             api.getLeadRouting(function (data) {
-                console.log(data);
                 var modal = UIManager.getModal(
                     "modal-lead-routing",
                     { "RoutingMode": 0 },
@@ -276,12 +275,10 @@ define(["mustache", "uimanager", "api", "config", "backbone"], function (Mustach
                     modal.find(".btn-submit").prop("disabled", true);
                 }
                 modal.modal("show");
-
             });
         },
         initLeadRouting: function () {
-            this.getAgentsWithCallback(function (agents) {
-
+            api.getAgents(function (agents) {
                 var modal = UIManager.loadModal('modal-lead-routing', { Agents: agents });
                 modal.find(".iButton-icons").iButton({
                     labelOn: "<i class='icon-ok'></i>",
@@ -453,7 +450,7 @@ define(["mustache", "uimanager", "api", "config", "backbone"], function (Mustach
         },
 
         loadAgentSelect: function () {
-            this.getAgentsWithCallback(function (agents) {
+            api.getAgents(function (agents) {
                 var r = '<select class="chzn-select">';
                 $.each(agents, function (ind, ele) {
                     r += '<option value="' + ele.Value + '">' + ele.Value + '</option>';
@@ -469,22 +466,10 @@ define(["mustache", "uimanager", "api", "config", "backbone"], function (Mustach
             UIManager.navigateTo("LeadDetail", { id: id });
         },
         initLeadAction: function () {
-            this.getAgentsWithCallback(function (agents) {
+            api.getAgents(function (agents) {
                 UIManager.loadModal('modal-reassign', { "title": "Reassign Leads", "agents": agents });
             });
             UIManager.loadModal('modal-lead', { "title": "Add Lead", "leadstatus": api.getLeadStatus() });
-        },
-        //TODO:function used before...
-        getAgentsWithCallback: function (callback) {
-            if (this.agents) {
-                callback(this.agents);
-            } else {
-                api.getAgents($.proxy(function (result) {
-                    this.agents = result;
-                    callback(this.agents);
-                }, this));
-            }
-
         },
         makeCall: function (e) {
             var phone = $(e.target).data("phone");

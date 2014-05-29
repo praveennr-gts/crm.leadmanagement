@@ -17,7 +17,6 @@
 
         initialize: function (options) {
             this.render(options);
-            this.agents = [];
         },
 
         render: function (options) {
@@ -241,7 +240,7 @@
         },
 
         loadAgentSelect: function () {
-            this.getAgentsWithCallback(function (agents) {
+            api.getAgents(function (agents) {
                 var r = '<select class="chzn-select">';
                 $.each(agents, function (ind, ele) {
                     r += '<option value="' + ele.Value + '">' + ele.Value + '</option>';
@@ -256,21 +255,8 @@
             var id = $(e.target).data("id");
             UIManager.navigateTo("CustomerDetail", { id: id });
         },
-
-        getAgentsWithCallback: function (callback) {
-            if (this.agents) {
-                callback(this.agents);
-            } else {
-                api.getAgents($.proxy(function (result) {
-                    this.agents = result;
-                    callback(this.agents);
-                }, this));
-            }
-
-        },
-
         initLeadAction: function () {
-            this.getAgentsWithCallback(function (agents) {
+            api.getAgents(function (agents) {
                 UIManager.loadModal('modal-reassign', { "title": "Reassign Leads", "agents": agents });
             });
             UIManager.loadModal('modal-lead', { "title": "Add Customer", "leadstatus": api.getLeadStatus(2), "hideLeadType": true });
