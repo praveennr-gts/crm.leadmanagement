@@ -7,10 +7,10 @@
           </div>
 
             <div class="modal-body">
-                <form id="leadRouting" >
+                <form id="leadRouting" class="form-horizontal fill-up separate-sections">
                     <div class ="row">
                         <div class="col-lg-6">
-                            <div id="activeStatus" class="clearfix">
+                            <div id="activeStatus">
                                 <label class="clearfix">Enabled:</label>
                                 <input class='iButton-icons' type='checkbox' name="Active"/>
                             </div>
@@ -25,21 +25,21 @@
                         </div>
                     </div>
              
-				
-                <div class="divider"><span></span></div>
+			
                   <div class ="row">
                       <div class="col-lg-6">
                           <div class="form-group">
                               <label>Add agents to routing agent list:</label>
-                              <input type="text" class="autocomplete-agents clearfix" value="" allowdefault="false"  />
-                              <button type="button" class="btn btn-blue" id="btnAddAgent">Add</button>
-                              <div id="suggestBox"></div>
+                              <label>Filter:</label> <input type="text" id="filter" />
+							  <ul class="source" style="list-style-type: none;  width: 200px; height: 400px; overflow: auto;">
+							  {{#Agents}}<li data-id="{{Key}}">{{Value}}</li>{{/Agents}}
+							  </ul>
                           </div>
                       </div>
 					  <div class="col-lg-6">
                           <div class="form-group">
                               <label>Routing Agent List:</label>
-                              <ul class="sortable" id="routingAgents" ></ul>
+                              <ul class="routing" id="routingAgents" style="list-style-type: none; margin: 5px; padding: 10px; font-size: 1.2em; width: 220px; background-color: lightgoldenrodyellow"></ul>
                           </div>
                       </div>
                   </div>

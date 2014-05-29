@@ -254,43 +254,35 @@ define(["mustache", "uimanager", "api", "config", "backbone"], function (Mustach
                 console.log(data);
                 var modal = UIManager.getModal(
                     "modal-lead-routing",
-                    {},
+                    { "RoutingMode": 0 },
                     function (formData, modalComplete) {
                         var arrAgentNames = $('#routingAgents li').map(function (i, el) {
                             return $(el).text();
                         }).get();
-                        //console.log(arrAgentNames.join(","));
                         var params = $.extend({}, { "RoutingAgentList": arrAgentNames.join(",") }, formData);
                         api.updateLeadRouting(params, function (result) {
                             modalComplete(result);
                         });
-                    }).modal("show");
-                modal.find(".btn-submit").prop("disabled", true);
+                    });
+                var sourceListItems = modal.find("ul.source li");
+                var routingList = modal.find("#routingAgents");
+                routingList.empty();
+                $.each(data.Agents, function (ind, agentinfo) {
+                    var ele = $("<li/>").data("id", agentinfo.AgentId).text(agentinfo.AgentName);
+                    routingList.append(ele);
+                    sourceListItems.parent().find("li[data-id='" + agentinfo.AgentId + "']").remove();
+                });
+                if (data.Agents.length == 0) {
+                    modal.find(".btn-submit").prop("disabled", true);
+                }
+                modal.modal("show");
 
             });
         },
         initLeadRouting: function () {
             this.getAgentsWithCallback(function (agents) {
 
-                var modal = UIManager.loadModal('modal-lead-routing');
-                modal.find("#btnAddAgent").prop("disabled", true);
-
-                modal.on("click", "#btnAddAgent", function (e) {
-                    console.log(modal.find(".autocomplete-agents").val());
-                    var ele = $("<li/>").html(modal.find(".autocomplete-agents").val());
-                    ele.append("<a href='javascript:void(0)' class='remove'><icon class='icon-remove'/></a>");
-                    modal.find(".sortable").append(ele);
-                    modal.find(".autocomplete-agents").val(null);
-                    modal.find("#btnAddAgent").prop("disabled", true);
-                    modal.find(".btn-submit").prop("disabled", false);
-                });
-
-                modal.on("click", ".remove", function (e) {
-                    if ($(this).closest('li').siblings().length == 0)
-                        modal.find(".btn-submit").prop("disabled", true);
-                    $(this).closest('li').remove();
-                });
-
+                var modal = UIManager.loadModal('modal-lead-routing', { Agents: agents });
                 modal.find(".iButton-icons").iButton({
                     labelOn: "<i class='icon-ok'></i>",
                     labelOff: "<i class='icon-remove'></i>",
@@ -300,17 +292,34 @@ define(["mustache", "uimanager", "api", "config", "backbone"], function (Mustach
                         $input.val($input.is(":checked") ? true : false);
                     }
                 });
-                var source = $.map(agents, function (val, ind) {
-                    return { label: val.Value, value: val.Value, id: val.Key };
+                $('#filter').keyup(function () {
+                    var valThis = $(this).val();
+                    $('.source>li').each(function () {
+                        var text = $(this).text().toLowerCase();
+                        //TODO: COMMENTS if we want to start with the name then 
+                        //(text.indexOf(valThis) == 0) ? $(this).show() : $(this).hide();
+                        (text.indexOf(valThis.toLowerCase()) > -1) ? $(this).show() : $(this).hide();
+                    });
                 });
-                modal.find(".autocomplete-agents").autocomplete({
-                    source: source,
-                    select: function (e, ui) {
-                        modal.find("#btnAddAgent").prop("disabled", false);
+                modal.find("ul.source").sortable({
+                    connectWith: "ul.routing",
+                    dropOnEmpty: true
+                });
+
+                //TODO: COMMENTS doesn't look that it uniforms the select...
+                //console.log(modal.find(".uniform"));
+                modal.find(".uniform").uniform();
+                modal.find("ul.routing").sortable({
+                    connectWith: "ul.source",
+                    receive: function (event, ui) {
+                        modal.find(".btn-submit").prop("disabled", false);
                     },
-                    appendTo: "#suggestBox"
+                    remove: function (event, ui) {
+                        if ($(event.target).find("li").length == 0)
+                            modal.find(".btn-submit").prop("disabled", true);
+                    },
+                    dropOnEmpty: true
                 });
-                modal.find(".sortable").sortable();
             });
 
         },

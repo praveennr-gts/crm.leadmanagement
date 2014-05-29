@@ -253,7 +253,28 @@ namespace Gabriels.CRM.LeadManagement
        #region LeadRouting
        public static LeadRouting GetLeadRouting(int IdAccount, int IdAccountGroup)
        {
-           return new LeadRouting();
+           LeadRouting lrouting = new LeadRouting(); 
+           SqlParameter[] parameters = new SqlParameter[]
+                                           {
+                                               new SqlParameter("@IdAccountGroup", IdAccountGroup),
+                                               new SqlParameter("@IdAccount", IdAccount)
+                                           };
+           try
+           {
+               DataSet leadRouting = DbHelperSQL.RunProcedure("usp_CRM_GetLeadRoutingConfiguration", parameters, "LeadRouting");
+               if (leadRouting != null)
+               {
+                  lrouting =  new LeadRouting(leadRouting.Tables[0].Rows[0]);
+               }
+
+           }
+           catch (Exception ex)
+           {
+               ExceptionLogger.LogException(new CRMException(String.Format("CRM Broker Retrieving LeadRoutingSettings for {0}-{1} Error ", IdAccountGroup, IdAccount), ex));
+
+           }
+
+           return lrouting;
        }
        public static bool UpdateLeadRouting(int IdAccountGroup, 
                                             int IdAccount, 

@@ -130,7 +130,7 @@ namespace Gabriels.CRM.LeadManagement
         public LeadRouting()
         {
             RoutingAgentList = new List<string>();
-            Active = false;
+            Active = true;
             RoutingMode = 0;
             Agents = new List<AgentInfo>();
         }
@@ -138,7 +138,7 @@ namespace Gabriels.CRM.LeadManagement
         {
             string list = Convert.ToString(Record["RoutingAgentList"]);
             RoutingAgentList = String.IsNullOrEmpty(list) ? new List<string>() : new List<string>(list.Split(','));
-            Active = Convert.ToBoolean(Record["Active"]);
+            Active = Convert.ToChar(Record["Active"]) != 'N';
             RoutingMode = Convert.ToInt32(Record["RoutingMode"]);
             Agents = new List<AgentInfo>();
         }
