@@ -121,8 +121,7 @@
                     UIManager.promptResult(oResult, "drip email");
                     wizard.reset();
                     wizard.hide();
-                    console.log("callback");
-                    callback();
+                    if (callback) callback();
                 });
             });
 
