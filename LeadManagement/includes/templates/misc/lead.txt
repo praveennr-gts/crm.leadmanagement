@@ -4,7 +4,7 @@
         <span class="title">Lead Details</span>
     </div>
     <div class="box-content">
-        <div id="detailLead">
+        <div id="detailLead" data-id="{{IdLead}}">
             <table cellpadding="0" cellspacing="0" border="0" class="dataTable">
                 <tbody>
                     <tr>

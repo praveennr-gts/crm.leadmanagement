@@ -14,7 +14,7 @@
                 recipient: null,
                 comments: null,
                 title: "Drip Email",
-                type:0
+                type: 0
 
             }, defaults);
 
@@ -76,7 +76,7 @@
             }
             return ind;
         }
-        function initDripEmailWizard() {
+        function initDripEmailWizard(callback) {
 
             var wizardModal = UIManager.loadWizard("wizard-drip-email", wizardContext);
             wizardContext = $.extend({}, wizardDefaults, wizardContext);
@@ -109,7 +109,7 @@
                     data = $.extend(data, { "idlistings": idlistings.join(",") });
                 }
 
-                api.emailLeads($.extend({"type":wizardDefaults.type}, data), function (oResult) {
+                api.emailLeads($.extend({ "type": wizardDefaults.type }, data), function (oResult) {
                     if (oResult.Status) {
                         wizard.submitSuccess();
                         wizard.hideButtons();
@@ -119,9 +119,10 @@
                         wizard.hideButtons();
                     }
                     UIManager.promptResult(oResult, "drip email");
-
                     wizard.reset();
                     wizard.hide();
+                    console.log("callback");
+                    callback();
                 });
             });
 
@@ -278,7 +279,7 @@
                         "title": arrTitle[recipientType],
                         "templates": selectedTemplate,
                         "message": message,
-                        "type":wizardModal.Type
+                        "type": wizardModal.Type
                     }
                 }));
             });

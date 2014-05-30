@@ -4,7 +4,6 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
 
         initialize: function (options) {
             this.leadContext = null;
-            this.LeadStatusLookup = {};
             this.CustomerStatusLookup = {};
             this.idLead = options.id;
             this.initLeadAction();
@@ -101,20 +100,20 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
                     $.each(result, function (ind, template) {
                         tempTemplates.push({ "id": template.IdEmailTemplate, "name": template.Name });
                     });
-                    
+
                     this.wizardDripEmail = new dripEmail(
                                             { recipientType: "lead",
                                                 recipient: this.idLead,
                                                 templates: tempTemplates,
                                                 type: EmailTemplateTypeEnum.CUSTOMIZED,
-                                                comments: "you can change comments or we can add logic to take the body from each template - will require changes in the wizard logic..."
+                                                comments: "-- If your custom template contains MESSAGE token the text in this box will be appended as a note to the template -- "
                                             });
-                   this.wizardDripEmail.showWizard();
+                    this.wizardDripEmail.showWizard(this.loadLeadData);
                 }, this));
             else {
-                this.wizardDripEmail.showWizard();
+                this.wizardDripEmail.showWizard(this.loadLeadData);
             }
-            
+
         },
 
         initContactGroups: function () {
@@ -266,18 +265,20 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
             });
 
             //save in cache and return - one sync call will be made to get leadstatus
-            this.LeadStatusLookup = api.getLeadStatus();
             this.CustomerStatusLookup = api.getLeadStatus(2);
 
-            UIManager.loadModal('modal-lead', { "title": "Edit Details", "leadstatus": this.LeadStatusLookup });
+            UIManager.loadModal('modal-lead', { "title": "Edit Details", "leadstatus": api.getLeadStatus() });
 
         },
 
         loadLeadData: function () {
-            api.getLeadDetail(this.idLead, $.proxy(function (result) {
+            //TODO:COMMENTS as the function is now being called back from wizard we need to find another way to pass idlead
+            var id = $("#detailLead").data("id");
+            var idLead = this.idLead || id;
+            api.getLeadDetail(idLead, $.proxy(function (result) {
                 this.leadContext = result;
                 if (result.LeadStatus) {
-                    result.LeadStatus = getKeyByValue(this.LeadStatusLookup, result.LeadStatus);
+                    result.LeadStatus = getKeyByValue(api.getLeadStatus(), result.LeadStatus);
                 }
                 if (result.LeadType) {
                     result.LeadType = getKeyByValue(api.getLeadType(), result.LeadType);
@@ -379,7 +380,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
             var email = this.leadContext.Email;
             var phone = this.leadContext.Phone;
             var lastActive = this.leadContext.LastActive;
-            var leadStatus = getValueByKey(this.LeadStatusLookup, this.leadContext.LeadStatus);
+            var leadStatus = getValueByKey(api.getLeadStatus(), this.leadContext.LeadStatus);
             //console.log("leadstatus : " + leadStatus);
             var me = this;
             var modal = UIManager.getModal(

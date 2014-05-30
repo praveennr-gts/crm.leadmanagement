@@ -131,9 +131,11 @@ namespace LeadManagement.Includes.ajax
 
                         renderData.Add("Agent", curLoginUserDetails);
                         string message = "";
+                        var templateName = "";
                         if (ActionParameters.GetInt("type") == 10)
                         {
                             string template = arrTemplate[ActionParameters.GetInt("idtemplate")];
+                            templateName = String.Format("{0}-{1}", "Listings", arrTemplateName[ActionParameters.GetInt("idtemplate")]);
                             message =
                             Nustache.Core.Render.FileToString(
                                 System.Web.HttpContext.Current.Server.MapPath("~/InternalTemplates/" + template),
@@ -143,8 +145,10 @@ namespace LeadManagement.Includes.ajax
                         {
                             //1. get the template by id
                             Template dbtemplate = curLoginUser.GetTemplate(ActionParameters.GetInt("idtemplate"));
-                            if (dbtemplate!=null)
+                           
+                            if (dbtemplate != null)
                             {
+                                templateName = String.Format("{0}-{1}", "Customized", dbtemplate.Name); 
                                 message = Nustache.Core.Render.StringToString(dbtemplate.Body, renderData);
                             }
                             
@@ -163,7 +167,7 @@ namespace LeadManagement.Includes.ajax
                         if (doSendEmail)
                         {
                             string activityComments = String.Format("Template:{0} -- Listings:{1} -- Message: {2}",
-                                                                    ActionParameters.GetInt("idtemplate").ToString(),
+                                                                    templateName,
                                                                     ActionParameters.GetString("idlistings"),
                                                                     ActionParameters.GetString("comments"));
                             SendEmail(message, recipients, activityComments, AddActivity);
