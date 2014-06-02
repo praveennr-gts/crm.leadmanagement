@@ -42,6 +42,12 @@ namespace Gabriels.CRM.LeadService
         public string IdRecord { get; set; }
 
         /// <summary>
+        /// The IdRecord (can be IdListing, IdAgent or IdBroker depending from where the lead was sent)
+        /// </summary>
+        public string PropertyThumbnail { get; set; }
+
+
+        /// <summary>
         /// Agent, Listing, Broker
         /// </summary>
         public RecordType RecordType { get; set; }
@@ -138,6 +144,7 @@ namespace Gabriels.CRM.LeadService
                 EndecaUtility.SetConnection(IdWebsite);
                 Dictionary<string, string> eneRecord = EndecaUtility.GetRecord(data[RequestKeys.IdRecord]);
                 Title = GetTitle(eneRecord);
+                PropertyThumbnail = GetPropertyThumbnail(eneRecord);
 
                 EneContactId = ContactIdAgent = (data[RequestKeys.ContactAgentId].Contains("^")) ? data[RequestKeys.ContactAgentId].Split('^')[0] : data[RequestKeys.ContactAgentId];
                 ContactIdAgent = RemoveSiteAndRecordTypePrefix(ContactIdAgent);
@@ -228,6 +235,10 @@ namespace Gabriels.CRM.LeadService
             titleParts.RemoveAll(String.IsNullOrEmpty);
 
             return string.Join(", ", titleParts);
+        }
+        private string GetPropertyThumbnail(Dictionary<string, string> Rec)
+        {
+            return Rec.ContainsKey("PropertyThumbnail") ? Convert.ToString(Rec["PropertyThumbnail"]) : "";
         }
         private string SetContactDateTime(System.Collections.Specialized.NameValueCollection Data, string TimeDilimeter, string DateTimeDilimeter)
         {

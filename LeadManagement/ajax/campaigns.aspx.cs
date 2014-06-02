@@ -67,32 +67,61 @@ namespace LeadManagement.Includes.ajax
                     {
                         int id = ActionParameters.GetInt("idcampaign");
                         Campaign campaign = curLoginUser.GetCampaign(ActionParameters.GetInt("idcampaign"));
-                        if(campaign.Valid )
+                        if (campaign.Valid)
                         {
                             DataRowCollection data = CampaignController.GetCampaignEmails(id);
                             List<Object> campaignEmails = new List<object>();
-                            foreach(DataRow dr in data)
+                            List<DataRow> lstRows = data.OfType<DataRow>().ToList();
+                            List<int> ids =
+                                lstRows.Select(Row => Convert.ToInt32(Row["IdCampaignEmail"])).Distinct().ToList();
+                            
+                            
+                            foreach(int i in ids)
                             {
-                                List<Listing> listings = new List<Listing>();
-                                List<object> records = new List<object>();
-                                if(dr.Table.Columns.Contains("IdRecords"))
-                                {
-                                    listings = curLoginUser.GetListingsByIds(Convert.ToString(dr["IdRecords"]));
-                                    records.AddRange(listings.Select(L => new {IdRecord = L.IdListing, Address = L.AddressDisplay, SEOUrl = L.SeoURL, Thumbnail = L.PropertyThumbnail}).Cast<object>());
-                                }
-
-
-                                var campaignEmail = new
-                                {
-                                    DateCreated = dr.Table.Columns.Contains("DateCreated")? Convert.ToString(dr["DateCreated"]):"",
-                                    IdRecords = dr.Table.Columns.Contains("IdRecords") ? Convert.ToString(dr["IdRecords"]) : "",
-                                    Status = dr.Table.Columns.Contains("ValidationStatus") ? Enum.GetName(typeof(ValidationStatus), Convert.ToInt32(dr["ValidationStatus"])) : "",
-                                    DateValidated = dr.Table.Columns.Contains("DateValidated") ? Convert.ToString(dr["DateValidated"]) : "",
-                                    ValidationGuid = dr.Table.Columns.Contains("ValidationGuid") ? Convert.ToString(dr["ValidationGuid"]) : "",
-                                    Listings = records.ToArray()
-                                    
-                                };
+                                List<DataRow> rows = lstRows.Where(R => Convert.ToInt32(R["IdCampaignEmail"]) == i).ToList();
                                 
+                                var campaignEmail = new
+                                                   {
+                                                       IdCampaignEmail = i,
+                                                       DateCreated =
+                                                           rows[0].Table.Columns.Contains("DateCreated")
+                                                               ? Convert.ToString(rows[0]["DateCreated"])
+                                                               : "",
+                                                       IdRecords =
+                                                           rows[0].Table.Columns.Contains("IdRecords")
+                                                               ? Convert.ToString(rows[0]["IdRecords"])
+                                                               : "",
+                                                       Status =
+                                                           rows[0].Table.Columns.Contains("ValidationStatus")
+                                                               ? Enum.GetName(typeof (ValidationStatus),
+                                                                              Convert.ToInt32(
+                                                                                  rows[0]["ValidationStatus"]))
+                                                               : "",
+                                                       DateValidated =
+                                                           rows[0].Table.Columns.Contains("DateValidated")
+                                                               ? Convert.ToString(rows[0]["DateValidated"])
+                                                               : "",
+                                                       ValidationGuid =
+                                                           rows[0].Table.Columns.Contains("ValidationGuid")
+                                                               ? Convert.ToString(rows[0]["ValidationGuid"])
+                                                               : "",
+                                                       Listings = new List<object>()
+
+                                                   };
+
+                                var listing =
+                                    rows.Select(
+                                        L =>
+                                        new
+                                            {
+                                                IdRecord = Convert.ToString(L["IdRecord"]),
+                                                Title = Convert.ToString(L["Title"]),
+                                                SEOUrl =
+                                            String.Format("http://{0}/id/{1}", curLoginUser.Website.WebsiteUrl,
+                                                          Convert.ToString(L["IdRecord"])),
+                                                Thumbnail = Convert.ToString(L["PropertyThumbnail"])
+                                            }).Cast<object>();
+                                campaignEmail.Listings.AddRange(listing);
                                 campaignEmails.Add(campaignEmail);
                             }
                             returnValue = LeadManagementHelper.Serialize(campaignEmails.ToArray());

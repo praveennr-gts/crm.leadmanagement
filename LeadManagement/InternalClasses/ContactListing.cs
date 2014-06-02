@@ -21,7 +21,7 @@ namespace Gabriels.CRM.LeadManagement
             RecordType = (RecordType) Convert.ToInt32(Record["RecordType"]);
             ReferrerUrl = Convert.ToString(Record["ReferrerUrl"]);
             Message = Convert.ToString(Record["Message"]);
-            PropertyThumbnail = "";
+            PropertyThumbnail = Convert.ToString(Record["PropertyThumbnail"]); ;
             switch (RecordType)
             {
                 case RecordType.Listing:
