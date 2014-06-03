@@ -187,6 +187,10 @@
 #myPortfolioUsers .datarow td:first-child .icon-star { color: #3D94C0; }
 #myPortfolioUsers .datarow .btn_convertToLead .icon-star { font-size: 16px; }
 
+#leadRouting .ibutton-label-off label, .ibutton-label-on label { font-size: 12px !important; }
+#leadRouting span.tag { cursor: move; float: none; }
+#leadRouting span.tag a { float: right; }
+
 
 /* Lead Detail */
 #toolBar.action-nav-normal .action-nav-button a { padding: 19px; min-height: 20px; }

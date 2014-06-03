@@ -249,77 +249,103 @@ define(["mustache", "uimanager", "api", "config", "backbone"], function (Mustach
                 }
             });
         },
+
         setLeadRouting: function () {
             api.getLeadRouting(function (data) {
                 var modal = UIManager.getModal(
                     "modal-lead-routing",
                     { "RoutingMode": 0 },
                     function (formData, modalComplete) {
-                        var arrAgentNames = $('#routingAgents li').map(function (i, el) {
-                            return $(el).text();
+                        var arrAgentNames = $('#routingAgents > span').map(function (i, el) {
+                            return $(el).find("span").text();
                         }).get();
                         var params = $.extend({}, { "RoutingAgentList": arrAgentNames.join(",") }, formData);
                         api.updateLeadRouting(params, function (result) {
                             modalComplete(result);
                         });
                     });
-                var sourceListItems = modal.find("ul.source li");
+                var sourceListItems = modal.find("div.source");
                 var routingList = modal.find("#routingAgents");
+                var agents = this.agents;
+                sourceListItems.html("<i class='icon-spinner icon-spin'></i>");
                 routingList.empty();
-                $.each(data.Agents, function (ind, agentinfo) {
-                    var ele = $("<li/>").data("id", agentinfo.AgentId).text(agentinfo.AgentName);
-                    routingList.append(ele);
-                    sourceListItems.parent().find("li[data-id='" + agentinfo.AgentId + "']").remove();
+                modal.find("#filter").val("");
+
+                var content = "";
+                $.each(agents, function (ind, agentinfo) {
+                    content += "<span data-id='" + agentinfo.Key + "' class='tag'><span>" + agentinfo.Value + "</span><a class='add' title='Adding tag'><i class='icon-circle-arrow-right'></i></a></span>";
                 });
+                sourceListItems.html(content);
+
+                $.each(data.Agents, function (ind, agentinfo) {
+                    var ele = "<span data-id='" + agentinfo.AgentId + "' class='tag'><span>" + agentinfo.AgentName + "</span><a class='remove' title='Removing tag'><i class='icon-remove-sign'></i></a></span>";
+                    routingList.append(ele);
+                    sourceListItems.find("span[data-id='" + agentinfo.AgentId + "']").remove();
+                });
+
                 if (data.Agents.length == 0) {
                     modal.find(".btn-submit").prop("disabled", true);
                 }
+
                 modal.modal("show");
             });
         },
+
         initLeadRouting: function () {
             api.getAgents(function (agents) {
                 var modal = UIManager.loadModal('modal-lead-routing', { Agents: agents });
+                this.agents = agents;
+
                 modal.find(".iButton-icons").iButton({
-                    labelOn: "<i class='icon-ok'></i>",
-                    labelOff: "<i class='icon-remove'></i>",
-                    handleWidth: 30,
-                    checkboxClass: 'icheckbox_flat-aero',
                     change: function ($input) {
                         $input.val($input.is(":checked") ? true : false);
                     }
                 });
                 $('#filter').keyup(function () {
                     var valThis = $(this).val();
-                    $('.source>li').each(function () {
+                    $('.source>span').each(function () {
                         var text = $(this).text().toLowerCase();
                         //TODO: COMMENTS if we want to start with the name then 
                         //(text.indexOf(valThis) == 0) ? $(this).show() : $(this).hide();
                         (text.indexOf(valThis.toLowerCase()) > -1) ? $(this).show() : $(this).hide();
                     });
                 });
-                modal.find("ul.source").sortable({
-                    connectWith: "ul.routing",
-                    dropOnEmpty: true
+                modal.find("div.source").sortable({
+                    connectWith: "div.routing",
+                    dropOnEmpty: true,
+                    update: function (event, ui) {
+                        ui.item.find("a").replaceWith("<a class='add' title='Adding tag'><i class='icon-circle-arrow-right'></i></a>");
+                    }
                 });
 
                 //TODO: COMMENTS doesn't look that it uniforms the select...
                 //console.log(modal.find(".uniform"));
-                modal.find(".uniform").uniform();
-                modal.find("ul.routing").sortable({
-                    connectWith: "ul.source",
+                //modal.find(".uniform").uniform();
+                modal.find("div.routing").sortable({
+                    connectWith: "div.source",
                     receive: function (event, ui) {
                         modal.find(".btn-submit").prop("disabled", false);
                     },
                     remove: function (event, ui) {
-                        if ($(event.target).find("li").length == 0)
+                        if ($(event.target).children("span").length == 0)
                             modal.find(".btn-submit").prop("disabled", true);
+                    },
+                    update: function (event, ui) {
+                        ui.item.find("a").replaceWith("<a class='remove' title='Removing tag'><i class='icon-remove-sign'></i></a>");
                     },
                     dropOnEmpty: true
                 });
             });
 
+            $(document).on('click', ".add", function () {
+                $(this).removeClass("add").addClass("remove").find("i").removeClass("icon-circle-arrow-right").addClass("icon-remove-sign").end().parent(".tag").appendTo("#routingAgents");
+            });
+
+            $(document).on('click', ".remove", function () {
+                $(this).removeClass("remove").addClass("add").find("i").removeClass("icon-remove-sign").addClass("icon-circle-arrow-right").end().parent(".tag").appendTo(".source");
+            });
         },
+
         loadPortfolioUsers: function (modal, offset) {
             //TODO: need to pass pagination calculation and use it in template
             api.getPortfolioUsers({ recordoffset: offset }, function (result) {
