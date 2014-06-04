@@ -28,9 +28,9 @@
                     <div class ="row">
                         <div class="col-lg-6">
                             <div class="form-group">
-                                <label>Add agents to routing agent list:<span style="font-size:10px;display:inline-block;">(Filter by name or drag and drop)</span></label>
-                                <input type="text" id="filter" style="margin-bottom:5px" />
-							    <div class="source tagsinput" style="max-height:250px;overflow:auto;">
+                                <label>Add agents to routing agent list:<span class="search">(Search by name, then drag and drop or click to add)</span></label>
+                                <input type="text" id="filter" />
+							    <div class="source tagsinput">
 							        <!--{{#Agents}}
                                     <span data-id="{{Key}}" class="tag">
                                         <span>{{Value}}</span>
