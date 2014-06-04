@@ -54,7 +54,10 @@ namespace Gabriels.CRM.LeadManagement
             LeadRouting lRouting = LeadController.GetLeadRouting(IdAccount, IdAccountGroup);
             if (lRouting.RoutingAgentList.Count > 0)
             {
-                lRouting.Agents = this.Agents.Where(A => lRouting.RoutingAgentList.Contains(A.AgentId)).ToList();
+                foreach(string id in lRouting.RoutingAgentList)
+                {
+                    lRouting.Agents.Add(Agents.FirstOrDefault(A => id == A.AgentId));
+                }
             }
             return lRouting;
         }

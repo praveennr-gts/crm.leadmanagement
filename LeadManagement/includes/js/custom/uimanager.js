@@ -109,8 +109,10 @@
     UIManager.subview = null;
 
     UIManager.navigateTo = function (view, params) {
+        
         params = params || {};
-
+        //first make sure to remove all temp values cashed for view
+        api.resetViewCache();
         if (isMobile) {
             view = view + "view";
             // required for mobile, as it is case sensitive.

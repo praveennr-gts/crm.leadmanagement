@@ -7,6 +7,17 @@ define(['config'], function (config) {
     var userDetail = null;
     var cache = {};
 
+    //these methods are used to cache view level variables that will be cleared when user navigates to a different view/page
+    api.setViewCache = function (key, value) {
+        cache[key] = value;
+    };
+    api.resetViewCache = function () {
+        cache = {};
+    };
+    api.getViewCache = function (key) {
+        return cache[key];
+    };
+    //
     api.updatePushNotification = function (platform, id, register) {
         var params = { "platform": platform, "idregistration": id };
         apiRequest("/ajax/mobile.aspx",

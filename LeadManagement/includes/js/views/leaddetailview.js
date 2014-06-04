@@ -3,9 +3,9 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
         el: "#mainContentView",
 
         initialize: function (options) {
-            this.leadContext = null;
-            this.CustomerStatusLookup = {};
-            this.idLead = options.id;
+            api.setViewCache("leadContext", null);
+            api.setViewCache("CustomerStatusLookup", {});
+            api.setViewCache("idLead", options.id);
             this.initLeadAction();
             this.initContactGroups();
             this.render(options);
@@ -67,11 +67,11 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
         convertToCustomer: function () {
             //we will update the lead status to convert to customer
             //and redirect to customer detail page
-            var idLead = this.idLead;
-            var status = getValueByKey(this.CustomerStatusLookup, "Active Customer");
-            var name = this.leadContext.Name;
-            var email = this.leadContext.Email;
-            var phone = this.leadContext.Phone;
+            var idLead = api.getViewCache("idLead") ;
+            var status = getValueByKey(api.getViewCache("CustomerStatusLookup"), "Active Customer");
+            var name = api.getViewCache("leadContext").Name;
+            var email = api.getViewCache("leadContext").Email;
+            var phone = api.getViewCache("leadContext").Phone;
 
             modal = UIManager.loadModal('modal-convert-customer', { "title": "Convert To Customer" }, {}, function (formData, modalComplete) {
                 api.updateLead(idLead,
@@ -103,15 +103,15 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
 
                     this.wizardDripEmail = new dripEmail(
                                             { recipientType: "lead",
-                                                recipient: this.idLead,
+                                                recipient: api.getViewCache("idLead"),
                                                 templates: tempTemplates,
                                                 type: EmailTemplateTypeEnum.CUSTOMIZED,
                                                 comments: "-- If your custom template contains MESSAGE token the text in this box will be appended as a note to the template -- "
                                             });
-                    this.wizardDripEmail.showWizard(this.loadLeadData);
+                                            this.wizardDripEmail.showWizard({ callback: this.loadLeadData });
                 }, this));
             else {
-                this.wizardDripEmail.showWizard(this.loadLeadData);
+                this.wizardDripEmail.showWizard({ callback: this.loadLeadData });
             }
 
         },
@@ -127,7 +127,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
         processContact: function () {
             var loadLeadData = $.proxy(this.loadLeadData, this);
             var getContactInfo = $.proxy(this.getContactInfo, this);
-            var idParentContact = this.leadContext.IdContact;
+            var idParentContact = api.getViewCache("leadContext").IdContact;
             var modal = UIManager.getModal(
                 'modal-contact',
                 { "Name": "", "Email": "", "Phone": "", "IdContactGroup": 0, "title": "Add Contact" },
@@ -232,9 +232,9 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
         },
 
         makeCall: function () {
-            var phone = this.leadContext.Phone;
-            var idLead = this.idLead;
-            var idAgent = this.leadContext.IdAgent;
+            var phone = api.getViewCache("leadContext").Phone;
+            var idLead = api.getViewCache("idLead");
+            var idAgent = api.getViewCache("leadContext").IdAgent;
             var me = this;
 
             api.logCall(idLead, idAgent, function (result) {
@@ -245,17 +245,16 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
         },
 
         deleteLead: function () {
-            modal = UIManager.loadModal('modal-delete-lead', { "title": "Delete Lead", idcontact: this.leadContext.IdContact }, {},
-                $.proxy(function (formData, modalComplete) {
-                    api.deleteLead($.extend({}, formData, { idlead: this.idLead }), function (result) {
+            modal = UIManager.loadModal('modal-delete-lead', { "title": "Delete Lead", idcontact: api.getViewCache("leadContext").IdContact }, {},
+                function (formData, modalComplete) {
+                    api.deleteLead($.extend({}, formData, { idlead: api.setViewCache("idLead") }), function (result) {
                         modalComplete(result);
                         if (result.Status) {
                             //TODO: is it ok to use setTimeout in the view?
                             setTimeout(function () { UIManager.navigateTo("leadmanager"); }, 500);
                         }
                     });
-                }, this)
-                );
+                });
             modal.modal("show");
         },
 
@@ -265,7 +264,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
             });
 
             //save in cache and return - one sync call will be made to get leadstatus
-            this.CustomerStatusLookup = api.getLeadStatus(2);
+            api.setViewCache("CustomerStatusLookup", api.getLeadStatus(2));
 
             UIManager.loadModal('modal-lead', { "title": "Edit Details", "leadstatus": api.getLeadStatus() });
 
@@ -273,10 +272,9 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
 
         loadLeadData: function () {
             //TODO:COMMENTS as the function is now being called back from wizard we need to find another way to pass idlead
-            var id = $("#detailLead").data("id");
-            var idLead = this.idLead || id;
-            api.getLeadDetail(idLead, $.proxy(function (result) {
-                this.leadContext = result;
+            var idLead = api.getViewCache("idLead");
+            api.getLeadDetail(idLead, function (result) {
+                api.setViewCache("leadContext", result);
                 if (result.LeadStatus) {
                     result.LeadStatus = getKeyByValue(api.getLeadStatus(), result.LeadStatus);
                 }
@@ -331,7 +329,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
                     var leadhtml = UIManager.getTemplate({ path: "misc/", template: "lead", data: result });
                     $("#dataLead").html(leadhtml).find(".tip").tooltip();
 
-                    UIManager.loadModal('modal-add-contact', { "title": "Add To PhoneBook", "name": this.leadContext.Name, "phone": this.leadContext.Phone, "email": this.leadContext.Email });
+                    UIManager.loadModal('modal-add-contact', { "title": "Add To PhoneBook", "name": api.getViewCache("leadContext").Name, "phone": api.getViewCache("leadContext").Phone, "email": api.getViewCache("leadContext").Email });
 
                     /* draw lead activity chart */
                     if ($("#leadChart").length > 0) {
@@ -372,15 +370,15 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
                     $("#dataLead").html("Invalid Lead");
                 }
 
-            }, this));
+            });
         },
 
         processLead: function () {
-            var name = this.leadContext.Name;
-            var email = this.leadContext.Email;
-            var phone = this.leadContext.Phone;
-            var lastActive = this.leadContext.LastActive;
-            var leadStatus = getValueByKey(api.getLeadStatus(), this.leadContext.LeadStatus);
+            var name = api.getViewCache("leadContext").Name;
+            var email = api.getViewCache("leadContext").Email;
+            var phone = api.getViewCache("leadContext").Phone;
+            var lastActive = api.getViewCache("leadContext").LastActive;
+            var leadStatus = getValueByKey(api.getLeadStatus(), api.getViewCache("leadContext").LeadStatus);
             //console.log("leadstatus : " + leadStatus);
             var me = this;
             var modal = UIManager.getModal(
@@ -397,7 +395,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
         },
 
         addToContacts: function () {
-            var params = { "name": this.leadContext.Name, "phone": this.leadContext.Phone, "email": this.leadContext.Email };
+            var params = { "name": api.getViewCache("leadContext").Name, "phone": api.getViewCache("leadContext").Phone, "email": api.getViewCache("leadContext").Email };
             modal = UIManager.getModal("modal-add-contact");
             modal.modal("show");
             modal.on("click.modalManager", ".btn-submit", function () {
@@ -410,8 +408,8 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
             var context = {};
             var modal = null;
             var activitytype = $(e.target).closest(".activity").data("type");
-            var idLead = this.idLead;
-            var idAgent = this.leadContext.IdAgent;
+            var idLead =api.getViewCache("idLead");
+            var idAgent = api.getViewCache("leadContext").IdAgent;
             var me = this;
 
             switch (activitytype) {
@@ -431,10 +429,9 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
                     break;
                 default:
                     context = { title: 'Add Activity', commentsLabel: "Comments", showActivityTypeDropdown: true };
-                    if (this.leadContext.ChildContacts.length > 0) {
-                        context = $.extend(context, { childContacts: this.leadContext.ChildContacts, showChildContacts: true });
+                    if (api.getViewCache("leadContext").ChildContacts.length > 0) {
+                        context = $.extend(context, { childContacts: api.getViewCache("leadContext").ChildContacts, showChildContacts: true });
                     }
-
                     break;
             }
             modal = modal || UIManager.loadModal(

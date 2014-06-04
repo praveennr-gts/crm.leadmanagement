@@ -257,7 +257,7 @@ define(["mustache", "uimanager", "api", "config", "backbone"], function (Mustach
                     { "RoutingMode": 0 },
                     function (formData, modalComplete) {
                         var arrAgentNames = $('#routingAgents > span').map(function (i, el) {
-                            return $(el).find("span").text();
+                            return $(el).data("id");
                         }).get();
                         var params = $.extend({}, { "RoutingAgentList": arrAgentNames.join(",") }, formData);
                         api.updateLeadRouting(params, function (result) {

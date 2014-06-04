@@ -514,14 +514,12 @@ namespace Gabriels.CRM.LeadManagement
                         if(this.UserType == UserType.Broker)
                         {
                             List<string> listIds = new List<string>(Parameters.GetString("RoutingAgentList").Split(','));
-                            //TODO: question if we need to worry about adding same agents ??
-                            var a = this.Agents.Where(A => listIds.Contains(A.AgentName)).ToList().Select(A => A.AgentId).Distinct().ToArray();
-                            if(a.Length > 0)
+                            if (listIds.Count > 0)
                             {
                                 status = LeadController.UpdateLeadRouting(this.IdAccountGroup, this.IdAccount,
                                 (Parameters.Exists("Active") && Parameters.GetBool("Active")),
                                                                   Parameters.GetInt("RoutingMode"),
-                                                                   String.Join(",", a), DateTime.Now);
+                                                                   String.Join(",", listIds), DateTime.Now);
                             }
                         }
                         return new ProcessActionResult { Status = status, Message = (status) ? "Success updating lead routing" : "Error updating lead routing" };

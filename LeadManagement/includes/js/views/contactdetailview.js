@@ -1,10 +1,10 @@
-﻿define(["mustache", "uimanager", "api",  "backbone"], function (Mustache, UIManager, api ) {
+﻿define(["mustache", "uimanager", "api", "backbone"], function (Mustache, UIManager, api) {
     return Backbone.View.extend({
         el: "#mainContentView",
 
         initialize: function (options) {
-            this.contactContext = null;
-            this.idContact = options.id;
+            api.setViewCache("contactContext", null);
+            api.setViewCache("idContact", options.id);
             this.render(options);
         },
 
@@ -60,7 +60,7 @@
         },
 
         deleteContact: function () {
-            var params = $.extend({}, { idcontact: this.idContact });
+            var params = $.extend({}, { idcontact: api.getViewCache("idContact")});
             var modal = UIManager.loadModal('modal-delete-contact', { "title": "Delete Contact" }, {},
                 function (formData, modalComplete) {
                     api.deleteContact(params, function (result) {
@@ -75,9 +75,9 @@
         },
 
         loadContactData: function () {
-            api.getContact({ idcontact: this.idContact }, $.proxy(function (result) {
+            api.getContact({ idcontact: api.getViewCache("idContact") },function (result) {
                 //we keep the original data for lookup
-                this.contactContext = result;
+                api.setViewCache("contactContext", result);
                 var extraInfo = [];
                 if (result.ExtraInfo)
                     extraInfo = JSON.parse(result.ExtraInfo);
@@ -127,20 +127,20 @@
                 var contacthtml = UIManager.getTemplate({ path: "misc/", template: "contact", data: result });
                 $("#dataContact").html(contacthtml);
 
-            }, this));
+            });
         },
 
         processContact: function () {
             var id = this.idContact;
             var extraInfo = [];
-            if (this.contactContext.ExtraInfo)
-                extraInfo = JSON.parse(this.contactContext.ExtraInfo);
+            if (api.getViewCache("contactContext").ExtraInfo)
+                extraInfo = JSON.parse(api.getViewCache("contactContext").ExtraInfo);
 
             var loadContactData = $.proxy(this.loadContactData, this);
             var getContactInfo = $.proxy(this.getContactInfo, this);
             var modal = UIManager.getModal(
                 'modal-contact',
-                { "Name": this.contactContext.Name, "Email": this.contactContext.Email, "Phone": this.contactContext.Phone, "IdContactGroup": this.contactContext.IdContactGroup },
+                { "Name": api.getViewCache("contactContext").Name, "Email": api.getViewCache("contactContext").Email, "Phone": api.getViewCache("contactContext").Phone, "IdContactGroup": api.getViewCache("contactContext").IdContactGroup },
                 function (formData, modalComplete) {
                     var contact = $("#contactDetails");
                     var info = getContactInfo(contact);

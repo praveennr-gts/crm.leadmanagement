@@ -3,9 +3,11 @@
         el: "#mainContentView",
 
         initialize: function (options) {
-            this.leadContext = null;
-            this.LeadStatusLookup = {};
-            this.idLead = options.id;
+            api.setViewCache("leadContext", null);
+            api.setViewCache("LeadStatusLookup", {});
+            api.setViewCache("idLead", options.id);
+            api.setViewCache("leadContext", null);
+
             this.initLeadAction();
             this.initContactGroups();
             this.render(options);
@@ -64,7 +66,7 @@
         },
         dripEmailWizzard: function () {
 
-            if (!this.wizardDripEmail) this.wizardDripEmail = new dripEmail({ IdLead: this.idLead });
+            if (!this.wizardDripEmail) this.wizardDripEmail = new dripEmail({ IdLead: api.getViewCache("idLead") });
             //do we need to pass callback?
             this.wizardDripEmail.showWizard();
         },
@@ -80,7 +82,7 @@
         processContact: function () {
             var loadLeadData = $.proxy(this.loadLeadData, this);
             var getContactInfo = $.proxy(this.getContactInfo, this);
-            var idParentContact = this.leadContext.IdContact;
+            var idParentContact = api.getViewCache("leadContext").IdContact; //this.leadContext.IdContact;
             var modal = UIManager.getModal(
                 'modal-contact',
                 { "Name": "", "Email": "", "Phone": "", "IdContactGroup": 0, "title": "Add Contact" },
@@ -185,30 +187,29 @@
         },
 
         makeCall: function () {
-            var phone = this.leadContext.Phone;
-            var idLead = this.idLead;
-            var idAgent = this.leadContext.IdAgent;
-            var me = this;
+            var phone = api.getViewCache("leadContext").Phone;  //this.leadContext.Phone;
+            var idLead = api.getViewCache("idLead"); // this.idLead;
+            var idAgent = api.getViewCache("leadContext").IdAgent;  //this.leadContext.IdAgent;
+            var loadLeadData = $.proxy(this.loadLeadData, this);
 
             api.logCall(idLead, idAgent, function (result) {
-                UIManager.promptResult(result, "Add Acctivity", function (result) { me.loadLeadData(); });
+                UIManager.promptResult(result, "Add Acctivity", function () { loadLeadData(); });
             });
 
             mobile.makeCall(phone);
         },
 
         deleteLead: function () {
-            var modal = UIManager.loadModal('modal-delete-lead', { "title": "Delete Lead", idcontact: this.leadContext.IdContact }, {},
-                $.proxy(function (formData, modalComplete) {
-                    api.deleteLead($.extend({}, formData, { idlead: this.idLead }), function (result) {
+            var modal = UIManager.loadModal('modal-delete-lead', { "title": "Delete Lead", idcontact: api.getViewCache("leadContext").IdContact }, {},
+                function (formData, modalComplete) {
+                    api.deleteLead($.extend({}, formData, { idlead: api.getViewCache("idLead") }), function (result) {
                         modalComplete(result);
                         if (result.Status) {
                             //TODO: is it ok to use setTimeout in the view?
                             setTimeout(function () { UIManager.navigateTo("leadmanager"); }, 500);
                         }
                     });
-                }, this)
-                );
+                });
             modal.modal("show");
         },
 
@@ -218,17 +219,17 @@
             });
 
             //save in cache and return - one sync call will be made to get leadstatus
-            this.LeadStatusLookup = api.getLeadStatus(2);
+            api.setViewCache("LeadStatusLookup", api.getLeadStatus(2));
 
-            UIManager.loadModal('modal-lead', { "title": "Edit Details", "leadstatus": this.LeadStatusLookup, "hideLeadType": true });
+            UIManager.loadModal('modal-lead', { "title": "Edit Details", "leadstatus": api.getViewCache("LeadStatusLookup"), "hideLeadType": true });
 
         },
 
         loadLeadData: function () {
-            api.getLeadDetail(this.idLead, $.proxy(function (result) {
-                this.leadContext = result;
+            api.getLeadDetail(pi.getViewCache("idLead"),function (result) {
+                api.setViewCache("leadContext",result);
                 if (result.LeadStatus) {
-                    result.LeadStatus = getKeyByValue(this.LeadStatusLookup, result.LeadStatus);
+                    result.LeadStatus = getKeyByValue(api.getViewCache("LeadStatusLookup"), result.LeadStatus);
                 }
                 if (result.LeadType) {
                     result.LeadType = getKeyByValue(api.getLeadType(), result.LeadType);
@@ -281,7 +282,7 @@
                     var leadhtml = UIManager.getTemplate({ path: "misc/", template: "customer", data: result });
                     $("#dataLead").html(leadhtml).find(".tip").tooltip();
 
-                    UIManager.loadModal('modal-add-contact', { "title": "Add To PhoneBook", "name": this.leadContext.Name, "phone": this.leadContext.Phone, "email": this.leadContext.Email });
+                    UIManager.loadModal('modal-add-contact', { "title": "Add To PhoneBook", "name": api.getViewCache("leadContext").Name, "phone": api.getViewCache("leadContext").Phone, "email": api.getViewCache("leadContext").Email });
 
                     /* draw lead activity chart */
                     if ($("#leadChart").length > 0) {
@@ -322,24 +323,24 @@
                     $("#dataLead").html("Invalid Lead");
                 }
 
-            }, this));
+            });
         },
 
         processLead: function () {
-            var name = this.leadContext.Name;
-            var email = this.leadContext.Email;
-            var phone = this.leadContext.Phone;
-            var lastActive = this.leadContext.LastActive;
-            var leadStatus = getValueByKey(this.LeadStatusLookup, this.leadContext.LeadStatus);
+            var name = api.getViewCache("leadContext").Name;
+            var email = api.getViewCache("leadContext").Email;
+            var phone = api.getViewCache("leadContext").Phone;
+            var lastActive = api.getViewCache("leadContext").LastActive;
+            var leadStatus = getValueByKey(api.getViewCache("LeadStatusLookup"), api.getViewCache("leadContext").LeadStatus);
             //console.log("leadstatus : " + leadStatus);
-            var me = this;
+            var loadLeadData = $.proxy(this.loadLeadData, this);
             var modal = UIManager.getModal(
                     'modal-lead',
                     { "Name": name, "Email": email, "Phone": phone, "Comments": "", "LastActive": lastActive, "LeadStatus": leadStatus },
                     function (formData, modalComplete) {
                         api.updateLead(me.idLead, formData, function (result) {
                             modalComplete(result);
-                            me.loadLeadData();
+                            loadLeadData();
                         });
                     }
             );
@@ -347,7 +348,7 @@
         },
 
         addToContacts: function () {
-            var params = { "name": this.leadContext.Name, "phone": this.leadContext.Phone, "email": this.leadContext.Email };
+            var params = { "name": api.getViewCache("leadContext").Name, "phone": api.getViewCache("leadContext").Phone, "email": api.getViewCache("leadContext").Email };
             var modal = UIManager.getModal("modal-add-contact");
             modal.modal("show");
             modal.on("click.modalManager", ".btn-submit", function () {
@@ -360,9 +361,9 @@
             var context = {};
             var modal = null;
             var activitytype = $(e.target).closest(".activity").data("type");
-            var idLead = this.idLead;
-            var idAgent = this.leadContext.IdAgent;
-            var me = this;
+            var idLead = api.getViewCache("idLead");
+            var idAgent = api.getViewCache("leadContext").IdAgent;
+            var loadLeadData = $.proxy(this.loadLeadData, this);
 
             switch (activitytype) {
                 case ActivityTypeEnum.REASSIGNLEAD:
@@ -372,7 +373,7 @@
                         function (formData, modalComplete) {
                             api.reassignLead(idLead, formData, function (result) {
                                 modalComplete(result);
-                                me.loadLeadData();
+                                loadLeadData();
                             });
                         });
                     break;
@@ -381,8 +382,8 @@
                     break;
                 default:
                     context = { title: 'Add Activity', commentsLabel: "Comments", showActivityTypeDropdown: true };
-                    if (this.leadContext.ChildContacts.length > 0) {
-                        context = $.extend(context, { childContacts: this.leadContext.ChildContacts, showChildContacts: true });
+                    if (api.getViewCache("leadContext").ChildContacts.length > 0) {
+                        context = $.extend(context, { childContacts: api.getViewCache("leadContext").ChildContacts, showChildContacts: true });
                     }
 
                     break;
@@ -394,7 +395,7 @@
                     function (formData, modalComplete) {
                         api.addLeadActivity(idLead, idAgent, formData, function (result) {
                             modalComplete(result);
-                            me.loadLeadData();
+                            loadLeadData();
                         });
                     });
 

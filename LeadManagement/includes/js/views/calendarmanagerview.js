@@ -42,7 +42,7 @@
             api.getCalendarEvents({}, function (data) {
                 var sourceArr = [];
                 $.each(data, function (i, l) {
-                    sourceArr.push({id:l.IdCalendarEvent, title: l.Title, start: l.StartDate, end: l.EndDate, allDay: setAllDay[l.isAllDay], description: l.Description, idlead: l.IdLead, isprivate: l.IsPrivate, calendarevent: l.IdCalendarEvent });
+                    sourceArr.push({ id: l.IdCalendarEvent, title: l.Title, start: l.StartDate, end: l.EndDate, allDay: setAllDay[l.isAllDay], description: l.Description, idlead: l.IdLead, isprivate: l.IsPrivate, calendarevent: l.IdCalendarEvent });
                 });
 
                 $("#myCalendar").fullCalendar({

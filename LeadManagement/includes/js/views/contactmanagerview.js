@@ -3,7 +3,7 @@
         el: "#mainContentView",
 
         initialize: function (options) {
-            this.selectedContacts = [];
+            api.setViewCache("selectedContacts", []);
             this.render(options);
         },
 
@@ -35,16 +35,16 @@
             this.$el.html(UIManager.getTemplate({ template: "contactmanager", data: data }));
             UIManager.formatView(this);
 
-            
+
 
             var loadRowData = $.proxy(this.loadRowData, this);
             var clearContact = $.proxy(this.clearContact, this);
             var moveGroup = $.proxy(this.moveGroup, this);
             var initGroups = $.proxy(this.initGroups, this);
-            
+
             UIManager.loadModal('modal-contactgroup', { "title": "Edit Groups" });
             initGroups();
-            
+
             var oTable = this.$("#myContacts table").DataTable({
                 "autoWidth": false,
                 "lengthChange": false,
@@ -86,7 +86,7 @@
                '<div id="moveGroup" class="clearfix"><label class="disabled">Move to:</label></div>');
 
 
-           
+
             console.log(config.allowChildContactsPerAccount);
             if (config.allowChildContactsPerAccount) {
                 //contact type is showing whether contact is having a parent account 
@@ -407,7 +407,7 @@
         },
 
         clearContact: function (eve, obj) {
-            this.selectedContacts = [];
+            api.setViewCache("selectedContacts", []);
             $("th:eq(0)", obj.nthead).find("input").prop("checked", false);
             $("#moveGroup").children("label").addClass("disabled");
             $("#moveGroup").find(".dropdown-toggle").addClass("disabled");
@@ -415,10 +415,10 @@
 
         moveGroup: function (IdContactGroup) {
             var myTable = $("#myContacts table").DataTable();
-            var params = $.extend({ "IdContacts": this.selectedContacts.join(",") }, { "IdContactGroup": IdContactGroup });
+            var params = $.extend({ "IdContacts": api.getViewCache("selectedContacts").join(",") }, { "IdContactGroup": IdContactGroup });
 
             var callback = $.proxy(function () {
-                this.selectedContacts = [];
+                api.setViewCache("selectedContacts", []);
                 this.updateCount();
             }, this);
 
@@ -433,7 +433,7 @@
         loadRowData: function (nRow, aData) {
             console.log("displaying");
             var checked = "";
-            var match = $.grep(this.selectedContacts, function (e) { return e == aData.IdContact; });
+            var match = $.grep(api.getViewCache("selectedContacts"), function (e) { return e == aData.IdContact; });
 
             if (match.length > 0) {
                 checked = " checked";
@@ -651,26 +651,27 @@
             var id = eleCheck.id;
 
             if (eleCheck.checked) {
-                this.selectedContacts.push(id);
+                api.getViewCache("selectedContacts").push(id);
             }
             else {
-                this.selectedContacts = $.grep(this.selectedContacts, function (value) {
+                api.setViewCache("selectedContacts", $.grep(api.getViewCache("selectedContacts"), function (value) {
                     return value != id;
-                });
+                }));
+
             }
             this.updateCount();
         },
 
         toggleCheckAll: function (e) {
             var eleCheck = e.target;
-            this.selectedContacts = [];
+            api.setViewCache("selectedContacts", []);
 
             $(".icheck").prop("checked", eleCheck.checked).trigger("change");
             this.updateCount();
         },
 
         updateCount: function () {
-            if (this.selectedContacts.length > 0) {
+            if (api.getViewCache("selectedContacts").length > 0) {
                 $("#moveGroup").find(".disabled").removeClass("disabled");
             } else {
                 $("#moveGroup").children("label").addClass("disabled");
