@@ -70,10 +70,16 @@ namespace Gabriels.CRM.LeadCore.Utilities
             }
 
             KeyValuePair <int, string> websitePipeline = PipelineInfoLookup.FindAll(A => A.Key == IdWebsite).FirstOrDefault();
+            if(websitePipeline.Equals(default(KeyValuePair<int, string>)))
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("EneConnection data is not available for IdWebsite {0}", IdWebsite)));
+                return;
+            }
             string[] pipelineInfo = websitePipeline.Value.Split(':');
             string host = pipelineInfo[0];
             int port = Convert.ToInt32(pipelineInfo[1]);
             SetConnection(host, port);
+           
         }
 
         /// <summary>
