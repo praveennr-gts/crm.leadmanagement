@@ -197,7 +197,7 @@
 #myPortfolioUsers .datarow .btn_convertToLead .icon-star { font-size: 16px; }
 
 #leadRouting .ibutton-label-off label, .ibutton-label-on label { font-size: 12px !important; }
-#leadRouting span.tag { float: none; margin: 2px; }
+#leadRouting span.tag { float: none; }
 #leadRouting span.tag a { float: right; }
 #leadRouting .search { font-size: 10px; display: inline-block; }
 #filter { margin-bottom: 5px; }
