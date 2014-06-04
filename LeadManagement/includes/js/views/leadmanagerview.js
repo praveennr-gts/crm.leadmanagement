@@ -334,7 +334,7 @@ define(["mustache", "uimanager", "api", "config", "backbone"], function (Mustach
                                 $(".source").hide();
                                 $("#filter").val("");
                             }
-                            $(".modal[data-title='Lead Routing']").find(".btn-submit").prop("disabled", false);
+                            modal.find(".btn-submit").prop("disabled", false);
                         }
                     }
                 });
@@ -354,29 +354,6 @@ define(["mustache", "uimanager", "api", "config", "backbone"], function (Mustach
 
                 modal.find(".routing").droppable({ accept: ".source" }).sortable({ items: "> span" });
                 modal.find(".tagsinput, .tag").disableSelection();
-
-                /*modal.find("div.source").sortable({
-                connectWith: "div.routing",
-                dropOnEmpty: true,
-                update: function (event, ui) {
-                ui.item.find("a").replaceWith("<a class='add' title='Adding tag'><i class='icon-circle-arrow-right'></i></a>");
-                }
-                });
-
-                modal.find("div.routing").sortable({
-                connectWith: "div.source",
-                receive: function (event, ui) {
-                modal.find(".btn-submit").prop("disabled", false);
-                },
-                remove: function (event, ui) {
-                if ($(event.target).children("span").length == 0)
-                modal.find(".btn-submit").prop("disabled", true);
-                },
-                update: function (event, ui) {
-                ui.item.find("a").replaceWith("<a class='remove' title='Removing tag'><i class='icon-remove-sign'></i></a>");
-                },
-                dropOnEmpty: true
-                });*/
             });
 
             $(document).on('click', ".add", function () {
