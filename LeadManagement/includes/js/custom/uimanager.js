@@ -65,6 +65,7 @@
             });
 
         });
+
         $("#Profile").on("click", function () {
             api.getUserDetail(function (result) {
                 var modal = UIManager.loadModal(
@@ -83,6 +84,23 @@
                 modal.modal("show");
             });
         });
+
+        $("#Leads").on('click', function () {
+            if (+($(".leads").find(".badge").text()) > 0) {
+                var modal = UIManager.loadModal(
+                    'modal-lead-alert',
+                    {},
+                    {},
+                    function (formData, modalComplete) {
+                    }
+                    );
+                modal.modal("show");
+            }
+        });
+
+        if (+($(".leads").find(".badge").text()) > 0) {
+            $("#Leads").addClass("new-alert");
+        } else { $("#Leads").removeClass("new-alert"); }
 
         $(".primary-sidebar li a, #ios-footer .btn-group a.link").click(function () {
             var view = $(this).data("ref");
@@ -109,7 +127,7 @@
     UIManager.subview = null;
 
     UIManager.navigateTo = function (view, params) {
-        
+
         params = params || {};
         //first make sure to remove all temp values cashed for view
         api.resetViewCache();

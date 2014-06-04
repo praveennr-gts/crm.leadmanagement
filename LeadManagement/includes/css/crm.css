@@ -77,6 +77,15 @@
 .dataTables_filter { margin-right: 20px; }
     .dataTables_filter label { height: 31px; line-height: 31px; }
 
+#pageContent .navbar-inverse .nav .leads { position: relative; }
+#pageContent .navbar-inverse .nav .leads .lead { background: transparent; box-shadow: none; margin-right: 0; cursor: default; }
+#pageContent .navbar-inverse .nav .leads .lead i { font-size: 15px; color: #999; }
+#pageContent .navbar-inverse .nav .leads .lead:hover { background: transparent; }
+/*#pageContent .navbar-inverse .nav .leads .lead:hover i { color: #DEDEDE; }*/
+#pageContent .navbar-inverse .nav .leads .badge { position: absolute; top: -2px; left: 5px; }
+#pageContent .navbar-inverse .nav .new-alert { cursor: pointer !important; }
+#pageContent .navbar-inverse .nav .new-alert i { color: #DEDEDE !important; }
+
 
 /* Log In */
 .login.box .box-header > div { margin: 1px; border: 1px solid #5AABE0; }

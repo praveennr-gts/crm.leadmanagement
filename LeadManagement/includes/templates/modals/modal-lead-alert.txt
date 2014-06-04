@@ -1,0 +1,26 @@
+﻿<div class="modal fade" data-title="Lead Alert">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
+                <h6 id="modal-formLabel">Lead Alert</h6>
+            </div>
+            <div class="modal-body">
+                <form class="form-horizontal fill-up separate-sections" >
+                    
+                    <div class="row">
+                        <div class="col-lg-12">
+                            Would you like to add this lead to your lead group?                    
+                        </div>
+                    </div>
+
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-blue btn-submit btn-once">Yes</button>
+                <button class="btn btn-default" data-dismiss="modal">No</button>
+            </div>
+        </div>
+    </div>
+</div>
+
