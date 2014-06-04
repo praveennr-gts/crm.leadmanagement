@@ -19,12 +19,13 @@
             }, defaults);
 
         //Do we need callback? maybe customization for the callback? 
-        this.showWizard = function (callback) {
+        this.showWizard = function (options) {
             var wizard;
             if (wizardContext) {
 
                 wizard = UIManager.getWizard("wizard-drip-email");
                 //pass all settings to the wizard
+                wizardContext.selectedListings = options.selectedListings;
                 wizardContext = $.extend({}, wizardDefaults, wizardContext);
                 wizard.leads = wizardContext.leads;
                 wizard.groups = wizardContext.groups;
@@ -45,7 +46,7 @@
                         wizardContext.groups = result.Data.groups;
                         wizardContext.statusgroups = result.Data.statusgroups;
                         wizardContext = $.extend({}, wizardDefaults, wizardContext);
-                        wizard = initDripEmailWizard(callback);
+                        wizard = initDripEmailWizard(options.callback);
                         wizard.show();
                         var ind = getActiveCardIndex(wizard);
                         wizard.setCard(ind);
@@ -160,7 +161,13 @@
 
             });
 
+            wizardModal.cards["type"].on("selected", function (card) {
+                console.log(wizardContext.recipientType);
+                card.wizard.el.find("input.icheck[value=" + wizardContext.recipientType + "]").iCheck("check");
+            });
+
             wizardModal.cards["type"].on("loaded", function (card) {
+                console.log(wizardContext.recipientType);
                 console.log("type card is loaded");
                 var cb = function (e) {
                     $.each(card.wizard.el.find(".select-recipient"), function () {
@@ -184,7 +191,7 @@
                 card.el.on("click", ".reci-type", cb);
                 card.el.on("ifChanged", ".reci-type", cb);
 
-                card.wizard.el.find("input.icheck[value=" + wizardContext.recipientType + "]").iCheck("check");
+                //card.wizard.el.find("input.icheck[value=" + wizardContext.recipientType + "]").iCheck("check");
 
             });
 
@@ -207,6 +214,7 @@
             });
 
             wizardModal.cards["recipients"].on("selected", function (card) {
+                console.log("recipients card is selected");
                 card.el.find('.recipient').hide();
                 card.el.find('h3.nav').text(arrTitle[recipientType]);
                 card.el.find('div[id="' + recipientType + '"]').show();
@@ -267,7 +275,6 @@
                 var selectedTemplate = $.grep(wizardModal.templates, function (item) { return item.id == $("select[name='idtemplate']").val(); });
 
                 var message = $.trim($("textarea[name='comments']").val());
-                console.log(wizardModal.selectedListings);
                 $("#confirm").html(UIManager.getTemplate({ path: "misc/", template: "confirmselected",
                     data: {
                         "showListings": (wizardModal.selectedListings) ? "show" : "",

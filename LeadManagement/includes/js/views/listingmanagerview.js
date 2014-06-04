@@ -3,22 +3,20 @@ define(["uimanager", "api", "modals/filter-listings", "modals/drip-email", "back
         el: "#mainContentView",
 
         initialize: function (options) {
+            api.setViewCache("selectedListingIds", []);
+            api.setViewCache("leads", null);
+            api.setViewCache("listingsLookup", []);
+            api.setViewCache("filter", null);
+            api.setViewCache("templates", [{ id: 0, name: "Default" },
+                { id: 1, name: "For Sale" },
+                { id: 2, name: "For Rent" },
+                { id: 3, name: "Just Listed" },
+                { id: 4, name: "Open House" },
+                { id: 5, name: "Price Reduced"}]);
 
-            this.selectedListingIds = [];
-            this.leads = null;
-            this.groups = [];
-            this.statusgroups = [];
-            this.listingsLookup = [];
 
             this.filter = null;
             this.wizardDripEmail = null;
-            this.templates = [{ id: 0, name: "Default" },
-                                { id: 1, name: "For Sale" },
-                                { id: 2, name: "For Rent" },
-                                { id: 3, name: "Just Listed" },
-                                { id: 4, name: "Open House" },
-                                { id: 5, name: "Price Reduced"}];
-
             this.render(options);
         },
 
@@ -57,7 +55,7 @@ define(["uimanager", "api", "modals/filter-listings", "modals/drip-email", "back
             var loadRowData = $.proxy(this.loadRowData, this);
             var loadCallback = $.proxy(function (result, callback) {
                 this.clearListingSelections();
-                this.listingsLookup = result;
+                api.setViewCache("listingsLookup", result);
                 callback({ "data": result });
             }, this);
 
@@ -110,7 +108,7 @@ define(["uimanager", "api", "modals/filter-listings", "modals/drip-email", "back
 
             var loadRowData = $.proxy(this.loadRowData, this);
             var loadCallback = $.proxy(function (result, callback) {
-                this.listingsLookup = result;
+                api.setViewCache("listingsLookup", result);
                 this.clearListingSelections();
                 callback({ "data": result });
             }, this);
@@ -148,7 +146,7 @@ define(["uimanager", "api", "modals/filter-listings", "modals/drip-email", "back
         loadRowData: function (nRow, aData, isMobile) {
             var checked = "";
 
-            var match = $.grep(this.selectedListingIds, function (e) { return e == aData.IdListing; });
+            var match = $.grep(api.getViewCache("selectedListingIds"), function (e) { return e == aData.IdListing; });
             if (match.length > 0) {
                 checked = " checked ";
             }
@@ -281,7 +279,7 @@ define(["uimanager", "api", "modals/filter-listings", "modals/drip-email", "back
             if (displayFilters.datasourcetype !== "")
                 arrCampaignNameParts.push(displayFilters.datasourcetype);
 
-            if (this.leads) {
+            if ( api.getViewCache("leads")) {
                 var modal = UIManager.getModal(
                     'modal-save-campaign',
                     { "idlead": "", "mode": "" },
@@ -297,8 +295,8 @@ define(["uimanager", "api", "modals/filter-listings", "modals/drip-email", "back
                 $("#frm_saveCampaign input[name='name']").attr("value", arrCampaignNameParts.join(" / "));
 
             } else {
-                api.getLeads({ "mode": 0 }, $.proxy(function (result) {
-                    this.leads = result;
+                api.getLeads({ "mode": 0 }, function (result) {
+                    api.setViewCache("leads", result);
                     var context = { "leads": result, "title": "Save Campaign", showFilters: true };
                     var modal = UIManager.loadModal(
                         'modal-save-campaign',
@@ -315,7 +313,7 @@ define(["uimanager", "api", "modals/filter-listings", "modals/drip-email", "back
                         $("#saveCampaignFilters").append($('<span>' + ele + '</span>').addClass("filter label label-blue"));
                     });
                     $("#frm_saveCampaign input[name='name']").attr("value", arrCampaignNameParts.join(" / "));
-                }), this);
+                });
             }
 
 
@@ -323,41 +321,42 @@ define(["uimanager", "api", "modals/filter-listings", "modals/drip-email", "back
 
 
         dripEmailWizzard: function () {
-            if (this.selectedListingIds.length === 0) return;
-            var listingsLookup = this.listingsLookup;
-            var selectedListingIds = this.selectedListingIds;
+            
+            if (api.getViewCache("selectedListingIds").length === 0) return;
+
+            var listingsLookup = api.getViewCache("listingsLookup");
+            var selectedListingIds = api.getViewCache("selectedListingIds");
             var selectedListings = $.grep(listingsLookup, function (listing) { return ($.inArray(listing.IdListing, selectedListingIds) > -1); });
 
             var defaults = {
                 selectedListings: selectedListings,
-                templates: this.templates,
-                type:EmailTemplateTypeEnum.LISTINGS
+                templates: api.getViewCache("templates"),
+                type: EmailTemplateTypeEnum.LISTINGS
             };
             //we will add more options maybe cards configuration title and so on 
             if (!this.wizardDripEmail) this.wizardDripEmail = new dripEmail(defaults);
             //do we need to pass callback?
-            this.wizardDripEmail.showWizard();
+            this.wizardDripEmail.showWizard({selectedListings:selectedListings});
         },
         clearListingSelections: function () {
             $(".icheck").prop('checked', false);
             $(".icheck").iCheck('update');
-            this.selectedListingIds = [];
+            api.setViewCache("selectedListingIds", []);
             this.updateCount();
         },
         toggleCheckAll: function (e) {
             var eleCheck = e.target;
-            this.selectedListingIds = [];
-            var that = this;
+            api.setViewCache("selectedListingIds", []);
             if (eleCheck.checked) {
-                $.each(this.listingsLookup, function (ind, ele) {
-                    that.selectedListingIds.push(ele.IdListing);
+                $.each(api.getViewCache("listingsLookup"), function (ind, ele) {
+                    api.getViewCache("selectedListingIds").push(ele.IdListing);
                 });
-                $(".icheck").prop('checked', true);
+                $("#myListings .icheck").prop('checked', true);
             }
             else
-                $(".icheck").prop('checked', false);
+                $("#myListings .icheck").prop('checked', false);
 
-            $(".icheck").iCheck('update');
+            $("#myListings .icheck").iCheck('update');
             this.updateCount();
         },
 
@@ -365,11 +364,10 @@ define(["uimanager", "api", "modals/filter-listings", "modals/drip-email", "back
             var eleCheck = e.target;
             var id = eleCheck.id;
 
-            eleCheck.checked ? this.selectedListingIds.push(id) :
-                this.selectedListingIds = $.grep(this.selectedListingIds, function (value) {
+            eleCheck.checked ? api.getViewCache("selectedListingIds").push(id) :
+                api.setViewCache("selectedListingIds", $.grep(api.getViewCache("selectedListingIds"), function (value) {
                     return value != id;
-                });
-
+                }));
             this.updateCount();
             e.stopPropagation();
         },
@@ -381,8 +379,8 @@ define(["uimanager", "api", "modals/filter-listings", "modals/drip-email", "back
         },
 
         updateCount: function () {
-            $(".sel-counter").html(this.selectedListingIds.length);
-            if (this.selectedListingIds.length > 0) {
+            $(".sel-counter").html(api.getViewCache("selectedListingIds").length);
+            if (api.getViewCache("selectedListingIds").length > 0) {
                 $(".action-nav-button").removeClass("btn-disabled");
                 $(".sel-counter").removeClass("label-default").addClass("label-success");
             } else {
