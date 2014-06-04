@@ -327,10 +327,7 @@ define(["mustache", "uimanager", "api", "config", "backbone"], function (Mustach
 
                 $("#filter").keypress(function (e) {
                     if (e.which == 13) {
-                        console.log("press");
-
                         var tags = $(".source > span:visible");
-                        console.log(tags);
                         if (tags.length > 0) {
                             tags.eq(0).find("a").removeClass("add").addClass("remove").find("i").removeClass("icon-circle-arrow-right").addClass("icon-remove-sign").end().parent(".tag").appendTo("#routingAgents");
                             if ($(".source > span:visible").length == 0) {
