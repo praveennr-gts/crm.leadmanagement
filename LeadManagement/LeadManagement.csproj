@@ -150,6 +150,7 @@
     <Content Include="Includes\templates\misc\leadstatuscount.txt" />
     <Content Include="Includes\templates\misc\confirmselected.txt" />
     <Content Include="Includes\templates\contactmanager.txt" />
+    <Content Include="Includes\templates\modals\modal-lead-alert.txt" />
     <Content Include="Includes\templates\modals\modal-add-event.txt" />
     <Content Include="Includes\templates\modals\modal-confirm-reset.txt" />
     <Content Include="Includes\templates\modals\modal-contact.txt" />
@@ -339,9 +340,13 @@
   </ItemGroup>
   <ItemGroup>
     <Content Include="Includes\templates\js\userconfig.txt" />
-    <None Include="InternalTemplates\DripEmailTemplate_Default.nustache" />
+    <None Include="InternalTemplates\DripEmailTemplate_Default.nustache">
+      <SubType>Designer</SubType>
+    </None>
     <None Include="InternalTemplates\DripEmailTemplate_ForRent.nustache" />
-    <None Include="InternalTemplates\DripEmailTemplate_ForSale.nustache" />
+    <None Include="InternalTemplates\DripEmailTemplate_ForSale.nustache">
+      <SubType>Designer</SubType>
+    </None>
     <None Include="InternalTemplates\DripEmailTemplate_JustListed.nustache" />
     <None Include="InternalTemplates\DripEmailTemplate_OpenHouse.nustache" />
     <None Include="InternalTemplates\DripEmailTemplate_PriceReduced.nustache" />
