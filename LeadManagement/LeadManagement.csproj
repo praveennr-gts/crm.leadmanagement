@@ -103,6 +103,7 @@
     <Content Include="Includes\js\views\campaignmanagerview.js" />
     <Content Include="Includes\js\views\contactdetailview.js" />
     <Content Include="Includes\js\views\contactmanagerview.js" />
+    <Content Include="Includes\js\views\templatedetailview.js" />
     <Content Include="Includes\js\views\customerdetailview.js" />
     <Content Include="Includes\js\views\customermanagerview.js" />
     <Content Include="Includes\js\views\dashboardview.js" />
@@ -175,6 +176,7 @@
     <Content Include="Includes\templates\modals\wizard-filter-listings.txt" />
     <Content Include="Includes\templates\modals\wizard-listing-picker.txt" />
     <Content Include="Includes\templates\signup.txt" />
+    <Content Include="Includes\templates\templatedetail.txt" />
     <Content Include="Includes\templates\templatemanager.txt" />
     <Content Include="subscribe.html" />
     <Content Include="test\emailCampaign.aspx" />

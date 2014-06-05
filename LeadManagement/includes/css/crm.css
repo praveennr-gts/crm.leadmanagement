@@ -369,6 +369,11 @@
 #frm_activity .all-day { width: 100px; }
 
 
+/* Templates */
+#myTemplates .btn-green, #myTemplates .btn-blue { padding: 4px 7px; } 
+#myTemplates .btn-blue { margin-left: 5px; }
+
+
 @media (max-width: 991px) {
   .action-nav-normal .action-nav-button { display: inline-block; width: 49.999%; float: left; }
   #leadStatusCount .col-md-6 { width: 33.33%; float: left; }

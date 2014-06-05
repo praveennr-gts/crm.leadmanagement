@@ -22,7 +22,6 @@
         },
 
         renderBrowser: function (options) {
-            console.log("here");
             this.$el.html(UIManager.getTemplate({ template: "templatemanager", data: options }));
             UIManager.formatView(this);
             this.initTools();
@@ -46,31 +45,30 @@
                     });
                 },
                 "columns": [
-                //TODO: check the width - looks uggly
-                    {"data": "Name", "width": "160px" },
+                    { "data": "Name", "width": "160px" },
                     { "data": "IdTriggerEvent", "width": "160px" },
                     { "data": "Active", "width": "130px" },
                     { "data": "DateModified" },
-                    { "data": null, "width": "170px" }
+                    { "data": null, "width": "120px" }
                 ],
                 "columnDefs": [
-                //TODO - set up the columns for sorting...
-
+                    { "orderable": false, "targets": [4] },
+                    { "className": "center", "targets": [4] }
                 ],
                 "rowCallback": function (nRow, aData) {
                     $(nRow).data("id", aData.IdEmailTemplate);
                     $(nRow).data("active", aData.Active);
-                    console.log(typeof aData.IdTriggerEvent);
-                    console.log(aData.IdTriggeredEvent);
+                    $('td:eq(0)', nRow).html('<a class="btn-template-detail" data-id="' + aData.IdEmailTemplate + '">' + aData.Name + '</a>');
+
                     var displayEvent = { "1000": "New Lead", 2000: "Reassign Lead", 0: "None"}[aData.IdTriggerEvent];
                     $('td:eq(1)', nRow).html(displayEvent);
                     $('td:eq(2)', nRow).html(aData.Active == "N" ? "Inactive" : "Active");
+
                     var color = aData.Active == "Y" ? "green" : "default";
                     var actionhtml = "<button class='" + "tip btn-template-toggle btn btn-" + color + "' title='Change Status'><i class='icon-off'></i></button>";
                     actionhtml += "<button class='tip btn-edit-template btn btn-blue' title='Edit'><i class='icon-pencil'></i></button>";
                     $('td:eq(4)', nRow).html(actionhtml);
                     $(nRow).find(".tip").tooltip("destroy").tooltip();
-
                 },
                 "footerCallback": function (thead, data, start, end, display) {
                     $("#lbl_count").html(display.length);
@@ -130,15 +128,17 @@
             });
 
         },
+
         initTools: function () {
             UIManager.loadModal('modal-template');
         },
+
         renderMobile: function (options) {
             //TODO
         },
 
         navigateToDetail: function (e) {
-            var id = $(e.target).closest("tr").data("id");
+            var id = $(e.target).data("id");
             UIManager.navigateTo("TemplateDetail", { id: id });
         },
 
