@@ -130,6 +130,12 @@ namespace Gabriels.CRM.LeadManagement
         {
             throw new NotImplementedException();
         }
+
+        public virtual Notification GetLeadRoutingList()
+        {
+            throw new NotImplementedException();
+        }
+        
         #endregion
 
         #region Methods
@@ -524,6 +530,14 @@ namespace Gabriels.CRM.LeadManagement
                         }
                         return new ProcessActionResult { Status = status, Message = (status) ? "Success updating lead routing" : "Error updating lead routing" };
                     #endregion
+                    #region Case AcknowledgeLeadRouting
+                    case PageAction.AcknowledgeLeadRouting:
+                        {
+                            status = NotificationController.AcknowledgeLeadRouting(Parameters.GetString("verificationcode"));
+                            message = (status) ? "" : "Error Acknowledging LeadRouting";
+                            return new ProcessActionResult() { Status = status, Message = message, Data = null };
+                        }
+                        #endregion
                 }
 
             }

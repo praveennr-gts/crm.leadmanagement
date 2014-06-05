@@ -3,6 +3,7 @@
     var isMobile = config.isMobile;
     var UIManager = {};
     var navHistory = [];
+    var notificationData = {};
 
     UIManager.formatView = function (view) {
         view.$(".uniform").uniform();
@@ -14,8 +15,15 @@
         view.$(".editable").editable();
     };
 
-    UIManager.setupNavbar = function (view, name) {
+    UIManager.setNotification = function (notification) {
+        notificationData = notification;
+        $(".leads").find(".badge").text(notificationData.Count);
+        if (+($(".leads").find(".badge").text()) > 0) {
+            $("#Leads").addClass("new-alert");
+        } else { $("#Leads").removeClass("new-alert"); }
+    };
 
+    UIManager.setupNavbar = function (view, name) {
         $("#Logout").on("click", function () {
             api.logoutUser(function (result) {
                 if (result.success) {
@@ -85,16 +93,29 @@
             });
         });
 
+
+        api.startLeadNotifications(UIManager.setNotification);
+        
         $("#Leads").on('click', function () {
             if (+($(".leads").find(".badge").text()) > 0) {
-                var modal = UIManager.loadModal(
-                    'modal-lead-alert',
-                    {},
-                    {},
-                    function (formData, modalComplete) {
-                    }
-                    );
-                modal.modal("show");
+
+                if (notificationData.EventName == "LeadRoutingNotification") {
+                    var idlead = notificationData.EventData[notificationData.EventData.length - 1].IdLead;
+                    var verificationCode = notificationData.EventData[notificationData.EventData.length - 1].VerificationCode;
+                    var modal = UIManager.loadModal('modal-lead-alert', {}, {}, function (formData, modalComplete) {
+                        api.AcknowledgeLeadRouting({ IdLead: idlead, VerificationCode: verificationCode },
+                        function (result) {
+                            modalComplete(result);
+                            if (result.Status) {
+                                setTimeout(function () {
+                                    UIManager.navigateTo("LeadDetail", { id: idlead });
+                                }, 500);
+
+                            }
+                        });
+                    });
+                    modal.modal("show");
+                }
             }
         });
 

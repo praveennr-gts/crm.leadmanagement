@@ -17,7 +17,32 @@ define(['config'], function (config) {
     api.getViewCache = function (key) {
         return cache[key];
     };
-    //
+
+    //notifications
+    api.getAllLeadNotificaton = function () {
+        //get the param to modify
+        apiRequest("/ajax/notifications.aspx", "ViewAll", {}, function (result) {
+            cache["LeadNotificationCallback"](result);
+        });
+    };
+    api.startLeadNotifications = function (callback) {
+        if (userDetail.UserType == "Broker") return; 
+        
+        cache["LeadNotificationCallback"] = callback;
+        api.getAllLeadNotificaton();
+        cache["refreshId"] = setInterval(api.getAllLeadNotificaton, 30000);
+        
+    };
+    api.AcknowledgeLeadRouting = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/notifications.aspx", "AcknowledgeLeadRouting", params, callback);
+    };
+    api.stopLeadNotifications = function () {
+        if (cache["refreshId"]) {
+            clearInterval(cache["refreshId"]);
+        }
+    };
+    //end notifications
     api.updatePushNotification = function (platform, id, register) {
         var params = { "platform": platform, "idregistration": id };
         apiRequest("/ajax/mobile.aspx",

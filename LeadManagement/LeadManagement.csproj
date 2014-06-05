@@ -75,6 +75,7 @@
     <Content Include="ajax\contacts.aspx" />
     <Content Include="ajax\misc.aspx" />
     <Content Include="ajax\mobile.aspx" />
+    <Content Include="ajax\notifications.aspx" />
     <Content Include="ajax\stats.aspx" />
     <Content Include="ajax\subscribe.aspx" />
     <Content Include="ajax\templates.aspx" />
@@ -163,6 +164,7 @@
     <Content Include="Includes\templates\modals\modal-filter-listings.txt" />
     <Content Include="Includes\templates\modals\modal-forgot-password.txt" />
     <Content Include="Includes\templates\modals\modal-add-contact.txt" />
+    <Content Include="Includes\templates\modals\modal-lead-alert.txt" />
     <Content Include="Includes\templates\modals\modal-lead-routing.txt" />
     <Content Include="Includes\templates\modals\modal-portfolio-users.txt" />
     <Content Include="Includes\templates\modals\modal-profile.txt" />
@@ -206,6 +208,10 @@
       <DependentUpon>mobile.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
     </Compile>
+    <Compile Include="ajax\notifications.aspx.cs">
+      <DependentUpon>notifications.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
     <Compile Include="ajax\subscribe.aspx.cs">
       <DependentUpon>subscribe.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
@@ -232,6 +238,7 @@
     <Compile Include="InternalClasses\CalendarEvent.cs" />
     <Compile Include="InternalClasses\Configuration.cs" />
     <Compile Include="InternalClasses\MyPortfolioUser.cs" />
+    <Compile Include="InternalClasses\NotificationController.cs" />
     <Compile Include="InternalClasses\Template.cs" />
     <Compile Include="InternalClasses\TemplateController.cs" />
     <Compile Include="UploadHandler.ashx.cs">

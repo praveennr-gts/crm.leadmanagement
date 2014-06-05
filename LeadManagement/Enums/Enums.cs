@@ -119,7 +119,8 @@
         Email,
         ToCSV,
         GetLeadRouting, 
-        UpdateLeadRouting
+        UpdateLeadRouting,
+        AcknowledgeLeadRouting
     }
 
     public enum ActivityType

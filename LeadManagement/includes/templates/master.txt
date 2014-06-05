@@ -22,7 +22,7 @@
             <ul class="nav navbar-nav navbar-left">
                 <li class="cdrop leads">
                     <a class="lead" id="Leads"><i class="icon-bell-alt"></i></a>
-                    <span class="badge badge-dark-red">10</span>
+                    <span class="badge badge-dark-red"></span>
                 </li>
             </ul>
             <ul class="nav navbar-nav navbar-left">

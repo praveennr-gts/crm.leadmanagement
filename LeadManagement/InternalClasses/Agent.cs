@@ -48,7 +48,11 @@ namespace Gabriels.CRM.LeadManagement
             return new List<MyPortfolioUser>();
         }
 
-       
+        public override Notification GetLeadRoutingList()
+        {
+            return NotificationController.GetLeadRoutingList(IdAccountGroup, IdAccount, this.IdUser);
+        }
+
         protected override List<AgentInfo> GetAgents()
         {
             List<AgentInfo> _agents = new List<AgentInfo>();
