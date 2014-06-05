@@ -1,4 +1,4 @@
-﻿<div style="display:none !important;">
+﻿<div style="display:none !important;display:none;">
     <ul>
         {{#Listings}}
         <li>{{Address}}, {{AddrCity}}, {{AddrStateAbbr}}, {{AddrZip}}, {{NameCountryISO3}}</li>
@@ -27,7 +27,7 @@
     <tbody>
         <tr>
             <td width="77" align="left">
-                <img src="http://npgimages.gabriels.net/CRM/emails/logo-just-listed.png" width="67" height="74" alt="For Sale" />
+                <img src="http://gimagesr.gabriels.net/RENO/ImageReader.aspx?Option=O&ImageUrl=http://npgimages.gabriels.net/CRM/emails/logo-just-listed.png" width="67" height="74" alt="For Sale" />
             </td>
             <td valign="top">
               <p style="margin-top:3px; margin-bottom:0px;">
@@ -36,7 +36,7 @@
                     {{Message}}
                   {{/Message}}
                   {{^Message}}
-                    Check our latest listings for sale! Shop for single-family homes, condos, townhomes – even homes not yet on the market, such as pre-foreclosures.
+                    Check our latest listings just listed! Shop for single-family homes, condos, townhomes – even homes not yet on the market, such as pre-foreclosures.
                   {{/Message}}
                 {{/Agent}}
               </p>
@@ -73,7 +73,7 @@
     <tbody>
         <tr>
             <td colspan="2">
-                <img src="http://npgimages.gabriels.net/CRM/emails/dot-just-listed.png" width="11" height="12" alt="list 1" />
+                <img src="http://gimagesr.gabriels.net/RENO/ImageReader.aspx?Option=O&ImageUrl=http://npgimages.gabriels.net/CRM/emails/dot-just-listed.png" width="11" height="12" alt="list 1" />
                 <a href="{{SeoURL}}" target="_blank" style="font-size:13px;color:#1c66c7;margin-left:3px;">
                     <span style="color:#1c66c7;font-weight:bold">{{Address}}, {{AddrCity}}, {{AddrStateAbbr}}, {{AddrZip}}, {{NameCountryISO3}}</span>
                 </a>
