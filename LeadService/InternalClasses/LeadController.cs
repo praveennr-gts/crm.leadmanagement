@@ -52,7 +52,7 @@ namespace Gabriels.CRM.LeadService
 
                         //we should make sure a new thread is being used to send email
 
-                        ConfirmEmailLead(Lead);
+                        //ConfirmEmailLead(Lead);
 
                     }
                     else
