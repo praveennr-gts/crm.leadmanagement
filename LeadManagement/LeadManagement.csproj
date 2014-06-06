@@ -178,6 +178,7 @@
     <Content Include="Includes\templates\signup.txt" />
     <Content Include="Includes\templates\templatedetail.txt" />
     <Content Include="Includes\templates\templatemanager.txt" />
+    <Content Include="NotificationConfirmations.aspx" />
     <Content Include="subscribe.html" />
     <Content Include="test\emailCampaign.aspx" />
     <Content Include="test\tracking.aspx" />
@@ -243,6 +244,10 @@
     <Compile Include="InternalClasses\NotificationController.cs" />
     <Compile Include="InternalClasses\Template.cs" />
     <Compile Include="InternalClasses\TemplateController.cs" />
+    <Compile Include="NotificationConfirmations.aspx.cs">
+      <DependentUpon>NotificationConfirmations.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
     <Compile Include="UploadHandler.ashx.cs">
       <DependentUpon>UploadHandler.ashx</DependentUpon>
     </Compile>

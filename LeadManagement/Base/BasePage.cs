@@ -73,7 +73,8 @@ namespace Gabriels.CRM.LeadManagement
                     ActionParameters.Add("campaigntype", Request["campaigntype"]);
                 if(Request["mode"] != null) //used in toCSV on leads and customers
                     ActionParameters.Add("mode", Request["mode"]);
-                
+                if (Request["verificationcode"] != null) //used to acknoledge lead
+                    ActionParameters.Add("verificationcode", Request["verificationcode"]);
 
         }
 

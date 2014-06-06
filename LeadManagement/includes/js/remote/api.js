@@ -26,11 +26,14 @@ define(['config'], function (config) {
         });
     };
     api.startLeadNotifications = function (callback) {
-        if (userDetail.UserType == "Broker") return; 
-        
-        cache["LeadNotificationCallback"] = callback;
-        api.getAllLeadNotificaton();
-        cache["refreshId"] = setInterval(api.getAllLeadNotificaton, 30000);
+        if(userDetail) {
+            if(userDetail.UserType == "Broker") return;
+            cache["LeadNotificationCallback"] = callback;
+            api.getAllLeadNotificaton();
+            cache["refreshId"] = setInterval(api.getAllLeadNotificaton, 30000);   
+        }
+       
+      
         
     };
     api.AcknowledgeLeadRouting = function (formData, callback) {

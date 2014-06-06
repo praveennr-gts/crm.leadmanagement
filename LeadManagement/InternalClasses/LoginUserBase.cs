@@ -532,10 +532,16 @@ namespace Gabriels.CRM.LeadManagement
                     #endregion
                     #region Case AcknowledgeLeadRouting
                     case PageAction.AcknowledgeLeadRouting:
-                        {
-                            status = NotificationController.AcknowledgeLeadRouting(Parameters.GetString("verificationcode"));
-                            message = (status) ? "" : "Error Acknowledging LeadRouting";
-                            return new ProcessActionResult() { Status = status, Message = message, Data = null };
+                        { 
+                            if(UserType == UserType.Agent)
+                            {
+                                int idlead = NotificationController.AcknowledgeLeadRouting(
+                                    Parameters.GetString("verificationcode"));
+                                status = idlead> -1? true: false;
+                                message = (status) ? "" : "Error Acknowledging LeadRouting";
+                                return new ProcessActionResult() { Status = status, Message = message, Data = new {IdLead = idlead}};
+                            }
+                           return new ProcessActionResult();
                         }
                         #endregion
                 }

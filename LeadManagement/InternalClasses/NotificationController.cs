@@ -56,7 +56,7 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region AcknowledgeLeadRouting
-        public static bool AcknowledgeLeadRouting(string VerificationCode )
+        public static int AcknowledgeLeadRouting(string VerificationCode )
         {
             SqlParameter[] parameters = new SqlParameter[]
                                         {
@@ -65,15 +65,18 @@ namespace Gabriels.CRM.LeadManagement
                                         };
             try
             {
-                int rowsAffected = 0;
-                DbHelperSQL.RunProcedure("usp_Notification_AcknowledgeLeadRouting", parameters, out rowsAffected);
-                return (rowsAffected > 0);
+                DataSet data = DbHelperSQL.RunProcedure("usp_Notification_AcknowledgeLeadRouting", parameters, "AcknoledgeLeadRouting");
+                if (data != null)
+                {
+                    DataRow row = data.Tables[0].Rows[0];
+                    return Convert.ToInt32(row["IdLead"]);
+                }
             }
             catch (Exception ex)
             {
                 ExceptionLogger.LogException(new CRMException(String.Format("AcknowledgeLeadRouting Error - code{0}", VerificationCode), ex));
             }
-            return false;
+            return -1;
         }
         #endregion
         

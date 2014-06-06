@@ -7,6 +7,7 @@ namespace LeadManagement.Includes.ajax{
    
     public class Notifications : BaseAjaxPage 
     {
+        
         protected void Page_Load(object Sender, EventArgs E)
         {
             String returnValue = "";
@@ -31,6 +32,7 @@ namespace LeadManagement.Includes.ajax{
                         returnValue = LeadManagementHelper.Serialize(curLoginUser.ProcessAction(PageAction.AcknowledgeLeadRouting, ActionParameters));
                         break;
                     }
+               
             }
 
             if (!Response.IsClientConnected) return;
