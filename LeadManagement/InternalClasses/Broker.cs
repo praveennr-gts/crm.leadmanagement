@@ -78,10 +78,9 @@ namespace Gabriels.CRM.LeadManagement
                 EndecaUtility.SetConnection(Website.IdWebsite);
                 List<string> eneProperties = new List<string>
                                                  {
-                                                     "AdvertiserListingURL",
+                                                     //"AdvertiserListingURL", -- Not available on 172.20.55.38:10980
                                                      "AdvertiserName",
                                                      "Agent1Email",
-                                                     "Agent1Email2",
                                                      "Agent1Name",
                                                      "Agent1Phone1",
                                                      "Agent1Phone2",
@@ -92,8 +91,7 @@ namespace Gabriels.CRM.LeadManagement
                                                      "IdAgentForeignKey",
                                                      "IdBroker",
                                                      "IdClient",
-                                                     "IdListing",
-                                                     "Agent1Photo"
+                                                     "IdListing"
                                                  };
                 IEnumerable<Dictionary<string, string>> eneResult = 
                     Configuration.GetBool("enableSingleAccount")?
