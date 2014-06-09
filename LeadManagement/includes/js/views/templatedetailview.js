@@ -22,7 +22,8 @@
 
         renderBrowser: function (options) {
             this.$el.html(UIManager.getTemplate({ template: "templatedetail", data: options }));
-            $("#myEditor").ckeditor({ extraPlugins: 'divarea' });
+            //$("#myEditor").ckeditor({ extraPlugins: 'divarea' });
+            $("#myEditor").ckeditor();
 
             api.getTemplate({ IdEmailTemplate: options.id }, function (result) {
                 $("#templateDetails").deserializeJSON(result);
