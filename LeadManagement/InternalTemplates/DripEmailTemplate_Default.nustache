@@ -1,4 +1,4 @@
-﻿<div style="display:none !important;">
+﻿<div style="display:none !important;display:none;">
     <ul>
         {{#Listings}}
         <li>{{Address}}, {{AddrCity}}, {{AddrStateAbbr}}, {{AddrZip}}, {{NameCountryISO3}}</li>
