@@ -17,13 +17,14 @@
         },
 
         events: {
-            "click .btn-submit": "updateTemplate"
+            "click .btn-submit": "updateTemplate",
+            "click .btn-preview": "previewTemplate"
         },
 
         renderBrowser: function (options) {
             this.$el.html(UIManager.getTemplate({ template: "templatedetail", data: options }));
-            //$("#myEditor").ckeditor({ extraPlugins: 'divarea' });
-            $("#myEditor").ckeditor();
+            var myEditor = $("#myEditor").ckeditor().editor;
+            myEditor.config.allowedContent = true; /* disable Advanced Content Filter so that input data will not be filtered. */
 
             api.getTemplate({ IdEmailTemplate: options.id }, function (result) {
                 $("#templateDetails").deserializeJSON(result);
@@ -48,8 +49,14 @@
                     } else {
                         UIManager.promptResult({ Status: false }, "Error Updating Template active");
                     }
-                });            
+                });
             }
+        },
+
+        previewTemplate: function () {
+            var data = $("#myEditor").val();
+            var w = window.open('', 'myEditor');
+            w.document.body.innerHTML = data;
         }
 
     });
