@@ -54,7 +54,6 @@
                 },
                 "pagingType": "full_numbers",
                 "dom": "<\"table-header\">t<\"table-footer\"ip>",
-                "sAjaxSource": "",
                 "ajax": function (data, callback) {
                     api.getContacts({}, function (result) {
                         callback({ "data": result });
@@ -529,13 +528,11 @@
 
         getContactInfo: function (newContact) {
             var info = [];
-
             newContact.find(".phone").each(function () {
                 var control = $.extend($(this).serializeObjectById(), { "control": "phone" });
-                if (control.phone)
+                if (control.phonenumber)
                     info.push(control);
             });
-
             newContact.find(".email").each(function () {
                 var control = $.extend($.extend($(this).serializeObjectById(), { "control": "email" }));
                 if (control.email)

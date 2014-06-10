@@ -24,7 +24,7 @@ namespace LeadManagement.Includes.ajax
                     {
                         int mode = ActionParameters.GetInt("mode");
                         List<Lead> myleads = curLoginUser.GetLeads(mode, ActionParameters.GetString("idleads"));
-
+                        //myleads = myleads.Take(20).ToList();
                         if (mode > 0)
                         {
                             List<AgentInfo> myagents = curLoginUser.Agents;

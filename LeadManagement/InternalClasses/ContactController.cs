@@ -165,7 +165,7 @@ namespace Gabriels.CRM.LeadManagement
             }
         #endregion
 
-        #region Update Contact
+        #region Move Contact Group
             public static bool MoveContactGroup(string IdContacts, string IdContactGroup)
         {
             SqlParameter[] parameters = new SqlParameter[]

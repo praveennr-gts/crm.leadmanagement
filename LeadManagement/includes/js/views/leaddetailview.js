@@ -150,7 +150,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
 
             newContact.find(".phone").each(function () {
                 var control = $.extend($(this).serializeObjectById(), { "control": "phone" });
-                if (control.phone)
+                if (control.phonenumber)
                     info.push(control);
             });
 
