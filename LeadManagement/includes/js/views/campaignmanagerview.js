@@ -14,8 +14,8 @@
                 "autoWidth": false,
                 "lengthChange": false,
                 "language": {
-                    "sLoadingRecords": "<i class='icon-spinner icon-spin'></i><span> Loading...</span>",
-                    "sEmptyTable": "<span> No records found ...</span>"
+                    "loadingRecords": "<i class='icon-spinner icon-spin'></i><span> Loading...</span>",
+                    "emptyTable": "<span> No records found ...</span>"
                 },
                 "pagingType": "full_numbers",
                 "dom": "<\"table-header\">t<\"table-footer\"ip>"

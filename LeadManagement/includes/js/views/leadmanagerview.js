@@ -90,6 +90,7 @@ define(["mustache", "uimanager", "api", "config", "backbone"], function (Mustach
                 "ajax": function (data, callback) {
                     api.getLeads({}, function (result) {
                         callback({ "data": result });
+                       
                     });
                 },
                 "columns": [
@@ -108,17 +109,37 @@ define(["mustache", "uimanager", "api", "config", "backbone"], function (Mustach
                 "rowCallback": function (nRow, aData) {
                     //We are referencing module not a view function here as we are reusing it when the row is updated
                     //for browser only
-                    loadRowData(nRow, aData);
+                    //loadRowData(nRow, aData);
+                    $('td:eq(0)', nRow).html('<a class="btn-lead-detail" data-id="' + aData.IdLead + '">' + aData.Name + '</a>' + (aData.IsRegistered ? ' <icon class="icon-star"></icon>' : ''));
+                    $('td:eq(1)', nRow).html(displayPhoneFormatter(aData.Phone));
+                    if (aData.AgentName == "unassigned") {
+                        $('td:eq(4)', nRow).html('[unassigned]');
+                    }
+                    if (!config.enableGTS) {
+                        var infoContext = { ContactListingsCount: aData.ContactListingsCount, SavedListingsCount: aData.SavedListingsCount, SavedSearchesCount: aData.SavedSearchesCount };
+
+                        var infohtml = UIManager.getTemplate({ path: "misc/", template: "portfolio", data: infoContext });
+                        $('td:eq(5)', nRow).html(infohtml).find('.tip').tooltip();
+                    }
+
+                    var actionContext = { row: [{ idlead: aData.IdLead, idagent: aData.IdAgent, isMobile: false}] };
+                    var actionhtml = UIManager.getTemplate({ path: "misc/", template: "action", data: actionContext });
+                    if (!config.enableGTS) {
+                        $('td:eq(6)', nRow).html(actionhtml);
+                    } else {
+                        $('td:eq(5)', nRow).html(actionhtml);
+                        $('td:eq(6)', nRow).remove();
+                    }
                 },
                 "footerCallback": function (thead, data, start, end, display) {
                     $("#lbl_count").html(display.length);
                 }
             });
 
-            $("#myLeads .table-header").append('<div id="tableFilter" class="clearfix"><label>Search:</label><input type="text" /></div>');
-            $("#myLeads .table-header").append('<div id="leadStatus" class="clearfix"><label>Status:</label></div>').addClass("clearfix");
-            $("#leadStatus").append(this.loadSelect()).find(".title").hide();
-            $("#myLeads .table-header").append('<div id="agents" class="clearfix"><label>Agent Name:</label></div>');
+            this.$("#myLeads .table-header").append('<div id="tableFilter" class="clearfix"><label>Search:</label><input type="text" /></div>');
+            this.$("#myLeads .table-header").append('<div id="leadStatus" class="clearfix"><label>Status:</label></div>').addClass("clearfix");
+            this.$("#leadStatus").append(this.loadSelect()).find(".title").hide();
+            this.$("#myLeads .table-header").append('<div id="agents" class="clearfix"><label>Agent Name:</label></div>');
             this.loadAgentSelect();
 
             var status = window.location.hash.substr(1);
@@ -164,8 +185,6 @@ define(["mustache", "uimanager", "api", "config", "backbone"], function (Mustach
 
             var onResize = function () { UIManager.resizeTables(oTable, [3, 4, 5, 6]); };
             $(window).bind("resize", onResize);
-            onResize();
-
         },
 
         renderMobile: function (options) {

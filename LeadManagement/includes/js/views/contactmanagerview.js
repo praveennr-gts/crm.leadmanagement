@@ -85,9 +85,7 @@
                '<div id="moveGroup" class="clearfix"><label class="disabled">Move to:</label></div>');
 
 
-
-            console.log(config.allowChildContactsPerAccount);
-            if (config.allowChildContactsPerAccount) {
+             if (config.allowChildContactsPerAccount) {
                 //contact type is showing whether contact is having a parent account 
                 //enabled only for configurations that allow child accounts
                 $("#myContacts .table-header").append('<div id="contactType" class="clearfix"><label>Type:</label></div>');
@@ -430,7 +428,6 @@
         },
 
         loadRowData: function (nRow, aData) {
-            console.log("displaying");
             var checked = "";
             var match = $.grep(api.getViewCache("selectedContacts"), function (e) { return e == aData.IdContact; });
 

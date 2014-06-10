@@ -62,7 +62,8 @@ define(["uimanager", "api", "modals/filter-listings", "modals/drip-email", "back
             var myListings = $("#myListings table").DataTable({
                 "autoWidth": false,
                 "lengthChange": false,
-                "language": { "LoadingRecords": "<i class='icon-spinner icon-spin'></i><span> Loading...</span>",
+                "language": { 
+                    "loadingRecords": "<i class='icon-spinner icon-spin'></i><span> Loading...</span>",
                     "emptyTable": "<span> No records found ...</span>"
                 },
                 "pagingType": "full_numbers",
@@ -88,10 +89,9 @@ define(["uimanager", "api", "modals/filter-listings", "modals/drip-email", "back
             });
             $("#myListings .table-header").addClass("clearfix").append("<button class='btn btn-gold' id='btn_filter'><i class='icon-filter'></i> Filter Listings</button>");
             $("#myListings .table-header").append("<span id='filters'/>");
-
+           
             var onResize = function () { UIManager.resizeTables(myListings, [1, 3, 4, 5, 6]); };
             $(window).bind("resize", onResize);
-            onResize();
 
             //this.initTools();
             UIManager.formatView(this);
@@ -117,8 +117,9 @@ define(["uimanager", "api", "modals/filter-listings", "modals/drip-email", "back
             var myListings = $("#myListings table").DataTable({
                 "autoWidth": false,
                 "lengthChange": false,
-                "language": { "sLoadingRecords": "<i class='icon-spinner icon-spin'></i><span> Loading...</span>",
-                    "sEmptyTable": "<span> No records found ...</span>"
+                "language": { 
+                    "loadingRecords": "<i class='icon-spinner icon-spin'></i><span> Loading...</span>",
+                    "emptyTable": "<span> No records found ...</span>"
                 },
                 "pagingType": "full_numbers",
                 "dom": "<\"table-header\"fl>t<\"table-footer\"ip>",

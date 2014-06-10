@@ -24,7 +24,7 @@ namespace LeadManagement.Includes.ajax
                     {
                         int mode = ActionParameters.GetInt("mode");
                         List<Lead> myleads = curLoginUser.GetLeads(mode, ActionParameters.GetString("idleads"));
-                        //myleads = myleads.Take(20).ToList();
+                        //myleads = myleads.Take(0).ToList();
                         if (mode > 0)
                         {
                             List<AgentInfo> myagents = curLoginUser.Agents;
@@ -317,7 +317,7 @@ namespace LeadManagement.Includes.ajax
 
             if (!Response.IsClientConnected) return;
             // TODO: enable for loader testing and then remove it!
-            // Thread.Sleep((int)TimeSpan.FromSeconds(3).TotalMilliseconds);
+            // Thread.Sleep((int)TimeSpan.FromSeconds(5).TotalMilliseconds);
             returnValue = returnValue.Trim();
 
             if (Action == PageAction.ToCSV)

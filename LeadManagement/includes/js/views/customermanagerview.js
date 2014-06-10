@@ -132,7 +132,7 @@
 
             var onResize = function () { UIManager.resizeTables(oTable, [3, 4, 5]); };
             $(window).bind("resize", onResize);
-            onResize();
+            
 
         },
 

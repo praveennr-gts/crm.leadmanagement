@@ -43,6 +43,7 @@ namespace LeadManagement.Includes.ajax
 
             }
             if (!Response.IsClientConnected) return;
+            //Thread.Sleep((int)TimeSpan.FromSeconds(5).TotalMilliseconds);
             returnValue = returnValue.Trim();
             Response.Write(returnValue);
         }
