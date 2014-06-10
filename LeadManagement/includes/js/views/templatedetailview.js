@@ -23,7 +23,7 @@
 
         renderBrowser: function (options) {
             this.$el.html(UIManager.getTemplate({ template: "templatedetail", data: options }));
-            /* disable Advanced Content Filter so that input data will not be filtered. */
+            // disable Advanced Content Filter so that input data will not be filtered.
             CKEDITOR.replace("myEditor", {
                 allowedContent: true
             });
