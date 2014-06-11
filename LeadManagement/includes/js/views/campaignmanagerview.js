@@ -47,7 +47,7 @@
                     $(nRow).data("filters", JSON.parse(aData.SerializedFilters));
                     $(nRow).data("id", aData.Id);
                     $(nRow).data("idlead", aData.IdLead);
-                    $(nRow).data("active", aData.Active);
+                    $(nRow).data("active", aData.Active=="Y" ? true : false);
                     $(nRow).data("frequency", aData.Frequency);
                     $(nRow).data("dateunsubscribed", aData.DateUnsubscribed);
 
@@ -57,11 +57,10 @@
 
                     var ratio = ((aData.EmailSentValidated / (aData.EmailSentValidated + aData.EmailSentPending)) * 100).toFixed();
                     $('td:eq(4)', nRow).html('<div class="progress tip" title="' + aData.EmailSentValidated + ' Checked"><div class="progress-bar progress-blue" data-percent="' + ratio + '" style="width: ' + ratio + '%"></div></div><div class="stats-label">' + (aData.EmailSentValidated + aData.EmailSentPending) + ' Total</div>');
-                    console.log(aData.Active);
-                    var status = aData.Active ? "Active" : "Inactive";
+                    var status = aData.Active=="Y" ? "Active" : "Inactive";
                     $('td:eq(5)', nRow).html(status);
 
-                    var color = aData.Active ? "green" : "default";
+                    var color = aData.Active=="Y" ? "green" : "default";
                     var actionhtml = (aData.DateUnsubscribed !== null) ?
                         "<button class='" + "tip btn-campaign-reset-toggle btn btn-default' title='Reset'><i class='icon-off'></i><i class='icon-warning-sign'></i></button>" :
                         "<button class='" + "tip btn-campaign-toggle btn btn-" + color + "' title='Change Status'><i class='icon-off'></i></button>";
@@ -112,7 +111,7 @@
                 labelOff: "<i class='icon-remove'></i>",
                 handleWidth: 30,
                 change: function ($input) {
-                    var checked = $input.is(":checked") ? true : "";
+                    var checked = $input.is(":checked") ? "Y" : "";
                     table.DataTable().columns(5).search(checked).draw();
                 }
             });
@@ -164,7 +163,6 @@
                         send: 'always',
                         success: function () {
                             UIManager.promptResult({ Status: true }, "Success Updating Campaign Frequency");
-                            //table.dataTable().fnReloadAjax();
                             table.DataTable().ajax.reload();
                         },
                         error: function () {
@@ -181,15 +179,24 @@
                 api.updateCampaignStatus(params, function (response) {
                     if (response.Status) {
                         UIManager.promptResult({ Status: true }, "Success Updating Campaign Status");
-                        if (ele.hasClass("btn-green")) {
-                            ele.removeClass("btn-green").addClass("btn-default");
-                        } else {
-                            ele.removeClass("btn-default").addClass("btn-green");
-                        }
-                        ele.closest("tr").data("active", !active);
-                        var statusText = (active) ? "Inactive" : "Active";
-                        ele.closest("tr").find("td:nth-last-child(2)").text(statusText);
-                        ele.tooltip("destroy").tooltip();
+                        
+                        //TODO: Yan I am not sure if the reloading the table will do - easiest way to fix...
+                        //TODO: the [table.DataTable().columns(5).search(checked).draw();] will not include
+                        //TODO: modified row because its actual value has not changed. So, lets ask Brian - maybe
+                        //TODO: we can reload one row only ...
+
+                        table.DataTable().ajax.reload();
+                        
+//                        if (ele.hasClass("btn-green")) {
+//                            ele.removeClass("btn-green").addClass("btn-default");
+//                        } else {
+//                            ele.removeClass("btn-default").addClass("btn-green");
+//                        }
+//                        ele.closest("tr").data("active", !active);
+//                        var statusText = (active) ? "Inactive" : "Active";
+//                        ele.closest("tr").find("td:nth-last-child(2)").text(statusText);
+//                        ele.tooltip("destroy").tooltip();
+
                     } else {
                         UIManager.promptResult({ Status: false }, "Error Updating Campaign Status");
                     }
@@ -250,42 +257,42 @@
 
                 var formDataFilters = {};
                 for (var key in selectedFilters) {
-                    if(selectedFilters.hasOwnProperty(key)){
+                    if (selectedFilters.hasOwnProperty(key)) {
                         var arrKeyValues = [];
-                            var arrKeyNames = [];
+                        var arrKeyNames = [];
 
-                            if (typeof selectedFilters[key] == "object") {
-                                //for multiselect 
-                                $.each(selectedFilters[key], function(ind, o) {
-                                    arrKeyValues.push(o.split("|")[0]);
-                                    arrKeyNames.push(o.split("|")[1]);
-                                });
-                                formDataFilters[key] = arrKeyValues.join(",");
+                        if (typeof selectedFilters[key] == "object") {
+                            //for multiselect 
+                            $.each(selectedFilters[key], function (ind, o) {
+                                arrKeyValues.push(o.split("|")[0]);
+                                arrKeyNames.push(o.split("|")[1]);
+                            });
+                            formDataFilters[key] = arrKeyValues.join(",");
+
+                        } else {
+
+                            if (selectedFilters[key].indexOf("|") > 0) {
+                                formDataFilters[key] = selectedFilters[key].split("|")[0];
 
                             } else {
+                                //keyword  doesnt have the value|display value 
+                                formDataFilters[key] = selectedFilters[key];
 
-                                if (selectedFilters[key].indexOf("|") > 0) {
-                                    formDataFilters[key] = selectedFilters[key].split("|")[0];
-
-                                } else {
-                                    //keyword  doesnt have the value|display value 
-                                    formDataFilters[key] = selectedFilters[key];
-
-                                }
                             }
+                        }
+                    }
                 }
-            }
-            var params = $.extend({}, { idcampaign: id }, formDataFilters, { filters: JSON.stringify(selectedFilters) });
-            api.updateCampaignFilters(params, function (response) {
-                if (response.Status) {
-                    //TODO: we can include the name in response to suggest for update 
-                    UIManager.promptResult({ Status: true }, "Success Updating Campaign Filters");
-                    nRow.data("filters", selectedFilters);
-                } else {
-                    UIManager.promptResult({ Status: false }, "Error Updating Campaign Filters");
-                }
+                var params = $.extend({}, { idcampaign: id }, formDataFilters, { filters: JSON.stringify(selectedFilters) });
+                api.updateCampaignFilters(params, function (response) {
+                    if (response.Status) {
+                        //TODO: we can include the name in response to suggest for update 
+                        UIManager.promptResult({ Status: true }, "Success Updating Campaign Filters");
+                        nRow.data("filters", selectedFilters);
+                    } else {
+                        UIManager.promptResult({ Status: false }, "Error Updating Campaign Filters");
+                    }
 
-            });
+                });
             });
         },
         addCampaign: function () {

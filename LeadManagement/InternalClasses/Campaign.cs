@@ -15,7 +15,7 @@ namespace Gabriels.CRM.LeadManagement
         public string IdAgent { get; set; }
         public string AgentName { get; set;  }
         public int Frequency { get; set; } //frequency
-        public bool Active { get; set; }
+        public string Active { get; set; }
         public string DateCreated { get; set; }
         public string DateUnsubscribed { get; set; }
         public string CreatedBy { get; set; }
@@ -43,7 +43,7 @@ namespace Gabriels.CRM.LeadManagement
             //IdAgent = Convert.ToString(Record["IdAgent"]);
 
             Frequency = Convert.ToInt32(Record["Frequency"]);
-            Active = (Convert.ToChar(Record["Active"]) == 'Y');
+            Active = Convert.ToString(Record["Active"]);
             DateCreated = Convert.ToDateTime(Record["DateCreated"]).ToShortDateString();
             DateUnsubscribed = (Record["DateUnsubscribed"] is DBNull) ? null : Convert.ToDateTime(Record["DateUnsubscribed"]).ToShortDateString();
             //do we need to know if campain was created by admin or agent?
