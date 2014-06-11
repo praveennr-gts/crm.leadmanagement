@@ -95,7 +95,7 @@
 
 
         api.startLeadNotifications(UIManager.setNotification);
-        
+
         $("#Leads").on('click', function () {
             if (+($(".leads").find(".badge").text()) > 0) {
 
@@ -123,7 +123,7 @@
             $("#Leads").addClass("new-alert");
         } else { $("#Leads").removeClass("new-alert"); }
 
-        $(".primary-sidebar li a, #ios-footer .btn-group a.link").click(function () {
+        $(".primary-sidebar li a, #ios-footer .btn-group a.link, #Calendars").click(function () {
             var view = $(this).data("ref");
             UIManager.navigateTo(view);
         });
@@ -140,6 +140,10 @@
         $("#ios-footer .btn-group a.link").each(function () {
             if (name == ($(this).data("ref") + "view")) $(this).addClass("active");
         });
+
+        if (name == "calendarmanagerview") {
+            $("#Calendars").removeClass("active");
+        }
 
         UIManager.subview = view;
     };

@@ -20,6 +20,16 @@
     <!-- Collect the nav links, forms, and other content for toggling -->
     <div class="collapse navbar-collapse navbar-collapse-top">
         <div class="navbar-right">
+            <ul class="nav navbar-nav navbar-left tools">
+                <li class="calendars">
+                    <a id="Calendars" class="active" data-ref="calendarmanager"><i class="icon-calendar"></i></a>
+                    <span class="badge badge-cyan"></span>
+                </li>
+                <li class="leads">
+                    <a id="Leads"><i class="icon-bell-alt"></i></a>
+                    <span class="badge badge-dark-red"></span>
+                </li>
+            </ul>
             <ul class="nav navbar-nav navbar-left">
                 <li class="dropdown">
                     <a class="dropdown-toggle" data-toggle="dropdown" href="#">
@@ -28,6 +38,7 @@
                     </a>
                     <ul class="dropdown-menu">
                         <li><a href="javascript:void(0);" id="Profile"><i class="icon-user"></i> <span>My Profile</span></a></li>
+						<li><a href="javascript:void(0);" id="Support"><i class="icon-wrench"></i> <span>Support</span></a></li>
                         <li class="divider"></li>
                         <li><a href="javascript:void(0);" id="Logout"><i class="icon-off"></i> <span>Logout</span></a></li>
                     </ul>
@@ -89,13 +100,6 @@
             <a data-ref="contactmanager">
                 <i class="icon-phone icon-2x"></i>
                 <span>Contacts</span>
-            </a>
-        </li>
-		<li>
-            <span class="glow"></span>
-            <a data-ref="calendarmanager">
-                <i class="icon-calendar icon-2x"></i>
-                <span>Calendar</span>
             </a>
         </li>
     </ul>
