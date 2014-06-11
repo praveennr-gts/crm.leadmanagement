@@ -125,7 +125,7 @@
 
         $(".primary-sidebar li a, #ios-footer .btn-group a.link, #Calendars").click(function () {
             var view = $(this).data("ref");
-            UIManager.navigateTo(view);
+            if (view) UIManager.navigateTo(view);
         });
 
         if (isMobile)
@@ -134,7 +134,11 @@
             view.$(".show-mobile").remove();
 
         $(".primary-sidebar ul li a").each(function () {
-            if (name == ($(this).data("ref") + "view")) $(this).closest("li").addClass("active");
+            if (name == ($(this).data("ref") + "view")) {
+                $(this).parents("li").addClass("active");
+                var sublist = $(this).closest("ul");
+                if (sublist.attr("id") == "Campaigns") sublist.removeClass("collapse").addClass("in");
+            }
         });
 
         $("#ios-footer .btn-group a.link").each(function () {

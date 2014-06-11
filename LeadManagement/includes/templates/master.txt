@@ -96,12 +96,24 @@
                 <span>Listings</span>
             </a>
         </li>
-        <li>
+        <li class="dark-nav">
             <span class="glow"></span>
-            <a data-ref="campaignmanager">
+            <a class="accordion-toggle collapsed" data-toggle="collapse" href="#Campaigns">
                 <i class="icon-bullhorn icon-2x"></i>
-                <span>Campaigns</span>
+                <span>Campaigns<i class="icon-caret-down"></i></span>
             </a>
+            <ul id="Campaigns" class="collapse">
+                <li>
+                    <a data-ref="campaignmanager">
+                        <i class="icon-hand-up"></i> Listing Search
+                    </a>
+                </li>
+                <li>
+                    <a data-ref="">
+                        <i class="icon-beaker"></i> Drip Marketing
+                    </a>
+                </li>
+            </ul>
         </li>
         <li>
             <span class="glow"></span>
