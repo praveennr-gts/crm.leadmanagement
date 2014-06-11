@@ -38,16 +38,10 @@
                 <thead class="show-browser">
                     <tr>
                         <th>
-                            <div>Lead</div>
-                        </th>
-                        <th>
                             <div>Campaign Name</div>
                         </th>
                         <th>
-                            <div>Frequency</div>
-                        </th>
-                        <th>
-                            <div>Date Created</div>
+                            <div>Lead</div>
                         </th>
                         <th>
                             <div>Emails Sent</div>
