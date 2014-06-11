@@ -86,7 +86,7 @@ namespace Gabriels.CRM.LeadManagement
 
         public static KeyValuePair< bool, string> FindAppUserByEmail(ActionParams ActionParameters)
         {
-            string email = ActionParameters.GetString("email").Trim();
+            string email = ActionParameters.GetString("email").Trim().ToLower();
             //try to find user - reset his password to a new one and email the same password to user
             //IF WE CANNOT FIND USER - error
             if (!DbHelperSQL.Exists(String.Format("SELECT COUNT(*) as RESULT FROM dbo.AppUser WHERE Email = '{0}'", email)))
@@ -114,7 +114,7 @@ namespace Gabriels.CRM.LeadManagement
         public static KeyValuePair<bool, string> CreateAppUser(ActionParams ActionParameters)
         {
             string username = string.Format("{0} {1}", ActionParameters.GetString("firstname").Trim(), ActionParameters.GetString("lastname").Trim());
-            string email = ActionParameters.GetString("email").Trim();
+            string email = ActionParameters.GetString("email").Trim().ToLower();
             string websiteurl = ActionParameters.GetString("hostname");
             int idWebsite = -1;
             //GET IDWEBSITE for endeca connection
@@ -168,12 +168,12 @@ namespace Gabriels.CRM.LeadManagement
 
             idAccount = Convert.ToInt32(eneAgent["IdAccount"]);
             idAccountGroup = Convert.ToInt32(eneAgent["IdAccountGroup"]);
-            if (eneAgent.ContainsKey("Agent1Email") && email == Convert.ToString(eneAgent["Agent1Email"]))
+            if (eneAgent.ContainsKey("Agent1Email") && email == Convert.ToString(eneAgent["Agent1Email"]).ToLower())
             {
                 string[] parts = Convert.ToString(eneAgent["IdListing"]).Split('-');
                 idRecord = (parts.Length > 3) ? String.Format("{0}-{1}", parts[2], parts[3]) : "";
             }
-            if (eneAgent.ContainsKey("Agent1Email2") && email == Convert.ToString(eneAgent["Agent1Email2"]))
+            if (eneAgent.ContainsKey("Agent1Email2") && email == Convert.ToString(eneAgent["Agent1Email2"]).ToLower())
             {
                 string[] parts = Convert.ToString(eneAgent["IdListing"]).Split('-');
                 idRecord = (parts.Length > 3) ? String.Format("{0}-{1}", parts[2], parts[3]) : "";
