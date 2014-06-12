@@ -18,7 +18,7 @@
     border-bottom: medium none;
     }
 .navbar-inverse .navbar-brand { color: #DEDEDE; }
-.navbar-inverse .navbar-nav > li > a, .primary-sidebar .nav > li > a { color: #C8C8C8; }
+.navbar-inverse .navbar-nav > li > a, .primary-sidebar .nav > li > a { color: #C8C8C8; padding-left: 30px; }
 .navbar-inverse .navbar-toggle { border-color: #085093; background-color: rgba(7, 82, 152, 0.25); }
 .navbar-inverse .navbar-toggle:hover, .navbar-inverse .navbar-toggle:focus { border-color: #004482; background-color: rgba(51, 51, 51, 0.55); }
 .navbar-inverse .navbar-collapse, .navbar-inverse .navbar-form { border-color: #001F3C; } 
@@ -58,9 +58,12 @@
     background: -o-linear-gradient(left, transparent 0%, rgba(68, 91, 106, 0.8) 30%, #2B3C4D 50%, rgba(68, 91, 106, 0.8) 70%, transparent 100%);
     background: linear-gradient(left, transparent 0%, rgba(68, 91, 106, 0.8) 30%, #2B3C4D 50%, rgba(68, 91, 106, 0.8) 70%, transparent 100%);
    }
+.primary-sidebar .icon-2x { font-size: 1.6em; }
+.primary-sidebar .nav > li > a i + span { padding-left: 5px; }
+
 
 .dark-nav > ul { background-color: transparent; box-shadow: 0 0 4px 1px rgba(0, 0, 0, 0.1) inset; -webkit-box-shadow: 0 0 4px 1px rgba(0, 0, 0, 0.1) inset; -moz-box-shadow: 0 0 4px 1px rgba(0, 0, 0, 0.1) inset;}
-.dark-nav > ul li a { border-top: 1px solid #134366; border-bottom: 1px solid #0C262F; color: #C8C8C8; }
+.dark-nav > ul li a { border-top: 1px solid #134366; border-bottom: 1px solid #0C262F; color: #C8C8C8; padding: 6px 5px 6px 42px; }
 
 .login.box .box-header, .login .btn.btn-blue, #latestMessages .news .avatar.blue { 
     background: #3793ce; /* Old browsers */
