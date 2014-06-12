@@ -131,7 +131,10 @@ namespace LeadManagement.Includes.ajax
 
                         renderData.Add("Agent", curLoginUserDetails);
                         string message = "";
-                        var templateName = "";
+                        string templateName = "";
+                        string subject = "";
+                        string cc = "";
+                        string bcc = "";
                         if (ActionParameters.GetInt("type") == 10)
                         {
                             string template = arrTemplate[ActionParameters.GetInt("idtemplate")];
@@ -144,39 +147,29 @@ namespace LeadManagement.Includes.ajax
                         else
                         {
                             //1. get the template by id
+
                             Template dbtemplate = curLoginUser.GetTemplate(ActionParameters.GetInt("idtemplate"));
                            
                             if (dbtemplate != null)
                             {
                                 templateName = String.Format("{0}-{1}", "Customized", dbtemplate.Name); 
                                 message = Nustache.Core.Render.StringToString(dbtemplate.Body, renderData);
+                                subject = dbtemplate.Subject;
+                                cc = dbtemplate.DefaultCC;
+                                bcc = dbtemplate.DefaultBCC;
                             }
                             
                               
                         }
                         
 
-                        //Use false if you want to preview the email templates in browser
-                        bool doSendEmail = true;
-
-                        if (Request["email"] != null)
-                        {
-                            doSendEmail = Convert.ToString(HttpContext.Current.Request["email"]).ToLower() != "off";
-                        }
-
-                        if (doSendEmail)
-                        {
-                            string activityComments = String.Format("Template:{0} -- Listings:{1} -- Message: {2}",
+                          string activityComments = String.Format("Template:{0} -- Listings:{1} -- Message: {2}",
                                                                     templateName,
                                                                     ActionParameters.GetString("idlistings"),
                                                                     ActionParameters.GetString("comments"));
-                            SendEmail(message, recipients, activityComments, AddActivity);
+                          SendEmail(message, recipients, activityComments, subject, cc, bcc, AddActivity);
                            
-                        }
-                        else
-                        {
-                            Response.Write(message);
-                        }
+                        
                         break;
                     }
                 #endregion
@@ -184,17 +177,25 @@ namespace LeadManagement.Includes.ajax
             
         }
 
-       private void SendEmail(string Message, IEnumerable<Recipient> Recipients, String ActivityComments, bool AddActivity=true)
+       private void SendEmail(string Message, IEnumerable<Recipient> Recipients, String ActivityComments, string Subject, string CC, string BCC, bool AddActivity=true)
        {
            bool status = true;
+           
            foreach (Recipient lead in Recipients)
            {
                try
                {
                    
                    SmtpClient smtpClient = MailUtility.GetSmtpClient(BaseConfiguration.SmtpPort, BaseConfiguration.SmtpHost);
-                   MailMessage mailMessage = MailUtility.GetMailMessage("leadmanagement@gabriels.net", lead.Email, BaseConfiguration.SmtpSenderEmail, String.Format("Listings for {0} - {1}", lead.Name, DateTime.Now.ToShortDateString()), Message,
-                       lead.Name, LocalTestEmail:BaseConfiguration.LocalTestEmail);
+                   MailMessage mailMessage = MailUtility.GetMailMessage("leadmanagement@gabriels.net", 
+                                                                           lead.Email,
+                                                                           String.IsNullOrEmpty(curLoginUser.Email) && curLoginUser.UserType==UserType.Agent ? BaseConfiguration.SmtpSenderEmail : curLoginUser.Email, 
+                                                                           String.IsNullOrEmpty(Subject)?String.Format("Listings for {0} - {1}", lead.Name, DateTime.Now.ToShortDateString()):Subject, 
+                                                                           Message,
+                                                                           lead.Name, 
+                                                                           LocalTestEmail:BaseConfiguration.LocalTestEmail,
+                                                                           BCC:BCC,
+                                                                           CC:CC);
                    smtpClient.Send(mailMessage);
                    if(AddActivity)
                    {
@@ -211,6 +212,7 @@ namespace LeadManagement.Includes.ajax
            ProcessActionResult result = new ProcessActionResult() {Status = status};
            Response.Write(LeadManagementHelper.Serialize( result));
        }
+
     }
     public class Recipient
     {

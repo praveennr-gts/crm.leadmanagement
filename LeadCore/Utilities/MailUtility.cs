@@ -61,11 +61,23 @@ namespace Gabriels.CRM.LeadCore.Utilities
         /// <param name="Message"></param>
         /// <param name="IsBodyHTML"> </param>
         /// <param name="LocalTestEmail"> </param>
+        /// <param name="CC"></param>
+        /// <param name="BCC"></param>
         /// <returns></returns>
-        public static MailMessage GetMailMessage(String ReplyTo, string EmailAddressesTo, string EmailFrom, String Subject, string Message, string DisplayName = "", bool IsBodyHTML = true, string LocalTestEmail = "")
+        public static MailMessage GetMailMessage(String ReplyTo, 
+            string EmailAddressesTo, 
+            string EmailFrom, 
+            String Subject, 
+            string Message, 
+            string DisplayName = "", 
+            bool IsBodyHTML = true, 
+            string LocalTestEmail = "",
+            string BCC="",
+            string CC="")
         {
             MailAddress fromAddress = new MailAddress(EmailFrom);
             MailAddress replyToAddress = new MailAddress(ReplyTo);
+
             MailMessage mailMessage = new MailMessage
             {
                 From = fromAddress,
@@ -74,6 +86,10 @@ namespace Gabriels.CRM.LeadCore.Utilities
             };
             mailMessage.ReplyToList.Add(replyToAddress);
             mailMessage.Body = Message;
+
+            SetMailMessageBCC(mailMessage, BCC);
+            SetMailMessageCC(mailMessage, CC);
+
             PopulateMailAddressCollection(mailMessage.To, EmailAddressesTo, DisplayName, LocalTestEmail);
             // set the encoding type for email body, header and subject to UTF8
             mailMessage.BodyEncoding = System.Text.Encoding.UTF8;
