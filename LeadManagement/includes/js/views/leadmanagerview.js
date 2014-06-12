@@ -66,7 +66,8 @@ define(["mustache", "uimanager", "api", "config", "backbone"], function (Mustach
         renderBrowser: function (options) {
 
             this.initLeadAction();
-            if (api.getUserType() == "Broker") {
+            var showLeadRouting = !config.enableGTS && api.getUserType() == "Broker";
+            if (showLeadRouting) {
                 this.initLeadRouting();
             }
             var showAllPortfolioUsers = !config.enableGTS && api.getUserType() == "Broker";
@@ -74,7 +75,7 @@ define(["mustache", "uimanager", "api", "config", "backbone"], function (Mustach
                 this.initMyPortfolio();
             }
             getLatestLeadCounts();
-            var data = $.extend({}, options, { showAllPortfolioUsers: showAllPortfolioUsers, showLeadRouting: (api.getUserType() == "Broker") });
+            var data = $.extend({}, options, { showAllPortfolioUsers: showAllPortfolioUsers, showLeadRouting: showLeadRouting });
             this.$el.html(UIManager.getTemplate({ template: "leadmanager", data: data }));
             UIManager.formatView(this);
 
@@ -90,7 +91,7 @@ define(["mustache", "uimanager", "api", "config", "backbone"], function (Mustach
                 "ajax": function (data, callback) {
                     api.getLeads({}, function (result) {
                         callback({ "data": result });
-                       
+
                     });
                 },
                 "columns": [
