@@ -528,7 +528,7 @@ define(["mustache", "uimanager", "api", "config", "backbone"], function (Mustach
                 $.each(agents, function (ind, ele) {
                     r += '<option value="' + ele.Value + '">' + ele.Value + '</option>';
                 });
-                $("#agents").append(r + '<option value="">All</option></select>');
+                $("#agents").append(r + '<option value="unassigned">[unassigned]</option><option value="">All</option></select>');
                 $("#agents").find("select.chzn-select").select2();
                 $("#agents").find("select.chzn-select").select2("val", "");
             });
