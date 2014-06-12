@@ -85,7 +85,7 @@
                '<div id="moveGroup" class="clearfix"><label class="disabled">Move to:</label></div>');
 
 
-             if (config.allowChildContactsPerAccount) {
+            if (config.allowChildContactsPerAccount) {
                 //contact type is showing whether contact is having a parent account 
                 //enabled only for configurations that allow child accounts
                 $("#myContacts .table-header").append('<div id="contactType" class="clearfix"><label>Type:</label></div>');
@@ -398,7 +398,7 @@
         },
 
         navigateToDetail: function (e) {
-            var id = $(e.target).data("id");
+            var id = $(e.currentTarget).data("id");
 
             UIManager.navigateTo("ContactDetail", { id: id });
         },
@@ -476,8 +476,8 @@
         },
 
         deleteContact: function (e) {
-            var id = $(e.target).data("id");
-            var nRow = $(e.target).closest("tr")[0];
+            var id = $(e.currentTarget).data("id");
+            var nRow = $(e.currentTarget).closest("tr")[0];
             var myTable = $("#myContacts table").DataTable();
 
             api.deleteContact({ idcontact: id }, function (result) {
@@ -489,8 +489,8 @@
         },
 
         editContact: function (e) {
-            var id = $(e.target).data("id");
-            var nRow = $(e.target).closest("tr")[0];
+            var id = $(e.currentTarget).data("id");
+            var nRow = $(e.currentTarget).closest("tr")[0];
             var myTable = $("#myContacts table").DataTable();
             var loadRowData = $.proxy(this.loadRowData, this);
             var configContactModal = $.proxy(this.configContactModal, this);
@@ -641,7 +641,7 @@
         },
 
         toggleCheck: function (e) {
-            var eleCheck = e.target;
+            var eleCheck = e.currentTarget;
             var id = eleCheck.id;
 
             if (eleCheck.checked) {
@@ -657,7 +657,7 @@
         },
 
         toggleCheckAll: function (e) {
-            var eleCheck = e.target;
+            var eleCheck = e.currentTarget;
             api.setViewCache("selectedContacts", []);
 
             $(".icheck").prop("checked", eleCheck.checked).trigger("change");
@@ -674,7 +674,7 @@
         },
 
         makeCall: function (e) {
-            var phone = $(e.target).data("phone");
+            var phone = $(e.currentTarget).data("phone");
             mobile.makeCall(phone);
         }
     });

@@ -244,7 +244,7 @@ define(["uimanager", "api", "modals/filter-listings", "modals/drip-email", "back
         },
 
         removeFilter: function (e) {
-            var filterkey = $(e.target).closest(".filter").data("filter");
+            var filterkey = $(e.currentTarget).closest(".filter").data("filter");
             this.filter.remove(filterkey, this.filterCallback);
         },
 
@@ -346,7 +346,7 @@ define(["uimanager", "api", "modals/filter-listings", "modals/drip-email", "back
             this.updateCount();
         },
         toggleCheckAll: function (e) {
-            var eleCheck = e.target;
+            var eleCheck = e.currentTarget;
             api.setViewCache("selectedListingIds", []);
             if (eleCheck.checked) {
                 $.each(api.getViewCache("listingsLookup"), function (ind, ele) {
@@ -362,7 +362,7 @@ define(["uimanager", "api", "modals/filter-listings", "modals/drip-email", "back
         },
 
         toggleCheck: function (e) {
-            var eleCheck = e.target;
+            var eleCheck = e.currentTarget;
             var id = eleCheck.id;
 
             eleCheck.checked ? api.getViewCache("selectedListingIds").push(id) :
@@ -374,7 +374,7 @@ define(["uimanager", "api", "modals/filter-listings", "modals/drip-email", "back
         },
 
         toggleCheckRow: function (e) {
-            var nRow = $(e.target).closest("tr")[0];
+            var nRow = $(e.currentTarget).closest("tr")[0];
             var eleCheck = $(nRow).find(".icheck");
             eleCheck.trigger("click");
         },

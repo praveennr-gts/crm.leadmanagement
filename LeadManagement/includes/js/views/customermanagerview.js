@@ -252,7 +252,7 @@
         },
 
         navigateToDetail: function (e) {
-            var id = $(e.target).data("id");
+            var id = $(e.currentTarget).data("id");
             UIManager.navigateTo("CustomerDetail", { id: id });
         },
         initLeadAction: function () {
@@ -263,9 +263,9 @@
         },
 
         makeCall: function (e) {
-            var phone = $(e.target).data("phone");
-            var idlead = $(e.target).data("id");
-            var idagent = $(e.target).data("idagent");
+            var phone = $(e.currentTarget).data("phone");
+            var idlead = $(e.currentTarget).data("id");
+            var idagent = $(e.currentTarget).data("idagent");
 
             api.logCall(idlead, idagent, function (result) {
                 UIManager.promptResult(result, "Add Acctivity");
@@ -278,7 +278,7 @@
             // to pass the parameters we use we must find out the target of the event 
             // only then we will be able to look for the associated with that target object
             // data         
-            var ele = e.target;
+            var ele = e.currentTarget;
             var idlead = $(ele).closest(".btn-group").data("idlead");
             var activitytype = $(ele).data("type");
             var idagent = $(ele).closest(".btn-group").data("idagent");

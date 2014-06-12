@@ -213,12 +213,12 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
         },
 
         navigateToCampaignDetail: function (e) {
-            var idCampaign = $(e.target).data("id");
+            var idCampaign = $(e.currentTarget).data("id");
             UIManager.navigateTo("CampaignDetail", { id: idCampaign });
         },
 
         toggleShowAll: function (e) {
-            var ele = $(e.target);
+            var ele = $(e.currentTarget);
             if (ele.data("action") == "show") {
                 //show all the records
                 $("#activityHistory table").find('tr.datarow').show();
@@ -407,7 +407,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
         processActivity: function (e) {
             var context = {};
             var modal = null;
-            var activitytype = $(e.target).closest(".activity").data("type");
+            var activitytype = $(e.currentTarget).closest(".activity").data("type");
             var idLead =api.getViewCache("idLead");
             var idAgent = api.getViewCache("leadContext").IdAgent;
             var me = this;
@@ -450,7 +450,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
         },
 
         onNavLink: function (e) {
-            var view = $(e.target).data("ref");
+            var view = $(e.currentTarget).data("ref");
             UIManager.navigateTo(view);
         }
     });

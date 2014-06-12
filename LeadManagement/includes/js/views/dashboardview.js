@@ -188,17 +188,17 @@ define(["uimanager", "api", "config", "backbone"], function (UIManager, api, con
         },
 
         navigateToDetail: function (e) {
-            var id = $(e.target).data("id");
+            var id = $(e.currentTarget).data("id");
             UIManager.navigateTo("leaddetail", { id: id });
         },
 
         navigateToLead: function (e) {
-            var status = $(e.target).closest("li").data("status");
+            var status = $(e.currentTarget).closest("li").data("status");
             UIManager.navigateTo("leadmanager", { status: status });
         },
 
         openListingUrl: function (e) {
-            UIManager.openExternalUrl($(e.target).data("url"));
+            UIManager.openExternalUrl($(e.currentTarget).data("url"));
         }
     });
 });

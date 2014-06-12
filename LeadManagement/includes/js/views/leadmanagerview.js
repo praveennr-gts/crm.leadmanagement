@@ -451,19 +451,19 @@ define(["mustache", "uimanager", "api", "config", "backbone"], function (Mustach
             modal.on("click", ".btn-lead-detail", this.navigateToDetail);
             modal.on("click", ".btn_convertToLead", function (e) {
                 var iduser = $(this).data("user");
-                $(e.target).closest(".tip").tooltip("destroy");
+                $(e.currentTarget).closest(".tip").tooltip("destroy");
 
                 api.convertToLead({ iduser: iduser }, function (result) {
                     if (result.Status) {
                         var idlead = result.Data.IdLead;
                         //console.log(idlead);
                         //we need to disable button,
-                        $(e.target).parent().remove();
+                        $(e.currentTarget).parent().remove();
                         $("#id_" + iduser).addClass("btn-lead-detail").data("id", idlead);
                         $("<i class='icon-star'></i>").insertAfter("#id_" + iduser).hide().fadeIn(600);
                     } else {
                         //ERROR - must handle properly
-                        $(e.target).parent().html("Error!");
+                        $(e.currentTarget).parent().html("Error!");
                     }
                 });
             });
@@ -535,7 +535,7 @@ define(["mustache", "uimanager", "api", "config", "backbone"], function (Mustach
         },
 
         navigateToDetail: function (e) {
-            var id = $(e.target).data("id");
+            var id = $(e.currentTarget).data("id");
             UIManager.navigateTo("LeadDetail", { id: id });
         },
         initLeadAction: function () {
@@ -545,9 +545,9 @@ define(["mustache", "uimanager", "api", "config", "backbone"], function (Mustach
             UIManager.loadModal('modal-lead', { "title": "Add Lead", "leadstatus": api.getLeadStatus() });
         },
         makeCall: function (e) {
-            var phone = $(e.target).data("phone");
-            var idlead = $(e.target).data("id");
-            var idagent = $(e.target).data("idagent");
+            var phone = $(e.currentTarget).data("phone");
+            var idlead = $(e.currentTarget).data("id");
+            var idagent = $(e.currentTarget).data("idagent");
 
             api.logCall(idlead, idagent, function (result) {
                 UIManager.promptResult(result, "Add Acctivity");
@@ -560,7 +560,7 @@ define(["mustache", "uimanager", "api", "config", "backbone"], function (Mustach
             // to pass the parameters we use we must find out the target of the event 
             // only then we will be able to look for the associated with that target object
             // data         
-            var ele = e.target;
+            var ele = e.currentTarget;
             var idlead = $(ele).closest(".btn-group").data("idlead");
             var activitytype = $(ele).data("type");
             var idagent = $(ele).closest(".btn-group").data("idagent");

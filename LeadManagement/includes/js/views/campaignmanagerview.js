@@ -309,18 +309,18 @@
         navigateToDetail: function (e) {
             var id, view;
             if ($(e.currentTarget).data("type") == "lead") {
-                id = $(e.target).closest("tr").data("idlead");
+                id = $(e.currentTarget).closest("tr").data("idlead");
                 view = "LeadDetail";
             }
             else if ($(e.currentTarget).data("type") == "campaign") {
-                id = $(e.target).closest("tr").data("id");
+                id = $(e.currentTarget).closest("tr").data("id");
                 view = "CampaignDetail";
             }
             UIManager.navigateTo(view, { id: id });
         },
 
         editCampaignFilters: function (e) {
-            var nRow = $(e.target).closest("tr");
+            var nRow = $(e.currentTarget).closest("tr");
             var id = nRow.data("id");
             var defaults = nRow.data("filters");
             //console.log($("#spinner_" + id));

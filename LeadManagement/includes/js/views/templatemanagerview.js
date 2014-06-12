@@ -138,7 +138,7 @@
         },
 
         navigateToDetail: function (e) {
-            var id = $(e.target).data("id");
+            var id = $(e.currentTarget).data("id");
             UIManager.navigateTo("TemplateDetail", { id: id });
         },
 
