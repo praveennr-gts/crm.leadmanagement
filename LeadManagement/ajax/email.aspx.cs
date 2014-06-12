@@ -116,25 +116,20 @@ namespace LeadManagement.Includes.ajax
                                        "DripEmailTemplate_PriceReduced.nustache"
                                    };
 
-                        string customMessage = ActionParameters.GetString("comments");
                         renderData.Add("Listings", listings);
-                        var curLoginUserDetails =
-                                        new
-                                        {
-                                            Name = curLoginUser.Name,
-                                            Phone = curLoginUser.Phone,
-                                            Fax = curLoginUser.Fax,
-                                            OfficePhone = curLoginUser.OfficePhone,
-                                            PhotoUrl = curLoginUser.PhotoUrl,
-                                            Message = ActionParameters.GetString("comments")
-                                        };
-
-                        renderData.Add("Agent", curLoginUserDetails);
+                        renderData.Add("Message", ActionParameters.GetString("comments"));
+                        renderData.Add("Name", curLoginUser.Name);
+                        renderData.Add("Phone", curLoginUser.Phone);
+                        renderData.Add("Fax", curLoginUser.Fax);
+                        renderData.Add("OfficePhone", curLoginUser.OfficePhone);
+                        renderData.Add("PhotoUrl", curLoginUser.PhotoUrl);
+                        
                         string message = "";
                         string templateName = "";
                         string subject = "";
                         string cc = "";
                         string bcc = "";
+
                         if (ActionParameters.GetInt("type") == 10)
                         {
                             string template = arrTemplate[ActionParameters.GetInt("idtemplate")];
@@ -195,7 +190,8 @@ namespace LeadManagement.Includes.ajax
                                                                            lead.Name, 
                                                                            LocalTestEmail:BaseConfiguration.LocalTestEmail,
                                                                            BCC:BCC,
-                                                                           CC:CC);
+                                                                           CC:CC,
+                                                                           DisplayNameFrom: curLoginUser.Name);
                    smtpClient.Send(mailMessage);
                    if(AddActivity)
                    {

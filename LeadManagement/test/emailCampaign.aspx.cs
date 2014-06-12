@@ -31,18 +31,15 @@ namespace LeadManagement.test
                 Dictionary<string, object> renderData = new Dictionary<string, object> {{"Listings", listings}};
 
                 //add listings for nustashe 
-                var curLoginUserDetails =
-                                new
-                                {
-                                    Name = curLoginUser.Name,
-                                    Phone = curLoginUser.Phone,
-                                    Fax = curLoginUser.Fax,
-                                    OfficePhone = curLoginUser.OfficePhone,
-                                    PhotoUrl = curLoginUser.PhotoUrl,
-                                    Message = "Campaign Listings"
-                                };
 
-                renderData.Add("Agent", curLoginUserDetails);
+                renderData.Add("Listings", listings);
+                renderData.Add("Message", "Campaign Listings");
+                renderData.Add("Name", curLoginUser.Name);
+                renderData.Add("Phone", curLoginUser.Phone);
+                renderData.Add("Fax", curLoginUser.Fax);
+                renderData.Add("OfficePhone", curLoginUser.OfficePhone);
+                renderData.Add("PhotoUrl", curLoginUser.PhotoUrl);
+                        
                 string trackingurl = String.Format("http://{0}/test/tracking.aspx?id={1}", Request.Url.Host , guid);
                 string unsubscribeUrl = String.Format("http://{0}/subscribe.html?id={1}", Request.Url.Host, guid);
                 renderData.Add("TrackingUrl", trackingurl);

@@ -31,14 +31,12 @@
             </td>
             <td valign="top">
                 <p style="margin-top:3px; margin-bottom:0px;">
-                  {{#Agent}}
                     {{#Message}}
                        {{Message}}
                     {{/Message}}
                     {{^Message}}
                         Check our latest listings for rent! Shop for single-family homes, condos, townhomes – even homes not yet on the market, such as pre-foreclosures.
                     {{/Message}}
-                  {{/Agent}}
                 </p>
             </td>
         </tr>
@@ -143,7 +141,7 @@
                                         <tr>
                                             <td align="left" style="border-collapse:collapse">
 
- {{#Agent}}
+
  <table border="0" cellpadding="0" cellspacing="0" style="color:#646464;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:12px;line-height:160%;font-weight:600;">
     <tbody>
         <tr>
@@ -167,7 +165,7 @@
         </tr>
     </tbody>
 </table>
-{{/Agent}}
+
                                             </td>
                                         </tr>
                                     </tbody>

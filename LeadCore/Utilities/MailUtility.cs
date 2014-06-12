@@ -70,12 +70,13 @@ namespace Gabriels.CRM.LeadCore.Utilities
             String Subject, 
             string Message, 
             string DisplayName = "", 
+            string DisplayNameFrom = "",
             bool IsBodyHTML = true, 
             string LocalTestEmail = "",
             string BCC="",
             string CC="")
         {
-            MailAddress fromAddress = new MailAddress(EmailFrom);
+            MailAddress fromAddress = new MailAddress(EmailFrom, DisplayNameFrom);
             MailAddress replyToAddress = new MailAddress(ReplyTo);
 
             MailMessage mailMessage = new MailMessage
