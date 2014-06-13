@@ -164,6 +164,7 @@ namespace Gabriels.CRM.LeadManagement
 
                     case PageAction.UpdateLeadCampaign:
                         status = CampaignController.UpdateLeadCampaign(Parameters.GetInt("idcampaign"), 
+                                                                       Parameters.GetInt("idlead"),
                                                                        type,
                                                                        Parameters.GetString("name"),
                                                                        Convert.ToInt32(Parameters.GetString("frequency")) );

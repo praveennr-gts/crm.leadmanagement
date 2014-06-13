@@ -3,8 +3,8 @@
         el: "#mainContentView",
 
         initialize: function (options) {
-            this.campaignContext = null;
-            this.idCampaign = options.id;
+            api.setViewCache("campaignContext", null);
+            api.setViewCache("idCampaign", options.id);
             this.render(options);
         },
 
@@ -15,7 +15,7 @@
         },
 
         navigateToDetail: function () {
-            UIManager.navigateTo("LeadDetail", { id: this.campaignContext.IdLead });
+            UIManager.navigateTo("LeadDetail", { id: api.getViewCache("campaignContext").IdLead });
         },
 
         render: function (options) {
@@ -25,7 +25,6 @@
             this.initTools();
 
 
-            var Id = this.idCampaign;
             $("#campaignEmails table").dataTable({
                 "autoWidth": false,
                 "lengthChange": false,
@@ -36,7 +35,7 @@
                 "pagingType": "full_numbers",
                 "dom": "t<\"table-footer\"ip>",
                 "ajax": function (data, callback, settings) {
-                    api.getCampaignEmails({ "idcampaign": Id }, function (result) {
+                    api.getCampaignEmails({ "idcampaign": api.getViewCache("idCampaign") }, function (result) {
                         callback({ "data": result });
                     });
                 },
@@ -68,9 +67,9 @@
         },
 
         loadCampaignData: function () {
-            api.getCampaign({ idcampaign: this.idCampaign }, $.proxy(function (result) {
+            api.getCampaign({ idcampaign: api.getViewCache("idCampaign") }, function (result) {
                 //we keep the original data for lookup
-                this.campaignContext = result;
+                api.setViewCache("campaignContext", result);
                 //result.Status = (result.Status) ? "Active" : "Inactive";
                 result.Frequency = getValueByKey([{ Key: 0, Value: "Daily" }, { Key: 1, Value: "Weekly" }, { Key: 2, Value: "Monthly"}], result.Frequency);
                 var html = UIManager.getTemplate({ path: "misc/", template: "campaign", data: result });
@@ -95,7 +94,7 @@
 
                 if (result.Active == "Y") $(".iButton-icons").iButton("toggle");
 
-            }, this));
+            });
         },
 
         initTools: function () {
@@ -105,16 +104,16 @@
         },
 
         editCampaign: function () {
-            var view = this;
-            var frequency = getKeyByValue([{ Key: 0, Value: "Daily" }, { Key: 1, Value: "Weekly" }, { Key: 2, Value: "Monthly"}], this.campaignContext.Frequency);
+            var loadCampaignData = $.proxy(this.loadCampaignData, this);
+            var frequency = getKeyByValue([{ Key: 0, Value: "Daily" }, { Key: 1, Value: "Weekly" }, { Key: 2, Value: "Monthly"}], api.getViewCache("campaignContext").Frequency);
             var modal = UIManager.getModal(
                     'modal-save-campaign',
-                    { "idlead": this.campaignContext.IdLead, "mode": frequency, "name": this.campaignContext.Name },
+                    { "idlead": api.getViewCache("campaignContext").IdLead, "frequency": frequency, "name": api.getViewCache("campaignContext").Name },
                     function (formData, modalComplete) {
-                        formData = $.extend(formData, { "idcampaign": view.idCampaign, "campaigntype": CampaignTypeEnum.LISTINGSEARCH });
+                        formData = $.extend(formData, { "idcampaign": api.getViewCache("idCampaign"), "campaigntype": CampaignTypeEnum.LISTINGSEARCH });
                         api.UpdateLeadCampaign($.extend({}, formData), function (result) {
                             modalComplete(result);
-                            view.loadCampaignData();
+                            loadCampaignData();
                         });
                     }
             );
@@ -126,9 +125,8 @@
             //var id = nRow.data("id");
             //var defaults = nRow.data("filters");
             //console.log($("#spinner_" + id));
-            var view = this;
-            var id = this.campaignContext.Id;
-            var defaults = this.campaignContext.SerializedFilters;
+            var id = api.getViewCache("campaignContext").Id;
+            var defaults = JSON.parse(api.getViewCache("campaignContext").SerializedFilters);
             (new filter("Campaign Filters", defaults)).showModal(function (selectedFilters) {
 
                 var formDataFilters = {};
@@ -163,7 +161,7 @@
                     if (response.Status) {
                         //TODO: we can include the name in response to suggest for update 
                         UIManager.promptResult({ Status: true }, "Success Updating Campaign Filters");
-                        view.campaignContext.SerializedFilters = selectedFilters;
+                        api.getViewCache("campaignContext").SerializedFilters = selectedFilters;
                     } else {
                         UIManager.promptResult({ Status: false }, "Error Updating Campaign Filters");
                     }

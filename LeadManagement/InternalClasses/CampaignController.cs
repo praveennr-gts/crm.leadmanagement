@@ -153,9 +153,9 @@ namespace Gabriels.CRM.LeadManagement
             }
 
 
-        public static bool UpdateLeadCampaign(int IdCampaign, CampaignType Type, string Name, int Frequency)
+        public static bool UpdateLeadCampaign(int IdCampaign, int IdLead, CampaignType Type, string Name, int Frequency)
         {
-            return UpdateCampaign(IdCampaign, Type, Name, Frequency: Frequency);
+            return UpdateCampaign(IdCampaign, Type, Name, IdLead:IdLead,  Frequency: Frequency);
         }
 
         #endregion

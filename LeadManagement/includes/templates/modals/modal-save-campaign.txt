@@ -32,7 +32,7 @@
                     <div>
                         <span class="error" data-prompt="Please select frequency" data-placement="top"></span>
                         <p>Please select frequency</p>
-                        <select class="uniform" name="mode" id="mode">
+                        <select class="uniform" name="frequency" id="frequency">
                             <option value="">--Select Frequency--</option>
                             <option value="0">Daily</option>
                             <option value="1">Weekly</option>

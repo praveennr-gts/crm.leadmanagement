@@ -68,7 +68,7 @@ namespace LeadManagement.Includes.ajax
                 case PageAction.GetCampaignEmails:
                     {
                         int id = ActionParameters.GetInt("idcampaign");
-                        Campaign campaign = curLoginUser.GetCampaign(ActionParameters.GetInt("idcampaign"));
+                        ListingSearch campaign = curLoginUser.GetListingSearch(ActionParameters.GetInt("idcampaign"));
                         if (campaign.Valid)
                         {
                             DataRowCollection data = CampaignController.GetCampaignEmails(id);
