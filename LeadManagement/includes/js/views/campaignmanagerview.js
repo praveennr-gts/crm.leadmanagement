@@ -112,7 +112,6 @@
                 //var id = ele.closest("tr").data("id");
                 //var active = ele.closest("tr").data("active");
                 var data = listingTable.row(ele.closest("tr")).data();
-                console.log(data);
                 var id = data.Id;
                 var active = (data.Active == "Y") ? true : false;
                 var params = $.extend({}, { idcampaign: id, status: (!active), campaigntype: campaigntype });
@@ -324,6 +323,7 @@
             var id = nRow.data("id");
             var defaults = nRow.data("filters");
             //console.log($("#spinner_" + id));
+            console.log(defaults);
             (new filter("Campaign Filters", defaults, $("#spinner_" + id), $("<i class='icon-spinner icon-spin'></i>"))).showModal(function (selectedFilters) {
 
                 var formDataFilters = {};
@@ -366,6 +366,7 @@
                 });
             });
         },
+
         addCampaign: function () {
             var modal = UIManager.getModal(
                     'modal-save-campaign',

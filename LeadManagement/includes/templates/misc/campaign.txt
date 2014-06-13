@@ -2,6 +2,10 @@
 <div class="box">
             <div class="box-header">
             <span class="title">Campaign Details</span>
+            <ul class="box-toolbar clearfix">
+                <li>Status:</li>
+                <li><input class='iButton-icons' type='checkbox' /></li>
+		    </ul>
             </div>
             <div class="box-content">
                 <div id="detailLead">
@@ -22,10 +26,6 @@
                         <tr>
                             <td><div>Date Created</div></td>
                             <td><div>{{DateCreated}}</div></td>
-                        </tr>
-                        <tr>
-                            <td><div>Status</div></td>
-                            <td><div>{{Active}}</div></td>
                         </tr>
                     </tbody>
                 </table>

@@ -18,8 +18,8 @@
                     <h5>Lead</h5>
                     <div>
                         <span class="error" data-prompt="Please select lead" data-placement="top"></span>
-                        <p>select the lead that you want to send email to</p>
-                        <select class="uniform" name="idlead" id="idlead" data-placeholder="enter lead name" >
+                        <p>Please select the lead to whom you want to send email</p>
+                        <select class="uniform" name="idlead" id="idlead">
                             <option value="">--Select Lead--</option>
                             {{#leads}}
                             <option value="{{IdLead}}">
@@ -30,9 +30,9 @@
                     </div>
                     <h5>Frequency</h5>
                     <div>
-                        <span class="error" data-prompt="Please select lead" data-placement="top"></span>
-                        <p>select frequency</p>
-                        <select class="uniform" name="mode" id="mode" >
+                        <span class="error" data-prompt="Please select frequency" data-placement="top"></span>
+                        <p>Please select frequency</p>
+                        <select class="uniform" name="mode" id="mode">
                             <option value="">--Select Frequency--</option>
                             <option value="0">Daily</option>
                             <option value="1">Weekly</option>
