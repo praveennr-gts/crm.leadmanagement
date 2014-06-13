@@ -25,7 +25,6 @@
             "change #btn_checkAll": "toggleCheckAll",
             "click .btn-contact-detail, .btn-lead-detail": "navigateToDetail",
             "click .edit": 'editContact',
-            "click .delete": 'deleteContact',
             "click .btn-call-mobile": "makeCall"
         },
 
@@ -442,12 +441,12 @@
                 $('td:eq(2)', nRow).html((aData.IdParentContact > 0) ? '<a href="javascript:void(0);" data-id="' + aData.IdParentContact + '" class="btn-contact-detail">' + aData.ParentContactName + '</a>' : "--");
                 $('td:eq(5)', nRow).html(displayPhoneFormatter(aData.Phone));
 
-                actionhtml = "<button class='tip btn btn-blue edit' title='Edit' data-id='" + aData.IdContact + "'><i class='icon-edit'></i></button><button class='tip btn btn-red delete' title='Delete From Lead'  data-id='" + aData.IdContact + "'><i class='icon-remove'></i></button><span id='spinner_" + aData.IdContact + "'/>";
+                actionhtml = "<button class='tip btn btn-blue edit' title='Edit' data-id='" + aData.IdContact + "'><i class='icon-edit'></i></button>";
 
                 $('td:eq(6)', nRow).html(actionhtml);
             } else {
                 $('td:eq(4)', nRow).html(displayPhoneFormatter(aData.Phone));
-                actionhtml = "<button class='tip btn btn-blue edit' title='Edit' data-id='" + aData.IdContact + "'><i class='icon-edit'></i></button><button class='tip btn btn-red delete' title='Delete From Lead'  data-id='" + aData.IdContact + "'><i class='icon-remove'></i></button><span id='spinner_" + aData.IdContact + "'/>";
+                actionhtml = "<button class='tip btn btn-blue edit' title='Edit' data-id='" + aData.IdContact + "'><i class='icon-edit'></i></button>";
                 $('td:eq(5)', nRow).html(actionhtml);
             }
             $(nRow).find(".tip").tooltip("destroy").tooltip();
@@ -475,24 +474,10 @@
             modal.modal("show");
         },
 
-        deleteContact: function (e) {
-            var id = $(e.currentTarget).data("id");
-            var nRow = $(e.currentTarget).closest("tr")[0];
-            var myTable = $("#myContacts table").DataTable();
-
-            api.deleteContact({ idcontact: id }, function (result) {
-                if (result.Status) {
-                    myTable.row(nRow).remove();
-                }
-                UIManager.promptResult(result, result.Message);
-            });
-        },
-
         editContact: function (e) {
             var id = $(e.currentTarget).data("id");
             var nRow = $(e.currentTarget).closest("tr")[0];
             var myTable = $("#myContacts table").DataTable();
-            var loadRowData = $.proxy(this.loadRowData, this);
             var configContactModal = $.proxy(this.configContactModal, this);
             var getContactInfo = $.proxy(this.getContactInfo, this);
 
