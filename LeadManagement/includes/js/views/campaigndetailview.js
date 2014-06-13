@@ -69,6 +69,7 @@
         loadCampaignData: function () {
             api.getCampaign({ idcampaign: api.getViewCache("idCampaign") }, function (result) {
                 //we keep the original data for lookup
+                result.SerializedFilters = JSON.parse(result.SerializedFilters);
                 api.setViewCache("campaignContext", result);
                 result.Frequency = getValueByKey([{ Key: 0, Value: "Daily" }, { Key: 1, Value: "Weekly" }, { Key: 2, Value: "Monthly"}], result.Frequency);
                 var html = UIManager.getTemplate({ path: "misc/", template: "campaign", data: result });
@@ -121,7 +122,7 @@
 
         editFilter: function (e) {
             var id = api.getViewCache("campaignContext").Id;
-            var defaults = JSON.parse(api.getViewCache("campaignContext").SerializedFilters);
+            var defaults = api.getViewCache("campaignContext").SerializedFilters;
             (new filter("Campaign Filters", defaults)).showModal(function (selectedFilters) {
 
                 var formDataFilters = {};
