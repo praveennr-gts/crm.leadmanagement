@@ -494,16 +494,14 @@ namespace Gabriels.CRM.LeadManagement
                         #endregion
                     #region Case AddTemplate
                     case PageAction.AddTemplate:
-                    status = TemplateController.AddTemplate(this.IdAccount,
+                    int idEmailTemlate = TemplateController.AddTemplate(this.IdAccount,
                                                             this.IdAccountGroup,
                                                                 Parameters.GetString("Name"),
                                                                 (Parameters.Exists("DefaultCC") ? Parameters.GetString("DefaultCC") : null),
                                                                 (Parameters.Exists("DefaultBCC") ? Parameters.GetString("DefaultBCC") : null),
                                                                 Parameters.GetString("Subject"),
-                                                                Parameters.GetString("Body"),
-                                                                Parameters.GetInt("IdTriggerEvent"),
-                                                                Parameters.GetString("Active"));
-                    return new ProcessActionResult { Status = status, Message = (status) ? "New template has been created" : "Error creating template" };
+                                                                Parameters.GetString("Body"));
+                    return new ProcessActionResult { Status = (idEmailTemlate > 0), Message = (status) ? "New template has been created" : "Error creating template", Data = new { IdEmailTemplate = idEmailTemlate} };
                     #endregion
                     #region Case AddTemplate
                     case PageAction.UpdateTemplate:
@@ -522,12 +520,6 @@ namespace Gabriels.CRM.LeadManagement
                                                                         : null),
                                                                    (Parameters.Exists("Body")
                                                                         ? Parameters.GetString("Body")
-                                                                        : null),
-                                                                   (Parameters.Exists("IdTriggerEvent")
-                                                                        ? Parameters.GetString("IdTriggerEvent")
-                                                                        : null),
-                                                                   (Parameters.Exists("Active")
-                                                                        ? Parameters.GetString("Active")
                                                                         : null));
                                                                
                     return new ProcessActionResult { Status = status, Message = (status) ? "Success updating template": "Error updating template" };

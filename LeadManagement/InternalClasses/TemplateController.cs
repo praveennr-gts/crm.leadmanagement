@@ -43,8 +43,8 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region AddTemplate
-        public static bool AddTemplate(int IdAccount, int IdAccountGroup, string Name, string DefaultCC,
-            string DefaultBCC, string Subject, string Body, int IdTriggerEvent, string Active)
+        public static int AddTemplate(int IdAccount, int IdAccountGroup, string Name, string DefaultCC,
+            string DefaultBCC, string Subject, string Body)
         {
             SqlParameter[] parameters = new SqlParameter[]
                                             {
@@ -54,20 +54,25 @@ namespace Gabriels.CRM.LeadManagement
                                                 new SqlParameter("@DefaultCC", DefaultCC),
                                                 new SqlParameter("@DefaultBCC", DefaultBCC),
                                                 new SqlParameter("@Subject", Subject),
-                                                new SqlParameter("@Body", Body),
-                                                new SqlParameter("@IdTriggerEvent", IdTriggerEvent)
+                                                new SqlParameter("@Body", Body)
                                             };
+
             try
             {
-                int rowsAffected = 0;
-                DbHelperSQL.RunProcedure("usp_CRM_CreateEmailTemplates", parameters, out rowsAffected);
-                return (rowsAffected > 0);
+                DataSet newTemplate = DbHelperSQL.RunProcedure("usp_CRM_CreateEmailTemplates", parameters, "Template");
+                if (newTemplate != null)
+                {
+                    DataRow row = newTemplate.Tables[0].Rows[0];
+                    return Convert.ToInt32(row["IdEmailTemplate"]);
+                }
+
             }
             catch (Exception ex)
             {
                 ExceptionLogger.LogException(new CRMException(String.Format("AddTemplate IdAccount {0} ", IdAccount), ex));
+
             }
-            return false;
+            return -1;
         }
         #endregion
 
@@ -106,9 +111,7 @@ namespace Gabriels.CRM.LeadManagement
                                             string DefaultCC, 
                                             string DefaultBCC, 
                                             string Subject, 
-                                            string Body,
-                                            string IdTriggerEvent,
-                                            string Active)
+                                            string Body)
         {
             SqlParameter[] parameters = new SqlParameter[]
                                             {
@@ -117,9 +120,7 @@ namespace Gabriels.CRM.LeadManagement
                                                 new SqlParameter("@DefaultCC", DefaultCC),
                                                 new SqlParameter("@DefaultBCC", DefaultBCC),
                                                 new SqlParameter("@Subject", Subject),
-                                                new SqlParameter("@Body", Body),
-                                                new SqlParameter("@IdTriggerEvent", IdTriggerEvent),
-                                                new SqlParameter("@Active", Active)
+                                                new SqlParameter("@Body", Body)
                                               };
             try
             {

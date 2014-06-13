@@ -49,12 +49,6 @@
                             <div>Name</div>
                         </th>
                         <th>
-                            <div>Event</div>
-                        </th>
-                        <th>
-                            <div>Status</div>
-                        </th>
-                        <th>
                             <div>Date Modified</div>
                         </th>
                         <th>
