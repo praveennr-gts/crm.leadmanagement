@@ -94,7 +94,6 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
         dripEmailWizzard: function () {
 
             if (!this.wizardDripEmail)
-
                 api.getTemplates({}, $.proxy(function (result) {
                     var tempTemplates = [];
                     $.each(result, function (ind, template) {
@@ -102,11 +101,12 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
                     });
 
                     this.wizardDripEmail = new dripEmail(
-                                            { recipientType: "lead",
+                                            {   recipientType: "lead",
                                                 recipient: api.getViewCache("idLead"),
                                                 templates: tempTemplates,
+                                                template:14,
                                                 type: EmailTemplateTypeEnum.CUSTOMIZED,
-                                                comments: "-- If your custom template contains MESSAGE token the text in this box will be appended as a note to the template -- "
+                                                comments: ""
                                             });
                                             this.wizardDripEmail.showWizard({ callback: this.loadLeadData });
                 }, this));

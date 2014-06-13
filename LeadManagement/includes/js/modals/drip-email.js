@@ -1,4 +1,23 @@
 ﻿define(["uimanager", "api", "config"], function (UIManager, api, config) {
+    /* IRINA - short notes of usage
+
+    Initializing Wizard options 
+    {
+        recipientType:  "lead",
+        recipient:      [valid id lead],
+        templates:      [the array of [{id:..., name:...}] to load into templates dropdown],
+        template:       [id of the selected template],
+        type:           EmailTemplateTypeEnum.CUSTOMIZED or EmailTemplateTypeEnum.LISTINGS (at the moment),
+        comments:       "If  custom template contains {{MESSAGE}} token the text in this box will be replaced with this token"
+    } 
+    Recipients -  leads, leadgroups, statusgroups - are loaded when wizard is initialized - that part is not customizable
+    
+    showWizard (options)
+    
+    { callback:            [function to call after wizard is closed], 
+      selectedListings:    [used on listingManager view to pass selected listings each time user used the drip email button]} 
+   
+    */
     return function (defaults) {
         var wizardContext = null; //contains ajax filters to load initialy into dropdowns
 
@@ -15,17 +34,15 @@
                 comments: null,
                 title: "Drip Email",
                 type: 0
-
             }, defaults);
 
-        //Do we need callback? maybe customization for the callback? 
         this.showWizard = function (options) {
             var wizard;
             if (wizardContext) {
 
                 wizard = UIManager.getWizard("wizard-drip-email");
                 //pass all settings to the wizard
-                wizardContext.selectedListings = options.selectedListings;
+                wizardContext.selectedListings = options ? options.selectedListings : null;
                 wizardContext = $.extend({}, wizardDefaults, wizardContext);
                 wizard.leads = wizardContext.leads;
                 wizard.groups = wizardContext.groups;
@@ -46,16 +63,13 @@
                         wizardContext.groups = result.Data.groups;
                         wizardContext.statusgroups = result.Data.statusgroups;
                         wizardContext = $.extend({}, wizardDefaults, wizardContext);
-                        wizard = initDripEmailWizard(options.callback);
+                        wizard = initDripEmailWizard(options ? options.callback:null);
                         wizard.show();
                         var ind = getActiveCardIndex(wizard);
                         wizard.setCard(ind);
                     }
                 });
             }
-
-
-
         };
         function getActiveCardIndex(wizard) {
             var ind = 0;
@@ -275,6 +289,8 @@
                 var selectedTemplate = $.grep(wizardModal.templates, function (item) { return item.id == $("select[name='idtemplate']").val(); });
 
                 var message = $.trim($("textarea[name='comments']").val());
+                //TODO: check if the comments are set to default comments then do not pass them... or maybe there is some
+                //property on the text area I can use?
                 $("#confirm").html(UIManager.getTemplate({ path: "misc/", template: "confirmselected",
                     data: {
                         "showListings": (wizardModal.selectedListings) ? "show" : "",

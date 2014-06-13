@@ -156,13 +156,12 @@ namespace LeadManagement.Includes.ajax
                             
                               
                         }
-                        
 
-                          string activityComments = String.Format("Template:{0} -- Listings:{1} -- Message: {2}",
+                        string activityComments = String.Format("Template:{0} -- Listings:{1} -- Message: {2}",
                                                                     templateName,
                                                                     ActionParameters.GetString("idlistings"),
                                                                     ActionParameters.GetString("comments"));
-                          SendEmail(message, recipients, activityComments, subject, cc, bcc, AddActivity);
+                        SendEmail(message, recipients, activityComments, subject, cc, bcc, AddActivity);
                            
                         
                         break;
@@ -184,7 +183,7 @@ namespace LeadManagement.Includes.ajax
                    SmtpClient smtpClient = MailUtility.GetSmtpClient(BaseConfiguration.SmtpPort, BaseConfiguration.SmtpHost);
                    MailMessage mailMessage = MailUtility.GetMailMessage("leadmanagement@gabriels.net", 
                                                                            lead.Email,
-                                                                           String.IsNullOrEmpty(curLoginUser.Email) && curLoginUser.UserType==UserType.Agent ? BaseConfiguration.SmtpSenderEmail : curLoginUser.Email, 
+                                                                           String.IsNullOrEmpty(curLoginUser.Email) || curLoginUser.UserType==UserType.Broker ? BaseConfiguration.SmtpSenderEmail : curLoginUser.Email, 
                                                                            String.IsNullOrEmpty(Subject)?String.Format("Listings for {0} - {1}", lead.Name, DateTime.Now.ToShortDateString()):Subject, 
                                                                            Message,
                                                                            lead.Name, 

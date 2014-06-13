@@ -1,4 +1,4 @@
-﻿define(["uimanager", "api", "backbone"], function (UIManager, api) {
+﻿define(["uimanager", "api", "modals/drip-email", "backbone"], function (UIManager, api, dripEmail) {
     return Backbone.View.extend({
         el: "#mainContentView",
 
@@ -18,15 +18,14 @@
 
         events: {
             "click #toolBar #btnAdd": "processTemplate",
-            "click .btn-template-detail": "navigateToDetail"
+            "click .btn-template-detail": "navigateToDetail",
+            "click #btn_drip": "dripEmailWizzard"
         },
 
         renderBrowser: function (options) {
             this.$el.html(UIManager.getTemplate({ template: "templatemanager", data: options }));
             UIManager.formatView(this);
             this.initTools();
-            //TODO: if the templatesLookup will be used in other functins create a view variable
-            var tempatesLookup = [];
 
             var oTable = this.$("#myTemplates table").DataTable({
                 "autoWidth": false,
@@ -39,8 +38,9 @@
                 "dom": "<\"table-header\">t<\"table-footer\"ip>",
                 "sAjaxSource": "",
                 "ajax": function (data, callback) {
+                    //TODO: ask Brian if we will use the Body of each template here? if not we can send only what we need to display the templates
                     api.getTemplates({}, function (result) {
-                        tempatesLookup = result;
+                        api.setViewCache("tempatesLookup", result);
                         callback({ "data": result });
                     });
                 },
@@ -106,12 +106,12 @@
             oTable.on("click.editTemplate", ".btn-edit-template", function () {
                 var ele = $(this);
                 var id = ele.closest("tr").data("id");
-                console.log(id);
+                //console.log(id);
                 //get the template data from the template lookup
-                var editTemplate = $.grep(tempatesLookup, function (template) {
+                var editTemplate = $.grep(api.getViewCache("tempatesLookup"), function (template) {
                     return template.IdEmailTemplate == id;
                 });
-                console.log($.extend({ title: "Edit Template", IdEmailTemplate: id }, editTemplate[0]));
+                //console.log($.extend({ title: "Edit Template", IdEmailTemplate: id }, editTemplate[0]));
                 var myTable = $("#myTemplates table").DataTable();
                 var modal = UIManager.getModal(
                 'modal-template',
@@ -128,7 +128,20 @@
             });
 
         },
-
+        dripEmailWizzard: function () {
+           if (!this.wizardDripEmail) {
+                var tempTemplates = [];
+                $.each(api.getViewCache("tempatesLookup"), function (ind, template) {
+                    tempTemplates.push({ "id": template.IdEmailTemplate, "name": template.Name });
+                });
+                this.wizardDripEmail = new dripEmail(
+                                            {   templates: tempTemplates,
+                                                type: EmailTemplateTypeEnum.CUSTOMIZED,
+                                                comments: ""
+                                            });
+            }
+            this.wizardDripEmail.showWizard();
+        },
         initTools: function () {
             UIManager.loadModal('modal-template');
         },

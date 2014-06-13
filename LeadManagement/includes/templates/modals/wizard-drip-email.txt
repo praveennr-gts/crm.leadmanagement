@@ -68,7 +68,7 @@
         <h3>Message</h3>
         <p>Customize email message</p>
         <div>
-            <textarea name="comments" rows="6">&nbsp;</textarea>
+            <textarea name="comments" rows="6" data-placeholder="haha">&nbsp;</textarea>
         </div>
     </div>
 
