@@ -70,7 +70,6 @@
             api.getCampaign({ idcampaign: api.getViewCache("idCampaign") }, function (result) {
                 //we keep the original data for lookup
                 api.setViewCache("campaignContext", result);
-                //result.Status = (result.Status) ? "Active" : "Inactive";
                 result.Frequency = getValueByKey([{ Key: 0, Value: "Daily" }, { Key: 1, Value: "Weekly" }, { Key: 2, Value: "Monthly"}], result.Frequency);
                 var html = UIManager.getTemplate({ path: "misc/", template: "campaign", data: result });
                 $("#dataCampaign").html(html);
@@ -121,10 +120,6 @@
         },
 
         editFilter: function (e) {
-            //var nRow = $(e.currentTarget).closest("tr");
-            //var id = nRow.data("id");
-            //var defaults = nRow.data("filters");
-            //console.log($("#spinner_" + id));
             var id = api.getViewCache("campaignContext").Id;
             var defaults = JSON.parse(api.getViewCache("campaignContext").SerializedFilters);
             (new filter("Campaign Filters", defaults)).showModal(function (selectedFilters) {
