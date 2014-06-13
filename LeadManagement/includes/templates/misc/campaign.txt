@@ -4,7 +4,7 @@
             <span class="title">Campaign Details</span>
             <ul class="box-toolbar clearfix">
                 <li>Status:</li>
-                <li><input class='iButton-icons' type='checkbox' /></li>
+                <li><input class='iButton-icons' type='checkbox' {{#wrapped}}{{Active}}{{/wrapped}}/></li>
 		    </ul>
             </div>
             <div class="box-content">

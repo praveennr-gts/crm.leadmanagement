@@ -72,6 +72,14 @@
                 result.SerializedFilters = JSON.parse(result.SerializedFilters);
                 api.setViewCache("campaignContext", result);
                 result.Frequency = getValueByKey([{ Key: 0, Value: "Daily" }, { Key: 1, Value: "Weekly" }, { Key: 2, Value: "Monthly"}], result.Frequency);
+                result = $.extend({}, result, {
+                    wrapped: function () {
+                        return function (text, render) {
+                            var text = render(text);
+                            if (text == "Y") return "checked";
+                        }
+                    }
+                });
                 var html = UIManager.getTemplate({ path: "misc/", template: "campaign", data: result });
                 $("#dataCampaign").html(html);
 
@@ -91,8 +99,6 @@
                         });
                     }
                 });
-
-                if (result.Active == "Y") $(".iButton-icons").iButton("toggle");
 
             });
         },
