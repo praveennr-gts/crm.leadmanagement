@@ -594,7 +594,7 @@ define(["mustache", "uimanager", "api", "config", "backbone"], function (Mustach
             api.getLeadChildContacts({ idlead: idlead }, function (data) {
                 var showChildContacts = false;
                 if (data || data.Data) {
-                    showChildContacts = (data.Data.length > 0) && (activitytype == ActivityTypeEnum.EMAILSENT || activitytype == ActivityTypeEnum.CALLED);
+                    showChildContacts = (data.Data.length > 0) && (activitytype == ActivityTypeEnum.EMAILSENT || activitytype == ActivityTypeEnum.CALLED) && config.enableGTS;
                 }
                 context = $.extend(context, { childContacts: data.Data, showChildContacts: showChildContacts });
                 //console.log(context);

@@ -430,7 +430,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
                 default:
                     context = { title: 'Add Activity', commentsLabel: "Comments", showActivityTypeDropdown: true };
                     if (api.getViewCache("leadContext").ChildContacts.length > 0) {
-                        context = $.extend(context, { childContacts: api.getViewCache("leadContext").ChildContacts, showChildContacts: true });
+                        context = $.extend(context, { childContacts: api.getViewCache("leadContext").ChildContacts, showChildContacts: config.enableGTS });
                     }
                     break;
             }
