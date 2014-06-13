@@ -23,9 +23,7 @@ namespace Gabriels.CRM.LeadManagement
         
         public int EmailSentPending { get; set; }
         public int EmailSentValidated { get; set; }
-        //TODO: add more properties for detail page - 
-
-
+       
         #endregion
         #region Constructor
 

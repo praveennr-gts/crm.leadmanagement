@@ -8,6 +8,9 @@ namespace Gabriels.CRM.LeadManagement
         public string SerializedFilters { get; set; }
         #endregion
         #region Constructor
+        public ListingSearch():base()
+        {
+        }
 
         public ListingSearch(DataRow Record)
             : base(Record)

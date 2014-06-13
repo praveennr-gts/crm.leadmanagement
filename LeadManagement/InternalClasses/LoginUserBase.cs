@@ -160,8 +160,25 @@ namespace Gabriels.CRM.LeadManagement
 
                 switch (Action)
                 {
-                    #region Case UpdateCampaign - Name, Frequency, Status, Filters
-                    case PageAction.UpdateCampaignName:
+                        #region Case UpdateCampaign - Name, Frequency, Status, Filters
+
+                    case PageAction.UpdateLeadCampaign:
+                        status = CampaignController.UpdateLeadCampaign(Parameters.GetInt("idcampaign"), 
+                                                                       type,
+                                                                       Parameters.GetString("name"),
+                                                                       Convert.ToInt32(Parameters.GetString("frequency")) );
+
+                        return new ProcessActionResult
+                                   {
+                                       Status = status,
+                                       Message =
+                                           (status)
+                                               ? "Campaign  has been updated successfully"
+                                               : "Error Updating Campaign ",
+                                       Data = GetListingSearch(Parameters.GetInt("idcampaign"))
+                                   };
+
+                   case PageAction.UpdateCampaignName:
 
                         status  = CampaignController.UpdateCampaignName(Parameters.GetInt("pk"), type, Parameters.GetString("value"));
                         return new ProcessActionResult { Status = status, Message = (status) ? "Campaign name has been updated successfully" : "Error Updating Campaign Name", Data = new { id = Parameters.GetInt("pk") } };
@@ -612,8 +629,13 @@ namespace Gabriels.CRM.LeadManagement
         }
         public Campaign GetCampaign(int ID)
         {
-            Campaign campaign = CampaignController.GetCampaignById(ID, IdAccount, (UserType == UserType.Agent) ? IdUser : null);
+            Campaign campaign = CampaignController.GetCampaignById(ID,IdAccount, (UserType == UserType.Agent) ? IdUser : null);
             return campaign; 
+        }
+        public ListingSearch GetListingSearch(int ID)
+        {
+            ListingSearch lSearch = CampaignController.GetListingSearchById(ID, IdAccount, (UserType == UserType.Agent) ? IdUser : null);
+            return lSearch;
         }
         public List<Workflow> GetWorkflows()
         {

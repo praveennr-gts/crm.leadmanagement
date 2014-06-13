@@ -33,6 +33,7 @@ namespace Gabriels.CRM.LeadManagement
         List<Workflow> GetWorkflows();
         List<ListingSearch> GetListingSearches();
         Campaign GetCampaign(int ID);
+        ListingSearch GetListingSearch(int ID);
 
         List<Template> GetTemplates(int Type = (int)EmailTemplateType.Customized);
         Template GetTemplate(int ID);

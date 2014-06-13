@@ -151,6 +151,13 @@ namespace Gabriels.CRM.LeadManagement
                 UpdateCampaign(IdCampaign, Type: Type, Active: active, Reset:'Y'): 
                 UpdateCampaign(IdCampaign, Type: Type, Active: active);
             }
+
+
+        public static bool UpdateLeadCampaign(int IdCampaign, CampaignType Type, string Name, int Frequency)
+        {
+            return UpdateCampaign(IdCampaign, Type, Name, Frequency: Frequency);
+        }
+
         #endregion
 
         #region Get Campaigns
@@ -289,6 +296,42 @@ namespace Gabriels.CRM.LeadManagement
             catch (Exception ex)
             {
                 return new Campaign();
+            }
+
+            return null;
+
+        }
+        public static ListingSearch GetListingSearchById(int Id, int IdAccount, string IdAgent = null)
+        {
+            
+            SqlParameter[] parameters = new SqlParameter[]
+                                           {
+                                               new SqlParameter("@IdCampaign", Id)
+                                           };
+
+            try
+            {
+                DataSet result = DbHelperSQL.RunProcedure("usp_CRM_GetCampaignById", parameters, "campaign");
+                if (result != null)
+                {
+                    ListingSearch campaign = new ListingSearch(result.Tables[0].Rows[0]);
+                    Lead lead = (IdAgent == null) ? LeadController.GetBrokerLead(campaign.IdLead, IdAccount) :
+                                LeadController.GetAgentLead(campaign.IdLead, IdAgent);
+                    if (lead.Valid)
+                    {
+                        campaign.Valid = lead.Valid;
+                    }
+                    else
+                    {
+                        campaign = new ListingSearch();
+                    }
+                    return campaign;
+                }
+
+            }
+            catch (Exception ex)
+            {
+                return new ListingSearch();
             }
 
             return null;
@@ -482,6 +525,6 @@ namespace Gabriels.CRM.LeadManagement
         }
         #endregion
 
-        
+       
     }
 }

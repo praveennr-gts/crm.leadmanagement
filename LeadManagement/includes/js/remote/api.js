@@ -26,15 +26,15 @@ define(['config'], function (config) {
         });
     };
     api.startLeadNotifications = function (callback) {
-        if(userDetail) {
-            if(userDetail.UserType == "Broker") return;
+        if (userDetail) {
+            if (userDetail.UserType == "Broker") return;
             cache["LeadNotificationCallback"] = callback;
             api.getAllLeadNotificaton();
-            cache["refreshId"] = setInterval(api.getAllLeadNotificaton, 30000);   
+            cache["refreshId"] = setInterval(api.getAllLeadNotificaton, 30000);
         }
-       
-      
-        
+
+
+
     };
     api.AcknowledgeLeadRouting = function (formData, callback) {
         var params = $.extend({}, formData);
@@ -303,6 +303,9 @@ define(['config'], function (config) {
     };
     api.updateCampaignStatus = function (formData, callback) {
         apiRequest("/ajax/campaigns.aspx", "UpdateCampaignStatus", formData, callback);
+    };
+    api.UpdateLeadCampaign = function (formData, callback) {
+        apiRequest("/ajax/campaigns.aspx", "UpdateLeadCampaign", formData, callback);
     };
     api.getLeadDetail = function (idLead, callback) {
         apiRequest("/ajax/leads.aspx", "Detail", { "idlead": idLead }, callback);

@@ -120,7 +120,8 @@
         ToCSV,
         GetLeadRouting, 
         UpdateLeadRouting,
-        AcknowledgeLeadRouting
+        AcknowledgeLeadRouting,
+        UpdateLeadCampaign
     }
 
     public enum ActivityType

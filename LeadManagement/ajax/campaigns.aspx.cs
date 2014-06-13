@@ -45,15 +45,17 @@ namespace LeadManagement.Includes.ajax
 
                 case PageAction.Detail:
                     {
-                        Campaign campaign = curLoginUser.GetCampaign(ActionParameters.GetInt("idcampaign"));
-                        if(campaign!=null && campaign.Valid)
+                        //Campaign campaign = curLoginUser.GetCampaign(ActionParameters.GetInt("idcampaign"));
+                        //check for type 
+                        ListingSearch lSearch = curLoginUser.GetListingSearch(ActionParameters.GetInt("idcampaign"));
+                        if (lSearch != null && lSearch.Valid)
                         {
-
-                            returnValue = LeadManagementHelper.Serialize(campaign);
+                            returnValue = LeadManagementHelper.Serialize(lSearch);
                         }
                         break;
                     }
                 case PageAction.AddLeadCampaign:
+                case PageAction.UpdateLeadCampaign:
                 case PageAction.UpdateCampaignFilters:
                 case PageAction.UpdateCampaignStatus:
                 case PageAction.UpdateCampaignFrequency:
