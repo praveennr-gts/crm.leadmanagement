@@ -7,14 +7,18 @@ namespace Gabriels.CRM.LeadManagement
     {
         #region Fields and Properties
 
+        /*
+         * 
+         * 1. Potential Extension: Click Through Tracking code in campaign email, we will add EmailSentClicked.
+         */
+
         public int Id { get; set; }
         public string Name { get; set; }
-        public int IdLead { get; set; }
-        public string LeadName { get; set; }
+        public List<int> IdContacts { get; set; } 
+
         //will we need contact agent name ? if so, add logic to match the id with the name
         public string IdAgent { get; set; }
         public string AgentName { get; set;  }
-        public int Frequency { get; set; } //frequency
         public string Active { get; set; }
         public string DateCreated { get; set; }
         public string DateUnsubscribed { get; set; }
@@ -33,14 +37,11 @@ namespace Gabriels.CRM.LeadManagement
         }
 
         public Campaign(DataRow Record)
-        {
-            
+        {            
             Id = Convert.ToInt32(Record["IdCampaign"]);
             Name = Convert.ToString(Record["CampaignName"]);
-            IdLead = Convert.ToInt32(Record["IdLead"]);
             //IdAgent = Convert.ToString(Record["IdAgent"]);
 
-            Frequency = Convert.ToInt32(Record["Frequency"]);
             Active = Convert.ToString(Record["Active"]);
             DateCreated = Convert.ToDateTime(Record["DateCreated"]).ToShortDateString();
             DateUnsubscribed = (Record["DateUnsubscribed"] is DBNull) ? null : Convert.ToDateTime(Record["DateUnsubscribed"]).ToShortDateString();
@@ -48,7 +49,6 @@ namespace Gabriels.CRM.LeadManagement
             //or another agent in case if campaign is disabled
             CreatedBy = Convert.ToString(Record["CreatedBy"]);
             CreatedByName = (CreatedBy.Contains("admin") ? "Admin" : "");
-            LeadName = Convert.ToString(Record["LeadName"]);
 
             EmailSentPending = (Record.Table.Columns.Contains("EmailSentPending"))?Convert.ToInt32(Record["EmailSentPending"]):-1;
             EmailSentValidated = (Record.Table.Columns.Contains("EmailSentValidated")) ? Convert.ToInt32(Record["EmailSentValidated"]) : -1;
