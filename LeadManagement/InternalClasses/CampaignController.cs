@@ -279,16 +279,16 @@ namespace Gabriels.CRM.LeadManagement
                 if (result != null)
                 {
                     Campaign campaign = new Campaign(result.Tables[0].Rows[0]);
-                    Lead lead = (IdAgent == null) ? LeadController.GetBrokerLead(campaign.IdLead, IdAccount) :
-                                LeadController.GetAgentLead(campaign.IdLead, IdAgent);
-                    if (lead.Valid)
-                    {
-                        campaign.Valid = lead.Valid;
-                    }
-                    else
-                    {
-                        campaign = new Campaign();
-                    }
+                    //Lead lead = (IdAgent == null) ? LeadController.GetBrokerLead(campaign.IdLead, IdAccount) :
+                    //            LeadController.GetAgentLead(campaign.IdLead, IdAgent);
+                    //if (lead.Valid)
+                    //{
+                    //    campaign.Valid = lead.Valid;
+                    //}
+                    //else
+                    //{
+                    //    campaign = new Campaign();
+                    //}
                     return campaign;
                 }
 

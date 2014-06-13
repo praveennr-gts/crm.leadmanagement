@@ -46,8 +46,8 @@ namespace LeadManagement.test
                 renderData.Add("UnsubscribeUrl", unsubscribeUrl);
                 //well we need to get the lead data from campaign
 
-                Campaign campaign = CampaignController.GetCampaignById(idCampaign, curLoginUser.IdAccount, (curLoginUser.UserType == UserType.Agent)?curLoginUser.IdUser:null);
-                Lead lead = curLoginUser.GetLead(campaign.IdLead);
+                ListingSearch lSearch = CampaignController.GetListingSearchById(idCampaign, curLoginUser.IdAccount, (curLoginUser.UserType == UserType.Agent)?curLoginUser.IdUser:null);
+                Lead lead = curLoginUser.GetLead(lSearch.IdLead);
 
                 string message =
                     Nustache.Core.Render.FileToString(
