@@ -176,13 +176,11 @@
             });
 
             wizardModal.cards["type"].on("selected", function (card) {
-                console.log(wizardContext.recipientType);
                 card.wizard.el.find("input.icheck[value=" + wizardContext.recipientType + "]").iCheck("check");
             });
 
             wizardModal.cards["type"].on("loaded", function (card) {
                 console.log(wizardContext.recipientType);
-                console.log("type card is loaded");
                 var cb = function (e) {
                     $.each(card.wizard.el.find(".select-recipient"), function () {
                         if (config.isMobile) {
@@ -221,7 +219,8 @@
                         $(ele).val(value);
                         $(this).uniform.update();
                     } else {
-                        $(ele).select2({ placeholder: $(ele).data("placeholder") }).select2("val", value).change();
+                        console.log( $(ele).data("minlength"));
+                        $(ele).select2({ minimumInputLength: $(ele).data("minlength"), placeholder: $(ele).data("placeholder") }).select2("val", value).change();
                     }
 
                 });
