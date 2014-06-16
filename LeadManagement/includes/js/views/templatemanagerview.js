@@ -45,9 +45,9 @@
                     });
                 },
                 "columns": [
-                    { "data": "Name", "width": "260px" },
-                    { "data": "DateModified" },
-                    { "data": null, "width": "120px" }
+                    { "data": "Name" },
+                    { "data": "DateModified", "width": "220px" },
+                    { "data": null, "width": "90px" }
                 ],
                 "columnDefs": [
                     { "orderable": false, "targets": [2] },
