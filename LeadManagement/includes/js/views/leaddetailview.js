@@ -67,7 +67,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
         convertToCustomer: function () {
             //we will update the lead status to convert to customer
             //and redirect to customer detail page
-            var idLead = api.getViewCache("idLead") ;
+            var idLead = api.getViewCache("idLead");
             var status = getValueByKey(api.getViewCache("CustomerStatusLookup"), "Active Customer");
             var name = api.getViewCache("leadContext").Name;
             var email = api.getViewCache("leadContext").Email;
@@ -101,14 +101,14 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
                     });
 
                     this.wizardDripEmail = new dripEmail(
-                                            {   recipientType: "lead",
+                                            { recipientType: "lead",
                                                 recipient: api.getViewCache("idLead"),
                                                 templates: tempTemplates,
-                                                template:14,
+                                                template: 14,
                                                 type: EmailTemplateTypeEnum.CUSTOMIZED,
                                                 comments: ""
                                             });
-                                            this.wizardDripEmail.showWizard({ callback: this.loadLeadData });
+                    this.wizardDripEmail.showWizard({ callback: this.loadLeadData });
                 }, this));
             else {
                 this.wizardDripEmail.showWizard({ callback: this.loadLeadData });
@@ -380,14 +380,14 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
             var lastActive = api.getViewCache("leadContext").LastActive;
             var leadStatus = getValueByKey(api.getLeadStatus(), api.getViewCache("leadContext").LeadStatus);
             //console.log("leadstatus : " + leadStatus);
-            var me = this;
+            loadLeadData = $.proxy(this.loadLeadData, this);
             var modal = UIManager.getModal(
                     'modal-lead',
                     { "Name": name, "Email": email, "Phone": phone, "Comments": "", "LastActive": lastActive, "LeadStatus": leadStatus },
                     function (formData, modalComplete) {
-                        api.updateLead(me.idLead, formData, function (result) {
+                        api.updateLead(api.getViewCache("idLead"), formData, function (result) {
                             modalComplete(result);
-                            me.loadLeadData();
+                            loadLeadData();
                         });
                     }
             );
@@ -408,10 +408,9 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
             var context = {};
             var modal = null;
             var activitytype = $(e.currentTarget).closest(".activity").data("type");
-            var idLead =api.getViewCache("idLead");
+            var idLead = api.getViewCache("idLead");
             var idAgent = api.getViewCache("leadContext").IdAgent;
-            var me = this;
-
+            loadLeadData = $.proxy(this.loadLeadData, this);
             switch (activitytype) {
                 case ActivityTypeEnum.REASSIGNLEAD:
                     modal = UIManager.getModal(
@@ -420,7 +419,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
                         function (formData, modalComplete) {
                             api.reassignLead(idLead, formData, function (result) {
                                 modalComplete(result);
-                                me.loadLeadData();
+                                loadLeadData();
                             });
                         });
                     break;
@@ -441,7 +440,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
                     function (formData, modalComplete) {
                         api.addLeadActivity(idLead, idAgent, formData, function (result) {
                             modalComplete(result);
-                            me.loadLeadData();
+                            loadLeadData();
                         });
                     });
 
