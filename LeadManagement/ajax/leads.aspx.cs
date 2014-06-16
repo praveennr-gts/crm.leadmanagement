@@ -89,10 +89,10 @@ namespace LeadManagement.Includes.ajax
                         ProcessActionResult actionResult;
                         try
                         {
-                            List<Lead> myleads = curLoginUser.GetLeads(0, ActionParameters.GetString("idleads"));
-                            var leads = myleads.Select(L => new {Name=L.Name,IdLead=L.IdLead}).ToArray();
-                            //List<Contact> mycontacts = curLoginUser.GetContacts();
-                            //var contacts = mycontacts.Select(C => new KeyValuePair<int, string>(C.IdContact, C.Name)).ToArray();
+                            //List<Lead> myleads = curLoginUser.GetLeads(0, ActionParameters.GetString("idleads"));
+                            //var leads = myleads.Select(L => new {Name=L.Name,IdLead=L.IdLead}).ToArray();
+                            List<Contact> mycontacts = curLoginUser.GetContacts();
+                            var contacts = mycontacts.Select(C => new {Name=C.Name, IdContact=C.IdContact}).ToArray();
                             List<KeyValuePair<int, string>> groups = curLoginUser.GetContactGroups();
                             var gr = groups.Select(G => new {IdGroup=G.Key, Name=G.Value}).ToArray();
                             List<KeyValuePair<string, int>> leadStatus = curLoginUser.GetLeadStatus();
@@ -104,8 +104,7 @@ namespace LeadManagement.Includes.ajax
                                 Data =
                                     new
                                     {
-                                        leads = leads,
-                                        //contacts = contacts,
+                                        contacts = contacts,
                                         groups = gr,
                                         statusgroups = statusgroup
                                     }

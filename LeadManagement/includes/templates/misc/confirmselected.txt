@@ -2,9 +2,9 @@
 {{title}}
 </h6>
 <ul>
-    {{#leads}}
+    {{#contacts}}
     <li>{{Name}}</li>
-    {{/leads}}
+    {{/contacts}}
 
 	{{#groups}}
     <li>{{Name}}</li>

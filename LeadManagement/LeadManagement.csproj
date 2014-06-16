@@ -317,6 +317,7 @@
     <Content Include="Includes\js\libs\ckeditor\styles.js" />
     <Content Include="Includes\js\libs\mustache.js" />
     <Content Include="Includes\js\libs\require.js" />
+    <Content Include="Includes\js\modals\drip-email-new.js" />
     <Content Include="Includes\js\modals\drip-email.js" />
     <Content Include="Includes\js\modals\filter-listings.js" />
     <Content Include="Includes\js\modals\lead-chart.js" />
@@ -398,6 +399,7 @@
     <Content Include="Includes\templates\modals\modal-save-campaign.txt" />
     <Content Include="Includes\templates\modals\modal-support.txt" />
     <Content Include="Includes\templates\modals\modal-template.txt" />
+    <Content Include="Includes\templates\modals\wizard-drip-email-new.txt" />
     <Content Include="Includes\templates\modals\wizard-drip-email.txt" />
     <Content Include="Includes\templates\modals\wizard-filter-listings.txt" />
     <Content Include="Includes\templates\modals\wizard-listing-picker.txt" />

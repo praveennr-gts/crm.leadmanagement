@@ -1,4 +1,4 @@
-define(["uimanager", "api", "modals/filter-listings", "modals/drip-email", "backbone"], function (UIManager, api, filter, dripEmail) {
+define(["uimanager", "api", "modals/filter-listings", "modals/drip-email-new", "backbone"], function (UIManager, api, filter, dripEmail) {
     return Backbone.View.extend({
         el: "#mainContentView",
 

@@ -1,4 +1,4 @@
-define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart", "modals/drip-email", "backbone"], function (Mustache, UIManager, api, mobile, config, leadchart, dripEmail) {
+define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart", "modals/drip-email-new", "backbone"], function (Mustache, UIManager, api, mobile, config, leadchart, dripEmail) {
     return Backbone.View.extend({
         el: "#mainContentView",
 
@@ -101,8 +101,8 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
                     });
 
                     this.wizardDripEmail = new dripEmail(
-                                            { recipientType: "lead",
-                                                recipient: api.getViewCache("idLead"),
+                                            { recipientType: "contact",
+                                                recipient: api.getViewCache("leadContext").IdContact, //api.getViewCache("idLead"),
                                                 templates: tempTemplates,
                                                 template: 14,
                                                 type: EmailTemplateTypeEnum.CUSTOMIZED,

@@ -338,8 +338,8 @@
 
         var wizardModalHtml = getTemplateAjax({ template: name, data: context, path: "modals/" });
         var wizardModal = $(wizardModalHtml);
-
         $("body").append(wizardModal);
+
 
         wizardModal.find(".chzn-select").select2();
         wizardModal.find(".uniform").uniform();
@@ -347,7 +347,6 @@
             checkboxClass: 'icheckbox_flat-aero',
             radioClass: 'iradio_flat-aero'
         });
-
         wizardModal = wizardModal.wizard(options);
         wizardModal.el.find("form").addClass("fill-up " + name);
         modals[name] = wizardModal;

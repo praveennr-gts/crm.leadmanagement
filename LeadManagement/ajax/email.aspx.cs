@@ -22,9 +22,7 @@ namespace LeadManagement.Includes.ajax
                 case PageAction.Email:
                     {
 
-                        // new test link - updated on 2/24/2014 - Brian
-                        // http://crm-dev.gabriels.net/ajax/email.aspx?action=Email&params={%22idleads%22%3A%225221%22%2C%22idtemplates%22%3A%221%22%2C%22idlistings%22%3A%22258-l-948-2x6z5x%2C258-l-948-5qj2vc%2C258-l-948-2yhww7%22}&token=                         
-                        if ((String.IsNullOrEmpty(ActionParameters.GetString("idleads")) &&
+                        if ((String.IsNullOrEmpty(ActionParameters.GetString("idcontacts")) &&
                             String.IsNullOrEmpty(ActionParameters.GetString("idstatusgroups")) &&
                             String.IsNullOrEmpty(ActionParameters.GetString("idgroups"))))
                         {
@@ -33,19 +31,30 @@ namespace LeadManagement.Includes.ajax
                         }
                         List<Recipient> recipients = new List<Recipient>();
                         List<Lead> leads;
-                        List<Contact> contacts;
+                        List<Contact> contacts =  curLoginUser.GetContacts(); 
                         List<string> arrGroupIds;
-                        bool AddActivity = true;
-                        if (ActionParameters.Exists("idleads"))
+                        List<string> arrContactIds;
+                        bool addActivity = false;
+                        if (ActionParameters.Exists("idcontacts"))
                         {
-                            leads = curLoginUser.GetLeads(0, ActionParameters.GetString("idleads"));
-                            recipients = leads.Select(L => new Recipient { Name = L.Name, Id = L.IdLead, Email = L.Email }).ToList();
+                            //leads = curLoginUser.GetLeads(0, ActionParameters.GetString("idcontacts"));
+                            if (ActionParameters.GetString("idcontacts").Contains(","))
+                            {
+                                arrContactIds =
+                                    new List<string>(ActionParameters.GetString("idcontacts").Split(','));
+                            }
+                            else
+                            {
+                                arrContactIds = new List<string> {ActionParameters.GetString("idcontacts")};
+                            }
+
+                            recipients =
+                               contacts.Where(C => arrContactIds.Contains(C.IdContact.ToString())).ToList().Select(
+                                   L => new Recipient { Name = L.Name, Id = L.IdContact, Email = L.Email }).ToList();
                         }
-                        else if (ActionParameters.Exists("idgroups"))
+                        else if (ActionParameters.Exists("idgroups") || ActionParameters.Exists("idstatusgroups"))
                         {
                             //contact groups
-                            contacts = curLoginUser.GetContacts();
-                           
                             if(ActionParameters.GetString("idgroups").Contains(","))
                             {
                                 arrGroupIds =
@@ -53,19 +62,18 @@ namespace LeadManagement.Includes.ajax
                             }
                             else
                             {
-                                arrGroupIds = new List<string>();
-                                arrGroupIds.Add(ActionParameters.GetString("idgroups"));
+                                arrGroupIds = new List<string> {ActionParameters.GetString("idgroups")};
                             }
 
                             recipients =
                                 contacts.Where(C => arrGroupIds.Contains(C.IdContactGroup.ToString())).ToList().Select(
                                     L => new Recipient {Name = L.Name, Id = L.IdContact, Email = L.Email}).ToList();
-                            AddActivity = false;
-                        }
-                        else if(ActionParameters.Exists("idstatusgroups"))
-                        {
+                            //TODO: question to Brian - discuss activity...
+                            //addActivity = false;
+
+
                             leads = curLoginUser.GetLeads();
-                           
+
                             if (ActionParameters.GetString("idstatusgroups").Contains(","))
                             {
                                 arrGroupIds =
@@ -73,14 +81,33 @@ namespace LeadManagement.Includes.ajax
                             }
                             else
                             {
-                                arrGroupIds = new List<string>();
-                                arrGroupIds.Add(ActionParameters.GetString("idstatusgroups"));
+                                arrGroupIds = new List<string> { ActionParameters.GetString("idstatusgroups") };
                             }
-                            recipients = leads.Where(C => arrGroupIds.Contains(C.LeadStatus.ToString())).
-                                Select(L => new Recipient { Name = L.Name, Id = L.IdLead, Email = L.Email }).ToList();
+
+                            recipients.AddRange(leads.Where(C => arrGroupIds.Contains(C.LeadStatus.ToString())).
+                                Select(L => new Recipient { Name = L.Name, Id = L.IdContact, Email = L.Email }).ToList());
+
+
+                            recipients = recipients.GroupBy(p => p.Id).Select(g => g.First()).ToList();
+                            
                         }
 
-
+                        //else if(ActionParameters.Exists("idstatusgroups"))
+                        //{
+                        //    leads = curLoginUser.GetLeads();
+                           
+                        //    if (ActionParameters.GetString("idstatusgroups").Contains(","))
+                        //    {
+                        //        arrGroupIds =
+                        //            new List<string>(ActionParameters.GetString("idstatusgroups").Split(','));
+                        //    }
+                        //    else
+                        //    {
+                        //        arrGroupIds = new List<string> {ActionParameters.GetString("idstatusgroups")};
+                        //    }
+                        //    recipients = leads.Where(C => arrGroupIds.Contains(C.LeadStatus.ToString())).
+                        //        Select(L => new Recipient { Name = L.Name, Id = L.IdLead, Email = L.Email }).ToList();
+                        //}
 
                         Dictionary<string, object> renderData = new Dictionary<string, object>();
                         List<Listing> listings = null;
@@ -161,7 +188,7 @@ namespace LeadManagement.Includes.ajax
                                                                     templateName,
                                                                     ActionParameters.GetString("idlistings"),
                                                                     ActionParameters.GetString("comments"));
-                        SendEmail(message, recipients, activityComments, subject, cc, bcc, AddActivity);
+                        SendEmail(message, recipients, activityComments, subject, cc, bcc, addActivity);
                            
                         
                         break;
@@ -209,10 +236,11 @@ namespace LeadManagement.Includes.ajax
        }
 
     }
-    public class Recipient
+    public class Recipient 
     {
         public String Email { get; set; }
         public String Name { get; set; }
         public int Id { get; set; }
     }
+   
 } 

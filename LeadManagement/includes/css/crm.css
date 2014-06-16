@@ -193,9 +193,13 @@
 #agents > label { float: left; margin-right: 18px; }
 #agents > div { width: auto important!; min-width: 150px; max-width: 200px;}
 
+.dripemail { width: 900px;}
 .wizard-card .reci-type { width: 200px; }
 .wizard-card .reci-type label {cursor: pointer }
 .wizard-card .recipient .select2-default { color: #858585 !important; }
+
+.dripemail span.tag { float: none;display: block; }
+.dripemail span.tag a { float: right; }
 
 .modal .box-header .ps { color: #9D9C9C; display: block; font-size: 10px; padding-top: 3px; text-shadow: none; }
 #myPortfolioUsers .table-normal tbody td { vertical-align: middle; }
@@ -279,6 +283,7 @@
 .wizard-drip-email .popover.top .arrow:after { border-top-color: #F2DEDE; border-bottom-width: 0; }
 .wizard-drip-email .popover.error-popover .arrow { border-right-color: transparent; border-top-color: #953B39; }
 .wizard-drip-email .popover.error-popover .arrow:after { border-right-color: transparent; }
+
 
 #filterListings .select2-container-multi .select2-choices .select2-search-field input { color: #B4B4B4 !important; }
 #suggestBox { position: absolute; z-index: 10; }
