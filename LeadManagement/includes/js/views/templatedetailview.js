@@ -23,10 +23,8 @@
 
         renderBrowser: function (options) {
             this.$el.html(UIManager.getTemplate({ template: "templatedetail", data: options }));
-            // disable Advanced Content Filter so that input data will not be filtered.
-            CKEDITOR.replace("myEditor", {
-                allowedContent: true
-            });
+            var myEditor = $("#myEditor").ckeditor().editor;
+            myEditor.config.allowedContent = true; /* disable Advanced Content Filter so that input data will not be filtered. */
 
             api.getTemplate({ IdEmailTemplate: options.id }, function (result) {
                 $("#templateDetails").deserializeJSON(result);
@@ -44,7 +42,7 @@
         updateTemplate: function () {
             var templateDetails = $("#templateDetails");
             if (templateDetails.validationEngine("validate")) {
-                var params = $.extend({}, { IdEmailTemplate: this.id, Body: $("#myEditor").val() }, templateDetails.serializeObject());
+                var params = $.extend({}, templateDetails.serializeObject(), { IdEmailTemplate: this.id, Body: $("#myEditor").val() });
                 api.updateTemplate(params, function (response) {
                     if (response.Status) {
                         UIManager.promptResult({ Status: true }, "Success updating template");
@@ -56,9 +54,7 @@
         },
 
         previewTemplate: function () {
-            var data = $("#myEditor").val();
-            var w = window.open('', 'myEditor');
-            w.document.body.innerHTML = data;
+            window.open('', 'myEditor').document.body.innerHTML = $("#myEditor").val();
         }
 
     });
