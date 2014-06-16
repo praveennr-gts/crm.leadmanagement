@@ -116,7 +116,6 @@
         }
 
         function setData(data) {
-
             // parse data
             var activityArr = data.Activities || [];
             if (activityArr.length === 0) return;
@@ -124,7 +123,8 @@
 
             //TODO: will not work when no activity defined
             //TODO: to change
-            data.end = activityArr[0].DateCreated;
+            //data.end = activityArr[0].DateCreated;
+            data.end = new Date().toLocaleString();
             data.start = activityArr[activityArr.length - 1].DateCreated;
 
             data.status = [];
