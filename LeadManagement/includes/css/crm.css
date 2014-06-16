@@ -210,6 +210,7 @@
 
 #leadRouting .ibutton-label-off label, #leadRouting .ibutton-label-on label { font-size: 12px !important; }
 #leadRouting span.tag { float: none; }
+#leadRouting span.tag > span {cursor: move; }
 #leadRouting span.tag a { float: right; }
 #leadRouting .search { font-size: 10px; display: inline-block; }
 #filter { margin-bottom: 5px; }
