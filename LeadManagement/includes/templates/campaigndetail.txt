@@ -48,7 +48,8 @@
 
                 <div class="col-sm-2 action-nav-button">
                     <a href="javascript:void(0);" id="edit_filter">                      
-                        <span>Edit Filter</span>
+                        <span style="display:inline-block;">Edit Filter</span>
+                        <span style="display:inline-block;" id="spinner"></span>
                     </a>
                     <span class="triangle-button gold"><i class="icon-filter"></i></span>
                 </div>

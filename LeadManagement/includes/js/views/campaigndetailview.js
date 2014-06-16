@@ -129,7 +129,7 @@
         editFilter: function (e) {
             var id = api.getViewCache("campaignContext").Id;
             var defaults = api.getViewCache("campaignContext").SerializedFilters;
-            (new filter("Campaign Filters", defaults)).showModal(function (selectedFilters) {
+            (new filter("Campaign Filters", defaults, $("#spinner"), $("<i class='icon-spinner icon-spin'></i>"))).showModal(function (selectedFilters) {
 
                 var formDataFilters = {};
                 for (var key in selectedFilters) {
