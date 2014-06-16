@@ -24,7 +24,6 @@
             this.loadCampaignData();
             this.initTools();
 
-
             $("#campaignEmails table").dataTable({
                 "autoWidth": false,
                 "lengthChange": false,
@@ -67,6 +66,8 @@
         },
 
         loadCampaignData: function () {
+            var filterCallback = $.proxy(this.filterCallback, this);
+
             api.getCampaign({ idcampaign: api.getViewCache("idCampaign") }, function (result) {
                 //we keep the original data for lookup
                 result.SerializedFilters = JSON.parse(result.SerializedFilters);
@@ -82,6 +83,7 @@
                 });
                 var html = UIManager.getTemplate({ path: "misc/", template: "campaign", data: result });
                 $("#dataCampaign").html(html);
+                filterCallback();
 
                 $(".iButton-icons").iButton({
                     labelOn: "<i class='icon-ok'></i>",
@@ -99,7 +101,6 @@
                         });
                     }
                 });
-
             });
         },
 
@@ -127,6 +128,7 @@
         },
 
         editFilter: function (e) {
+            var filterCallback = $.proxy(this.filterCallback, this);
             var id = api.getViewCache("campaignContext").Id;
             var defaults = api.getViewCache("campaignContext").SerializedFilters;
             (new filter("Campaign Filters", defaults, $("#spinner"), $("<i class='icon-spinner icon-spin'></i>"))).showModal(function (selectedFilters) {
@@ -164,12 +166,44 @@
                         //TODO: we can include the name in response to suggest for update 
                         UIManager.promptResult({ Status: true }, "Success Updating Campaign Filters");
                         api.getViewCache("campaignContext").SerializedFilters = selectedFilters;
+                        filterCallback();
                     } else {
                         UIManager.promptResult({ Status: false }, "Error Updating Campaign Filters");
                     }
 
                 });
             });
+        },
+
+        filterCallback: function () {
+            var defaults = api.getViewCache("campaignContext").SerializedFilters;
+            var displayFilters = {};
+
+            for (var key in defaults) {
+                var arrKeyNames = [];
+
+                if (typeof defaults[key] == "object") {
+                    $.each(defaults[key], function (ind, o) {
+                        arrKeyNames.push(o.split("|")[1]);
+                    });
+                    displayFilters[key] = arrKeyNames.join(",");
+                } else {
+                    if (defaults[key].indexOf("|") > 0) {
+                        displayFilters[key] = defaults[key].split("|")[1];
+                    } else {
+                        displayFilters[key] = defaults[key];
+                    }
+                }
+            }
+            //console.log(displayFilters);
+            $("#campaignFilters").html("");
+            var ele = "";
+            for (var key in displayFilters) {
+                if (displayFilters[key] !== "" && displayFilters[key] !== "$0" && displayFilters[key] !== "$Max" && displayFilters[key] !== "0+") {
+                    ele += "<span class='label label-blue'>" + ((key == "datasourcetype") ? "LISTINGS" : key.toUpperCase()) + ":" + displayFilters[key] + "</span>";
+                }
+            }
+            $("#campaignFilters").append(ele);
         }
 
     });

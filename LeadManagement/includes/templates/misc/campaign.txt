@@ -12,7 +12,7 @@
                 <table cellpadding="0" cellspacing="0" border="0" class="dataTable">
                     <tbody>
                         <tr>
-                            <td><div>Lead</div></td>
+                            <td width="200"><div>Lead</div></td>
                             <td><div><a href="javascript:void(0);" id="btn-leadDetail">{{LeadName}}</a></div></td>
                         </tr>
                         <tr>
@@ -26,6 +26,10 @@
                         <tr>
                             <td><div>Date Created</div></td>
                             <td><div>{{DateCreated}}</div></td>
+                        </tr>
+                        <tr>
+                            <td><div>Filters</div></td>
+                            <td><div id="campaignFilters"></div></td>
                         </tr>
                     </tbody>
                 </table>

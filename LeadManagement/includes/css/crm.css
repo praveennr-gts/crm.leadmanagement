@@ -339,6 +339,8 @@
 #activeStatus > label { margin-right: 18px; float: left; }
 #activeStatus .ibutton-container { float: left; margin-top: 3px; }
 
+#campaignFilters > span { display: inline-block; margin-right: 3px; margin-bottom: 3px; }
+
 
 /* Contacts */
 #contactGroups, #moveGroup, #contactType { float: left; height: 32px; line-height: 32px; margin-right: 20px; }
