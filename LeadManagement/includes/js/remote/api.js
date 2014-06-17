@@ -384,6 +384,10 @@ define(['config'], function (config) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/email.aspx", "Email", params, callback);
     };
+    api.previewTemplate = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/email.aspx", "PreviewEmailTemplate", params, callback);
+    };
     api.reassignLead = function (idLead, formData, callback) {
         var params = $.extend({}, { "idlead": idLead }, formData);
         apiRequest("/ajax/leads.aspx", "ReassignLead", params, callback);

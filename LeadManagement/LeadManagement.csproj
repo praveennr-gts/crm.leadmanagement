@@ -597,6 +597,7 @@
     <None Include="InternalTemplates\DripEmailTemplate_JustListed.nustache" />
     <None Include="InternalTemplates\DripEmailTemplate_OpenHouse.nustache" />
     <None Include="InternalTemplates\DripEmailTemplate_PriceReduced.nustache" />
+    <None Include="InternalTemplates\PreviewEmailTemplateHeader.nustache" />
     <None Include="InternalTemplates\ReassingNotificationTemplate.nustatche" />
     <None Include="InternalTemplates\SignUpConfirmation.nustache" />
     <None Include="InternalTemplates\SupportTemplate.nustache" />

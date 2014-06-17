@@ -102,11 +102,9 @@
             wizardModal.statusgroups = wizardContext.statusgroups;
             wizardModal.templates = wizardContext.templates;
             wizardModal.selectedListings = wizardContext.selectedListings;
-            var recipientType = wizardContext.recipientType || 'contact';
-
-            var arrTitle = { "contact": "Contacts", "group": "Groups" };
-
-            wizardModal.on("submit", function (wizard) {
+            wizardModal.previewWindow = null;
+            wizardModal.getWizardFormData = function () {
+                //returns form data for submission or for preview template
                 var form = $(".wizard-modal form");
                 var data = form.serializeObject();
                 var temp = data;
@@ -116,6 +114,9 @@
                 });
                 //data = $.extend(data, { "idlistings": wizardModal.selectedListingIds.join(",") });
                 var idlistings = null;
+                console.log(wizardModal);
+                console.log(this);
+                console.log($(this));
                 if (wizardModal.selectedListings) {
                     idlistings = wizardModal.selectedListings.map(function (listing) {
                         return listing.IdListing;
@@ -126,6 +127,18 @@
                     data = $.extend(data, { "idlistings": idlistings.join(",") });
                 }
 
+                return data;
+            };
+
+            var recipientType = wizardContext.recipientType || 'contact';
+
+            var arrTitle = { "contact": "Contacts", "group": "Groups" };
+
+            wizardModal.on("submit", function (wizard) {
+
+                var data = wizardModal.getWizardFormData();
+
+                wizardModal.templatePreviewer = null;
                 api.emailLeads($.extend({ "type": wizardDefaults.type }, data), function (oResult) {
                     if (oResult.Status) {
                         wizard.submitSuccess();
@@ -204,13 +217,13 @@
 
 
                 //set the filter and endless (continous) scroll bar...?
-                var filter = card.el.find("#filter");
+                var txtFilter = card.el.find("#filter");
                 card.el.find("#search").click(function () {
                     var source = card.el.find(".source.contacts");
 
                     var tags = source.children(".tag").map(function () {
                         var text = $(this).text().toLowerCase();
-                        if (text.indexOf(filter.val().toLowerCase()) > -1) {
+                        if (text.indexOf(txtFilter.val().toLowerCase()) > -1) {
                             $(this).show();
                         } else {
                             $(this).hide();
@@ -227,6 +240,15 @@
                 objTemplate.uniform.update();
 
                 card.el.find("textarea[name='comments']").val(wizardContext.comments || "");
+
+                card.el.find("#preview").click(function () {
+                    var data = wizardModal.getWizardFormData();
+                    api.previewTemplate($.extend({ "type": wizardDefaults.type }, data), function (result) {
+                        window.open('', 'Previwer', "width=800, height=900, scrollbars=yes").document.body.innerHTML = result;
+                    });
+
+                });
+
             });
 
             wizardModal.on("reset", function (wizard) {

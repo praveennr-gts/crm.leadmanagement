@@ -20,6 +20,7 @@ namespace LeadManagement.Includes.ajax
             {
                 #region Email
                 case PageAction.Email:
+                case PageAction.PreviewEmailTemplate:
                     {
 
                         if ((String.IsNullOrEmpty(ActionParameters.GetString("idcontacts")) &&
@@ -34,7 +35,7 @@ namespace LeadManagement.Includes.ajax
                         List<Contact> contacts =  curLoginUser.GetContacts(); 
                         List<string> arrGroupIds;
                         List<string> arrContactIds;
-                        bool addActivity = false;
+                       
                         if (ActionParameters.Exists("idcontacts"))
                         {
                             //leads = curLoginUser.GetLeads(0, ActionParameters.GetString("idcontacts"));
@@ -92,23 +93,6 @@ namespace LeadManagement.Includes.ajax
                             
                         }
 
-                        //else if(ActionParameters.Exists("idstatusgroups"))
-                        //{
-                        //    leads = curLoginUser.GetLeads();
-                           
-                        //    if (ActionParameters.GetString("idstatusgroups").Contains(","))
-                        //    {
-                        //        arrGroupIds =
-                        //            new List<string>(ActionParameters.GetString("idstatusgroups").Split(','));
-                        //    }
-                        //    else
-                        //    {
-                        //        arrGroupIds = new List<string> {ActionParameters.GetString("idstatusgroups")};
-                        //    }
-                        //    recipients = leads.Where(C => arrGroupIds.Contains(C.LeadStatus.ToString())).
-                        //        Select(L => new Recipient { Name = L.Name, Id = L.IdLead, Email = L.Email }).ToList();
-                        //}
-
                         Dictionary<string, object> renderData = new Dictionary<string, object>();
                         List<Listing> listings = null;
                         if(!String.IsNullOrEmpty(ActionParameters.GetString("idlistings")))
@@ -156,6 +140,10 @@ namespace LeadManagement.Includes.ajax
                         string subject = "";
                         string cc = "";
                         string bcc = "";
+                        string from = String.IsNullOrEmpty(curLoginUser.Email) ||
+                                      curLoginUser.UserType == UserType.Broker
+                                          ? BaseConfiguration.SmtpSenderEmail
+                                          : curLoginUser.Email;
 
                         if (ActionParameters.GetInt("type") == 10)
                         {
@@ -188,7 +176,33 @@ namespace LeadManagement.Includes.ajax
                                                                     templateName,
                                                                     ActionParameters.GetString("idlistings"),
                                                                     ActionParameters.GetString("comments"));
-                        SendEmail(message, recipients, activityComments, subject, cc, bcc, addActivity);
+
+                        if(Action == PageAction.PreviewEmailTemplate)
+                        {
+                            // Assume only these tokens are available
+                            message = message.Replace("{{ContactName}}", recipients[0].Name);
+                            subject = String.IsNullOrEmpty(subject)
+                                ? String.Format("Listings for {0} - {1}", recipients[0].Name, DateTime.Now.ToShortDateString())
+                                : subject;
+
+                            Dictionary<string, object> headerPreview = new Dictionary<string, object>();
+                            headerPreview.Add("To", recipients[0].Email);
+                            headerPreview.Add("ToName", recipients[0].Name);
+                            headerPreview.Add("From", from);
+                            headerPreview.Add("DisplayNameFrom", curLoginUser.Name);
+                            headerPreview.Add("CC", cc);
+                            headerPreview.Add("BCC", bcc);
+                            headerPreview.Add("Subject", subject);
+                            string header = Nustache.Core.Render.FileToString(
+                               System.Web.HttpContext.Current.Server.MapPath("~/InternalTemplates/PreviewEmailTemplateHeader.nustache"),
+                               headerPreview);
+                            Response.Write(LeadManagementHelper.Serialize(header + message));
+                        }
+                        else if(Action==PageAction.Email )
+                        {
+                            SendEmail(message, recipients, from, subject, cc, bcc);
+                        }
+                        
                            
                         
                         break;
@@ -198,36 +212,35 @@ namespace LeadManagement.Includes.ajax
             
         }
 
-       private void SendEmail(string Message, IEnumerable<Recipient> Recipients, String ActivityComments, string Subject, string CC, string BCC, bool AddActivity=true)
+       private void SendEmail(string Message, IEnumerable<Recipient> Recipients, String From, string Subject, string CC, string BCC)
        {
            bool status = true;
            
-           foreach (Recipient lead in Recipients)
+           foreach (Recipient contact in Recipients)
            {
                try
                {
-                   
                    SmtpClient smtpClient = MailUtility.GetSmtpClient(BaseConfiguration.SmtpPort, BaseConfiguration.SmtpHost);
                    MailMessage mailMessage = MailUtility.GetMailMessage("leadmanagement@gabriels.net", 
-                                                                           lead.Email,
-                                                                           String.IsNullOrEmpty(curLoginUser.Email) || curLoginUser.UserType==UserType.Broker ? BaseConfiguration.SmtpSenderEmail : curLoginUser.Email, 
-                                                                           String.IsNullOrEmpty(Subject)?String.Format("Listings for {0} - {1}", lead.Name, DateTime.Now.ToShortDateString()):Subject, 
-                                                                           Message,
-                                                                           lead.Name, 
+                                                                           contact.Email,
+                                                                           From, 
+                                                                           String.IsNullOrEmpty(Subject)? String.Format("Listings for {0} - {1}", contact.Name, DateTime.Now.ToShortDateString()):Subject,
+                                                                           Message.Replace("{{ContactName}}", contact.Name),
+                                                                           contact.Name, 
                                                                            LocalTestEmail:BaseConfiguration.LocalTestEmail,
                                                                            BCC:BCC,
                                                                            CC:CC,
                                                                            DisplayNameFrom: curLoginUser.Name);
                    smtpClient.Send(mailMessage);
-                   if(AddActivity)
-                   {
-                       LeadController.AddLeadActivity(lead.Id, (int)ActivityType.EmailSent, curLoginUser.IdUser, "", ActivityComments, -1);
-                   }
+                   //if(AddActivity)
+                   //{
+                   //    LeadController.AddLeadActivity(contact.Id, (int)ActivityType.EmailSent, curLoginUser.IdUser, "", ActivityComments, -1);
+                   //}
                    
                }
                catch (Exception ex)
                {
-                   ExceptionLogger.LogException(new CRMException(string.Format("CMA Send Email Exception for lead or contact {0}", lead.Id), ex));
+                   ExceptionLogger.LogException(new CRMException(string.Format("CMA Send Email Exception for lead or contact {0}", contact.Id), ex));
                    status = false;
                }
            }

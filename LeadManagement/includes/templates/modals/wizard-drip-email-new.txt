@@ -56,16 +56,16 @@
             <p>select the email template you want to use</p>
             <select class="uniform"  name="idtemplate" >        	
                 {{#templates}}
-                <option value="{{id}}">{{name}}</option>
+					<option value="{{id}}">{{name}}</option>
                 {{/templates}}
             </select>
         </div>
        <p>Customize email message</p>
         <div>
             <textarea name="comments" rows="6" data-placeholder="haha">&nbsp;</textarea>
+			<button type="button" class="btn btn-default" id="preview">Preview</button>
         </div>
     </div>
-
     <div class="wizard-card" data-cardname="confirm">
         <h3>Confirm</h3>
         <div id="confirm"></div>
