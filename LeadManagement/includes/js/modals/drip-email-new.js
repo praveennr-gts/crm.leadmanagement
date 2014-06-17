@@ -94,7 +94,6 @@
             return ind;
         }
         function initDripEmailWizard(callback) {
-
             var wizardModal = UIManager.loadWizard("wizard-drip-email-new", wizardContext);
             wizardContext = $.extend({}, wizardDefaults, wizardContext);
             wizardModal.contacts = wizardContext.contacts;
@@ -102,9 +101,13 @@
             wizardModal.statusgroups = wizardContext.statusgroups;
             wizardModal.templates = wizardContext.templates;
             wizardModal.selectedListings = wizardContext.selectedListings;
-            wizardModal.previewWindow = null;
+
+            //returns form data for submission or for preview template
             wizardModal.getWizardFormData = function () {
-                //returns form data for submission or for preview template
+
+                //TODO: Brian question - here in the context of the function "this" and "wizardModal" return the same object
+                //TODO: what is the best way to reference 
+
                 var form = $(".wizard-modal form");
                 var data = form.serializeObject();
                 var temp = data;
@@ -112,12 +115,9 @@
                     if (typeof (value) == "object")
                         data[key] = value.join(",");
                 });
-                //data = $.extend(data, { "idlistings": wizardModal.selectedListingIds.join(",") });
+
                 var idlistings = null;
-                console.log(wizardModal);
-                console.log(this);
-                console.log($(this));
-                if (wizardModal.selectedListings) {
+                if (wizardModal.selectedListings) { //should we use here this.selectedListings or wizardModal.selectedListings ?
                     idlistings = wizardModal.selectedListings.map(function (listing) {
                         return listing.IdListing;
                     });
@@ -129,6 +129,7 @@
 
                 return data;
             };
+            // end getWizardFormData --
 
             var recipientType = wizardContext.recipientType || 'contact';
 
@@ -215,9 +216,8 @@
                 card.el.on("click", ".reci-type", cb);
                 card.el.on("ifChanged", ".reci-type", cb);
 
-
-                //set the filter and endless (continous) scroll bar...?
                 var txtFilter = card.el.find("#filter");
+                
                 card.el.find("#search").click(function () {
                     var source = card.el.find(".source.contacts");
 
