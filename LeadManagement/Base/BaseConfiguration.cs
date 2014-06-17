@@ -1,4 +1,5 @@
-﻿using System.Configuration;
+﻿using System;
+using System.Configuration;
 
 
 namespace Gabriels.CRM.LeadManagement
@@ -31,6 +32,11 @@ namespace Gabriels.CRM.LeadManagement
         public static string LocalTestEmail
         {
             get { return ConfigurationManager.AppSettings["LocalTestEmail"]; }
+        }
+
+        public static bool UseMailQueueProcessor
+        {
+            get { return Convert.ToBoolean(ConfigurationManager.AppSettings["UseMailQueueProcessor"]); }
         }
     }
 }

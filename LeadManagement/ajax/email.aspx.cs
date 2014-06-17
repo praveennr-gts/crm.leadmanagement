@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Data.SqlClient;
 using System.Net;
 using System.Net.Mail;
 using System.Web;
@@ -144,6 +145,7 @@ namespace LeadManagement.Includes.ajax
                                       curLoginUser.UserType == UserType.Broker
                                           ? BaseConfiguration.SmtpSenderEmail
                                           : curLoginUser.Email;
+                       
 
                         if (ActionParameters.GetInt("type") == 10)
                         {
@@ -200,7 +202,14 @@ namespace LeadManagement.Includes.ajax
                         }
                         else if(Action==PageAction.Email )
                         {
-                            SendEmail(message, recipients, from, subject, cc, bcc);
+                            if(BaseConfiguration.UseMailQueueProcessor)
+                            {
+                                PushEmailQueue(message, recipients, from, subject, cc, bcc);
+                            }
+                            else
+                            {
+                                SendEmail(message, recipients, from, subject, cc, bcc);
+                            }
                         }
                         
                            
@@ -212,7 +221,38 @@ namespace LeadManagement.Includes.ajax
             
         }
 
-       private void SendEmail(string Message, IEnumerable<Recipient> Recipients, String From, string Subject, string CC, string BCC)
+        private void PushEmailQueue(string Message, IEnumerable<Recipient> Recipients, String From, string Subject, string CC, string BCC)
+        {
+            foreach (Recipient contact in Recipients)
+            {
+ 
+                SqlParameter[] parameters = new SqlParameter[]
+                                            {
+                                                new SqlParameter("@ReplyToAddress", "leadmanagement@gabriels.net"),
+                                                new SqlParameter("@ToAddress", String.Format("{0} <{1}>", contact.Name, contact.Email)),
+                                                new SqlParameter("@CCAddress", CC ),
+                                                new SqlParameter("@FromAddress", String.Format("{0} <{1}>", curLoginUser.Name, From) ),
+                                                new SqlParameter("@BCCAddress", BCC),
+                                                new SqlParameter("@Subject", String.IsNullOrEmpty(Subject)? String.Format("Listings for {0} - {1}", contact.Name, DateTime.Now.ToShortDateString()):Subject),
+                                                new SqlParameter("@Body", Message.Replace("{{ContactName}}", contact.Name))
+                                            };
+                try
+                {
+                    int rowsAffected = 0;
+                    DbHelperSQL.RunProcedure("usp_Utility_PushEmailQueue", parameters, out rowsAffected);
+                }
+                catch (Exception ex)
+                {
+                    ExceptionLogger.LogException(new CRMException(String.Format("QueueEmail Contact {0}}", contact.Id), ex));
+                }
+
+            }
+
+            ProcessActionResult result = new ProcessActionResult() { Status = true };
+            Response.Write(LeadManagementHelper.Serialize(result));
+        }
+
+        private void SendEmail(string Message, IEnumerable<Recipient> Recipients, String From, string Subject, string CC, string BCC)
        {
            bool status = true;
            

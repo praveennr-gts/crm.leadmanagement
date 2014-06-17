@@ -49,7 +49,7 @@ namespace Gabriels.CRM.LeadManagement
 
             try
             {
-                DataSet result = DbHelperSQL.RunProcedure("usp_CRM_CreateCampaignEmail", parameters, "guid");
+                DataSet result = DbHelperSQL.RunProcedure("usp_CRM_CreateCampaign_ListingSearch", parameters, "guid");
                 if (result != null)
                 {
                     returnGuid = result.Tables[0].Rows[0]["ValidationGuid"].ToString();
@@ -430,7 +430,7 @@ namespace Gabriels.CRM.LeadManagement
             try
             {
                 int rowsAffected = 0;
-                DbHelperSQL.RunProcedure("usp_CRM_CreateCampaign", parameters, out rowsAffected);
+                DbHelperSQL.RunProcedure("usp_CRM_CreateCampaign_ListingSearch", parameters, out rowsAffected);
                 return (rowsAffected > 0);
             }
             catch (Exception ex)
