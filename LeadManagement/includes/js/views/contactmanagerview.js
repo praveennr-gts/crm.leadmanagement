@@ -90,7 +90,7 @@
                 $("#myContacts .table-header").append('<div id="contactType" class="clearfix"><label>Type:</label></div>');
                 this.initType();
                 $("#tableFilter").on('keyup change', 'input', function () {
-                    oTable.column(2).search(this.value).draw();
+                    oTable.column(1).search(this.value).draw();
                 });
                 $("#contactType").on('click.filterType', 'li', function () {
                     var contactType = $("#contactType");
