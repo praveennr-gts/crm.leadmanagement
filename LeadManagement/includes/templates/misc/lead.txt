@@ -31,6 +31,10 @@
                         <td><div>Lead Type</div></td>
                         <td><div>{{LeadType}}</div></td>
                     </tr>
+					<tr>
+                        <td><div>Agent Assigned</div></td>
+                        <td><div>{{#AgentName}}{{AgentName}}{{/AgentName}}{{^AgentName}}[unassigned]{{/AgentName}}</div></td>
+                    </tr>
                 </tbody>
             </table>
         </div>
