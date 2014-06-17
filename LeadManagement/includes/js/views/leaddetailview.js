@@ -60,7 +60,8 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
             "click #showall": "toggleShowAll",
             "click .btn_detailCampaign": "navigateToCampaignDetail",
             "click #btn_drip": "dripEmailWizzard",
-            "click #btn_toCustomer": "convertToCustomer"
+            "click #btn_toCustomer": "convertToCustomer",
+            "click .toContactDetail": "navigageToContactDetail"
 
         },
 
@@ -216,6 +217,10 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
             var idCampaign = $(e.currentTarget).data("id");
             UIManager.navigateTo("CampaignDetail", { id: idCampaign });
         },
+        navigageToContactDetail: function (e) {
+            var idContact = $(e.currentTarget).data("id");
+            UIManager.navigateTo("ContactDetail", { id: idContact });
+        },
 
         toggleShowAll: function (e) {
             var ele = $(e.currentTarget);
@@ -281,8 +286,8 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
                 if (result.LeadType) {
                     result.LeadType = getKeyByValue(api.getLeadType(), result.LeadType);
                 }
+                var regexPhoneUsa = /^\(?([0-9]{3})\)?[-. ]?([0-9]{3})[-. ]?([0-9]{4})$/;
                 if (result.Phone) {
-                    var regexPhoneUsa = /^\(?([0-9]{3})\)?[-. ]?([0-9]{3})[-. ]?([0-9]{4})$/;
                     if (regexPhoneUsa.test(result.Phone)) {
                         result.PhoneDisplay = result.Phone.replace(regexPhoneUsa, "($1) $2-$3");
                     } else
@@ -305,6 +310,18 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
                     return item.Type != 40;
                 });
                 result.ContactsCount = result.ChildContacts.length;
+                result.ChildContacts.map(function (i, el) {
+                    var phoneDisplay = "";
+                    if (el.Phone) {
+                        if (regexPhoneUsa.test(el.Phone)) {
+                            phoneDisplay = el.Phone.replace(regexPhoneUsa, "($1) $2-$3");
+                        } else {
+                            phoneDisplay = el.Phone;
+                        }
+                    }
+                    return $.extend({ }, el, { PhoneDisplay: phoneDisplay });
+                });
+
 
                 if (result.Valid) {
                     result = $.extend({}, result, config,
