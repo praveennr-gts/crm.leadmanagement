@@ -65,7 +65,8 @@
                     { "data": "ContactGroupName", "width": "130px" },
                     { "data": "Email" },
                     { "data": "ContactType", "width": "170px" },
-                    { "data": "DateCreated", "width": "120px" }
+                    { "data": "DateCreated", "width": "120px" },
+                    { "data": "Tag", "width": "120px" }
                 ],
                 "columnDefs": [
                     { "orderable": false, "targets": [0, 5, 6] },
@@ -79,11 +80,16 @@
                 }
             });
 
+            $("#myContacts .table-header").append('<div id="tableTagFilter" class="clearfix"><label>Tag:</label><input type="text" /></div>');
             $("#myContacts .table-header").append('<div id="tableFilter" class="clearfix"><label>Search:</label><input type="text" /></div>');
             $("#myContacts .table-header").append('<div id="contactGroups" class="clearfix"><label>Group:</label></div>' +
                '<div id="moveGroup" class="clearfix"><label class="disabled">Move to:</label></div>');
 
-
+            oTable.column(7).visible(false);
+            $("#tableTagFilter").on('keyup change', 'input', function () {
+                oTable.column(7).search(this.value).draw();
+            });
+            
             if (config.allowChildContactsPerAccount) {
                 //contact type is showing whether contact is having a parent account 
                 //enabled only for configurations that allow child accounts
@@ -92,6 +98,7 @@
                 $("#tableFilter").on('keyup change', 'input', function () {
                     oTable.column(1).search(this.value).draw();
                 });
+               
                 $("#contactType").on('click.filterType', 'li', function () {
                     var contactType = $("#contactType");
                     var title = $.trim(contactType.find(".title").text());
@@ -247,7 +254,8 @@
                 "columns": [
                     { "data": "Name" },
                     { "data": "ContactGroupName" },
-                    { "data": "ContactType", "width": "172px" }
+                    { "data": "ContactType", "width": "172px" },
+                    { "data": "Tag" }
                 ],
                 "columnDefs": [
                     { "orderable": false, "targets": [2] },
@@ -264,8 +272,15 @@
                 }
             });
 
+            $("#myContacts .table-header").append('<div id="tableTagFilter" class="clearfix"><label>Search:</label><input type="text" /></div>');
             $("#myContacts .table-header").append('<div id="tableFilter" class="clearfix"><label>Search:</label><input type="text" /></div>');
             $("#myContacts .table-header").append('<div id="contactGroups" class="clearfix"><label>Group:</label></div>');
+
+            oTable.column(4).visible(false);
+            $("#tableTagFilter").on('keyup change', 'input', function () {
+                oTable.column(4).search(this.value).draw();
+            });
+            
             if (config.allowChildContactsPerAccount) {
                 $("#myContacts .table-header").append('<div id="contactType" class="clearfix"><label>Type:</label></div>');
                 this.initType();
@@ -442,8 +457,8 @@
                 $('td:eq(5)', nRow).html(displayPhoneFormatter(aData.Phone));
 
                 actionhtml = "<button class='tip btn btn-blue edit' title='Edit' data-id='" + aData.IdContact + "'><i class='icon-edit'></i></button>";
-
                 $('td:eq(6)', nRow).html(actionhtml);
+                
             } else {
                 $('td:eq(4)', nRow).html(displayPhoneFormatter(aData.Phone));
                 actionhtml = "<button class='tip btn btn-blue edit' title='Edit' data-id='" + aData.IdContact + "'><i class='icon-edit'></i></button>";
