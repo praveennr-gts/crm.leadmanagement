@@ -71,8 +71,14 @@ namespace Gabriels.CRM.LeadManagement
         /// User ExtraInfo - serialized js string of all extra info user wants to store
         /// </summary>
         public string ExtraInfo { get; set; }
+
         /// <summary>
-        /// User Phone
+        /// Tags - coma sep. string
+        /// </summary>
+        public string Tag { get; set; }
+
+        /// <summary>
+        /// Date Create
         /// </summary>
         public string DateCreated { get; set; }
 
@@ -126,6 +132,7 @@ namespace Gabriels.CRM.LeadManagement
                                   : "";
                 Active = (Record.Table.Columns.Contains("Active")) &&
                          (Convert.ToString(Record["Active"]).ToUpper() == "Y" ? true : false);
+                Tag = (Record.Table.Columns.Contains("Tag")) ? Convert.ToString(Record["Tag"]) : "";
             }
             catch(Exception ex)
             {

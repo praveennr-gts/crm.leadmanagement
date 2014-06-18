@@ -253,7 +253,8 @@
             checkboxClass: 'icheckbox_flat-aero',
             radioClass: 'iradio_flat-aero'
         });
-
+        modal.find(".tagsInput").tagsInput();
+        
         modal.find("form").on("submit", function () {
             return false;
         });
@@ -276,14 +277,17 @@
         modal.find(".btn-group .btn input[type='radio']").prop("checked", false);
         modal.find(".icheck").iCheck('uncheck');
         modal.find(".btn-group .btn.active").removeClass("active");
-
-
+        
         if (defaults) {
             modal.deserializeJSON(defaults);
             //hide validation on the form
             modal.find(".chzn-select").trigger("change");
             modal.find(".icheck").iCheck('update');
             modal.find(".btn-group .btn input[type='radio']:checked").closest('.btn').addClass("active");
+            
+            modal.find(".tagsInput").each(function (index, value) {
+                $(this).importTags(defaults[value.name]);
+            });
 
             $.uniform.update();
 

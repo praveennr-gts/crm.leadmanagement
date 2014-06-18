@@ -419,6 +419,7 @@ namespace Gabriels.CRM.LeadManagement
                                                                    Parameters.GetString("Email"),
                                                                    Parameters.GetString("Phone"),
                                                                    Parameters.GetString("ExtraInfo"),
+                                                                   Parameters.GetString("Tag"),
                                                                    (Parameters.Exists("IdParentContact")?Parameters.GetInt("IdParentContact"):0),
                                                                   UserType == UserType.Agent ? IdUser : null);
                         return new ProcessActionResult { Status = status, Message = (status) ? "New contact has been created" : "Error creating group" };
@@ -438,6 +439,7 @@ namespace Gabriels.CRM.LeadManagement
                                                                   Parameters.GetString("Email"),
                                                                   Parameters.GetString("Phone"),
                                                                   Parameters.GetString("ExtraInfo"),
+                                                                  Parameters.GetString("Tag"),
                                                                   Parameters.GetString("Active"));
                         
                         return new ProcessActionResult { Status = status, Message = (status) ? "Success Updating Contact" : "Error Updating Contact" , Data = (status) ? GetContact(Parameters.GetInt("IdContact")):null};

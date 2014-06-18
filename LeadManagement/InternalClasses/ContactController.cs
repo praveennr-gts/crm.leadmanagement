@@ -107,6 +107,7 @@ namespace Gabriels.CRM.LeadManagement
                                         string Email, 
                                         string Phone, 
                                         string ExtraInfo,
+                                        string Tag = null,
                                         int IdParentContact = 0,
                                         string IdAgent = null){
             SqlParameter[] parameters = new SqlParameter[]
@@ -119,7 +120,8 @@ namespace Gabriels.CRM.LeadManagement
                                                 new SqlParameter("@Phone", Phone),
                                                 new SqlParameter("@Name", Name),
                                                 new SqlParameter("@IdParentContact", IdParentContact),
-                                                new SqlParameter("@ExtraInfo", String.IsNullOrEmpty(ExtraInfo)?"{}":ExtraInfo)
+                                                new SqlParameter("@ExtraInfo", String.IsNullOrEmpty(ExtraInfo)?"{}":ExtraInfo),
+                                                new SqlParameter("@Tag", Tag),
                                             };
             try
             {
@@ -189,7 +191,8 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region Update Contact
-        public static bool UpdateContact(int IdContact, int IdContactGroup, string Name, string Email, string Phone, string ExtraInfo, string Active = null)
+        public static bool UpdateContact(int IdContact, int IdContactGroup, string Name, string Email, string Phone, string ExtraInfo,
+            string Tag=null, string Active = null)
         {
              
             SqlParameter[] parameters = new SqlParameter[]
@@ -200,6 +203,7 @@ namespace Gabriels.CRM.LeadManagement
                                                 new SqlParameter("@Email", Email),
                                                 new SqlParameter("@Phone", Phone),
                                                 new SqlParameter("@ExtraInfo", ExtraInfo),
+                                                new SqlParameter("@Tag", Tag),
                                                 new SqlParameter("@ACTIVE", String.IsNullOrEmpty(Active) ? null : Convert.ToBoolean(Active) ? "Y" : "N")
                                             };
             try

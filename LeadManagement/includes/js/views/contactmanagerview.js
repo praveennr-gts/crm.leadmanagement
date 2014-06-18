@@ -457,7 +457,7 @@
             var getContactInfo = $.proxy(this.getContactInfo, this);
             var modal = UIManager.getModal(
                 'modal-contact',
-                { "Name": "", "Email": "", "Phone": "", "IdContactGroup": 0, "title": "Add Contact" },
+                { "Name": "", "Email": "", "Phone": "", "IdContactGroup": 0, "title": "Add Contact", Tag: "" },
                 function (formData, modalComplete) {
                     var newContact = $("#contactDetails");
                     var info = getContactInfo(newContact);
@@ -469,7 +469,6 @@
                     });
 
                 });
-
             this.configContactModal(modal, []);
             modal.modal("show");
         },
@@ -488,7 +487,7 @@
 
                 var modal = UIManager.getModal(
                 'modal-contact',
-                { "Name": result.Name, "Email": result.Email, "Phone": result.Phone, "IdContactGroup": result.IdContactGroup, title: "Edit Contact" },
+                { "Name": result.Name, "Email": result.Email, "Tag": result.Tag, "Phone": result.Phone, "IdContactGroup": result.IdContactGroup, title: "Edit Contact" },
                 function (formData, modalComplete) {
                     var contact = $("#contactDetails");
                     var info = getContactInfo(contact);
@@ -586,8 +585,7 @@
             api.getContactGroups({}, function (data) {
                 $(".modal[data-type='contact']").remove();
 
-                UIManager.loadModal('modal-contact', { "title": "Add Contact", "contactgroup": data });
-
+                var modal = UIManager.loadModal('modal-contact', { "title": "Add Contact", "contactgroup": data });
                 $("#contactGroups").find(".btn-group").empty();
                 $("#moveGroup").find(".btn-group").empty();
                 $("#userDetails").find(".groups").empty();

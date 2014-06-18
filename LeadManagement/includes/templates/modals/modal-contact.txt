@@ -26,6 +26,15 @@
                             </div>
                         </div>
                     </div>
+					<div class="divider"><span></span></div>
+					<div class="row">
+                        <div class="col-lg-12">
+                            <div class="form-group">
+                                <label>Tags:</label>
+                                <input type="text" placeholder="Tags" name="Tag" class="tagsInput" />
+                            </div>
+                       </div>
+                    </div>
 
                     <div class="divider"><span></span></div>
 
