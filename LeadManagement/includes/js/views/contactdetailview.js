@@ -60,7 +60,7 @@
         },
 
         deleteContact: function () {
-            var params = $.extend({}, { idcontact: api.getViewCache("idContact")});
+            var params = $.extend({}, { idcontact: api.getViewCache("idContact") });
             var modal = UIManager.loadModal('modal-delete-contact', { "title": "Delete Contact" }, {},
                 function (formData, modalComplete) {
                     api.deleteContact(params, function (result) {
@@ -75,21 +75,42 @@
         },
 
         loadContactData: function () {
-            api.getContact({ idcontact: api.getViewCache("idContact") },function (result) {
+            api.getContact({ idcontact: api.getViewCache("idContact") }, function (result) {
                 //we keep the original data for lookup
                 api.setViewCache("contactContext", result);
                 var extraInfo = [];
                 if (result.ExtraInfo)
                     extraInfo = JSON.parse(result.ExtraInfo);
 
-                $.each(extraInfo, function (ind, ele) {
-                    switch (ele.control) {
+                $.each(extraInfo, function (ind, control) {
+                    switch (control.control) {
                         case "phone":
                             {
                                 result.ExtraInfoPhones = $.grep(extraInfo, function (o) {
                                     return o.control == "phone";
                                 });
-                                break;
+                                $.each(result.ExtraInfoPhones, function (i, ele) {
+                                    ele.ptDisplay = function () {
+                                        return function (val, render) {
+                                            switch (render(val)) {
+                                                case "0":
+                                                    {
+                                                        return "Mobile";
+                                                    }
+                                                case "1":
+                                                    {
+                                                        return "Home";
+                                                    }
+                                                case "2":
+                                                    {
+                                                        return "Work";
+                                                    }
+                                                default:
+                                                    return "Phone";
+                                            }
+                                        };
+                                    };
+                                });
                             }
                         case "email":
                             {
@@ -123,7 +144,7 @@
                             }
                     }
                 });
-
+               
                 var contacthtml = UIManager.getTemplate({ path: "misc/", template: "contact", data: result });
                 $("#dataContact").html(contacthtml);
 
@@ -140,7 +161,7 @@
             var getContactInfo = $.proxy(this.getContactInfo, this);
             var modal = UIManager.getModal(
                 'modal-contact',
-                { "Name": api.getViewCache("contactContext").Name,"Tag":api.getViewCache("contactContext").Tag, "Email": api.getViewCache("contactContext").Email, "Phone": api.getViewCache("contactContext").Phone, "IdContactGroup": api.getViewCache("contactContext").IdContactGroup },
+                { "Name": api.getViewCache("contactContext").Name, "Tag": api.getViewCache("contactContext").Tag, "Email": api.getViewCache("contactContext").Email, "Phone": api.getViewCache("contactContext").Phone, "IdContactGroup": api.getViewCache("contactContext").IdContactGroup },
                 function (formData, modalComplete) {
                     var contact = $("#contactDetails");
                     var info = getContactInfo(contact);

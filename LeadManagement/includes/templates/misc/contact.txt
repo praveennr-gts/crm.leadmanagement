@@ -23,7 +23,7 @@
                             <td><div>Phone</div></td>
                             <td><div>{{Phone}}</div>
                             {{#ExtraInfoPhones}}
-								<div>{{phonetype}}: {{phonenumber}}</div>
+								<div>{{#ptDisplay}}{{phonetype}}{{/ptDisplay}}: {{phonenumber}}</div>
                             {{/ExtraInfoPhones}}
 							</td>
                         </tr>
