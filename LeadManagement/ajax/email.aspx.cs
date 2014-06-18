@@ -202,7 +202,7 @@ namespace LeadManagement.Includes.ajax
                         }
                         else if(Action==PageAction.Email )
                         {
-                            if(BaseConfiguration.UseMailQueueProcessor)
+                            if (BaseConfiguration.SQLMailQueueEnabled)
                             {
                                 PushEmailQueue(message, recipients, from, subject, cc, bcc);
                             }
