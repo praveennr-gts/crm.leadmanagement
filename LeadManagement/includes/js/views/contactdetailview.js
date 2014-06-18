@@ -140,7 +140,7 @@
             var getContactInfo = $.proxy(this.getContactInfo, this);
             var modal = UIManager.getModal(
                 'modal-contact',
-                { "Name": api.getViewCache("contactContext").Name, "Email": api.getViewCache("contactContext").Email, "Phone": api.getViewCache("contactContext").Phone, "IdContactGroup": api.getViewCache("contactContext").IdContactGroup },
+                { "Name": api.getViewCache("contactContext").Name,"Tag":api.getViewCache("contactContext").Tag, "Email": api.getViewCache("contactContext").Email, "Phone": api.getViewCache("contactContext").Phone, "IdContactGroup": api.getViewCache("contactContext").IdContactGroup },
                 function (formData, modalComplete) {
                     var contact = $("#contactDetails");
                     var info = getContactInfo(contact);
