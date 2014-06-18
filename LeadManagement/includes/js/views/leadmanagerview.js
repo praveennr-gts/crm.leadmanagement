@@ -450,20 +450,20 @@ define(["mustache", "uimanager", "api", "config", "backbone"], function (Mustach
 
             modal.on("click", ".btn-lead-detail", this.navigateToDetail);
             modal.on("click", ".btn_convertToLead", function (e) {
-                var iduser = $(this).data("user");
-                $(e.currentTarget).closest(".tip").tooltip("destroy");
-
+                var targetEle = $(this);
+                var iduser = targetEle.data("user");
+                targetEle.closest(".tip").tooltip("destroy");
                 api.convertToLead({ iduser: iduser }, function (result) {
                     if (result.Status) {
                         var idlead = result.Data.IdLead;
                         //console.log(idlead);
                         //we need to disable button,
-                        $(e.currentTarget).parent().remove();
+                        targetEle.parent().remove();
                         $("#id_" + iduser).addClass("btn-lead-detail").data("id", idlead);
                         $("<i class='icon-star'></i>").insertAfter("#id_" + iduser).hide().fadeIn(600);
                     } else {
                         //ERROR - must handle properly
-                        $(e.currentTarget).parent().html("Error!");
+                        targetEle.parent().html("Error!");
                     }
                 });
             });
