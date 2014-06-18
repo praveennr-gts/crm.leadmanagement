@@ -1,56 +1,85 @@
-﻿<div class="wizard" id="wizard-listing-picker" >
+﻿<div class="wizard" id="wizard-listing-picker">
+    <h1>Drip Email</h1>
+
     <div class="wizard-card" data-cardname="type" >
-	    <h3>Choose Recipients</h3>
-	    <div>
-            <div class="reci-type">
-                <input type="radio" name="recipients" class="icheck" value="contact" checked>
-                <label>Individuals</label>
-            </div>
-           <div class="reci-type">
-                <input type="radio" name="recipients" class="icheck" value="group">
-                <label>Groups</label>
-            </div>
-	   </div>
-        <div id="contact" class="recipient">
-            
-            <span class="error" data-prompt="Please select lead" data-placement="top"></span>
-            <input type="text" id="filter" />
-            <button type="button" class="btn btn-default" id="search">Search</button>
-            <button type="button" class="btn btn-default" id="reset">Reset</button>
+        <div class="row">
+	        <div class="col-sm-3"><h3>Choose Recipients:</h3></div>
+            <div class="col-sm-9">
+                <div class="form-group clearfix">
+                    <div class="reci-type">
+                        <input type="radio" name="recipients" class="icheck" value="contact" checked>
+                        <label>Individuals</label>
+                    </div>
+                    <div class="reci-type">
+                        <input type="radio" name="recipients" class="icheck" value="group">
+                        <label>Groups</label>
+                    </div>
+                </div>
+	        </div>
+        </div>
 
-            <div class="source contacts">
-                {{#contacts}}
-                <span data-id='{{IdContact}}' class="tag"><span>{{Name}}</span>
-                    <a class='add' title='Adding tag'><i class='icon-circle-arrow-right'></i></a></span>
-                {{/contacts}}
+        <div class="row">	     
+            <div id="contact" class="recipient">   
+                <div class="col-sm-6">
+                    <div class="form-group"> 
+                        <label>Search by name:</label>       
+                        <input type="text" id="filter" />
+                        <button type="button" class="btn btn-default" id="search">Search</button>
+                        <button type="button" class="btn btn-default" id="reset">Reset</button>
+
+                        <div class="source tagsinput">
+                            {{#initcontacts}}
+                            <span data-id='{{IdContact}}' class="tag">
+                                <span>{{Name}}</span>
+                                <a class='add' title='Adding tag'><i class='icon-circle-arrow-right'></i></a>
+                            </span>
+                            {{/initcontacts}}
+                        </div>
+                    </div>
+                </div>
+                <div class="col-sm-6">
+                    <div class="form-group">
+                        <label>Contact List:</label>
+                        <span class="error" data-prompt="Please select lead" data-placement="top"></span>
+                        <div class="contacts tagsinput"></div>
+                    </div>
+                </div>
             </div>
 
-            <label>Contact List:</label>
-            <div class="dripemail contacts" id="idcontacts"></div>
+            <div id="group" class="recipient">
+                <div class="col-sm-6">
+                    <div class="form-group">
+                        <span class="error" data-prompt="Please select lead status group" data-placement="top"></span>
+                        <select class="select-recipient" name="idstatusgroups" id="idstatusgroups" data-minlength="0">
+                            {{#statusgroups}}
+                            <option value="{{IdStatusGroup}}">
+                                {{Name}}
+                            </option>
+                            {{/statusgroups}}
+                        </select>
+	                    <span class="error" data-prompt="Please select contact group" data-placement="top"></span>
+                        <select class="select-recipient" name="idgroups" id="idgroups" data-minlength="0">
+                            {{#groups}}
+                            <option value="{{IdGroup}}">
+                                {{Name}}
+                            </option>
+                            {{/groups}}
+                        </select>
+                    </div>
+                </div>
+                <div class="col-sm-6">
+                    <div class="form-group">
+                        <label>Contact List:</label>
+                        <div class="groups tagsinput"></div>
+                    </div>
+                </div>
+            </div>
 
         </div>
-        <div id="group" class="recipient">
-            <span class="error" data-prompt="Please select lead status group" data-placement="top"></span>
-            <select class="select-recipient"  name="idstatusgroups" id="idstatusgroups" data-placeholder="--Select Status Group--" data-minlength="0">
-                {{#statusgroups}}
-                <option value="{{IdStatusGroup}}">
-                    {{Name}}
-                </option>
-                {{/statusgroups}}
-            </select>
-			<span class="error" data-prompt="Please select contact group" data-placement="top"></span>
-            <select class="select-recipient"  name="idgroups" id="idgroups" data-placeholder="--Select Group--" data-minlength="0">
-               {{#groups}}
-                <option value="{{IdGroup}}">
-                    {{Name}}
-                </option>
-                {{/groups}}
-            </select>
-        </div>
-       
     </div>
+
     <div class="wizard-card" data-cardname="templates">
-        <h3>Template</h3>
+        <h3>Template:</h3>
         <div>
             <span class="error" data-prompt="Please select template" data-placement="top"></span>
             <p>select the email template you want to use</p>
@@ -66,8 +95,9 @@
 			<button type="button" class="btn btn-default" id="preview">Preview</button>
         </div>
     </div>
+
     <div class="wizard-card" data-cardname="confirm">
-        <h3>Confirm</h3>
+        <h3>Confirm:</h3>
         <div id="confirm"></div>
     </div>
 

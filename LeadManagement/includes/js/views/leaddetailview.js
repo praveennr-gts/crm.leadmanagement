@@ -343,6 +343,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
                             }
                             });
 
+                    //console.log(result);
                     var leadhtml = UIManager.getTemplate({ path: "misc/", template: "lead", data: result });
                     $("#dataLead").html(leadhtml).find(".tip").tooltip();
 
