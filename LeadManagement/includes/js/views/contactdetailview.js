@@ -152,7 +152,7 @@
         },
 
         processContact: function () {
-            var id = this.idContact;
+            var id = api.getViewCache("idContact");
             var extraInfo = [];
             if (api.getViewCache("contactContext").ExtraInfo)
                 extraInfo = JSON.parse(api.getViewCache("contactContext").ExtraInfo);
