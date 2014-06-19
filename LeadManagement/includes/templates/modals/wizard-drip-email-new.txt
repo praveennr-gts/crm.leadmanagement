@@ -29,7 +29,7 @@
 
                         <div class="source tagsinput" id="idcontacts">
                             {{#initcontacts}}
-                            <span data-id='{{IdContact}}' class="tag">
+                            <span data-id='{{IdContact}}' class="tag contact">
                                 <span>{{Name}}</span>
                                 <a class='add' title='Adding tag'><i class='icon-circle-arrow-right'></i></a>
                             </span>

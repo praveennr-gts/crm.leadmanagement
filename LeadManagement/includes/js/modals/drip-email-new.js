@@ -163,6 +163,31 @@
                     data = $.extend(data, { "idlistings": idlistings.join(",") });
                 }
 
+                var idcontacts;
+                idcontacts = $.map(wizardModal.el.find(".contacts .tag.contact"), function (ele) {
+                    return $(ele).data("id");
+                });
+                
+                
+                data = $.extend(data, { "idcontacts": idcontacts.join(",") });
+                
+
+                var idstatusgroups;
+                idstatusgroups = $.map(wizardModal.el.find(".contacts .tag.statusgroup"), function (ele) {
+                    return $(ele).data("id");
+                });
+
+                data = $.extend(data, { "idstatusgroups": idstatusgroups.join(",") });
+                
+
+                var idgroups;
+                idgroups = $.map(wizardModal.el.find(".contacts .tag.idgroup"), function (ele) {
+                    return $(ele).data("id");
+                });
+                data = $.extend(data, { "idgroups": idgroups.join(",") });
+               
+                
+                console.log(data);
                 return data;
             };
             // end getWizardFormData --

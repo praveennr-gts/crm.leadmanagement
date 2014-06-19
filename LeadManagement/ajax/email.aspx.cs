@@ -36,8 +36,8 @@ namespace LeadManagement.Includes.ajax
                         List<Contact> contacts =  curLoginUser.GetContacts(); 
                         List<string> arrGroupIds;
                         List<string> arrContactIds;
-                       
-                        if (ActionParameters.Exists("idcontacts"))
+
+                        if (!String.IsNullOrEmpty(ActionParameters.GetString("idcontacts")))
                         {
                             //leads = curLoginUser.GetLeads(0, ActionParameters.GetString("idcontacts"));
                             if (ActionParameters.GetString("idcontacts").Contains(","))
@@ -54,45 +54,29 @@ namespace LeadManagement.Includes.ajax
                                contacts.Where(C => arrContactIds.Contains(C.IdContact.ToString())).ToList().Select(
                                    L => new Recipient { Name = L.Name, Id = L.IdContact, Email = L.Email }).ToList();
                         }
-                        else if (ActionParameters.Exists("idgroups") || ActionParameters.Exists("idstatusgroups"))
+                        
+                        if (!String.IsNullOrEmpty(ActionParameters.GetString("idgroups")))
                         {
-                            //contact groups
-                            if(ActionParameters.GetString("idgroups").Contains(","))
-                            {
-                                arrGroupIds =
-                                    new List<string>(ActionParameters.GetString("idgroups").Split(','));
-                            }
-                            else
-                            {
-                                arrGroupIds = new List<string> {ActionParameters.GetString("idgroups")};
-                            }
-
+                            arrGroupIds =
+                                new List<string>(ActionParameters.GetString("idgroups").Split(','));
+                          
                             recipients =
                                 contacts.Where(C => arrGroupIds.Contains(C.IdContactGroup.ToString())).ToList().Select(
                                     L => new Recipient {Name = L.Name, Id = L.IdContact, Email = L.Email}).ToList();
-                            //TODO: question to Brian - discuss activity...
-                            //addActivity = false;
-
-
+                        }
+                        
+                        if (!String.IsNullOrEmpty(ActionParameters.GetString("idstatusgroups")))
+                        {
                             leads = curLoginUser.GetLeads();
 
-                            if (ActionParameters.GetString("idstatusgroups").Contains(","))
-                            {
-                                arrGroupIds =
-                                    new List<string>(ActionParameters.GetString("idstatusgroups").Split(','));
-                            }
-                            else
-                            {
-                                arrGroupIds = new List<string> { ActionParameters.GetString("idstatusgroups") };
-                            }
+                            arrGroupIds =
+                                new List<string>(ActionParameters.GetString("idstatusgroups").Split(','));
 
                             recipients.AddRange(leads.Where(C => arrGroupIds.Contains(C.LeadStatus.ToString())).
-                                Select(L => new Recipient { Name = L.Name, Id = L.IdContact, Email = L.Email }).ToList());
-
-
-                            recipients = recipients.GroupBy(p => p.Id).Select(g => g.First()).ToList();
-                            
+                                Select(L => new Recipient { Name = L.Name, Id = L.IdContact, Email = L.Email }).ToList());                            
                         }
+
+                        recipients = recipients.GroupBy(p => p.Id).Select(g => g.First()).ToList();
 
                         Dictionary<string, object> renderData = new Dictionary<string, object>();
                         List<Listing> listings = null;
