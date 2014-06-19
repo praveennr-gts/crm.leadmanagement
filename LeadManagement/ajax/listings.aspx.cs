@@ -63,7 +63,7 @@ namespace LeadManagement.Includes.ajax
             returnValue = returnValue.Trim();
             if (Action == PageAction.ToCSV)
             {
-                string attachment = String.Format("attachment; filename=myleads-{0}.csv", DateTime.Now.ToShortDateString());
+                string attachment = String.Format("attachment; filename=SelectedListingsAgentInfo-{0}.csv", DateTime.Now.ToShortDateString());
                 Response.Clear();
                 Response.ClearHeaders();
                 Response.ClearContent();

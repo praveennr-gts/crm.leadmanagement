@@ -122,21 +122,63 @@ namespace Gabriels.CRM.LeadManagement
                 }
 
                 eneResult = eneResult.Where(ENERecord => ENERecord.ContainsKey("AgentDirectoryEmails"));
-                eneResult = eneResult.GroupBy(ENERecord => Convert.ToString(ENERecord["AgentDirectoryEmails"])).Select(g => g.First());
-                                  
-
-                agents.AddRange(eneResult.Select(ENERecord => new CSVAgentInfo
+                foreach(Dictionary<string,string> record in eneResult)
                 {
-                    AdvertiserName = ENERecord.ContainsKey("AdvertiserName") ? Convert.ToString(ENERecord["AdvertiserName"]) : "",
-                    AgentAddress  = ENERecord.ContainsKey("AgentDirectoryAddress1s") ? Convert.ToString(ENERecord["AgentDirectoryAddress1s"]) : "",
-                    AgentAddress2 = ENERecord.ContainsKey("AgentDirectoryAddress2s") ? Convert.ToString(ENERecord["AgentDirectoryAddress2s"]) : "",
-                    AgentName = ENERecord.ContainsKey("AgentDirectoryNames") ? Convert.ToString(ENERecord["AgentDirectoryNames"]) : "",
-                    AgentEmail1 = ENERecord.ContainsKey("AgentDirectoryEmails") ? Convert.ToString(ENERecord["AgentDirectoryEmails"]) : "",
-                    AgentPhone1 = ENERecord.ContainsKey("AgentDirectoryPhonePrimaries") ? Convert.ToString(ENERecord["AgentDirectoryPhonePrimaries"]) : "",
-                    AgentPhone2 = ENERecord.ContainsKey("AgentDirectoryPhoneSecondaries") ? Convert.ToString(ENERecord["AgentDirectoryPhoneSecondaries"]) : "",
-                    
-                }));
+                    Dictionary<string, string> temp = new Dictionary<string, string>();
+                      if(record["AgentDirectoryEmails"].Contains("^"))
+                       {
+                           int length = record["AgentDirectoryEmails"].Split('^').Length;
+                           for (int i = 0; i < length; i++)
+                           {
 
+                               string agentDirectoryAddress1S = record.ContainsKey("AgentDirectoryAddress1s")
+                                                                    ? Convert.ToString(record["AgentDirectoryAddress1s"])
+                                                                    : "";
+                               string agentDirectoryAddress2S = record.ContainsKey("AgentDirectoryAddress2s")
+                                                                   ? Convert.ToString(record["AgentDirectoryAddress2s"])
+                                                                   : "";
+                               string agentName = record.ContainsKey("AgentDirectoryNames") ? Convert.ToString(record["AgentDirectoryNames"]) : "";
+                               string email1 = record.ContainsKey("AgentDirectoryEmails")
+                                                   ? Convert.ToString(record["AgentDirectoryEmails"])
+                                                   : "";
+                               string phone1 = record.ContainsKey("AgentDirectoryPhonePrimaries")
+                                                   ? Convert.ToString(record["AgentDirectoryPhonePrimaries"])
+                                                   : "";
+
+                               string phone2 = record.ContainsKey("AgentDirectoryPhoneSecondaries")
+                                                   ? Convert.ToString(record["AgentDirectoryPhoneSecondaries"])
+                                                   : "";
+                               agents.Add(new CSVAgentInfo
+                               {
+                                   AdvertiserName = record.ContainsKey("AdvertiserName") ? Convert.ToString(record["AdvertiserName"]) : "",
+                                   AgentAddress = agentDirectoryAddress1S.Contains("^") ? agentDirectoryAddress1S.Split('^')[i] : agentDirectoryAddress1S,
+                                   AgentAddress2 = agentDirectoryAddress2S.Contains("^") ? agentDirectoryAddress2S.Split('^')[i] : agentDirectoryAddress2S,
+                                   AgentName = agentName.Contains("^") ? agentName.Split('^')[i] : agentName,
+                                   AgentEmail1 = email1.Contains("^") ? email1.Split('^')[i] : email1,
+                                   AgentPhone1 = phone1.Contains("^") ? phone1.Split('^')[i] : phone1,
+                                   AgentPhone2 = phone2.Contains("^") ? phone2.Split('^')[i] : phone2
+
+                               });
+                           }
+                       }
+                       else
+                       {
+                           agents.Add(new CSVAgentInfo
+                           {
+                               AdvertiserName = record.ContainsKey("AdvertiserName") ? Convert.ToString(record["AdvertiserName"]) : "",
+                               AgentAddress = record.ContainsKey("AgentDirectoryAddress1s") ? Convert.ToString(record["AgentDirectoryAddress1s"]) : "",
+                               AgentAddress2 = record.ContainsKey("AgentDirectoryAddress2s") ? Convert.ToString(record["AgentDirectoryAddress2s"]) : "",
+                               AgentName = record.ContainsKey("AgentDirectoryNames") ? Convert.ToString(record["AgentDirectoryNames"]) : "",
+                               AgentEmail1 = record.ContainsKey("AgentDirectoryEmails") ? Convert.ToString(record["AgentDirectoryEmails"]) : "",
+                               AgentPhone1 = record.ContainsKey("AgentDirectoryPhonePrimaries") ? Convert.ToString(record["AgentDirectoryPhonePrimaries"]) : "",
+                               AgentPhone2 = record.ContainsKey("AgentDirectoryPhoneSecondaries") ? Convert.ToString(record["AgentDirectoryPhoneSecondaries"]) : "",
+
+                           });
+                       }
+                   
+                }
+
+                agents = agents.GroupBy(A => A.AgentName).Select(g => g.First()).ToList();
                
             }
             catch(Exception ex)
