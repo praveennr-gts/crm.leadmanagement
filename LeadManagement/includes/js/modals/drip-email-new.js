@@ -363,6 +363,9 @@
 
             wizardModal.cards["templates"].on("loaded", function (card) {
                 var objTemplate = card.el.find("select[name='idtemplate']");
+                var myEditor = $("#comments").ckeditor().editor;
+                myEditor.config.allowedContent = true; /* disable Advanced Content Filter so that input data will not be filtered. */
+
                 objTemplate.val(wizardContext.template || "");
                 objTemplate.uniform.update();
 

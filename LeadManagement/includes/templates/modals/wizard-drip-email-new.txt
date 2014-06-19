@@ -104,16 +104,16 @@
         <div class="form-group">
             <span class="error" data-prompt="Please select template" data-placement="top"></span>
             <label>Select the email template you want to use:</label>
-            <select class="uniform"  name="idtemplate" >        	
+            <select class="uniform" name="idtemplate">        	
                 {{#templates}}
 					<option value="{{id}}">{{name}}</option>
                 {{/templates}}
             </select>
         </div>
-        <div class="form-group">
+        <div class="form-group message">
             <label>Customize email message:</label>
             <div>
-                <textarea name="comments" rows="6" data-placeholder="haha">&nbsp;</textarea>
+                <textarea name="comments" id="comments"></textarea>
             </div>
         </div>
         <div class="form-group">
