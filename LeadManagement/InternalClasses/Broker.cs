@@ -145,11 +145,5 @@ namespace Gabriels.CRM.LeadManagement
         }
     }
 
-    public class AgentInfo
-    {
-        public string AgentName { get; set; }
-        public string AgentId { get; set; }
-        public string Email { get; set; }
-    }
-
+    
 }

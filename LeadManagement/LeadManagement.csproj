@@ -465,6 +465,7 @@
       <DependentUpon>stats.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
     </Compile>
+    <Compile Include="InternalClasses\AgentInfo.cs" />
     <Compile Include="InternalClasses\CalendarController.cs" />
     <Compile Include="InternalClasses\CalendarEvent.cs" />
     <Compile Include="InternalClasses\Configuration.cs" />

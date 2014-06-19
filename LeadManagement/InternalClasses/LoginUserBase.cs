@@ -30,7 +30,7 @@ namespace Gabriels.CRM.LeadManagement
         {
             get { return _Agents ?? (_Agents = GetAgents()); }
         }
-        
+
         private Website _Website;
         public  Website Website
         {
@@ -122,6 +122,7 @@ namespace Gabriels.CRM.LeadManagement
         {
             throw new NotImplementedException();
         }
+
         public virtual List<MyPortfolioUser> GetPortfolioUsers()
         {
             throw new NotSupportedException();
@@ -568,6 +569,10 @@ namespace Gabriels.CRM.LeadManagement
         }
         #endregion
 
+        public List<CSVAgentInfo> GetFitleredAgents(string Filters)
+        {
+            return ListingController.GetFitleredAgents(Website, Filters);
+        }
         public List<CalendarEvent> GetCalendarEvents()
         {
             return CalendarController.GetEvents(IdAccountGroup, IdAccount, (UserType == UserType.Agent) ? IdUser : null);

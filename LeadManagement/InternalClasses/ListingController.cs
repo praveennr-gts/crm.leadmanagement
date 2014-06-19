@@ -42,6 +42,112 @@ namespace Gabriels.CRM.LeadManagement
                                                                  });
             return new Listing(eneListing, Website.WebsiteUrl);
         }
+        public static List<CSVAgentInfo> GetFitleredAgents(Website Website, string Filters)
+        {
+            List<string> filtersParams = Filters.Split(';').Select(S=>S.ToLower()).ToList();
+
+            List<CSVAgentInfo> agents = new List<CSVAgentInfo>();
+            try
+            {
+                EndecaUtility.SetConnection(Website.IdWebsite);
+
+                List<long> refinements = new List<long>();
+                string openhouse = filtersParams.Find(S => S.StartsWith("openhouse="));
+                if (!String.IsNullOrEmpty(openhouse))
+                {
+                    refinements.Add(String.IsNullOrEmpty(openhouse.Split('=')[1]) ? 0 : Convert.ToInt64(openhouse.Split('=')[1]));
+                }
+                string datasourcetype = filtersParams.Find(S => S.StartsWith("datasourcetype="));
+                if (!String.IsNullOrEmpty(datasourcetype))
+                {
+                    refinements.Add(String.IsNullOrEmpty(datasourcetype.Split('=')[1]) ? 0 : Convert.ToInt64(datasourcetype.Split('=')[1]));
+                  
+                }
+                string channel = filtersParams.Find(S => S.StartsWith("channel="));
+                if (!String.IsNullOrEmpty(channel))
+                {
+                    refinements.Add(String.IsNullOrEmpty(channel.Split('=')[1]) ? 0 : Convert.ToInt64(channel.Split('=')[1]));
+                  
+                }
+                string location = filtersParams.Find(S => S.StartsWith("location="));
+                if (!String.IsNullOrEmpty(location))
+                {
+                    refinements.Add(String.IsNullOrEmpty(location.Split('=')[1]) ? 0 : Convert.ToInt64(location.Split('=')[1]));
+                }
+                string propertytype = filtersParams.Find(S => S.StartsWith("propertytype="));
+                if (!String.IsNullOrEmpty(propertytype))
+                {
+                    refinements.Add(String.IsNullOrEmpty(propertytype.Split('=')[1]) ? 0 : Convert.ToInt64(propertytype.Split('=')[1]));
+                   
+                }
+
+                refinements.RemoveAll(R => R == 0);
+
+                double priceMin;
+                if (!Double.TryParse(!String.IsNullOrEmpty(filtersParams.Find(S => S.StartsWith("pricemin=")))? filtersParams.Find(S => S.StartsWith("pricemin=")).Split('=')[1]:"0", out priceMin))
+                {
+                    priceMin = 0;
+                }
+
+                double priceMax;
+                if (!Double.TryParse(!String.IsNullOrEmpty(filtersParams.Find(S => S.StartsWith("pricemax="))) ? filtersParams.Find(S => S.StartsWith("pricemax=")).Split('=')[1] : "0", out priceMax))
+                {
+                    priceMax = 0;
+                }
+                string keyword = filtersParams.Find(S => S.StartsWith("keyword=")).Split('=')[1];
+              
+                IEnumerable<Dictionary<string, string>> eneResult = EndecaUtility.GetFilteredListings(Website.IdWebsite, refinements, keyword, priceMin, priceMax, new List<string>
+                                                                 {
+                                                                     "AdvertiserName",
+                                                                     "AgentDirectoryAddress1s",
+                                                                     "AgentDirectoryAddress2s",
+                                                                     "AgentDirectoryEmails",
+                                                                     "AgentDirectoryNames",
+                                                                     "AgentDirectoryPhonePrimaries",
+                                                                     "AgentDirectoryPhoneSecondaries"
+                                                                 });
+
+                string beds = filtersParams.Find(S => S.StartsWith("beds="));
+                if (!String.IsNullOrEmpty(beds) && Convert.ToInt32(beds.Split('=')[1]) != 0)
+                {
+                    eneResult = eneResult.Where(
+                        S => (S.ContainsKey("Bedroom") && Convert.ToInt32(S["Bedroom"]) >= Convert.ToInt32(beds.Split('=')[1]))).ToList();
+                }
+
+                string baths = filtersParams.Find(S => S.StartsWith("baths="));
+                if (!String.IsNullOrEmpty(baths) && Convert.ToInt32(beds.Split('=')[1]) != 0)
+                {
+                    eneResult = eneResult.Where(
+                        S => (S.ContainsKey("BathsFull") && Convert.ToInt32(S["BathsFull"]) >= Convert.ToInt32(baths.Split('=')[1]))).ToList();
+                }
+
+                eneResult = eneResult.Where(ENERecord => ENERecord.ContainsKey("AgentDirectoryEmails"));
+                eneResult = eneResult.GroupBy(ENERecord => Convert.ToString(ENERecord["AgentDirectoryEmails"])).Select(g => g.First());
+                                  
+
+                agents.AddRange(eneResult.Select(ENERecord => new CSVAgentInfo
+                {
+                    AdvertiserName = ENERecord.ContainsKey("AdvertiserName") ? Convert.ToString(ENERecord["AdvertiserName"]) : "",
+                    AgentAddress  = ENERecord.ContainsKey("AgentDirectoryAddress1s") ? Convert.ToString(ENERecord["AgentDirectoryAddress1s"]) : "",
+                    AgentAddress2 = ENERecord.ContainsKey("AgentDirectoryAddress2s") ? Convert.ToString(ENERecord["AgentDirectoryAddress2s"]) : "",
+                    AgentName = ENERecord.ContainsKey("AgentDirectoryNames") ? Convert.ToString(ENERecord["AgentDirectoryNames"]) : "",
+                    AgentEmail1 = ENERecord.ContainsKey("AgentDirectoryEmails") ? Convert.ToString(ENERecord["AgentDirectoryEmails"]) : "",
+                    AgentPhone1 = ENERecord.ContainsKey("AgentDirectoryPhonePrimaries") ? Convert.ToString(ENERecord["AgentDirectoryPhonePrimaries"]) : "",
+                    AgentPhone2 = ENERecord.ContainsKey("AgentDirectoryPhoneSecondaries") ? Convert.ToString(ENERecord["AgentDirectoryPhoneSecondaries"]) : "",
+                    
+                }));
+
+               
+            }
+            catch(Exception ex)
+            {
+                ExceptionLogger.LogException(
+                    new CRMException(String.Format("ListingController GetFitleredAgents {0}", Website.IdWebsite.ToString()), ex));
+            }
+            return agents;
+
+        }
+
         public static List<Listing> GetFilteredListings(Website Website, ActionParams Parameters)
         {
             List<Listing> listings = new List<Listing>();
@@ -150,6 +256,8 @@ namespace Gabriels.CRM.LeadManagement
             return listingsByIds;
         }
 
+      
     }
+
 
 }

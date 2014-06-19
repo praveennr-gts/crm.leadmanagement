@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 
 namespace Gabriels.CRM.LeadManagement
 {
@@ -22,6 +23,9 @@ namespace Gabriels.CRM.LeadManagement
         Configuration Configuration { get; }
 
         List<AgentInfo> Agents { get; }
+
+        List<CSVAgentInfo> GetFitleredAgents(string Filters);
+
         List<MyPortfolioUser> GetPortfolioUsers();
 
         int ConvertPortfolioUserToLead(int IdUser);

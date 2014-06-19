@@ -49,7 +49,7 @@ namespace Gabriels.CRM.LeadManagement
 
             try
             {
-                DataSet result = DbHelperSQL.RunProcedure("usp_CRM_CreateCampaign_ListingSearch", parameters, "guid");
+                DataSet result = DbHelperSQL.RunProcedure("usp_CRM_CreateCampaignEmail", parameters, "guid");
                 if (result != null)
                 {
                     returnGuid = result.Tables[0].Rows[0]["ValidationGuid"].ToString();

@@ -13,6 +13,22 @@ namespace LeadManagement.Includes.ajax
             String returnValue = "";
             switch (Action)
             {
+                //ajax/listings.aspx?action=ToCSV&filters=location=&pricemin=0&pricemax=500000&keyword=&beds=2&baths=3&channel=119604&openhouse=&datasourcetype=119212
+                //The list of agents for filtered listings - if listings are to be downloaded as CSV then we will need more spec. page action definitions
+                case PageAction.ToCSV :
+                    {
+                        List<CSVAgentInfo> agents = curLoginUser.GetFitleredAgents(Request["filter"]);
+
+                        returnValue = LeadManagementHelper.ToCsv<CSVAgentInfo>(",", agents,
+                            new List<string> { "AdvertiserName", 
+                                "AgentName", 
+                                "AgentEmail1",
+                                "AgentPhone1",
+                                "AgentPhone2"
+                            });
+                        break;
+
+                    }
                 case PageAction.ViewAll:
                     {
                         List<Listing> mylistings = curLoginUser.GetFilteredListings(ActionParameters);
@@ -45,6 +61,16 @@ namespace LeadManagement.Includes.ajax
             if (!Response.IsClientConnected) return;
             //Thread.Sleep((int)TimeSpan.FromSeconds(5).TotalMilliseconds);
             returnValue = returnValue.Trim();
+            if (Action == PageAction.ToCSV)
+            {
+                string attachment = String.Format("attachment; filename=myleads-{0}.csv", DateTime.Now.ToShortDateString());
+                Response.Clear();
+                Response.ClearHeaders();
+                Response.ClearContent();
+                Response.AddHeader("content-disposition", attachment);
+                Response.ContentType = "text/csv";
+                Response.AddHeader("Pragma", "public");
+            }
             Response.Write(returnValue);
         }
     }

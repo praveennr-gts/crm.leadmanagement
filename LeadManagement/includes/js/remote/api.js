@@ -275,6 +275,10 @@ define(['config'], function (config) {
         mode = mode || 1;
         return host + 'ajax/leads.aspx?action=ToCSV&mode=' + mode;
     };
+    api.agentsToCSV = function (filters) {
+        console.log(host + 'ajax/listings.aspx?action=ToCSV&' + $.param(filters).replace(/&/g, ';'));
+        return host + 'ajax/listings.aspx?action=ToCSV&filter=' + $.param(filters).replace(/&/g, ';');
+    };
     api.deleteLead = function (formData, callback) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/leads.aspx", "DeleteLead", params, callback);

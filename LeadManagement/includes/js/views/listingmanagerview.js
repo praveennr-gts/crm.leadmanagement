@@ -30,6 +30,7 @@ define(["uimanager", "api", "modals/filter-listings", "modals/drip-email-new", "
                 this.renderBrowser(options);
             }
             $("#btn_saveCampaign").hide();
+            $("#btn_agentsToCSV").hide();
             return this;
         },
 
@@ -40,7 +41,8 @@ define(["uimanager", "api", "modals/filter-listings", "modals/drip-email-new", "
             "click #btn_saveCampaign": "addLeadCampaign",
             "click #btn_checkAll": "toggleCheckAll",
             "click #btn_filter": "showFilterListingsWizard",
-            "click .filter": "removeFilter"
+            "click .filter": "removeFilter",
+            "click #btn_agentsToCSV": "agentsToCSV"
         },
 
         renderBrowser: function (options) {
@@ -62,7 +64,7 @@ define(["uimanager", "api", "modals/filter-listings", "modals/drip-email-new", "
             var myListings = $("#myListings table").DataTable({
                 "autoWidth": false,
                 "lengthChange": false,
-                "language": { 
+                "language": {
                     "loadingRecords": "<i class='icon-spinner icon-spin'></i><span> Loading...</span>",
                     "emptyTable": "<span> No records found ...</span>"
                 },
@@ -89,7 +91,7 @@ define(["uimanager", "api", "modals/filter-listings", "modals/drip-email-new", "
             });
             $("#myListings .table-header").addClass("clearfix").append("<button class='btn btn-gold' id='btn_filter'><i class='icon-filter'></i> Filter Listings</button>");
             $("#myListings .table-header").append("<span id='filters'/>");
-           
+
             var onResize = function () { UIManager.resizeTables(myListings, [1, 3, 4, 5, 6]); };
             $(window).bind("resize", onResize);
 
@@ -117,7 +119,7 @@ define(["uimanager", "api", "modals/filter-listings", "modals/drip-email-new", "
             var myListings = $("#myListings table").DataTable({
                 "autoWidth": false,
                 "lengthChange": false,
-                "language": { 
+                "language": {
                     "loadingRecords": "<i class='icon-spinner icon-spin'></i><span> Loading...</span>",
                     "emptyTable": "<span> No records found ...</span>"
                 },
@@ -229,9 +231,13 @@ define(["uimanager", "api", "modals/filter-listings", "modals/drip-email-new", "
             if (display.length) {
                 //show the saveCampaign button
                 $("#btn_saveCampaign").show();
+                //show Agents for filtered listings
+                $("#btn_agentsToCSV").show();
+
             }
             else {
                 $("#btn_saveCampaign").hide();
+                $("#btn_agentsToCSV").hide();
             }
 
             var oTable = $("#myListings table").DataTable();
@@ -259,7 +265,16 @@ define(["uimanager", "api", "modals/filter-listings", "modals/drip-email-new", "
         initSaveCampaignModal: function (context) {
             UIManager.loadModal('modal-save-campaign', context);
         },
-
+        agentsToCSV: function () {
+            var filters = $("#filters").data("filters");
+            //TODO - how to make sure its only one iframe appended (for iphone)
+            //console.log($.param(filters));
+           
+            $("<iframe/>").attr({
+                src: api.agentsToCSV(filters),
+                style: "visibility:hidden;display:none"
+            }).appendTo('body');
+        },
         addLeadCampaign: function () {
             var filters = $("#filters").data("selectedfilters");
             var params = $("#filters").data("filters");
@@ -280,7 +295,7 @@ define(["uimanager", "api", "modals/filter-listings", "modals/drip-email-new", "
             if (displayFilters.datasourcetype !== "")
                 arrCampaignNameParts.push(displayFilters.datasourcetype);
 
-            if ( api.getViewCache("leads")) {
+            if (api.getViewCache("leads")) {
                 var modal = UIManager.getModal(
                     'modal-save-campaign',
                     { "idlead": "", "mode": "" },
@@ -322,7 +337,7 @@ define(["uimanager", "api", "modals/filter-listings", "modals/drip-email-new", "
 
 
         dripEmailWizzard: function () {
-            
+
             if (api.getViewCache("selectedListingIds").length === 0) return;
 
             var listingsLookup = api.getViewCache("listingsLookup");
@@ -337,7 +352,7 @@ define(["uimanager", "api", "modals/filter-listings", "modals/drip-email-new", "
             //we will add more options maybe cards configuration title and so on 
             if (!this.wizardDripEmail) this.wizardDripEmail = new dripEmail(defaults);
             //do we need to pass callback?
-            this.wizardDripEmail.showWizard({selectedListings:selectedListings});
+            this.wizardDripEmail.showWizard({ selectedListings: selectedListings });
         },
         clearListingSelections: function () {
             $(".icheck").prop('checked', false);
