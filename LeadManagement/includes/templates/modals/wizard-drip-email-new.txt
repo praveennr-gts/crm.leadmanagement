@@ -60,7 +60,7 @@
                         <label>Status Group:</label>
                         <div class="groupsource tagsinput" id="idstatusgroups">
                             {{#statusgroups}}
-                            <span data-id='{{IdStatusGroup}}' class="tag">
+                            <span data-id='{{IdStatusGroup}}' class="tag statusgroup">
                                 <span>{{Name}}</span>
                                 <a class='add' title='Adding tag'><i class='icon-circle-arrow-right'></i></a>
                             </span>
@@ -80,7 +80,7 @@
                         <label>Contact Group:</label>
                         <div class="groupsource tagsinput" id="idgroups">
                             {{#groups}}
-                                <span data-id='{{IdGroup}}' class="tag">
+                                <span data-id='{{IdGroup}}' class="tag idgroup">
                                 <span>{{Name}}</span>
                                 <a class='add' title='Adding tag'><i class='icon-circle-arrow-right'></i></a>
                             </span>
@@ -101,19 +101,23 @@
 
     <div class="wizard-card" data-cardname="templates">
         <h3>Template:</h3>
-        <div>
+        <div class="form-group">
             <span class="error" data-prompt="Please select template" data-placement="top"></span>
-            <p>select the email template you want to use</p>
+            <label>Select the email template you want to use:</label>
             <select class="uniform"  name="idtemplate" >        	
                 {{#templates}}
 					<option value="{{id}}">{{name}}</option>
                 {{/templates}}
             </select>
         </div>
-       <p>Customize email message</p>
-        <div>
-            <textarea name="comments" rows="6" data-placeholder="haha">&nbsp;</textarea>
-			<button type="button" class="btn btn-default" id="preview">Preview</button>
+        <div class="form-group">
+            <label>Customize email message:</label>
+            <div>
+                <textarea name="comments" rows="6" data-placeholder="haha">&nbsp;</textarea>
+            </div>
+        </div>
+        <div class="form-group">
+            <button type="button" class="btn btn-default" id="preview">Preview</button>
         </div>
     </div>
 

@@ -62,10 +62,11 @@
                     if (result.Status) {
                         wizardContext = {};
                         wizardContext.contacts = result.Data.contacts;
-                        wizardContext.contacts.forEach(function (ele, ind) {
-                            ele.Name = $.trim(ele.Name);
-                        });
-                        wizardContext.contacts.sort(sortContacts);
+                        //the contacts should be trimmed before saved in wizard.
+                        //                        wizardContext.contacts.forEach(function (ele, ind) {
+                        //                            ele.Name = $.trim(ele.Name);
+                        //                        });
+                        //wizardContext.contacts.sort(sortContacts);
                         //console.log(wizardContext.contacts);
 
                         wizardContext.groups = result.Data.groups;
@@ -82,6 +83,7 @@
             }
         };
 
+        /* Utility functions */
         function getActiveCardIndex(wizard) {
             var ind = 0;
             if (wizardContext.recipientType) {
@@ -119,6 +121,9 @@
             if (nameA < nameB) return -1;
             return 0;
         }
+        /* End of Utility functions */
+
+
 
         function initDripEmailWizard(callback) {
             if (wizardContext.contacts.length > 100) {
@@ -188,7 +193,6 @@
 
             $.each(wizardModal.cards, function (ind, card) {
                 //var errorlabel = card.el.find(".error");
-
                 card.on("validate", function (elecard) {
                     var result = true;
                     var contacts = elecard.el.find('div[id="' + recipientType + '"]').find(".contacts");
@@ -221,7 +225,7 @@
             });
 
             wizardModal.cards["type"].on("selected", function (card) {
-                card.wizard.el.find("input.icheck[value=" + wizardContext.recipientType + "]").iCheck("check");
+                card.wizard.el.find("input.icheck[value=" + recipientType + "]").iCheck("check");
                 card.el.find('.recipient').hide();
                 card.el.find('div[id="' + recipientType + '"]').show();
             });
@@ -237,11 +241,16 @@
                     }
 
                     recipientType = inputRadio.val();
+
                     card.el.find('.recipient').hide();
-                    card.el.find('.remove').trigger("click");
-                    card.el.find('#reset').trigger("click");
-                    card.el.find(".source").scrollTop(0);
+                    if (card.el.find('div[id="' + recipientType + '"]').find(".contacts").children(".tag").length > 0) {
+                        card.el.find('.remove').trigger("click");
+                        card.el.find('#reset').trigger("click");
+                        card.el.find(".source").scrollTop(0);
+                        card.el.find("groupsource").scrollTop(0);
+                    }
                     card.el.find('div[id="' + recipientType + '"]').show();
+
                 };
 
                 card.el.on("click", ".reci-type", cb);
@@ -293,30 +302,59 @@
                 });
 
                 card.el.on("click", ".add", function () {
-                    $(this).removeClass("add").addClass("remove").find("i").removeClass("icon-circle-arrow-right").addClass("icon-remove-sign").end().parent(".tag").appendTo($('div[id="' + recipientType + '"]').find(".contacts"));
-                    var id = $(this).parent(".tag").data("id");
-                    wizardContext.contacts = wizardContext.contacts.filter(function (ele, ind) {
-                        return ele.IdContact !== id;
-                    });
+                    var ele = $(this);
+                    var tagsinput = ele.closest("div").attr("id");
+                    var id = ele.parent(".tag").data("id");
 
-                    //card.el.find(".error").popover("destroy");
+                    if (tagsinput == "idcontacts") {
+                        wizardContext.contacts = $.grep(wizardContext.contacts, function (ele, ind) {
+                            return ele.IdContact !== id;
+                        });
+                    } else if (tagsinput == "idstatusgroups") {
+                        wizardContext.statusgroups = $.grep(wizardContext.statusgroups, function (ele, ind) {
+                            return ele.IdStatusGroup !== id;
+                        });
+                    } else if (tagsinput == "idgroups") {
+                        wizardContext.groups = $.grep(wizardContext.groups, function (ele, ind) {
+                            return ele.IdGroup !== id;
+                        });
+                    }
+                    //console.log("once added: status: " + wizardContext.statusgroups.length + ", idgroup: " + wizardContext.groups.length + ", contacts: " + wizardContext.contacts.length);
+
+                    ele.removeClass("add").addClass("remove").find("i").removeClass("icon-circle-arrow-right").addClass("icon-remove-sign").end().parent(".tag").appendTo($('div[id="' + recipientType + '"]').find(".contacts"));
                     $(".wizard-modal-footer").find(".wizard-next").removeClass("disabled");
+
                 });
 
                 card.el.on("click", ".remove", function () {
-                    var id = $(this).parent(".tag").data("id");
-                    var name = $.trim($(this).parent(".tag").text());
+                    var ele = $(this);
+                    var id = ele.parent(".tag").data("id");
+                    var name = $.trim(ele.parent(".tag").text());
                     var filter = " " + $.trim(txtFilter.val().toLowerCase());
                     var contacts = $('div[id="' + recipientType + '"]').find(".contacts");
+                    var groupsource;
 
-                    wizardContext.contacts.push({ IdContact: id, Name: name });
-                    //wizardContext.contacts.sort(sortContacts);
+                    if (ele.parent(".tag").hasClass("statusgroup")) {
+                        wizardContext.statusgroups.push({ IdStatusGroup: id, Name: name });
+                        groupsource = $("#idstatusgroups");
+                    } else if (ele.parent(".tag").hasClass("idgroup")) {
+                        wizardContext.groups.push({ IdGroup: id, Name: name });
+                        groupsource = $("#idgroups");
+                    } else {
+                        wizardContext.contacts.push({ IdContact: id, Name: name });
+                    }
 
-                    name = " " + name.toLowerCase();
-                    //If the deleted tag matches search keyword or the keyword is empty, the tag will be moved back to search result box and display, otherwise it will be removed directly.
-                    if (txtFilter.val() == "" || name.indexOf(filter) > -1) {
-                        $(this).removeClass("remove").addClass("add").find("i").removeClass("icon-remove-sign").addClass("icon-circle-arrow-right").end().parent(".tag").appendTo(".source");
-                    } else $(this).parent(".tag").remove();
+                    //console.log("once removed: status: " + wizardContext.statusgroups.length + ", idgroup: " + wizardContext.groups.length + ", contacts: " + wizardContext.contacts.length);
+
+                    if (recipientType == "contact") {
+                        name = " " + name.toLowerCase();
+                        //If the deleted tag matches search keyword or the keyword is empty, the tag will be moved back to search result box and display, otherwise it will be removed directly.
+                        if (txtFilter.val() == "" || name.indexOf(filter) > -1) {
+                            ele.removeClass("remove").addClass("add").find("i").removeClass("icon-remove-sign").addClass("icon-circle-arrow-right").end().parent(".tag").appendTo(".source");
+                        } else ele.parent(".tag").remove();
+                    } else {
+                        ele.removeClass("remove").addClass("add").find("i").removeClass("icon-remove-sign").addClass("icon-circle-arrow-right").end().parent(".tag").appendTo(groupsource);
+                    }
 
                     if (contacts.children(".tag").length == 0) $(".wizard-modal-footer").find(".wizard-next").addClass("disabled");
                 });
