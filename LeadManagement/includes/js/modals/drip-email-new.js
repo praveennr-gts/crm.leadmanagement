@@ -62,6 +62,12 @@
                     if (result.Status) {
                         wizardContext = {};
                         wizardContext.contacts = result.Data.contacts;
+                        wizardContext.contacts.forEach(function (ele, ind) {
+                            ele.Name = $.trim(ele.Name);
+                        });
+                        wizardContext.contacts.sort(sortContacts);
+                        //console.log(wizardContext.contacts);
+
                         wizardContext.groups = result.Data.groups;
                         wizardContext.statusgroups = result.Data.statusgroups;
                         wizardContext = $.extend({}, wizardDefaults, wizardContext);
@@ -103,6 +109,15 @@
                 ele += "<span data-id='" + contactsArr[i].IdContact + "' class='tag'><span>" + contactsArr[i].Name + "</span><a class='add' title='Adding tag'><i class='icon-circle-arrow-right'></i></a></span>";
             }
             return ele;
+        }
+
+        function sortContacts(a, b) {
+            var nameA = a.Name.toLowerCase().split(" ", 1);
+            var nameB = b.Name.toLowerCase().split(" ", 1);
+
+            if (nameA > nameB) return 1;
+            if (nameA < nameB) return -1;
+            return 0;
         }
 
         function initDripEmailWizard(callback) {
@@ -172,33 +187,35 @@
             });
 
             $.each(wizardModal.cards, function (ind, card) {
-                //return;
-                var errorlabel = card.el.find(".error");
+                //var errorlabel = card.el.find(".error");
 
                 card.on("validate", function (elecard) {
-                    //ok validation is here
                     var result = true;
-                    var select;
+                    var contacts = elecard.el.find('div[id="' + recipientType + '"]').find(".contacts");
+
+                    //for elements of the card that will not require validation
+                    //if (errorlabel.length === 0) result = true;
 
                     if (elecard.name == "type") {
-                        select = elecard.el.find("#" + recipientType).find("select");
+                        if (contacts.children(".tag").length == 0) {
+                            //elecard.wizard.errorPopover($(errorlabel), $(errorlabel).data("prompt"));
+                            $(".wizard-modal-footer").find(".wizard-next").addClass("disabled");
+                            result = false;
+                        }
                     } else {
-                        select = elecard.el.find("select");
-                    }
-                    //for elements of the card that will not require validation
-                    if (select.length === 0 && errorlabel.length === 0) return true;
-
-                    var values = select.val();
-                    if (!values) {
-                        elecard.wizard.errorPopover($(errorlabel), $(errorlabel).data("prompt"));
-                        result = false;
+                        if (!elecard.el.find("select").val()) {
+                            //elecard.wizard.errorPopover($(errorlabel), $(errorlabel).data("prompt"));
+                            $(".wizard-modal-footer").find(".wizard-next").addClass("disabled");
+                            result = false;
+                        }
                     }
 
                     return result;
                 });
 
                 card.el.find("select").on("change", function () {
-                    errorlabel.popover("destroy");
+                    //errorlabel.popover("destroy");
+                    $(".wizard-modal-footer").find(".wizard-next").removeClass("disabled");
                 });
 
             });
@@ -221,6 +238,9 @@
 
                     recipientType = inputRadio.val();
                     card.el.find('.recipient').hide();
+                    card.el.find('.remove').trigger("click");
+                    card.el.find('#reset').trigger("click");
+                    card.el.find(".source").scrollTop(0);
                     card.el.find('div[id="' + recipientType + '"]').show();
                 };
 
@@ -232,7 +252,9 @@
                 card.el.find("#search").click(function () {
                     if (txtFilter.val() == "") { card.el.find("#reset").trigger("click"); }
                     else {
-                        var filter = " " + txtFilter.val().toLowerCase();
+                        wizardContext.contacts.sort(sortContacts);
+
+                        var filter = " " + $.trim(txtFilter.val().toLowerCase());
                         var filteredContacts = $.grep(wizardContext.contacts, function (n, i) {
                             n = " " + n.Name.toLowerCase();
                             return n.indexOf(filter) > -1;
@@ -246,6 +268,8 @@
                 });
 
                 card.el.find("#reset").click(function () {
+                    wizardContext.contacts.sort(sortContacts);
+
                     initContacts = wizardContext.contacts.slice(0, 100);
                     txtFilter.val("");
                     card.el.find(".source").scrollTop(0).empty().append(addMoreTags(initContacts));
@@ -269,40 +293,37 @@
                 });
 
                 card.el.on("click", ".add", function () {
-                    $(this).removeClass("add").addClass("remove").find("i").removeClass("icon-circle-arrow-right").addClass("icon-remove-sign").end().parent(".tag").appendTo(".contacts");
+                    $(this).removeClass("add").addClass("remove").find("i").removeClass("icon-circle-arrow-right").addClass("icon-remove-sign").end().parent(".tag").appendTo($('div[id="' + recipientType + '"]').find(".contacts"));
                     var id = $(this).parent(".tag").data("id");
                     wizardContext.contacts = wizardContext.contacts.filter(function (ele, ind) {
                         return ele.IdContact !== id;
                     });
+
+                    //card.el.find(".error").popover("destroy");
+                    $(".wizard-modal-footer").find(".wizard-next").removeClass("disabled");
                 });
 
                 card.el.on("click", ".remove", function () {
                     var id = $(this).parent(".tag").data("id");
                     var name = $.trim($(this).parent(".tag").text());
-                    var filter = " " + txtFilter.val().toLowerCase();
+                    var filter = " " + $.trim(txtFilter.val().toLowerCase());
+                    var contacts = $('div[id="' + recipientType + '"]').find(".contacts");
 
                     wizardContext.contacts.push({ IdContact: id, Name: name });
-                    wizardContext.contacts.sort(function (a, b) {
-                        var nameA = a.Name.toLowerCase().split(" ", 1);
-                        var nameB = b.Name.toLowerCase().split(" ", 1);
-
-                        if (nameA > nameB) return 1;
-                        if (nameA < nameB) return -1;
-                        return 0;
-                    });
+                    //wizardContext.contacts.sort(sortContacts);
 
                     name = " " + name.toLowerCase();
                     //If the deleted tag matches search keyword or the keyword is empty, the tag will be moved back to search result box and display, otherwise it will be removed directly.
                     if (txtFilter.val() == "" || name.indexOf(filter) > -1) {
-                        if (card.el.find(".source").children(".tag").length == 0) { card.el.find(".source").empty(); }
                         $(this).removeClass("remove").addClass("add").find("i").removeClass("icon-remove-sign").addClass("icon-circle-arrow-right").end().parent(".tag").appendTo(".source");
                     } else $(this).parent(".tag").remove();
+
+                    if (contacts.children(".tag").length == 0) $(".wizard-modal-footer").find(".wizard-next").addClass("disabled");
                 });
 
             });
 
             wizardModal.cards["templates"].on("loaded", function (card) {
-                console.log("templages card is loaded");
                 var objTemplate = card.el.find("select[name='idtemplate']");
                 objTemplate.val(wizardContext.template || "");
                 objTemplate.uniform.update();
@@ -320,9 +341,10 @@
             });
 
             wizardModal.on("reset", function (wizard) {
-                $.each(wizard.cards, function (ind, card) {
-                    card.el.find(".error").popover("destroy");
-                });
+                //                $.each(wizard.cards, function (ind, card) {
+                //                    card.el.find(".error").popover("destroy");
+                //                });
+                $(".wizard-modal-footer").find(".wizard-next").removeClass("disabled");
 
                 $("#confirm").html("");
 

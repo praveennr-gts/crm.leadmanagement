@@ -27,7 +27,7 @@
                         <button type="button" class="btn btn-default" id="search">Search</button>
                         <button type="button" class="btn btn-default" id="reset">Reset</button>
 
-                        <div class="source tagsinput">
+                        <div class="source tagsinput" id="idcontacts">
                             {{#initcontacts}}
                             <span data-id='{{IdContact}}' class="tag">
                                 <span>{{Name}}</span>
@@ -40,7 +40,7 @@
                 <div class="col-sm-6">
                     <div class="form-group">
                         <label>Contact List:</label>
-                        <span class="error" data-prompt="Please select lead" data-placement="top"></span>
+                        <!--<span class="error" data-prompt="Please select lead" data-placement="top"></span>-->
                         <div class="contacts tagsinput"></div>
                     </div>
                 </div>
@@ -49,28 +49,49 @@
             <div id="group" class="recipient">
                 <div class="col-sm-6">
                     <div class="form-group">
-                        <span class="error" data-prompt="Please select lead status group" data-placement="top"></span>
-                        <select class="select-recipient" name="idstatusgroups" id="idstatusgroups" data-minlength="0">
+                        <!--<span class="error" data-prompt="Please select lead status group" data-placement="top"></span>-->
+                        <!--<select class="select-recipient" name="idstatusgroups" id="idstatusgroups" data-minlength="0">
                             {{#statusgroups}}
                             <option value="{{IdStatusGroup}}">
                                 {{Name}}
                             </option>
                             {{/statusgroups}}
-                        </select>
-	                    <span class="error" data-prompt="Please select contact group" data-placement="top"></span>
-                        <select class="select-recipient" name="idgroups" id="idgroups" data-minlength="0">
+                        </select>-->
+                        <label>Status Group:</label>
+                        <div class="groupsource tagsinput" id="idstatusgroups">
+                            {{#statusgroups}}
+                            <span data-id='{{IdStatusGroup}}' class="tag">
+                                <span>{{Name}}</span>
+                                <a class='add' title='Adding tag'><i class='icon-circle-arrow-right'></i></a>
+                            </span>
+                            {{/statusgroups}}
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+	                    <!--<span class="error" data-prompt="Please select contact group" data-placement="top"></span>-->
+                        <!--<select class="select-recipient" name="idgroups" id="idgroups" data-minlength="0">
                             {{#groups}}
                             <option value="{{IdGroup}}">
                                 {{Name}}
                             </option>
                             {{/groups}}
-                        </select>
+                        </select>-->
+                        <label>Contact Group:</label>
+                        <div class="groupsource tagsinput" id="idgroups">
+                            {{#groups}}
+                                <span data-id='{{IdGroup}}' class="tag">
+                                <span>{{Name}}</span>
+                                <a class='add' title='Adding tag'><i class='icon-circle-arrow-right'></i></a>
+                            </span>
+                            {{/groups}}
+                        </div>
                     </div>
                 </div>
                 <div class="col-sm-6">
                     <div class="form-group">
                         <label>Contact List:</label>
-                        <div class="groups tagsinput"></div>
+                        <div class="contacts tagsinput"></div>
                     </div>
                 </div>
             </div>

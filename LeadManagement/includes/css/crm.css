@@ -398,8 +398,12 @@ li.wizard-nav-item.active .wizard-nav-link { background-color: #eaeaea; }
 .wizard-card .source { height: 240px; overflow-y: auto; margin-top: 10px; }
 .wizard-card .source .tag > span { margin-right: 10px; }
 .wizard-card .contacts { height: 310px; overflow-y: auto; }
+.wizard-card .groupsource { height: 150px; overflow-y: auto; }
+.wizard-card .groupsource .tag { display: inline-block; }
+.wizard-card .groupsource .tag > span { padding-right: 3px; }
+.wizard-card .groupsource .tag a { float: none; }
 
-.wizard-card .reci-type { width: 150px; float: left; }
+.wizard-card .reci-type { width: 137px; float: left; }
 .wizard-card .reci-type label { cursor: pointer; text-transform: uppercase; }
 .wizard-card .recipient .select2-default { color: #858585 !important; }
 
@@ -412,10 +416,10 @@ li.wizard-nav-item.active .wizard-nav-link { background-color: #eaeaea; }
 .wizard-close { display: inline-block; } /* fix the click delay issue on mobile */
 
 /* place the arrow of error popups on top of select box*/
-.wizard-drip-email .popover.top { margin-left: 30px; margin-top: 30px; left: 0 !important; }
-.wizard-drip-email .popover.top .arrow:after { border-top-color: #F2DEDE; border-bottom-width: 0; }
-.wizard-drip-email .popover.error-popover .arrow { border-right-color: transparent; border-top-color: #953B39; }
-.wizard-drip-email .popover.error-popover .arrow:after { border-right-color: transparent; }
+.wizard-drip-email-new .popover.top { margin-left: 30px; margin-top: 30px; }
+.wizard-drip-email-new .popover.top .arrow:after { border-top-color: #F2DEDE; border-bottom-width: 0; }
+.wizard-drip-email-new .popover.error-popover .arrow { border-right-color: transparent; border-top-color: #953B39; }
+.wizard-drip-email-new .popover.error-popover .arrow:after { border-right-color: transparent; }
 
 
 
