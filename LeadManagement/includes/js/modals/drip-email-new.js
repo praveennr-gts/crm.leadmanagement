@@ -166,8 +166,7 @@
                 var idcontacts;
                 idcontacts = $.map(wizardModal.el.find(".contacts .tag.contact"), function (ele) {
                     return $(ele).data("id");
-                });
-                
+                });                
                 
                 data = $.extend(data, { "idcontacts": idcontacts.join(",") });
                 

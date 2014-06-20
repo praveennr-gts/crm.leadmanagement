@@ -39,17 +39,8 @@ namespace LeadManagement.Includes.ajax
 
                         if (!String.IsNullOrEmpty(ActionParameters.GetString("idcontacts")))
                         {
-                            //leads = curLoginUser.GetLeads(0, ActionParameters.GetString("idcontacts"));
-                            if (ActionParameters.GetString("idcontacts").Contains(","))
-                            {
-                                arrContactIds =
-                                    new List<string>(ActionParameters.GetString("idcontacts").Split(','));
-                            }
-                            else
-                            {
-                                arrContactIds = new List<string> {ActionParameters.GetString("idcontacts")};
-                            }
-
+                            arrContactIds = ActionParameters.GetString("idcontacts").Split(',').ToList<string>();
+                            
                             recipients =
                                contacts.Where(C => arrContactIds.Contains(C.IdContact.ToString())).ToList().Select(
                                    L => new Recipient { Name = L.Name, Id = L.IdContact, Email = L.Email }).ToList();
@@ -57,8 +48,7 @@ namespace LeadManagement.Includes.ajax
                         
                         if (!String.IsNullOrEmpty(ActionParameters.GetString("idgroups")))
                         {
-                            arrGroupIds =
-                                new List<string>(ActionParameters.GetString("idgroups").Split(','));
+                            arrGroupIds = ActionParameters.GetString("idgroups").Split(',').ToList<string>();
                           
                             recipients =
                                 contacts.Where(C => arrGroupIds.Contains(C.IdContactGroup.ToString())).ToList().Select(
@@ -69,14 +59,16 @@ namespace LeadManagement.Includes.ajax
                         {
                             leads = curLoginUser.GetLeads();
 
-                            arrGroupIds =
-                                new List<string>(ActionParameters.GetString("idstatusgroups").Split(','));
+                            arrGroupIds = ActionParameters.GetString("idstatusgroups").Split(',').ToList<string>();
 
                             recipients.AddRange(leads.Where(C => arrGroupIds.Contains(C.LeadStatus.ToString())).
                                 Select(L => new Recipient { Name = L.Name, Id = L.IdContact, Email = L.Email }).ToList());                            
                         }
 
                         recipients = recipients.GroupBy(p => p.Id).Select(g => g.First()).ToList();
+
+                        // TODO: check recipients.count
+                        // recipients could be zero if no one is in the selected group.
 
                         Dictionary<string, object> renderData = new Dictionary<string, object>();
                         List<Listing> listings = null;
