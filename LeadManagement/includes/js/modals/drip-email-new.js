@@ -166,10 +166,10 @@
                 var idcontacts;
                 idcontacts = $.map(wizardModal.el.find(".contacts .tag.contact"), function (ele) {
                     return $(ele).data("id");
-                });                
-                
+                });
+
                 data = $.extend(data, { "idcontacts": idcontacts.join(",") });
-                
+
 
                 var idstatusgroups;
                 idstatusgroups = $.map(wizardModal.el.find(".contacts .tag.statusgroup"), function (ele) {
@@ -177,15 +177,15 @@
                 });
 
                 data = $.extend(data, { "idstatusgroups": idstatusgroups.join(",") });
-                
+
 
                 var idgroups;
                 idgroups = $.map(wizardModal.el.find(".contacts .tag.idgroup"), function (ele) {
                     return $(ele).data("id");
                 });
                 data = $.extend(data, { "idgroups": idgroups.join(",") });
-               
-                
+
+
                 console.log(data);
                 return data;
             };
@@ -429,31 +429,41 @@
             wizardModal.cards["confirm"].on("selected", function () {
                 //TODO: discuss if we need to make sure we are looking for controls in context of card.wizard
                 //TODO: removed card from event params as it is not used.
-                var selectedIds = $("select[name='idcontacts']").val();
+                //var selectedIds = $("select[name='idcontacts']").val();
+
+                var selectedIds;
+                selectedIds = $.map(wizardModal.el.find(".contacts .tag.contact"), function (ele) {
+                    return $(ele).data("id");
+                });
 
                 var selectedContacts = $.grep(wizardModal.contacts, function (contact) {
-                    return (config.isMobile) ? (contact.IdContact.toString() == selectedIds) :
-                    ($.inArray(contact.IdContact.toString(), selectedIds) > -1);
-                });
-                var selectedGroupIds = $("select[name='idgroups']").val();
-                var selectedGroups = $.grep(wizardModal.groups, function (group) {
-                    return (config.isMobile) ? (group.IdGroup.toString() == selectedGroupIds) :
-                         ($.inArray(group.IdGroup.toString(), selectedGroupIds) > -1);
+                    return ($.inArray(parseInt(contact.IdContact), selectedIds) > -1);
                 });
 
-                var selectedStatusIds = $("select[name='idstatusgroups']").val();
+                var selectedGroupIds;
+                selectedGroupIds = $.map(wizardModal.el.find(".contacts .tag.idgroup"), function (ele) {
+                    return $(ele).data("id");
+                });
+                var selectedGroups = $.grep(wizardModal.groups, function (group) {
+                    return ($.inArray(group.IdGroup, selectedGroupIds) > -1);
+                });
+
+                var selectedStatusIds;
+                selectedStatusIds = $.map(wizardModal.el.find(".contacts .tag.statusgroup"), function (ele) {
+                    return $(ele).data("id");
+                });
+
                 var selectedStatusGroups = $.grep(wizardModal.statusgroups, function (group) {
-                    return (config.isMobile) ? (group.IdStatusGroup.toString() == selectedStatusIds) :
-                         ($.inArray(group.IdStatusGroup.toString(), selectedStatusIds) > -1);
+                    return ($.inArray(group.IdStatusGroup, selectedStatusIds) > -1);
                 });
 
                 var selectedTemplate = $.grep(wizardModal.templates, function (item) { return item.id == $("select[name='idtemplate']").val(); });
 
                 var message = $.trim($("textarea[name='comments']").val());
-                //TODO: check if the comments are set to default comments then do not pass them... or maybe there is some
-                //property on the text area I can use?
-                $("#confirm").html(UIManager.getTemplate({ path: "misc/", template: "confirmselected",
-                    data: {
+
+                // adding logic to check the total count of recipients...
+                api.getEmailRecipientsCount({ "idcontacts": selectedIds.join(","), "idstatusgroups": selectedStatusIds.join(","), "idgroups": selectedGroupIds.join(",") }, function (result) {
+                    var confirmation = {
                         "showListings": (wizardModal.selectedListings) ? "show" : "",
                         "listings": wizardModal.selectedListings,
                         "contacts": selectedContacts,
@@ -462,9 +472,29 @@
                         "title": arrTitle[recipientType],
                         "templates": selectedTemplate,
                         "message": message,
-                        "type": wizardModal.Type
-                    }
-                }));
+                        "type": wizardModal.Type,
+                        "numberofrecipients": result.Data
+                    };
+
+                    confirmation.recipientConfirmation = function () {
+                        return function (val, render) {
+                            if (render(val) == 0) {
+                                return "Warning <span class='error'>Total number of recipients is 0</span> ";
+                            }
+                            else {
+                                return "<span class='error'>Total number of recipients is " + render(val) + "</span>";
+                            }
+                        };
+                    };
+
+                    $("#confirm").html(UIManager.getTemplate({
+                        path: "misc/",
+                        template: "confirmselected",
+                        data: confirmation
+                    }));
+                });
+
+
             });
 
             return wizardModal;

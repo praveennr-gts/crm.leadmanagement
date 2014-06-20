@@ -122,7 +122,8 @@
         UpdateLeadRouting,
         AcknowledgeLeadRouting,
         UpdateLeadCampaign,
-        PreviewEmailTemplate
+        PreviewEmailTemplate,
+        GetEmailRecipientsCount
     }
 
     public enum ActivityType

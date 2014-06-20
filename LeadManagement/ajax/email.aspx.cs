@@ -20,6 +20,20 @@ namespace LeadManagement.Includes.ajax
             switch (Action)
             {
                 #region Email
+                case PageAction.GetEmailRecipientsCount:
+                    {
+                        if ((String.IsNullOrEmpty(ActionParameters.GetString("idcontacts")) &&
+                            String.IsNullOrEmpty(ActionParameters.GetString("idstatusgroups")) &&
+                            String.IsNullOrEmpty(ActionParameters.GetString("idgroups"))))
+                        {
+                            HandleError((int)HttpStatusCode.InternalServerError, "Invalid call");
+                            return;
+                        }
+                        List<Recipient> recipients = GetRecipients();
+                        ProcessActionResult result = new ProcessActionResult() { Status = true, Data = recipients.Count, Message="" };
+                        Response.Write(LeadManagementHelper.Serialize(result));
+                        break;
+                    }
                 case PageAction.Email:
                 case PageAction.PreviewEmailTemplate:
                     {
@@ -31,41 +45,8 @@ namespace LeadManagement.Includes.ajax
                             HandleError((int)HttpStatusCode.InternalServerError, "Invalid call");
                             return;
                         }
-                        List<Recipient> recipients = new List<Recipient>();
-                        List<Lead> leads;
-                        List<Contact> contacts =  curLoginUser.GetContacts(); 
-                        List<string> arrGroupIds;
-                        List<string> arrContactIds;
 
-                        if (!String.IsNullOrEmpty(ActionParameters.GetString("idcontacts")))
-                        {
-                            arrContactIds = ActionParameters.GetString("idcontacts").Split(',').ToList<string>();
-                            
-                            recipients =
-                               contacts.Where(C => arrContactIds.Contains(C.IdContact.ToString())).ToList().Select(
-                                   L => new Recipient { Name = L.Name, Id = L.IdContact, Email = L.Email }).ToList();
-                        }
-                        
-                        if (!String.IsNullOrEmpty(ActionParameters.GetString("idgroups")))
-                        {
-                            arrGroupIds = ActionParameters.GetString("idgroups").Split(',').ToList<string>();
-                          
-                            recipients =
-                                contacts.Where(C => arrGroupIds.Contains(C.IdContactGroup.ToString())).ToList().Select(
-                                    L => new Recipient {Name = L.Name, Id = L.IdContact, Email = L.Email}).ToList();
-                        }
-                        
-                        if (!String.IsNullOrEmpty(ActionParameters.GetString("idstatusgroups")))
-                        {
-                            leads = curLoginUser.GetLeads();
-
-                            arrGroupIds = ActionParameters.GetString("idstatusgroups").Split(',').ToList<string>();
-
-                            recipients.AddRange(leads.Where(C => arrGroupIds.Contains(C.LeadStatus.ToString())).
-                                Select(L => new Recipient { Name = L.Name, Id = L.IdContact, Email = L.Email }).ToList());                            
-                        }
-
-                        recipients = recipients.GroupBy(p => p.Id).Select(g => g.First()).ToList();
+                        List<Recipient> recipients = GetRecipients();
 
                         // TODO: check recipients.count
                         // recipients could be zero if no one is in the selected group.
@@ -195,6 +176,44 @@ namespace LeadManagement.Includes.ajax
                 #endregion
             }
             
+        }
+        private List<Recipient> GetRecipients()
+        {
+
+            List<Recipient> recipients = new List<Recipient>();
+            List<Contact> contacts = curLoginUser.GetContacts();
+            List<string> arrGroupIds;
+
+            if (!String.IsNullOrEmpty(ActionParameters.GetString("idcontacts")))
+            {
+                List<string> arrContactIds = ActionParameters.GetString("idcontacts").Split(',').ToList<string>();
+
+                recipients =
+                   contacts.Where(C => arrContactIds.Contains(C.IdContact.ToString())).ToList().Select(
+                       L => new Recipient { Name = L.Name, Id = L.IdContact, Email = L.Email }).ToList();
+            }
+
+            if (!String.IsNullOrEmpty(ActionParameters.GetString("idgroups")))
+            {
+                arrGroupIds = ActionParameters.GetString("idgroups").Split(',').ToList<string>();
+
+                recipients =
+                    contacts.Where(C => arrGroupIds.Contains(C.IdContactGroup.ToString())).ToList().Select(
+                        L => new Recipient { Name = L.Name, Id = L.IdContact, Email = L.Email }).ToList();
+            }
+
+            if (!String.IsNullOrEmpty(ActionParameters.GetString("idstatusgroups")))
+            {
+                List<Lead> leads = curLoginUser.GetLeads();
+
+                arrGroupIds = ActionParameters.GetString("idstatusgroups").Split(',').ToList<string>();
+
+                recipients.AddRange(leads.Where(C => arrGroupIds.Contains(C.LeadStatus.ToString())).
+                    Select(L => new Recipient { Name = L.Name, Id = L.IdContact, Email = L.Email }).ToList());
+            }
+
+            recipients = recipients.GroupBy(p => p.Id).Select(g => g.First()).ToList();
+            return recipients;
         }
 
         private void PushEmailQueue(string Message, IEnumerable<Recipient> Recipients, String From, string Subject, string CC, string BCC)

@@ -383,10 +383,12 @@ define(['config'], function (config) {
         apiRequest("/ajax/leads.aspx", "Update", params, callback);
     };
     api.emailLeads = function (formData, callback) {
-        //        if (typeof (formData.idleads) != "string")
-        //            formData.idleads = formData.idleads.join(",");    
         var params = $.extend({}, formData);
         apiRequest("/ajax/email.aspx", "Email", params, callback);
+    };
+    api.getEmailRecipientsCount = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/email.aspx", "GetEmailRecipientsCount", params, callback);
     };
     api.previewTemplate = function (formData, callback) {
         var params = $.extend({}, formData);

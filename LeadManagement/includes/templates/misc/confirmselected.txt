@@ -1,5 +1,5 @@
 ﻿<h6 class="text-info">
-{{title}}
+Recipients Total Number {{numberofrecipients}} [{{title}}]
 </h6>
 <ul>
     {{#contacts}}
