@@ -488,11 +488,13 @@ define(["mustache", "uimanager", "api", "config", "backbone"], function (Mustach
         },
 
         showMyPortfolioUsers: function () {
+            var oTable = this.$("#myLeads table").DataTable();
             var modal = UIManager.getModal(
                         "modal-portfolio-users",
                         {},
                         function (formData, modalComplete) {
                             modal.modal("hide");
+                            oTable.ajax.reload();
                         }).modal("show");
 
             this.loadPortfolioUsers(modal, modal.pagination.reset());

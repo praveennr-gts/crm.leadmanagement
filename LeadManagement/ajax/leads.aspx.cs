@@ -1,8 +1,10 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Linq;
 using System.Net;
 using System.Net.Mail;
+using System.Timers;
 using Gabriels.CRM.LeadCore.Exceptions;
 using Gabriels.CRM.LeadCore.Utilities;
 using Gabriels.CRM.LeadManagement;
@@ -257,12 +259,31 @@ namespace LeadManagement.Includes.ajax
                             HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized action - view all portfolio users not allowed to agent account");
 
                         }
-                        List<MyPortfolioUser> users = curLoginUser.GetPortfolioUsers();
+                      
+                        //Stopwatch sw = Stopwatch.StartNew();
+                        List<MyPortfolioUser> users = new List<MyPortfolioUser>();
+                        if(Session["PortfolioUsers"] != null)
+                        {
+                            users = (List<MyPortfolioUser>)(Session["PortfolioUsers"]);
+                        }
+                        else
+                        {
+                            users = curLoginUser.GetPortfolioUsers();
+                            Session["PortfolioUsers"] = users;
+                        }
+
+                        //sw.Stop();
+                        //ExceptionLogger.LogException(new CRMException(String.Format("Total time (ms): {0}", sw.ElapsedMilliseconds)));
+
                         int recordOffset = ActionParameters.GetInt("recordoffset");
                         bool lastPage = (users.Count - recordOffset <= 10);
                         int count = users.Count;
                         int next = (!lastPage) ? 10 : users.Count - 10;
+                        //Stopwatch sl = Stopwatch.StartNew();
                         users = users.Skip(recordOffset).Take(next).ToList();
+                        //sl.Stop();
+                        //ExceptionLogger.LogException(new CRMException(String.Format("Total time linq (ms): {0}", sl.ElapsedMilliseconds)));
+
                         ProcessActionResult result = new ProcessActionResult
                                                          {
                                                              Status = true,
