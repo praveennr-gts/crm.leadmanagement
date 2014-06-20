@@ -91,7 +91,7 @@
             /* To do: data will come from server through ajax */
             var data = ["ballet", "gts", "nj", "yoga", "test1", "test2", "test3", "test4", "ny"];
             //var ele = "<select multiple='multiple' name='tags' class='chzn-select'>";
-            var ele = "<select name='tags' class='chzn-select'>";
+            var ele = "<select name='tags' class='chzn-select'><option value=''>All</option>";
 
             for (var i = 0; i < data.length; i++) {
                 ele += "<option value='" + data[i] + "'>" + data[i] + "</option>";
