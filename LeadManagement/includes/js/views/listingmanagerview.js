@@ -1,4 +1,4 @@
-define(["uimanager", "api", "modals/filter-listings", "modals/drip-email-new", "backbone"], function (UIManager, api, filter, dripEmail) {
+define(["uimanager", "mustache","api", "modals/filter-listings", "modals/drip-email-new", "backbone"], function (UIManager, Mustache, api, filter, dripEmail) {
     return Backbone.View.extend({
         el: "#mainContentView",
 
@@ -30,7 +30,7 @@ define(["uimanager", "api", "modals/filter-listings", "modals/drip-email-new", "
                 this.renderBrowser(options);
             }
             $("#btn_saveCampaign").hide();
-            $("#btn_agentsToCSV").hide();
+            $("#btn_showAgentList").hide();
             return this;
         },
 
@@ -42,13 +42,14 @@ define(["uimanager", "api", "modals/filter-listings", "modals/drip-email-new", "
             "click #btn_checkAll": "toggleCheckAll",
             "click #btn_filter": "showFilterListingsWizard",
             "click .filter": "removeFilter",
-            "click #btn_agentsToCSV": "agentsToCSV"
+            "click #btn_showAgentList": "showFilteredAgents"
         },
 
         renderBrowser: function (options) {
 
             this.$el.html(UIManager.getTemplate({ template: "listingmanager", data: options }));
 
+            this.initFilteredAgents();
             UIManager.formatView(this);
             $('#myListings tr').click(function () {
                 $(this).toggleClass('row_selected');
@@ -232,12 +233,12 @@ define(["uimanager", "api", "modals/filter-listings", "modals/drip-email-new", "
                 //show the saveCampaign button
                 $("#btn_saveCampaign").show();
                 //show Agents for filtered listings
-                $("#btn_agentsToCSV").show();
+                $("#btn_showAgentList").show();
 
             }
             else {
                 $("#btn_saveCampaign").hide();
-                $("#btn_agentsToCSV").hide();
+                $("#btn_showAgentList").hide();
             }
 
             var oTable = $("#myListings table").DataTable();
@@ -265,13 +266,36 @@ define(["uimanager", "api", "modals/filter-listings", "modals/drip-email-new", "
         initSaveCampaignModal: function (context) {
             UIManager.loadModal('modal-save-campaign', context);
         },
-        agentsToCSV: function () {
+        initFilteredAgents: function () {
+            var modal = UIManager.loadModal('modal-generate-agents', {});
+        },
+        showFilteredAgents: function () {
+            var modal = UIManager.getModal(
+                        "modal-generate-agents",
+                        {},
+                        function (formData, modalComplete) {
+                            modal.modal("hide");
+                        }).modal("show");
+            var downloadAgents = $.proxy(this.downloadAgents, this);
+            modal.on("click", "#btn_download", function () {
+                downloadAgents();
+                //what do we do with modal?
+            });
+            this.getFilteredAgents(modal);
+        },
+        getFilteredAgents: function (modal) {
             var filters = $("#filters").data("filters");
-            //TODO - how to make sure its only one iframe appended (for iphone)
-            //console.log($.param(filters));
-           
+            api.filteredAgents(filters, function (result) {
+                var agents = result || [];
+                var template = "#tpl_filtered_agents";
+                var html = Mustache.render($(template).html(), { Agent: agents });
+                modal.find("#filteredAgents").html(html);
+            });
+        },
+        downloadAgents: function () {
+            var filters = $("#filters").data("filters");
             $("<iframe/>").attr({
-                src: api.agentsToCSV(filters),
+                src: api.filteredAgentsToCSV(filters),
                 style: "visibility:hidden;display:none"
             }).appendTo('body');
         },

@@ -46,8 +46,8 @@
                     </a>
                 </div>
 				<div class="col-sm-4 action-nav-button ">
-                    <a href="javascript:void(0);" id="btn_agentsToCSV">                      
-                        <span>CSV Agents</span>
+                    <a href="javascript:void(0);" id="btn_showAgentList">                      
+                        <span>Agent List</span>
                     </a>
                 </div>
             </div>
@@ -94,3 +94,28 @@
     </div>
 
 </div>
+
+{{=<% %>=}}
+<script type="text/mustache-template" id="tpl_filtered_agents">
+    <table class="table table-normal">
+	    <thead>
+		    <tr>
+			    <td>Name</td>                                           
+			    <td>Email</td>
+			    <td>Phone</td>
+			    <td>Phone</td>
+		    </tr>
+	    </thead>
+	    <tbody>
+		    {{#Agent}}
+			<tr class="datarow">
+			    <td>{{AgentName}}</td> 
+			    <td>{{AgentEmail1}}</td>                                          
+			    <td>{{AgentPhone1}}</td> 
+			    <td>{{AgentPhone2}}</td>  
+		    </tr>
+		    {{/Agent}}
+	    </tbody>
+    </table>   
+</script>
+<%={{ }}=%>

@@ -59,7 +59,7 @@ namespace LeadManagement.Includes.ajax
                                                                                 "IsRegistered", 
                                                                                 "IdUser"
                                                                             });
-            }
+                        }
 
                         break;
 

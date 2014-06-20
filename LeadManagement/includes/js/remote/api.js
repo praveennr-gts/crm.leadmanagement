@@ -275,9 +275,13 @@ define(['config'], function (config) {
         mode = mode || 1;
         return host + 'ajax/leads.aspx?action=ToCSV&mode=' + mode;
     };
-    api.agentsToCSV = function (filters) {
-        console.log(host + 'ajax/listings.aspx?action=ToCSV&' + $.param(filters).replace(/&/g, ';'));
-        return host + 'ajax/listings.aspx?action=ToCSV&filter=' + $.param(filters).replace(/&/g, ';');
+    api.filteredAgentsToCSV = function (filters) {
+        return host + 'ajax/listings.aspx?action=FilteredAgentsToCSV&agentfilter=' + $.param(filters).replace(/&/g, ';');
+    };
+    api.filteredAgents = function (filters, callback) {
+        var params = { "agentfilter": $.param(filters).replace(/&/g, ';') };
+        console.log(params);
+        apiRequest("/ajax/listings.aspx", "FilteredAgents", params, callback);
     };
     api.deleteLead = function (formData, callback) {
         var params = $.extend({}, formData);

@@ -454,6 +454,7 @@
 
                 // adding logic to check the total count of recipients...
                 api.getEmailRecipientsCount({ "idcontacts": selectedIds.join(","), "idstatusgroups": selectedStatusIds.join(","), "idgroups": selectedGroupIds.join(",") }, function (result) {
+                    //other controls on the wizard ui
                     var confirmation = {
                         "showListings": (wizardModal.selectedListings) ? "show" : "",
                         "listings": wizardModal.selectedListings,

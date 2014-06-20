@@ -75,6 +75,8 @@ namespace Gabriels.CRM.LeadManagement
                     ActionParameters.Add("mode", Request["mode"]);
                 if (Request["verificationcode"] != null) //used to acknoledge lead
                     ActionParameters.Add("verificationcode", Request["verificationcode"]);
+                if (Request["agentfilter"] != null) //used to acknoledge lead
+                    ActionParameters.Add("agentfilter", Request["agentfilter"]);
 
         }
 

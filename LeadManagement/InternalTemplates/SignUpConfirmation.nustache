@@ -1,22 +1,22 @@
 ﻿<div style="margin:0;padding:0;width:100%!important;line-height:100%!important;color:#707070;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:12px;">
-{{#Message}}
+    {{#Message}}
 
-<p>Dear {{Name}},</p>
+    <p>Dear {{Name}},</p>
 
-{{#isSignUpConfirmation}}
-<p>
-	Thank you for your registration. You may change your password on profile page.
-</p>
-{{/isSignUpConfirmation}}
+    {{#isSignUpConfirmation}}
+    <p>
+        Thank you for your registration. You may change your password on profile page.
+    </p>
+    {{/isSignUpConfirmation}}
 
-{{^isSignUpConfirmation}}
-<p>
-	Your password has been reset. Please log in using the following credentials:
-</p>
-{{/isSignUpConfirmation}}
+    {{^isSignUpConfirmation}}
+    <p>
+        Your password has been reset. Please log in using the following credentials:
+    </p>
+    {{/isSignUpConfirmation}}
 
-<p style="color:#5f5f5f;"><span style="font-weight:bold">Username:</span> {{Email}}</p>
-<p style="color:#5f5f5f;"><span style="font-weight:bold">Password:</span> {{Password}}</p>
+    <p style="color:#5f5f5f;"><span style="font-weight:bold">Username:</span> {{Email}}</p>
+    <p style="color:#5f5f5f;"><span style="font-weight:bold">Password:</span> {{Password}}</p>
 
-{{/Message}}
+    {{/Message}}
 </div>

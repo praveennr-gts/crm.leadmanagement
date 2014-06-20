@@ -28,7 +28,7 @@ namespace LeadManagement.test
                 if (String.IsNullOrEmpty(guid)) return;
 
                 List<Listing> listings = curLoginUser.GetListingsByIds(Request["IdListings"]);
-                Dictionary<string, object> renderData = new Dictionary<string, object> {{"Listings", listings}};
+                Dictionary<string, object> renderData = new Dictionary<string, object>();
 
                 //add listings for nustashe 
 
@@ -40,8 +40,10 @@ namespace LeadManagement.test
                 renderData.Add("OfficePhone", curLoginUser.OfficePhone);
                 renderData.Add("PhotoUrl", curLoginUser.PhotoUrl);
                         
-                string trackingurl = String.Format("http://{0}/test/tracking.aspx?id={1}", Request.Url.Host , guid);
-                string unsubscribeUrl = String.Format("http://{0}/subscribe.html?id={1}", Request.Url.Host, guid);
+                //string trackingurl = String.Format("http://{0}:3000/test/tracking.aspx?id={1}", Request.Url.Host , guid);
+                string trackingurl = String.Format("http://localhost:3000/tracking/?id={1}", Request.Url.Host, guid);
+                //string unsubscribeUrl = String.Format("http://{0}/subscribe.html?id={1}", Request.Url.Host, guid);
+                string unsubscribeUrl = String.Format("http://localhost:3000/unsubscribe/?id={1}", Request.Url.Host, guid);
                 renderData.Add("TrackingUrl", trackingurl);
                 renderData.Add("UnsubscribeUrl", unsubscribeUrl);
                 //well we need to get the lead data from campaign
