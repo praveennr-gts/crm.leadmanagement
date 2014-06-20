@@ -30,8 +30,8 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region Constructor
-        public Agent(string IdAgent, int IdAccount, string UserEmail, string UserFacebookUrl, string UserTwitterUrl, string UserLinkedInUrl, Website Website, String FeatureConfiguration)
-            : base(IdAgent, IdAccount,  UserEmail, UserFacebookUrl, UserTwitterUrl, UserLinkedInUrl, Website, RecordType.Agent, FeatureConfiguration)
+        public Agent(int IdAccountGroup, string IdAgent, int IdAccount, string UserEmail, string UserFacebookUrl, string UserTwitterUrl, string UserLinkedInUrl, Website Website, String FeatureConfiguration)
+            : base(IdAccountGroup, IdAgent, IdAccount,  UserEmail, UserFacebookUrl, UserTwitterUrl, UserLinkedInUrl, Website, RecordType.Agent, FeatureConfiguration)
         { }
         #endregion
 

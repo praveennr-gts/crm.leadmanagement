@@ -31,7 +31,13 @@ namespace Gabriels.CRM.LeadCore
         /// Broker record type
         /// </summary>
         [Description("brokers")]
-        Broker = 3
+        Broker = 3,
+
+        /// <summary>
+        /// Virtual record type
+        /// </summary>
+        [Description("Virtual")]
+        Virtual = 4
     }
     /// <summary>
     /// LeadType

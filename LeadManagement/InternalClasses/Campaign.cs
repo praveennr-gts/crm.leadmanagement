@@ -48,7 +48,7 @@ namespace Gabriels.CRM.LeadManagement
             //do we need to know if campain was created by admin or agent?
             //or another agent in case if campaign is disabled
             CreatedBy = Convert.ToString(Record["CreatedBy"]);
-            CreatedByName = (CreatedBy.Contains("admin") ? "Admin" : "");
+            CreatedByName = ""; //"(CreatedBy.Contains("admin") ? "Admin" : "");
 
             EmailSentPending = (Record.Table.Columns.Contains("EmailSentPending"))?Convert.ToInt32(Record["EmailSentPending"]):-1;
             EmailSentValidated = (Record.Table.Columns.Contains("EmailSentValidated")) ? Convert.ToInt32(Record["EmailSentValidated"]) : -1;

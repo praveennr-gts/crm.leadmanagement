@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Data;
+using System.Data.SqlClient;
 using System.Linq;
 using Gabriels.CRM.LeadCore;
 using Gabriels.CRM.LeadCore.Exceptions;
@@ -63,9 +64,12 @@ namespace Gabriels.CRM.LeadManagement
         {
             get { return !_EneRecord.ContainsKey("AgentFax") ? "" : Convert.ToString(_EneRecord["AgentFax"]); }
         }
+
+        private int _idAccountGroup = -1;
         public int IdAccountGroup
         {
-            get { return !_EneRecord.ContainsKey("IdAccountGroup") ? -1 : Convert.ToInt32(_EneRecord["IdAccountGroup"]); }
+            //get { return !_EneRecord.ContainsKey("IdAccountGroup") ? -1 : Convert.ToInt32(_EneRecord["IdAccountGroup"]); }
+            get { return _idAccountGroup; }
         }
         public  string PhotoUrl
         {
@@ -83,20 +87,61 @@ namespace Gabriels.CRM.LeadManagement
 
         #region Constructor
 
-        protected LoginUserBase(string IdUser, int IdAccount, string UserEmail, string UserFacebookUrl, string UserTwitterUrl, string UserLinkedInUrl, Website Website, RecordType RecordType, string Configuration = null)
+        protected LoginUserBase(int IdAccountGroup, string IdUser, int IdAccount, string UserEmail, string UserFacebookUrl, string UserTwitterUrl, string UserLinkedInUrl, Website Website, RecordType RecordType, string Configuration = null)
         {
             _Website = Website;
             _idAccount = IdAccount;
-            LoginUserEndecaId = (RecordType == RecordType.Broker) ? String.Format("{0}-b-{1}", this.Website.IdWebsite, IdUser) : String.Format("{0}-a-{1}", this.Website.IdWebsite, IdUser);
-            this.IdUser = (RecordType == RecordType.Broker) ? String.Format("{0}-{1}", IdUser, "admin") : IdUser;
-            
-            EndecaUtility.SetConnection(_Website.IdWebsite);
-            _EneRecord = EndecaUtility.GetRecord(LoginUserEndecaId,"IdListing", RecordType);
-            
+            _idAccountGroup = IdAccountGroup;
+            _EneRecord = new Dictionary<string, string>();
+            if (RecordType == RecordType.Virtual)
+            {
+
+               
+                SqlParameter[] parameters = new SqlParameter[]
+                                           {
+                                               new SqlParameter("@IdAccount", IdAccount),
+                                               new SqlParameter("@IdAccountGroup", IdAccountGroup),
+                                           };
+
+                try
+                {
+                    DataSet result = DbHelperSQL.RunProcedure("usp_CRM_GetVirtualAccount", parameters, "record");
+                    if (result != null)
+                    {
+                        _EneRecord.Add("BrokerName", result.Tables[0].Rows[0]["BrokerName"].ToString());
+                        _EneRecord.Add("Agent1Phone2", result.Tables[0].Rows[0]["Agent1Phone2"].ToString());
+                        _EneRecord.Add("BrokerPhonePrimary", result.Tables[0].Rows[0]["BrokerPhonePrimary"].ToString());
+                        _EneRecord.Add("AddrCountry", result.Tables[0].Rows[0]["AddrCountry"].ToString());
+                        _EneRecord.Add("AgentFax", result.Tables[0].Rows[0]["AgentFax"].ToString());
+                        _EneRecord.Add("IdAccountGroup", result.Tables[0].Rows[0]["IdAccountGroup"].ToString());
+                        _EneRecord.Add("Agent1Photo", result.Tables[0].Rows[0]["Agent1Photo"].ToString());
+                    }
+
+
+                }
+                catch (Exception ex)
+                {
+                   //log the error
+                }
+
+                this.IdUser = String.Format("{0}-{1}", IdUser, "virtual");
+
+
+            }
+            else
+            {
+                LoginUserEndecaId = (RecordType == RecordType.Broker) ? String.Format("{0}-b-{1}", this.Website.IdWebsite, IdUser) : String.Format("{0}-a-{1}", this.Website.IdWebsite, IdUser);
+                this.IdUser = (RecordType == RecordType.Broker) ? String.Format("{0}-{1}", IdUser, "admin") : IdUser;
+
+                EndecaUtility.SetConnection(_Website.IdWebsite);
+                _EneRecord = EndecaUtility.GetRecord(LoginUserEndecaId, "IdListing", RecordType);
+            }
+
             if (_EneRecord.Count > 0)
             {
                 _Token = Guid.NewGuid().ToString().Replace("-", "");
             }
+            
             Email = UserEmail;
             FacebookUrl = UserFacebookUrl;
             TwitterUrl = UserTwitterUrl;

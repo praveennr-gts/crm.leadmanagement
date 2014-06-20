@@ -341,13 +341,13 @@ namespace Gabriels.CRM.LeadCore.Utilities
         /// <returns></returns>
         public static Dictionary<string, string> GetRecord(string SearchId, string Term, RecordType RecordType = RecordType.Undefined, List<string> RecordAttributes = null)
         {
-            List<Dictionary<string, string>> recList = GetRecordsBySearchTerm(SearchId, Term, RecordType,
-                                                                              RecordAttributes);
-            if(recList.Count == 1)
-            {
-                return recList[0];
-            }
-            return new Dictionary<string, string>();
+            Dictionary<string, string> result = new Dictionary<string, string>();
+            List<Dictionary<string, string>> recList = GetRecordsBySearchTerm(SearchId, Term, RecordType, RecordAttributes);
+
+            if (recList.Count == 1)
+                result = recList[0];
+            
+            return result;
         }
         #endregion
 

@@ -1,5 +1,5 @@
 ﻿<h6 class="text-info">
-Recipients Total Number {{numberofrecipients}} [{{title}}]
+[{{title}}] 
 </h6>
 <ul>
     {{#contacts}}
@@ -14,7 +14,7 @@ Recipients Total Number {{numberofrecipients}} [{{title}}]
     <li>{{Name}}</li>
 	{{/statusgroups}}
 </ul>
-
+<h6 class="text-info">Total Recipients : {{numberofrecipients}} </h6>
 <h6 class="text-info">Template</h6>
 <ul>
     {{#templates}}

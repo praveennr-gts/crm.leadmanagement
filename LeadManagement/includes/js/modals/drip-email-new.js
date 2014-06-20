@@ -430,11 +430,14 @@
                 var selectedContacts = $.grep(wizardModal.contacts, function (contact) {
                     return ($.inArray(parseInt(contact.IdContact), selectedIds) > -1);
                 });
+                
+
 
                 var selectedGroupIds;
                 selectedGroupIds = $.map(wizardModal.el.find(".contacts .tag.idgroup"), function (ele) {
                     return $(ele).data("id");
                 });
+                
                 var selectedGroups = $.grep(wizardModal.groups, function (group) {
                     return ($.inArray(group.IdGroup, selectedGroupIds) > -1);
                 });
