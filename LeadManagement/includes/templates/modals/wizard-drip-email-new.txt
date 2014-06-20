@@ -3,7 +3,7 @@
 
     <div class="wizard-card" data-cardname="type" >
         <div class="row">
-	        <div class="col-sm-3"><h3>Choose Recipients:</h3></div>
+	        <div class="col-sm-3"><h3>Recipients:</h3></div>
             <div class="col-sm-9">
                 <div class="form-group clearfix">
                     <div class="reci-type">
@@ -50,13 +50,6 @@
                 <div class="col-sm-6">
                     <div class="form-group">
                         <!--<span class="error" data-prompt="Please select lead status group" data-placement="top"></span>-->
-                        <!--<select class="select-recipient" name="idstatusgroups" id="idstatusgroups" data-minlength="0">
-                            {{#statusgroups}}
-                            <option value="{{IdStatusGroup}}">
-                                {{Name}}
-                            </option>
-                            {{/statusgroups}}
-                        </select>-->
                         <label>Status Group:</label>
                         <div class="groupsource tagsinput" id="idstatusgroups">
                             {{#statusgroups}}
@@ -70,13 +63,6 @@
 
                     <div class="form-group">
 	                    <!--<span class="error" data-prompt="Please select contact group" data-placement="top"></span>-->
-                        <!--<select class="select-recipient" name="idgroups" id="idgroups" data-minlength="0">
-                            {{#groups}}
-                            <option value="{{IdGroup}}">
-                                {{Name}}
-                            </option>
-                            {{/groups}}
-                        </select>-->
                         <label>Contact Group:</label>
                         <div class="groupsource tagsinput" id="idgroups">
                             {{#groups}}
@@ -100,30 +86,38 @@
     </div>
 
     <div class="wizard-card" data-cardname="templates">
-        <h3>Template:</h3>
-        <div class="form-group">
-            <span class="error" data-prompt="Please select template" data-placement="top"></span>
-            <label>Select the email template you want to use:</label>
-            <select class="uniform" name="idtemplate">        	
-                {{#templates}}
-					<option value="{{id}}">{{name}}</option>
-                {{/templates}}
-            </select>
-        </div>
-        <div class="form-group message">
-            <label>Customize email message:</label>
-            <div>
-                <textarea name="comments" id="comments"></textarea>
+        <div class="row">
+            <div class="col-sm-12">
+                <h3>Template:</h3>
+                <div class="form-group">
+                    <span class="error" data-prompt="Please select template" data-placement="top"></span>
+                    <label>Select the email template you want to use:</label>
+                    <select class="uniform" name="idtemplate">        	
+                        {{#templates}}
+					        <option value="{{id}}">{{name}}</option>
+                        {{/templates}}
+                    </select>
+                </div>
+                <div class="form-group message">
+                    <label>Customize email message:</label>
+                    <div>
+                        <textarea name="comments" id="comments"></textarea>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <button type="button" class="btn btn-default" id="preview">Preview</button>
+                </div>
             </div>
-        </div>
-        <div class="form-group">
-            <button type="button" class="btn btn-default" id="preview">Preview</button>
         </div>
     </div>
 
     <div class="wizard-card" data-cardname="confirm">
-        <h3>Confirm:</h3>
-        <div id="confirm"></div>
+        <div class="row">
+            <div class="col-sm-12">
+                <h3>Confirm:</h3>
+                <div id="confirm"></div>
+            </div>
+        </div>
     </div>
 
 </div>

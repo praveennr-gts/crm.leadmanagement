@@ -379,12 +379,11 @@
 
 
 /* Wizard Modal Overwrite */
-.dripemail { width: 750px;}
-.wizard-modal .wizard-steps { float: none !important; width: 100%; height: 35px !important; }
+.wizard-modal .wizard-steps { width: 100%; height: inherit !important; float: none !important; }
 .wizard-modal-header.modal-header h3 { font-size: 14px; line-height: 14px; }
 
 .wizard-modal .wizard-nav-container { height: 100% !important; }
-.wizard-modal .wizard-nav-container .nav { padding-bottom: 0px; }
+.wizard-modal .wizard-nav-container .nav { padding-bottom: 0px !important; }
 .wizard-modal .wizard-nav-container li.wizard-nav-item { display: inline-block; width: 33%; line-height: inherit; }
 .wizard-modal .wizard-nav-container a.wizard-nav-link { text-align: center; }
 .wizard-modal .wizard-nav-link .icon-chevron-right { margin-top: 3px; }
@@ -410,6 +409,8 @@ li.wizard-nav-item.active .wizard-nav-link { background-color: #eaeaea; }
 .dripemail span.tag { float: none;display: block; }
 .dripemail span.tag a { float: right; }
 
+.wizard-card a.cke_button { height: inherit; }
+
 #confirm ul li { list-style-position: inside; }
 
 .wizard-steps { width: 30%; }
@@ -424,9 +425,11 @@ li.wizard-nav-item.active .wizard-nav-link { background-color: #eaeaea; }
 
 
 
+@media screen and (min-width: 768px) {
+    .dripemail { width: 750px; }
+    .wizard-modal .wizard-steps { float: none !important; width: 100%; height: 35px !important; }
 
-
-
+}
 
 @media (max-width: 991px) {
   .action-nav-normal .action-nav-button { display: inline-block; width: 49.999%; float: left; }
