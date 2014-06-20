@@ -256,32 +256,23 @@
 
             wizardModal.cards["type"].on("loaded", function (card) {
                 var cb = function (e) {
-                    //reset the scrolling on ."source contacts"
-                    var inputRadio = $(this).find("input[type='radio']");
+                    var rec = card.el.find('div[id="' + recipientType + '"]');
 
-                    if (e.type != "ifChanged") {
-                        card.el.find("input").iCheck('uncheck');
-                        input.iCheck('check');
+                    if (rec.find(".contacts").children(".tag").length > 0) {
+                        rec.find(".remove").trigger("click");
+                        rec.find('#reset').trigger("click");
+                        rec.find(".source").scrollTop(0);
+                        rec.find(".groupsource").scrollTop(0);
                     }
 
-                    recipientType = inputRadio.val();
-
+                    recipientType = $(this).find("input[type='radio']").val();
                     card.el.find('.recipient').hide();
-                    if (card.el.find('div[id="' + recipientType + '"]').find(".contacts").children(".tag").length > 0) {
-                        card.el.find('.remove').trigger("click");
-                        card.el.find('#reset').trigger("click");
-                        card.el.find(".source").scrollTop(0);
-                        card.el.find("groupsource").scrollTop(0);
-                    }
                     card.el.find('div[id="' + recipientType + '"]').show();
-
                 };
 
-                card.el.on("click", ".reci-type", cb);
-                card.el.on("ifChanged", ".reci-type", cb);
+                card.el.on("click ifChanged", ".reci-type", cb);
 
                 var txtFilter = card.el.find("#filter");
-
                 card.el.find("#search").click(function () {
                     if (txtFilter.val() == "") { card.el.find("#reset").trigger("click"); }
                     else {
