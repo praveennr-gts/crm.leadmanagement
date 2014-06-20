@@ -184,10 +184,11 @@
 #myLeads .action-nav-normal .label { display: inline-block; position: relative; top: -2px; right: 5px; color: #808080; padding: 0 0 0 5px; font-size: 14px; }
 #myLeads .btn-group > .btn { float: none; }
 
-#leadStatus, #tableFilter { float: left; height: 33px; line-height: 33px; margin-right: 20px; }
-#leadStatus > label, #tableFilter > label { float: left; margin-right: 18px; }
-#leadStatus > div, #tableFilter > input { float: left; }
-#tableFilter > input { padding: 2px 20px 2px 7px; height: auto; margin-top: 2px; }
+#leadStatus, #tableFilter, #tableTagFilter { float: left; height: 33px; line-height: 33px; margin-right: 20px; }
+#leadStatus > label, #tableFilter > label, #tableTagFilter > label { float: left; margin-right: 18px; }
+#leadStatus > div, #tableFilter > input, #tableTagFilter > div { float: left; }
+#tableFilter > input { padding: 1px 20px 0px 7px; height: auto; margin-top: 4px; }
+#tableTagFilter > div { width: 185px; }
 
 #agents { float: left; height: 33px; line-height: 33px; min-width: 300px;}
 #agents > label { float: left; margin-right: 18px; }
@@ -435,7 +436,7 @@ li.wizard-nav-item.active .wizard-nav-link { background-color: #eaeaea; }
   .action-nav-normal .action-nav-button { display: inline-block; width: 49.999%; float: left; }
   #leadStatusCount .col-md-6 { width: 33.33%; float: left; }
 
-  #leadStatus, #agents, #activeStatus, #contactGroups, #moveGroup, #contactType { width: 100%; display: block; margin-top: 8px; }
+  #leadStatus, #agents, #activeStatus, #contactGroups, #moveGroup, #contactType, #tableTagFilter { width: 100%; display: block; margin-top: 8px; }
   #userDetails .name { margin-bottom: 10px; width: 100%; }
 }
 

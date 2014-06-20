@@ -80,16 +80,41 @@
                 }
             });
 
-            $("#myContacts .table-header").append('<div id="tableTagFilter" class="clearfix"><label>Tag:</label><input type="text" /></div>');
             $("#myContacts .table-header").append('<div id="tableFilter" class="clearfix"><label>Search:</label><input type="text" /></div>');
+            //$("#myContacts .table-header").append('<div id="tableTagFilter" class="clearfix"><label>Tag:</label><div><input type="hidden" class="tags" style="width:200px" /></div></div>');
+            $("#myContacts .table-header").append('<div id="tableTagFilter" class="clearfix"><label>Tag:</label><div></div></div>');
             $("#myContacts .table-header").append('<div id="contactGroups" class="clearfix"><label>Group:</label></div>' +
                '<div id="moveGroup" class="clearfix"><label class="disabled">Move to:</label></div>');
-
             oTable.column(7).visible(false);
-            $("#tableTagFilter").on('keyup change', 'input', function () {
+
+            /* build the multiple select for tags input, may be changed into function later */
+            /* To do: data will come from server through ajax */
+            var data = ["ballet", "gts", "nj", "yoga", "test1", "test2", "test3", "test4", "ny"];
+            //var ele = "<select multiple='multiple' name='tags' class='chzn-select'>";
+            var ele = "<select name='tags' class='chzn-select'>";
+
+            for (var i = 0; i < data.length; i++) {
+                ele += "<option value='" + data[i] + "'>" + data[i] + "</option>";
+            }
+            ele += "</select>";
+            $("#tableTagFilter > div").append(ele).find(".chzn-select").select2();
+            //            var data = [{ id: 0, tag: 'ballet' }, { id: 1, tag: 'gts' }, { id: 2, tag: 'nj' }, { id: 3, tag: 'yoga' }, { id: 4, tag: 'test1' }, { id: 5, tag: 'test2' }, { id: 6, tag: 'test3' }, { id: 7, tag: 'test4' }, { id: 8, tag: 'ny'}];
+            //            var format = function (item) { return item.tag };
+
+            //            $("#tableTagFilter").find(".tags").select2({
+            //                data: { results: data, text: 'tag' },
+            //                formatSelection: format,
+            //                formatResult: format
+            //            });
+
+
+            /* end of build the multiple select */
+
+            $("#tableTagFilter").on('change', 'select', function () {
+                console.log("filter value:" +this.value);
                 oTable.column(7).search(this.value).draw();
             });
-            
+
             if (config.allowChildContactsPerAccount) {
                 //contact type is showing whether contact is having a parent account 
                 //enabled only for configurations that allow child accounts
@@ -98,7 +123,7 @@
                 $("#tableFilter").on('keyup change', 'input', function () {
                     oTable.column(1).search(this.value).draw();
                 });
-               
+
                 $("#contactType").on('click.filterType', 'li', function () {
                     var contactType = $("#contactType");
                     var title = $.trim(contactType.find(".title").text());
@@ -127,8 +152,6 @@
             $("#myContacts .table-header").addClass("clearfix");
 
             /* Filter & Move Groups */
-
-
             $("#contactGroups").on('click.filterGroup', 'li', function () {
                 var contactGroups = $("#contactGroups");
                 var title = $.trim(contactGroups.find(".title").text());
@@ -280,7 +303,7 @@
             $("#tableTagFilter").on('keyup change', 'input', function () {
                 oTable.column(4).search(this.value).draw();
             });
-            
+
             if (config.allowChildContactsPerAccount) {
                 $("#myContacts .table-header").append('<div id="contactType" class="clearfix"><label>Type:</label></div>');
                 this.initType();
@@ -442,6 +465,7 @@
         },
 
         loadRowData: function (nRow, aData) {
+            console.log(aData.Tag);
             var checked = "";
             var match = $.grep(api.getViewCache("selectedContacts"), function (e) { return e == aData.IdContact; });
 
@@ -458,7 +482,7 @@
 
                 actionhtml = "<button class='tip btn btn-blue edit' title='Edit' data-id='" + aData.IdContact + "'><i class='icon-edit'></i></button>";
                 $('td:eq(6)', nRow).html(actionhtml);
-                
+
             } else {
                 $('td:eq(4)', nRow).html(displayPhoneFormatter(aData.Phone));
                 actionhtml = "<button class='tip btn btn-blue edit' title='Edit' data-id='" + aData.IdContact + "'><i class='icon-edit'></i></button>";
@@ -625,11 +649,6 @@
                 $("#contactGroups").append(r).find(".title").hide();
                 $("#moveGroup").append(s);
                 $("#userDetails").find(".groups").append(t);
-
-
-
-
-
             });
         },
 
