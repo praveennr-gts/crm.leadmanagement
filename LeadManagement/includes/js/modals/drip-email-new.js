@@ -108,7 +108,7 @@
         function addMoreTags(contactsArr) {
             var ele = "";
             for (var i = 0; i < contactsArr.length; i++) {
-                ele += "<span data-id='" + contactsArr[i].IdContact + "' class='tag'><span>" + contactsArr[i].Name + "</span><a class='add' title='Adding tag'><i class='icon-circle-arrow-right'></i></a></span>";
+                ele += "<span data-id='" + contactsArr[i].IdContact + "' class='tag contact'><span>" + contactsArr[i].Name + "</span><a class='add' title='Adding tag'><i class='icon-circle-arrow-right'></i></a></span>";
             }
             return ele;
         }
