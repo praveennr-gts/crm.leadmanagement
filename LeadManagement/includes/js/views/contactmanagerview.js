@@ -27,7 +27,16 @@
             "click .edit": 'editContact',
             "click .btn-call-mobile": "makeCall"
         },
-
+        populateTags: function () {
+            var tags = api.getViewCache("tags");
+            var ele = "<select name='tags' class='chzn-select'><option value=''>All</option>";
+            for (var i = 0; i < tags.length; i++) {
+                ele += "<option value='" + tags[i] + "'>" + tags[i] + "</option>";
+            }
+            ele += "</select>";
+            $("#tableTagFilter > div").html("");
+            $("#tableTagFilter > div").append(ele).find(".chzn-select").select2();
+        },
         renderBrowser: function (options) {
 
             var data = $.extend({}, options, { showEditGroupButton: api.getUserType() == "Agent" ? false : true });
@@ -40,6 +49,7 @@
             var clearContact = $.proxy(this.clearContact, this);
             var moveGroup = $.proxy(this.moveGroup, this);
             var initGroups = $.proxy(this.initGroups, this);
+            var populateTags = $.proxy(this.populateTags, this);
 
             UIManager.loadModal('modal-contactgroup', { "title": "Edit Groups" });
             initGroups();
@@ -55,7 +65,12 @@
                 "dom": "<\"table-header\">t<\"table-footer\"ip>",
                 "ajax": function (data, callback) {
                     api.getContacts({}, function (result) {
-                        callback({ "data": result });
+                        if (result.Status) {
+                            api.setViewCache("tags", result.Data.tags);
+                            populateTags();
+                            callback({ "data": result.Data.contacts });
+                        }
+
                     });
                 },
                 "columns": [
@@ -89,15 +104,15 @@
 
             /* build the multiple select for tags input, may be changed into function later */
             /* To do: data will come from server through ajax */
-            var data = ["ballet", "gts", "nj", "yoga", "test1", "test2", "test3", "test4", "ny"];
-            //var ele = "<select multiple='multiple' name='tags' class='chzn-select'>";
-            var ele = "<select name='tags' class='chzn-select'><option value=''>All</option>";
+            //            var data = api.getViewCache("tags"); // ["ballet", "gts", "nj", "yoga", "test1", "test2", "test3", "test4", "ny"];
+            //            //var ele = "<select multiple='multiple' name='tags' class='chzn-select'>";
+            //            var ele = "<select name='tags' class='chzn-select'><option value=''>All</option>";
 
-            for (var i = 0; i < data.length; i++) {
-                ele += "<option value='" + data[i] + "'>" + data[i] + "</option>";
-            }
-            ele += "</select>";
-            $("#tableTagFilter > div").append(ele).find(".chzn-select").select2();
+            //            for (var i = 0; i < data.length; i++) {
+            //                ele += "<option value='" + data[i] + "'>" + data[i] + "</option>";
+            //            }
+            //            ele += "</select>";
+            //            $("#tableTagFilter > div").append(ele).find(".chzn-select").select2();
             //            var data = [{ id: 0, tag: 'ballet' }, { id: 1, tag: 'gts' }, { id: 2, tag: 'nj' }, { id: 3, tag: 'yoga' }, { id: 4, tag: 'test1' }, { id: 5, tag: 'test2' }, { id: 6, tag: 'test3' }, { id: 7, tag: 'test4' }, { id: 8, tag: 'ny'}];
             //            var format = function (item) { return item.tag };
 
@@ -111,7 +126,7 @@
             /* end of build the multiple select */
 
             $("#tableTagFilter").on('change', 'select', function () {
-                console.log("filter value:" +this.value);
+                console.log("filter value:" + this.value);
                 oTable.column(7).search(this.value).draw();
             });
 
@@ -494,13 +509,19 @@
         processContact: function () {
             var myTable = $("#myContacts table").DataTable();
             var getContactInfo = $.proxy(this.getContactInfo, this);
+            var populateTags = $.proxy(this.populateTags, this);
             var modal = UIManager.getModal(
                 'modal-contact',
                 { "Name": "", "Email": "", "Phone": "", "IdContactGroup": 0, "title": "Add Contact", Tag: "" },
                 function (formData, modalComplete) {
                     var newContact = $("#contactDetails");
                     var info = getContactInfo(newContact);
-
+                    var newTagList = formData.Tag.split(",");
+                    $.each(newTagList, function (i, e) {
+                        if ($.inArray(e, api.getViewCache("tags")) == -1)
+                            api.getViewCache("tags").push(e);
+                    });
+                    populateTags();
                     formData = $.extend(formData, { "extraInfo": JSON.stringify(info) });
                     api.addContact(formData, function (result) {
                         modalComplete(result);
@@ -518,7 +539,8 @@
             var myTable = $("#myContacts table").DataTable();
             var configContactModal = $.proxy(this.configContactModal, this);
             var getContactInfo = $.proxy(this.getContactInfo, this);
-
+            var populateTags = $.proxy(this.populateTags, this);
+            
             api.getContact({ idcontact: id }, function (result) {
                 var extraInfo = [];
                 if (result.ExtraInfo)
@@ -535,6 +557,12 @@
                         if (response.Status) {
                             //TODO: Data must include Contact object in Data on C#
                             var aData = response.Data;
+                            var newTagList = formData.Tag.split(",");
+                            $.each(newTagList, function (i, e) {
+                                if ($.inArray(e, api.getViewCache("tags")) == -1)
+                                    api.getViewCache("tags").push(e);
+                            });
+                            populateTags();
                             myTable.row(nRow).data(aData).draw();
                         }
                         modalComplete(response);
