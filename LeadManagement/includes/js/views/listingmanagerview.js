@@ -1,4 +1,4 @@
-define(["uimanager", "mustache","api", "modals/filter-listings", "modals/drip-email-new", "backbone"], function (UIManager, Mustache, api, filter, dripEmail) {
+define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-email-new", "backbone", "ckeditor-jquery"], function (UIManager, Mustache, api, filter, dripEmail) {
     return Backbone.View.extend({
         el: "#mainContentView",
 

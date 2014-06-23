@@ -139,14 +139,16 @@ namespace LeadManagement.Includes.ajax
                         if(Action == PageAction.PreviewEmailTemplate)
                         {
                             // Assume only these tokens are available
-                            message = message.Replace("{{ContactName}}", recipients[0].Name);
+                            string name = (recipients.Count == 0) ? "John Smith" : recipients[0].Name;
+                           
+                            message = message.Replace("{{ContactName}}", name);
                             subject = String.IsNullOrEmpty(subject)
-                                ? String.Format("Listings for {0} - {1}", recipients[0].Name, DateTime.Now.ToShortDateString())
+                                ? String.Format("Listings for {0} - {1}", name, DateTime.Now.ToShortDateString())
                                 : subject;
 
                             Dictionary<string, object> headerPreview = new Dictionary<string, object>();
-                            headerPreview.Add("To", recipients[0].Email);
-                            headerPreview.Add("ToName", recipients[0].Name);
+                            headerPreview.Add("To", (recipients.Count == 0) ? "someone@somewhere.com" : recipients[0].Email);
+                            headerPreview.Add("ToName", name);
                             headerPreview.Add("From", from);
                             headerPreview.Add("DisplayNameFrom", curLoginUser.Name);
                             headerPreview.Add("CC", cc);

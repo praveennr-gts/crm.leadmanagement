@@ -1,4 +1,4 @@
-﻿define(["uimanager", "api", "modals/drip-email", "backbone"], function (UIManager, api, dripEmail) {
+﻿define(["uimanager", "api", "modals/drip-email-new", "backbone", "ckeditor-jquery"], function (UIManager, api, dripEmail) {
     return Backbone.View.extend({
         el: "#mainContentView",
 
