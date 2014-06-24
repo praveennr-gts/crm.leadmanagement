@@ -29,6 +29,7 @@
         },
         populateTags: function () {
             var tags = api.getViewCache("tags");
+            tags = $.grep(tags, function (s) { return $.trim(s).length != 0; });
             var ele = "<select name='tags' class='chzn-select'><option value=''>All</option>";
             for (var i = 0; i < tags.length; i++) {
                 ele += "<option value='" + tags[i] + "'>" + tags[i] + "</option>";
