@@ -104,7 +104,9 @@ namespace Gabriels.CRM.LeadManagement
                                                                      "AgentDirectoryEmails",
                                                                      "AgentDirectoryNames",
                                                                      "AgentDirectoryPhonePrimaries",
-                                                                     "AgentDirectoryPhoneSecondaries"
+                                                                     "AgentDirectoryPhoneSecondaries", 
+                                                                     "Bedroom",
+                                                                     "BathsFull"
                                                                  });
 
                 string beds = filtersParams.Find(S => S.StartsWith("beds="));
