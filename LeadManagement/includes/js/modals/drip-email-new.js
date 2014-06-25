@@ -8,8 +8,7 @@
     templates:      [the array of [{id:..., name:...}] to load into templates dropdown],
     template:       [id of the selected template],
     type:           EmailTemplateTypeEnum.CUSTOMIZED or EmailTemplateTypeEnum.LISTINGS (at the moment),
-    comments:       "If  custom template contains {{MESSAGE}} token the text in this box will be replaced with this token"
-    } 
+     
     Recipients -  leads, leadgroups, statusgroups - are loaded when wizard is initialized - that part is not customizable
     
     showWizard (options)
@@ -53,26 +52,18 @@
                 wizard.recipientType = wizardContext.recipientType;
                 wizard.recipient = wizardContext.recipient;
                 wizard.show();
-
                 wizard.setCard(getActiveCardIndex(wizard));
 
             } else { //first time initializing wizard
 
-                api.getLeadsGroupsContacts({ "mode": 0 }, function (result) {
+                api.getWizardContext({ "mode": 0, type: wizardDefaults.type }, function (result) {
                     if (result.Status) {
                         wizardContext = {};
                         wizardContext.contacts = result.Data.contacts;
-                        //the contacts should be trimmed before saved in wizard.
-                        //                        wizardContext.contacts.forEach(function (ele, ind) {
-                        //                            ele.Name = $.trim(ele.Name);
-                        //                        });
-                        //wizardContext.contacts.sort(sortContacts);
-                        //console.log(wizardContext.contacts);
-
                         wizardContext.groups = result.Data.groups;
                         wizardContext.statusgroups = result.Data.statusgroups;
                         wizardContext = $.extend({}, wizardDefaults, wizardContext);
-
+                        wizardContext.templates = result.Data.templates;
                         wizard = initDripEmailWizard(options ? options.callback : null);
                         wizard.el.find(".modal-dialog").addClass("dripemail");
                         wizard.show();
@@ -397,12 +388,21 @@
 
             wizardModal.cards["templates"].on("loaded", function (card) {
                 var objTemplate = card.el.find("select[name='idtemplate']");
+
+                objTemplate.on("change", function () {
+                    console.log($(this).val());
+                    api.getTemplate({ IdEmailTemplate: $(this).val() }, function (result) {
+                        card.el.find("textarea[name='comments']").val(result.Body);
+                        card.el.find("input[name='subject']").val(result.Subject);
+                        //--- we can add all the properties of the saved template 
+                    });
+                });
+
                 var myEditor = $("#comments").ckeditor().editor;
                 myEditor.config.allowedContent = true; /* disable Advanced Content Filter so that input data will not be filtered. */
 
                 objTemplate.val(wizardContext.template || "");
                 objTemplate.uniform.update();
-
                 card.el.find("textarea[name='comments']").val(wizardContext.comments || "");
 
                 card.el.find("#preview").click(function () {

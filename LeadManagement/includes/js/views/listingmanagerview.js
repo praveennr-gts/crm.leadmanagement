@@ -7,14 +7,7 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
             api.setViewCache("leads", null);
             api.setViewCache("listingsLookup", []);
             api.setViewCache("filter", null);
-            api.setViewCache("templates", [{ id: 0, name: "Default" },
-                { id: 1, name: "For Sale" },
-                { id: 2, name: "For Rent" },
-                { id: 3, name: "Just Listed" },
-                { id: 4, name: "Open House" },
-                { id: 5, name: "Price Reduced"}]);
-
-
+            
             this.filter = null;
             this.wizardDripEmail = null;
             this.render(options);
@@ -37,7 +30,7 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
         events: {
             "click .icheck": "toggleCheck",
             "click .checkRow": "toggleCheckRow",
-            "click #btn_drip": "dripEmailWizzard",
+            "click #btn_drip": "dripEmailWizard",
             "click #btn_saveCampaign": "addLeadCampaign",
             "click #btn_checkAll": "toggleCheckAll",
             "click #btn_filter": "showFilterListingsWizard",
@@ -360,7 +353,7 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
         },
 
 
-        dripEmailWizzard: function () {
+        dripEmailWizard: function () {
 
             if (api.getViewCache("selectedListingIds").length === 0) return;
 
@@ -370,7 +363,6 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
 
             var defaults = {
                 selectedListings: selectedListings,
-                templates: api.getViewCache("templates"),
                 type: EmailTemplateTypeEnum.LISTINGS
             };
             //we will add more options maybe cards configuration title and so on 

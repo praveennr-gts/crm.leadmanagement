@@ -95,25 +95,15 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
         dripEmailWizzard: function () {
 
             if (!this.wizardDripEmail)
-                api.getTemplates({}, $.proxy(function (result) {
-                    var tempTemplates = [];
-                    $.each(result, function (ind, template) {
-                        tempTemplates.push({ "id": template.IdEmailTemplate, "name": template.Name });
-                    });
-
-                    this.wizardDripEmail = new dripEmail(
+                this.wizardDripEmail = new dripEmail(
                                             { recipientType: "contact",
                                                 recipient: api.getViewCache("leadContext").IdContact, //api.getViewCache("idLead"),
-                                                templates: tempTemplates,
-                                                template: 14,
                                                 type: EmailTemplateTypeEnum.CUSTOMIZED,
                                                 comments: ""
                                             });
-                    this.wizardDripEmail.showWizard({ callback: this.loadLeadData });
-                }, this));
-            else {
-                this.wizardDripEmail.showWizard({ callback: this.loadLeadData });
-            }
+
+
+            this.wizardDripEmail.showWizard({ callback: this.loadLeadData });
 
         },
 

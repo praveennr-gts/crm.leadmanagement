@@ -58,33 +58,6 @@ namespace LeadManagement.Includes.ajax
                             listings = curLoginUser.GetListingsByIds(ActionParameters.GetString("idlistings"));
                         }
                         
-
-                        /*
-                         * { id: "0", name: "Default"},
-                        { id: "1", name: "For Sale"},
-                        { id: "2", name: "For Rent"},
-                        { id: "3", name: "Just Listed"},
-                        { id: "4", name: "Open House"},
-                        { id: "5", name: "Price Reduced"}
-                         * */
-
-                        string[] arrTemplateName = {
-                                                       "Default",
-                                                       "For Sale",
-                                                       "For Rent",
-                                                       "Just Listed",
-                                                       "Open House",
-                                                       "Price Reduced"
-                                                   };
-                        string[] arrTemplate = {
-                                       "DripEmailTemplate_Default.nustache",
-                                       "DripEmailTemplate_ForSale.nustache",
-                                       "DripEmailTemplate_ForRent.nustache",
-                                       "DripEmailTemplate_JustListed.nustache",
-                                       "DripEmailTemplate_OpenHouse.nustache",
-                                       "DripEmailTemplate_PriceReduced.nustache"
-                                   };
-
                         renderData.Add("Listings", listings);
                         renderData.Add("Message", ActionParameters.GetString("comments"));
                         renderData.Add("Name", curLoginUser.Name);
@@ -104,32 +77,34 @@ namespace LeadManagement.Includes.ajax
                                           : curLoginUser.Email;
                        
 
-                        if (ActionParameters.GetInt("type") == 10)
-                        {
-                            string template = arrTemplate[ActionParameters.GetInt("idtemplate")];
-                            templateName = String.Format("{0}-{1}", "Listings", arrTemplateName[ActionParameters.GetInt("idtemplate")]);
-                            message =
-                            Nustache.Core.Render.FileToString(
-                                System.Web.HttpContext.Current.Server.MapPath("~/InternalTemplates/" + template),
-                                renderData);
-                        }
-                        else
-                        {
+                        //if (ActionParameters.GetInt("type") == 10)
+                        //{
+                        //    string template = arrTemplate[ActionParameters.GetInt("idtemplate")];
+                        //    templateName = String.Format("{0}-{1}", "Listings", arrTemplateName[ActionParameters.GetInt("idtemplate")]);
+                        //    message =
+                        //    Nustache.Core.Render.FileToString(
+                        //        System.Web.HttpContext.Current.Server.MapPath("~/InternalTemplates/" + template),
+                        //        renderData);
+                        //}
+                        //else
+                        //{
                             //1. get the template by id
 
                             Template dbtemplate = curLoginUser.GetTemplate(ActionParameters.GetInt("idtemplate"));
-                           
+                            string body = String.IsNullOrEmpty(ActionParameters.GetString("comments"))
+                                          ? dbtemplate.Body
+                                          : ActionParameters.GetString("comments");
                             if (dbtemplate != null)
                             {
-                                templateName = String.Format("{0}-{1}", "Customized", dbtemplate.Name); 
-                                message = Nustache.Core.Render.StringToString(dbtemplate.Body, renderData);
+                                templateName = String.Format("{0}-{1}", "Customized", dbtemplate.Name);
+                                message = Nustache.Core.Render.StringToString(body, renderData);
                                 subject = dbtemplate.Subject;
                                 cc = dbtemplate.DefaultCC;
                                 bcc = dbtemplate.DefaultBCC;
                             }
                             
                               
-                        }
+                        //}
 
                         string activityComments = String.Format("Template:{0} -- Listings:{1} -- Message: {2}",
                                                                     templateName,

@@ -26,7 +26,7 @@
                 leads: [],
                 groups: [],
                 statusgroups: [],
-                templates: [{ id: 0, name: "Default"}],
+                templates: [],
                 template: null,
                 selectedListings: null,
                 recipientType: null,

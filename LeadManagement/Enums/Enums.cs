@@ -64,7 +64,6 @@
         GetAccounts,
 
         ViewAll,
-        GetLeadsGroupsContacts,
         ViewAllGroups,
         Detail,
         ViewAllPortfolioUsers,
@@ -125,7 +124,8 @@
         PreviewEmailTemplate,
         GetEmailRecipientsCount,
         FilteredAgentsToCSV,
-        FilteredAgents
+        FilteredAgents,
+        GetWizardContext
     }
 
     public enum ActivityType

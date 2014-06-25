@@ -86,7 +86,7 @@ namespace LeadManagement.Includes.ajax
                     }
                 #endregion
                 #region GetLeadsGroupsContacts
-                case PageAction.GetLeadsGroupsContacts:
+                case PageAction.GetWizardContext:
                     {
                         ProcessActionResult actionResult;
                         try
@@ -99,7 +99,9 @@ namespace LeadManagement.Includes.ajax
                             var gr = groups.Select(G => new {IdGroup=G.Key, Name=G.Value}).ToArray();
                             List<KeyValuePair<string, int>> leadStatus = curLoginUser.GetLeadStatus();
                         var statusgroup = leadStatus.Select(S => new {Name = S.Key, IdStatusGroup = S.Value}).ToArray();
-                            actionResult = new ProcessActionResult
+                            List<Template> templates = curLoginUser.GetTemplates(ActionParameters.GetInt("type"));
+                            var temps = templates.Select(T => new {id = T.IdEmailTemplate, name = T.Name}).ToArray();
+                                actionResult = new ProcessActionResult
                             {
                                 Status = true,
                                 Message = "",
@@ -108,7 +110,8 @@ namespace LeadManagement.Includes.ajax
                                     {
                                         contacts = contacts,
                                         groups = gr,
-                                        statusgroups = statusgroup
+                                        statusgroups = statusgroup,
+                                        templates = temps
                                     }
                             };
                         }
