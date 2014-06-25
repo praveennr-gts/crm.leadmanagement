@@ -77,6 +77,7 @@
                         wizard.el.find(".modal-dialog").addClass("dripemail");
                         wizard.show();
                         var ind = getActiveCardIndex(wizard);
+                        console.log(ind);
                         wizard.setCard(ind);
                     }
                 });
@@ -126,18 +127,6 @@
 
 
         function initDripEmailWizard(callback) {
-            if (wizardContext.recipient) {
-                //lets find the contact passed to recipient and position as a first element
-                var pos = 0;
-                console.log(wizardContext.recipient);
-                console.log(wizardContext.contacts);
-                var rec = $.grep(wizardContext.contacts, function (cntc, ind) {
-                    return cntc.IdContact == parseInt(wizardContext.recipient);
-                });
-                console.log(rec);
-
-
-            }
             if (wizardContext.contacts.length > 100) {
                 initContacts = wizardContext.initcontacts = wizardContext.contacts.slice(0, 100);
             }
@@ -149,6 +138,16 @@
             wizardModal.statusgroups = wizardContext.statusgroups;
             wizardModal.templates = wizardContext.templates;
             wizardModal.selectedListings = wizardContext.selectedListings;
+
+            if (wizardContext.recipient) {
+                var rec = $.grep(wizardContext.contacts, function (cntc, ind) {
+                    return cntc.IdContact == parseInt(wizardContext.recipient);
+                });
+                console.log(wizardModal.el.find("#contact .contacts"));
+                var ele = $(addMoreTags(rec));
+                ele.find(".add").removeClass("add").find("i").removeClass("icon-circle-arrow-right");
+                wizardModal.el.find("#contact .contacts").append(ele);
+            }
 
             //returns form data for submission or for preview template
             wizardModal.getWizardFormData = function () {
