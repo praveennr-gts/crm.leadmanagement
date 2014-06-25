@@ -27,24 +27,12 @@
             "click .edit": 'editContact',
             "click .btn-call-mobile": "makeCall"
         },
-        populateTags: function () {
-            var tags = api.getViewCache("tags");
-            tags = $.grep(tags, function (s) { return $.trim(s).length != 0; });
-            var ele = "<select name='tags' class='chzn-select'><option value=''>All</option>";
-            for (var i = 0; i < tags.length; i++) {
-                ele += "<option value='" + tags[i] + "'>" + tags[i] + "</option>";
-            }
-            ele += "</select>";
-            $("#tableTagFilter > div").html("");
-            $("#tableTagFilter > div").append(ele).find(".chzn-select").select2();
-        },
+
         renderBrowser: function (options) {
 
             var data = $.extend({}, options, { showEditGroupButton: api.getUserType() == "Agent" ? false : true });
             this.$el.html(UIManager.getTemplate({ template: "contactmanager", data: data }));
             UIManager.formatView(this);
-
-
 
             var loadRowData = $.proxy(this.loadRowData, this);
             var clearContact = $.proxy(this.clearContact, this);
@@ -67,7 +55,8 @@
                 "ajax": function (data, callback) {
                     api.getContacts({}, function (result) {
                         if (result.Status) {
-                            api.setViewCache("tags", result.Data.tags);
+                            var tags = $.grep(result.Data.tags, function (s) { return $.trim(s).length != 0; });
+                            api.setViewCache("tags", tags);
                             populateTags();
                             callback({ "data": result.Data.contacts });
                         }
@@ -97,39 +86,28 @@
             });
 
             $("#myContacts .table-header").append('<div id="tableFilter" class="clearfix"><label>Search:</label><input type="text" /></div>');
-            //$("#myContacts .table-header").append('<div id="tableTagFilter" class="clearfix"><label>Tag:</label><div><input type="hidden" class="tags" style="width:200px" /></div></div>');
-            $("#myContacts .table-header").append('<div id="tableTagFilter" class="clearfix"><label>Tag:</label><div></div></div>');
+            $("#myContacts .table-header").append('<div id="tableTagFilter" class="clearfix"><label>Tag:</label><input type="hidden" style="width:200px;" /></div>');
             $("#myContacts .table-header").append('<div id="contactGroups" class="clearfix"><label>Group:</label></div>' +
                '<div id="moveGroup" class="clearfix"><label class="disabled">Move to:</label></div>');
             oTable.column(7).visible(false);
 
-            /* build the multiple select for tags input, may be changed into function later */
-            /* To do: data will come from server through ajax */
-            //            var data = api.getViewCache("tags"); // ["ballet", "gts", "nj", "yoga", "test1", "test2", "test3", "test4", "ny"];
-            //            //var ele = "<select multiple='multiple' name='tags' class='chzn-select'>";
-            //            var ele = "<select name='tags' class='chzn-select'><option value=''>All</option>";
+            $("#tableTagFilter").on('change', 'input', function (e) {
+                var vals = e.val;
+                var tags = api.getViewCache("tags");
 
-            //            for (var i = 0; i < data.length; i++) {
-            //                ele += "<option value='" + data[i] + "'>" + data[i] + "</option>";
-            //            }
-            //            ele += "</select>";
-            //            $("#tableTagFilter > div").append(ele).find(".chzn-select").select2();
-            //            var data = [{ id: 0, tag: 'ballet' }, { id: 1, tag: 'gts' }, { id: 2, tag: 'nj' }, { id: 3, tag: 'yoga' }, { id: 4, tag: 'test1' }, { id: 5, tag: 'test2' }, { id: 6, tag: 'test3' }, { id: 7, tag: 'test4' }, { id: 8, tag: 'ny'}];
-            //            var format = function (item) { return item.tag };
-
-            //            $("#tableTagFilter").find(".tags").select2({
-            //                data: { results: data, text: 'tag' },
-            //                formatSelection: format,
-            //                formatResult: format
-            //            });
-
-
-            /* end of build the multiple select */
-
-            $("#tableTagFilter").on('change', 'select', function () {
-                console.log("filter value:" + this.value);
-                oTable.column(7).search(this.value).draw();
+                if (vals.length > 0) {
+                    var selected = [];
+                    for (var i = 0; i < vals.length; i++) {
+                        selected.push(tags[vals[i]]);
+                    }
+                    selected = selected.join(" ");
+                    //console.log(selected);
+                    oTable.column(7).search(selected).draw();
+                } else {
+                    oTable.column(7).search("").draw();
+                }
             });
+
 
             if (config.allowChildContactsPerAccount) {
                 //contact type is showing whether contact is having a parent account 
@@ -450,6 +428,19 @@
             /* End of Add & Delete Group */
         },
 
+        populateTags: function () {
+            var tags = api.getViewCache("tags");
+            var data = [];
+
+            for (var i = 0; i < tags.length; i++) {
+                data.push({ id: i, text: tags[i] });
+            }
+            $("#tableTagFilter > input").select2({
+                multiple: true,
+                data: data
+            });
+        },
+
         navigateToDetail: function (e) {
             var id = $(e.currentTarget).data("id");
 
@@ -481,7 +472,7 @@
         },
 
         loadRowData: function (nRow, aData) {
-            console.log(aData.Tag);
+            console.log("row data: " + aData.Tag);
             var checked = "";
             var match = $.grep(api.getViewCache("selectedContacts"), function (e) { return e == aData.IdContact; });
 
@@ -541,7 +532,7 @@
             var configContactModal = $.proxy(this.configContactModal, this);
             var getContactInfo = $.proxy(this.getContactInfo, this);
             var populateTags = $.proxy(this.populateTags, this);
-            
+
             api.getContact({ idcontact: id }, function (result) {
                 var extraInfo = [];
                 if (result.ExtraInfo)
