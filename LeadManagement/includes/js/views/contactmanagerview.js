@@ -289,14 +289,14 @@
                 }
             });
 
-            $("#myContacts .table-header").append('<div id="tableTagFilter" class="clearfix"><label>Search:</label><input type="text" /></div>');
-            $("#myContacts .table-header").append('<div id="tableFilter" class="clearfix"><label>Search:</label><input type="text" /></div>');
+//            $("#myContacts .table-header").append('<div id="tableTagFilter" class="clearfix"><label>Tag:</label><input type="text" /></div>');
+//            $("#myContacts .table-header").append('<div id="tableFilter" class="clearfix"><label>Search:</label><input type="text" /></div>');
             $("#myContacts .table-header").append('<div id="contactGroups" class="clearfix"><label>Group:</label></div>');
 
             oTable.column(4).visible(false);
-            $("#tableTagFilter").on('keyup change', 'input', function () {
-                oTable.column(4).search(this.value).draw();
-            });
+//            $("#tableTagFilter").on('keyup change', 'input', function () {
+//                oTable.column(4).search(this.value).draw();
+//            });
 
             if (config.allowChildContactsPerAccount) {
                 $("#myContacts .table-header").append('<div id="contactType" class="clearfix"><label>Type:</label></div>');
