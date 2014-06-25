@@ -54,7 +54,7 @@
                 wizard.recipient = wizardContext.recipient;
                 wizard.show();
 
-                //wizard.setCard(getActiveCardIndex(wizard));
+                wizard.setCard(getActiveCardIndex(wizard));
 
             } else { //first time initializing wizard
 
@@ -126,6 +126,18 @@
 
 
         function initDripEmailWizard(callback) {
+            if (wizardContext.recipient) {
+                //lets find the contact passed to recipient and position as a first element
+                var pos = 0;
+                console.log(wizardContext.recipient);
+                console.log(wizardContext.contacts);
+                var rec = $.grep(wizardContext.contacts, function (cntc, ind) {
+                    return cntc.IdContact == parseInt(wizardContext.recipient);
+                });
+                console.log(rec);
+
+
+            }
             if (wizardContext.contacts.length > 100) {
                 initContacts = wizardContext.initcontacts = wizardContext.contacts.slice(0, 100);
             }
@@ -273,6 +285,13 @@
                 card.el.on("click ifChanged", ".reci-type", cb);
 
                 var txtFilter = card.el.find("#filter");
+                txtFilter.keydown(function (e) {
+                    console.log(e.keyCode);
+                    if (e.keyCode == 13) {
+                        e.preventDefault();
+                        card.el.find("#search").click();
+                    }
+                });
                 card.el.find("#search").click(function () {
                     if (txtFilter.val() == "") { card.el.find("#reset").trigger("click"); }
                     else {
@@ -315,6 +334,7 @@
                         div.append(addMoreTags(newContacts));
                     }
                 });
+                //here 
 
                 card.el.on("click", ".add", function () {
                     var ele = $(this);
@@ -430,14 +450,14 @@
                 var selectedContacts = $.grep(wizardModal.contacts, function (contact) {
                     return ($.inArray(parseInt(contact.IdContact), selectedIds) > -1);
                 });
-                
+
 
 
                 var selectedGroupIds;
                 selectedGroupIds = $.map(wizardModal.el.find(".contacts .tag.idgroup"), function (ele) {
                     return $(ele).data("id");
                 });
-                
+
                 var selectedGroups = $.grep(wizardModal.groups, function (group) {
                     return ($.inArray(group.IdGroup, selectedGroupIds) > -1);
                 });
