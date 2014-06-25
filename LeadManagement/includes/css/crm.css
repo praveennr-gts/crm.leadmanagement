@@ -411,6 +411,7 @@ li.wizard-nav-item.active .wizard-nav-link { background-color: #eaeaea; }
 
 .dripemail span.tag { float: none;display: block; }
 .dripemail span.tag a { float: right; }
+.dripemail .message { display: none; } 
 
 .wizard-card a.cke_button { height: inherit; }
 

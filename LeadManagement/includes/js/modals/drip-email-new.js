@@ -413,6 +413,16 @@
 
                 });
 
+                card.el.find("#advanced").click(function () {
+                    if ($(this).hasClass("btn-hide")) {
+                        card.el.find(".message").hide().end().find("#comments").val("");
+                        $(this).text("Advanced").removeClass("btn-hide");
+                    } else {
+                        card.el.find(".message").show();
+                        $(this).text("Hide").addClass("btn-hide");
+                    }
+                });
+
             });
 
             wizardModal.on("reset", function (wizard) {

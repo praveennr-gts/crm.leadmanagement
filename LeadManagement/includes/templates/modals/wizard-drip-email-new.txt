@@ -87,25 +87,61 @@
 
     <div class="wizard-card" data-cardname="templates">
         <div class="row">
-            <div class="col-sm-12">
+            <div class="col-lg-12">
                 <h3>Template:</h3>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-lg-6">    
                 <div class="form-group">
                     <span class="error" data-prompt="Please select template" data-placement="top"></span>
-                    <label>Select the email template you want to use:</label>
+                    <label>Choose a template:</label>
                     <select class="uniform" name="idtemplate">        	
                         {{#templates}}
 					        <option value="{{id}}">{{name}}</option>
                         {{/templates}}
                     </select>
                 </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="form-group">
+                    <label>Subject:</label>
+                    <input type="text" placeholder="Subject" name="Subject" class="validate[required]" data-prompt-position="topLeft" data-errormessage-value-missing="Subject is required!" />
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-lg-6">
+                <div class="form-group">
+                    <label>CC:</label>
+                    <input type="text" placeholder="DefaultCC" name="DefaultCC" />
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="form-group">
+                    <label>BCC:</label>
+                    <input type="text" placeholder="DefaultBCC" name="DefaultBCC" />
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-lg-12">
+                <div class="form-group">
+                    <button type="button" class="btn btn-default" id="preview">Preview</button>
+                    <button type="button" class="btn btn-default" id="advanced">Advanced</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-lg-12">
                 <div class="form-group message">
-                    <label>Customize email message:</label>
+                    <label>Customize template:</label>
                     <div>
                         <textarea name="comments" id="comments"></textarea>
                     </div>
-                </div>
-                <div class="form-group">
-                    <button type="button" class="btn btn-default" id="preview">Preview</button>
                 </div>
             </div>
         </div>
