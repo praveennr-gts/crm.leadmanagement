@@ -426,7 +426,7 @@
 
                 card.el.find("#advanced").click(function () {
                     if ($(this).hasClass("btn-hide")) {
-                        card.el.find(".message").hide().end().find("#body").val("");
+                        card.el.find(".message").hide();
                         $(this).text("Advanced").removeClass("btn-hide");
                     } else {
                         card.el.find(".message").show();

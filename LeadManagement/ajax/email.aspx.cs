@@ -76,7 +76,7 @@ namespace LeadManagement.Includes.ajax
                         string templateName = "";
                         string subject = ActionParameters.GetString("Subject");
                         string cc = ActionParameters.GetString("DefaultCC");
-                        string bcc = ActionParameters.GetString("DefaultCC");
+                        string bcc = ActionParameters.GetString("DefaultBCC");
                         string from = String.IsNullOrEmpty(curLoginUser.Email) ||
                                       curLoginUser.UserType == UserType.Broker
                                           ? BaseConfiguration.SmtpSenderEmail

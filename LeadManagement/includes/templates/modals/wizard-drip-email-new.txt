@@ -129,8 +129,8 @@
         <div class="row">
             <div class="col-lg-12">
                 <div class="form-group">
-                    <button type="button" class="btn btn-default" id="preview">Preview</button>
-                    <button type="button" class="btn btn-default" id="advanced">Advanced</button>
+                    <button type="button" class="btn btn-blue" id="preview">Preview</button>
+                    <button type="button" class="btn btn-gold" id="advanced">Advanced</button>
                 </div>
             </div>
         </div>
