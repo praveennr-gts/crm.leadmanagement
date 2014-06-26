@@ -1,4 +1,4 @@
-define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart", "modals/drip-email-new", "backbone", "ckeditor-jquery"], function (Mustache, UIManager, api, mobile, config, leadchart, dripEmail) {
+define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart", "modals/drip-email-new", "modals/calendar-manager", "backbone", "ckeditor-jquery"], function (Mustache, UIManager, api, mobile, config, leadchart, dripEmail, calendarManager) {
     return Backbone.View.extend({
         el: "#mainContentView",
 
@@ -15,6 +15,27 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
             this.$el.html(UIManager.getTemplate({ template: "leaddetail", data: options }));
             UIManager.formatView(this);
             this.loadLeadData();
+
+            //init Add Event Modal
+            var startDate = getTodayDate("yyyy-mm-dd");
+
+            api.getLeads({ "mode": 0 }, function (result) {
+                var modal = UIManager.loadModal('modal-add-event', { "leads": result });
+                modal.find("[data-submittype='delete']").hide();
+
+                $(".form_datetime").datetimepicker({
+                    format: "m/d/yyyy",
+                    autoclose: true,
+                    startView: "month",
+                    minView: "month",
+                    maxView: "month",
+                    todayBtn: true,
+                    minuteStep: 15,
+                    startDate: startDate,
+                    pickerPosition: "bottom-left"
+                });
+
+            });
 
             $("body").on("click.addMode", ".btn-add", function () {
                 var form = $(this).closest(".form-group");
@@ -61,7 +82,8 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
             "click .btn_detailCampaign": "navigateToCampaignDetail",
             "click #btn_drip": "dripEmailWizzard",
             "click #btn_toCustomer": "convertToCustomer",
-            "click .toContactDetail": "navigageToContactDetail"
+            "click .toContactDetail": "navigageToContactDetail",
+            "click #btn_addEvent": "addEvent"
 
         },
 
@@ -459,6 +481,10 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
         onNavLink: function (e) {
             var view = $(e.currentTarget).data("ref");
             UIManager.navigateTo(view);
+        },
+
+        addEvent: function () {
+            calendarManager.addEvent();
         }
     });
 });
