@@ -2,7 +2,7 @@
 {{#event}}
 <div class="box-section news with-icons">
    <div class="avatar blue"><i class="icon-bell-alt"></i></div>
-   <div class="news-time">{{#wrappedDate}}{{{DateCreated}}}{{/wrappedDate}}</div>
+   <div class="news-time">{{#wrappedDate}}{{{StartDate}}}{{/wrappedDate}}</div>
    <div class="news-content">
         {{#Title}}
         <div class="news-title">
