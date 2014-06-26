@@ -21,6 +21,7 @@ namespace Gabriels.CRM.LeadManagement
         public char IsPrivate { get; set; }
         public int IdEventType { get; set; }
         public int IdContact { get; set; }
+        public int IdEventStatus { get; set; }
 
         #endregion
         #region Constructor
@@ -45,6 +46,7 @@ namespace Gabriels.CRM.LeadManagement
             IsPrivate = Convert.ToChar(Record["IsPrivate"]);
             DateCreated = Convert.ToDateTime(Record["DateCreated"]).ToShortDateString();
             isAllDay = Convert.ToChar(Record["IsAllDay"]);
+            IdEventStatus = Convert.ToInt32(Record["IdEventStatus"]);
         }
 
 
