@@ -189,6 +189,10 @@ define(['config'], function (config) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/calendar.aspx", "DeleteEvent", params, callback);
     };
+    api.markCalendarEventAsCompleted = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/calendar.aspx", "MarkAsCompleted", params, callback);
+    };
     api.getCalendarEvents = function (formData, callback) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/calendar.aspx", "ViewAll", params, callback);

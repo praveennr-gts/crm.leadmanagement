@@ -132,19 +132,22 @@ namespace Gabriels.CRM.LeadManagement
             return events;
         }
         #endregion
-        #region DeleteEvent
-        public static bool DeleteEvent(int IdCalendarEvent)
+
+        #region DeleteEvent, Mark as Completed
+        public static bool UpdateEventStatus(int IdCalendarEvent, EventStatus EventStatus)
         {
             //return true;
             //TODO: the procedure
+           
             SqlParameter[] parameters = new SqlParameter[]
                                             {
-                                                new SqlParameter("@IdCalendarEvent", IdCalendarEvent)
+                                                new SqlParameter("@IdCalendarEvent", IdCalendarEvent),
+                                                new SqlParameter("@IdEventStatus", (int)EventStatus)
                                             };
             try
             {
                 int rowsAffected = 0;
-                DbHelperSQL.RunProcedure("usp_CRM_DeleteCalendarEvent", parameters, out rowsAffected);
+                DbHelperSQL.RunProcedure("usp_CRM_UpdateCalendarEvent", parameters, out rowsAffected);
                 return (rowsAffected > 0);
             }
             catch (Exception ex)

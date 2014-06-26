@@ -538,12 +538,17 @@ namespace Gabriels.CRM.LeadManagement
                     #endregion
                     #region Case Delete Calendar Event
                         case PageAction.DeleteEvent:
-                        status = CalendarController.DeleteEvent(Parameters.GetInt("idevent"));
+                        status = CalendarController.UpdateEventStatus(Parameters.GetInt("idevent"), EventStatus.Deleted);
                         return new ProcessActionResult { Status = status, Message = (status) ? "Success deleting calendar event" : "Error deleting calendar event" };
 
                         #endregion
+                    #region Case MarkAsCompleted Calendar Event
+                        case PageAction.MarkAsCompleted:
+                        status = CalendarController.UpdateEventStatus(Parameters.GetInt("idevent"), EventStatus.Completed);
+                        return new ProcessActionResult { Status = status, Message = (status) ? "Success completing calendar event" : "Error completing calendar event" };
+                    #endregion
                     #region Case AddTemplate
-                    case PageAction.AddTemplate:
+                        case PageAction.AddTemplate:
                     int idEmailTemlate = TemplateController.AddTemplate(this.IdAccount,
                                                             this.IdAccountGroup,
                                                                 Parameters.GetString("Name"),

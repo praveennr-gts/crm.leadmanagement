@@ -12,6 +12,13 @@
         Unsubscribed = -1
     }
 
+    public enum EventStatus
+    {
+        Deleted = -10,
+        Scheduled = 10,
+        Completed = 100
+    }
+
     public enum EmailTemplateType
     {
         Listings = 10,
@@ -125,7 +132,8 @@
         GetEmailRecipientsCount,
         FilteredAgentsToCSV,
         FilteredAgents,
-        GetWizardContext
+        GetWizardContext,
+        MarkAsCompleted
     }
 
     public enum ActivityType

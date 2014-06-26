@@ -16,6 +16,7 @@ namespace LeadManagement.Includes.ajax
                 case PageAction.AddEvent:
                 case PageAction.UpdateEvent:
                 case PageAction.DeleteEvent:
+                case PageAction.MarkAsCompleted:
                     {
                         ProcessActionResult actionResult = curLoginUser.ProcessAction(Action, ActionParameters);
                         returnValue = LeadManagementHelper.Serialize(actionResult);
