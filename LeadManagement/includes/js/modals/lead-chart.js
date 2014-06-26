@@ -55,7 +55,6 @@
                 }
 
                 resizeLock = setTimeout(function () {
-                    //resizeLock = null;
                     resize(data);
                 }, 300);
             });
@@ -119,14 +118,12 @@
             // parse data
             var activityArr = data.Activities || [];
             if (activityArr.length === 0) return;
+
             var data = {};
+            var newDate = new Date();
 
-            //TODO: will not work when no activity defined
-            //TODO: to change
-            //data.end = activityArr[0].DateCreated;
-            data.end = new Date().toLocaleString();
+            data.end = newDate.toLocaleDateString() + " " + newDate.toLocaleTimeString();
             data.start = activityArr[activityArr.length - 1].DateCreated;
-
             data.status = [];
             data.phone = [];
             data.email = [];
@@ -158,7 +155,6 @@
             var startTime = startDate.getTime();
             var endDate = defaults.dateFormat(data.end);
             var endTime = endDate.getTime();
-
             var StatusDate = [];
             var Color = [];
             var StatusValue = [];
