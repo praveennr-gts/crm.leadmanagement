@@ -100,7 +100,10 @@ namespace LeadManagement.Includes.ajax
                             List<KeyValuePair<string, int>> leadStatus = curLoginUser.GetLeadStatus();
                         var statusgroup = leadStatus.Select(S => new {Name = S.Key, IdStatusGroup = S.Value}).ToArray();
                             List<Template> templates = curLoginUser.GetTemplates(ActionParameters.GetInt("type"));
-                            var temps = templates.Select(T => new {id = T.IdEmailTemplate, name = T.Name}).ToArray();
+                            
+                            var temps = templates.Select(T => new {id = T.IdEmailTemplate, name = T.Name}).ToList();
+                            temps.Insert(0, new {id = 0, name = "[Blank]"});
+
                                 actionResult = new ProcessActionResult
                             {
                                 Status = true,
@@ -111,7 +114,7 @@ namespace LeadManagement.Includes.ajax
                                         contacts = contacts,
                                         groups = gr,
                                         statusgroups = statusgroup,
-                                        templates = temps
+                                        templates = temps.ToArray()
                                     }
                             };
                         }

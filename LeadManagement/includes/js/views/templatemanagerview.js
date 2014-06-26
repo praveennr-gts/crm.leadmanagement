@@ -19,7 +19,7 @@
         events: {
             "click #toolBar #btnAdd": "processTemplate",
             "click .btn-template-detail": "navigateToDetail",
-            "click #btn_drip": "dripEmailWizzard"
+            "click #btn_drip": "dripEmailWizard"
         },
 
         renderBrowser: function (options) {
@@ -95,7 +95,7 @@
             });
 
         },
-        dripEmailWizzard: function () {
+        dripEmailWizard: function () {
             if (!this.wizardDripEmail) {
                 var tempTemplates = [];
                 $.each(api.getViewCache("tempatesLookup"), function (ind, template) {

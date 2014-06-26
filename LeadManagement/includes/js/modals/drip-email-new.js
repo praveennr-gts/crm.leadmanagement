@@ -31,7 +31,7 @@
                 selectedListings: null,
                 recipientType: null,
                 recipient: null,
-                comments: null,
+                body: null,
                 title: "Drip Email",
                 type: 0
             }, defaults);
@@ -68,7 +68,7 @@
                         wizard.el.find(".modal-dialog").addClass("dripemail");
                         wizard.show();
                         var ind = getActiveCardIndex(wizard);
-                        console.log(ind);
+                        
                         wizard.setCard(ind);
                     }
                 });
@@ -87,7 +87,7 @@
                     if (wizardContext.template) {
                         ind = 1;
                         //4. confirmation
-                        if (wizardContext.comments) {
+                        if (wizardContext.body) {
                             ind = 2;
                         }
                     }
@@ -134,7 +134,7 @@
                 var rec = $.grep(wizardContext.contacts, function (cntc, ind) {
                     return cntc.IdContact == parseInt(wizardContext.recipient);
                 });
-                console.log(wizardModal.el.find("#contact .contacts"));
+                //console.log(wizardModal.el.find("#contact .contacts"));
                 var ele = $(addMoreTags(rec));
                 ele.find(".add").removeClass("add").find("i").removeClass("icon-circle-arrow-right");
                 wizardModal.el.find("#contact .contacts").append(ele);
@@ -276,7 +276,7 @@
 
                 var txtFilter = card.el.find("#filter");
                 txtFilter.keydown(function (e) {
-                    console.log(e.keyCode);
+                    
                     if (e.keyCode == 13) {
                         e.preventDefault();
                         card.el.find("#search").click();
@@ -390,20 +390,31 @@
                 var objTemplate = card.el.find("select[name='idtemplate']");
 
                 objTemplate.on("change", function () {
-                    console.log($(this).val());
-                    api.getTemplate({ IdEmailTemplate: $(this).val() }, function (result) {
-                        card.el.find("textarea[name='comments']").val(result.Body);
-                        card.el.find("input[name='subject']").val(result.Subject);
-                        //--- we can add all the properties of the saved template 
-                    });
+                    
+                    if ($(this).val()==0) {
+                        card.el.find("textarea[name='body']").val("");
+                        card.el.find("input[name='Subject']").val("");
+                        card.el.find("input[name='DefaultCC']").val("");
+                        card.el.find("input[name='DefaultBCC']").val("");
+                    } else {
+                        api.getTemplate({ IdEmailTemplate: $(this).val() }, function (result) {
+                            
+                            card.el.find("textarea[name='body']").val(result.Body);
+                            card.el.find("input[name='Subject']").val(result.Subject);
+                            card.el.find("input[name='DefaultCC']").val(result.DefaultCC);
+                            card.el.find("input[name='DefaultBCC']").val(result.DefaultBCC);
+                            //--- we can add all the properties of the saved template 
+                        });   
+                    }
+                    
                 });
 
-                var myEditor = $("#comments").ckeditor().editor;
+                var myEditor = $("#body").ckeditor().editor;
                 myEditor.config.allowedContent = true; /* disable Advanced Content Filter so that input data will not be filtered. */
 
                 objTemplate.val(wizardContext.template || "");
                 objTemplate.uniform.update();
-                card.el.find("textarea[name='comments']").val(wizardContext.comments || "");
+                card.el.find("textarea[name='body']").val(wizardContext.body || "");
 
                 card.el.find("#preview").click(function () {
                     var data = wizardModal.getWizardFormData();
@@ -415,7 +426,7 @@
 
                 card.el.find("#advanced").click(function () {
                     if ($(this).hasClass("btn-hide")) {
-                        card.el.find(".message").hide().end().find("#comments").val("");
+                        card.el.find(".message").hide().end().find("#body").val("");
                         $(this).text("Advanced").removeClass("btn-hide");
                     } else {
                         card.el.find(".message").show();
@@ -442,7 +453,7 @@
                 } else
                     $(this).select2("val", (wizardContext.recipient || "")).change();
 
-                $("textarea[name='comments']").val(wizardContext.comments || "");
+                $("textarea[name='body']").val(wizardContext.body || "");
 
             });
 
@@ -482,8 +493,6 @@
 
                 var selectedTemplate = $.grep(wizardModal.templates, function (item) { return item.id == $("select[name='idtemplate']").val(); });
 
-                var message = $.trim($("textarea[name='comments']").val());
-
                 // adding logic to check the total count of recipients...
                 api.getEmailRecipientsCount({ "idcontacts": selectedIds.join(","), "idstatusgroups": selectedStatusIds.join(","), "idgroups": selectedGroupIds.join(",") }, function (result) {
                     //other controls on the wizard ui
@@ -495,7 +504,6 @@
                         "statusgroups": selectedStatusGroups,
                         "title": arrTitle[recipientType],
                         "templates": selectedTemplate,
-                        "message": message,
                         "type": wizardModal.Type,
                         "numberofrecipients": result.Data
                     };

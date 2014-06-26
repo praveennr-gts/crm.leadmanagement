@@ -140,7 +140,7 @@
                 <div class="form-group message">
                     <label>Customize template:</label>
                     <div>
-                        <textarea name="comments" id="comments"></textarea>
+                        <textarea name="body" id="body"></textarea>
                     </div>
                 </div>
             </div>

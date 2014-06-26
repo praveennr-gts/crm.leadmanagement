@@ -29,6 +29,7 @@ namespace LeadManagement.Includes.ajax
                             HandleError((int)HttpStatusCode.InternalServerError, "Invalid call");
                             return;
                         }
+
                         List<Recipient> recipients = GetRecipients();
                         ProcessActionResult result = new ProcessActionResult() { Status = true, Data = recipients.Count, Message="" };
                         Response.Write(LeadManagementHelper.Serialize(result));
@@ -46,6 +47,8 @@ namespace LeadManagement.Includes.ajax
                             return;
                         }
 
+                        //validation on the template...
+
                         List<Recipient> recipients = GetRecipients();
 
                         // TODO: check recipients.count
@@ -59,57 +62,44 @@ namespace LeadManagement.Includes.ajax
                         }
                         
                         renderData.Add("Listings", listings);
-                        renderData.Add("Message", ActionParameters.GetString("comments"));
                         renderData.Add("Name", curLoginUser.Name);
                         renderData.Add("Phone", curLoginUser.Phone);
                         renderData.Add("Fax", curLoginUser.Fax);
                         renderData.Add("OfficePhone", curLoginUser.OfficePhone);
                         renderData.Add("PhotoUrl", curLoginUser.PhotoUrl);
+
                         
-                        string message = "";
+
+                        string message = !String.IsNullOrEmpty( ActionParameters.GetString("body"))? 
+                            Nustache.Core.Render.StringToString(ActionParameters.GetString("body"), renderData):
+                            ""; 
                         string templateName = "";
-                        string subject = "";
-                        string cc = "";
-                        string bcc = "";
+                        string subject = ActionParameters.GetString("Subject");
+                        string cc = ActionParameters.GetString("DefaultCC");
+                        string bcc = ActionParameters.GetString("DefaultCC");
                         string from = String.IsNullOrEmpty(curLoginUser.Email) ||
                                       curLoginUser.UserType == UserType.Broker
                                           ? BaseConfiguration.SmtpSenderEmail
                                           : curLoginUser.Email;
-                       
 
-                        //if (ActionParameters.GetInt("type") == 10)
-                        //{
-                        //    string template = arrTemplate[ActionParameters.GetInt("idtemplate")];
-                        //    templateName = String.Format("{0}-{1}", "Listings", arrTemplateName[ActionParameters.GetInt("idtemplate")]);
-                        //    message =
-                        //    Nustache.Core.Render.FileToString(
-                        //        System.Web.HttpContext.Current.Server.MapPath("~/InternalTemplates/" + template),
-                        //        renderData);
-                        //}
-                        //else
-                        //{
-                            //1. get the template by id
-
-                            Template dbtemplate = curLoginUser.GetTemplate(ActionParameters.GetInt("idtemplate"));
-                            string body = String.IsNullOrEmpty(ActionParameters.GetString("comments"))
-                                          ? dbtemplate.Body
-                                          : ActionParameters.GetString("comments");
-                            if (dbtemplate != null)
-                            {
-                                templateName = String.Format("{0}-{1}", "Customized", dbtemplate.Name);
-                                message = Nustache.Core.Render.StringToString(body, renderData);
-                                subject = dbtemplate.Subject;
-                                cc = dbtemplate.DefaultCC;
-                                bcc = dbtemplate.DefaultBCC;
-                            }
-                            
-                              
-                        //}
+                        Template dbtemplate = curLoginUser.GetTemplate(ActionParameters.GetInt("idtemplate"));
+                        
+                        if (dbtemplate != null)
+                        {
+                            templateName = String.Format("{0}-{1}", "Customized", dbtemplate.Name);
+                            message = String.IsNullOrEmpty(message)? Nustache.Core.Render.StringToString(dbtemplate.Body, renderData): message;
+                            subject = String.IsNullOrEmpty(subject)
+                                      ? dbtemplate.Subject
+                                      : subject;
+                            cc = String.IsNullOrEmpty(cc) ? dbtemplate.DefaultCC: cc;
+                            bcc = String.IsNullOrEmpty(bcc) ? dbtemplate.DefaultBCC : bcc;
+                        }     
+                  
 
                         string activityComments = String.Format("Template:{0} -- Listings:{1} -- Message: {2}",
                                                                     templateName,
                                                                     ActionParameters.GetString("idlistings"),
-                                                                    ActionParameters.GetString("comments"));
+                                                                    ActionParameters.GetString("body"));
 
                         if(Action == PageAction.PreviewEmailTemplate)
                         {
@@ -117,9 +107,9 @@ namespace LeadManagement.Includes.ajax
                             string name = (recipients.Count == 0) ? "John Smith" : recipients[0].Name;
                            
                             message = message.Replace("{{ContactName}}", name);
-                            subject = String.IsNullOrEmpty(subject)
-                                ? String.Format("Listings for {0} - {1}", name, DateTime.Now.ToShortDateString())
-                                : subject;
+                            //subject = String.IsNullOrEmpty(subject)
+                            //    ? String.Format("Listings for {0} - {1}", name, DateTime.Now.ToShortDateString())
+                            //    : subject;
 
                             Dictionary<string, object> headerPreview = new Dictionary<string, object>();
                             headerPreview.Add("To", (recipients.Count == 0) ? "someone@somewhere.com" : recipients[0].Email);
