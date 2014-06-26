@@ -197,6 +197,10 @@ define(['config'], function (config) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/calendar.aspx", "ViewAll", params, callback);
     };
+    api.getCalendarScheduledEvents = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/calendar.aspx", "ViewScheduled", params, callback);
+    };
     api.getContacts = function (formData, callback) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/contacts.aspx", "ViewAll", params, callback);

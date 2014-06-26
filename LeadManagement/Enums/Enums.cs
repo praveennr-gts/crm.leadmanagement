@@ -133,7 +133,8 @@
         FilteredAgentsToCSV,
         FilteredAgents,
         GetWizardContext,
-        MarkAsCompleted
+        MarkAsCompleted,
+        ViewScheduled
     }
 
     public enum ActivityType
