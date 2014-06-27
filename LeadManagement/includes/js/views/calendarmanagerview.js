@@ -41,7 +41,7 @@
             // Switch api call based on checkbox - Show Completed Events
             // Try different item color - Pick your color for completed events
             // Remove the calendar item after "success" from ajax delete call.
-            //api.getCalendarScheduledEvents
+            //api.getCalendarScheduledEvents getCalendarEvents
             api.getCalendarEvents({}, function (data) {
                 console.log(data);
                 var sourceArr = [];
@@ -93,13 +93,13 @@
                                             api.deleteCalendarEvent({ "idevent": idevent }, function (result) {
                                                 //TODO: should we change the title to Edit/Delete - this way the prompt will say success Edit/Delete...?
                                                 modalComplete(result);
-                                                $("#myCalendar").fullCalendar('removeEvents', event.id);
+                                                $("#myCalendar").fullCalendar('removeEvents', event._id);
                                             });
 
                                         } else if (formData.submittype == "completed") {
                                             api.markCalendarEventAsCompleted({ "idevent": idevent }, function (result) {
                                                 modalComplete(result);
-                                                $("#myCalendar").fullCalendar('removeEvents', event.id);
+                                                $("#myCalendar").fullCalendar('removeEvents', event._id);
                                             });
                                         } else {
                                             api.editCalendarEvent(formData, function (result) {
