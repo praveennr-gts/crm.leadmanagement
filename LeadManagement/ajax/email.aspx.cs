@@ -190,7 +190,7 @@ namespace LeadManagement.Includes.ajax
  
                 SqlParameter[] parameters = new SqlParameter[]
                                             {
-                                                new SqlParameter("@ReplyToAddress", "leadmanagement@gabriels.net"),
+                                                new SqlParameter("@ReplyToAddress", (curLoginUser.UserType == UserType.Agent)? curLoginUser.Email: "leadmanagement@gabriels.net"),
                                                 new SqlParameter("@ToAddress", String.Format("{0} <{1}>", contact.Name, contact.Email)),
                                                 new SqlParameter("@CCAddress", CC ),
                                                 new SqlParameter("@FromAddress", String.Format("{0} <{1}>", curLoginUser.Name, From) ),
