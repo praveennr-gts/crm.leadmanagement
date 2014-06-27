@@ -48,7 +48,7 @@
                     }
             );
 
-        modal.find("[data-submittype='delete']").hide();
+        modal.find(".btn[data-submittype='delete'], .btn[data-submittype='completed']").hide();
         modal.find(".icheck").iCheck("uncheck");
         modal.find(".ev-time").show();
         modal.modal("show");

@@ -24,6 +24,14 @@
 </div>
 
 <div class="container">
+    <div class="row">
+        <div class="col-md-3 col-md-offset-9">
+            <div id="showScheduled">
+                <label>Show Completed:</label>
+                <input class='iButton-icons' type='checkbox' />
+            </div>
+        </div>  
+    </div>
     <div class="box">
         <div class="box-header">
             <div class="title">Calendar</div>

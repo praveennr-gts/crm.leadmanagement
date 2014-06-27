@@ -370,6 +370,11 @@
 .datetimepicker legend { font-size: 14px; }
 
 #frm_activity .all-day { width: 100px; }
+#myCalendar .completed, #myCalendar .completed .fc-event-skin { background-color: #808080; border-color: #808080; }
+#myCalendar .completed { visibility: hidden; }
+
+#showScheduled { float: right; margin-bottom: 6px; }
+#showScheduled > label { float: left; margin-right: 10px; } 
 
 
 /* Templates */
