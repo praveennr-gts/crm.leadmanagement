@@ -43,6 +43,9 @@
     <CodeAnalysisIgnoreBuiltInRules>true</CodeAnalysisIgnoreBuiltInRules>
     <CodeAnalysisFailOnMissingRules>true</CodeAnalysisFailOnMissingRules>
   </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'GTS_Release|AnyCPU'">
+    <OutputPath>bin\</OutputPath>
+  </PropertyGroup>
   <ItemGroup>
     <Reference Include="log4net">
       <HintPath>..\LeadCore\lib\log4net.dll</HintPath>
@@ -388,7 +391,6 @@
     <Content Include="Includes\templates\modals\modal-convert-customer.txt" />
     <Content Include="Includes\templates\modals\modal-delete-contact.txt" />
     <Content Include="Includes\templates\modals\modal-delete-lead.txt" />
-    <Content Include="Includes\templates\modals\modal-delete.txt" />
     <Content Include="Includes\templates\modals\modal-drip-email.txt" />
     <Content Include="Includes\templates\modals\modal-filter-listings.txt" />
     <Content Include="Includes\templates\modals\modal-forgot-password.txt" />
@@ -589,20 +591,13 @@
     <None Include="Includes\js\libs\ckeditor\plugins\wsc\LICENSE.md" />
     <None Include="Includes\js\libs\ckeditor\plugins\wsc\README.md" />
     <None Include="Includes\js\libs\ckeditor\skins\moono\readme.md" />
-    <None Include="InternalTemplates\DripEmailTemplate_Default.nustache">
-      <SubType>Designer</SubType>
-    </None>
-    <None Include="InternalTemplates\DripEmailTemplate_ForRent.nustache" />
-    <None Include="InternalTemplates\DripEmailTemplate_ForSale.nustache">
-      <SubType>Designer</SubType>
-    </None>
-    <None Include="InternalTemplates\DripEmailTemplate_JustListed.nustache" />
-    <None Include="InternalTemplates\DripEmailTemplate_OpenHouse.nustache" />
-    <None Include="InternalTemplates\DripEmailTemplate_PriceReduced.nustache" />
     <None Include="InternalTemplates\PreviewEmailTemplateHeader.nustache" />
     <None Include="InternalTemplates\ReassingNotificationTemplate.nustatche" />
     <None Include="InternalTemplates\SignUpConfirmation.nustache" />
     <None Include="InternalTemplates\SupportTemplate.nustache" />
+    <Content Include="Web.GTS_Release.config">
+      <DependentUpon>Web.config</DependentUpon>
+    </Content>
   </ItemGroup>
   <Import Project="$(MSBuildBinPath)\Microsoft.CSharp.targets" />
   <Import Project="$(MSBuildExtensionsPath32)\Microsoft\VisualStudio\v10.0\WebApplications\Microsoft.WebApplication.targets" />
