@@ -85,7 +85,7 @@
             var idParentContact = api.getViewCache("leadContext").IdContact; //this.leadContext.IdContact;
             var modal = UIManager.getModal(
                 'modal-contact',
-                { "Name": "", "Email": "", "Phone": "", "IdContactGroup": 0, "title": "Add Contact" },
+                { "Name": "", "Email": "", "Phone": "", "IdContactGroup": 0, "title": "Add Contact", "Tag": "" },
                 function (formData, modalComplete) {
                     var newContact = $("#contactDetails");
                     var info = getContactInfo(newContact);

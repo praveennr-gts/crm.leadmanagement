@@ -143,7 +143,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
             var idParentContact = api.getViewCache("leadContext").IdContact;
             var modal = UIManager.getModal(
                 'modal-contact',
-                { "Name": "", "Email": "", "Phone": "", "IdContactGroup": 0, "title": "Add Contact" },
+                { "Name": "", "Email": "", "Phone": "", "IdContactGroup": 0, "title": "Add Contact", "Tag":""},
                 function (formData, modalComplete) {
                     var newContact = $("#contactDetails");
                     var info = getContactInfo(newContact);
