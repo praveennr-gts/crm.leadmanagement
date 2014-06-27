@@ -17,7 +17,7 @@ namespace Gabriels.CRM.LeadManagement
         public string DateCreated { get; set; }
         public string StartDate { get; set; }
         public string EndDate { get; set; }
-        public char isAllDay { get; set; }
+        public char IsAllDay { get; set; }
         public char IsPrivate { get; set; }
         public int IdEventType { get; set; }
         public int IdContact { get; set; }
@@ -45,7 +45,7 @@ namespace Gabriels.CRM.LeadManagement
             EndDate = Convert.ToString(Record["EndDate"]);
             IsPrivate = Convert.ToChar(Record["IsPrivate"]);
             DateCreated = Convert.ToDateTime(Record["DateCreated"]).ToShortDateString();
-            isAllDay = Convert.ToChar(Record["IsAllDay"]);
+            IsAllDay = Convert.ToChar(Record["IsAllDay"]);
             IdEventStatus = Convert.ToInt32(Record["IdEventStatus"]);
         }
 

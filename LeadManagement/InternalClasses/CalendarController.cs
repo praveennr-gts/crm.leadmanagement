@@ -18,7 +18,6 @@ namespace Gabriels.CRM.LeadManagement
                                         string StartDate,
                                         string EndDate,
                                         char IsAllDay,
-                                        int IdEventStatus,
                                         int IdEventType = 10,
                                         int IdLead = -1, 
                                         int IdContact = -1)
@@ -27,7 +26,6 @@ namespace Gabriels.CRM.LeadManagement
                                             {
                                                 new SqlParameter("@IdCalendarEvent", IdCalendarEvent),
                                                 new SqlParameter("@IdEventType", IdEventType),
-                                                new SqlParameter("@IdEventStatus", IdEventStatus),
                                                 new SqlParameter("@Title", Title),
                                                 new SqlParameter("@Description", Description),
                                                 new SqlParameter("@IsPrivate", IsPrivate),

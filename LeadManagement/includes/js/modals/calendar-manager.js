@@ -10,7 +10,7 @@
                     function (formData, modalComplete) {
                         if (!formData.isAllDay) formData.isAllDay = "N";
                         formData = $.extend({}, formData, { "title": formData.eventTitle, "startDate": formData.date + " " + formData.startTime, "endDate": formData.date + " " + formData.endTime });
-                        console.log(formData);
+                        //console.log(formData);
                         api.addCalendarEvent(formData, function (result) {
                             modalComplete(result);
                             if (result.Status) {
@@ -23,7 +23,8 @@
                                 event.description = formData.description;
                                 event.idlead = formData.idLead;
                                 event.isprivate = formData.isPrivate;
-                                event.calendarevent = result.Data.IdCalendarEvent;
+                                event.idevent = result.Data.IdCalendarEvent;
+                                event.eventstatus = 10; //default status - Scheduled
                                 source.push(event);
 
                                 if (callback) callback(source);

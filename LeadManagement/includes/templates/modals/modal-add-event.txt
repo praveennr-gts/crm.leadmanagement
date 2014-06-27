@@ -186,7 +186,8 @@
             <div class="modal-footer">
                 <button class="btn btn-default" data-dismiss="modal">Cancel</button>
                 <button class="btn btn-red btn-submit" data-submittype="delete">Delete</button>  
-               <button class="btn btn-blue btn-submit" >Submit</button>
+                <button class="btn btn-gray btn-submit" data-submittype="completed">Mark as Completed</button>  
+                <button class="btn btn-blue btn-submit" >Submit</button>
             </div>
         </div>
     </div>
