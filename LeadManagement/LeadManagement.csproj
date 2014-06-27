@@ -320,6 +320,7 @@
     <Content Include="Includes\js\libs\ckeditor\styles.js" />
     <Content Include="Includes\js\libs\mustache.js" />
     <Content Include="Includes\js\libs\require.js" />
+    <Content Include="Includes\js\modals\calendar-manager.js" />
     <Content Include="Includes\js\modals\drip-email-new.js" />
     <Content Include="Includes\js\modals\drip-email.js" />
     <Content Include="Includes\js\modals\filter-listings.js" />
