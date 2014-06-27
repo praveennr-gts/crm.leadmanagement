@@ -59,7 +59,7 @@
                     eventClick: function (event) {
                         console.log(event);
                         var title = event.title;
-                        var calendarevent = event.calendarevent;
+                        var calendarevent = event.id;
                         var description = $.trim(event.description) || "";
                         var date = $.fullCalendar.formatDate(event.start, "M/d/yyyy");
                         var startdate = $.fullCalendar.formatDate(event.start, "M/d/yyyy h:mm:ss TT");
