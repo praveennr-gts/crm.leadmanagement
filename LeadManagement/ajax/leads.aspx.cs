@@ -194,7 +194,7 @@ namespace LeadManagement.Includes.ajax
                             }
 
                             lead.Activities = LeadController.GetLeadActivities(lead.IdLead).ToArray();
-
+                            
                             //here we need to look up the IdAgent -> AgentName 
                             //TODO - refactor to create some global lookup
                             foreach (Activity act in lead.Activities)
@@ -211,6 +211,20 @@ namespace LeadManagement.Includes.ajax
 
                                 }
                             }
+
+                            //add calendar events associated with the lead - only for GTS
+
+                            if(curLoginUser.Configuration.GetBool("enableGTS"))
+                            {
+                                var list = curLoginUser.GetCalendarEvents().Where(C => C.IdLead == lead.IdLead).ToList();
+                                list.Sort(
+                                    new Comparison<CalendarEvent>(
+                                        (X, Y) =>
+                                        DateTime.Compare(Convert.ToDateTime(Y.StartDate), Convert.ToDateTime(X.StartDate))));
+                                lead.CalendarEvents = list.ToArray();
+                            }
+                            
+
                             returnValue = LeadManagementHelper.Serialize(lead);
                         }
                         else

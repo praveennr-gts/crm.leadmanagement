@@ -143,7 +143,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
             var idParentContact = api.getViewCache("leadContext").IdContact;
             var modal = UIManager.getModal(
                 'modal-contact',
-                { "Name": "", "Email": "", "Phone": "", "IdContactGroup": 0, "title": "Add Contact", "Tag":""},
+                { "Name": "", "Email": "", "Phone": "", "IdContactGroup": 0, "title": "Add Contact", "Tag": "" },
                 function (formData, modalComplete) {
                     var newContact = $("#contactDetails");
                     var info = getContactInfo(newContact);
@@ -331,11 +331,13 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
                             phoneDisplay = el.Phone;
                         }
                     }
-                    return $.extend({ }, el, { PhoneDisplay: phoneDisplay });
+                    return $.extend({}, el, { PhoneDisplay: phoneDisplay });
                 });
 
-
+                result.CalendarEventsCount = result.CalendarEvents.length;
+                result.showCalendarEvents = config.enableGTS;
                 if (result.Valid) {
+
                     result = $.extend({}, result, config,
                             { wrapped: function () {
                                 return function (text, render) {
@@ -352,8 +354,27 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
                                         return rendered;
                                     } else return text;
                                 };
-                            }
+                            },
+                                displayEventStatus: function () {
+                                    return function (text, render) {
+                                        var status = render(text);
+                                        if (status == 10) return "Scheduled";
+                                        if (status == 100) return "Completed";
+                                    };
+                                },
+                                showMarkAsCompleted: function () {
+                                    return function (text, render) {
+                                        var status = render(text);
+                                        if (status == 10) {
+                                            return "<button class='btn btn-blue completed'>Mark As Completed</button>";
+                                        } else {
+                                            return "";
+                                        }
+                                    };
+                                }
                             });
+
+
 
                     //console.log(result);
                     var leadhtml = UIManager.getTemplate({ path: "misc/", template: "lead", data: result });
@@ -366,6 +387,26 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
                         var leadChart = new leadchart(result, "#leadChart");
                         leadChart.drawChart();
                     }
+                    $("#dataLead").on("click", ".completed", function () {
+                        var ele = $(this).closest("tr");
+                        var idCalendarEvent = ele.data("id");
+                        
+                        var butContainer = ele.find("td:last");
+                        var statusDisplay = ele.find("td:nth-last-child(2)");
+
+                        //console.log(ele);
+                        //console.log(idCalendarEvent);
+                        //console.log(butContainer);
+                        //console.log(statusDisplay.html());
+                        
+
+                        api.markCalendarEventAsCompleted({ idevent: idCalendarEvent }, function (result) {
+                            UIManager.promptResult(result, "Mark calendar event as completed", function () {
+                                butContainer.html(""); //remove button from the td
+                                statusDisplay.html("Completed");
+                            });
+                        });
+                    });
 
                     $(".iButton-icons").iButton({
                         labelOn: "<i class='icon-table'></i>",
@@ -384,6 +425,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
                             }
                         }
                     });
+
 
                     if (result.Activities.length <= 10) {
                         $("#showall").closest("tr").hide();
@@ -484,7 +526,11 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
         },
 
         addEvent: function () {
-            calendarManager.addEvent();
+            calendarManager.addEvent(
+                $.proxy(this.loadLeadData, this),
+                { idLead: api.getViewCache("idLead") }
+            );
+
         }
     });
 });

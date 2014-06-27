@@ -78,6 +78,44 @@
 	</div>
 {{/allowChildContactsPerAccount}}  
 
+{{#showCalendarEvents}}
+<div class="box">
+    <div class="box-header">
+        <span class="title">Calendar Events</span>
+		<ul class="box-toolbar clearfix">
+           <li><span class="label label-green">{{CalendarEventsCount}}</span></li>
+		</ul>
+    </div>
+    <div class="box-content">
+       <div id="calendarEvents">
+            <table class="dataTable table-normal">
+                <thead>
+                    <tr>
+                        <th><div>Date</div></th>                                           
+                        <th><div>Title</div></th>
+                        <th><div>Description</div></th>
+                        <th><div>Status</div></th>
+						<th><div>Action</div></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{#CalendarEvents}}
+                    <tr class="datarow" data-id="{{IdCalendarEvent}}">
+                        <td><div>{{StartDate}}</div></td>                                           
+                        <td><div>{{Title}}</div></td>
+						<td><div>{{Description}}</div></td>
+                        <td><div>{{#displayEventStatus}}{{IdEventStatus}}{{/displayEventStatus}}</div></td>
+						<td>{{#showMarkAsCompleted}}{{IdEventStatus}}{{/showMarkAsCompleted}}</td>
+                    </tr>
+                    {{/CalendarEvents}}
+                </tbody>
+            </table>    
+        </div>
+    </div>  
+</div>
+{{/showCalendarEvents}}
+
+
 <!--Activity History -->
 <div class="box">
     <div class="box-header">
