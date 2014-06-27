@@ -223,7 +223,7 @@ namespace LeadManagement.Includes.ajax
                try
                {
                    SmtpClient smtpClient = MailUtility.GetSmtpClient(BaseConfiguration.SmtpPort, BaseConfiguration.SmtpHost);
-                   MailMessage mailMessage = MailUtility.GetMailMessage("leadmanagement@gabriels.net", 
+                   MailMessage mailMessage = MailUtility.GetMailMessage((curLoginUser.UserType == UserType.Agent)? curLoginUser.Email: "leadmanagement@gabriels.net", 
                                                                            contact.Email,
                                                                            From, 
                                                                            String.IsNullOrEmpty(Subject)? String.Format("Listings for {0} - {1}", contact.Name, DateTime.Now.ToShortDateString()):Subject,
