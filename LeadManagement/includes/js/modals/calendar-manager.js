@@ -26,7 +26,7 @@
                                 event.calendarevent = result.Data.IdCalendarEvent;
                                 source.push(event);
 
-                                if (callbak) callback(source);
+                                if (callback) callback(source);
                             }
                         });
                     }
