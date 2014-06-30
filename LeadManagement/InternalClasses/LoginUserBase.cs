@@ -654,11 +654,11 @@ namespace Gabriels.CRM.LeadManagement
         }
         public List<KeyValuePair<string, int>> GetLeadStatus()
         {
-            return LeadController.GetLeadStatus(IdAccount, IdAccountGroup);
+            return LeadController.GetLeadStatus(IdAccountGroup, IdAccount);
         }
         public List<KeyValuePair<string, int>> GetLeadType()
         {
-            return LeadController.GetLeadType(IdAccount, IdAccountGroup);
+            return LeadController.GetLeadType(IdAccountGroup, IdAccount);
         }
         public List<LatestLeadMessage> GetLatestLeadMessage(int RecordCount)
         {

@@ -226,7 +226,7 @@
         },
 
         loadLeadData: function () {
-            api.getLeadDetail(pi.getViewCache("idLead"),function (result) {
+            api.getLeadDetail(api.getViewCache("idLead"),function (result) {
                 api.setViewCache("leadContext",result);
                 if (result.LeadStatus) {
                     result.LeadStatus = getKeyByValue(api.getViewCache("LeadStatusLookup"), result.LeadStatus);
