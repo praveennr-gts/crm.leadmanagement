@@ -98,7 +98,8 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
 
             modal = UIManager.loadModal('modal-convert-customer', { "title": "Convert To Customer" }, {}, function (formData, modalComplete) {
                 api.updateLead(idLead,
-                    $.extend({ "LeadStatus": status,
+                    $.extend({
+                        "LeadStatus": status,
                         "LeadType": "10",
                         "Name": name,
                         "Email": email,
@@ -264,7 +265,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
         deleteLead: function () {
             modal = UIManager.loadModal('modal-delete-lead', { "title": "Delete Lead", idcontact: api.getViewCache("leadContext").IdContact }, {},
                 function (formData, modalComplete) {
-                    api.deleteLead($.extend({}, formData, { idlead: api.setViewCache("idLead") }), function (result) {
+                    api.deleteLead($.extend({}, formData, { idlead: api.getViewCache("idLead") }), function (result) {
                         modalComplete(result);
                         if (result.Status) {
                             //TODO: is it ok to use setTimeout in the view?
@@ -282,7 +283,6 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
 
             //save in cache and return - one sync call will be made to get leadstatus
             api.setViewCache("CustomerStatusLookup", api.getLeadStatus(2));
-
             UIManager.loadModal('modal-lead', { "title": "Edit Details", "leadstatus": api.getLeadStatus() });
 
         },
@@ -390,7 +390,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
                     $("#dataLead").on("click", ".completed", function () {
                         var ele = $(this).closest("tr");
                         var idCalendarEvent = ele.data("id");
-                        
+
                         var butContainer = ele.find("td:last");
                         var statusDisplay = ele.find("td:nth-last-child(2)");
 
@@ -398,7 +398,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
                         //console.log(idCalendarEvent);
                         //console.log(butContainer);
                         //console.log(statusDisplay.html());
-                        
+
 
                         api.markCalendarEventAsCompleted({ idevent: idCalendarEvent }, function (result) {
                             UIManager.promptResult(result, "Mark calendar event as completed", function () {
