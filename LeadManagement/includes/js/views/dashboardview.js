@@ -122,7 +122,7 @@ define(["uimanager", "api", "config", "backbone"], function (UIManager, api, con
                 result.sort(function (a, b) {
                     var x = new Date(a.StartDate);
                     var y = new Date(b.StartDate);
-                    return (x>=y) ? 1 : -1;
+                    return (x >= y) ? 1 : -1;
                 });
 
                 var eventsData = "";

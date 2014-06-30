@@ -366,7 +366,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
                                     return function (text, render) {
                                         var status = render(text);
                                         if (status == 10) {
-                                            return "<button class='btn btn-blue completed'>Mark As Completed</button>";
+                                            return "<button class='btn btn-gray completed'>Mark As Completed</button>";
                                         } else {
                                             return "";
                                         }
