@@ -25,10 +25,10 @@
 .navbar-inverse .navbar-nav > .open > a, .navbar-inverse .navbar-nav > .open > a:hover, .navbar-inverse .navbar-nav > .open > a:focus { background-color: transparent; }
 .navbar-inverse .navbar-nav .open .dropdown-menu > li > a { color: #C8C8C8; }
 
-.navbar-nav > li >. dropdown-menu { background: #0B3B76; font-size: 12px; }
-.navbar-nav > li > .dropdown-menu li a { color: #C8C8C8; text-shadow: none; }
-.navbar-nav > li > .dropdown-menu li a:hover, .navbar-nav > li > .dropdown-menu li a:focus { background: transparent; color: #FFF; }
-.navbar-nav > li > .dropdown-menu li.divider { background: #2E5374; margin: 5px 0; }
+.navbar-nav .dropdown .dropdown-menu { background: #0B3B76; font-size: 12px; }
+.navbar-nav .dropdown .dropdown-menu li a { color: #C8C8C8; text-shadow: none; }
+.navbar-nav .dropdown .dropdown-menu li a:hover, .navbar-nav > li > .dropdown-menu li a:focus { background: transparent; color: #FFF; }
+.navbar-nav .dropdown .dropdown-menu li.divider { background: #2E5374; margin: 5px 0; }
 
 .navbar-collapse .dropdown-menu li a { background: transparent; }
 
