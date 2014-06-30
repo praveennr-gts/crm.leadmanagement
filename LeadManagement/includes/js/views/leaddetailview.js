@@ -383,22 +383,15 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
                     UIManager.loadModal('modal-add-contact', { "title": "Add To PhoneBook", "name": api.getViewCache("leadContext").Name, "phone": api.getViewCache("leadContext").Phone, "email": api.getViewCache("leadContext").Email });
 
                     /* draw lead activity chart */
-                    if ($("#leadChart").length > 0) {
-                        var leadChart = new leadchart(result, "#leadChart");
-                        leadChart.drawChart();
-                    }
+                    var leadChart = new leadchart(result, "#leadChart");
+                    leadChart.drawChart();
+
                     $("#dataLead").on("click", ".completed", function () {
                         var ele = $(this).closest("tr");
                         var idCalendarEvent = ele.data("id");
 
                         var butContainer = ele.find("td:last");
                         var statusDisplay = ele.find("td:nth-last-child(2)");
-
-                        //console.log(ele);
-                        //console.log(idCalendarEvent);
-                        //console.log(butContainer);
-                        //console.log(statusDisplay.html());
-
 
                         api.markCalendarEventAsCompleted({ idevent: idCalendarEvent }, function (result) {
                             UIManager.promptResult(result, "Mark calendar event as completed", function () {

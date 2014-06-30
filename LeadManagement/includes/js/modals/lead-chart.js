@@ -61,8 +61,8 @@
         };
 
         function drawSvg() {
-            width = parseInt(container.style('width').replace('px', ''), 10);
-            height = parseInt(container.style('height').replace('px', ''), 10);
+            width = parseInt(container.style('width').replace('px', ''), 10) || 100;
+            height = parseInt(container.style('height').replace('px', ''), 10) || 135;
 
             timeline = d3.time.scale().range([0, (width - defaults.marginLeft - defaults.marginRight)]);
 
@@ -231,10 +231,10 @@
         }
 
         function resize(data) {
-            svg.remove();
+            if (svg) { svg.remove(); }
             drawSvg();
             draw();
-            setData(data);
+            setData(data);            
         }
 
     };
