@@ -130,7 +130,7 @@
     </div>
 </div>
 
-<div class="container" id="dataLead"></div><!--end container-->
+<div id="dataLead"></div><!--end container-->
 
 {{=<% %>=}}
     <script type="text/mustache-template" id="tpl_phone">
