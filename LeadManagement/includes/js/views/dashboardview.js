@@ -109,12 +109,22 @@ define(["uimanager", "api", "config", "backbone"], function (UIManager, api, con
             api.getCalendarEvents({}, function (result) {
                 var today = new Date();
                 today.setHours(0, 0, 0, 0);
+
                 result = result.filter(function (evt) {
                     return (new Date(evt.StartDate)).getTime() >= today.getTime();
                 });
-                result.sort(function (a, b) {
-                    return a.StartDate > b.StartDate;
+
+                // Display only Scheduled Event;
+                result = result.filter(function (evt) {
+                    return (evt.IdEventStatus == 10);
                 });
+
+                result.sort(function (a, b) {
+                    var x = new Date(a.StartDate);
+                    var y = new Date(b.StartDate);
+                    return (x>=y) ? 1 : -1;
+                });
+
                 var eventsData = "";
                 if (result.length > 0) {
                     var context = {

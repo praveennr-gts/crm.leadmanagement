@@ -221,7 +221,7 @@
             //save in cache and return - one sync call will be made to get leadstatus
             api.setViewCache("LeadStatusLookup", api.getLeadStatus(2));
 
-            UIManager.loadModal('modal-lead', { "title": "Edit Details", "leadstatus": api.getViewCache("LeadStatusLookup"), "hideLeadType": true });
+            UIManager.loadModal('modal-lead', { "title": "Edit Details", "leadstatus": api.getViewCache("LeadStatusLookup")});
 
         },
 

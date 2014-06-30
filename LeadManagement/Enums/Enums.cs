@@ -41,7 +41,8 @@
     public enum LeadType
     {
         Undefined = 0,
-        Web = 10
+        Web = 10,
+        CHecht = 20
     }
 
     public enum EntryType

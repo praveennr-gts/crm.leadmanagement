@@ -55,19 +55,15 @@
                                 </div>
                             </div>
                         </div>
-                        {{#hideLeadType}}
-							<input type="hidden" value="10" name="LeadType" />
-                        {{/hideLeadType}}
-						{{^hideLeadType}}
                         <div class="col-lg-6">     
                             <div class="form-group">
                                 <label>Lead Type:</label>
                                 <select class="uniform" name="LeadType">
                                     <option value="10">Web</option>
+									<option value="20">C.Hecht</option>
                                 </select>
                             </div>          
                         </div>
-						{{/hideLeadType}}
                     </div>
                   
                   <div class ="row">

@@ -259,7 +259,7 @@
             api.getAgents(function (agents) {
                 UIManager.loadModal('modal-reassign', { "title": "Reassign Leads", "agents": agents });
             });
-            UIManager.loadModal('modal-lead', { "title": "Add Customer", "leadstatus": api.getLeadStatus(2), "hideLeadType": true });
+            UIManager.loadModal('modal-lead', { "title": "Add Customer", "leadstatus": api.getLeadStatus(2)});
         },
 
         makeCall: function (e) {
