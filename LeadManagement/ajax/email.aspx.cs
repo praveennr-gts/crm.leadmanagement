@@ -102,8 +102,24 @@ namespace LeadManagement.Includes.ajax
                         {
                             // Assume only these tokens are available
                             string name = (recipients.Count == 0) ? "John Smith" : recipients[0].Name;
-                            renderData.Add("ContactName", name);
-                            message =    Nustache.Core.Render.StringToString(message, renderData);
+
+                            Dictionary<string, object> recipientData = new Dictionary<string, object>
+                                                               {
+                                                                   {"ContactName", name},
+                                                                   {
+                                                                       "ContactFirstName",
+                                                                       name.Contains(" ")
+                                                                           ? name.Split(' ')[0]
+                                                                           : name
+                                                                       }
+                                                               };
+
+                            foreach (var item in renderData.Where(X => !recipientData.ContainsKey(X.Key)))
+                                recipientData.Add(item.Key, item.Value);
+
+                            message = Nustache.Core.Render.StringToString(message, recipientData);
+
+
                             Dictionary<string, object> headerPreview = new Dictionary<string, object>();
                             headerPreview.Add("To", (recipients.Count == 0) ? "someone@somewhere.com" : recipients[0].Email);
                             headerPreview.Add("ToName", name);
