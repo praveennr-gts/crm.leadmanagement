@@ -435,7 +435,31 @@ namespace Gabriels.CRM.LeadManagement
             return false;
             
         }
-       public static bool AddLeadActivity(int IdLead, int ActivityType,string IdAgent,string IdRecord,string Comments, int IdContact)
+       public static bool AddContactActivity(int IdLeadContact, int ActivityType, string Comments)
+        {
+            List<SqlParameter> parameters = new List<SqlParameter>
+                                        {
+                                            new SqlParameter("@IdLeadContact", IdLeadContact),
+                                            new SqlParameter("@IdContact", IdLeadContact),
+                                            new SqlParameter("@ActivityType ", ActivityType),
+                                            new SqlParameter("@IdRecord ", "" ),
+                                            new SqlParameter("@IdAgent", "" ),
+                                            new SqlParameter("@Comments", Comments)
+                                        };
+            try
+            {
+                int RowsAffected = 0;
+                DbHelperSQL.RunProcedure("usp_CRM_AppendLeadActivity", parameters.ToArray(), out RowsAffected);
+                return (RowsAffected > 0);
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("AddLeadActivity By ContactId {0}", IdLeadContact), ex));
+            }
+            return false;
+     }
+
+      public static bool AddLeadActivity(int IdLead, int ActivityType,string IdAgent,string IdRecord,string Comments, int IdContact)
         {
           List<SqlParameter> parameters = new List<SqlParameter>
                                         {

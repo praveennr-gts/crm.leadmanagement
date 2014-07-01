@@ -70,7 +70,7 @@ namespace LeadManagement.Includes.ajax
                         string message = String.IsNullOrEmpty(ActionParameters.GetString("body"))
                                              ? ""
                                              : ActionParameters.GetString("body");
-                        string templateName = "";
+                        string templateName = "[Blank]";
                         string subject = ActionParameters.GetString("Subject");
                         string cc = ActionParameters.GetString("DefaultCC");
                         string bcc = ActionParameters.GetString("DefaultBCC");
@@ -83,7 +83,7 @@ namespace LeadManagement.Includes.ajax
                         
                         if (dbtemplate != null)
                         {
-                            templateName = String.Format("{0}-{1}", "Customized", dbtemplate.Name);
+                            templateName = dbtemplate.Name;
                             message = String.IsNullOrEmpty(message) ? dbtemplate.Body : message;
                             subject = String.IsNullOrEmpty(subject)
                                       ? dbtemplate.Subject
@@ -93,10 +93,11 @@ namespace LeadManagement.Includes.ajax
                         }     
                   
 
-                        string activityComments = String.Format("Template:{0} -- Listings:{1} -- Message: {2}",
+                        string activityComments = String.Format("Template: [{0}]{1}",
                                                                     templateName,
-                                                                    ActionParameters.GetString("idlistings"),
-                                                                    ActionParameters.GetString("body"));
+                                                                    String.IsNullOrEmpty(ActionParameters.GetString("idlistings"))?
+                                                                    "" : String.Format(" --- Listings: [{0}]", ActionParameters.GetString("idlistings"))
+                                                                    );
 
                         if(Action == PageAction.PreviewEmailTemplate)
                         {
@@ -137,11 +138,11 @@ namespace LeadManagement.Includes.ajax
                         {
                             if (BaseConfiguration.SQLMailQueueEnabled)
                             {
-                                PushEmailQueue(message, renderData, recipients, from, subject, cc, bcc);
+                                PushEmailQueue(message, renderData, recipients, from, subject, cc, bcc, activityComments);
                             }
                             else
                             {
-                                SendEmail(message, renderData, recipients, from, subject, cc, bcc);
+                                SendEmail(message, renderData, recipients, from, subject, cc, bcc, activityComments);
                             }
                         }
                         
@@ -192,7 +193,7 @@ namespace LeadManagement.Includes.ajax
             return recipients;
         }
 
-        private void PushEmailQueue(string Message, Dictionary<string, object> RenderData, IEnumerable<Recipient> Recipients, String From, string Subject, string CC, string BCC)
+        private void PushEmailQueue(string Message, Dictionary<string, object> RenderData, IEnumerable<Recipient> Recipients, String From, string Subject, string CC, string BCC, string activityComments)
         {
             foreach (Recipient contact in Recipients)
             {
@@ -226,11 +227,15 @@ namespace LeadManagement.Includes.ajax
                 {
                     int rowsAffected = 0;
                     DbHelperSQL.RunProcedure("usp_Utility_PushEmailQueue", parameters, out rowsAffected);
+
                 }
                 catch (Exception ex)
                 {
-                    ExceptionLogger.LogException(new CRMException(String.Format("QueueEmail Contact {0}}", contact.Id), ex));
+                    ExceptionLogger.LogException(new CRMException(String.Format("QueueEmail Contact {0}", contact.Id), ex));
                 }
+
+                LeadController.AddContactActivity(contact.Id, (int)ActivityType.EmailSent, activityComments);
+
 
             }
 
@@ -238,7 +243,14 @@ namespace LeadManagement.Includes.ajax
             Response.Write(LeadManagementHelper.Serialize(result));
         }
 
-       private void SendEmail(string Message, Dictionary<string, object> RenderData,IEnumerable<Recipient> Recipients, String From, string Subject, string CC, string BCC)
+       private void SendEmail(string Message, 
+            Dictionary<string, object> RenderData,
+            IEnumerable<Recipient> Recipients, 
+            String From, 
+            string Subject, 
+            string CC, 
+            string BCC, 
+            string activityComments)
        {
            bool status = true;
            
@@ -279,10 +291,7 @@ namespace LeadManagement.Includes.ajax
                                                                            CC:CC,
                                                                            DisplayNameFrom: curLoginUser.Name);
                    smtpClient.Send(mailMessage);
-                   //if(AddActivity)
-                   //{
-                   //    LeadController.AddLeadActivity(contact.Id, (int)ActivityType.EmailSent, curLoginUser.IdUser, "", ActivityComments, -1);
-                   //}
+                   LeadController.AddContactActivity(contact.Id, (int)ActivityType.EmailSent, activityComments);
                    
                }
                catch (Exception ex)
