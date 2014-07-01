@@ -118,7 +118,9 @@
                     <div class="dropdown-menu"> 
                     <div class="arrow"></div>
                     <ul>
+                        {{#enableGTS}}
                         <li class="show-browser"><a href="javascript:void(0);" class="activity" data-type='1'><i class="icon-hand-right"></i>Reassgin</a></li>
+                        {{/enableGTS}}
                         <li><a href="javascript:void(0);" id="btn_delete" data-type='40'><i class="icon-remove-sign"></i>Delete Lead</a></li>
                         {{#enableGTS}}
                         <li><a href="javascript:void(0);" id="btn_toCustomer"><i class="icon-globe"></i>Convert To Customer</a></li>
