@@ -18,6 +18,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
             this.loadLeadData();
 
             //init Add Event Modal
+            //@Yan, TODO: Move this init function into module init, refactor this page and calendarmanager page.
             var startDate = getTodayDate("yyyy-mm-dd");
 
             api.getLeads({ "mode": 0 }, function (result) {

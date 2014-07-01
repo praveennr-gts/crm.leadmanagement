@@ -1,13 +1,12 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Data.SqlClient;
+using System.Diagnostics;
 using System.Net;
 using System.Net.Mail;
-using System.Web;
 using Gabriels.CRM.LeadCore.Exceptions;
 using Gabriels.CRM.LeadCore.Utilities;
 using Gabriels.CRM.LeadManagement;
-using Nustache.Core;
 using System.Linq;
 using Template = Gabriels.CRM.LeadManagement.Template;
 
@@ -68,11 +67,9 @@ namespace LeadManagement.Includes.ajax
                         renderData.Add("OfficePhone", curLoginUser.OfficePhone);
                         renderData.Add("PhotoUrl", curLoginUser.PhotoUrl);
 
-                        
-
-                        string message = !String.IsNullOrEmpty( ActionParameters.GetString("body"))? 
-                            Nustache.Core.Render.StringToString(ActionParameters.GetString("body"), renderData):
-                            ""; 
+                        string message = String.IsNullOrEmpty(ActionParameters.GetString("body"))
+                                             ? ""
+                                             : ActionParameters.GetString("body");
                         string templateName = "";
                         string subject = ActionParameters.GetString("Subject");
                         string cc = ActionParameters.GetString("DefaultCC");
@@ -87,7 +84,7 @@ namespace LeadManagement.Includes.ajax
                         if (dbtemplate != null)
                         {
                             templateName = String.Format("{0}-{1}", "Customized", dbtemplate.Name);
-                            message = String.IsNullOrEmpty(message)? Nustache.Core.Render.StringToString(dbtemplate.Body, renderData): message;
+                            message = String.IsNullOrEmpty(message) ? dbtemplate.Body : message;
                             subject = String.IsNullOrEmpty(subject)
                                       ? dbtemplate.Subject
                                       : subject;
@@ -105,12 +102,8 @@ namespace LeadManagement.Includes.ajax
                         {
                             // Assume only these tokens are available
                             string name = (recipients.Count == 0) ? "John Smith" : recipients[0].Name;
-                           
-                            message = message.Replace("{{ContactName}}", name);
-                            //subject = String.IsNullOrEmpty(subject)
-                            //    ? String.Format("Listings for {0} - {1}", name, DateTime.Now.ToShortDateString())
-                            //    : subject;
-
+                            renderData.Add("ContactName", name);
+                            message =    Nustache.Core.Render.StringToString(message, renderData);
                             Dictionary<string, object> headerPreview = new Dictionary<string, object>();
                             headerPreview.Add("To", (recipients.Count == 0) ? "someone@somewhere.com" : recipients[0].Email);
                             headerPreview.Add("ToName", name);
@@ -128,11 +121,11 @@ namespace LeadManagement.Includes.ajax
                         {
                             if (BaseConfiguration.SQLMailQueueEnabled)
                             {
-                                PushEmailQueue(message, recipients, from, subject, cc, bcc);
+                                PushEmailQueue(message, renderData, recipients, from, subject, cc, bcc);
                             }
                             else
                             {
-                                SendEmail(message, recipients, from, subject, cc, bcc);
+                                SendEmail(message, renderData, recipients, from, subject, cc, bcc);
                             }
                         }
                         
@@ -183,11 +176,18 @@ namespace LeadManagement.Includes.ajax
             return recipients;
         }
 
-        private void PushEmailQueue(string Message, IEnumerable<Recipient> Recipients, String From, string Subject, string CC, string BCC)
+        private void PushEmailQueue(string Message, Dictionary<string, object> RenderData, IEnumerable<Recipient> Recipients, String From, string Subject, string CC, string BCC)
         {
             foreach (Recipient contact in Recipients)
             {
- 
+                object val;
+                if (RenderData.TryGetValue("ContactName", out val))
+                    RenderData["ContactName"] = contact.Name;
+                else
+                    RenderData.Add("ContactName", contact.Name);
+
+
+                string Body = Nustache.Core.Render.StringToString(Message, RenderData);
                 SqlParameter[] parameters = new SqlParameter[]
                                             {
                                                 new SqlParameter("@ReplyToAddress", (curLoginUser.UserType == UserType.Agent)? curLoginUser.Email: "leadmanagement@gabriels.net"),
@@ -196,7 +196,7 @@ namespace LeadManagement.Includes.ajax
                                                 new SqlParameter("@FromAddress", String.Format("{0} <{1}>", curLoginUser.Name, From) ),
                                                 new SqlParameter("@BCCAddress", BCC),
                                                 new SqlParameter("@Subject", String.IsNullOrEmpty(Subject)? String.Format("Listings for {0} - {1}", contact.Name, DateTime.Now.ToShortDateString()):Subject),
-                                                new SqlParameter("@Body", Message.Replace("{{ContactName}}", contact.Name))
+                                                new SqlParameter("@Body",Body)
                                             };
                 try
                 {
@@ -214,12 +214,25 @@ namespace LeadManagement.Includes.ajax
             Response.Write(LeadManagementHelper.Serialize(result));
         }
 
-        private void SendEmail(string Message, IEnumerable<Recipient> Recipients, String From, string Subject, string CC, string BCC)
+       private void SendEmail(string Message, Dictionary<string, object> RenderData,IEnumerable<Recipient> Recipients, String From, string Subject, string CC, string BCC)
        {
            bool status = true;
            
            foreach (Recipient contact in Recipients)
            {
+               //var watch = Stopwatch.StartNew();
+
+                   object val;
+                   if (RenderData.TryGetValue("ContactName", out val))
+                       RenderData["ContactName"] = contact.Name;
+                   else
+                       RenderData.Add("ContactName", contact.Name);
+
+                   string Body = Nustache.Core.Render.StringToString(Message, RenderData);
+
+               //watch.Stop();
+               //ExceptionLogger.LogException(new CRMException(string.Format("render template for {0} - [{1}] ", contact.Name, watch.ElapsedMilliseconds)));
+               
                try
                {
                    SmtpClient smtpClient = MailUtility.GetSmtpClient(BaseConfiguration.SmtpPort, BaseConfiguration.SmtpHost);
@@ -227,7 +240,7 @@ namespace LeadManagement.Includes.ajax
                                                                            contact.Email,
                                                                            From, 
                                                                            String.IsNullOrEmpty(Subject)? String.Format("Listings for {0} - {1}", contact.Name, DateTime.Now.ToShortDateString()):Subject,
-                                                                           Message.Replace("{{ContactName}}", contact.Name),
+                                                                           Body,
                                                                            contact.Name, 
                                                                            LocalTestEmail:BaseConfiguration.LocalTestEmail,
                                                                            BCC:BCC,
@@ -245,9 +258,12 @@ namespace LeadManagement.Includes.ajax
                    ExceptionLogger.LogException(new CRMException(string.Format("CMA Send Email Exception for lead or contact {0}", contact.Id), ex));
                    status = false;
                }
+
+              
            }
-           ProcessActionResult result = new ProcessActionResult() {Status = status};
-           Response.Write(LeadManagementHelper.Serialize( result));
+           ProcessActionResult result = new ProcessActionResult() { Status = status };
+           Response.Write(LeadManagementHelper.Serialize(result));
+        
        }
 
     }
