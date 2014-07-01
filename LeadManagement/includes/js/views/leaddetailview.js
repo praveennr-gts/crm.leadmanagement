@@ -13,6 +13,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
 
         render: function (options) {
             this.$el.html(UIManager.getTemplate({ template: "leaddetail", data: options }));
+            if (options.UserDetail.UserType == "Agent") $(".activity[data-type='1']").hide();
             UIManager.formatView(this);
             this.loadLeadData();
 
