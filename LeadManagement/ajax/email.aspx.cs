@@ -180,14 +180,22 @@ namespace LeadManagement.Includes.ajax
         {
             foreach (Recipient contact in Recipients)
             {
-                object val;
-                if (RenderData.TryGetValue("ContactName", out val))
-                    RenderData["ContactName"] = contact.Name;
-                else
-                    RenderData.Add("ContactName", contact.Name);
+                Dictionary<string, object> recipientData = new Dictionary<string, object>
+                                                               {
+                                                                   {"ContactName", contact.Name},
+                                                                   {
+                                                                       "ContactFirstName",
+                                                                       contact.Name.Contains(" ")
+                                                                           ? contact.Name.Split(' ')[0]
+                                                                           : contact.Name
+                                                                       }
+                                                               };
 
+                foreach (var item in RenderData.Where(X => !recipientData.ContainsKey(X.Key)))
+                    recipientData.Add(item.Key, item.Value);
 
-                string Body = Nustache.Core.Render.StringToString(Message, RenderData);
+                string body = Nustache.Core.Render.StringToString(Message, recipientData);
+               
                 SqlParameter[] parameters = new SqlParameter[]
                                             {
                                                 new SqlParameter("@ReplyToAddress", (curLoginUser.UserType == UserType.Agent)? curLoginUser.Email: "leadmanagement@gabriels.net"),
@@ -196,7 +204,7 @@ namespace LeadManagement.Includes.ajax
                                                 new SqlParameter("@FromAddress", String.Format("{0} <{1}>", curLoginUser.Name, From) ),
                                                 new SqlParameter("@BCCAddress", BCC),
                                                 new SqlParameter("@Subject", String.IsNullOrEmpty(Subject)? String.Format("Listings for {0} - {1}", contact.Name, DateTime.Now.ToShortDateString()):Subject),
-                                                new SqlParameter("@Body",Body)
+                                                new SqlParameter("@Body",body)
                                             };
                 try
                 {
@@ -218,17 +226,25 @@ namespace LeadManagement.Includes.ajax
        {
            bool status = true;
            
+           
            foreach (Recipient contact in Recipients)
            {
                //var watch = Stopwatch.StartNew();
+               Dictionary<string, object> recipientData = new Dictionary<string, object>
+                                                              {
+                                                                  {"ContactName", contact.Name},
+                                                                  {
+                                                                      "ContactFirstName",
+                                                                      contact.Name.Contains(" ")
+                                                                          ? contact.Name.Split(' ')[0]
+                                                                          : contact.Name
+                                                                      }
+                                                              };
 
-                   object val;
-                   if (RenderData.TryGetValue("ContactName", out val))
-                       RenderData["ContactName"] = contact.Name;
-                   else
-                       RenderData.Add("ContactName", contact.Name);
+               foreach (var item in RenderData.Where(X => !recipientData.ContainsKey(X.Key)))
+                   recipientData.Add(item.Key, item.Value);
 
-                   string Body = Nustache.Core.Render.StringToString(Message, RenderData);
+               string body = Nustache.Core.Render.StringToString(Message, recipientData);
 
                //watch.Stop();
                //ExceptionLogger.LogException(new CRMException(string.Format("render template for {0} - [{1}] ", contact.Name, watch.ElapsedMilliseconds)));
@@ -240,7 +256,7 @@ namespace LeadManagement.Includes.ajax
                                                                            contact.Email,
                                                                            From, 
                                                                            String.IsNullOrEmpty(Subject)? String.Format("Listings for {0} - {1}", contact.Name, DateTime.Now.ToShortDateString()):Subject,
-                                                                           Body,
+                                                                           body,
                                                                            contact.Name, 
                                                                            LocalTestEmail:BaseConfiguration.LocalTestEmail,
                                                                            BCC:BCC,
