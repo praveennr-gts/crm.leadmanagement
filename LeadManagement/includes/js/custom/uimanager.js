@@ -145,10 +145,6 @@
             if (name == ($(this).data("ref") + "view")) $(this).addClass("active");
         });
 
-        if (name == "calendarmanagerview") {
-            $("#Calendars").removeClass("active");
-        }
-
         UIManager.subview = view;
     };
 
