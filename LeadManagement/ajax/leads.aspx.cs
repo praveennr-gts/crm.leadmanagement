@@ -214,7 +214,7 @@ namespace LeadManagement.Includes.ajax
 
                             //add calendar events associated with the lead - only for GTS
 
-                            if(curLoginUser.Configuration.GetBool("enableGTS"))
+                            if (curLoginUser.Configuration.GetBool("enableGTS"))
                             {
                                 var list = curLoginUser.GetCalendarEvents().Where(C => C.IdLead == lead.IdLead).ToList();
                                 list.Sort(
@@ -223,7 +223,10 @@ namespace LeadManagement.Includes.ajax
                                         DateTime.Compare(Convert.ToDateTime(Y.StartDate), Convert.ToDateTime(X.StartDate))));
                                 lead.CalendarEvents = list.ToArray();
                             }
-                            
+                            else
+                            {
+                                lead.CalendarEvents = new CalendarEvent[0];
+                            }                            
 
                             returnValue = LeadManagementHelper.Serialize(lead);
                         }
