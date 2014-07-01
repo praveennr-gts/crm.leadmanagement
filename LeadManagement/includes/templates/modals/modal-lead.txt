@@ -59,8 +59,9 @@
                             <div class="form-group">
                                 <label>Lead Type:</label>
                                 <select class="uniform" name="LeadType">
-                                    <option value="10">Web</option>
-									<option value="20">C.Hecht</option>
+                                    {{#leadtype}}
+                                    <option value="{{Value}}">{{Key}}</option>
+                                    {{/leadtype}}
                                 </select>
                             </div>          
                         </div>

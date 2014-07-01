@@ -228,7 +228,7 @@ define(["mustache", "uimanager", "api", "config", "backbone"], function (Mustach
                     $("#lbl_count").html(display.length);
                 }
             });
-            UIManager.loadModal('modal-lead', { "title": "Add Lead", "leadstatus": api.getLeadStatus() });
+            UIManager.loadModal('modal-lead', { "title": "Add Lead", "leadstatus": api.getLeadStatus(), "leadtype": api.getLeadType() });
 
             $("#myLeads .table-header").append('<div id="tableFilter" class="clearfix"><label>Search:</label><input type="text" /></div>');
             $("#myLeads .table-header").append('<div id="leadStatus" class="clearfix"><label>Status:</label></div>').addClass("clearfix");
@@ -544,7 +544,7 @@ define(["mustache", "uimanager", "api", "config", "backbone"], function (Mustach
             api.getAgents(function (agents) {
                 UIManager.loadModal('modal-reassign', { "title": "Reassign Leads", "agents": agents });
             });
-            UIManager.loadModal('modal-lead', { "title": "Add Lead", "leadstatus": api.getLeadStatus() });
+            UIManager.loadModal('modal-lead', { "title": "Add Lead", "leadstatus": api.getLeadStatus(), "leadtype": api.getLeadType() });
         },
         makeCall: function (e) {
             var phone = $(e.currentTarget).data("phone");
@@ -619,7 +619,7 @@ define(["mustache", "uimanager", "api", "config", "backbone"], function (Mustach
             var myTable = $("#myLeads table").DataTable();
             var modal = UIManager.getModal(
                     'modal-lead',
-                    { "Name": "", "Email": "", "Phone": "", "Comments": "", "LastActive": getTodayDate(), "LeadStatus": api.getLeadStatus()[0].Value },
+                    { "Name": "", "Email": "", "Phone": "", "Comments": "", "LastActive": getTodayDate(), "LeadStatus": api.getLeadStatus()[0].Value, "LeadType":api.getLeadType()[0].Value },
                     function (formData, modalComplete) {
                         api.createLead(formData, function (result) {
                             modalComplete(result);

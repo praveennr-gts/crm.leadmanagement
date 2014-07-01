@@ -397,7 +397,7 @@ namespace Gabriels.CRM.LeadManagement
                     #endregion
                     #region Case CreateLead - No IdUser is passed for Broker
                     case PageAction.CreateLead:
-                        int idLead = LeadController.CreateLead(IdAccount, IdAccountGroup, Parameters.GetString("name"), Parameters.GetString("email"), Parameters.GetString("phone"), (UserType == UserType.Agent) ? IdUser : "", Parameters.GetString("comments"), Parameters.GetString("leadstatus"), Parameters.GetString("leadtype"));
+                        int idLead = LeadController.CreateLead(IdAccount, IdAccountGroup, Parameters.GetString("name"), Parameters.GetString("email"), Parameters.GetString("phone"), (UserType == UserType.Agent) ? IdUser : "", Parameters.GetString("comments"), Parameters.GetInt("leadstatus"), Parameters.GetInt("leadtype"));
                         if (idLead > 0)
                         {
                             status = true;
@@ -407,7 +407,7 @@ namespace Gabriels.CRM.LeadManagement
                     #endregion
                     #region Case Update
                     case PageAction.Update:
-                        status = LeadController.UpdateLead(Parameters.GetInt("idlead"), Parameters.GetString("name"), Parameters.GetString("email"), Parameters.GetString("phone"), Parameters.GetString("comments"), Parameters.GetString("leadstatus"), Parameters.GetString("leadtype"));
+                        status = LeadController.UpdateLead(Parameters.GetInt("idlead"), Parameters.GetString("name"), Parameters.GetString("email"), Parameters.GetString("phone"), Parameters.GetString("comments"), Parameters.GetInt("leadstatus"), Parameters.GetInt("leadtype"));
                         message = (status) ? "" : "Error Editing Lead";
                         return new ProcessActionResult() { Status = status, Message = message, Data = GetLead(Parameters.GetInt("idlead")) };
                     #endregion

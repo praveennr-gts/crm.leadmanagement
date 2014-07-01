@@ -220,8 +220,7 @@
 
             //save in cache and return - one sync call will be made to get leadstatus
             api.setViewCache("LeadStatusLookup", api.getLeadStatus(2));
-
-            UIManager.loadModal('modal-lead', { "title": "Edit Details", "leadstatus": api.getViewCache("LeadStatusLookup")});
+            UIManager.loadModal('modal-lead', { "title": "Edit Details", "leadstatus": api.getViewCache("LeadStatusLookup"), "leadtype": api.getLeadType()});
 
         },
 
@@ -332,11 +331,11 @@
             var phone = api.getViewCache("leadContext").Phone;
             var lastActive = api.getViewCache("leadContext").LastActive;
             var leadStatus = getValueByKey(api.getViewCache("LeadStatusLookup"), api.getViewCache("leadContext").LeadStatus);
-            //console.log("leadstatus : " + leadStatus);
+            var leadType = getValueByKey(api.getViewCache("LeadTypeLookup"), api.getViewCache("leadContext").LeadType);
             var loadLeadData = $.proxy(this.loadLeadData, this);
             var modal = UIManager.getModal(
                     'modal-lead',
-                    { "Name": name, "Email": email, "Phone": phone, "Comments": "", "LastActive": lastActive, "LeadStatus": leadStatus },
+                    { "Name": name, "Email": email, "Phone": phone, "Comments": "", "LastActive": lastActive, "LeadStatus": leadStatus, "LeadType": leadType },
                     function (formData, modalComplete) {
                         api.updateLead(me.idLead, formData, function (result) {
                             modalComplete(result);

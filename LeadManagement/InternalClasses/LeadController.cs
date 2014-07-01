@@ -306,25 +306,8 @@ namespace Gabriels.CRM.LeadManagement
        }
        #endregion
 
-       public static bool UpdateLead(int IdLead, string Name, string Email, string Phone, string Comments, string LStatus, string LType)
+       public static bool UpdateLead(int IdLead, string Name, string Email, string Phone, string Comments, int LStatus, int LType)
        {
-           //validate status and type - not sure
-           Status leadStatus = Status.Undefined;
-           LeadType leadType = LeadType.Undefined;
-           try
-           {
-               leadStatus = (Status)Enum.Parse(typeof(Status), LStatus, true);
-               leadType = (LeadType)Enum.Parse(typeof(LeadType), LType, true);
-           }
-           catch (Exception ex)
-           {
-               //we do nothing here
-           }
-           if (leadStatus == Status.Undefined || leadType == LeadManagement.LeadType.Undefined)
-           {
-               return false;
-           }
-
            SqlParameter[] parameters = new SqlParameter[]
                                         {
                                             new SqlParameter("@IdLead", IdLead),
@@ -332,8 +315,8 @@ namespace Gabriels.CRM.LeadManagement
                                             new SqlParameter("@Email", Email),
                                             new SqlParameter("@Phone", Phone),
                                             new SqlParameter("@Comments", Comments),
-                                            new SqlParameter("@IdLeadStatus", (int)leadStatus),
-                                            new SqlParameter("@IdLeadType", (int)leadType)
+                                            new SqlParameter("@IdLeadStatus", LStatus),
+                                            new SqlParameter("@IdLeadType", LType)
                                         };
            try
            {
@@ -367,26 +350,9 @@ namespace Gabriels.CRM.LeadManagement
            return false;
        }
 
-       public static int CreateLead(int IdAccount, int IdAccountGroup, string Name, string Email, string Phone, string IdAgent, string Comments, string LStatus, string LType)
+       public static int CreateLead(int IdAccount, int IdAccountGroup, string Name, string Email, string Phone, string IdAgent, string Comments, int LStatus, int LType)
        {
-           Status leadStatus = Status.Undefined;
-           LeadType leadType = LeadType.Undefined;
            int idLead = -1;
-
-           try
-           {
-               leadStatus = (Status)Enum.Parse(typeof(Status), LStatus, true);
-               leadType = (LeadType)Enum.Parse(typeof(LeadType), LType, true);
-           }
-           catch (Exception ex)
-           {
-               //we do nothing here
-           }
-           if (leadStatus == Status.Undefined || leadType == LeadType.Undefined)
-           {
-               return idLead;
-           }
-
            SqlParameter[] parameters = new SqlParameter[]
                                         {
                                             new SqlParameter("@IdAccount", IdAccount),
@@ -396,8 +362,8 @@ namespace Gabriels.CRM.LeadManagement
                                             new SqlParameter("@Phone", Phone),
                                             new SqlParameter("@IdAgent", IdAgent),
                                             new SqlParameter("@Comments", Comments),
-                                            new SqlParameter("@IdLeadStatus", (int)leadStatus),
-                                            new SqlParameter("@IdLeadType", (int)leadType)
+                                            new SqlParameter("@IdLeadStatus", LStatus),
+                                            new SqlParameter("@IdLeadType", LType)
                                         };
            try
            {

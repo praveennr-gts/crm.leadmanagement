@@ -25,26 +25,6 @@
         Customized = 20
     }
 
-    public enum Status
-    {
-        Undefined = 0,
-        New = 10,
-        Pending = 20,
-        Future = 30, 
-        Active = 40,
-        Closed = 50,
-        Removed = 100,
-        ActiveCustomer = 1000,
-        InactiveCustomer = 1100
-    }
-
-    public enum LeadType
-    {
-        Undefined = 0,
-        Web = 10,
-        CHecht = 20
-    }
-
     public enum EntryType
     {
         Listing,

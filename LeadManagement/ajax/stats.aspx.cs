@@ -46,7 +46,7 @@ namespace LeadManagement.Includes.ajax
                     }
                 case PageAction.GetLeadType:
                     {
-                        //gets the enum values for lead status
+                        //gets the enum values for lead type
                         List<KeyValuePair<string, int>> leadType = curLoginUser.GetLeadType();
                         returnValue = LeadManagementHelper.Serialize(leadType.ToArray());
                         break;
