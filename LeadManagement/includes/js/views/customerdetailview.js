@@ -4,7 +4,7 @@
 
         initialize: function (options) {
             api.setViewCache("leadContext", null);
-            api.setViewCache("LeadStatusLookup", {});
+            api.setViewCache("LeadStatusLookup", api.getLeadStatus(2));
             api.setViewCache("idLead", options.id);
             api.setViewCache("leadContext", null);
 
@@ -219,20 +219,24 @@
             });
 
             //save in cache and return - one sync call will be made to get leadstatus
-            api.setViewCache("LeadStatusLookup", api.getLeadStatus(2));
-            UIManager.loadModal('modal-lead', { "title": "Edit Details", "leadstatus": api.getViewCache("LeadStatusLookup"), "leadtype": api.getLeadType()});
+            UIManager.loadModal('modal-lead', { "title": "Edit Details", "leadstatus": api.getViewCache("LeadStatusLookup"), "leadtype": api.getLeadType() });
 
         },
 
         loadLeadData: function () {
-            api.getLeadDetail(api.getViewCache("idLead"),function (result) {
-                api.setViewCache("leadContext",result);
+            api.getLeadDetail(api.getViewCache("idLead"), function (result) {
+
+                api.setViewCache("leadContext", result);
+
                 if (result.LeadStatus) {
                     result.LeadStatus = getKeyByValue(api.getViewCache("LeadStatusLookup"), result.LeadStatus);
+                    
                 }
+
                 if (result.LeadType) {
                     result.LeadType = getKeyByValue(api.getLeadType(), result.LeadType);
                 }
+
                 if (result.Phone) {
                     var regexPhoneUsa = /^\(?([0-9]{3})\)?[-. ]?([0-9]{3})[-. ]?([0-9]{4})$/;
                     if (regexPhoneUsa.test(result.Phone)) {
@@ -240,6 +244,7 @@
                     } else
                         result.PhoneDisplay = result.Phone;
                 }
+
                 var camp = [];
                 if (result.Campaigns.length > 0) {
                     $.each(result.Campaigns, function (ind, ele) {
@@ -337,7 +342,7 @@
                     'modal-lead',
                     { "Name": name, "Email": email, "Phone": phone, "Comments": "", "LastActive": lastActive, "LeadStatus": leadStatus, "LeadType": leadType },
                     function (formData, modalComplete) {
-                        api.updateLead(me.idLead, formData, function (result) {
+                        api.updateLead(api.getViewCache("idLead"), formData, function (result) {
                             modalComplete(result);
                             loadLeadData();
                         });

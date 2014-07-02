@@ -27,6 +27,10 @@
                         <td><div>Status</div></td>
                         <td><div>{{LeadStatus}}</div></td>
                     </tr>
+					  <tr>
+                        <td><div>Type</div></td>
+                        <td><div>{{LeadType}}</div></td>
+                    </tr>
                   </tbody>
             </table>
         </div>
