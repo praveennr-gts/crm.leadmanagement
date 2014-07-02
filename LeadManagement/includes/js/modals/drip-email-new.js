@@ -24,6 +24,7 @@
         var wizardDefaults = $.extend({},
             {
                 contacts: [],
+                childcontacts: [],
                 groups: [],
                 statusgroups: [],
                 templates: [{ id: 0, name: "Default"}],
@@ -45,6 +46,7 @@
                 wizardContext.selectedListings = options ? options.selectedListings : null;
                 wizardContext = $.extend({}, wizardDefaults, wizardContext);
                 wizard.contacts = wizardContext.contacts;
+                wizard.childcontacts = wizardContext.childcontacts;
                 wizard.groups = wizardContext.groups;
                 wizard.statusgroups = wizardContext.statusgroups;
                 wizard.templates = wizardContext.templates;
@@ -67,9 +69,7 @@
                         wizard = initDripEmailWizard(options ? options.callback : null);
                         wizard.el.find(".modal-dialog").addClass("dripemail");
                         wizard.show();
-                        var ind = getActiveCardIndex(wizard);
-                        
-                        wizard.setCard(ind);
+                        wizard.setCard(getActiveCardIndex(wizard));
                     }
                 });
             }
@@ -120,7 +120,7 @@
         function initDripEmailWizard(callback) {
             if (wizardContext.contacts.length > 100) {
                 initContacts = wizardContext.initcontacts = wizardContext.contacts.slice(0, 100);
-            }
+            } else { initContacts = wizardContext.initcontacts = wizardContext.contacts; }
 
             var wizardModal = UIManager.loadWizard("wizard-drip-email-new", wizardContext);
             wizardContext = $.extend({}, wizardDefaults, wizardContext);
@@ -130,14 +130,45 @@
             wizardModal.templates = wizardContext.templates;
             wizardModal.selectedListings = wizardContext.selectedListings;
 
+            // pre-select contact as recipients
             if (wizardContext.recipient) {
-                var rec = $.grep(wizardContext.contacts, function (cntc, ind) {
-                    return cntc.IdContact == parseInt(wizardContext.recipient);
+                var allcontacts = [];
+                if (wizardContext.childcontacts.length > 0) {
+                    for (var i = 0; i < wizardContext.childcontacts.length; i++) {
+                        allcontacts.push(wizardContext.childcontacts[i].IdContact);
+                    }
+                }
+                allcontacts.push(wizardContext.recipient);
+
+                // create & append contacts to contact list
+                var rec = wizardContext.contacts.filter(function (ele, ind) {
+                    for (var i = 0; i < allcontacts.length; i++) {
+                        if (ele.IdContact == allcontacts[i]) {
+                            return true;
+                        }
+                    }
+                    return false;
                 });
-                //console.log(wizardModal.el.find("#contact .contacts"));
-                var ele = $(addMoreTags(rec));
-                ele.find(".add").removeClass("add").find("i").removeClass("icon-circle-arrow-right");
-                wizardModal.el.find("#contact .contacts").append(ele);
+                $(addMoreTags(rec)).find(".add").removeClass("add").addClass("remove").find("i").removeClass("icon-circle-arrow-right").addClass("icon-remove-sign").end().parent(".tag").appendTo(".contacts");
+
+                // update array contacts
+                wizardContext.contacts = wizardContext.contacts.filter(function (ele, ind) {
+                    for (var i = 0; i < allcontacts.length; i++) {
+                        if (ele.IdContact == allcontacts[i]) {
+                            return false;
+                        }
+                    }
+                    return true;
+                });
+
+                // update ui contact list
+                wizardModal.el.find("#idcontacts > .contact").each(function (ind) {
+                    for (var i = 0; i < allcontacts.length; i++) {
+                        if ($(this).data("id") == allcontacts[i]) {
+                            $(this).remove();
+                        }
+                    }
+                });
             }
 
             //returns form data for submission or for preview template
@@ -172,7 +203,6 @@
 
                 data = $.extend(data, { "idcontacts": idcontacts.join(",") });
 
-
                 var idstatusgroups;
                 idstatusgroups = $.map(wizardModal.el.find(".contacts .tag.statusgroup"), function (ele) {
                     return $(ele).data("id");
@@ -180,15 +210,13 @@
 
                 data = $.extend(data, { "idstatusgroups": idstatusgroups.join(",") });
 
-
                 var idgroups;
                 idgroups = $.map(wizardModal.el.find(".contacts .tag.idgroup"), function (ele) {
                     return $(ele).data("id");
                 });
                 data = $.extend(data, { "idgroups": idgroups.join(",") });
 
-
-                console.log(data);
+                //console.log(data);
                 return data;
             };
             // end getWizardFormData --
@@ -276,7 +304,7 @@
 
                 var txtFilter = card.el.find("#filter");
                 txtFilter.keydown(function (e) {
-                    
+
                     if (e.keyCode == 13) {
                         e.preventDefault();
                         card.el.find("#search").click();
@@ -375,6 +403,7 @@
                         name = " " + name.toLowerCase();
                         //If the deleted tag matches search keyword or the keyword is empty, the tag will be moved back to search result box and display, otherwise it will be removed directly.
                         if (txtFilter.val() == "" || name.indexOf(filter) > -1) {
+                            if ($("#idcontacts").find(".contact").length == 0) { $("#idcontacts").empty(); }
                             ele.removeClass("remove").addClass("add").find("i").removeClass("icon-remove-sign").addClass("icon-circle-arrow-right").end().parent(".tag").appendTo(".source");
                         } else ele.parent(".tag").remove();
                     } else {
@@ -390,23 +419,23 @@
                 var objTemplate = card.el.find("select[name='idtemplate']");
 
                 objTemplate.on("change", function () {
-                    
-                    if ($(this).val()==0) {
+
+                    if ($(this).val() == 0) {
                         card.el.find("textarea[name='body']").val("");
                         card.el.find("input[name='Subject']").val("");
                         card.el.find("input[name='DefaultCC']").val("");
                         card.el.find("input[name='DefaultBCC']").val("");
                     } else {
                         api.getTemplate({ IdEmailTemplate: $(this).val() }, function (result) {
-                            
+
                             card.el.find("textarea[name='body']").val(result.Body);
                             card.el.find("input[name='Subject']").val(result.Subject);
                             card.el.find("input[name='DefaultCC']").val(result.DefaultCC);
                             card.el.find("input[name='DefaultBCC']").val(result.DefaultBCC);
                             //--- we can add all the properties of the saved template 
-                        });   
+                        });
                     }
-                    
+
                 });
 
                 var myEditor = $("#body").ckeditor().editor;
