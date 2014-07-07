@@ -334,6 +334,7 @@
     <Content Include="Includes\js\views\campaignmanagerview.js" />
     <Content Include="Includes\js\views\contactdetailview.js" />
     <Content Include="Includes\js\views\contactmanagerview.js" />
+    <Content Include="Includes\js\views\listingdetailview.js" />
     <Content Include="Includes\js\views\templatedetailview.js" />
     <Content Include="Includes\js\views\customerdetailview.js" />
     <Content Include="Includes\js\views\customermanagerview.js" />
@@ -372,12 +373,14 @@
     <Content Include="Includes\templates\campaigndetail.txt" />
     <Content Include="Includes\templates\contactdetail.txt" />
     <Content Include="Includes\templates\campaignmanager.txt" />
+    <Content Include="Includes\templates\listingdetail.txt" />
     <Content Include="Includes\templates\customerdetail.txt" />
     <Content Include="Includes\templates\customermanager.txt" />
     <Content Include="Includes\templates\master_android.txt" />
     <Content Include="Includes\templates\master_ios.txt" />
     <Content Include="Includes\templates\misc\campaign.txt" />
     <Content Include="Includes\templates\misc\contact.txt" />
+    <Content Include="Includes\templates\misc\listing.txt" />
     <Content Include="Includes\templates\misc\customer.txt" />
     <Content Include="Includes\templates\misc\event.txt" />
     <Content Include="Includes\templates\misc\leadstatuscount.txt" />

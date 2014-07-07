@@ -1,0 +1,174 @@
+﻿<!--Listing Info -->
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="box">
+            <div class="box-header">
+                <span class="title">Listing Details</span>
+            </div>
+
+            <div class="box-content">
+                <div id="detailLead" class="row padded">
+                    <div class="col-md-4">
+                        <div class="thumbnail">
+                            <img src="http://gimagesr.gabriels.net/RENO/ImageReader.aspx?IDListing=CRM&W=339&H=232&ImageUrl=http://images6.gabriels.net/SIR_Affiliates/258-MLS_First/Photos/5246314_1.jpg" />
+                        </div>
+                    </div>
+                    <div class="col-md-8">
+                        <dl class="info">
+                            <dt>Address:</dt>
+                            <dd>Address{{Address}}</dd>
+                            <dt>Price:</dt>
+                            <dd>Price{{Price}}</dd>
+                            <dt>Bedrooms:</dt>
+                            <dd>Bedrooms{{Bedrooms}}</dd>
+                            <dt>Full Baths:</dt>
+                            <dd>Full Baths{{BathsFull}}</dd>
+                            <dt>Property Type:</dt>
+                            <dd>Property Type{{DecodePropertyType}}</dd>
+                            <dt>MLS Id:</dt>
+                            <dd>MLS Id{{IdMLS}}</dd>
+                            <dt>URL:</dt>
+                            <dd>URL{{SeoURL}}</dd>
+                        </dl>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="box">
+            <div class="box-header">
+                <span class="title">Additional Docs</span>
+            </div>
+
+            <div class="box-content padded">
+                <ul class="thumbnails">      
+                    <li class="col-md-4">
+                      <a href="#" class="thumbnail">
+                        <img src="http://placehold.it/240x100" alt="">
+                      </a>
+                    </li>
+        
+                    <li class="col-md-4">
+                      <a href="#" class="thumbnail">
+                        <img src="http://placehold.it/240x100" alt="">
+                      </a>
+                    </li>
+        
+                    <li class="col-md-4">
+                      <a href="#" class="thumbnail">
+                        <img src="http://placehold.it/240x100" alt="">
+                      </a>
+                    </li>      
+              </ul>
+              
+              <form>
+                <div class="col-md-12 form-group">
+                    <label>Add more files:</label>
+                    <div class="uploader"><input type="file" name="img"><span class="filename" style="-webkit-user-select: none;">No file selected</span><span class="action" style="-webkit-user-select: none;">+</span></div>
+                </div>
+              </form>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-4">
+        <div class="box">
+            <div class="box-header">
+                <div class="title">Showing Instructions</div>
+
+                <ul class="box-toolbar clearfix">
+                    <li>
+                        <button class="btn btn-xs btn-blue">Edit</button>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="box-content">
+                <table class="table table-normal">
+                    <tbody>
+                        <tr>
+                            <td>Status</td>
+                            <td>Status{{Status}}</td>
+                        </tr>
+                        <tr>
+                            <td>Being Acitively Shown</td>
+                            <td>Being Acitively Shown{{BeingActive}}</td>
+                        </tr>
+                        <tr>
+                            <td>Vacant</td>
+                            <td>{{Vacant}}</td>
+                        </tr>
+                        <tr>
+                            <td>Showing Instructions</td>
+                            <td>{{ShowInstructions}}</td>
+                        </tr>
+                        <tr>
+                            <td>Entry Instructions</td>
+                            <td>{{EntryInstructions}}</td>
+                        </tr>
+                        <tr>
+                            <td>Instruction Details</td>
+                            <td>{{InstrDetails}}</td>
+                        </tr>
+                        <tr>
+                            <td>Lisitng Agent</td>
+                            <td>{{ListingAgent}}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-8">
+        <div class="box">
+            <div class="box-header">
+                <div class="title">Upcoming Showings</div>
+
+                <ul class="box-toolbar clearfix">
+		            <li><span class="label label-green">{{ShowingCount}}</span></li>
+                    <li style="width:1px; background-color: #cecece;padding: 0;">&nbsp;</li>
+                    <li class="toolbar-link"><input class='iButton-icons' type='checkbox' checked='checked'/></li>
+		        </ul>
+            </div>
+
+            <div class="box-content">
+                <div id="showingList">
+                    <table class="dataTable table-normal">
+                        <thead>
+                            <tr>
+                                <th><div>Date & Time</div></th>
+                                <th><div>Showing Agent</div></th>
+                                <th><div>Status</div></th>
+                                <th width="50"></th>
+                            </tr>
+                        </thead>
+                        <tfoot>
+                            <tr>
+                                <td colspan="4" align="center">
+                                <button id="showall" class="btn btn-default" data-action="show">Show All <i class="icon-sort-down"></i></button>
+                                </td>
+                            </tr>
+                        </tfoot>
+                        <tbody>
+                            <tr class="datarow">
+                                <td><div>DateTime{{DateTime}}</div></td>                                           
+                                <td><div>ShowingAgent{{ShowingAgent}}</div></td>
+                                <td><div>Status{{Status}}</div></td>
+                                <td><div><button class="btn btn-xs btn-blue btn-detail">Detail</button></div></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div id="showingCalendar"></div>
+            </div>
+        </div>
+    </div>
+</div>
