@@ -35,7 +35,8 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
             "click #btn_checkAll": "toggleCheckAll",
             "click #btn_filter": "showFilterListingsWizard",
             "click .filter": "removeFilter",
-            "click #btn_showAgentList": "showFilteredAgents"
+            "click #btn_showAgentList": "showFilteredAgents",
+            "click .btn-listing-detail": "navigateToDetail"
         },
 
         renderBrowser: function (options) {
@@ -161,9 +162,9 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
                 else {
 
                     if (aData.PropertyThumbnail === "") {
-                        $('td:eq(1)', nRow).html('<div class="no-image"><i class="icon-picture icon-4x"></i></div>');
+                        $('td:eq(1)', nRow).html('<a class="btn-listing-detail" data-id="' + aData.IdListing + '"><div class="no-image"><i class="icon-picture icon-4x"></i></div></a>');
                     } else {
-                        $('td:eq(1)', nRow).html('<img src="http://gimagesr.gabriels.net/RENO/ImageReader.aspx?IDListing=CRM&W=160&H=120&ImageUrl=' + aData.PropertyThumbnail + '" class="thumb">');
+                        $('td:eq(1)', nRow).html('<a class="btn-listing-detail" data-id="' + aData.IdListing + '"><img src="http://gimagesr.gabriels.net/RENO/ImageReader.aspx?IDListing=CRM&W=160&H=120&ImageUrl=' + aData.PropertyThumbnail + '" class="thumb"></a>');
                     }
                     $('td:eq(2)', nRow).html('<a style="text-decoration:underline" class="text-info" href="' + aData.SeoURL + '" target="_blank">' + aData.AddressDisplay + '</a>');
                     $('td:eq(3)', nRow).html(aData.DecodePropertyType);
@@ -419,6 +420,11 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
                 $(".action-nav-button").addClass("btn-disabled");
                 $(".sel-counter").addClass("label-default").removeClass("label-success");
             }
+        },
+
+        navigateToDetail: function (e) {
+            var id = $(e.currentTarget).closest(".btn-listing-detail").data("id");
+            UIManager.navigateTo("ListingDetail", { id: id });
         }
     });
 
