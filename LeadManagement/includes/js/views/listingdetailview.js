@@ -11,6 +11,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/calendar-man
         render: function (options) {
             this.$el.html(UIManager.getTemplate({ template: "listingdetail", data: options }));
             UIManager.formatView(this);
+            UIManager.loadModal('modal-showing', { "title": "Add Showing" });
 
             var loadRowData = $.proxy(this.loadRowData, this);
 
@@ -57,11 +58,23 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/calendar-man
         },
 
         events: {
-
+            "click #btn_addShowing": "processShowing"
         },
 
         loadRowData: function (nRow, aData, isMobile) {
             $('td:eq(3)', nRow).html('<button class="btn btn-xs btn-blue btn-detail" data-id="' + aData.ShowingId + '">Detail</button>');
+        },
+
+        processShowing: function () {
+            var modal = UIManager.getModal(
+                    'modal-showing',
+                    {},
+                    function (formData, modalComplete) {
+                        console.log(formData);
+                        
+                    });
+
+            modal.modal("show");
         }
 
     });

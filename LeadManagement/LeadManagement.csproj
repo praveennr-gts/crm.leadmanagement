@@ -386,8 +386,8 @@
     <Content Include="Includes\templates\misc\leadstatuscount.txt" />
     <Content Include="Includes\templates\misc\confirmselected.txt" />
     <Content Include="Includes\templates\contactmanager.txt" />
+    <Content Include="Includes\templates\modals\modal-showing.txt" />
     <Content Include="Includes\templates\modals\modal-generate-agents.txt" />
-    <Content Include="Includes\templates\modals\modal-lead-alert.txt" />
     <Content Include="Includes\templates\modals\modal-add-event.txt" />
     <Content Include="Includes\templates\modals\modal-confirm-reset.txt" />
     <Content Include="Includes\templates\modals\modal-contact.txt" />
