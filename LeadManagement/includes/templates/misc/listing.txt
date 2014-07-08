@@ -17,19 +17,19 @@
                     <div class="col-md-8">
                         <dl class="info">
                             <dt>Address:</dt>
-                            <dd>Address{{Address}}</dd>
+                            <dd>{{Address}}</dd>
                             <dt>Price:</dt>
-                            <dd>Price{{Price}}</dd>
+                            <dd>{{Price}}</dd>
                             <dt>Bedrooms:</dt>
-                            <dd>Bedrooms{{Bedrooms}}</dd>
+                            <dd>{{Bedroom}}</dd>
                             <dt>Full Baths:</dt>
-                            <dd>Full Baths{{BathsFull}}</dd>
+                            <dd>{{BathsFull}}</dd>
                             <dt>Property Type:</dt>
-                            <dd>Property Type{{DecodePropertyType}}</dd>
+                            <dd>{{DecodePropertyType}}</dd>
                             <dt>MLS Id:</dt>
-                            <dd>MLS Id{{IdMLS}}</dd>
+                            <dd>{{IdMLS}}</dd>
                             <dt>URL:</dt>
-                            <dd>URL{{SeoURL}}</dd>
+                            <dd>{{SeoURL}}</dd>
                         </dl>
                     </div>
                 </div>

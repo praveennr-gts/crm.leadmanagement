@@ -3,7 +3,9 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/calendar-man
         el: "#mainContentView",
 
         initialize: function (options) {
+            api.setViewCache("idListing", options["id"]);
             this.render(options);
+            console.log(api.getViewCache("idListing"));
         },
 
         render: function (options) {
@@ -19,9 +21,10 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/calendar-man
         },
 
         loadListingData: function () {
-            var listinghtml = UIManager.getTemplate({ path: "misc/", template: "listing", data: null });
-            $("#dataListing").html(listinghtml);
-
+            api.getListing({ "idlisting": api.getViewCache("idListing") }, function (listingResult) {
+                var listinghtml = UIManager.getTemplate({ path: "misc/", template: "listing", data: listingResult });
+                $("#dataListing").html(listinghtml);
+            });
 
             api.getCalendarEvents({}, function (data) {
                 var sourceArr = [];

@@ -19,7 +19,7 @@ namespace Gabriels.CRM.LeadManagement
                                                                      "RecordType",
                                                                      "Address",
                                                                      "AddrStateAbbr",
-                                                                      "AddrCity",
+                                                                     "AddrCity",
                                                                      "AddrZip",
                                                                      "NameCountryISO3",
                                                                      "BathsFull",

@@ -32,9 +32,6 @@ define(['config'], function (config) {
             api.getAllLeadNotificaton();
             cache["refreshId"] = setInterval(api.getAllLeadNotificaton, 30000);
         }
-
-
-
     };
     api.AcknowledgeLeadRouting = function (formData, callback) {
         var params = $.extend({}, formData);
@@ -299,6 +296,10 @@ define(['config'], function (config) {
     api.getListings = function (formData, callback) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/listings.aspx", "ViewAll", params, callback);
+    };
+    api.getListing = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/listings.aspx", "Detail", params, callback);
     };
 
     api.addLeadCampaign = function (formData, callback) {
