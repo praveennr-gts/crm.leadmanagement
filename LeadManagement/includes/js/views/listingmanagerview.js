@@ -82,6 +82,9 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
                 ],
                 "rowCallback": function (nRow, aData) {
                     loadRowData(nRow, aData, options.isMobile);
+                },
+                "footerCallback": function (thead, data, start, end, display) {
+                    $("#lbl_count").html(display.length);
                 }
             });
             $("#myListings .table-header").addClass("clearfix").append("<button class='btn btn-gold' id='btn_filter'><i class='icon-filter'></i> Filter Listings</button>");

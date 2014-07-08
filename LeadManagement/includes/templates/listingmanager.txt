@@ -63,6 +63,9 @@
         <!--<input type="text" id="location" value="" allowdefault="false"></input>-->
         <div class="box-header">
             <span class="title">Active Listings</span>
+            <ul class="box-toolbar">
+                <li><span id="lbl_count" class="label label-green">-</span></li>
+            </ul>
         </div>
 
         <div class="box-content">

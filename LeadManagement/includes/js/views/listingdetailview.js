@@ -11,7 +11,47 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/calendar-man
         render: function (options) {
             this.$el.html(UIManager.getTemplate({ template: "listingdetail", data: options }));
             UIManager.formatView(this);
-            this.loadListingData();
+
+            var loadRowData = $.proxy(this.loadRowData, this);
+
+            api.getListing({ "idlisting": api.getViewCache("idListing") }, function (listingResult) {
+                var listinghtml = UIManager.getTemplate({ path: "misc/", template: "listing", data: listingResult });
+                $("#dataListing").html(listinghtml);
+
+                var myListings = $("#showingList table").DataTable({
+                    "autoWidth": false,
+                    "lengthChange": false,
+                    "language": {
+                        "loadingRecords": "<i class='icon-spinner icon-spin'></i><span> Loading...</span>",
+                        "emptyTable": "<span> No records found ...</span>"
+                    },
+                    "pagingType": "full_numbers",
+                    "dom": "t<\"table-footer\"ip>",
+                    "pageLength": 5,
+                    //                "ajax": function (data, callback) {
+                    //                    api.getLeads({}, function (result) {
+                    //                        callback({ "data": result });
+                    //                    });
+                    //                },
+                    "data": [{ "DateTime": "Jan 23, 2014, 3-4", "ShowingAgent": "Susan Smith", "Status": "Scheduled - Owner/Tenant Approved", "ShowingId": 111 }, { "DateTime": "Jan 11, 2014, 1-3", "ShowingAgent": "Jackie Kilkenny", "Status": "Scheduled - Owner/Tenant Approved", "ShowingId": 222 }, { "DateTime": "Jan 23, 2014, 3-4", "ShowingAgent": "Susan Smith", "Status": "Scheduled - Owner/Tenant Approved", "ShowingId": 111 }, { "DateTime": "Jan 11, 2014, 1-3", "ShowingAgent": "Jackie Kilkenny", "Status": "Scheduled - Owner/Tenant Approved", "ShowingId": 222 }, { "DateTime": "Jan 23, 2014, 3-4", "ShowingAgent": "Susan Smith", "Status": "Scheduled - Owner/Tenant Approved", "ShowingId": 111 }, { "DateTime": "Jan 11, 2014, 1-3", "ShowingAgent": "Jackie Kilkenny", "Status": "Scheduled - Owner/Tenant Approved", "ShowingId": 222}],
+                    "columns": [
+                    { "data": "DateTime", "width": "120px" },
+                    { "data": "ShowingAgent" },
+                    { "data": "Status" },
+                    { "data": "ShowingId", "width": "60px" }
+                ],
+                    "columnDefs": [
+                    { "orderable": false, "targets": [3] },
+                    { "className": "center", "targets": [3] }
+                ],
+                    "rowCallback": function (nRow, aData) {
+                        loadRowData(nRow, aData, options.isMobile);
+                    },
+                    "footerCallback": function (thead, data, start, end, display) {
+                        $("#lbl_count").html(display.length);
+                    }
+                });
+            });
 
             return this;
         },
@@ -20,72 +60,8 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/calendar-man
 
         },
 
-        loadListingData: function () {
-            api.getListing({ "idlisting": api.getViewCache("idListing") }, function (listingResult) {
-                var listinghtml = UIManager.getTemplate({ path: "misc/", template: "listing", data: listingResult });
-                $("#dataListing").html(listinghtml);
-            });
-
-            api.getCalendarEvents({}, function (data) {
-                var sourceArr = [];
-
-                $.each(data, function (i, l) {
-                    sourceArr.push({ title: l.Title, start: l.StartDate, end: l.EndDate, description: l.Description, idlead: l.IdLead, isprivate: l.IsPrivate, idevent: l.IdCalendarEvent, eventstatus: l.IdEventStatus });
-                });
-                console.log(sourceArr);
-                $("#showingCalendar").fullCalendar({
-                    header: {
-                        left: "prev,next",
-                        center: "title",
-                        right: "month,agendaWeek,agendaDay"
-                    },
-                    //defaultView: "agendaWeek",
-                    height: 250,
-                    editable: true,
-                    droppable: true,
-                    events: sourceArr,
-                    eventRender: function (event, element, view) {
-                        if (view.name == "month") element.find(".ui-resizable-handle").remove();
-                    },
-                    eventClick: function (event) {
-                        editEvent(event);
-                    },
-                    eventResize: function (event) {
-                        if (event.eventstatus == 10)
-                            updateEvent(event);
-                    },
-                    eventDrop: function (event) {
-                        if (event.eventstatus == 10)
-                            updateEvent(event);
-                    }
-
-                });
-
-                $(".iButton-icons").iButton({
-                    labelOn: "<i class='icon-table'></i>",
-                    labelOff: "<i class='icon-bar-chart'></i>",
-                    handleWidth: 30,
-                    change: function ($input) {
-                        var checked = $input.is(":checked") ? true : false;
-                        if (checked) {
-                            $("#showingList").show();
-                            $("#showingCalendar").hide();
-                        }
-                        else {
-                            $("#showingList").hide();
-                            $("#showingCalendar").fullCalendar("render").show();
-                        }
-                    }
-                });
-
-
-                if (sourceArr.length <= 10) {
-                    $("#showall").closest("tr").hide();
-                }
-
-                $("#showingCalendar").hide();
-                $("#showingList table").find('tr.datarow:gt(10)').hide();
-            });
+        loadRowData: function (nRow, aData, isMobile) {
+            $('td:eq(3)', nRow).html('<button class="btn btn-xs btn-blue btn-detail" data-id="' + aData.ShowingId + '">Detail</button>');
         }
 
     });

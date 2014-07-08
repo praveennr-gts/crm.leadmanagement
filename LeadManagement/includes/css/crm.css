@@ -330,9 +330,6 @@
 #dataListing .thumbnail img { width: 100%; height: auto; }
 #dataListing .info dt { float: left; width: 100px; }
 #dataListing .thumbnails .thumbnail { margin-bottom: 10px; }
- 
-#showingCalendar { margin-top: 37px; }
-#showingCalendar .fc-header-right { background: #eaeaea; }
 
 
 /* Campaigns */
