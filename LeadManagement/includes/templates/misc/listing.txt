@@ -5,13 +5,19 @@
         <div class="box">
             <div class="box-header">
                 <span class="title">Listing Details</span>
+
+                <ul class="box-toolbar clearfix">
+                    <li>
+                        <a href="{{{SeoURL}}}" target="_blank"><button class="btn btn-xs btn-green"><i class="icon-link icon"></i></button></a>
+                    </li>
+                </ul>
             </div>
 
             <div class="box-content">
                 <div id="detailLead" class="row padded">
                     <div class="col-md-4">
                         <div class="thumbnail">
-                            <img src="http://gimagesr.gabriels.net/RENO/ImageReader.aspx?IDListing=CRM&W=339&H=232&ImageUrl=http://images6.gabriels.net/SIR_Affiliates/258-MLS_First/Photos/5246314_1.jpg" />
+                            <img src="{{{PropertyThumbnail}}}" />
                         </div>
                     </div>
                     <div class="col-md-8">
@@ -28,8 +34,6 @@
                             <dd>{{DecodePropertyType}}</dd>
                             <dt>MLS Id:</dt>
                             <dd>{{IdMLS}}</dd>
-                            <dt>URL:</dt>
-                            <dd>{{SeoURL}}</dd>
                         </dl>
                     </div>
                 </div>

@@ -5,14 +5,14 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/calendar-man
         initialize: function (options) {
             api.setViewCache("idListing", options["id"]);
             this.render(options);
-            console.log(api.getViewCache("idListing"));
+            this.initTools();
         },
 
         render: function (options) {
             this.$el.html(UIManager.getTemplate({ template: "listingdetail", data: options }));
             UIManager.formatView(this);
-            UIManager.loadModal('modal-showing', { "title": "Add Showing" });
 
+            var timeArr = ["12:00 AM", "12:30 AM", "1:00 AM", "1:30 AM", "2:00 AM", "2:30 AM", "3:00 AM", "3:30 AM", "4:00 AM", "4:30 AM", "5:00 AM", "5:30 AM", "6:00 AM", "6:30 AM", "7:00 AM", "7:30 AM", "8:00 AM", "8:30 AM", "9:00 AM", "9:30 AM", "10:00 AM", "10:30 AM", "11:00 AM", "11:30 AM", "12:00 PM", "12:30 PM", "1:00 PM", "1:30 PM", "2:00 PM", "2:30 PM", "3:00 PM", "3:30 PM", "4:00 PM", "4:30 PM", "5:00 PM", "5:30 PM", "6:00 PM", "6:30 PM", "7:00 PM", "7:30 PM", "8:00 PM", "8:30 PM", "9:00 PM", "9:30 PM", "10:00 PM", "10:30 PM", "11:00 PM", "11:30 PM"];
             var loadRowData = $.proxy(this.loadRowData, this);
 
             api.getListing({ "idlisting": api.getViewCache("idListing") }, function (listingResult) {
@@ -34,9 +34,9 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/calendar-man
                     //                        callback({ "data": result });
                     //                    });
                     //                },
-                    "data": [{ "DateTime": "Jan 23, 2014, 3-4", "ShowingAgent": "Susan Smith", "Status": "Scheduled - Owner/Tenant Approved", "ShowingId": 111 }, { "DateTime": "Jan 11, 2014, 1-3", "ShowingAgent": "Jackie Kilkenny", "Status": "Scheduled - Owner/Tenant Approved", "ShowingId": 222 }, { "DateTime": "Jan 23, 2014, 3-4", "ShowingAgent": "Susan Smith", "Status": "Scheduled - Owner/Tenant Approved", "ShowingId": 111 }, { "DateTime": "Jan 11, 2014, 1-3", "ShowingAgent": "Jackie Kilkenny", "Status": "Scheduled - Owner/Tenant Approved", "ShowingId": 222 }, { "DateTime": "Jan 23, 2014, 3-4", "ShowingAgent": "Susan Smith", "Status": "Scheduled - Owner/Tenant Approved", "ShowingId": 111 }, { "DateTime": "Jan 11, 2014, 1-3", "ShowingAgent": "Jackie Kilkenny", "Status": "Scheduled - Owner/Tenant Approved", "ShowingId": 222}],
+                    "data": [{ "Date": "7/9/2014", "StartTime": "3:00 PM", "EndTime": "3:30 PM", "ShowingAgent": "Susan Smith", "Status": 1, "ShowingId": 111, "Note": "" }, { "Date": "7/10/2014", "StartTime": "3:00 PM", "EndTime": "3:30 PM", "ShowingAgent": "Jackie Kilkenny", "Status": 1, "ShowingId": 222, "Note": "" }, { "Date": "7/11/2014", "StartTime": "3:00 PM", "EndTime": "3:30 PM", "ShowingAgent": "Susan Smith", "Status": 1, "ShowingId": 111, "Note": "" }, { "Date": "7/15/2014", "StartTime": "3:00 PM", "EndTime": "3:30 PM", "ShowingAgent": "Jackie Kilkenny", "Status": 1, "ShowingId": 222, "Note": "" }, { "Date": "7/13/2014", "StartTime": "3:00 PM", "EndTime": "3:30 PM", "ShowingAgent": "Susan Smith", "Status": 1, "ShowingId": 111, "Note": "" }, { "Date": "7/18/2014", "StartTime": "3:00 PM", "EndTime": "3:30 PM", "ShowingAgent": "Jackie Kilkenny", "Status": 1, "ShowingId": 222, "Note": ""}],
                     "columns": [
-                    { "data": "DateTime", "width": "120px" },
+                    { "data": "Date", "width": "180px" },
                     { "data": "ShowingAgent" },
                     { "data": "Status" },
                     { "data": "ShowingId", "width": "60px" }
@@ -54,26 +54,77 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/calendar-man
                 });
             });
 
+            $("body").on("change", "#Start", function () {
+                var value = $(this).val();
+                var index = timeArr.indexOf(value);
+
+                $("#End option").removeAttr("disabled").removeAttr("selected");
+                for (var i = 0; i < index + 1; i++) {
+                    $("#End option").eq(i).attr("disabled", "disabled");
+                }
+                if (index == ($("#End option").length - 1)) $("#End option").eq(0).removeAttr('disabled').attr('selected', 'selected');
+                else $("#End option").eq(index + 1).attr('selected', 'selected');
+
+                $.uniform.update(".uniform");
+            });
+
             return this;
         },
 
+        initTools: function () {
+            var startDate = getTodayDate("yyyy-mm-dd");
+            var modal = UIManager.loadModal('modal-showing', { "title": "Add Showing" });
+            UIManager.formatView(this);
+
+            $(".form_datetime").datetimepicker({
+                format: "m/d/yyyy",
+                autoclose: true,
+                startView: "month",
+                minView: "month",
+                maxView: "month",
+                todayBtn: true,
+                minuteStep: 15,
+                startDate: startDate,
+                pickerPosition: "bottom-left"
+            });
+
+            if (modal.find("#Start").val() == "12:00 AM") modal.find("#End").find("option").eq(0).attr('disabled', 'disabled').end().eq(1).attr('selected', 'selected');
+        },
+
         events: {
-            "click #btn_addShowing": "processShowing"
+            "click #btn_addShowing": "processShowing",
+            "click .btn-edit": "editShowing"
         },
 
         loadRowData: function (nRow, aData, isMobile) {
-            $('td:eq(3)', nRow).html('<button class="btn btn-xs btn-blue btn-detail" data-id="' + aData.ShowingId + '">Detail</button>');
+            $('td:eq(0)', nRow).html(aData.Date + ", " + aData.StartTime + "-" + aData.EndTime);
+            $('td:eq(3)', nRow).html('<button class="btn btn-xs btn-blue btn-edit" data-id="' + aData.ShowingId + '">Edit</button>');
         },
 
         processShowing: function () {
             var modal = UIManager.getModal(
                     'modal-showing',
-                    {},
+                    { "title": "Add Showing", "name": "", "date": "", "startTime": "", "endTime": "", "status": "", "note": "" },
                     function (formData, modalComplete) {
                         console.log(formData);
-                        
+
                     });
 
+            modal.modal("show");
+        },
+
+        editShowing: function (e) {
+            var id = $(e.currentTarget).data("id");
+            var data = { "Date": "7/9/2014", "StartTime": "3:00 PM", "EndTime": "3:30 PM", "ShowingAgent": "Susan Smith", "Status": 1, "ShowingId": 111, "Note": ""};
+
+            var modal = UIManager.getModal(
+            'modal-showing',
+            { "title": "Edit Showing", "name": data.ShowingAgent, "date": data.Date, "startTime": data.StartTime, "endTime": data.EndTime, "status": data.Status, "note": data.Note },
+            function (formData, modalComplete) {
+                formData = $.extend(formData, { "idshowing": id });
+                //api.updateShowing
+            }
+            );
             modal.modal("show");
         }
 

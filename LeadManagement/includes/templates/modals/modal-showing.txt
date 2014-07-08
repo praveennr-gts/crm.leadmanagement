@@ -12,30 +12,150 @@
                         <div class="col-lg-6">
                             <div class="form-group">
                                 <label>Showing  Agent(s):</label>
-                                <input type="text" placeholder="Agent Name" name="Name" class="validate[required]" data-prompt-position="topLeft" data-errormessage-value-missing="Agent name is required!" /> 
+                                <input type="text" placeholder="Agent Name" name="name" class="validate[required]" data-prompt-position="topLeft" data-errormessage-value-missing="Agent name is required!" /> 
                             </div>         
                         </div>
                         <div class="col-lg-6">
                             <div class="form-group">
-                                <label>Date & Time:</label>
-                                <input type="text" placeholder="" name="DateTime" class="validate[required]" data-prompt-position="topLeft" data-errormessage-value-missing="Showing Date & Time is required!" /> 
+                                <label>Date:</label>
+                                <input type="text" class="form_datetime validate[required]" placeholder="Showing Date" name="date" data-prompt-position="topLeft" data-errormessage-value-missing="Date is required!" />
                             </div>         
                         </div>
                     </div>
 
-                    <div class="divider"><span></span></div>
+                    <div class="row">
+                       <div class="col-lg-6">
+                           <div class="form-group ev-time">
+                               <label>From</label>
+                               <select name="startTime" class="uniform" id="Start">
+                                   <option value="12:00 AM">12:00am</option>
+                                   <option value="12:30 AM">12:30am</option>
+                                   <option value="1:00 AM">1:00am</option>
+                                   <option value="1:30 AM">1:30am</option>
+                                   <option value="2:00 AM">2:00am</option>
+                                   <option value="2:30 AM">2:30am</option>
+                                   <option value="3:00 AM">3:00am</option>
+                                   <option value="3:30 AM">3:30am</option>
+                                   <option value="4:00 AM">4:00am</option>
+                                   <option value="4:30 AM">4:30am</option>
+                                   <option value="5:00 AM">5:00am</option>
+                                   <option value="5:30 AM">5:30am</option>
+                                   <option value="6:00 AM">6:00am</option>
+                                   <option value="6:30 AM">6:30am</option>
+                                   <option value="7:00 AM">7:00am</option>
+                                   <option value="7:30 AM">7:30am</option>
+                                   <option value="8:00 AM">8:00am</option>
+                                   <option value="8:30 AM">8:30am</option>
+                                   <option value="9:00 AM">9:00am</option>
+                                   <option value="9:30 AM">9:30am</option>
+                                   <option value="10:00 AM">10:00am</option>
+                                   <option value="10:30 AM">10:30am</option>
+                                   <option value="11:00 AM">11:00am</option>
+                                   <option value="11:30 AM">11:30am</option>
+                                   <option value="12:00 PM">12:00pm</option>
+                                   <option value="12:30 PM">12:30pm</option>
+                                   <option value="1:00 PM">1:00pm</option>
+                                   <option value="1:30 PM">1:30pm</option>
+                                   <option value="2:00 PM">2:00pm</option>
+                                   <option value="2:30 PM">2:30pm</option>
+                                   <option value="3:00 PM">3:00pm</option>
+                                   <option value="3:30 PM">3:30pm</option>
+                                   <option value="4:00 PM">4:00pm</option>
+                                   <option value="4:30 PM">4:30pm</option>
+                                   <option value="5:00 PM">5:00pm</option>
+                                   <option value="5:30 PM">5:30pm</option>
+                                   <option value="6:00 PM">6:00pm</option>
+                                   <option value="6:30 PM">6:30pm</option>
+                                   <option value="7:00 PM">7:00pm</option>
+                                   <option value="7:30 PM">7:30pm</option>
+                                   <option value="8:00 PM">8:00pm</option>
+                                   <option value="8:30 PM">8:30pm</option>
+                                   <option value="9:00 PM">9:00pm</option>
+                                   <option value="9:30 PM">9:30pm</option>
+                                   <option value="10:00 PM">10:00pm</option>
+                                   <option value="10:30 PM">10:30pm</option>
+                                   <option value="11:00 PM">11:00pm</option>
+                                   <option value="11:30 PM">11:30pm</option>
+                               </select>
+                           </div>         
+                       </div>
+                       <div class="col-lg-6">
+                           <div class="form-group ev-time">
+                                <label>To</label>
+                                <select name="endTime" class="uniform" id="End">
+                                    <option value="12:00 AM">12:00am</option>
+                                    <option value="12:30 AM">12:30am</option>
+                                    <option value="1:00 AM">1:00am</option>
+                                    <option value="1:30 AM">1:30am</option>
+                                    <option value="2:00 AM">2:00am</option>
+                                    <option value="2:30 AM">2:30am</option>
+                                    <option value="3:00 AM">3:00am</option>
+                                    <option value="3:30 AM">3:30am</option>
+                                    <option value="4:00 AM">4:00am</option>
+                                    <option value="4:30 AM">4:30am</option>
+                                    <option value="5:00 AM">5:00am</option>
+                                    <option value="5:30 AM">5:30am</option>
+                                    <option value="6:00 AM">6:00am</option>
+                                    <option value="6:30 AM">6:30am</option>
+                                    <option value="7:00 AM">7:00am</option>
+                                    <option value="7:30 AM">7:30am</option>
+                                    <option value="8:00 AM">8:00am</option>
+                                    <option value="8:30 AM">8:30am</option>
+                                    <option value="9:00 AM">9:00am</option>
+                                    <option value="9:30 AM">9:30am</option>
+                                    <option value="10:00 AM">10:00am</option>
+                                    <option value="10:30 AM">10:30am</option>
+                                    <option value="11:00 AM">11:00am</option>
+                                    <option value="11:30 AM">11:30am</option>
+                                    <option value="12:00 PM">12:00pm</option>
+                                    <option value="12:30 PM">12:30pm</option>
+                                    <option value="1:00 PM">1:00pm</option>
+                                    <option value="1:30 PM">1:30pm</option>
+                                    <option value="2:00 PM">2:00pm</option>
+                                    <option value="2:30 PM">2:30pm</option>
+                                    <option value="3:00 PM">3:00pm</option>
+                                    <option value="3:30 PM">3:30pm</option>
+                                    <option value="4:00 PM">4:00pm</option>
+                                    <option value="4:30 PM">4:30pm</option>
+                                    <option value="5:00 PM">5:00pm</option>
+                                    <option value="5:30 PM">5:30pm</option>
+                                    <option value="6:00 PM">6:00pm</option>
+                                    <option value="6:30 PM">6:30pm</option>
+                                    <option value="7:00 PM">7:00pm</option>
+                                    <option value="7:30 PM">7:30pm</option>
+                                    <option value="8:00 PM">8:00pm</option>
+                                    <option value="8:30 PM">8:30pm</option>
+                                    <option value="9:00 PM">9:00pm</option>
+                                    <option value="9:30 PM">9:30pm</option>
+                                    <option value="10:00 PM">10:00pm</option>
+                                    <option value="10:30 PM">10:30pm</option>
+                                    <option value="11:00 PM">11:00pm</option>
+                                    <option value="11:30 PM">11:30pm</option>
+                                </select>
+                            </div>         
+                        </div>
+                    </div>
 
                     <div class="row">
                         <div class="col-lg-6">
                             <div class="form-group">
                                 <label>Status:</label>
-                                <input type="text" name="Status" placeholder="" />
+                                <select class="uniform" name="status">
+                                    <option value="1">Scheduled - Agent Approved</option>
+                                    <option value="2">Scheduled - Owner/Tenant Approved</option>
+                                    <option value="3">Scheduled - No Approval Necessary</option>
+                                    <option value="4">Scheduled - See Note</option>
+                                    <option value="5">Scheduled - Transferred to Agent</option>
+                                    <option value="6">Follow-up - Left Owner Message</option>
+                                    <option value="7">Follow-up - Transferred To Agent</option>
+                                    <option value="8">Follow-up - See Note</option>
+                                </select>
                             </div>
                         </div>
                         <div class="col-lg-6">
                             <div class="form-group">
                                 <label>Note:</label>
-                                <textarea name="Note" placeholder="Internal note, client note..."></textarea>
+                                <textarea name="note" placeholder="Internal note, client note..."></textarea>
                             </div>                 
                         </div>
                     </div>
