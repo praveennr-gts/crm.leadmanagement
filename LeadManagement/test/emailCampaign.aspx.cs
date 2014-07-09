@@ -1,5 +1,8 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Data;
+using System.Data.SqlClient;
+using System.Linq;
 using System.Net.Mail;
 using Gabriels.CRM.LeadCore.Exceptions;
 using Gabriels.CRM.LeadCore.Utilities;
@@ -28,33 +31,40 @@ namespace LeadManagement.test
                 if (String.IsNullOrEmpty(guid)) return;
 
                 List<Listing> listings = curLoginUser.GetListingsByIds(Request["IdListings"]);
-                Dictionary<string, object> renderData = new Dictionary<string, object>();
+                Dictionary<string, object> renderData = new Dictionary<string, object>
+                                                            {
+                                                                {"Listings", listings},
+                                                                {"Message", "Campaign Listings"},
+                                                                {"Name", curLoginUser.Name},
+                                                                {"Phone", curLoginUser.Phone},
+                                                                {"Fax", curLoginUser.Fax},
+                                                                {"OfficePhone", curLoginUser.OfficePhone},
+                                                                {"PhotoUrl", curLoginUser.PhotoUrl}
+                                                            };
 
                 //add listings for nustashe 
 
-                renderData.Add("Listings", listings);
-                renderData.Add("Message", "Campaign Listings");
-                renderData.Add("Name", curLoginUser.Name);
-                renderData.Add("Phone", curLoginUser.Phone);
-                renderData.Add("Fax", curLoginUser.Fax);
-                renderData.Add("OfficePhone", curLoginUser.OfficePhone);
-                renderData.Add("PhotoUrl", curLoginUser.PhotoUrl);
-                        
-                //string trackingurl = String.Format("http://{0}:3000/test/tracking.aspx?id={1}", Request.Url.Host , guid);
-                string trackingurl = String.Format("http://localhost:3000/tracking/?id={1}", Request.Url.Host, guid);
-                //string unsubscribeUrl = String.Format("http://{0}/subscribe.html?id={1}", Request.Url.Host, guid);
-                string unsubscribeUrl = String.Format("http://localhost:3000/unsubscribe/?id={1}", Request.Url.Host, guid);
+                List<KeyValuePair<string, string>> configurationServiceUrls = GetConfigurationServiceUrls(curLoginUser.IdAccount, curLoginUser.IdAccountGroup);
+
+                //string trackingurl = String.Format("http://localhost:9001/tracking?verificationcode={0}&action=open&redirect=", guid);
+                //string trackinglistingulr = String.Format("http://localhost:9001/tracking?verificationcode={0}&action=redirect&redirect=", guid);
+                //string unsubscribeUrl = String.Format("http://localhost:9001/manage?verificationcode={0}",  guid);
+
+                string tracking = "{0}/tracking?verificationcode={1}&action={2}&redirect=";
+                string trackingurl = String.Format(tracking, configurationServiceUrls.First(Kvp => Kvp.Key == "TrackingUrl").Value, guid, "open");
+                string trackinglistingulr = String.Format(tracking, configurationServiceUrls.First(Kvp => Kvp.Key == "TrackingUrl").Value, guid, "redirect");
+                string unsubscribeUrl = String.Format("{0}/manage?verificationcode={1}",configurationServiceUrls.First(Kvp => Kvp.Key == "SubscriptionUrl").Value,  guid);
+                
                 renderData.Add("TrackingUrl", trackingurl);
                 renderData.Add("UnsubscribeUrl", unsubscribeUrl);
-                //well we need to get the lead data from campaign
+                renderData.Add("TrackingListingUrl", trackinglistingulr);
 
+                //well we need to get the lead data from campaign
                 ListingSearch lSearch = CampaignController.GetListingSearchById(idCampaign, curLoginUser.IdAccount, (curLoginUser.UserType == UserType.Agent)?curLoginUser.IdUser:null);
                 Lead lead = curLoginUser.GetLead(lSearch.IdLead);
-
+                Template dbtemplate = curLoginUser.GetTemplate(16);
                 string message =
-                    Nustache.Core.Render.FileToString(
-                        System.Web.HttpContext.Current.Server.MapPath("~/InternalTemplates/DripEmailTemplate_Default.nustache"),
-                        renderData);
+                    Nustache.Core.Render.StringToString( dbtemplate.Body, renderData);
 
 
                 try
@@ -78,5 +88,37 @@ namespace LeadManagement.test
             }
         }
 
+        private List<KeyValuePair<string, string>> GetConfigurationServiceUrls(int IdAccount, int IdAccountGroup)
+        {
+            List<KeyValuePair<string, string>> urls = new List<KeyValuePair<string, string>>();
+            SqlParameter[] parameters = new SqlParameter[]
+                                           {
+                                               new SqlParameter("@IdAccount", IdAccount),
+                                               new SqlParameter("@IdAccountGroup", IdAccountGroup)
+                                           };
+            try
+            {
+                DataSet serviceurls = DbHelperSQL.RunProcedure("usp_Configuration_ServiceUrl", parameters, "ServiceUrls");
+                if (serviceurls != null)
+                {
+                    //urls.AddRange(from DataRow record in serviceurls.Tables[0].Rows select new KeyValuePair<string, string>("SubscriptionUrl", record["SubscriptionUrl"].ToString()));
+                    DataRow record = serviceurls.Tables[0].Rows[0];
+                    urls.Add(new KeyValuePair<string, string>("SubscriptionUrl",
+                                                              record["SubscriptionUrl"].ToString()));
+                    urls.Add(new KeyValuePair<string, string>("TrackingUrl",
+                                                              record["TrackingUrl"].ToString()));
+                    urls.Add(new KeyValuePair<string, string>("ManagementUrl",
+                                                              record["ManagementUrl"].ToString()));
+                }
+
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("LeadController GetConfigurationServiceUrls  Error {0} {1} ", IdAccount, IdAccountGroup), ex));
+
+            }
+
+            return urls;
+        }
     }
 }

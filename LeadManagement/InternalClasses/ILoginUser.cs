@@ -10,29 +10,29 @@ namespace Gabriels.CRM.LeadManagement
         KeyValuePair<string, string> Country { get; }
         string IdUser { get; }
         int IdAccount { get; }
+        int IdAccountGroup { get; }
         UserType UserType { get; }
         string Phone { get; }
         string Fax { get; }
         string OfficePhone { get; }
         string PhotoUrl { get; }
+        string Email { get;  }
+        string FacebookUrl { get; }
+        string TwitterUrl { get; }
+        string LinkedInUrl { get;  }
+        
+        Website Website { get; }
 
-        string Email { get; set; }
-        string FacebookUrl { get; set; }
-        string TwitterUrl { get; set; }
-        string LinkedInUrl { get; set; }
+
+        bool Exists();
         Configuration Configuration { get; }
-
         List<AgentInfo> Agents { get; }
-
         List<CSVAgentInfo> GetFitleredAgents(string Filters);
-
         List<MyPortfolioUser> GetPortfolioUsers();
-
         int ConvertPortfolioUserToLead(int IdUser);
         List<Lead> GetLeads(int Mode = 1, string IdLeads = null);
         List<Contact> GetContacts();
         Contact GetContact(int IdContact);
-
         List<KeyValuePair<int, string>> GetContactGroups();
         List<Workflow> GetWorkflows();
         List<ListingSearch> GetListingSearches();
@@ -51,26 +51,17 @@ namespace Gabriels.CRM.LeadManagement
         List<LatestLeadMessage> GetLatestLeadMessage(int RecordCount);
 
         List<KeyValuePair<string, int>> GetLatestLeadCount(int Mode);
-
         List<KeyValuePair<string, int>> GetLeadStatusCount();
-
         List<KeyValuePair<string, int>> GetLeadStatus();
-
         List<KeyValuePair<string, int>> GetLeadType();
-
         List<Listing> GetListingsByIds(string Ids);
-
         //calendar
         List<CalendarEvent> GetCalendarEvents();
 
-
         ProcessActionResult ProcessAction(PageAction Action, ActionParams Parameters);
-        bool Exists();
-
-        Website Website { get; }
-
+        
+        
         LeadRouting GetLeadRouting();
-
         Notification GetLeadRoutingList();
 
     }
