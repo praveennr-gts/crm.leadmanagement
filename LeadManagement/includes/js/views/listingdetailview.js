@@ -4,7 +4,6 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/showing-mana
 
         initialize: function (options) {
             api.setViewCache("idListing", options["id"]);
-            //api.setViewCache("listingContext", null);
 
             this.render(options);
             this.initTools();
@@ -18,15 +17,9 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/showing-mana
             UIManager.formatView(this);
 
             api.getListing({ "idlisting": api.getViewCache("idListing") }, function (listingResult) {
-                //dummy data
-                //                listingResult = $.extend(listingResult, { "ShowingStatus": "Active", "IfActive": "Yes", "IfVacant": "No", "ShowingInstruct": "Client confirmation", "EntryInstruct": "Owner/Tenant/Agent Opens", "InstructDetails": "Owner Kate is to be called for appointments 609-442-6872. Key 40", "ListingAgent": "Phyllis Scherr", "Note": "" });
-                //                api.setViewCache("listingContext", listingResult);
-                //console.log(listingResult);
-
                 var listinghtml = UIManager.getTemplate({ path: "misc/", template: "listing", data: listingResult });
                 $("#dataListing").html(listinghtml);
                 showingManager.render($("#dataListing"));
-
             });
 
             $("body").on("change", "#Start", function () {
@@ -71,11 +64,6 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/showing-mana
             "click .btn-editShowing": "editShowing",
             "click #btn_editInstruct": "editInstruct"
         },
-
-        //        loadRowData: function (nRow, aData, isMobile) {
-        //            $('td:eq(0)', nRow).html(aData.Date + ", " + aData.StartTime + "-" + aData.EndTime);
-        //            $('td:eq(3)', nRow).html('<button class="btn btn-xs btn-blue btn-editShowing" data-id="' + aData.ShowingId + '">Edit</button>');
-        //        },
 
         processShowing: function () {
             var modal = UIManager.getModal(
