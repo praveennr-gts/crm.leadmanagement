@@ -88,7 +88,7 @@
 
                 <ul class="box-toolbar clearfix">
                     <li>
-                        <button class="btn btn-xs btn-blue">Edit</button>
+                        <button class="btn btn-xs btn-blue" id="btn_editInstruct">Edit</button>
                     </li>
                 </ul>
             </div>
@@ -97,28 +97,28 @@
                 <table class="table table-normal">
                     <tbody>
                         <tr>
-                            <td>Status</td>
-                            <td>Status{{Status}}</td>
+                            <td width="140">Status</td>
+                            <td>{{ShowingStatus}}</td>
                         </tr>
                         <tr>
                             <td>Being Acitively Shown</td>
-                            <td>Being Acitively Shown{{BeingActive}}</td>
+                            <td>{{IfActive}}</td>
                         </tr>
                         <tr>
                             <td>Vacant</td>
-                            <td>{{Vacant}}</td>
+                            <td>{{IfVacant}}</td>
                         </tr>
                         <tr>
                             <td>Showing Instructions</td>
-                            <td>{{ShowInstructions}}</td>
+                            <td>{{ShowingInstruct}}</td>
                         </tr>
                         <tr>
                             <td>Entry Instructions</td>
-                            <td>{{EntryInstructions}}</td>
+                            <td>{{EntryInstruct}}</td>
                         </tr>
                         <tr>
                             <td>Instruction Details</td>
-                            <td>{{InstrDetails}}</td>
+                            <td>{{InstructDetails}}</td>
                         </tr>
                         <tr>
                             <td>Lisitng Agent</td>

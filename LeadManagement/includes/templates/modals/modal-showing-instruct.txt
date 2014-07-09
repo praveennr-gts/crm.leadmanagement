@@ -1,0 +1,81 @@
+﻿<div class="modal fade" data-title="{{title}}">
+    <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header">
+            <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
+            <h6 class="modal-title">Edit Showing Instruction</h6>
+          </div>
+
+            <div class="modal-body">
+                <form id="userDetails" class="fill-up">
+                    <div class="row">
+                        <div class="col-lg-6">
+                            <div class="form-group">
+                                <input type="checkbox" name="ifActive" value="Yes" class="icheck ifactive">
+                                <label>Actively shown</label>
+                            </div>
+                        </div>
+                        <div class="col-lg-6">
+                            <div class="form-group">
+                                <input type="checkbox" name="ifVacant" value="Yes" class="icheck ifvacant">
+                                <label>Vacant</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-lg-6">
+                            <div class="form-group">
+                                <label>Showing Instructions:</label>
+                                <select class="uniform" name="showingInstruct">
+                                    <option value="1">All appointments through agent, must accompany</option>
+                                    <option value="2">All appointments through agent</option>
+                                    <option value="3">Leave message and go</option>
+                                    <option value="4">Log and go</option>
+                                    <option value="5">Verbal confirmation</option>
+                                    <option value="6">Call homeowner for appointment</option>
+                                    <option value="7">Nonstandard (see details)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="col-lg-6">
+                            <div class="form-group">
+                                <label>Entry Instructions:</label>
+                                <select class="uniform" name="entryInstruct">
+                                    <option value="1">Land</option>
+                                    <option value="2">Lockbox location</option>
+                                    <option value="3">Owner/Tenant/Agent Opens</option>
+                                    <option value="4">Pick up key at office</option>
+                                    <option value="5">Supra</option>
+                                    <option value="6">Other (see details)</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-lg-6">
+                            <div class="form-group">
+                                <label>Instruction Details:</label>
+                                <textarea name="instructDetails" placeholder=""></textarea>
+                            </div>                 
+                        </div>
+                        <div class="col-lg-6">
+                            <div class="form-group">
+                                <label>Special Notes:</label>
+                                <textarea name="note" placeholder=""></textarea>
+                            </div>                 
+                        </div>
+                    </div>
+                  
+                </form>
+            </div>
+          
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-blue btn-submit">Save changes</button>
+            </div>
+        </div>
+    </div>
+</div>
