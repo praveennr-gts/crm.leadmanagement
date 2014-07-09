@@ -52,7 +52,7 @@
 
     showingManager.renderInstruct = function (currentNode) {
         //dummy data from api.getInstruct()
-        var instructions = { "ShowingStatus": "Active", "IfActive": "Yes", "IfVacant": "No", "ShowingInstruct": "Client confirmation", "EntryInstruct": "Owner/Tenant/Agent Opens", "InstructDetails": "Owner Kate is to be called for appointments 609-442-6872. Key 40", "ListingAgent": "Phyllis Scherr", "Note": "" };
+        var instructions = { "IfActive": "Yes", "IfVacant": "No", "ShowingInstruct": "Client confirmation", "EntryInstruct": "Owner/Tenant/Agent Opens", "InstructDetails": "Owner Kate is to be called for appointments 609-442-6872. Key 40", "ListingAgent": "Phyllis Scherr", "Note": "" };
         api.setViewCache("showingContext", instructions);
 
         var instructhtml = UIManager.getTemplate({ path: "misc/", template: "instructions", data: instructions });

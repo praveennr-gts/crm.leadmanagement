@@ -15,11 +15,7 @@
         <table class="table table-normal">
             <tbody>
                 <tr>
-                    <td width="140">Status</td>
-                    <td>{{ShowingStatus}}</td>
-                </tr>
-                <tr>
-                    <td>Being Acitively Shown</td>
+                    <td width="140">Acitively Shown</td>
                     <td>{{IfActive}}</td>
                 </tr>
                 <tr>
