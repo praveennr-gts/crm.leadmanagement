@@ -80,80 +80,10 @@
     </div>
 </div>
 
+
+<!--Showing Info -->
+
 <div class="row">
-    <div class="col-md-4">
-        <div class="box">
-            <div class="box-header">
-                <div class="title">Showing Instructions</div>
-
-                <ul class="box-toolbar clearfix">
-                    <li>
-                        <button class="btn btn-xs btn-blue" id="btn_editInstruct">Edit</button>
-                    </li>
-                </ul>
-            </div>
-
-            <div class="box-content">
-                <table class="table table-normal">
-                    <tbody>
-                        <tr>
-                            <td width="140">Status</td>
-                            <td>{{ShowingStatus}}</td>
-                        </tr>
-                        <tr>
-                            <td>Being Acitively Shown</td>
-                            <td>{{IfActive}}</td>
-                        </tr>
-                        <tr>
-                            <td>Vacant</td>
-                            <td>{{IfVacant}}</td>
-                        </tr>
-                        <tr>
-                            <td>Showing Instructions</td>
-                            <td>{{ShowingInstruct}}</td>
-                        </tr>
-                        <tr>
-                            <td>Entry Instructions</td>
-                            <td>{{EntryInstruct}}</td>
-                        </tr>
-                        <tr>
-                            <td>Instruction Details</td>
-                            <td>{{InstructDetails}}</td>
-                        </tr>
-                        <tr>
-                            <td>Lisitng Agent</td>
-                            <td>{{ListingAgent}}</td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-        </div>
-    </div>
-
-    <div class="col-md-8">
-        <div class="box">
-            <div class="box-header">
-                <span class="title">Upcoming Showings</span>
-                <ul class="box-toolbar">
-		            <li><span id="lbl_count" class="label label-green">-</span></li>
-		        </ul>
-            </div>
-
-            <div class="box-content">
-                <div id="showingList">
-                    <table cellpadding="0" cellspacing="0" border="0">
-                        <thead>
-                            <tr>
-                                <th><div>Date & Time</div></th>
-                                <th><div>Showing Agent</div></th>
-                                <th><div>Status</div></th>
-                                <th width="50"></th>
-                            </tr>
-                        </thead>
-                        <tbody></tbody>
-                    </table>
-                </div>
-            </div>
-        </div>
-    </div>
+    <div class="col-md-4" id="Instructs"></div>
+    <div class="col-md-8" id="Showings"></div>
 </div>

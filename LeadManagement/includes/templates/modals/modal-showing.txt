@@ -12,7 +12,7 @@
                         <div class="col-lg-6">
                             <div class="form-group">
                                 <label>Showing  Agent(s):</label>
-                                <input type="text" placeholder="Agent Name" name="name" class="validate[required]" data-prompt-position="topLeft" data-errormessage-value-missing="Agent name is required!" /> 
+                                <input type="text" placeholder="Agent Name" name="agentName" class="validate[required]" data-prompt-position="topLeft" data-errormessage-value-missing="Agent name is required!" /> 
                             </div>         
                         </div>
                         <div class="col-lg-6">

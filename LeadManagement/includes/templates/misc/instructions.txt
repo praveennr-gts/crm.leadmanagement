@@ -1,0 +1,48 @@
+﻿<!--Showing Info -->
+
+<div class="box">
+    <div class="box-header">
+        <div class="title">Showing Instructions</div>
+
+        <ul class="box-toolbar clearfix">
+            <li>
+                <button class="btn btn-xs btn-blue" id="btn_editInstruct">Edit</button>
+            </li>
+        </ul>
+    </div>
+
+    <div class="box-content">
+        <table class="table table-normal">
+            <tbody>
+                <tr>
+                    <td width="140">Status</td>
+                    <td>{{ShowingStatus}}</td>
+                </tr>
+                <tr>
+                    <td>Being Acitively Shown</td>
+                    <td>{{IfActive}}</td>
+                </tr>
+                <tr>
+                    <td>Vacant</td>
+                    <td>{{IfVacant}}</td>
+                </tr>
+                <tr>
+                    <td>Showing Instructions</td>
+                    <td>{{ShowingInstruct}}</td>
+                </tr>
+                <tr>
+                    <td>Entry Instructions</td>
+                    <td>{{EntryInstruct}}</td>
+                </tr>
+                <tr>
+                    <td>Instruction Details</td>
+                    <td>{{InstructDetails}}</td>
+                </tr>
+                <tr>
+                    <td>Lisitng Agent</td>
+                    <td>{{ListingAgent}}</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>

@@ -321,6 +321,7 @@
     <Content Include="Includes\js\libs\mustache.js" />
     <Content Include="Includes\js\libs\require.js" />
     <Content Include="Includes\js\modals\calendar-manager.js" />
+    <Content Include="Includes\js\modals\showing-manager.js" />
     <Content Include="Includes\js\modals\drip-email-new.js" />
     <Content Include="Includes\js\modals\drip-email.js" />
     <Content Include="Includes\js\modals\filter-listings.js" />
@@ -380,6 +381,8 @@
     <Content Include="Includes\templates\master_ios.txt" />
     <Content Include="Includes\templates\misc\campaign.txt" />
     <Content Include="Includes\templates\misc\contact.txt" />
+    <Content Include="Includes\templates\misc\instructions.txt" />
+    <Content Include="Includes\templates\misc\showings.txt" />
     <Content Include="Includes\templates\misc\listing.txt" />
     <Content Include="Includes\templates\misc\customer.txt" />
     <Content Include="Includes\templates\misc\event.txt" />
