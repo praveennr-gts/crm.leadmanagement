@@ -68,7 +68,7 @@
 						<tr class="datarow">
 							<td><div><a href="javascript:void(0);" class="toContactDetail" data-id="{{IdContact}}">{{Name}}</a></div></td>                                           
 							<td><div>{{Email}}</div></td>
-							<td><div>{{PhoneDisplay}}</div></td>
+							<td><div>{{Phone}}</div></td>
 						</tr>
 						{{/ChildContacts}}
 					</tbody>

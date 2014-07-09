@@ -290,7 +290,6 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
         },
 
         loadLeadData: function () {
-            //TODO:COMMENTS as the function is now being called back from wizard we need to find another way to pass idlead
             var idLead = api.getViewCache("idLead");
             api.getLeadDetail(idLead, function (result) {
                 api.setViewCache("leadContext", result);
@@ -325,17 +324,14 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
                 });
                 result.ContactsCount = result.ChildContacts.length;
                 result.ChildContacts.map(function (i, el) {
-                    var phoneDisplay = "";
                     if (el.Phone) {
                         if (regexPhoneUsa.test(el.Phone)) {
-                            phoneDisplay = el.Phone.replace(regexPhoneUsa, "($1) $2-$3");
-                        } else {
-                            phoneDisplay = el.Phone;
+                            el.Phone = el.Phone.replace(regexPhoneUsa, "($1) $2-$3");
                         }
                     }
-                    return $.extend({}, el, { PhoneDisplay: phoneDisplay });
+                    return el;
                 });
-
+                console.log(result.ChildContacts);
                 result.CalendarEventsCount = result.CalendarEvents.length;
                 result.showCalendarEvents = config.enableGTS;
                 if (result.Valid) {
@@ -451,7 +447,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
             loadLeadData = $.proxy(this.loadLeadData, this);
             var modal = UIManager.getModal(
                     'modal-lead',
-                    { "Name": name, "Email": email, "Phone": phone, "Comments": "", "LastActive": lastActive, "LeadStatus": leadStatus, "LeadType":leadType },
+                    { "Name": name, "Email": email, "Phone": phone, "Comments": "", "LastActive": lastActive, "LeadStatus": leadStatus, "LeadType": leadType },
                     function (formData, modalComplete) {
                         api.updateLead(api.getViewCache("idLead"), formData, function (result) {
                             modalComplete(result);
