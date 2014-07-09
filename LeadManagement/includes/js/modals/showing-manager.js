@@ -23,7 +23,7 @@
             "dom": "t<\"table-footer\"ip>",
             "pageLength": 5,
             //                "ajax": function (data, callback) {
-            //                    api.getLeads({}, function (result) {
+            //                    api.getShowings({}, function (result) {
             //                        callback({ "data": result });
             //                    });
             //                },
@@ -51,7 +51,7 @@
     };
 
     showingManager.renderInstruct = function (currentNode) {
-        //dummy data from api.getShowings()
+        //dummy data from api.getInstruct()
         var instructions = { "ShowingStatus": "Active", "IfActive": "Yes", "IfVacant": "No", "ShowingInstruct": "Client confirmation", "EntryInstruct": "Owner/Tenant/Agent Opens", "InstructDetails": "Owner Kate is to be called for appointments 609-442-6872. Key 40", "ListingAgent": "Phyllis Scherr", "Note": "" };
         api.setViewCache("showingContext", instructions);
 
@@ -92,7 +92,7 @@
                     if (!formData.ifActive) formData.ifActive = "No";
                     if (!formData.ifVacant) formData.ifVacant = "No";
                     console.log(formData);
-                    //api.updateShowingInstruct
+                    //api.updateInstruct
                     //showingManager.renderInstruct($("#Instructs"));
                 }
             );
