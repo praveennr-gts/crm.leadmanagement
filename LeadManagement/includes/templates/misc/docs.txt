@@ -23,7 +23,7 @@
         </ul>
               
         <form>
-        <div class="col-md-12 form-group">
+        <div class="form-group">
             <label>Add more files:</label>
             <div class="uploader"><input type="file" name="img"><span class="filename" style="-webkit-user-select: none;">No file selected</span><span class="action" style="-webkit-user-select: none;">+</span></div>
         </div>
