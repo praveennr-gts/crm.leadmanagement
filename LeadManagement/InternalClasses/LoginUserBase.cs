@@ -181,11 +181,107 @@ namespace Gabriels.CRM.LeadManagement
         {
             throw new NotImplementedException();
         }
+
         
         #endregion
-
-        #region Methods
         
+        #region Methods
+        public Instructions GetInstructions(string IdListing)
+        {
+            return ListingController.GetInstructions(IdListing);
+        }
+
+        public List<Showing> GetShowings(string IdListing)
+        {
+            return ListingController.GetShowings(IdListing);
+        }
+
+        public List<CSVAgentInfo> GetFitleredAgents(string Filters)
+        {
+            return ListingController.GetFitleredAgents(Website, Filters);
+        }
+        public List<CalendarEvent> GetCalendarEvents()
+        {
+            return CalendarController.GetEvents(IdAccountGroup, IdAccount, (UserType == UserType.Agent) ? IdUser : null);
+        }
+        public List<Template> GetTemplates(int IdType = 20)
+        {
+            return TemplateController.GetTemplates(this.IdAccount, this.IdAccountGroup, IdType);
+        }
+        public Template GetTemplate(int ID)
+        {
+            return TemplateController.GetTemplate(ID);
+        }
+        public  List<Listing> GetFilteredListings(ActionParams Parameters)
+        {
+            return ListingController.GetFilteredListings(this.Website, Parameters);
+        }
+        
+        public int ConvertPortfolioUserToLead(int IdUser)
+        {
+            return LeadController.ConvertPortfolioUserToLead(IdUser, Website, IdAccount, IdAccountGroup);
+        }
+        public List<KeyValuePair<string, int>> GetLatestLeadCount(int Mode)
+        {
+            return LeadController.GetLatestLeadCount(IdAccount, IdAccountGroup, Mode, (UserType == UserType.Agent) ? IdUser : null);
+        }
+        public List<KeyValuePair<string, int>> GetLeadStatusCount()
+        {
+            return LeadController.GetLeadStatusCount(IdAccountGroup, IdAccount, (UserType == UserType.Agent) ? IdUser : null);
+        }
+        public List<KeyValuePair<string, int>> GetLeadStatus()
+        {
+            return LeadController.GetLeadStatus(IdAccountGroup, IdAccount);
+        }
+        public List<KeyValuePair<string, int>> GetLeadType()
+        {
+            return LeadController.GetLeadType(IdAccountGroup, IdAccount);
+        }
+        public List<LatestLeadMessage> GetLatestLeadMessage(int RecordCount)
+        {
+            return LeadController.GetLatestLeadMessage(IdAccountGroup, Website, (UserType == UserType.Agent) ? -1 : IdAccount, RecordCount, (UserType == UserType.Agent) ? IdUser : null);
+
+        }
+        public Listing GetListing(string IdListing)
+        {
+            return ListingController.GetListing(IdListing, this._Website);
+        }
+        public List<Listing> GetListingsByIds(string Ids)
+        {
+            return ListingController.GetListingsByIds(Ids, this._Website.WebsiteUrl);
+        }
+        public List<ListingSearch> GetListingSearches()
+        {
+            return CampaignController.GetListingSearches(IdAccount, IdAccountGroup, (UserType == UserType.Agent) ? IdUser : null);
+        }
+        public Campaign GetCampaign(int ID)
+        {
+            Campaign campaign = CampaignController.GetCampaignById(ID,IdAccount, (UserType == UserType.Agent) ? IdUser : null);
+            return campaign; 
+        }
+        public ListingSearch GetListingSearch(int ID)
+        {
+            ListingSearch lSearch = CampaignController.GetListingSearchById(ID, IdAccount, (UserType == UserType.Agent) ? IdUser : null);
+            return lSearch;
+        }
+        public List<Workflow> GetWorkflows()
+        {
+            return CampaignController.GetWorkflows(IdAccount, IdAccountGroup, (UserType == UserType.Agent) ? IdUser : null);
+        }
+        public List<Contact> GetContacts()
+        {
+            return ContactController.GetContacts(this.UserType, this.IdUser, this.IdAccount, this.IdAccountGroup);
+        }
+        public Contact GetContact(int IdContact)
+        {
+            return ContactController.GetContact(IdContact);
+        }
+        public List<KeyValuePair<int, string>> GetContactGroups()
+            {
+                return ContactController.GetContactGroups(this.UserType, this.IdUser, this.IdAccount, this.IdAccountGroup);
+            }
+        #endregion
+
         #region ProcessAction
         public ProcessActionResult ProcessAction(PageAction Action, ActionParams Parameters)
         {
@@ -206,37 +302,37 @@ namespace Gabriels.CRM.LeadManagement
 
                 switch (Action)
                 {
-                        #region Case UpdateCampaign - Name, Frequency, Status, Filters
+                    #region Case UpdateCampaign - Name, Frequency, Status, Filters
 
                     case PageAction.UpdateLeadCampaign:
-                        status = CampaignController.UpdateLeadCampaign(Parameters.GetInt("idcampaign"), 
+                        status = CampaignController.UpdateLeadCampaign(Parameters.GetInt("idcampaign"),
                                                                        Parameters.GetInt("idlead"),
                                                                        type,
                                                                        Parameters.GetString("name"),
-                                                                       Convert.ToInt32(Parameters.GetString("frequency")) );
+                                                                       Convert.ToInt32(Parameters.GetString("frequency")));
 
                         return new ProcessActionResult
-                                   {
-                                       Status = status,
-                                       Message =
-                                           (status)
-                                               ? "Campaign  has been updated successfully"
-                                               : "Error Updating Campaign ",
-                                       Data = GetListingSearch(Parameters.GetInt("idcampaign"))
-                                   };
+                        {
+                            Status = status,
+                            Message =
+                                (status)
+                                    ? "Campaign  has been updated successfully"
+                                    : "Error Updating Campaign ",
+                            Data = GetListingSearch(Parameters.GetInt("idcampaign"))
+                        };
 
-                   case PageAction.UpdateCampaignName:
+                    case PageAction.UpdateCampaignName:
 
-                        status  = CampaignController.UpdateCampaignName(Parameters.GetInt("pk"), type, Parameters.GetString("value"));
+                        status = CampaignController.UpdateCampaignName(Parameters.GetInt("pk"), type, Parameters.GetString("value"));
                         return new ProcessActionResult { Status = status, Message = (status) ? "Campaign name has been updated successfully" : "Error Updating Campaign Name", Data = new { id = Parameters.GetInt("pk") } };
-                    
+
                     case PageAction.UpdateCampaignFrequency:
                         status = CampaignController.UpdateFrequency(Parameters.GetInt("pk"), Convert.ToInt32(Parameters.GetString("value")));
                         return new ProcessActionResult { Status = status, Message = (status) ? "Campaign frequency has been updated successfully" : "Error Updating Campaign Frequency" };
-                    
+
                     case PageAction.UpdateCampaignStatus:
 
-                        status = CampaignController.UpdateCampaignStatus(Parameters.GetInt("idcampaign"), type, Parameters.GetBool("status"), Parameters.Exists("reset")? Parameters.GetBool("reset"): false);
+                        status = CampaignController.UpdateCampaignStatus(Parameters.GetInt("idcampaign"), type, Parameters.GetBool("status"), Parameters.Exists("reset") ? Parameters.GetBool("reset") : false);
                         return new ProcessActionResult { Status = status, Message = (status) ? "Campaign status has been updated successfully" : "Error Updating Campaign Status" };
                     case PageAction.UpdateCampaignFilters:
 
@@ -256,7 +352,7 @@ namespace Gabriels.CRM.LeadManagement
                         string searchKeyword = String.IsNullOrEmpty(Parameters.GetString("keyword")) ? "" : Parameters.GetString("keyword");
                         string searchFilters = String.IsNullOrEmpty(Parameters.GetString("filters")) ? "{}" : Parameters.GetString("filters");
 
-                        if(!String.IsNullOrEmpty(Parameters.GetString("openhouse")))
+                        if (!String.IsNullOrEmpty(Parameters.GetString("openhouse")))
                         {
                             //lookup for selected values
                             List<KeyValuePair<string, string>> openhouse = searchlookup["Open House"];
@@ -295,18 +391,18 @@ namespace Gabriels.CRM.LeadManagement
                         {
                             searchIdregion = Parameters.GetString("location").Split(':')[1];
                         }
-                      
+
                         status = CampaignController.UpdateFilters(Parameters.GetInt("idcampaign"), searchIdregion, searchKeyword, searchPropertyTypes, searchLifeStyles, searchChannel, openHouse, datasource, Convert.ToInt32(searchBeds), Convert.ToInt32(searchBaths), searchPriceMin, searchPriceMax, searchFilters);
 
                         return new ProcessActionResult { Status = status, Message = (status) ? "Campaign filters have been updated successfully" : "Error Updating Campaign Filters" };
-                   
+
                     #endregion
                     #region Case AddLeadCampaign
                     case PageAction.AddLeadCampaign:
                         EndecaUtility.SetConnection(Website.IdWebsite);
                         Dictionary<string, List<KeyValuePair<string, string>>> lookup = EndecaUtility.GetWebsiteFilters(Website.IdWebsite,
                         new List<string> { "Property Type", "Channel", "LifeStyle", "Open House", "DataSourceType" });
-                        
+
                         string propertyTypes = "";
                         string oHouse = "";
                         string datasourcetype = "";
@@ -425,7 +521,7 @@ namespace Gabriels.CRM.LeadManagement
                         status = LeadController.AddLeadActivity(Parameters.GetInt("idlead"), Parameters.GetInt("activitytype"), Parameters.GetString("idagent"),
                                                  String.IsNullOrEmpty(Parameters.GetString("idrecord")) ? "" : Parameters.GetString("idrecord"),
                                                  String.IsNullOrEmpty(Parameters.GetString("comments")) ? "" : Parameters.GetString("comments"),
-                                                 Parameters.Exists("idcontact")? Parameters.GetInt("IdContact"): -1);
+                                                 Parameters.Exists("idcontact") ? Parameters.GetInt("IdContact") : -1);
 
                         message = (!status) ? "Error Adding Lead Activity" : "";
                         return new ProcessActionResult() { Status = status, Message = message, Data = GetLead(Parameters.GetInt("idlead")) };
@@ -435,11 +531,11 @@ namespace Gabriels.CRM.LeadManagement
                     case PageAction.DeleteLead:
                         status = LeadController.DeleteLead(Parameters.GetInt("idlead"), Parameters.GetInt("idcontact"));
                         return new ProcessActionResult { Status = status, Message = (status) ? "Lead has been deleted" : "Error deleting lead" };
-                    
+
 
                     #endregion
                     #region Case AddContactGroup
-                        case  PageAction.AddContactGroup:
+                    case PageAction.AddContactGroup:
                         status = ContactController.AddContactGroup(this.IdAccount, this.IdAccountGroup,
                                                                    Parameters.GetString("Name"),
                                                                    Parameters.GetString("Description"),
@@ -448,30 +544,29 @@ namespace Gabriels.CRM.LeadManagement
                     #endregion
                     #region Case DeleteContactGroup
                     case PageAction.DeleteContactGroup:
-                        if (Parameters.GetInt("IdContactGroup")==0)
+                        if (Parameters.GetInt("IdContactGroup") == 0)
                         {
-                            return new ProcessActionResult
-                                       {Status = false, Message = "The Default Group cannot be removed"};
+                            return new ProcessActionResult { Status = false, Message = "The Default Group cannot be removed" };
                         }
-                        status = ContactController.DeleteContactGroup(Parameters.GetInt("IdContactGroup"), IdAccount, IdAccountGroup, UserType==UserType.Agent ? IdUser: null);
-                    return new ProcessActionResult { Status = status, Message = (status) ? "Success Deleting Contact Group" : "Error Deleting Contact Group" };
+                        status = ContactController.DeleteContactGroup(Parameters.GetInt("IdContactGroup"), IdAccount, IdAccountGroup, UserType == UserType.Agent ? IdUser : null);
+                        return new ProcessActionResult { Status = status, Message = (status) ? "Success Deleting Contact Group" : "Error Deleting Contact Group" };
                     #endregion
                     #region Case AddContact
-                        case PageAction.AddContact:
+                    case PageAction.AddContact:
                         status = ContactController.AddContact(Parameters.GetInt("IdContactGroup"),
-                                                                this.IdAccount, 
+                                                                this.IdAccount,
                                                                 this.IdAccountGroup,
                                                                    Parameters.GetString("Name"),
                                                                    Parameters.GetString("Email"),
                                                                    Parameters.GetString("Phone"),
                                                                    Parameters.GetString("ExtraInfo"),
                                                                    Parameters.GetString("Tag"),
-                                                                   (Parameters.Exists("IdParentContact")?Parameters.GetInt("IdParentContact"):0),
+                                                                   (Parameters.Exists("IdParentContact") ? Parameters.GetInt("IdParentContact") : 0),
                                                                   UserType == UserType.Agent ? IdUser : null);
                         return new ProcessActionResult { Status = status, Message = (status) ? "New contact has been created" : "Error creating group" };
                     #endregion
                     #region Case MoveContactGroup
-                        case PageAction.MoveContactGroup:
+                    case PageAction.MoveContactGroup:
                         status = ContactController.MoveContactGroup(Parameters.GetString("IdContacts"),
                                                                   Parameters.GetString("IdContactGroup"));
                         return new ProcessActionResult { Status = status, Message = (status) ? "Success Moving Contact to Group" : "Error Moving Contact to Group" };
@@ -479,16 +574,16 @@ namespace Gabriels.CRM.LeadManagement
                     #endregion
                     #region Case UpdatedContact
                     case PageAction.UpdateContact:
-                         status = ContactController.UpdateContact(Parameters.GetInt("IdContact"),
-                                                                  Parameters.GetInt("IdContactGroup"),
-                                                                  Parameters.GetString("Name"),
-                                                                  Parameters.GetString("Email"),
-                                                                  Parameters.GetString("Phone"),
-                                                                  Parameters.GetString("ExtraInfo"),
-                                                                  Parameters.GetString("Tag"),
-                                                                  Parameters.GetString("Active"));
-                        
-                        return new ProcessActionResult { Status = status, Message = (status) ? "Success Updating Contact" : "Error Updating Contact" , Data = (status) ? GetContact(Parameters.GetInt("IdContact")):null};
+                        status = ContactController.UpdateContact(Parameters.GetInt("IdContact"),
+                                                                 Parameters.GetInt("IdContactGroup"),
+                                                                 Parameters.GetString("Name"),
+                                                                 Parameters.GetString("Email"),
+                                                                 Parameters.GetString("Phone"),
+                                                                 Parameters.GetString("ExtraInfo"),
+                                                                 Parameters.GetString("Tag"),
+                                                                 Parameters.GetString("Active"));
+
+                        return new ProcessActionResult { Status = status, Message = (status) ? "Success Updating Contact" : "Error Updating Contact", Data = (status) ? GetContact(Parameters.GetInt("IdContact")) : null };
 
                     #endregion
                     #region Case Delete Contact
@@ -498,29 +593,29 @@ namespace Gabriels.CRM.LeadManagement
                         return new ProcessActionResult { Status = status, Message = (status) ? "Contact has been deleted" : "Error deleting contact" };
                     #endregion
                     #region Case Add Calendar Event
-                        case PageAction.AddEvent:
+                    case PageAction.AddEvent:
                         Int32 idCalendarEvent = CalendarController.AddEvent(IdAccountGroup,
                                                              IdAccount,
                                                              Parameters.GetString("eventtitle"),
                                                              Parameters.GetString("description"),
-                                                             (Parameters.Exists("isprivate")? (Parameters.GetString("isPrivate") == "Y"? 'Y' : 'N'):'N'),
+                                                             (Parameters.Exists("isprivate") ? (Parameters.GetString("isPrivate") == "Y" ? 'Y' : 'N') : 'N'),
                                                              Parameters.GetString("startdate"),
                                                              Parameters.GetString("enddate"),
                                                              (Parameters.Exists("isallday") ? (Parameters.GetString("isallday") == "Y" ? 'Y' : 'N') : 'N'),
-                                                             !Parameters.Exists("ideventtype")? 10 : Parameters.GetInt("ideventtype"),
-                                                             !Parameters.Exists("idlead")? -1 :Parameters.GetInt( "idlead"),
-                                                             !Parameters.Exists("idcontact")? -1 :Parameters.GetInt( "idcontact"),
-                                                             UserType == UserType.Agent? IdUser:null);
+                                                             !Parameters.Exists("ideventtype") ? 10 : Parameters.GetInt("ideventtype"),
+                                                             !Parameters.Exists("idlead") ? -1 : Parameters.GetInt("idlead"),
+                                                             !Parameters.Exists("idcontact") ? -1 : Parameters.GetInt("idcontact"),
+                                                             UserType == UserType.Agent ? IdUser : null);
                         if (idCalendarEvent > 0)
                         {
                             status = true;
                         }
 
                         return new ProcessActionResult { Status = status, Message = (status) ? "New calendar event is added" : "Error creating calendar event", Data = new { IdCalendarEvent = idCalendarEvent } };
-                   
+
                     #endregion
                     #region Case Update Calendar Event
-                        case PageAction.UpdateEvent:
+                    case PageAction.UpdateEvent:
                         status = CalendarController.UpdateEvent(Parameters.GetInt("idevent"),
                                                              Parameters.GetString("title"),
                                                              Parameters.GetString("description"),
@@ -532,30 +627,30 @@ namespace Gabriels.CRM.LeadManagement
                                                              !Parameters.Exists("idlead") ? -1 : Parameters.GetInt("idlead"),
                                                              !Parameters.Exists("idcontact") ? -1 : Parameters.GetInt("idcontact"));
 
-                        return new ProcessActionResult {Status = status, Message = (status) ? "Success updating calendar event" : "Error updating calendar event" };
+                        return new ProcessActionResult { Status = status, Message = (status) ? "Success updating calendar event" : "Error updating calendar event" };
 
                     #endregion
                     #region Case Delete Calendar Event
-                        case PageAction.DeleteEvent:
+                    case PageAction.DeleteEvent:
                         status = CalendarController.UpdateEventStatus(Parameters.GetInt("idevent"), EventStatus.Deleted);
                         return new ProcessActionResult { Status = status, Message = (status) ? "Success deleting calendar event" : "Error deleting calendar event" };
 
-                        #endregion
+                    #endregion
                     #region Case MarkAsCompleted Calendar Event
-                        case PageAction.MarkAsCompleted:
+                    case PageAction.MarkAsCompleted:
                         status = CalendarController.UpdateEventStatus(Parameters.GetInt("idevent"), EventStatus.Completed);
                         return new ProcessActionResult { Status = status, Message = (status) ? "Success completing calendar event" : "Error completing calendar event" };
                     #endregion
                     #region Case AddTemplate
-                        case PageAction.AddTemplate:
-                    int idEmailTemlate = TemplateController.AddTemplate(this.IdAccount,
-                                                            this.IdAccountGroup,
-                                                                Parameters.GetString("Name"),
-                                                                (Parameters.Exists("DefaultCC") ? Parameters.GetString("DefaultCC") : null),
-                                                                (Parameters.Exists("DefaultBCC") ? Parameters.GetString("DefaultBCC") : null),
-                                                                Parameters.GetString("Subject"),
-                                                                Parameters.GetString("Body"));
-                    return new ProcessActionResult { Status = (idEmailTemlate > 0), Message = (status) ? "New template has been created" : "Error creating template", Data = new { IdEmailTemplate = idEmailTemlate} };
+                    case PageAction.AddTemplate:
+                        int idEmailTemlate = TemplateController.AddTemplate(this.IdAccount,
+                                                                this.IdAccountGroup,
+                                                                    Parameters.GetString("Name"),
+                                                                    (Parameters.Exists("DefaultCC") ? Parameters.GetString("DefaultCC") : null),
+                                                                    (Parameters.Exists("DefaultBCC") ? Parameters.GetString("DefaultBCC") : null),
+                                                                    Parameters.GetString("Subject"),
+                                                                    Parameters.GetString("Body"));
+                        return new ProcessActionResult { Status = (idEmailTemlate > 0), Message = (status) ? "New template has been created" : "Error creating template", Data = new { IdEmailTemplate = idEmailTemlate } };
                     #endregion
                     #region Case AddTemplate
                     case PageAction.UpdateTemplate:
@@ -575,12 +670,12 @@ namespace Gabriels.CRM.LeadManagement
                                                                    (Parameters.Exists("Body")
                                                                         ? Parameters.GetString("Body")
                                                                         : null));
-                                                               
-                    return new ProcessActionResult { Status = status, Message = (status) ? "Success updating template": "Error updating template" };
+
+                        return new ProcessActionResult { Status = status, Message = (status) ? "Success updating template" : "Error updating template" };
                     #endregion
                     #region UpdateLeadRouting
                     case PageAction.UpdateLeadRouting:
-                        if(this.UserType == UserType.Broker)
+                        if (this.UserType == UserType.Broker)
                         {
                             List<string> listIds = new List<string>(Parameters.GetString("RoutingAgentList").Split(','));
                             if (listIds.Count > 0)
@@ -595,114 +690,58 @@ namespace Gabriels.CRM.LeadManagement
                     #endregion
                     #region Case AcknowledgeLeadRouting
                     case PageAction.AcknowledgeLeadRouting:
-                        { 
-                            if(UserType == UserType.Agent)
+                        {
+                            if (UserType == UserType.Agent)
                             {
                                 int idlead = NotificationController.AcknowledgeLeadRouting(
                                     Parameters.GetString("verificationcode"));
-                                status = idlead> -1? true: false;
+                                status = idlead > -1 ? true : false;
                                 message = (status) ? "" : "Error Acknowledging LeadRouting";
-                                return new ProcessActionResult() { Status = status, Message = message, Data = new {IdLead = idlead}};
+                                return new ProcessActionResult() { Status = status, Message = message, Data = new { IdLead = idlead } };
                             }
-                           return new ProcessActionResult();
+                            return new ProcessActionResult();
                         }
-                        #endregion
+                    #endregion
+                    #region Case UpdateShowings
+                    case PageAction.UpdateShowing:
+                        // "title": "Edit Showing", "agentName": data.ShowingAgent, "date": data.Date, "startTime": data.StartTime, "endTime": data.EndTime, "status": data.Status, "note": data.Note 
+                        status = ListingController.UpdateShowing(Parameters.GetString("idlisting"),
+                                                                             Parameters.GetString("title"),
+                                                                             Parameters.GetString("agentName"),
+                                                                             Parameters.GetString("date"),
+                                                                             Parameters.GetString("startTime"),
+                                                                             Parameters.GetString("endTime"),
+                                                                             Parameters.GetString("status"),
+                                                                             Parameters.GetString("note"));
+
+                        return new ProcessActionResult { Status = status, Message = (status) ? "Success updating showing " : "Error updating showing" };
+
+                        break;
+                    #endregion
+                    #region Case UpdateShowingInstructions
+
+                    case PageAction.UpdateInstructions:
+                            status = ListingController.UpdateInstructions(Parameters.GetString("idlisting"),
+                             Parameters.GetString("ifActive")=="No"?'N':'Y',
+                             Parameters.GetString("ifVacant")=="No"?'N':'Y',
+                             Parameters.GetInt("showingInstruct"),
+                             Parameters.GetInt("entryInstruct"),
+                             Parameters.GetString("instructDetails"),
+                             Parameters.GetString("Note"));
+
+                        return new ProcessActionResult { Status = status, Message = (status) ? "Success updating showing instructions" : "Error updating showing instructions" };
+                        break;
+                    #endregion
                 }
 
             }
             catch (Exception ex)
             {
                 ExceptionLogger.LogException(new CRMException(String.Format("ProcessAction [{0}] - Parameters [{1}]", Enum.GetName(typeof(PageAction), Action), LeadManagementHelper.Serialize(Parameters)), ex));
-                return new ProcessActionResult() { Status = false, Message = "Error Processing Action"  };
+                return new ProcessActionResult() { Status = false, Message = "Error Processing Action" };
             }
             return new ProcessActionResult() { Status = false, Message = "" };
         }
-        #endregion
-
-        public List<CSVAgentInfo> GetFitleredAgents(string Filters)
-        {
-            return ListingController.GetFitleredAgents(Website, Filters);
-        }
-        public List<CalendarEvent> GetCalendarEvents()
-        {
-            return CalendarController.GetEvents(IdAccountGroup, IdAccount, (UserType == UserType.Agent) ? IdUser : null);
-        }
-        public List<Template> GetTemplates(int IdType = 20)
-        {
-            return TemplateController.GetTemplates(this.IdAccount, this.IdAccountGroup, IdType);
-        }
-        public Template GetTemplate(int ID)
-        {
-            return TemplateController.GetTemplate(ID);
-        }
-        public  List<Listing> GetFilteredListings(ActionParams Parameters)
-        {
-            return ListingController.GetFilteredListings(this.Website, Parameters);
-        }
-        
-        public int ConvertPortfolioUserToLead(int IdUser)
-        {
-            return LeadController.ConvertPortfolioUserToLead(IdUser, Website, IdAccount, IdAccountGroup);
-        }
-        public List<KeyValuePair<string, int>> GetLatestLeadCount(int Mode)
-        {
-            return LeadController.GetLatestLeadCount(IdAccount, IdAccountGroup, Mode, (UserType == UserType.Agent) ? IdUser : null);
-        }
-        public List<KeyValuePair<string, int>> GetLeadStatusCount()
-        {
-            return LeadController.GetLeadStatusCount(IdAccountGroup, IdAccount, (UserType == UserType.Agent) ? IdUser : null);
-        }
-        public List<KeyValuePair<string, int>> GetLeadStatus()
-        {
-            return LeadController.GetLeadStatus(IdAccountGroup, IdAccount);
-        }
-        public List<KeyValuePair<string, int>> GetLeadType()
-        {
-            return LeadController.GetLeadType(IdAccountGroup, IdAccount);
-        }
-        public List<LatestLeadMessage> GetLatestLeadMessage(int RecordCount)
-        {
-            return LeadController.GetLatestLeadMessage(IdAccountGroup, Website, (UserType == UserType.Agent) ? -1 : IdAccount, RecordCount, (UserType == UserType.Agent) ? IdUser : null);
-
-        }
-        public Listing GetListing(string IdListing)
-        {
-            return ListingController.GetListing(IdListing, this._Website);
-        }
-        public List<Listing> GetListingsByIds(string Ids)
-        {
-            return ListingController.GetListingsByIds(Ids, this._Website.WebsiteUrl);
-        }
-        public List<ListingSearch> GetListingSearches()
-        {
-            return CampaignController.GetListingSearches(IdAccount, IdAccountGroup, (UserType == UserType.Agent) ? IdUser : null);
-        }
-        public Campaign GetCampaign(int ID)
-        {
-            Campaign campaign = CampaignController.GetCampaignById(ID,IdAccount, (UserType == UserType.Agent) ? IdUser : null);
-            return campaign; 
-        }
-        public ListingSearch GetListingSearch(int ID)
-        {
-            ListingSearch lSearch = CampaignController.GetListingSearchById(ID, IdAccount, (UserType == UserType.Agent) ? IdUser : null);
-            return lSearch;
-        }
-        public List<Workflow> GetWorkflows()
-        {
-            return CampaignController.GetWorkflows(IdAccount, IdAccountGroup, (UserType == UserType.Agent) ? IdUser : null);
-        }
-        public List<Contact> GetContacts()
-        {
-            return ContactController.GetContacts(this.UserType, this.IdUser, this.IdAccount, this.IdAccountGroup);
-        }
-        public Contact GetContact(int IdContact)
-        {
-            return ContactController.GetContact(IdContact);
-        }
-        public List<KeyValuePair<int, string>> GetContactGroups()
-            {
-                return ContactController.GetContactGroups(this.UserType, this.IdUser, this.IdAccount, this.IdAccountGroup);
-            }
         #endregion
        
     }

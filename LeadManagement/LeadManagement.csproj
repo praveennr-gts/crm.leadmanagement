@@ -482,6 +482,7 @@
     <Compile Include="InternalClasses\Configuration.cs" />
     <Compile Include="InternalClasses\MyPortfolioUser.cs" />
     <Compile Include="InternalClasses\NotificationController.cs" />
+    <Compile Include="InternalClasses\ShowingsInstructions.cs" />
     <Compile Include="InternalClasses\Template.cs" />
     <Compile Include="InternalClasses\TemplateController.cs" />
     <Compile Include="NotificationConfirmations.aspx.cs">

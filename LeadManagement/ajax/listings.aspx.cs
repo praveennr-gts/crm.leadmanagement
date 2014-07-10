@@ -63,6 +63,29 @@ namespace LeadManagement.Includes.ajax
                         returnValue = LeadManagementHelper.Serialize(filters);
                         break;
                     }
+                case PageAction.GetInstructions:
+                    {
+                        Instructions instruct = curLoginUser.GetInstructions(ActionParameters.GetString("idlisting"));
+                        returnValue = LeadManagementHelper.Serialize(instruct);
+                        break;
+                    }
+                case PageAction.GetShowings:
+                    {
+                        List<Showing> listingShowings = curLoginUser.GetShowings(ActionParameters.GetString("idlisting"));
+                        returnValue = LeadManagementHelper.Serialize(listingShowings);
+                        break;
+                    }
+                case PageAction.UpdateInstructions:
+                case PageAction.UpdateShowing:
+                case PageAction.AddShowing:
+                case PageAction.DeleteShowing:
+
+                    {
+                        ProcessActionResult result = curLoginUser.ProcessAction(Action, ActionParameters);
+                        returnValue = LeadManagementHelper.Serialize(result);
+                        break;
+                    }
+
 
             }
             if (!Response.IsClientConnected) return;

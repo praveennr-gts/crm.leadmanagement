@@ -24,19 +24,19 @@
                 </tr>
                 <tr>
                     <td>Showing Instructions</td>
-                    <td>{{ShowingInstruct}}</td>
+                    <td>{{displayShowingInstructions}}</td>
                 </tr>
                 <tr>
                     <td>Entry Instructions</td>
-                    <td>{{EntryInstruct}}</td>
+                    <td>{{displayEntryInstructions}}</td>
                 </tr>
                 <tr>
                     <td>Instruction Details</td>
                     <td>{{InstructDetails}}</td>
                 </tr>
                 <tr>
-                    <td>Lisitng Agent</td>
-                    <td>{{ListingAgent}}</td>
+                    <td>Special Notes</td>
+                    <td>{{Note}}</td>
                 </tr>
             </tbody>
         </table>

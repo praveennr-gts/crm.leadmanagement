@@ -64,5 +64,7 @@ namespace Gabriels.CRM.LeadManagement
         LeadRouting GetLeadRouting();
         Notification GetLeadRoutingList();
 
+        Instructions GetInstructions(string IdListing);
+        List<Showing> GetShowings(string IdListing);
     }
 }

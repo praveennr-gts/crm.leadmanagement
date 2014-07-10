@@ -19,7 +19,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/showing-mana
             api.getListing({ "idlisting": api.getViewCache("idListing") }, function (listingResult) {
                 var listinghtml = UIManager.getTemplate({ path: "misc/", template: "listing", data: listingResult });
                 $("#dataListing").html(listinghtml);
-                showingManager.render($("#dataListing"));
+                showingManager.render($("#dataListing"), api.getViewCache("idListing"));
             });
 
             $("body").on("change", "#Start", function () {
@@ -71,8 +71,10 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/showing-mana
                     { "title": "Add Showing", "agentName": "", "date": "", "startTime": "", "endTime": "", "status": "", "note": "" },
                     function (formData, modalComplete) {
                         console.log(formData);
-                        //api.addShowing
-                        //showingManager.renderShowings($("#Showings"));
+                        api.addShowing(formData, function (result) {
+                            return result.Data.Id
+                        });
+                        //showingManager.renderShowings($("#Showings"),api.getViewCache("idListing") );
                     });
 
             modal.modal("show");
@@ -84,7 +86,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/showing-mana
         },
 
         editInstruct: function () {
-            showingManager.editInstruct();            
+            showingManager.editInstruct(api.getViewCache("idListing"));
         }
 
     });

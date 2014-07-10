@@ -115,7 +115,14 @@
         FilteredAgents,
         GetWizardContext,
         MarkAsCompleted,
-        ViewScheduled
+        ViewScheduled,
+        
+        GetInstructions,
+        UpdateInstructions,
+        GetShowings,
+        UpdateShowing,
+        AddShowing, 
+        DeleteShowing
     }
 
     public enum ActivityType

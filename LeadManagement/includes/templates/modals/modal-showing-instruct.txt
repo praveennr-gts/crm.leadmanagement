@@ -28,13 +28,9 @@
                             <div class="form-group">
                                 <label>Showing Instructions:</label>
                                 <select class="uniform" name="showingInstruct">
-                                    <option value="1">All appointments through agent, must accompany</option>
-                                    <option value="2">All appointments through agent</option>
-                                    <option value="3">Leave message and go</option>
-                                    <option value="4">Log and go</option>
-                                    <option value="5">Verbal confirmation</option>
-                                    <option value="6">Call homeowner for appointment</option>
-                                    <option value="7">Nonstandard (see details)</option>
+                                    {{#DisplayShowingInstructions}}
+										<option value="{{Value}}">{{Key}}</option>
+									{{/DisplayShowingInstructions}}
                                 </select>
                             </div>
                         </div>
@@ -43,12 +39,9 @@
                             <div class="form-group">
                                 <label>Entry Instructions:</label>
                                 <select class="uniform" name="entryInstruct">
-                                    <option value="1">Land</option>
-                                    <option value="2">Lockbox location</option>
-                                    <option value="3">Owner/Tenant/Agent Opens</option>
-                                    <option value="4">Pick up key at office</option>
-                                    <option value="5">Supra</option>
-                                    <option value="6">Other (see details)</option>
+                                     {{#DisplayEntryInstructions}}
+										<option value="{{Value}}">{{Key}}</option>
+									 {{/DisplayEntryInstructions}}
                                 </select>
                             </div>
                         </div>

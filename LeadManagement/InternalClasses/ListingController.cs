@@ -10,6 +10,8 @@ namespace Gabriels.CRM.LeadManagement
 {
     public static class ListingController
     {
+
+        #region Endeca Related Methods
         public static Listing GetListing(string IdListing, Website Website)
         {
             EndecaUtility.SetConnection(Website.IdWebsite);
@@ -191,7 +193,6 @@ namespace Gabriels.CRM.LeadManagement
             return agents;
 
         }
-
         public static List<Listing> GetFilteredListings(Website Website, ActionParams Parameters)
         {
             List<Listing> listings = new List<Listing>();
@@ -299,8 +300,188 @@ namespace Gabriels.CRM.LeadManagement
             }
             return listingsByIds;
         }
+        #endregion
+        #region Showings And Instructions
+        public static bool UpdateShowing(string IdListing,
+                                                    string Title,
+                                                    string AgentName,
+                                                    string Date,
+                                                    string StartTime,
+                                                    string EndTime,
+                                                    string Status,
+                                                    string Note)
+        {
+            SqlParameter[] parameters = new SqlParameter[]
+                                            {
+                                                new SqlParameter("@IdListing", IdListing),
+                                                new SqlParameter("@Title", Title),
+                                                new SqlParameter("@AgentName", AgentName),
+                                                new SqlParameter("@Date", Date),
+                                                new SqlParameter("@StartTime", StartTime),
+                                                new SqlParameter("@EndTime", EndTime),
+                                                new SqlParameter("@Status", Status),
+                                                new SqlParameter("@Note", Note)
+                                            };
+            try
+            {
+                int rowsAffected = 0;
+                DbHelperSQL.RunProcedure("", parameters, out rowsAffected);
+                return (rowsAffected > 0);
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("UpdateShowingInstructions IdListing {0}", IdListing), ex));
+            }
+            return false;
+        }
+        public static bool DeleteShowing(string IdListing,
+                                            string Title,
+                                            string AgentName,
+                                            string Date,
+                                            string StartTime,
+                                            string EndTime,
+                                            string Status,
+                                            string Note)
+        {
+            SqlParameter[] parameters = new SqlParameter[]
+                                            {
+                                                new SqlParameter("@IdListing", IdListing),
+                                                new SqlParameter("@Title", Title),
+                                                new SqlParameter("@AgentName", AgentName),
+                                                new SqlParameter("@Date", Date),
+                                                new SqlParameter("@StartTime", StartTime),
+                                                new SqlParameter("@EndTime", EndTime),
+                                                new SqlParameter("@Status", Status),
+                                                new SqlParameter("@Note", Note)
+                                            };
+            try
+            {
+                int rowsAffected = 0;
+                DbHelperSQL.RunProcedure("", parameters, out rowsAffected);
+                return (rowsAffected > 0);
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("UpdateShowingInstructions IdListing {0}", IdListing), ex));
+            }
+            return false;
+        }
 
-      
+        public static bool AddShowing(string IdListing,
+                                            string Title,
+                                            string AgentName,
+                                            string Date,
+                                            string StartTime,
+                                            string EndTime,
+                                            string Status,
+                                            string Note)
+        {
+            SqlParameter[] parameters = new SqlParameter[]
+                                            {
+                                                new SqlParameter("@IdListing", IdListing),
+                                                new SqlParameter("@Title", Title),
+                                                new SqlParameter("@AgentName", AgentName),
+                                                new SqlParameter("@Date", Date),
+                                                new SqlParameter("@StartTime", StartTime),
+                                                new SqlParameter("@EndTime", EndTime),
+                                                new SqlParameter("@Status", Status),
+                                                new SqlParameter("@Note", Note)
+                                            };
+            try
+            {
+                int rowsAffected = 0;
+                DbHelperSQL.RunProcedure("", parameters, out rowsAffected);
+                return (rowsAffected > 0);
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("UpdateShowingInstructions IdListing {0}", IdListing), ex));
+            }
+            return false;
+        }
+        public static List<Showing> GetShowings(string IdListing)
+        {
+            List<Showing> listingShowings = new List<Showing>();
+            SqlParameter[] parameters = new SqlParameter[]
+                                            {
+                                              
+                                            };
+            try
+            {
+                DataSet showings = DbHelperSQL.RunProcedure("", parameters, "showings");
+                if (showings != null)
+                {
+                    listingShowings.AddRange(from DataRow record in showings.Tables[0].Rows select new Showing(record));
+                }
+
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(
+                    new CRMException(String.Format("CRM Getting Showings  for listing {0} Error ", IdListing), ex));
+
+            }
+            return listingShowings;
+        }
+
+        public static Instructions GetInstructions(string IdListing)
+        {
+            SqlParameter[] parameters = new SqlParameter[]
+                                            {
+                                              new SqlParameter("@IdListing", IdListing)
+                                            };
+            try
+            {
+                DataSet instructions = DbHelperSQL.RunProcedure("usp_Listing_GetShowingInstruction", parameters, "instructions");
+                if (instructions != null)
+                {
+                   return (instructions.Tables[0].Rows.Count > 0) ? new Instructions(instructions.Tables[0].Rows[0]):
+                        new Instructions();
+                }
+
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(
+                    new CRMException(String.Format("CRM Getting Showing Instructions for User{0} Error ", IdListing), ex));
+
+            }
+            return new Instructions();
+        }
+
+        public static bool UpdateInstructions(string IdListing,
+                                            char IfActive,
+                                            char IfVacant,
+                                            int IdShowingInstructionOption,
+                                            int IdEntryInstructionOption,
+                                            string InstructionDetail,
+                                            string Note)
+        {
+            SqlParameter[] parameters = new SqlParameter[]
+                                            {
+                                                new SqlParameter("@IdListing", IdListing),
+                                                new SqlParameter("@ActivelyShown", IfActive),
+                                                new SqlParameter("@Vacant", IfVacant),
+                                                new SqlParameter("@IdShowingInstructionOption", IdShowingInstructionOption),
+                                                new SqlParameter("@IdEntryInstructionOption", IdEntryInstructionOption),
+                                                new SqlParameter("@InstructionDetail", InstructionDetail),
+                                                new SqlParameter("@SpecialNotes", Note)
+                                            };
+            try
+            {
+                int rowsAffected = 0;
+                DbHelperSQL.RunProcedure("usp_Listing_UpdateShowingInstruction", parameters, out rowsAffected);
+                return (rowsAffected > 0);
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("UpdateShowingInstructions IdListing {0}", IdListing), ex));
+            }
+            return false;
+        }
+        #endregion
+
+
     }
 
 

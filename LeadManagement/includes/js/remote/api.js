@@ -17,7 +17,33 @@ define(['config'], function (config) {
     api.getViewCache = function (key) {
         return cache[key];
     };
-
+    //listing details showings and instructions
+    api.getInstructions = function (formData, callback) {
+        console.log("in get instructions");
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/listings.aspx", "GetInstructions", params, callback);
+    };
+    api.updateInstructions = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/listings.aspx", "UpdateInstructions", params, callback);
+    };
+    api.getShowings = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/listings.aspx", "GetShowings", params, callback);
+    };
+    api.updateShowing = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/listings.aspx", "UpdateShowing", params, callback);
+    };
+    api.addShowing = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/listings.aspx", "AddShowing", params, callback);
+    };
+    api.deleteShowing = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/listings.aspx", "DeleteShowing", params, callback);
+    };
+    //end listing details showings and instructions
     //notifications
     api.getAllLeadNotificaton = function () {
         //get the param to modify
