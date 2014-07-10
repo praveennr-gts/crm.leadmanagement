@@ -329,7 +329,14 @@
 /* Listing Detail */
 #dataListing .thumbnail img { width: 100%; height: auto; }
 #dataListing .info dt { float: left; width: 100px; }
+
 #dataListing .thumbnails .thumbnail { margin-bottom: 10px; }
+#dataListing .thumbnails .thumbnail .thumb { width: 100%; height: 60px; background-color: #E0E0E0; color: #979797; }
+#dataListing .thumbnails .thumbnail .thumb > div { padding: 5px; }
+#dataListing .thumbnails .thumbnail .thumb .icon { margin-right: 3px; float: left; }
+#dataListing .thumbnails .thumbnail .thumb .file { float: left; margin-top: -2px; list-style-type: none; list-style-position: inside; }
+#dataListing .thumbnails .thumbnail .thumb .filename { font-size: 12px; font-weight: 600; white-space: normal; word-wrap: normal; }
+#dataListing .thumbnails .thumbnail .thumb .filesize { font-size: 10px; margin-top: 1px; color: #B4B4B4; }
 
 
 /* Campaigns */
@@ -466,6 +473,8 @@ li.wizard-nav-item.active .wizard-nav-link { background-color: #eaeaea; }
 
   #leadStatus, #agents, #activeStatus, #contactGroups, #moveGroup, #contactType, #tableTagFilter { width: 100%; display: block; margin-top: 8px; }
   #userDetails .name { margin-bottom: 10px; width: 100%; }
+
+  #dataListing .thumbnails .col-md-4 { display: inline-block; width: 49.999%; float: left; }
 }
 
 

@@ -1,0 +1,33 @@
+﻿<div class="box">
+    <div class="box-header">
+        <span class="title">Additional Docs</span>
+    </div>
+
+    <div class="box-content padded">
+        <ul class="thumbnails row">      
+            {{#AdditionalDocs}}
+            <li class="col-md-4">
+                <a class="thumbnail" data-url="{{Link}}">
+                <div class="thumb">
+                    <div class="clearfix">
+                        <i class="icon-{{Type}} icon"></i>
+                        <ul class="file">
+                            <li class="filename">{{FileName}}</li>
+                            <li class="filesize">{{FileSize}}</li>
+                        </ul>
+                    </div>
+                </div>
+                </a>
+            </li>
+            {{/AdditionalDocs}}      
+        </ul>
+              
+        <form>
+        <div class="col-md-12 form-group">
+            <label>Add more files:</label>
+            <div class="uploader"><input type="file" name="img"><span class="filename" style="-webkit-user-select: none;">No file selected</span><span class="action" style="-webkit-user-select: none;">+</span></div>
+        </div>
+        </form>
+
+    </div>
+</div>
