@@ -34,6 +34,8 @@
                             <dd>{{DecodePropertyType}}</dd>
                             <dt>MLS Id:</dt>
                             <dd>{{IdMLS}}</dd>
+                            <dt>Lisitng Agent:</dt>
+                            <dd>{{ListingAgent}}</dd>
                         </dl>
                     </div>
                 </div>

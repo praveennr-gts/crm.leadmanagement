@@ -8,23 +8,21 @@
 
             <div class="modal-body">
                 <form id="userDetails" class="fill-up">
-                    <div class="row">
-                        <div class="col-lg-6">
-                            <div class="form-group">
-                                <input type="checkbox" name="ifActive" value="Yes" class="icheck ifactive">
-                                <label>Actively shown</label>
+                    <div class="form-group">
+                        <div class="row">
+                            <div class="col-lg-6">
+                                    <input type="checkbox" name="ifActive" value="Yes" class="icheck ifactive">
+                                    <label>Actively shown</label>
                             </div>
-                        </div>
-                        <div class="col-lg-6">
-                            <div class="form-group">
-                                <input type="checkbox" name="ifVacant" value="Yes" class="icheck ifvacant">
-                                <label>Vacant</label>
+                            <div class="col-lg-6">
+                                    <input type="checkbox" name="ifVacant" value="Yes" class="icheck ifvacant">
+                                    <label>Vacant</label>
                             </div>
                         </div>
                     </div>
 
                     <div class="row">
-                        <div class="col-lg-6">
+                        <div class="col-lg-12">
                             <div class="form-group">
                                 <label>Showing Instructions:</label>
                                 <select class="uniform" name="showingInstruct">
@@ -34,8 +32,10 @@
                                 </select>
                             </div>
                         </div>
+                    </div>
 
-                        <div class="col-lg-6">
+                    <div class="row">
+                        <div class="col-lg-12">
                             <div class="form-group">
                                 <label>Entry Instructions:</label>
                                 <select class="uniform" name="entryInstruct">
