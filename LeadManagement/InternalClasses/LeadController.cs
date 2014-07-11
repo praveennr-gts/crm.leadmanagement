@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Data;
 using System.Data.SqlClient;
 using System.Linq;
+using System.Text.RegularExpressions;
 using Gabriels.CRM.LeadCore.Exceptions;
 using Gabriels.CRM.LeadCore.Utilities;
 
@@ -426,7 +427,10 @@ namespace Gabriels.CRM.LeadManagement
      }
 
       public static bool AddLeadActivity(int IdLead, int ActivityType,string IdAgent,string IdRecord,string Comments, int IdContact)
-        {
+      {
+          string lineBreak = "(\\r\\n)+";
+          Regex reg = new Regex(lineBreak);
+          Comments = reg.Replace(Comments, "--");
           List<SqlParameter> parameters = new List<SqlParameter>
                                         {
                                             new SqlParameter("@IdLead", IdLead),
