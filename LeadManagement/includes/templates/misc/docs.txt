@@ -8,27 +8,35 @@
             {{#AdditionalDocs}}
             <li class="col-md-4 {{Hide}}">
                 <a class="thumbnail doc" href="{{Link}}" download="{{Link}}">
-                <div class="thumb">
-                    <div class="clearfix">
-                        <i class="icon-{{Type}} icon"></i>
-                        <ul class="file">
-                            <li class="filename">{{FileName}}</li>
-                            <li class="filesize">{{FileSize}}</li>
-                            <li class="download"><i class="icon-download-alt"></i></li>
-                        </ul>
+                    <div class="thumb">
+                        <div class="clearfix">
+                            <i class="icon-{{Type}} icon"></i>
+                            <ul class="fileinfo">
+                                <li class="filename">{{FileName}}</li>
+                                <li class="filesize">{{FileSize}}</li>
+                                <li class="download"><i class="icon-download-alt"></i></li>
+                            </ul>
+                        </div>
                     </div>
-                </div>
                 </a>
             </li>
             {{/AdditionalDocs}}      
-        </ul>
-              
-        <form>
-        <div class="form-group">
-            <label>Add more files:</label>
-            <input type="file" name="img" />
-        </div>
-        </form>
 
+            <li class="col-md-4" id="add_doc">
+                <div class="progress hide">
+                    <div class="progress-bar" style="width: 0%;"></div>
+                </div>
+
+                <a class="thumbnail">
+                    <div class="thumb">
+                        <i class="icon-plus-sign icon-2x btn-addDoc"></i> 
+                        <form action="" class="sendfile hide">
+                            <input type="file" name="file" class="file" />
+                        </form>
+                    </div>
+                </a>
+            </li>
+        </ul>
+                   
     </div>
 </div>

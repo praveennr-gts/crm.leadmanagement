@@ -51,3 +51,22 @@
 </div>
 
 <div id="dataListing" class="container"></div><!--end container-->
+
+{{=<% %>=}}
+<script type="text/mustache-template" id="tpl_doc">
+    <li class="col-md-4 {{Hide}}">
+        <a class="thumbnail doc" href="{{Link}}" download="{{Link}}">
+            <div class="thumb">
+                <div class="clearfix">
+                    <i class="icon-{{Type}} icon"></i>
+                    <ul class="fileinfo">
+                        <li class="filename">{{FileName}}</li>
+                        <li class="filesize">{{FileSize}}</li>
+                        <li class="download"><i class="icon-download-alt"></i></li>
+                    </ul>
+                </div>
+            </div>
+        </a>
+    </li>
+</script>
+<%={{ }}=%>
