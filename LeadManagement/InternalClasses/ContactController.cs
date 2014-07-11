@@ -100,7 +100,7 @@ namespace Gabriels.CRM.LeadManagement
             }
             return false;
         }
-        public static bool AddContact(int IdContactGroup, 
+        public static int AddContact(int IdContactGroup, 
                                         int IdAccount, 
                                         int IdAccountGroup, 
                                         string Name, 
@@ -125,15 +125,14 @@ namespace Gabriels.CRM.LeadManagement
                                             };
             try
             {
-                int rowsAffected = 0;
-                DbHelperSQL.RunProcedure("usp_CRM_CreateContact", parameters, out rowsAffected);
-                return (rowsAffected > 0);
+                DataSet ds = DbHelperSQL.RunProcedure("usp_CRM_CreateContact", parameters, "IdContact");
+                return Convert.ToInt32(ds.Tables[0].Rows[0]["IdContact"]);
             }
             catch (Exception ex)
             {
                 ExceptionLogger.LogException(new CRMException(String.Format("AddContact IdAccount {0}-{1}", IdAccount), ex));
             }
-            return false;
+            return -1;
         }
     
         #endregion

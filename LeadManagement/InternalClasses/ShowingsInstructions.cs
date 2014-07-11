@@ -5,7 +5,9 @@ namespace Gabriels.CRM.LeadManagement
    public class Instructions
     {
         #region Fields and Properties
-            public string IdListing { get; set; }
+
+         
+       public string IdListing { get; set; }
             public string IfActive { get; set; }
             public string IfVacant { get; set; }
             public string ShowingInstruct { get; set; }
@@ -35,15 +37,18 @@ namespace Gabriels.CRM.LeadManagement
 
    public class Showing
     {
-        #region Fields and Properties
-        public string Date { get; set; }
-        public string StartTime { get; set; }
-        public string EndTime { get; set; }
-        public string Status { get; set; }
+       #region Fields and Properties
+       public int IdShowing { get; set; }
+       public string IdListing { get; set; }
+       public string StartDate { get; set; }
+       
+        public string EndDate { get; set; }
+        public int IdShowingStatusOption { get; set; }
         public string Note { get; set; }
-        public string ShowingAgent { get; set; }
-        
-        #endregion
+        public int IdContactShowingAgent { get; set; }
+        public string ShowingAgentName { get; set; }
+
+       #endregion
 
         #region Constructor
         public Showing()
@@ -51,14 +56,15 @@ namespace Gabriels.CRM.LeadManagement
         }
 
        public Showing(DataRow Record)
-        {
-            Date = Convert.ToString(Record["Date"]);
-            Status = Convert.ToChar(Record["Status"]) == 'N' ? "Active" : "Inactive";
-            StartTime = Convert.ToString(Record["StartTime"]);
-            EndTime = Convert.ToString(Record["EndTime"]);
-            Note = Convert.ToString(Record["Note"]);
-            ShowingAgent = Convert.ToString(Record["ShowingAgent"]);
-           
+       {
+           IdShowing = Convert.ToInt32(Record["IdShowingEvent"]);
+           IdListing = Convert.ToString(Record["IdListing"]);
+           StartDate = Convert.ToString(Record["StartDate"]);
+           EndDate = Convert.ToString(Record["EndDate"]);
+           IdShowingStatusOption = Convert.ToInt32(Record["IdShowingStatusOption"]);
+           Note = Convert.ToString(Record["Note"]);
+           IdContactShowingAgent = Convert.ToInt32(Record["IdContactShowingAgent"]);
+           ShowingAgentName = Convert.ToString(Record["ShowingAgentName"]);
         }
 
 

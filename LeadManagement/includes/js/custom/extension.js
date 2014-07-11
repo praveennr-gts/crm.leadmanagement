@@ -82,28 +82,30 @@ function getValueByKey(arrKvpLookup, value) {
 
     return result;
 };
-
-function getTodayDate(format) {
+function getShortDateString(date, format) {
     format = format || "mm/dd/yyyy";
-    
-            var today = new Date();
-            var dd = today.getDate() < 10 ? "0" + today.getDate() : today.getDate();
-            var mm = (today.getMonth() + 1) < 10 ? "0" + (today.getMonth() + 1) : today.getMonth() + 1; //January is 0!
-            var yyyy = today.getFullYear();
-    
-    return format.replace("mm", mm).replace("dd", dd).replace("yyyy", yyyy);
-};
+    var dd = date.getDate() < 10 ? "0" + date.getDate() : date.getDate();
+    var mm = (date.getMonth() + 1) < 10 ? "0" + (date.getMonth() + 1) : date.getMonth() + 1; //January is 0!
+    var yyyy = date.getFullYear();
 
+    return format.replace("mm", mm).replace("dd", dd).replace("yyyy", yyyy);
+}
+function getShortTimeString(date) {
+    var hh = date.getHours();
+    var period = "AM";
+    if (hh > 12) {
+        period = "PM";
+        hh = hh - 12;
+    }
+    var mm = date.getMinutes();
+    if (mm < 10) mm = "0" + mm;
+    return (hh + ":" + mm + " " + period);
+};
+function getTodayDate(format) {
+    return getShortDateString(new Date(), format);
+};
 function getCurrentTime  () {
-            var today = new Date();
-            var hh = today.getHours();
-            var period = "AM";
-            if (hh > 12) {
-                period = "PM";
-                hh = hh - 12;
-            }
-            var mm = today.getMinutes();
-    return hh + ":" + mm + " " + period;
+    return getShortTimeString(new Date());
 };
 
 function nFormatter(num) {

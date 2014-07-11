@@ -302,100 +302,79 @@ namespace Gabriels.CRM.LeadManagement
         }
         #endregion
         #region Showings And Instructions
-        public static bool UpdateShowing(string IdListing,
-                                                    string Title,
-                                                    string AgentName,
-                                                    string Date,
-                                                    string StartTime,
-                                                    string EndTime,
-                                                    string Status,
-                                                    string Note)
-        {
-            SqlParameter[] parameters = new SqlParameter[]
-                                            {
-                                                new SqlParameter("@IdListing", IdListing),
-                                                new SqlParameter("@Title", Title),
-                                                new SqlParameter("@AgentName", AgentName),
-                                                new SqlParameter("@Date", Date),
-                                                new SqlParameter("@StartTime", StartTime),
-                                                new SqlParameter("@EndTime", EndTime),
-                                                new SqlParameter("@Status", Status),
-                                                new SqlParameter("@Note", Note)
-                                            };
-            try
-            {
-                int rowsAffected = 0;
-                DbHelperSQL.RunProcedure("", parameters, out rowsAffected);
-                return (rowsAffected > 0);
-            }
-            catch (Exception ex)
-            {
-                ExceptionLogger.LogException(new CRMException(String.Format("UpdateShowingInstructions IdListing {0}", IdListing), ex));
-            }
-            return false;
-        }
-        public static bool DeleteShowing(string IdListing,
-                                            string Title,
-                                            string AgentName,
-                                            string Date,
-                                            string StartTime,
-                                            string EndTime,
-                                            string Status,
+        public static bool UpdateShowing(int IdShowing,
+                                            string StartDate,
+                                            string EndDate,
+                                            int IdContactShowingAgent,
+                                            int IdShowingStatusOption,
                                             string Note)
         {
             SqlParameter[] parameters = new SqlParameter[]
                                             {
-                                                new SqlParameter("@IdListing", IdListing),
-                                                new SqlParameter("@Title", Title),
-                                                new SqlParameter("@AgentName", AgentName),
-                                                new SqlParameter("@Date", Date),
-                                                new SqlParameter("@StartTime", StartTime),
-                                                new SqlParameter("@EndTime", EndTime),
-                                                new SqlParameter("@Status", Status),
+                                                new SqlParameter("@IdShowingEvent", IdShowing),
+                                                new SqlParameter("@StartDate ", StartDate ),
+                                                new SqlParameter("@EndDate ", EndDate ),
+                                                new SqlParameter("@IdContactShowingAgent ", IdContactShowingAgent ),
+                                                new SqlParameter("@IdShowingStatusOption ", IdShowingStatusOption ),
                                                 new SqlParameter("@Note", Note)
+                                            
                                             };
             try
             {
                 int rowsAffected = 0;
-                DbHelperSQL.RunProcedure("", parameters, out rowsAffected);
+                DbHelperSQL.RunProcedure("usp_Listing_UpdateShowingEvent", parameters, out rowsAffected);
                 return (rowsAffected > 0);
             }
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(new CRMException(String.Format("UpdateShowingInstructions IdListing {0}", IdListing), ex));
+                ExceptionLogger.LogException(new CRMException(String.Format("UpdateShowing idshowing {0}", IdShowing ), ex));
+            }
+            return false;
+        }
+        public static bool DeleteShowing(int IdShowing)
+        {
+            SqlParameter[] parameters = new SqlParameter[]
+                                            {
+                                                new SqlParameter("@IdShowingEvent ", IdShowing)
+                                            };
+            try
+            {
+                int rowsAffected = 0;
+                DbHelperSQL.RunProcedure("usp_Listing_DeleteShowingEvent", parameters, out rowsAffected);
+                return (rowsAffected > 0);
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("DeleteShowing IdShowing {0}", IdShowing), ex));
             }
             return false;
         }
 
         public static bool AddShowing(string IdListing,
-                                            string Title,
-                                            string AgentName,
-                                            string Date,
-                                            string StartTime,
-                                            string EndTime,
-                                            string Status,
+                                            string StartDate,
+                                            string EndDate,
+                                            int IdContactShowingAgent,
+                                            int IdShowingStatusOption,
                                             string Note)
         {
             SqlParameter[] parameters = new SqlParameter[]
                                             {
                                                 new SqlParameter("@IdListing", IdListing),
-                                                new SqlParameter("@Title", Title),
-                                                new SqlParameter("@AgentName", AgentName),
-                                                new SqlParameter("@Date", Date),
-                                                new SqlParameter("@StartTime", StartTime),
-                                                new SqlParameter("@EndTime", EndTime),
-                                                new SqlParameter("@Status", Status),
+                                                new SqlParameter("@StartDate ", StartDate ),
+                                                new SqlParameter("@EndDate ", EndDate ),
+                                                new SqlParameter("@IdContactShowingAgent ", IdContactShowingAgent ),
+                                                new SqlParameter("@IdShowingStatusOption ", IdShowingStatusOption ),
                                                 new SqlParameter("@Note", Note)
                                             };
             try
             {
                 int rowsAffected = 0;
-                DbHelperSQL.RunProcedure("", parameters, out rowsAffected);
+                DbHelperSQL.RunProcedure("usp_Listing_CreateShowingEvent", parameters, out rowsAffected);
                 return (rowsAffected > 0);
             }
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(new CRMException(String.Format("UpdateShowingInstructions IdListing {0}", IdListing), ex));
+                ExceptionLogger.LogException(new CRMException(String.Format("CreateShowingEvent idlisting {0}", IdListing), ex));
             }
             return false;
         }
@@ -404,11 +383,11 @@ namespace Gabriels.CRM.LeadManagement
             List<Showing> listingShowings = new List<Showing>();
             SqlParameter[] parameters = new SqlParameter[]
                                             {
-                                              
+                                              new SqlParameter("@IdListing", IdListing)
                                             };
             try
             {
-                DataSet showings = DbHelperSQL.RunProcedure("", parameters, "showings");
+                DataSet showings = DbHelperSQL.RunProcedure("usp_Listing_GetShowingEvent", parameters, "showings");
                 if (showings != null)
                 {
                     listingShowings.AddRange(from DataRow record in showings.Tables[0].Rows select new Showing(record));

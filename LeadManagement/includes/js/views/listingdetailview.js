@@ -4,9 +4,8 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/showing-mana
 
         initialize: function (options) {
             api.setViewCache("idListing", options["id"]);
-
             this.render(options);
-            this.initTools();
+            
         },
 
         render: function (options) {
@@ -62,26 +61,6 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/showing-mana
             return this;
         },
 
-        initTools: function () {
-            var startDate = getTodayDate("yyyy-mm-dd");
-            var modal = UIManager.loadModal('modal-showing', { "title": "Add Showing" });
-            UIManager.formatView(this);
-
-            $(".form_datetime").datetimepicker({
-                format: "m/d/yyyy",
-                autoclose: true,
-                startView: "month",
-                minView: "month",
-                maxView: "month",
-                todayBtn: true,
-                minuteStep: 15,
-                startDate: startDate,
-                pickerPosition: "bottom-left"
-            });
-
-            if (modal.find("#Start").val() == "12:00 AM") modal.find("#End").find("option").eq(0).attr('disabled', 'disabled').end().eq(1).attr('selected', 'selected');
-        },
-
         events: {
             "click #btn_addShowing": "processShowing",
             "click .btn-editShowing": "editShowing",
@@ -89,18 +68,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/showing-mana
         },
 
         processShowing: function () {
-            var modal = UIManager.getModal(
-                    'modal-showing',
-                    { "title": "Add Showing", "agentName": "", "date": "", "startTime": "", "endTime": "", "status": "", "note": "" },
-                    function (formData, modalComplete) {
-                        console.log(formData);
-                        api.addShowing(formData, function (result) {
-                            return result.Data.Id
-                        });
-                        //showingManager.renderShowings($("#Showings"),api.getViewCache("idListing") );
-                    });
-
-            modal.modal("show");
+            showingManager.showAddShowing();
         },
 
         editShowing: function (e) {
@@ -109,7 +77,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/showing-mana
         },
 
         editInstruct: function () {
-            showingManager.editInstruct(api.getViewCache("idListing"));
+            showingManager.editInstruct();
         }
 
     });

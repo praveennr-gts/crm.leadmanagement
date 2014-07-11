@@ -562,7 +562,7 @@ namespace Gabriels.CRM.LeadManagement
                                                                    Parameters.GetString("ExtraInfo"),
                                                                    Parameters.GetString("Tag"),
                                                                    (Parameters.Exists("IdParentContact") ? Parameters.GetInt("IdParentContact") : 0),
-                                                                  UserType == UserType.Agent ? IdUser : null);
+                                                                  UserType == UserType.Agent ? IdUser : null) > -1;
                         return new ProcessActionResult { Status = status, Message = (status) ? "New contact has been created" : "Error creating group" };
                     #endregion
                     #region Case MoveContactGroup
@@ -702,23 +702,7 @@ namespace Gabriels.CRM.LeadManagement
                             return new ProcessActionResult();
                         }
                     #endregion
-                    #region Case UpdateShowings
-                    case PageAction.UpdateShowing:
-                        // "title": "Edit Showing", "agentName": data.ShowingAgent, "date": data.Date, "startTime": data.StartTime, "endTime": data.EndTime, "status": data.Status, "note": data.Note 
-                        status = ListingController.UpdateShowing(Parameters.GetString("idlisting"),
-                                                                             Parameters.GetString("title"),
-                                                                             Parameters.GetString("agentName"),
-                                                                             Parameters.GetString("date"),
-                                                                             Parameters.GetString("startTime"),
-                                                                             Parameters.GetString("endTime"),
-                                                                             Parameters.GetString("status"),
-                                                                             Parameters.GetString("note"));
-
-                        return new ProcessActionResult { Status = status, Message = (status) ? "Success updating showing " : "Error updating showing" };
-
-                        break;
-                    #endregion
-                    #region Case UpdateShowingInstructions
+                    #region Case UpdateInstructions
 
                     case PageAction.UpdateInstructions:
                             status = ListingController.UpdateInstructions(Parameters.GetString("idlisting"),
@@ -731,6 +715,64 @@ namespace Gabriels.CRM.LeadManagement
 
                         return new ProcessActionResult { Status = status, Message = (status) ? "Success updating showing instructions" : "Error updating showing instructions" };
                         break;
+                    #endregion
+                    #region Case UpdateShowings
+                    case PageAction.UpdateShowing:
+                        int idContct = Parameters.GetInt("agentName");
+                        if (idContct == -1)
+                        {
+                            //create a new contact first and pass the id of a new contact 
+                            idContct = ContactController.AddContact(0, IdAccount, IdAccountGroup, Parameters.GetString("Name"),
+                                                         Parameters.GetString("Email"), Parameters.GetString("Phone"),
+                                                         Parameters.GetString("extrainfo"), "Showing Agent");
+
+                        }
+                        if (idContct > -1)
+                        {
+                        status = ListingController.UpdateShowing(Parameters.GetInt("IdShowing"), 
+                                                                Parameters.GetString("startDate"),
+                                                                Parameters.GetString("endDate"),
+                                                                idContct,
+                                                                Parameters.GetInt("status"),
+                                                                Parameters.GetString("note"));
+                        }
+                        else
+                            status = false;
+
+                        return new ProcessActionResult { Status = status, Message = (status) ? "Success updating showing " : "Error updating showing" };
+
+                        break;
+                    #endregion
+                    #region DeleteShowing
+                    case PageAction.DeleteShowing:
+                        status = ListingController.DeleteShowing(Parameters.GetInt("idshowing"));
+                        return new ProcessActionResult { Status = status, Message = (status) ? "Showing has been deleted" : "Error deleting showing" };
+                    
+                    #endregion
+                    #region AddShowing
+                    case PageAction.AddShowing:
+                        int idContact = Parameters.GetInt("agentName");
+                        if(idContact ==-1)
+                        {
+                            //create a new contact first and pass the id of a new contact 
+                            idContact = ContactController.AddContact(0, IdAccount, IdAccountGroup, Parameters.GetString("Name"),
+                                                         Parameters.GetString("Email"), Parameters.GetString("Phone"),
+                                                         Parameters.GetString("extrainfo"), "Showing Agent");
+
+                        }
+                        if(idContact > -1)
+                        {
+                             status = ListingController.AddShowing(Parameters.GetString("idlisting"),
+                                                                Parameters.GetString("startDate"),
+                                                                Parameters.GetString("endDate"),
+                                                                idContact,
+                                                                Parameters.GetInt("status"),
+                                                                Parameters.GetString("note"));
+                        }
+                        else
+                            status = false;
+                        return new ProcessActionResult { Status = status, Message = (status) ? "Success adding showing" : "Error adding showing" };
+
                     #endregion
                 }
 

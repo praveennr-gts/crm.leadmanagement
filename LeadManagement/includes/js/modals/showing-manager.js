@@ -1,6 +1,5 @@
 ﻿define(["uimanager", "api", "config"], function (UIManager, api, config) {
     var showingManager = {};
-
     showingManager.DisplayEntryInstructions = [
                                                     { Value: 1, Key: "Land" },
                                                     { Value: 2, Key: "Lockbox location" },
@@ -20,16 +19,139 @@
                                                     { Value: 7, Key: "Nonstandard (see details)" }
                                                 ];
 
+
+
+    showingManager.DisplayShowingStatus = [
+                                                    { Value: 1, Key: "Scheduled - Agent Approved" },
+                                                    { Value: 2, Key: "Scheduled - Owner/Tenant Approved" },
+                                                    { Value: 3, Key: "Scheduled - No Approval Necessary" },
+                                                    { Value: 4, Key: "Scheduled - See Note" },
+                                                    { Value: 5, Key: "Scheduled - Transferred to Agent" },
+                                                    { Value: 6, Key: "Follow-up - Left Owner Message" },
+                                                    { Value: 7, Key: "Follow-up - Transferred To Agent" },
+                                                    { Value: 8, Key: "Follow-up - See Note" }
+                                                ];
     showingManager.render = function (parentNode, idlisting) {
+        showingManager.IdListing = idlisting;
         UIManager.loadModal('modal-showing-instruct',
             { DisplayEntryInstructions: showingManager.DisplayEntryInstructions,
                 DisplayShowingInstructions: showingManager.DisplayShowingInstructions
             });
-        showingManager.renderShowings(parentNode.find("#Showings"), idlisting);
-        showingManager.renderInstruct(parentNode.find("#Instructs"), idlisting);
+        //TODO: get the contact agents from contacts - agents in my area?
+        //
+
+        showingManager.renderShowings(parentNode.find("#Showings"));
+        showingManager.renderInstruct(parentNode.find("#Instructs"));
     };
 
-    showingManager.renderShowings = function (currentNode, idlisting) {
+    showingManager.showAddEditShowing = function (defaults, callback) {
+        var modal;
+        if (api.getViewCache("contacts")) {
+            modal = UIManager.getModal(
+                    'modal-showing',
+                    defaults,
+                    callback);
+
+            modal.find(".new-agent").hide();
+            modal.modal("show");
+            return modal;
+        } else {
+            var startDate = getTodayDate("yyyy-mm-dd");
+            api.getContacts({}, function (result) {
+                //TODO: @Brian - instead of returning all the things we may want to return only contactid and name?
+                api.setViewCache("contacts", result.Data.contacts);
+                modal = UIManager.loadModal('modal-showing',
+                    { "title": defaults.title, "contacts": result.Data.contacts, status: showingManager.DisplayShowingStatus },
+                    defaults,
+                    callback);
+
+                UIManager.formatView(this);
+
+                $(".form_datetime").datetimepicker({
+                    format: "m/d/yyyy",
+                    autoclose: true,
+                    startView: "month",
+                    minView: "month",
+                    maxView: "month",
+                    todayBtn: true,
+                    minuteStep: 15,
+                    startDate: startDate,
+                    pickerPosition: "bottom-left"
+                });
+
+                if (modal.find("#Start").val() == "12:00 AM") modal.find("#End").find("option").eq(0).attr('disabled', 'disabled').end().eq(1).attr('selected', 'selected');
+
+                modal.find(".btn-addnew").on("click", function () {
+                    modal.find("select[name=agentName]").val("-1").uniform();
+                    modal.find(".new-agent").show();
+                });
+
+                modal.find("select[name=agentName]").on("change", function () {
+                    if ($(this).value == "-1") {
+                        modal.find(".new-agent").show();
+                    } else {
+                        modal.find(".new-agent").hide();
+                    }
+                });
+                modal.modal("show");
+                return modal;
+
+            });
+        }
+    };
+    showingManager.showAddShowing = function () {
+        var defaults = { "title": "Add Showing", "agentName": "", Name: "", Phone: "", Email: "", Company: "", "date": "", "startTime": "12:00 AM", "endTime": "12:00 AM", "status": "", "note": "" };
+
+        var callback = function (formData, modalComplete) {
+            var extraInfo = [];
+            if (formData.Company != "") {
+                extraInfo = [{ "othername": "company", "othervalue": formData.Company, "control": "other"}];
+            }
+            formData = $.extend(formData, { idListing: showingManager.IdListing, startDate: formData.date + " " + formData.startTime, endDate: formData.date + " " + formData.endTime, "extraInfo": JSON.stringify(extraInfo) });
+            api.addShowing(formData, function (result) {
+                modalComplete(result);
+                showingManager.renderShowings($("#Showings"));
+            });
+
+        };
+        var modal = showingManager.showAddEditShowing(defaults, callback);
+        modal.find("[data-submittype='delete']").hide(); 
+    };
+
+    showingManager.editShowing = function (id) {
+        var data = $.grep(api.getViewCache("showingContext"), function (ele) {
+            return ele.IdShowing == id;
+        });
+        console.log(data);
+        var defaults = { "title": "Edit Showing", "agentName": data[0].IdContactShowingAgent, Name: "", Phone: "", Email: "", Company: "", "date": getShortDateString(new Date(data[0].StartDate)), "startTime": getShortTimeString(new Date(data[0].StartDate)), "endTime": getShortTimeString(new Date(data[0].EndDate)), "status": data[0].IdShowingStatusOption, "note": data[0].Note };
+        var callback = function (formData, modalComplete) {
+            if (formData.submittype == "delete") {
+                api.deleteShowing({ idShowing: id }, function (result) {
+                    modalComplete(result);
+                    showingManager.renderShowings($("#Showings"));
+                });
+            }
+            else {
+                var extraInfo = [];
+                if (formData.Company != "") {
+                    extraInfo = [{ "othername": "company", "othervalue": formData.Company, "control": "other"}];
+                }
+                formData = $.extend(formData, { idShowing: id, startDate: formData.date + " " + formData.startTime, endDate: formData.date + " " + formData.endTime, "extraInfo": JSON.stringify(extraInfo) });
+                console.log(formData);
+
+                api.updateShowing(formData, function (result) {
+                    modalComplete(result);
+                    showingManager.renderShowings($("#Showings"));
+                });
+            }
+
+        };
+
+        var modal = showingManager.showAddEditShowing(defaults, callback);
+        modal.find("[data-submittype='delete']").show(); 
+    };
+
+    showingManager.renderShowings = function (currentNode) {
         var showinghtml = UIManager.getTemplate({ path: "misc/", template: "showings" });
         currentNode.html(showinghtml);
 
@@ -38,23 +160,24 @@
             "lengthChange": false,
             "language": {
                 "loadingRecords": "<i class='icon-spinner icon-spin'></i><span> Loading...</span>",
-                "emptyTable": "<span> No records found ...</span>"
+                "emptyTable": "<span> No showings found ...</span>"
             },
             "pagingType": "full_numbers",
             "dom": "t<\"table-footer\"ip>",
             "pageLength": 5,
-            //            "ajax": function (data, callback) {
-            //                api.getShowings({idlisting:idlisting}, function (result) {
-            //                    api.setViewCache("showingContext", result);
-            //                    callback({ "data": result });
-            //                });
-            //            },
+            "ajax": function (data, callback) {
+                api.getShowings({ idlisting: showingManager.IdListing }, function (result) {
+                    api.setViewCache("showingContext", result);
+                    console.log(api.getViewCache("showingContext"));
+                    callback({ "data": result });
+                });
+            },
             //dummy data
-            "data": [{ "Date": "7/9/2014", "StartTime": "3:00 PM", "EndTime": "3:30 PM", "ShowingAgent": "Susan Smith", "Status": 1, "IdShowing": 111, "Note": "" }, { "Date": "7/10/2014", "StartTime": "3:00 PM", "EndTime": "3:30 PM", "ShowingAgent": "Jackie Kilkenny", "Status": 1, "IdShowing": 222, "Note": "" }, { "Date": "7/11/2014", "StartTime": "3:00 PM", "EndTime": "3:30 PM", "ShowingAgent": "Susan Smith", "Status": 1, "IdShowing": 111, "Note": "" }, { "Date": "7/15/2014", "StartTime": "3:00 PM", "EndTime": "3:30 PM", "ShowingAgent": "Jackie Kilkenny", "Status": 1, "IdShowing": 222, "Note": "" }, { "Date": "7/13/2014", "StartTime": "3:00 PM", "EndTime": "3:30 PM", "ShowingAgent": "Susan Smith", "Status": 1, "IdShowing": 111, "Note": "" }, { "Date": "7/18/2014", "StartTime": "3:00 PM", "EndTime": "3:30 PM", "ShowingAgent": "Jackie Kilkenny", "Status": 1, "IdShowing": 222, "Note": ""}],
+            //"data": [{ "Date": "7/9/2014", "StartTime": "3:00 PM", "EndTime": "3:30 PM", "ShowingAgent": "Susan Smith", "Status": 1, "IdShowing": 111, "Note": "" }, { "Date": "7/10/2014", "StartTime": "3:00 PM", "EndTime": "3:30 PM", "ShowingAgent": "Jackie Kilkenny", "Status": 1, "IdShowing": 222, "Note": "" }, { "Date": "7/11/2014", "StartTime": "3:00 PM", "EndTime": "3:30 PM", "ShowingAgent": "Susan Smith", "Status": 1, "IdShowing": 111, "Note": "" }, { "Date": "7/15/2014", "StartTime": "3:00 PM", "EndTime": "3:30 PM", "ShowingAgent": "Jackie Kilkenny", "Status": 1, "IdShowing": 222, "Note": "" }, { "Date": "7/13/2014", "StartTime": "3:00 PM", "EndTime": "3:30 PM", "ShowingAgent": "Susan Smith", "Status": 1, "IdShowing": 111, "Note": "" }, { "Date": "7/18/2014", "StartTime": "3:00 PM", "EndTime": "3:30 PM", "ShowingAgent": "Jackie Kilkenny", "Status": 1, "IdShowing": 222, "Note": ""}],
             "columns": [
-                    { "data": "Date", "width": "180px" },
-                    { "data": "ShowingAgent" },
-                    { "data": "Status" },
+                    { "data": "StartDate", "width": "180px" },
+                    { "data": "ShowingAgentName" },
+                    { "data": "IdShowingStatusOption" },
                     { "data": "IdShowing", "width": "60px" }
                 ],
             "columnDefs": [
@@ -62,7 +185,12 @@
                     { "className": "center", "targets": [3] }
                 ],
             "rowCallback": function (nRow, aData) {
-                $('td:eq(0)', nRow).html(aData.Date + ", " + aData.StartTime + "-" + aData.EndTime);
+                $('td:eq(0)', nRow).html(getShortDateString(new Date(aData.StartDate)) + ", " + getShortTimeString(new Date(aData.StartDate)) + "-" + getShortTimeString(new Date(aData.EndDate)));
+                var displayStatus = $.grep(showingManager.DisplayShowingStatus, function (ele, ind) {
+                    return ele.Value == parseInt(aData.IdShowingStatusOption);
+                });
+                $('td:eq(2)', nRow).html((displayStatus.length) ? displayStatus[0].Key : "");
+
                 $('td:eq(3)', nRow).html('<button class="btn btn-xs btn-blue btn-editShowing" data-id="' + aData.IdShowing + '">Edit</button>');
             },
             "footerCallback": function (thead, data, start, end, display) {
@@ -72,36 +200,18 @@
 
     };
 
-    showingManager.editShowing = function (id) {
-        //dummy data from api.getShowing()
-        //var data = { "Date": "7/9/2014", "StartTime": "3:00 PM", "EndTime": "3:30 PM", "ShowingAgent": "Susan Smith", "Status": 1, "IdShowing": 111, "Note": "" };
-        var data = api.getViewCache("showingContext");
-        var modal = UIManager.getModal(
-            'modal-showing',
-            { "title": "Edit Showing", "agentName": data.ShowingAgent, "date": data.Date, "startTime": data.StartTime, "endTime": data.EndTime, "status": data.Status, "note": data.Note },
-            function (formData, modalComplete) {
-                formData = $.extend(formData, { "idshowing": id, "idlisting": data.IdListing });
-                api.updateShowing(formData, function (result) {
-                    if (result.Status) {
-                        showingManager.renderShowings($("#Showings"), data.IdListing);
-                    }
-                    modalComplete(result);
-                });
-            }
-            );
-        modal.modal("show");
-    };
-    showingManager.renderInstruct = function (currentNode, idlisting) {
+
+    showingManager.renderInstruct = function (currentNode) {
         //dummy data from api.getShowingInstructions() 
         //TODO: uncomment 
 
-        api.getInstructions({ "idlisting": idlisting }, function (result) {
-           
+        api.getInstructions({ "idlisting": showingManager.IdListing }, function (result) {
+
             result.displayShowingInstructions = $.grep(showingManager.DisplayShowingInstructions, function (ele, ind) {
                 return ele.Value == result.EntryInstruct;
             });
             result.displayShowingInstructions = result.displayShowingInstructions.length ? result.displayShowingInstructions[0].Key : "";
-            
+
             result.displayEntryInstructions = $.grep(showingManager.DisplayShowingInstructions, function (ele, ind) {
                 return ele.Value == result.ShowingInstruct;
             });
@@ -113,7 +223,7 @@
         });
     };
 
-    showingManager.editInstruct = function (idlisting) {
+    showingManager.editInstruct = function () {
         var ifactive = api.getViewCache("instructionsContext").IfActive;
         var ifvacant = api.getViewCache("instructionsContext").IfVacant;
         var showinginstruct = api.getViewCache("instructionsContext").ShowingInstruct;
@@ -129,11 +239,11 @@
                     if (!formData.ifVacant) formData.ifVacant = "No";
 
                     //pass id listing
-                    formData = $.extend(formData, { "idlisting": idlisting });
+                    formData = $.extend(formData, { "idlisting": showingManager.IdListing });
                     console.log(formData);
                     api.updateInstructions(formData, function (result) {
                         if (result.Status) {
-                            showingManager.renderInstruct($("#Instructs"), idlisting);
+                            showingManager.renderInstruct($("#Instructs"));
                         }
                         modalComplete(result);
                     });
