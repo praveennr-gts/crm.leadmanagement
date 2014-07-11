@@ -5,7 +5,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/showing-mana
         initialize: function (options) {
             api.setViewCache("idListing", options["id"]);
             this.render(options);
-            
+
         },
 
         render: function (options) {
@@ -22,7 +22,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/showing-mana
                 $("#dataListing").html(listinghtml);
 
                 //dummy data from api.getAdditionalDocs()
-                var data = [{ "FileId": 1, "FileName": "Floormap.pdf", "FileSize": 1000, "DateCreated": 123456789, "Link": "http://placehold.it/240x100" }, { "FileId": 2, "FileName": "Note.doc", "FileSize": 3024, "DateCreated": 123456789, "Link": "http://placehold.it/240x100" }, { "FileId": 3, "FileName": "ShowcaseShowcaseShowcase.img", "FileSize": 10240, "DateCreated": 123456789, "Link": "http://placehold.it/240x100" }, { "FileId": 4, "FileName": "Form.doc", "FileSize": 600, "DateCreated": 123456789, "Link": "http://placehold.it/240x100"}];
+                var data = [{ "FileId": 1, "FileName": "Floormap.pdf", "FileSize": 1000, "DateCreated": 123456789, "Link": "http://placehold.it/240x100" }, { "FileId": 2, "FileName": "Note.doc", "FileSize": 3024, "DateCreated": 123456789, "Link": "http://placehold.it/240x100" }, { "FileId": 3, "FileName": "ShowcaseShowcaseShowcase.img", "FileSize": 10240, "DateCreated": 123456789, "Link": "http://placehold.it/240x100" }, { "FileId": 4, "FileName": "Form.doc", "FileSize": 600, "DateCreated": 123456789, "Link": "http://placehold.it/240x100" }, { "FileId": 4, "FileName": "Form.doc", "FileSize": 600, "DateCreated": 123456789, "Link": "http://placehold.it/240x100"}];
 
                 data.forEach(function (ele, ind) {
                     var name = ele.FileName.split(".")[0];
@@ -37,9 +37,12 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/showing-mana
                     if (size >= 1024) ele.FileSize = (size / 1024).toFixed(2) + "MB";
                     else ele.FileSize = size + "KB";
 
+                    ele.Hide = (ind > 2) ? "hide" : "";
+
                 });
                 var dochtml = UIManager.getTemplate({ path: "misc/", template: "docs", data: { "AdditionalDocs": data} });
                 $("#dataListing").find("#Docs").html(dochtml);
+                $("#dataListing").find("input").uniform(); //initiate uniform file upload input
 
                 showingManager.render($("#dataListing"), api.getViewCache("idListing"));
             });
@@ -56,6 +59,12 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/showing-mana
                 else $("#End option").eq(index + 1).attr('selected', 'selected');
 
                 $.uniform.update(".uniform");
+            });
+
+            $("body").on("mouseover", ".doc", function () {
+                $(this).find(".download").show();
+            }).on("mouseout", ".doc", function () {
+                $(this).find(".download").hide();
             });
 
             return this;
@@ -79,6 +88,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/showing-mana
         editInstruct: function () {
             showingManager.editInstruct();
         }
+
 
     });
 });

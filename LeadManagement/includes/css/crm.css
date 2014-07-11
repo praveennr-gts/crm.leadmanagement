@@ -337,6 +337,7 @@
 #dataListing .thumbnails .thumbnail .thumb .file { float: left; margin-top: -2px; list-style-type: none; list-style-position: inside; }
 #dataListing .thumbnails .thumbnail .thumb .filename { font-size: 12px; font-weight: 600; white-space: normal; word-wrap: normal; }
 #dataListing .thumbnails .thumbnail .thumb .filesize { font-size: 10px; margin-top: 1px; color: #B4B4B4; }
+#dataListing .thumbnails .thumbnail .thumb .download { margin-top: 3px; display: none; }
 
 
 /* Campaigns */
