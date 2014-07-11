@@ -90,6 +90,20 @@ namespace Gabriels.CRM.LeadManagement
         
         public int DaysOnMarket { get { return !_EneListing.ContainsKey("DaysOnMarket") ? -1 : Convert.ToInt32(_EneListing["DaysOnMarket"]); } set { }
         }
+
+        
+        public string AgentDirectoryName
+        {
+            get
+            {
+                string name = ((!_EneListing.ContainsKey("AgentDirectoryNames")) ? "" : Convert.ToString(_EneListing["AgentDirectoryNames"]));
+                return (!name.Contains("^")) ? name : name.Split('^')[0];
+               
+
+            }
+            set { }
+        }
+
         public string PostedDaysAgo
         {
             get

@@ -36,7 +36,8 @@ namespace Gabriels.CRM.LeadManagement
                                                                      "IdListing",
                                                                      "IdClient",
                                                                      "IdBroker",
-                                                                     "IdAgents", 
+                                                                     "IdAgents",
+                                                                     "AgentDirectoryNames",
                                                                      "IdMLS",
                                                                      "Price",
                                                                      "PriceDisplay"
