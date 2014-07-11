@@ -1,5 +1,4 @@
 define(["mustache", "uimanager", "api", "config", "backbone"], function (Mustache, UIManager, api, config) {
-
     function loadRowData(nRow, aData) {
         //TODO: Refactor Into NavigateManager
         $('td:eq(0)', nRow).html('<a class="btn-lead-detail" data-id="' + aData.IdLead + '">' + aData.Name + '</a>' + (aData.IsRegistered ? ' <icon class="icon-star"></icon>' : ''));
@@ -61,7 +60,51 @@ define(["mustache", "uimanager", "api", "config", "backbone"], function (Mustach
             "click .btn-call-mobile": "makeCall",
             "click  #btnToCSV": "leadsToCSV",
             "click #toolBar #btnShowPortfolioUsers": "showMyPortfolioUsers",
-            "click #btnLeadRouting": "setLeadRouting"
+            "click #btnLeadRouting": "setLeadRouting",
+            "click #btnImportLeads": "importLeads"
+        },
+        importLeads: function () {
+            var oTable = this.$("#myLeads table").DataTable();
+            var modal = UIManager.getModal(
+                        "modal-import-leads",
+                        {},
+                        function (formData, modalComplete) {
+                            modal.modal("hide");
+                            oTable.ajax.reload();
+                        }).modal("show");
+
+
+        },
+
+        initImportAndConvertToLead: function () {
+            var modal = UIManager.loadModal('modal-import-leads', {});
+            modal.find(".btn-import").on("click", function () {
+                //console.log(modal.find("input[name='url']").val());
+                var url = modal.find("input[name='url']").val();
+
+                $.ajax({
+                    url: url,
+                    dataType: 'jsonp'
+                }).success(function (result) {
+                    //console.log(result);
+                    //process result here
+                    api.setViewCache("imported", result);
+                    var template = "#tpl_imported";
+                    var html = Mustache.render($(template).html(), { "Imported": result });
+                    modal.find("#importedLeads").html(html);
+                });
+            });
+            modal.on("click", ".btn_convertToLead", function (e) {
+                var ele = $(e.currentTarget);
+                //console.log(ele.closest("tr"));
+                var index = parseInt(ele.closest("tr").data("index"));
+                var lead = api.getViewCache("imported")[index];
+                console.log(lead);
+                //                api.createLead({}, function (result) {
+                //                    //make a link with the leaddetail url...
+                //                });
+
+            });
         },
         renderBrowser: function (options) {
 
@@ -73,6 +116,9 @@ define(["mustache", "uimanager", "api", "config", "backbone"], function (Mustach
             var showAllPortfolioUsers = !config.enableGTS && api.getUserType() == "Broker";
             if (showAllPortfolioUsers) {
                 this.initMyPortfolio();
+            }
+            if (config.enableGTS) {
+                this.initImportAndConvertToLead();
             }
             getLatestLeadCounts();
             var data = $.extend({}, options, { showAllPortfolioUsers: showAllPortfolioUsers, showLeadRouting: showLeadRouting });
@@ -619,7 +665,7 @@ define(["mustache", "uimanager", "api", "config", "backbone"], function (Mustach
             var myTable = $("#myLeads table").DataTable();
             var modal = UIManager.getModal(
                     'modal-lead',
-                    { "Name": "", "Email": "", "Phone": "", "Comments": "", "LastActive": getTodayDate(), "LeadStatus": api.getLeadStatus()[0].Value, "LeadType":api.getLeadType()[0].Value },
+                    { "Name": "", "Email": "", "Phone": "", "Comments": "", "LastActive": getTodayDate(), "LeadStatus": api.getLeadStatus()[0].Value, "LeadType": api.getLeadType()[0].Value },
                     function (formData, modalComplete) {
                         api.createLead(formData, function (result) {
                             modalComplete(result);
