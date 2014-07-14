@@ -501,6 +501,17 @@ namespace Gabriels.CRM.LeadManagement
                         message = (status) ? "" : "Error Creating Lead";
                         return new ProcessActionResult() { Status = status, Message = message, Data = GetLead(idLead) };
                     #endregion
+                    #region ImportLead
+                    case PageAction.ImportLead:
+                        int idImportedLead = LeadController.ImportLead(Parameters.GetString("name"), Parameters.GetString("location"), Parameters.GetString("officephone"), Parameters.GetString("url"));
+                        if (idImportedLead > 0)
+                        {
+                            status = true;
+                        }
+                        message = (status) ? "" : "Error Creating Lead";
+                        return new ProcessActionResult() { Status = status, Message = message, Data = GetLead(idImportedLead) };
+                   
+                    #endregion
                     #region Case Update
                     case PageAction.Update:
                         status = LeadController.UpdateLead(Parameters.GetInt("idlead"), Parameters.GetString("name"), Parameters.GetString("email"), Parameters.GetString("phone"), Parameters.GetString("comments"), Parameters.GetInt("leadstatus"), Parameters.GetInt("leadtype"));

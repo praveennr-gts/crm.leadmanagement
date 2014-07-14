@@ -122,7 +122,8 @@
         GetShowings,
         UpdateShowing,
         AddShowing, 
-        DeleteShowing
+        DeleteShowing,
+        ImportLead
     }
 
     public enum ActivityType

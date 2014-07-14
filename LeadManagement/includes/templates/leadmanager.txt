@@ -152,20 +152,28 @@
 					<td>Location</td>
 					<td>Office</td>
 					<td>Mobile</td>
-					<td width="65">Action</td>
+					<td width="100">Action</td>
 				</tr>
 			</thead>
 			<tbody>
 			{{#Imported}}
 			 <tr class="datarow" data-index='{{index}}'>
-				<td>{{name}}</td>                                           
+				<td> <a id="id_{{index}}">{{name}}</a></td>                                           
 				<td>{{location}}</td>
 				<td>{{office}}</td>
 				<td>{{mobile}}</td>
 				<td style="text-align:center">
+					<a href="{{url}}" target="_blank" class="tip btn_lookupSource" title="Lookup the original source" >
+                         <i class="icon-link" style="font-size:16px"></i>
+                    </a>	
 				    <a href="#" class="tip btn_convertToLead" title="Convert to Lead" >
                          <i class="icon-heart" style="font-size:16px"></i>
-                    </a>				   	                         
+                    </a>
+					{{#IdLead}}
+					<a href="/LeadDetail/{{IdLead}}" target="_blank" class="tip btn_lookupLead" title="The lead with the similar name already exists" >
+                        <i class="icon-eye-open" style="font-size:16px"></i>
+                    </a>	
+					{{/IdLead}}			   	                         
 			    </td>
 			 </tr>
 			 {{/Imported}}

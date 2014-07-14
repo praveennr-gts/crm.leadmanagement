@@ -350,6 +350,32 @@ namespace Gabriels.CRM.LeadManagement
            }
            return false;
        }
+       public static int ImportLead(string Name, string Location, string OfficePhone, string Url)
+       {
+          int idLead = -1;
+           SqlParameter[] parameters = new SqlParameter[]
+                                        {
+                                            new SqlParameter("@Name", Name),
+                                            new SqlParameter("@Phone", OfficePhone),
+                                            new SqlParameter("@Location", Location.Contains("_")?Location.Split('_')[0]:Location),
+                                            new SqlParameter("@State", Location.Contains("_")?Location.Split('_')[1]:Location),
+                                            new SqlParameter("@Url", Url)
+                                        };
+           try
+           {
+               DataSet result = DbHelperSQL.RunProcedure("usp_GTS_ImportLead", parameters, "lead");
+               if (result.Tables[0].Rows.Count > 0)
+               {
+                   idLead = Convert.ToInt32(result.Tables[0].Rows[0]["IdLead"]);
+               }
+           }
+           catch (Exception ex)
+           {
+               ExceptionLogger.LogException(new CRMException(String.Format("ImportLead {0}", Name), ex));
+           }
+           return idLead;
+
+       }
 
        public static int CreateLead(int IdAccount, int IdAccountGroup, string Name, string Email, string Phone, string IdAgent, string Comments, int LStatus, int LType)
        {
@@ -378,7 +404,7 @@ namespace Gabriels.CRM.LeadManagement
            {
                ExceptionLogger.LogException(new CRMException(String.Format("Update Lead {0}{1}{2}{3}", IdAccount, Name, Email, Phone), ex));
            }
-           return idLead;
+           return idLead; 
        }
       
        public static bool ReassignAgentLead(int IdLead, string IdAgent, string Comments)

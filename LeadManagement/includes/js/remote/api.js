@@ -415,7 +415,10 @@ define(['config'], function (config) {
     api.createLead = function (formData, callback) {
         apiRequest("/ajax/leads.aspx", "CreateLead", formData, callback);
     };
-
+    api.importLead = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/leads.aspx", "ImportLead", params, callback);
+    };
     api.updateLead = function (idLead, formData, callback) {
         var params = $.extend({}, { "idlead": idLead }, formData);
         console.log(params);
@@ -458,7 +461,6 @@ define(['config'], function (config) {
         api.addLeadActivity(idLead, idAgent, { comments: comments, activitytype: ActivityTypeEnum.CALLED }, callback);
 
     };
-
     function apiRequest(url, action, params, callback, sync, spinnerTarget, spinnerEl) {
         // Add UI Loading Logic -- e.g. Add Spinning
         if (spinnerTarget && spinnerEl) {

@@ -77,34 +77,55 @@ define(["mustache", "uimanager", "api", "config", "backbone"], function (Mustach
         },
 
         initImportAndConvertToLead: function () {
-            var modal = UIManager.loadModal('modal-import-leads', {});
+            var oTable = this.$("#myLeads table").DataTable();
+            var modal = UIManager.loadModal('modal-import-leads', {}, {}, function (formData, modalComplete) {
+                modal.modal("hide");
+                oTable.ajax.reload();
+            });
             modal.find(".btn-import").on("click", function () {
                 //console.log(modal.find("input[name='url']").val());
                 var url = modal.find("input[name='url']").val();
-
                 $.ajax({
                     url: url,
                     dataType: 'jsonp'
                 }).success(function (result) {
-                    //console.log(result);
-                    //process result here
+                    $.each(result, function (i, obj) {
+                        var found = $.grep(api.getViewCache("leads"), function (ele) {
+                            return ele.Name == obj.name;
+                        });
+                        if (found.length) {
+                            obj.IdLead = found[0].IdLead;
+                        }
+                        else
+                            obj.IdLead = null;
+                    });
                     api.setViewCache("imported", result);
                     var template = "#tpl_imported";
                     var html = Mustache.render($(template).html(), { "Imported": result });
                     modal.find("#importedLeads").html(html);
                 });
             });
+            modal.on("click", ".btn-lead-detail", this.navigateToDetail);
             modal.on("click", ".btn_convertToLead", function (e) {
                 var ele = $(e.currentTarget);
                 //console.log(ele.closest("tr"));
                 var index = parseInt(ele.closest("tr").data("index"));
                 var lead = api.getViewCache("imported")[index];
                 console.log(lead);
-                //                api.createLead({}, function (result) {
-                //                    //make a link with the leaddetail url...
-                //                });
+                ele.closest(".tip").tooltip("destroy");
+                api.importLead(lead, function (result) {
+                    if (result.Status) {
+                        var idlead = result.Data.IdLead;
+                        $("#id_" + index).addClass("btn-lead-detail").data("id", idlead);
+                        ele.find(".icon-heart").insertAfter("#id_" + index).hide().fadeIn(600);
+                    } else {
+                        //ERROR - must handle properly
+                        ele.parent().html("Error!");
+                    }
+                });
 
             });
+
         },
         renderBrowser: function (options) {
 
@@ -136,6 +157,8 @@ define(["mustache", "uimanager", "api", "config", "backbone"], function (Mustach
                 "dom": "<\"table-header\">t<\"table-footer\"ip>",
                 "ajax": function (data, callback) {
                     api.getLeads({}, function (result) {
+                        api.setViewCache("leads", result);
+                        console.log("reloading table");
                         callback({ "data": result });
 
                     });
@@ -254,6 +277,7 @@ define(["mustache", "uimanager", "api", "config", "backbone"], function (Mustach
                 "dom": "<\"table-header\">t<\"table-footer\"ip>",
                 "ajax": function (data, callback) {
                     api.getLeads({}, function (result) {
+                        api.setViewCache("leads", result);
                         callback({ "data": result });
                     });
                 },

@@ -9,7 +9,7 @@
                 <form class="fill-up" enctype="multipart/form-data" >
                     <div class="row">
                         <label>URL:</label>
-                        <input type="text" name="url">
+                        <input type="text" name="url" value="http://localhost:8080/crawl?city=Seattle_WA">
 						<button class="btn btn-blue btn-import" >Import</button>
                     </div>
                     <div class ="row">

@@ -267,6 +267,7 @@ namespace LeadManagement.Includes.ajax
                         break;
                     }
                 case PageAction.CreateLead:
+                case PageAction.ImportLead:
                     {
                         ProcessActionResult actionResult = curLoginUser.ProcessAction(Action, ActionParameters);
                         returnValue = LeadManagementHelper.Serialize(actionResult);
@@ -336,6 +337,7 @@ namespace LeadManagement.Includes.ajax
                     }
 
                     #endregion
+               
                 #region LeadRouting 
                 case PageAction.GetLeadRouting:
                     if (curLoginUser.UserType == UserType.Agent)
