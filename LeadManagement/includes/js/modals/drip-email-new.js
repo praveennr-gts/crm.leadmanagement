@@ -149,7 +149,7 @@
                     }
                     return false;
                 });
-                $(addMoreTags(rec)).find(".add").removeClass("add").addClass("remove").find("i").removeClass("icon-circle-arrow-right").addClass("icon-remove-sign").end().parent(".tag").appendTo(".contacts");
+                $(addMoreTags(rec)).find(".add").removeClass("add").addClass("remove").find("i").removeClass("icon-circle-arrow-right").addClass("icon-remove-sign").end().parent(".tag").appendTo("#contact .contacts");
 
                 // update array contacts
                 wizardContext.contacts = wizardContext.contacts.filter(function (ele, ind) {
