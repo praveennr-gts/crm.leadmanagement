@@ -369,7 +369,7 @@
 
         if (!template) {
             $.ajax({
-                url: tplBaseUrl + options.path + options.template + options.extension,
+                url: tplBaseUrl + options.path + options.template + options.extension + "?v=" + APP_VERSION,
                 dataType: "text",
                 async: false,
                 success: function (data) {

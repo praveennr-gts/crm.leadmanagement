@@ -48,6 +48,7 @@ namespace LeadManagement
                         return;
                     }
                     config["curUser"] = curLoginUser.Name;
+
                     config["UserDetail"] = 
                             new
                             {
@@ -58,7 +59,8 @@ namespace LeadManagement
                                 Email = curLoginUser.Email,
                                 TwitterUrl = curLoginUser.TwitterUrl,
                                 FacebookUrl = curLoginUser.FacebookUrl,
-                                LinkedInUrl = curLoginUser.LinkedInUrl
+                                LinkedInUrl = curLoginUser.LinkedInUrl 
+                                
                             };
                     
                     config["id"] = context.Request["id"];
@@ -90,7 +92,7 @@ namespace LeadManagement
                                                                              {
                                                                                  "options",
                                                                                  configuration
-                                                                                 }
+                                                                                 },{"version", BaseConfiguration.Version}
                                                                          }, context));
             
         }

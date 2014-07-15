@@ -22,6 +22,8 @@
         //this code can be packed in some global MasterManager maybe? lets review
 	    var localTesting = false;
 
+	    var APP_VERSION = "{{version}}";
+
         var require = {
         baseUrl: "/Includes/js",
 
@@ -44,6 +46,8 @@
             deps: ['ckeditor-core']
         } 
         },
+
+		urlArgs: "v=" + APP_VERSION,
 
         callback: function () {
         $(document).ready(function () {

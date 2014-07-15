@@ -34,6 +34,11 @@ namespace Gabriels.CRM.LeadManagement
             get { return ConfigurationManager.AppSettings["LocalTestEmail"]; }
         }
 
+        public static string Version
+        {
+            get { return ConfigurationManager.AppSettings["Version"]; }
+        }
+
         public static bool SQLMailQueueEnabled
         {
             get { 
