@@ -91,7 +91,7 @@
                 {{^isMobile}}
                 <div id="upcomingEvents" class="box-content scrollable" style="height: 400px; overflow-y: auto">
                 {{/isMobile}}
-	
+	                <div class="box-section news with-icons">No upcoming events so far.</div>
                 </div>			
             </div>
         </div>

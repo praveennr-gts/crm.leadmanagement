@@ -159,11 +159,10 @@ define(["uimanager", "api", "config", "backbone"], function (UIManager, api, con
 
                         isMobile: config.isMobile
                     };
+
                     eventsData = UIManager.getTemplate({ path: "misc/", template: "event", data: context });
+                    $("#upcomingEvents").html(eventsData);
                 }
-
-                $("#upcomingEvents").html(eventsData);
-
             });
         },
 
