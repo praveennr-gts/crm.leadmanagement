@@ -25,6 +25,7 @@
             this.$el.html(UIManager.getTemplate({ template: "templatedetail", data: options }));
             var myEditor = $("#myEditor").ckeditor().editor;
             myEditor.config.allowedContent = true; /* disable Advanced Content Filter so that input data will not be filtered. */
+            myEditor.config.enterMode = CKEDITOR.ENTER_BR;
 
             api.getTemplate({ IdEmailTemplate: options.id }, function (result) {
                 $("#templateDetails").deserializeJSON(result);

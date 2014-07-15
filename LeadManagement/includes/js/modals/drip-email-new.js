@@ -440,6 +440,7 @@
 
                 var myEditor = $("#body").ckeditor().editor;
                 myEditor.config.allowedContent = true; /* disable Advanced Content Filter so that input data will not be filtered. */
+                myEditor.config.enterMode = CKEDITOR.ENTER_BR;
 
                 objTemplate.val(wizardContext.template || "");
                 objTemplate.uniform.update();
