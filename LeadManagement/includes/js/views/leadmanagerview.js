@@ -63,6 +63,7 @@ define(["mustache", "uimanager", "api", "config", "backbone"], function (Mustach
             "click #btnLeadRouting": "setLeadRouting",
             "click #btnImportLeads": "importLeads"
         },
+
         importLeads: function () {
             var oTable = this.$("#myLeads table").DataTable();
             var modal = UIManager.getModal(
@@ -82,9 +83,11 @@ define(["mustache", "uimanager", "api", "config", "backbone"], function (Mustach
                 modal.modal("hide");
                 oTable.ajax.reload();
             });
+
             modal.find(".btn-import").on("click", function () {
-                //console.log(modal.find("input[name='url']").val());
-                var url = modal.find("input[name='url']").val();
+                var url = "http://gtscrm.gabriels.net:15100/crawl?city=" + modal.find("input[name='city']").val();
+                modal.find("#importedLeads").html("<i class='icon-spinner icon-spin'></i>");
+
                 $.ajax({
                     url: url,
                     dataType: 'jsonp'
@@ -102,22 +105,30 @@ define(["mustache", "uimanager", "api", "config", "backbone"], function (Mustach
                     api.setViewCache("imported", result);
                     var template = "#tpl_imported";
                     var html = Mustache.render($(template).html(), { "Imported": result });
-                    modal.find("#importedLeads").html(html);
+                    modal.find("#importedLeads").html(html).find(".tip").tooltip();
                 });
             });
-            modal.on("click", ".btn-lead-detail", this.navigateToDetail);
+
+            modal.on("click", ".btn_lookupSource", function () {
+                window.open($(this).data("href"), "_blank");
+            });
+
+            modal.on("click", ".btn_lookupLead, .btn-lead-detail", this.navigateToDetail);
+
             modal.on("click", ".btn_convertToLead", function (e) {
-                var ele = $(e.currentTarget);
-                //console.log(ele.closest("tr"));
+                var ele = $(this);
                 var index = parseInt(ele.closest("tr").data("index"));
                 var lead = api.getViewCache("imported")[index];
                 console.log(lead);
+
                 ele.closest(".tip").tooltip("destroy");
                 api.importLead(lead, function (result) {
                     if (result.Status) {
                         var idlead = result.Data.IdLead;
+                        console.log(idlead);
+                        ele.remove();
                         $("#id_" + index).addClass("btn-lead-detail").data("id", idlead);
-                        ele.find(".icon-heart").insertAfter("#id_" + index).hide().fadeIn(600);
+                        $("<i class='icon-star'></i>").insertAfter("#id_" + index).hide().fadeIn(600);
                     } else {
                         //ERROR - must handle properly
                         ele.parent().html("Error!");

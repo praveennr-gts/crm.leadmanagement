@@ -8,13 +8,22 @@
             <div class="modal-body">
                 <form class="fill-up" enctype="multipart/form-data" >
                     <div class="row">
-                        <label>URL:</label>
-                        <input type="text" name="url" value="http://localhost:8080/crawl?city=Seattle_WA">
-						<button class="btn btn-blue btn-import" >Import</button>
+                        <div class="col-lg-10">
+                            <div class="form-group">
+                                <label>City:</label>
+                                <input type="text" name="city" value="Seattle_WA">
+                            </div>
+                        </div>
+                        <div class="col-lg-2">
+                            <div class="form-group">
+                                <label>&nbsp;</label>
+                                <button class="btn btn-blue btn-import" style="display:block;">Import</button>
+                            </div>
+                        </div>
                     </div>
                     <div class ="row">
                         <div class="col-lg-12">
-                          <div id="importedLeads"></div>
+                            <div id="importedLeads"></div>
                         </div>
                     </div>
                 </form>
