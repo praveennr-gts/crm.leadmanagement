@@ -79,8 +79,14 @@
                 //we keep the original data for lookup
                 api.setViewCache("contactContext", result);
                 var extraInfo = [];
-                if (result.ExtraInfo)
-                    extraInfo = JSON.parse(result.ExtraInfo);
+
+                try {
+                    if (result.ExtraInfo)
+                        extraInfo = JSON.parse(result.ExtraInfo);
+                } catch (err) {
+                    // potential ExtraInfo serialization bug
+                    // ignore all Extrainfo.
+                }
 
                 $.each(extraInfo, function (ind, control) {
                     switch (control.control) {
@@ -144,7 +150,7 @@
                             }
                     }
                 });
-               
+
                 var contacthtml = UIManager.getTemplate({ path: "misc/", template: "contact", data: result });
                 $("#dataContact").html(contacthtml);
 
@@ -154,8 +160,14 @@
         processContact: function () {
             var id = api.getViewCache("idContact");
             var extraInfo = [];
-            if (api.getViewCache("contactContext").ExtraInfo)
-                extraInfo = JSON.parse(api.getViewCache("contactContext").ExtraInfo);
+
+            try {
+                if (api.getViewCache("contactContext").ExtraInfo)
+                    extraInfo = JSON.parse(api.getViewCache("contactContext").ExtraInfo);
+            } catch (err) {
+                // potential ExtraInfo serialization bug
+                // ignore all Extrainfo.
+            }
 
             var loadContactData = $.proxy(this.loadContactData, this);
             var getContactInfo = $.proxy(this.getContactInfo, this);
