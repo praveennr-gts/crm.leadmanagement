@@ -123,7 +123,8 @@
         UpdateShowing,
         AddShowing, 
         DeleteShowing,
-        ImportLead
+        ImportLead,
+        ViewAllNotifications
     }
 
     public enum ActivityType

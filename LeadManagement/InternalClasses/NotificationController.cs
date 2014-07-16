@@ -11,6 +11,7 @@ namespace Gabriels.CRM.LeadManagement
 
     public class Notification
     {
+        public bool Status { get; set;  }
         public string EventName { get; set; }
         public int Count { get; set; }
         public object EventData { get; set; }
@@ -39,7 +40,7 @@ namespace Gabriels.CRM.LeadManagement
                     notificationData.AddRange(from DataRow record in data.Tables[0].Rows select new {IdLead=record["IdLead"].ToString(), VerificationCode=record["VerificationCode"]});
                 }
                 return new Notification
-                           {
+                           {   Status = true,
                                EventName = "LeadRoutingNotification",
                                EventData = notificationData.ToArray(),
                                Count = notificationData.Count
@@ -50,7 +51,7 @@ namespace Gabriels.CRM.LeadManagement
             {
                 ExceptionLogger.LogException(new CRMException(String.Format("CRM GetLeadRoutingList {0}", IdAgent), ex));
             }
-            return new Notification();
+            return new Notification{Status=false};
 
         }
         #endregion

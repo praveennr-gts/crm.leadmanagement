@@ -14,13 +14,14 @@ namespace LeadManagement.Includes.ajax{
             bool result = false;
             switch (Action)
             {
-                case PageAction.ViewAll:
+                case PageAction.ViewAllNotifications:
                     {
                         if (curLoginUser.UserType == UserType.Broker)
                         {
                            HandleError((int)HttpStatusCode.InternalServerError, "Not supported");
                         }
-                        returnValue = LeadManagementHelper.Serialize(curLoginUser.GetLeadRoutingList());
+                        Notification notification = curLoginUser.GetLeadRoutingList();
+                        returnValue = LeadManagementHelper.Serialize(new ProcessActionResult{Status=notification.Status, Message="", Data=notification});
                         break;
                     }
                case PageAction.AcknowledgeLeadRouting:

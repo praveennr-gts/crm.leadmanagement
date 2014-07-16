@@ -1,10 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Net;
-using System.Web;
 using Gabriels.CRM.LeadCore.Exceptions;
-using Gabriels.CRM.LeadManagement;
-using LeadManagement.Includes.ajax;
 
 namespace Gabriels.CRM.LeadManagement
 {

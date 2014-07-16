@@ -47,8 +47,13 @@ define(['config'], function (config) {
     //notifications
     api.getAllLeadNotificaton = function () {
         //get the param to modify
-        apiRequest("/ajax/notifications.aspx", "ViewAll", {}, function (result) {
-            cache["LeadNotificationCallback"](result);
+        apiRequest("/ajax/notifications.aspx", "ViewAllNotifications", {}, function (result) {
+            if (result.Status) {
+                cache["LeadNotificationCallback"](result.Data);
+            } else {
+                clearInterval(cache["refreshId"]);
+            }
+
         });
     };
     api.startLeadNotifications = function (callback) {
@@ -487,6 +492,9 @@ define(['config'], function (config) {
                         apiRequest(url, action, params, callback);
                     }
                 });
+            }
+            else if (err.status == 503 && action == "ViewAllNotifications") {
+                clearInterval(cache["refreshId"]);
             }
         }).complete(function () {
             // Add UI Unloading Logic - e.g. Remove Spinning
