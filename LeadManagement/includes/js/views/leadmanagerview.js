@@ -222,7 +222,7 @@ define(["mustache", "uimanager", "api", "config", "backbone"], function (Mustach
             this.$("#leadStatus").append(this.loadSelect()).find(".title").hide();
 
             if (options.UserDetail.UserType !== "Agent") {
-                this.$("#myLeads .table-header").append('<div id="agents" class="clearfix"><label>Agent Name:</label></div>');
+                this.$("#myLeads .table-header").append('<div id="agents" class="clearfix"><label>Agent:</label></div>');
                 this.loadAgentSelect();
             }
 
