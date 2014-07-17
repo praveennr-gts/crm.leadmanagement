@@ -273,23 +273,19 @@ define(["mustache", "uimanager", "api", "config", "backbone"], function (Mustach
 
             $("body").on("click", "#advanced", function () {
                 var oTable = $("#myLeads table").DataTable();
+                oTable.columns().search("");
                 //dummy data for contact tags
-                var tags = ["Las Vegas", "NV", "Seattle", "WA", "Bellevue", "Kent", "Burien", "Beaverton", "OR", "Mercer Island", "Vashon", "new jersery"];
+                var tags = ["None", "Las Vegas", "NV", "Seattle", "WA", "Bellevue", "Kent", "Burien", "Beaverton", "OR", "Mercer Island", "Vashon", "new jersery"];
 
                 var modal = UIManager.getModal("modal-filter-lead",
                         {},
                         function (formData, modalComplete) {
-                            var tagVals = $("#contactTags > input").val();
+                            var tagVal = $("#contactTags > input").val();
                             var typeVal = $("#leadType").find("select").val();
                             var selected = [];
 
-                            if (tagVals.length > 0) {
-                                for (var i = 0; i < tagVals.length; i++) {
-                                    selected.push({ "name": "tag", "value": tags[tagVals[i]] });
-                                }
-                            }
-
-                            if (typeVal !== "") selected.push({ "name": "type", "value": typeVal });
+                            if (tagVal !== "0" && tagVal !== "") selected.push({ name: "tag", value: tagVal });
+                            if (typeVal !== "") selected.push({ name: "type", value: typeVal });
 
                             if (selected.length > 0) {
                                 console.log(selected);
@@ -297,10 +293,11 @@ define(["mustache", "uimanager", "api", "config", "backbone"], function (Mustach
                                     if (val.name == "tag") oTable.column(1).search(val.value); //assume column 1 holds the data of contact tag
                                     else oTable.column(5).search(val.value); //assume column 5 holds the data of lead type
                                 });
+                            } else { oTable.columns().search(""); }
 
-                                modal.modal("hide");
-                                oTable.draw();
-                            }
+                            modal.modal("hide");
+                            oTable.draw();
+
                         });
 
                 modal.modal("show");
@@ -662,7 +659,7 @@ define(["mustache", "uimanager", "api", "config", "backbone"], function (Mustach
         loadAdvancedSearch: function () {
             var modal = UIManager.loadModal("modal-filter-lead", { "leadtype": api.getLeadType() });
             //dummy data for contact tags
-            var tags = ["Las Vegas", " NV", "Seattle", " WA", "Bellevue", "Kent", "Burien", "Beaverton", " OR", "Mercer Island", "Vashon", "new jersery"];
+            var tags = ["None", "Las Vegas", "NV", "Seattle", "WA", "Bellevue", "Kent", "Burien", "Beaverton", "OR", "Mercer Island", "Vashon", "new jersery"];
             var data = [];
 
             for (var i = 0; i < tags.length; i++) {
