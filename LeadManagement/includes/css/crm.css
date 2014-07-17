@@ -184,14 +184,13 @@
 #myLeads .action-nav-normal .label { display: inline-block; position: relative; top: -2px; right: 5px; color: #808080; padding: 0 0 0 5px; font-size: 14px; }
 #myLeads .btn-group > .btn { float: none; }
 
-#leadStatus, #tableFilter, #tableTagFilter { float: left; line-height: 33px; margin-right: 20px; }
-#leadStatus, #tableFilter { height: 33px; }
+#myLeads .table-header > div { float: left; height: 33px; line-height: 33px; margin-right: 20px; }
 #leadStatus > label, #tableFilter > label, #tableTagFilter > label { float: left; margin-right: 18px; }
 #leadStatus > div, #tableFilter > input, #tableTagFilter > div { float: left; }
 #tableFilter > input { padding: 1px 20px 0px 7px; height: auto; margin-top: 4px; }
 #tableTagFilter > div { width: 185px !important; }
 
-#agents { float: left; height: 33px; line-height: 33px; min-width: 300px;}
+#agents { float: left; height: 33px; line-height: 33px; min-width: 257px;}
 #agents > label { float: left; margin-right: 18px; }
 #agents > div { width: auto important!; min-width: 150px; max-width: 200px;}
 
@@ -362,15 +361,15 @@
 #myCampaigns .progress { margin-bottom: 0; } 
 #myCampaigns .stats-label { text-align: center; }
 
-#activeStatus { float: left; display: inline; height: 28px; line-height: 28px; }
+#myListingSearch .table-header > div { float: left; display: inline; height: 33px; line-height: 33px; margin-left: 20px; }
 #activeStatus > label { margin-right: 18px; float: left; }
-#activeStatus .ibutton-container { float: left; margin-top: 3px; }
+#activeStatus .ibutton-container { float: left; margin-top: 7px; }
 
 #campaignFilters > span { display: inline-block; margin-right: 3px; margin-bottom: 3px; }
 
 
 /* Contacts */
-#contactGroups, #moveGroup, #contactType { float: left; height: 32px; line-height: 32px; margin-right: 20px; }
+#myContacts .table-header > div { float: left; height: 33px; line-height: 33px; margin-right: 20px; }
 #contactGroups > label, #moveGroup > label, #contactType > label { float: left; margin-right: 18px; }
 #contactGroups > div, #moveGroup > div, #contactType > div { float: left; }
 #moveGroup label.disabled { opacity: 0.65; }
@@ -418,6 +417,7 @@
 
 
 /* Templates */
+#myTemplates .table-header > div { float: left; height: 33px; line-height: 33px; margin-right: 20px; }
 #myTemplates .btn-green, #myTemplates .btn-blue { padding: 4px 7px; } 
 #myTemplates .btn-blue { margin-left: 5px; }
 
@@ -485,7 +485,7 @@ li.wizard-nav-item.active .wizard-nav-link { background-color: #eaeaea; }
   .action-nav-normal .action-nav-button { display: inline-block; width: 49.999%; float: left; }
   #leadStatusCount .col-md-6 { width: 33.33%; float: left; }
 
-  #leadStatus, #agents, #activeStatus, #contactGroups, #moveGroup, #contactType, #tableTagFilter { width: 100%; display: block; margin-top: 8px; }
+  #myLeads .table-header > div, #myContacts .table-header > div, #myListingSearch .table-header > div { width: 100%; display: block; margin-top: 8px; }
   #userDetails .name { margin-bottom: 10px; width: 100%; }
 
   #dataListing .thumbnails .col-md-4 { display: inline-block; width: 49.999%; float: left; }

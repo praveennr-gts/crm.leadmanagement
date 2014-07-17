@@ -138,6 +138,7 @@ define(["mustache", "uimanager", "api", "config", "backbone"], function (Mustach
             });
 
         },
+
         renderBrowser: function (options) {
 
             this.initLeadAction();
@@ -225,6 +226,8 @@ define(["mustache", "uimanager", "api", "config", "backbone"], function (Mustach
                 this.$("#myLeads .table-header").append('<div id="agents" class="clearfix"><label>Agent:</label></div>');
                 this.loadAgentSelect();
             }
+
+            this.$("#myLeads .table-header").append('<div id="advanced"><button class="btn btn-sm btn-blue">Advanced</button></div>');
 
             var status = window.location.hash.substr(1);
             if (status) {
