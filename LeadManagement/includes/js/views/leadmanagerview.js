@@ -220,8 +220,11 @@ define(["mustache", "uimanager", "api", "config", "backbone"], function (Mustach
             this.$("#myLeads .table-header").append('<div id="tableFilter" class="clearfix"><label>Search:</label><input type="text" /></div>');
             this.$("#myLeads .table-header").append('<div id="leadStatus" class="clearfix"><label>Status:</label></div>').addClass("clearfix");
             this.$("#leadStatus").append(this.loadSelect()).find(".title").hide();
-            this.$("#myLeads .table-header").append('<div id="agents" class="clearfix"><label>Agent Name:</label></div>');
-            this.loadAgentSelect();
+            console.log(options.UserDetail.UserType);
+            if (options.UserDetail.UserType !== "Agent") {
+                this.$("#myLeads .table-header").append('<div id="agents" class="clearfix"><label>Agent Name:</label></div>');
+                this.loadAgentSelect();
+            }
 
             var status = window.location.hash.substr(1);
             if (status) {
