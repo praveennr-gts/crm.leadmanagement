@@ -17,6 +17,7 @@
                         <div class="form-group" id="leadType">
                             <label>Search by Lead Type: </label>
                             <select class="uniform" name="LeadType" style="width:100%">
+                                <option value="">All</option>
                                 {{#leadtype}}
                                 <option value="{{Value}}">{{Key}}</option>
                                 {{/leadtype}}
