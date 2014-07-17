@@ -91,6 +91,10 @@
                '<div id="moveGroup" class="clearfix"><label class="disabled">Move to:</label></div>');
             oTable.column(7).visible(false);
 
+            $("#tableFilter").on('keyup change', 'input', function () {
+                oTable.column(1).search(this.value).draw();
+            });
+
             $("#tableTagFilter").on('change', 'input', function (e) {
                 var vals = e.val;
                 //console.log(vals);
@@ -109,16 +113,12 @@
                 }
             });
 
-
             if (config.allowChildContactsPerAccount) {
                 //contact type is showing whether contact is having a parent account 
                 //enabled only for configurations that allow child accounts
                 $("#myContacts .table-header").append('<div id="contactType" class="clearfix"><label>Type:</label></div>');
                 this.initType();
-                $("#tableFilter").on('keyup change', 'input', function () {
-                    oTable.column(1).search(this.value).draw();
-                });
-
+                
                 $("#contactType").on('click.filterType', 'li', function () {
                     var contactType = $("#contactType");
                     var title = $.trim(contactType.find(".title").text());
@@ -140,10 +140,8 @@
 
             } else {
                 oTable.column(2).visible(false);
-                $("#tableFilter").on('keyup change', 'input', function () {
-                    oTable.column(1).search(this.value).draw();
-                });
             }
+
             $("#myContacts .table-header").addClass("clearfix");
 
             /* Filter & Move Groups */
