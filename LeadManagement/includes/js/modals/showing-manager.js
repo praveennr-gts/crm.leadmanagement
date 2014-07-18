@@ -100,7 +100,7 @@
         }
     };
     showingManager.showAddShowing = function () {
-        var defaults = { "title": "Add Showing", "agentName": "", Name: "", Phone: "", Email: "", Company: "", "date": "", "startTime": "12:00 AM", "endTime": "12:00 AM", "status": "", "note": "" };
+        var defaults = { "title": "Add Showing", "agentName": "", "Name": "", "Phone": "", "Email": "", "Company": "", "date": "", "startTime": "12:00 AM", "endTime": "12:00 AM", "status": "", "note": "" };
 
         var callback = function (formData, modalComplete) {
             var extraInfo = [];
