@@ -6,37 +6,38 @@
     <div class="box-content">
         <div id="detailLead">
             <table cellpadding="0" cellspacing="0" border="0" class="dataTable">
+                <thead><div class="arrow arrow-down"></div></thead>
                 <tbody>
                     <tr>
-                        <td><div>Name</div></td>
+                        <td class="blue"><div>Name</div></td>
                         <td><div>{{Name}}</div></td>
-                    </tr>
-                    <tr>
-                        <td><div>Email</div></td>
+                        <td class="blue"><div>Email</div></td>
                         <td><div>{{Email}}</div></td>
                     </tr>
                     <tr>
-                        <td><div>Phone</div></td>
+                        <td class="blue"><div>Phone</div></td>
                         <td><div>{{PhoneDisplay}}</div></td>
-                    </tr>
-                    <tr>
-                        <td><div>Last Active</div></td>
+                        <td class="blue"><div>Last Active</div></td>
                         <td><div>{{LastActive}}</div></td>
                     </tr>
                     <tr>
-                        <td><div>Status</div></td>
+                        <td class="blue"><div>Status</div></td>
                         <td><div>{{LeadStatus}}</div></td>
-                    </tr>
-                    <tr>
-                        <td><div>Lead Type</div></td>
+                        <td class="blue"><div class="bold">Lead Type</div></td>
                         <td><div>{{LeadType}}</div></td>
                     </tr>
 					<tr>
-                        <td><div>Agent Assigned</div></td>
+                        <td class="blue"><div>Agent Assigned</div></td>
                         <td><div>{{#AgentName}}{{AgentName}}{{/AgentName}}{{^AgentName}}[unassigned]{{/AgentName}}</div></td>
                     </tr>
                 </tbody>
             </table>
+            <div id="extraInfo" class="clearfix">
+                {{#ExtraInfo}}
+                    <p><span class="other">{{othername}}:</span>{{othervalue}}</p>
+                {{/ExtraInfo}}
+                <button class="btn btn-sm btn-blue extra-info" data-id="{{IdContact}}">Contact Detail</button>
+            </div>
         </div>
     </div>
 </div>
@@ -84,7 +85,6 @@
         <span class="title">Calendar Events</span>
 		<ul class="box-toolbar clearfix">
            <li><span class="label label-green">{{CalendarEventsCount}}</span></li>
-           <li class="toolbar-link"><a id="btn_addEvent" class="tip" title="" data-original-title="Add Event"><i class="icon-plus-sign"></i></a></li>
 		</ul>
     </div>
     <div class="box-content">

@@ -238,6 +238,16 @@
 
 #dataLead .ibutton-container { margin-right: 10px; }
 
+#detailLead { position: relative; }
+    #detailLead .arrow { position: absolute; top: 112px; right: 15px; display: block; width: 0; height: 0; border-width: 7px; border-style: solid; border-color: transparent; cursor: pointer; }
+    #detailLead .arrow-down { border-bottom-width: 0; border-top-color: #758294; }
+    #detailLead .arrow-up { border-top-width: 0; border-bottom-color: #758294; }
+
+#detailLead .blue { background: #F3F4F8; }
+#extraInfo { padding: 10px; border-top: 1px solid #cdcdcd; display: none; }
+    #extraInfo .other { margin-right: 10px; } 
+    #extraInfo .extra-info { float: right; margin-top: -28px; }
+
     /* 'More' Button Dropdown Overwrite */
     #toolBar.action-nav-normal .action-nav-button .dropdown-menu { top: 110%; left: 15px; }
     #toolBar.action-nav-normal .action-nav-button .dropdown-menu .arrow, 
@@ -274,11 +284,11 @@
     .d3-tip.n:after { margin: -2px 0 0 0; top: 100%; left: 0; }
 
 #importedLeads { max-height: 400px; overflow-y: auto; }
-#importedLeads .datarow td:first-child a { cursor: default; }
-#importedLeads .datarow td:first-child a.btn-lead-detail { color: #3d94c0; margin-right: 5px; }
-#importedLeads .datarow td:first-child a.btn-lead-detail:hover { color: #5BA5CB; text-decoration: underline; cursor: pointer; }
-#importedLeads .datarow td:first-child .icon-star { color: #3d94c0; }
-#importedLeads .datarow .tip { display: inline-block; }
+    #importedLeads .datarow td:first-child a { cursor: default; }
+    #importedLeads .datarow td:first-child a.btn-lead-detail { color: #3d94c0; margin-right: 5px; }
+    #importedLeads .datarow td:first-child a.btn-lead-detail:hover { color: #5BA5CB; text-decoration: underline; cursor: pointer; }
+    #importedLeads .datarow td:first-child .icon-star { color: #3d94c0; }
+    #importedLeads .datarow .tip { display: inline-block; }
 
 /*#cityImport > * { float: left; margin-right: 10px; line-height: 120%; }
 #cityImport > label { margin-top: 6px; }

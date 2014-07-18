@@ -68,8 +68,8 @@
                 </div>          
           
                 <div class="col-sm-2 action-nav-button">
-                    <a href="javascript:void(0);" class="activity" data-type='30'>
-                        <span>Add Note</span>
+                    <a href="javascript:void(0);" id="btn_addEvent">
+                        <span>Add Event</span>
                     </a>
                     <span class="triangle-button green"><i class="icon-plus-sign"></i></span>
                 </div>
@@ -92,10 +92,11 @@
                     <div class="arrow"></div>
                     <ul>
                         <li class="show-browser"><a href="javascript:void(0);" class="activity" data-type='1'><i class="icon-hand-right"></i>Reassgin</a></li>
-                        <li><a href="javascript:void(0);" id="btn_delete" data-type='40'><i class="icon-remove-sign"></i>Delete Lead</a></li>
+                        <li><a href="javascript:void(0);" class="activity" data-type='30'><i class="icon-plus-sign"></i>Add Note</a></li>
                         {{#enableGTS}}
                         <li><a href="javascript:void(0);" id="btn_toCustomer"><i class="icon-globe"></i>Convert To Customer</a></li>
                         {{/enableGTS}}
+                        <li><a href="javascript:void(0);" id="btn_delete" data-type='40'><i class="icon-remove-sign"></i>Delete Lead</a></li>
                     </ul>
                 </div>
             </div>

@@ -68,6 +68,19 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
                 $(this).closest(".extra").remove();
             });
 
+            var extraShow = false;
+            $("body").on("click", ".arrow", function () {
+                if (extraShow == false) {
+                    $(this).removeClass("arrow-down").addClass("arrow-up");
+                    $("#extraInfo").show();
+                    extraShow = true;
+                } else {
+                    $(this).removeClass("arrow-up").addClass("arrow-down");
+                    $("#extraInfo").hide();
+                    extraShow = false;
+                }
+            });
+
             return this;
         },
 
@@ -84,9 +97,8 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
             "click .btn_detailCampaign": "navigateToCampaignDetail",
             "click #btn_drip": "dripEmailWizzard",
             "click #btn_toCustomer": "convertToCustomer",
-            "click .toContactDetail": "navigageToContactDetail",
+            "click .toContactDetail, .extra-info": "navigageToContactDetail",
             "click #btn_addEvent": "addEvent"
-
         },
 
         convertToCustomer: function () {
@@ -232,6 +244,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
             var idCampaign = $(e.currentTarget).data("id");
             UIManager.navigateTo("CampaignDetail", { id: idCampaign });
         },
+
         navigageToContactDetail: function (e) {
             var idContact = $(e.currentTarget).data("id");
             UIManager.navigateTo("ContactDetail", { id: idContact });
@@ -331,7 +344,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
                     }
                     return el;
                 });
-                console.log(result.ChildContacts);
+                //console.log(result.ChildContacts);
                 result.CalendarEventsCount = result.CalendarEvents.length;
                 result.showCalendarEvents = config.enableGTS;
                 if (result.Valid) {
@@ -375,6 +388,9 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
 
 
                     //console.log(result);
+                    //dummy data for extra info
+                    var extraInfo = [{ "othername": "ACCOUNTID", "othervalue": "A6UJ9A0012ND", "control": "other" }, { "othername": "Work Time", "othervalue": "9am - 5pm", "control": "other"}];
+                    result = $.extend(result, { "ExtraInfo": extraInfo });
                     var leadhtml = UIManager.getTemplate({ path: "misc/", template: "lead", data: result });
                     $("#dataLead").html(leadhtml).find(".tip").tooltip();
 
@@ -524,5 +540,6 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
             );
 
         }
+
     });
 });
