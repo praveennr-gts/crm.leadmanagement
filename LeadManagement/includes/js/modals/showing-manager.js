@@ -19,8 +19,6 @@
                                                     { Value: 7, Key: "Nonstandard (see details)" }
                                                 ];
 
-
-
     showingManager.DisplayShowingStatus = [
                                                     { Value: 1, Key: "Scheduled - Agent Approved" },
                                                     { Value: 2, Key: "Scheduled - Owner/Tenant Approved" },
@@ -31,6 +29,7 @@
                                                     { Value: 7, Key: "Follow-up - Transferred To Agent" },
                                                     { Value: 8, Key: "Follow-up - See Note" }
                                                 ];
+
     showingManager.render = function (parentNode, idlisting) {
         showingManager.IdListing = idlisting;
         UIManager.loadModal('modal-showing-instruct',
@@ -53,8 +52,13 @@
                     callback);
 
             modal.find(".new-agent").hide();
+
+            if (defaults.title == "Edit Showing")
+                modal.find(".btn-delete").show();
+            else
+                modal.find(".btn-delete").hide();
+
             modal.modal("show");
-            return modal;
         } else {
             var startDate = getTodayDate("yyyy-mm-dd");
             api.getContacts({}, function (result) {
@@ -87,15 +91,19 @@
                 });
 
                 modal.find("select[name=agentName]").on("change", function () {
-                    if ($(this).value == "-1") {
+                    if ($(this).val() == "-1") {
                         modal.find(".new-agent").show();
                     } else {
                         modal.find(".new-agent").hide();
                     }
                 });
-                modal.modal("show");
-                return modal;
 
+                if (defaults.title == "Edit Showing")
+                    modal.find(".btn-delete").show();
+                else
+                    modal.find(".btn-delete").hide();
+
+                modal.modal("show");
             });
         }
     };
@@ -114,8 +122,8 @@
             });
 
         };
-        var modal = showingManager.showAddEditShowing(defaults, callback);
-        modal.find("[data-submittype='delete']").hide(); 
+
+        showingManager.showAddEditShowing(defaults, callback);
     };
 
     showingManager.editShowing = function (id) {
@@ -147,8 +155,7 @@
 
         };
 
-        var modal = showingManager.showAddEditShowing(defaults, callback);
-        modal.find("[data-submittype='delete']").show(); 
+        showingManager.showAddEditShowing(defaults, callback);
     };
 
     showingManager.renderShowings = function (currentNode) {

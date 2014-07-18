@@ -350,6 +350,9 @@
 #dataListing .thumbnails .thumbnail .thumb .download { margin-top: 3px; display: none; }
 #dataListing .thumbnails .thumbnail .thumb .icon-plus-sign { margin-top: 16px; margin-left: 50%; position: relative; left: -14px; }
 
+#userDetails .new-agent { display: none; background-color: white; padding-top: 10px; margin-bottom: 10px; position: relative; }
+#userDetails .new-agent:before { content: ""; width: 0; height: 0; border-color: transparent; border-style: solid; border-width: 8px; position: absolute; display: block; top: -8px; left: 20px; border-top-width: 0; border-bottom-color: #FFF; }
+
 
 /* Campaigns */
 /*TODO: added the style for reset button - for Yans review*/
