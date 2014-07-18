@@ -61,6 +61,17 @@ namespace LeadManagement.Includes.ajax
                         returnValue = LeadManagementHelper.Serialize(actionResult);
                         break;
                     }
+                case PageAction.GetUploadSettings:
+                    {
+                        var uploadsettings =
+                            new
+                            {
+                                Token = curLoginUser.Token, 
+                                UploadServiceUrl = "http://localhost:3000" //TODO: we should call procedure to return the service url - we have one for tracking
+                            };
+                        returnValue = LeadManagementHelper.Serialize(uploadsettings);
+                        break;
+                    }
             }
             if (!Response.IsClientConnected) return;
             returnValue = returnValue.Trim();

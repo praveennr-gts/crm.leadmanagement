@@ -54,6 +54,7 @@ namespace Gabriels.CRM.LeadManagement
                         string twitterUrl = Convert.ToString(record["TwitterUrl"]);
                         string linkedInUrl = Convert.ToString(record["LinkedInUrl"]);
                         string featureConfiguration = Convert.ToString(record["FeatureConfiguration"]);
+                        string token = Convert.ToString(record["AuthenticationToken"]);
 
                         Website website = LeadManagementHelper.GetAccountWebsite(idAccountGroup, idAccount);
                         if (website != null)
@@ -67,13 +68,13 @@ namespace Gabriels.CRM.LeadManagement
                                     {
                                         user =
                                             (ILoginUser)
-                                            new Broker(idAccountGroup, idAccount, email, facebookUrl,  twitterUrl,
+                                            new Broker(idAccountGroup, idAccount, email, token, facebookUrl,  twitterUrl,
                                                        linkedInUrl, website, recordType, featureConfiguration);
                                      break; 
                                     }
                                    
                                 case RecordType.Agent:
-                                    user = (ILoginUser)new Agent(idAccountGroup, idRecord, idAccount, email, facebookUrl, twitterUrl, linkedInUrl, website, featureConfiguration);
+                                    user = (ILoginUser)new Agent(idAccountGroup, idRecord, idAccount, token, email, facebookUrl, twitterUrl, linkedInUrl, website, featureConfiguration);
                                     break;
                                
 

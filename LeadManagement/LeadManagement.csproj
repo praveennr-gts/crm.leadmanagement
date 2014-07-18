@@ -383,6 +383,7 @@
     <Content Include="Includes\templates\misc\contact.txt" />
     <Content Include="Includes\templates\misc\docs.txt" />
     <Content Include="Includes\templates\misc\instructions.txt" />
+    <Content Include="Includes\templates\modals\modal-upload-file.txt" />
     <Content Include="Includes\templates\misc\showings.txt" />
     <Content Include="Includes\templates\misc\listing.txt" />
     <Content Include="Includes\templates\misc\customer.txt" />

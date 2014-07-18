@@ -87,7 +87,7 @@ namespace Gabriels.CRM.LeadManagement
 
         #region Constructor
 
-        protected LoginUserBase(int IdAccountGroup, string IdUser, int IdAccount, string UserEmail, string UserFacebookUrl, string UserTwitterUrl, string UserLinkedInUrl, Website Website, RecordType RecordType, string Configuration = null)
+        protected LoginUserBase(int IdAccountGroup, string IdUser, int IdAccount, string UserEmail,string Token, string UserFacebookUrl, string UserTwitterUrl, string UserLinkedInUrl, Website Website, RecordType RecordType, string Configuration = null)
         {
             _Website = Website;
             _idAccount = IdAccount;
@@ -139,7 +139,7 @@ namespace Gabriels.CRM.LeadManagement
 
             if (_EneRecord.Count > 0)
             {
-                _Token = Guid.NewGuid().ToString().Replace("-", "");
+                _Token = Token; // Guid.NewGuid().ToString().Replace("-", "");
             }
             
             Email = UserEmail;

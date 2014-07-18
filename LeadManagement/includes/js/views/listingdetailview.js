@@ -20,19 +20,19 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/showing-mana
             api.getListing({ "idlisting": api.getViewCache("idListing") }, function (listingResult) {
                 var listinghtml = UIManager.getTemplate({ path: "misc/", template: "listing", data: listingResult });
                 $("#dataListing").html(listinghtml);
-
-                //dummy data from api.getAdditionalDocs()
-                var data = [{ "FileId": 1, "FileName": "Floormap.pdf", "FileSize": 1000, "DateCreated": 123456789, "Link": "http://placehold.it/240x100" }, { "FileId": 2, "FileName": "Note.doc", "FileSize": 3024, "DateCreated": 123456789, "Link": "http://placehold.it/240x100" }, { "FileId": 3, "FileName": "ShowcaseShowcaseShowcase.img", "FileSize": 10240, "DateCreated": 123456789, "Link": "http://placehold.it/240x100" }, { "FileId": 4, "FileName": "Form.doc", "FileSize": 600, "DateCreated": 123456789, "Link": "http://placehold.it/240x100" }, { "FileId": 4, "FileName": "Form.doc", "FileSize": 600, "DateCreated": 123456789, "Link": "http://placehold.it/240x100" }, { "FileId": 4, "FileName": "Form.doc", "FileSize": 600, "DateCreated": 123456789, "Link": "http://placehold.it/240x100"}];
-
-                data.forEach(function (ele) {
-                    ele = processData(ele);
-                });
-
-                var dochtml = UIManager.getTemplate({ path: "misc/", template: "docs", data: { "AdditionalDocs": data} });
-                $("#dataListing").find("#Docs").html(dochtml);
-
-                showingManager.render($("#dataListing"), api.getViewCache("idListing"));
             });
+
+            //dummy data from api.getAdditionalDocs()
+            var data = [{ "FileId": 1, "FileName": "Floormap.pdf", "FileSize": 1000, "DateCreated": 123456789, "Link": "http://placehold.it/240x100" }, { "FileId": 2, "FileName": "Note.doc", "FileSize": 3024, "DateCreated": 123456789, "Link": "http://placehold.it/240x100" }, { "FileId": 3, "FileName": "ShowcaseShowcaseShowcase.img", "FileSize": 10240, "DateCreated": 123456789, "Link": "http://placehold.it/240x100" }, { "FileId": 4, "FileName": "Form.doc", "FileSize": 600, "DateCreated": 123456789, "Link": "http://placehold.it/240x100" }, { "FileId": 4, "FileName": "Form.doc", "FileSize": 600, "DateCreated": 123456789, "Link": "http://placehold.it/240x100" }, { "FileId": 4, "FileName": "Form.doc", "FileSize": 600, "DateCreated": 123456789, "Link": "http://placehold.it/240x100"}];
+
+            data.forEach(function (ele) {
+                ele = processData(ele);
+            });
+
+            var dochtml = UIManager.getTemplate({ path: "misc/", template: "docs", data: { "AdditionalDocs": data} });
+            $("#dataListing").find("#Docs").html(dochtml);
+
+            showingManager.render($("#dataListing"), api.getViewCache("idListing"));
 
             $("body").on("change", "#Start", function () {
                 var value = $(this).val();
@@ -55,25 +55,59 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/showing-mana
             });
 
             $("body").on("click", ".btn-addDoc", function () {
-                $(".file").trigger("click");
+
+                var modal;
+                var defaults = { IdListing: api.getViewCache("idListing") };
+
+
+                api.getUploadSettings(function (result) {
+                    api.setViewCache("uploadsettings", result);
+                    var callback;
+                    modal = UIManager.loadModal('modal-upload-file',
+                                            { "UploadServiceUrl": result.UploadServiceUrl },
+                                            $.extend(defaults, result),
+                                            function (formData, modalComplete) {
+                                                callback = modalComplete;
+                                                modal.find("form")[0].submit();
+                                            });
+                    modal.modal("show");
+                    
+                    modal.off(".fileUpload");
+                    modal.on("change.fileUpload", "input[type='file']", function (e) {
+
+                        var types = ['image/jpeg', 'image/jpg', 'image/gif', 'image/png', 'image/bmp', 'application/pdf', 'application/msword'];
+                        $.each(e.target.files, function (key, value) {
+                            if ($.inArray(value.type, types) == -1) {
+                                modal.find(".error").html("* Only image/jpeg, image/jpg, image/gif, image/bmp, application/pdf, application/msword files are allowed").show();
+                                $("input[type = 'file']").val("");
+                                $.uniform.update();
+                            } else {
+                                modal.find(".error").hide();
+                            }
+                        });
+                    });
+                    return modal;
+                });
+
             });
 
             $("body").on("change", ".file", function () {
-                if ($(this).val() !== "") {
-                    //$(".sendfile").submit(function (e) {
-                    $(".progress").removeClass("hide");
-                    i = 0;                    
-                    setInterval(function () {
-                        i += 5;
-                        $(".progress-bar").width(i + "%");
-                    }, 80);
-                    setTimeout(function () {
-                        $(".progress-bar").width("100%");
-                        $(".progress").addClass("hide");
-                        var data = processData({ "FileId": 4, "FileName": "Form.doc", "FileSize": 600, "DateCreated": 123456789, "Link": "http://placehold.it/240x100" });
-                        $("#add_doc").before(Mustache.render($("#tpl_doc").html(), data));
-                    }, 2000);
-                }
+
+                //                if ($(this).val() !== "") {
+                //                    //$(".sendfile").submit(function (e) {
+                //                    $(".progress").removeClass("hide");
+                //                    i = 0;
+                //                    setInterval(function () {
+                //                        i += 5;
+                //                        $(".progress-bar").width(i + "%");
+                //                    }, 80);
+                //                    setTimeout(function () {
+                //                        $(".progress-bar").width("100%");
+                //                        $(".progress").addClass("hide");
+                //                        var data = processData({ "FileId": 4, "FileName": "Form.doc", "FileSize": 600, "DateCreated": 123456789, "Link": "http://placehold.it/240x100" });
+                //                        $("#add_doc").before(Mustache.render($("#tpl_doc").html(), data));
+                //                    }, 2000);
+                //                }
             });
 
             return this;

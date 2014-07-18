@@ -30,10 +30,7 @@
                 <a class="thumbnail">
                     <div class="thumb">
                         <i class="icon-plus-sign icon-2x btn-addDoc"></i> 
-                        <form action="" class="sendfile hide">
-                            <input type="file" name="file" class="file" />
-                        </form>
-                    </div>
+					</div>
                 </a>
             </li>
         </ul>

@@ -44,7 +44,7 @@
                 {},
                 { comments: "" },
                 function (formData, modalComplete) {
-                    var filedata = new FormData();
+                    var filedata = new FormData(); 
 
                     var files = $('input[type=file]')[0].files;
                     $.each(files, function (key, value) {

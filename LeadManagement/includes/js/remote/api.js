@@ -107,7 +107,9 @@ define(['config'], function (config) {
     api.getEditableURL = function (page, action) {
         return host + "/ajax/" + page + ".aspx?action=" + action;
     };
+    api.getUserToken = function () {
 
+    };
     api.getUserName = function () {
         return (userDetail) ? userDetail.Name : null;
     };
@@ -190,6 +192,11 @@ define(['config'], function (config) {
             callback(result);
         });
     };
+
+    api.getUploadSettings = function (callback) {
+        apiRequest("/ajax/user.aspx", "GetUploadSettings", {}, callback);
+    };
+
     api.sendFeedback = function (comments, filedata, callback) {
         $.ajax({
             url: 'UploadHandler.ashx?comments=' + comments,

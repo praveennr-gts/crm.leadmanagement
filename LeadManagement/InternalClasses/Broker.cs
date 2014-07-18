@@ -31,8 +31,8 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region Constructor
-        public Broker(int IdAccountGroup, int IdAccount, string UserEmail, string UserFacebookUrl, string UserTwitterUrl, string UserLinkedInUrl, Website Website,RecordType RecordType, string FeatureConfiguration)
-            : base(IdAccountGroup, IdAccount.ToString(), IdAccount, UserEmail, UserFacebookUrl, UserTwitterUrl, UserLinkedInUrl, Website, RecordType, FeatureConfiguration)
+        public Broker(int IdAccountGroup, int IdAccount, string UserEmail, string Token, string UserFacebookUrl, string UserTwitterUrl, string UserLinkedInUrl, Website Website,RecordType RecordType, string FeatureConfiguration)
+            : base(IdAccountGroup, IdAccount.ToString(), IdAccount, UserEmail, Token, UserFacebookUrl, UserTwitterUrl, UserLinkedInUrl, Website, RecordType, FeatureConfiguration)
         {
         }
         #endregion

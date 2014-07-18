@@ -124,7 +124,8 @@
         AddShowing, 
         DeleteShowing,
         ImportLead,
-        ViewAllNotifications
+        ViewAllNotifications,
+        GetUploadSettings
     }
 
     public enum ActivityType
