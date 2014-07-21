@@ -190,9 +190,15 @@
 #tableFilter > input { padding: 1px 20px 0px 7px; height: auto; margin-top: 4px; }
 #tableTagFilter > div { width: 185px !important; }
 
-#agents { float: left; height: 33px; line-height: 33px; min-width: 257px;}
-#agents > label { float: left; margin-right: 18px; }
-#agents > div { width: auto important!; min-width: 150px; max-width: 200px;}
+#Agents { float: left; height: 33px; line-height: 33px; min-width: 238px;}
+#Agents > label { float: left; margin-right: 18px; }
+#Agents > div { width: 180px !important; }
+
+#advancedSearch { width: 100%; margin-top: 10px; display: none; }
+#advancedSearch .select2-container, #advancedSearch .selector { width: 200px !important; }
+#advancedSearch .selector .uniform { width: 100%; }
+#advancedSearch > div { float: left; height: 33px; line-height: 33px; margin-right: 20px; }
+#advancedSearch > div > label { margin-right: 18px; }
 
 .modal .box-header .ps { color: #9D9C9C; display: block; font-size: 10px; padding-top: 3px; text-shadow: none; }
 #myPortfolioUsers .table-normal tbody td { vertical-align: middle; }
@@ -498,7 +504,9 @@ li.wizard-nav-item.active .wizard-nav-link { background-color: #eaeaea; }
   .action-nav-normal .action-nav-button { display: inline-block; width: 49.999%; float: left; }
   #leadStatusCount .col-md-6 { width: 33.33%; float: left; }
 
-  #myLeads .table-header > div, #myContacts .table-header > div, #myListingSearch .table-header > div { width: 100%; display: block; margin-top: 8px; }
+  #myLeads .table-header > div, #myContacts .table-header > div, #myListingSearch .table-header > div, #advancedSearch > div { width: 100%; margin-top: 8px; float: none; }
+  #myLeads .table-header #advancedSearch { height: 88px; }
+   
   #userDetails .name { margin-bottom: 10px; width: 100%; }
 
   #dataListing .thumbnails .col-md-4 { display: inline-block; width: 49.999%; float: left; }

@@ -170,7 +170,7 @@ define(["mustache", "uimanager", "api", "config", "backbone"], function (Mustach
                 "ajax": function (data, callback) {
                     api.getLeads({}, function (result) {
                         api.setViewCache("leads", result);
-                        console.log("reloading table");
+                        //console.log("reloading table");
                         callback({ "data": result });
 
                     });
@@ -223,11 +223,11 @@ define(["mustache", "uimanager", "api", "config", "backbone"], function (Mustach
             this.$("#leadStatus").append(this.loadSelect()).find(".title").hide();
 
             if (options.UserDetail.UserType !== "Agent") {
-                this.$("#myLeads .table-header").append('<div id="agents" class="clearfix"><label>Agent:</label></div>');
+                this.$("#myLeads .table-header").append('<div id="Agents" class="clearfix"><label>Agent:</label><input type="hidden"/></div>');
                 this.loadAgentSelect();
             }
 
-            this.$("#myLeads .table-header").append('<div id="advanced"><button class="btn btn-xs btn-blue">Advanced</button></div>');
+            this.$("#myLeads .table-header").append('<div id="Advanced"><button class="btn btn-xs btn-blue">Advanced</button></div><div id="Reset"><button class="btn btn-xs btn-blue">Reset</button></div>');
             this.loadAdvancedSearch();
 
             var status = window.location.hash.substr(1);
@@ -247,7 +247,20 @@ define(["mustache", "uimanager", "api", "config", "backbone"], function (Mustach
                 oTable.column(0).search(this.value).draw();
             });
 
-            $("#leadStatus").on('click.toggleStatus', 'li', function () {
+            var showAdvanced = false;
+            $("#Advanced").on("click", function () {
+                if (!showAdvanced) {
+                    $("#advancedSearch").show();
+                    $(this).children(".btn").text("Hide");
+                    showAdvanced = true;
+                } else {
+                    $("#advancedSearch").hide();
+                    $(this).children(".btn").text("Advanced");
+                    showAdvanced = false;
+                }
+            });
+
+            $("#leadStatus").on('click', 'li', function () {
                 var title = $.trim($("#leadStatus").find(".title").text());
                 var status = $(this).find("a").data("status");
 
@@ -267,40 +280,43 @@ define(["mustache", "uimanager", "api", "config", "backbone"], function (Mustach
                 }
             });
 
-            $("#agents").on('change.toggleAgents', 'select', function () {
-                oTable.column(4).search(this.value).draw();
+            $("#Agents").on('change', 'input', function (e) {
+                var agent = $(this).select2("data").text;
+                if (e.val !== 0) oTable.column(4).search(agent).draw();
+                else oTable.column(4).search("").draw();
+                
             });
 
-            $("body").on("click", "#advanced", function () {
-                var oTable = $("#myLeads table").DataTable();
-                oTable.columns().search("");
-                //dummy data for contact tags
-                var tags = ["None", "Las Vegas", "NV", "Seattle", "WA", "Bellevue", "Kent", "Burien", "Beaverton", "OR", "Mercer Island", "Vashon", "new jersery"];
+            $("#contactTags").on('change', 'input', function (e) {
+                var tagVal = $(this).select2("data").text;
+                if (e.val !== 0) oTable.column(1).search(tagVal).draw(); //assume column 1 holds the data of contact tag
+                else oTable.column(1).search("").draw();
+            });
 
-                var modal = UIManager.getModal("modal-filter-lead",
-                        {},
-                        function (formData, modalComplete) {
-                            var tagVal = $("#contactTags > input").val();
-                            var typeVal = $("#leadType").find("select").val();
-                            var selected = [];
+            $("#leadType").on('change', 'select', function () {
+                var typeVal = $(this).find("option:selected").text();
+                if (typeVal !== "All") oTable.column(5).search(typeVal).draw(); //assume column 5 holds the data of lead type
+                else oTable.column(5).search("").draw();
+            });
 
-                            if (tagVal !== "0" && tagVal !== "") selected.push({ name: "tag", value: tagVal });
-                            if (typeVal !== "") selected.push({ name: "type", value: typeVal });
-
-                            if (selected.length > 0) {
-                                console.log(selected);
-                                selected.forEach(function (val, ind) {
-                                    if (val.name == "tag") oTable.column(1).search(val.value); //assume column 1 holds the data of contact tag
-                                    else oTable.column(5).search(val.value); //assume column 5 holds the data of lead type
-                                });
-                            } else { oTable.columns().search(""); }
-
-                            modal.modal("hide");
-                            oTable.draw();
-
-                        });
-
-                modal.modal("show");
+            $("#Reset").on('click', function () {
+                if ($("#tableFilter").find("input").val() !== "") $("#tableFilter").find("input").val("");
+                if ($("#leadStatus").find(".title").text() !== "") {
+                    $("#leadStatus").find(".title").text("").hide();
+                    $("#leadStatus").find(".icon-magic").show();
+                    $("#leadStatus").find(".icon-check").removeClass("icon-check").addClass("icon-check-empty");
+                    $("#leadStatus").find("li").each(function (ind, ele) {
+                        if ($(this).text() == "All") $(this).find("i").removeClass("icon-check-empty").addClass("icon-check");
+                    });
+                    history.pushState('', document.title, window.location.pathname);
+                }
+                if ($("#Agents").find("input").select2("val") !== 0) $("#Agents").find("input").select2("val", 0);
+                if ($("#contactTags").find("input").select2("val") !== 0) $("#contactTags").find("input").select2("val", 0);
+                if ($("#leadType").find("select").val() !== "") {
+                    $("#leadType").find("select").val("");
+                    $.uniform.update();
+                }
+                oTable.columns().search("").draw();
             });
 
             var onResize = function () { UIManager.resizeTables(oTable, [3, 4, 5, 6]); };
@@ -646,27 +662,36 @@ define(["mustache", "uimanager", "api", "config", "backbone"], function (Mustach
 
         loadAgentSelect: function () {
             api.getAgents(function (agents) {
-                var r = '<select class="chzn-select">';
-                $.each(agents, function (ind, ele) {
-                    r += '<option value="' + ele.Value + '">' + ele.Value + '</option>';
-                });
-                $("#agents").append(r + '<option value="unassigned">[unassigned]</option><option value="">All</option></select>');
-                $("#agents").find("select.chzn-select").select2();
-                $("#agents").find("select.chzn-select").select2("val", "");
+                //                var r = '<select class="chzn-select">';
+                //                $.each(agents, function (ind, ele) {
+                //                    r += '<option value="' + ele.Value + '">' + ele.Value + '</option>';
+                //                });
+                //                $("#Agents").append(r + '<option value="unassigned">[unassigned]</option><option value="">All</option></select>');
+                //                $("#Agents").find("select.chzn-select").select2();
+                //                $("#Agents").find("select.chzn-select").select2("val", "");
+                agents.unshift({ "Key": "", "Value": "" });
+                var data = [];
+
+                for (var i = 0; i < agents.length; i++) {
+                    data.push({ id: i, text: agents[i].Value });
+                }
+                $("#myLeads .table-header").find("#Agents > input").select2({ data: data });
+
             });
         },
 
         loadAdvancedSearch: function () {
-            var modal = UIManager.loadModal("modal-filter-lead", { "leadtype": api.getLeadType() });
+            $("#Reset").after(Mustache.render($("#tpl_advanced").html(), { "leadtype": api.getLeadType() }));
+            $("#myLeads .table-header").find(".uniform").uniform();
             //dummy data for contact tags
-            var tags = ["None", "Las Vegas", "NV", "Seattle", "WA", "Bellevue", "Kent", "Burien", "Beaverton", "OR", "Mercer Island", "Vashon", "new jersery"];
+            var tags = ["", "Las Vegas", "NV", "Seattle", "WA", "Bellevue", "Kent", "Burien", "Beaverton", "OR", "Mercer Island", "Vashon", "new jersery"];
             var data = [];
 
             for (var i = 0; i < tags.length; i++) {
                 data.push({ id: i, text: tags[i] });
             }
 
-            modal.find("#contactTags > input").select2({
+            $("#myLeads .table-header").find("#contactTags > input").select2({
                 //multiple: true,
                 data: data
             });
