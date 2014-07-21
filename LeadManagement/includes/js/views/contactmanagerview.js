@@ -84,12 +84,13 @@
                     $("#lbl_count").html(display.length);
                 }
             });
+            oTable.column(7).visible(false);
 
             $("#myContacts .table-header").append('<div id="tableFilter" class="clearfix"><label>Search:</label><input type="text" /></div>');
-            $("#myContacts .table-header").append('<div id="tableTagFilter" class="clearfix"><label>Tag:</label><input type="hidden" style="width:200px;" /></div>');
             $("#myContacts .table-header").append('<div id="contactGroups" class="clearfix"><label>Group:</label></div>' +
                '<div id="moveGroup" class="clearfix"><label class="disabled">Move to:</label></div>');
-            oTable.column(7).visible(false);
+            $("#myContacts .table-header").append('<div id="Advanced"><button class="btn btn-xs btn-blue">Advanced</button></div><div id="Reset"><button class="btn btn-xs btn-blue">Reset</button></div>');
+            $("#myContacts .table-header").append('<div id="advancedSearch" class="clearfix"><div id="tableTagFilter" class="clearfix"><label>Tag:</label><input type="hidden" style="width:200px;" /></div></div>');
 
             $("#tableFilter").on('keyup change', 'input', function () {
                 oTable.column(1).search(this.value).draw();
@@ -116,7 +117,7 @@
             if (config.allowChildContactsPerAccount) {
                 //contact type is showing whether contact is having a parent account 
                 //enabled only for configurations that allow child accounts
-                $("#myContacts .table-header").append('<div id="contactType" class="clearfix"><label>Type:</label></div>');
+                $("#advancedSearch").append('<div id="contactType" class="clearfix"><label>Type:</label></div>');
                 this.initType();
                 
                 $("#contactType").on('click.filterType', 'li', function () {
@@ -143,6 +144,41 @@
             }
 
             $("#myContacts .table-header").addClass("clearfix");
+
+            var showAdvanced = false;
+            $("#Advanced").on("click", function () {
+                if (!showAdvanced) {
+                    $("#advancedSearch").show();
+                    $(this).children(".btn").text("Hide");
+                    showAdvanced = true;
+                } else {
+                    $("#advancedSearch").hide();
+                    $(this).children(".btn").text("Advanced");
+                    showAdvanced = false;
+                }
+            });
+
+            $("#Reset").on('click', function () {
+                if ($("#tableFilter").find("input").val() !== "") $("#tableFilter").find("input").val("");
+                if ($("#contactGroups").find(".title").text() !== "") {
+                    $("#contactGroups").find(".title").text("").hide();
+                    $("#contactGroups").find(".icon-group").show();
+                    $("#contactGroups").find(".icon-check").removeClass("icon-check").addClass("icon-check-empty");
+                    $("#contactGroups").find("li").each(function (ind, ele) {
+                        if ($(this).text() == "All") $(this).find("i").removeClass("icon-check-empty").addClass("icon-check");
+                    });
+                }
+                if ($("#tableTagFilter").find("input").select2("val") !== []) $("#tableTagFilter").find("input").select2("val", []);
+                if ($("#contactType").find(".title").text() !== "") {
+                    $("#contactType").find(".title").text("").hide();
+                    $("#contactType").find(".icon-sitemap").show();
+                    $("#contactType").find(".icon-check").removeClass("icon-check").addClass("icon-check-empty");
+                    $("#contactType").find("li").each(function (ind, ele) {
+                        if ($(this).text() == "All") $(this).find("i").removeClass("icon-check-empty").addClass("icon-check");
+                    });
+                }
+                oTable.columns().search("").draw();
+            });
 
             /* Filter & Move Groups */
             $("#contactGroups").on('click.filterGroup', 'li', function () {

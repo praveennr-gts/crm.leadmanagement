@@ -218,16 +218,16 @@ define(["mustache", "uimanager", "api", "config", "backbone"], function (Mustach
                 }
             });
 
-            this.$("#myLeads .table-header").append('<div id="tableFilter" class="clearfix"><label>Search:</label><input type="text" /></div>');
-            this.$("#myLeads .table-header").append('<div id="leadStatus" class="clearfix"><label>Status:</label></div>').addClass("clearfix");
-            this.$("#leadStatus").append(this.loadSelect()).find(".title").hide();
+            $("#myLeads .table-header").append('<div id="tableFilter" class="clearfix"><label>Search:</label><input type="text" /></div>');
+            $("#myLeads .table-header").append('<div id="leadStatus" class="clearfix"><label>Status:</label></div>').addClass("clearfix");
+            $("#leadStatus").append(this.loadSelect()).find(".title").hide();
 
             if (options.UserDetail.UserType !== "Agent") {
-                this.$("#myLeads .table-header").append('<div id="Agents" class="clearfix"><label>Agent:</label><input type="hidden"/></div>');
+                $("#myLeads .table-header").append('<div id="Agents" class="clearfix"><label>Agent:</label><input type="hidden"/></div>');
                 this.loadAgentSelect();
             }
 
-            this.$("#myLeads .table-header").append('<div id="Advanced"><button class="btn btn-xs btn-blue">Advanced</button></div><div id="Reset"><button class="btn btn-xs btn-blue">Reset</button></div>');
+            $("#myLeads .table-header").append('<div id="Advanced"><button class="btn btn-xs btn-blue">Advanced</button></div><div id="Reset"><button class="btn btn-xs btn-blue">Reset</button></div>');
             this.loadAdvancedSearch();
 
             var status = window.location.hash.substr(1);
