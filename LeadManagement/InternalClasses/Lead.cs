@@ -41,7 +41,7 @@ namespace Gabriels.CRM.LeadManagement
         public ContactListing[] ContactListings { get; set; }
         public Campaign[] Campaigns { get; set; }
         public CalendarEvent[] CalendarEvents { get; set; }
-
+        
         public new bool Valid
         {
             get { return IdLead > 0; }
@@ -59,6 +59,7 @@ namespace Gabriels.CRM.LeadManagement
                 LeadStatus = (Record.Table.Columns.Contains("IdLeadStatus")) ? Convert.ToInt32(Record["IdLeadStatus"]) : 0;
                 LeadType = (Record.Table.Columns.Contains("IdLeadType")) ? Convert.ToInt32(Record["IdLeadType"]) : 0;
                 LeadTypeName = Enum.GetName(typeof(LeadType), this.LeadType);
+                Tag = (Record.Table.Columns.Contains("Tag")) ? Convert.ToString(Record["Tag"]) : "";
                 LeadStatusName = (Record.Table.Columns.Contains("LeadStatusName")) ? Convert.ToString(Record["LeadStatusName"]) : "";
                 LastActive = (Record.Table.Columns.Contains("LastActive")) ? Convert.ToString(Record["LastActive"]) : "";
                 if (!string.IsNullOrEmpty(LastActive))
