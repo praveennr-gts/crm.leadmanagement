@@ -254,8 +254,7 @@ namespace Gabriels.CRM.LeadManagement
             }
             return null;
         }
-        #region Helper Methods
-        private static string GenerateMD5Hash(string Input)
+        public static string GenerateMD5Hash(string Input)
         {
             // Create a new instance of the MD5CryptoServiceProvider object.
             MD5 md5Hasher = MD5.Create();
@@ -276,6 +275,8 @@ namespace Gabriels.CRM.LeadManagement
             return sBuilder.ToString();
 
         }
+        #region Helper Methods
+        
         private static bool SaveAppUser(string Email, string FirstName, string LastName, string PwdEnc, string IdRecord, int IdAccount, int IdAccountGroup)
         {
 

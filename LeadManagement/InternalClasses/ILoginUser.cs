@@ -66,5 +66,7 @@ namespace Gabriels.CRM.LeadManagement
 
         Instructions GetInstructions(string IdListing);
         List<Showing> GetShowings(string IdListing);
+
+        List<UploadedFile> GetUploadedFiles(string IdListing);
     }
 }

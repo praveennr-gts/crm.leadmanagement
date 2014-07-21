@@ -412,6 +412,8 @@
     <Content Include="Includes\templates\modals\modal-save-campaign.txt" />
     <Content Include="Includes\templates\modals\modal-support.txt" />
     <Content Include="Includes\templates\modals\modal-template.txt" />
+    <Content Include="Includes\templates\modals\modal-upload-file.txt" />
+    <Content Include="Includes\templates\modals\modal-verify-password.txt" />
     <Content Include="Includes\templates\modals\wizard-drip-email-new.txt" />
     <Content Include="Includes\templates\modals\wizard-drip-email.txt" />
     <Content Include="Includes\templates\modals\wizard-filter-listings.txt" />
@@ -482,11 +484,13 @@
     <Compile Include="InternalClasses\CalendarController.cs" />
     <Compile Include="InternalClasses\CalendarEvent.cs" />
     <Compile Include="InternalClasses\Configuration.cs" />
+    <Compile Include="InternalClasses\FileController.cs" />
     <Compile Include="InternalClasses\MyPortfolioUser.cs" />
     <Compile Include="InternalClasses\NotificationController.cs" />
     <Compile Include="InternalClasses\ShowingsInstructions.cs" />
     <Compile Include="InternalClasses\Template.cs" />
     <Compile Include="InternalClasses\TemplateController.cs" />
+    <Compile Include="InternalClasses\UploadedFile.cs" />
     <Compile Include="NotificationConfirmations.aspx.cs">
       <DependentUpon>NotificationConfirmations.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>

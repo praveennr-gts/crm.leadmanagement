@@ -193,10 +193,17 @@ define(['config'], function (config) {
         });
     };
 
-    api.getUploadSettings = function (callback) {
-        apiRequest("/ajax/user.aspx", "GetUploadSettings", {}, callback);
+    api.getFileServiceSettings = function (callback) {
+        apiRequest("/ajax/user.aspx", "GetFileServiceSettings", {}, callback);
     };
-
+    api.getFile = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/user.aspx", "GetFile", params, callback);
+    };
+    api.getUploadedFiles = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/user.aspx", "GetUploadedFiles", params, callback);
+    };
     api.sendFeedback = function (comments, filedata, callback) {
         $.ajax({
             url: 'UploadHandler.ashx?comments=' + comments,
@@ -297,6 +304,9 @@ define(['config'], function (config) {
     api.getLeads = function (formData, callback) {
         var params = $.extend({ "mode": 1 }, formData);
         apiRequest("/ajax/leads.aspx", "ViewAll", params, callback);
+    };
+    api.getTags = function (callback) {
+        apiRequest("/ajax/contacts.aspx", "GetTags", { }, callback);
     };
     api.getPortfolioUsers = function (formData, callback) {
         var params = $.extend({}, formData);

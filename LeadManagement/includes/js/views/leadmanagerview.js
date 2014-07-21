@@ -284,7 +284,7 @@ define(["mustache", "uimanager", "api", "config", "backbone"], function (Mustach
                 var agent = $(this).select2("data").text;
                 if (e.val !== 0) oTable.column(4).search(agent).draw();
                 else oTable.column(4).search("").draw();
-                
+
             });
 
             $("#contactTags").on('change', 'input', function (e) {
@@ -681,20 +681,34 @@ define(["mustache", "uimanager", "api", "config", "backbone"], function (Mustach
         },
 
         loadAdvancedSearch: function () {
+
             $("#Reset").after(Mustache.render($("#tpl_advanced").html(), { "leadtype": api.getLeadType() }));
             $("#myLeads .table-header").find(".uniform").uniform();
             //dummy data for contact tags
-            var tags = ["", "Las Vegas", "NV", "Seattle", "WA", "Bellevue", "Kent", "Burien", "Beaverton", "OR", "Mercer Island", "Vashon", "new jersery"];
-            var data = [];
+            //@Brian - should we cache them or load every time?
+            if(api.getViewCache("tags")) {
+                $("#myLeads .table-header").find("#contactTags > input").select2({
+                    //multiple: true,
+                    data: api.getViewCache("tags")
+                });
+            } else {
+                api.getTags(function (result) {
+                    var tags = result.Data.tags; // ["", "Las Vegas", "NV", "Seattle", "WA", "Bellevue", "Kent", "Burien", "Beaverton", "OR", "Mercer Island", "Vashon", "new jersery"];
+                    
+                    var data = [];
 
-            for (var i = 0; i < tags.length; i++) {
-                data.push({ id: i, text: tags[i] });
+                    for (var i = 0; i < tags.length; i++) {
+                        data.push({ id: i, text: tags[i] });
+                    }
+                    api.setViewCache("tags", data);
+                    $("#myLeads .table-header").find("#contactTags > input").select2({
+                        //multiple: true,
+                        data: data
+                    });
+                });
+  
             }
-
-            $("#myLeads .table-header").find("#contactTags > input").select2({
-                //multiple: true,
-                data: data
-            });
+            
         },
 
         navigateToDetail: function (e) {

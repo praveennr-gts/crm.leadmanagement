@@ -196,6 +196,11 @@ namespace Gabriels.CRM.LeadManagement
             return ListingController.GetShowings(IdListing);
         }
 
+        public List<UploadedFile> GetUploadedFiles(string IdListing)
+        {
+            return FileController.GetUploadedFiles(IdListing);
+        }
+
         public List<CSVAgentInfo> GetFitleredAgents(string Filters)
         {
             return ListingController.GetFitleredAgents(Website, Filters);
@@ -785,6 +790,14 @@ namespace Gabriels.CRM.LeadManagement
                         return new ProcessActionResult { Status = status, Message = (status) ? "Success adding showing" : "Error adding showing" };
 
                     #endregion
+                    #region Case GetFile
+                    case PageAction.GetFile:
+                        {
+                            return FileController.GetFile(Parameters.GetInt("idlistingfile"),
+                                                          Parameters.GetString("password"));
+                        }
+
+                        #endregion
                 }
 
             }

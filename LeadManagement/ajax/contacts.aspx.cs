@@ -33,6 +33,29 @@ namespace LeadManagement.Includes.ajax{
                             returnValue = LeadManagementHelper.Serialize(actionResult);
                             break;
                         }
+                    #region GetTags
+                    case PageAction.GetTags:
+                        {
+                            List<Contact> contacts = curLoginUser.GetContacts();
+                            string strAllTags = String.Join(",", contacts.Select(O => O.Tag).ToArray());
+
+                            string[] allTags = strAllTags.Split(',').Distinct().ToArray();
+                            
+                            ProcessActionResult actionResult = new ProcessActionResult
+                            {
+                                Message = "",
+                                Status = true,
+                                Data =
+                                    new
+                                    {
+                                        tags = allTags
+                                    }
+                            };
+                            returnValue = LeadManagementHelper.Serialize(actionResult);
+                            break;
+                        }
+
+                    #endregion
                     case PageAction.Detail:
                         {
                             Contact contact = curLoginUser.GetContact(ActionParameters.GetInt("idcontact"));

@@ -125,7 +125,10 @@
         DeleteShowing,
         ImportLead,
         ViewAllNotifications,
-        GetUploadSettings
+        GetUploadedFiles,
+        GetFileServiceSettings,
+        GetFile,
+        GetTags
     }
 
     public enum ActivityType

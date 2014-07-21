@@ -337,8 +337,8 @@ namespace LeadManagement.Includes.ajax
                     }
 
                     #endregion
-               
-                #region LeadRouting 
+                
+                #region LeadRouting
                 case PageAction.GetLeadRouting:
                     if (curLoginUser.UserType == UserType.Agent)
                     {
