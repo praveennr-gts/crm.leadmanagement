@@ -407,8 +407,8 @@
 #contactDetails .edit { width: 100%; float: right; }
 #contactDetails .tagsinput { width: 100% !important; height: 91px; overflow-y: auto; }
 
-#myContacts .btn-blue, #myContacts .btn-red { padding: 4px 7px; }
-#myContacts .btn-red { margin-left: 5px; }
+#myContacts table .btn-blue { padding: 4px 7px; }
+#tableTagFilter .select2-container-multi .select2-choices { height: 31px !important; }
 
 #userDetails .groups .btn { margin-right: 3px; margin-bottom: 10px; position: relative; padding-right: 22px; cursor: default; }
 #userDetails .groups .btn:first-child { padding-right: 12px; }
