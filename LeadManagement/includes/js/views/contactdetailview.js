@@ -176,7 +176,9 @@
                 { "Name": api.getViewCache("contactContext").Name, "Tag": api.getViewCache("contactContext").Tag, "Email": api.getViewCache("contactContext").Email, "Phone": api.getViewCache("contactContext").Phone, "IdContactGroup": api.getViewCache("contactContext").IdContactGroup },
                 function (formData, modalComplete) {
                     var contact = $("#contactDetails");
+                   
                     var info = getContactInfo(contact);
+                   
                     formData = $.extend(formData, { "idcontact": id, "extraInfo": JSON.stringify(info) });
                     api.updateContact(formData, function (result) {
                         if (result.Status) {
@@ -201,7 +203,7 @@
             });
 
             newContact.find(".email").each(function () {
-                var control = $.extend($.extend($(this).serializeObjectById(), { "control": "email" }));
+                var control = $.extend($(this).serializeObjectById(), { "control": "email" });
                 if (control.email)
                     info.push(control);
             });

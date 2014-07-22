@@ -167,11 +167,14 @@ namespace LeadManagement.Includes.ajax
                         if (ActionParameters.GetInt("idlead") > 0)
                         {
                             Lead lead = curLoginUser.GetLead(ActionParameters.GetInt("idlead"));
+                            
                             if (!lead.Valid)
                             {
                                 //set error 500
                                 HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized lead");
                             }
+                            Contact c = curLoginUser.GetContact(lead.IdContact);
+                            lead.ExtraInfo = c.ExtraInfo;
                             lead.ContactListings = LeadController.GetContactListings(lead.IdLead, curLoginUser.Website).ToArray();
                             lead.ChildContacts = ContactController.GetChildContacs(lead.IdContact).ToArray();
                             lead.Campaigns = CampaignController.GetCampaignsByIdLead(lead.IdLead).ToArray();

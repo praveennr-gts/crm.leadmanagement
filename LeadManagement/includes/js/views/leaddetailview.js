@@ -389,8 +389,80 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
 
                     //console.log(result);
                     //dummy data for extra info
-                    var extraInfo = [{ "othername": "ACCOUNTID", "othervalue": "A6UJ9A0012ND", "control": "other" }, { "othername": "Work Time", "othervalue": "9am - 5pm", "control": "other"}];
-                    result = $.extend(result, { "ExtraInfo": extraInfo });
+                    //var extraInfo = [{ "othername": "ACCOUNTID", "othervalue": "A6UJ9A0012ND", "control": "other" }, { "othername": "Work Time", "othervalue": "9am - 5pm", "control": "other"}];
+                    //ExtraInfo for phone, address and email is having different structure - so, not all have the same structure...
+                   var extraInfo = [];
+                   try {
+                        if (result.ExtraInfo)
+                            extraInfo = JSON.parse(result.ExtraInfo);
+                    } catch (err) {
+                        // potential ExtraInfo serialization bug
+                        // ignore all Extrainfo.
+                    }
+                    
+                    $.each(extraInfo, function (ind, control) {
+                        switch (control.control) {
+                            case "phone":
+                                {
+                                    result.ExtraInfoPhones = $.grep(extraInfo, function (o) {
+                                        return o.control == "phone";
+                                    });
+                                    $.each(result.ExtraInfoPhones, function (i, ele) {
+                                        ele.ptDisplay = function () {
+                                            return function (val, render) {
+                                                switch (render(val)) {
+                                                    case "0":
+                                                        {
+                                                            return "Mobile Phone";
+                                                        }
+                                                    case "1":
+                                                        {
+                                                            return "Home Phone";
+                                                        }
+                                                    case "2":
+                                                        {
+                                                            return "Work Phone";
+                                                        }
+
+                                                }
+                                            };
+                                        };
+                                    });
+                                }
+                            case "address":
+                                {
+                                    //TODO: add function to render the address nicely 
+                                    //if some of the address values are missed 
+                                    result.ExtraInfoAddresses = $.grep(extraInfo, function (o) {
+                                        return o.control == "address";
+                                    });
+
+                                    break;
+                                }
+                            case "email":
+                                {
+                                    result.ExtraInfoEmails = $.grep(extraInfo, function (o) {
+                                        return o.control == "email";
+                                    });
+
+                                    break;
+                                }
+                            case "other":
+                                {
+                                    result.ExtraInfoOther = $.grep(extraInfo, function (o) {
+                                        return o.control == "other";
+                                    });
+                                    break;
+                                }
+                            default:
+                                {
+                                    //add here user created extra info
+                                    break;
+                                }
+                        }
+                    });
+                    console.log(result);
+
                     var leadhtml = UIManager.getTemplate({ path: "misc/", template: "lead", data: result });
                     $("#dataLead").html(leadhtml).find(".tip").tooltip();
 

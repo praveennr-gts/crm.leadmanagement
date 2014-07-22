@@ -33,9 +33,23 @@
                 </tbody>
             </table>
             <div id="extraInfo" class="clearfix">
-                {{#ExtraInfo}}
+                {{#ExtraInfoOther}}
                     <p><span class="other">{{othername}}:</span>{{othervalue}}</p>
-                {{/ExtraInfo}}
+                {{/ExtraInfoOther}}
+				{{#ExtraInfoAddresses}}
+                <p><span class="other">
+                       Address:
+                       {{#address1}}<p>{{address1}}</p>{{/address1}}
+                       {{#address2}}<p>{{address2}}</p>{{/address2}}
+                       <p>{{#city}}<span>{{city}}, </span>{{/city}}{{#state}}<span>{{state}}</span>{{/state}} {{#zip}}{{zip}}{{/zip}}</p>
+                   </span></p>
+                {{/ExtraInfoAddresses}}
+                {{#ExtraInfoPhones}}
+					<p><span class="other">{{#ptDisplay}}{{phonetype}}{{/ptDisplay}}:</span>{{phonenumber}}</p>
+                {{/ExtraInfoPhones}}
+				{{#ExtraInfoEmails}}
+								<p><span class="other">Email:{{email}}</span></p>
+                {{/ExtraInfoEmails}}
                 <button class="btn btn-sm btn-blue extra-info" data-id="{{IdContact}}">Contact Detail</button>
             </div>
         </div>
