@@ -39,37 +39,4 @@ namespace Gabriels.CRM.LeadCore
         [Description("Virtual")]
         Virtual = 4
     }
-    /// <summary>
-    /// LeadType
-    /// </summary>
-    /// <summary>
-    /// Types of leads 
-    /// </summary>
-    public enum LeadType
-    {
-        /// <summary>
-        /// Listing record type
-        /// </summary>
-        [Description("web")]
-        Web,
-
-        /// <summary>
-        /// Agent record type
-        /// </summary>
-        [Description("walkin")]
-        Walkin,
-
-        /// <summary>
-        /// Broker record type
-        /// </summary>
-        [Description("call")]
-        Call,
-
-
-        /// <summary>
-        /// Broker record type
-        /// </summary>
-        [Description("misc")]
-        Misc
-    }
-}
+ }

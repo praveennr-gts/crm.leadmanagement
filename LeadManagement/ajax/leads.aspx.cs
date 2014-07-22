@@ -47,10 +47,11 @@ namespace LeadManagement.Includes.ajax
                                                                             {
                                                                                 "Name", 
                                                                                 "Email", 
-                                                                                "Phone", 
+                                                                                "Phone",
+                                                                                "Tag",
                                                                                 "LeadStatusName",
                                                                                 "LeadStatus", 
-                                                                                "LeadTypeName", 
+                                                                                "LeadType", 
                                                                                 "LastActive", 
                                                                                 "AgentName", 
                                                                                 "IdAgent", 

@@ -177,11 +177,11 @@ define(["mustache", "uimanager", "api", "config", "backbone"], function (Mustach
                 },
                 "columns": [
                     { "data": "Name" },
-                    { "data": null, "width": "146px" }, //it needs to be changed to "Tag"
+                    { "data": "Tag", "width": "146px" }, //it needs to be changed to "Tag"
                     {"data": "LeadStatusName", "width": "78px" },
                     { "data": "LastActive", "width": "103px" },
                     { "data": "AgentName" },
-                    { "data": null }, //it needs to be changed into "leadType"
+                    { "data": "LeadType" }, //it needs to be changed into "leadType"
                     {"data": null }
                 ],
                 "columnDefs": [
@@ -294,8 +294,8 @@ define(["mustache", "uimanager", "api", "config", "backbone"], function (Mustach
             });
 
             $("#leadType").on('change', 'select', function () {
-                var typeVal = $(this).find("option:selected").text();
-                if (typeVal !== "All") oTable.column(5).search(typeVal).draw(); //assume column 5 holds the data of lead type
+                var typeVal = $(this).find("option:selected").val();
+                if (typeVal !== "") oTable.column(5).search(typeVal).draw(); //assume column 5 holds the data of lead type
                 else oTable.column(5).search("").draw();
             });
 
@@ -686,7 +686,7 @@ define(["mustache", "uimanager", "api", "config", "backbone"], function (Mustach
             $("#myLeads .table-header").find(".uniform").uniform();
             //dummy data for contact tags
             //@Brian - should we cache them or load every time?
-            if(api.getViewCache("tags")) {
+            if (api.getViewCache("tags")) {
                 $("#myLeads .table-header").find("#contactTags > input").select2({
                     //multiple: true,
                     data: api.getViewCache("tags")
@@ -694,21 +694,21 @@ define(["mustache", "uimanager", "api", "config", "backbone"], function (Mustach
             } else {
                 api.getTags(function (result) {
                     var tags = result.Data.tags; // ["", "Las Vegas", "NV", "Seattle", "WA", "Bellevue", "Kent", "Burien", "Beaverton", "OR", "Mercer Island", "Vashon", "new jersery"];
-                    
+                    tags.unshift("");
                     var data = [];
-
                     for (var i = 0; i < tags.length; i++) {
                         data.push({ id: i, text: tags[i] });
                     }
+
                     api.setViewCache("tags", data);
                     $("#myLeads .table-header").find("#contactTags > input").select2({
                         //multiple: true,
                         data: data
                     });
                 });
-  
+
             }
-            
+
         },
 
         navigateToDetail: function (e) {
