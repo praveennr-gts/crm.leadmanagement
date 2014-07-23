@@ -321,6 +321,7 @@
     <Content Include="Includes\js\libs\mustache.js" />
     <Content Include="Includes\js\libs\require.js" />
     <Content Include="Includes\js\modals\calendar-manager.js" />
+    <Content Include="Includes\js\modals\file-manager.js" />
     <Content Include="Includes\js\modals\showing-manager.js" />
     <Content Include="Includes\js\modals\drip-email-new.js" />
     <Content Include="Includes\js\modals\drip-email.js" />

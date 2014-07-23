@@ -196,9 +196,9 @@ namespace Gabriels.CRM.LeadManagement
             return ListingController.GetShowings(IdListing);
         }
 
-        public List<UploadedFile> GetUploadedFiles(string IdListing)
+        public List<UploadedFile> GetUploadedFiles(string Id, string Type)
         {
-            return FileController.GetUploadedFiles(IdListing);
+            return FileController.GetUploadedFiles(Id, Type);
         }
 
         public List<CSVAgentInfo> GetFitleredAgents(string Filters)

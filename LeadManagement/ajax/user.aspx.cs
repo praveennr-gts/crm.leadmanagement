@@ -61,20 +61,25 @@ namespace LeadManagement.Includes.ajax
                         returnValue = LeadManagementHelper.Serialize(actionResult);
                         break;
                     }
-                case PageAction.GetFileServiceSettings:
+                case PageAction.GetFileManagerContext:
                     {
+                        string type = ActionParameters.GetString("type") ;
+                        type = type ?? "listing";
+                        //TODO:@Brian lets add the url in the procedure that returns all serviceurls...
+
                         var uploadsettings =
                             new
                             {
                                 Token = curLoginUser.Token, 
-                                ServiceUrl = "http://localhost:3000" //TODO: we should call procedure to return the service url - we have one for tracking
+                                ServiceUrl = type=="listing" ? "http://localhost:3000" : "http://localhost:5000"
                             };
                         returnValue = LeadManagementHelper.Serialize(uploadsettings);
                         break;
                     }
                 case PageAction.GetUploadedFiles:
                     {
-                        List<UploadedFile> result = curLoginUser.GetUploadedFiles(ActionParameters.GetString("idlisting"));
+
+                        List<UploadedFile> result = curLoginUser.GetUploadedFiles(ActionParameters.GetString("idlisting"), ActionParameters.GetString("type"));
                         returnValue = LeadManagementHelper.Serialize(result);
                         break;
                     }

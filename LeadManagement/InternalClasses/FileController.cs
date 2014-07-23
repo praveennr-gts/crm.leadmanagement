@@ -12,28 +12,33 @@ namespace Gabriels.CRM.LeadManagement
     {
         #region Get files
 
-        public static List<UploadedFile> GetUploadedFiles(string IdListing)
+        public static List<UploadedFile> GetUploadedFiles(string Id, string Type)
         {
-
+            //TODO: @Brian will you modify the procedure or I should call different procedure?
             List<UploadedFile> files = new List<UploadedFile>();
-            SqlParameter[] parameters = new SqlParameter[]
-                                            {
-                                                new SqlParameter("@IdListing", IdListing)
-                                            };
-            try
+            if (Type == "listing")
             {
-                DataSet agentFiles = DbHelperSQL.RunProcedure("usp_Listing_GetFiles", parameters, "Files");
-                if (agentFiles != null)
+
+
+                SqlParameter[] parameters = new SqlParameter[]
+                                                {
+                                                    new SqlParameter("@IdListing", Id)
+                                                };
+                try
                 {
-                    files.AddRange(from DataRow record in agentFiles.Tables[0].Rows select new UploadedFile(record));
+                    DataSet agentFiles = DbHelperSQL.RunProcedure("usp_Listing_GetFiles", parameters, "Files");
+                    if (agentFiles != null)
+                    {
+                        files.AddRange(from DataRow record in agentFiles.Tables[0].Rows select new UploadedFile(record));
+                    }
+
                 }
+                catch (Exception ex)
+                {
+                    ExceptionLogger.LogException(
+                        new CRMException(String.Format("GetUploadedFiles Id:{0} Type:{1} Error ", Id, Type), ex));
 
-            }
-            catch (Exception ex)
-            {
-                ExceptionLogger.LogException(
-                    new CRMException(String.Format("GetUploadedFiles IdListing:{0} Error ", IdListing), ex));
-
+                }
             }
             return files;
 

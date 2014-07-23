@@ -126,9 +126,9 @@
         ImportLead,
         ViewAllNotifications,
         GetUploadedFiles,
-        GetFileServiceSettings,
         GetFile,
-        GetTags
+        GetTags,
+        GetFileManagerContext
     }
 
     public enum ActivityType

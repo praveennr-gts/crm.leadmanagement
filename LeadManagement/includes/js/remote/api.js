@@ -193,8 +193,9 @@ define(['config'], function (config) {
         });
     };
 
-    api.getFileServiceSettings = function (callback) {
-        apiRequest("/ajax/user.aspx", "GetFileServiceSettings", {}, callback);
+    api.getFileManagerContext = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/user.aspx", "GetFileManagerContext", params, callback);
     };
     api.getFile = function (formData, callback) {
         var params = $.extend({}, formData);
