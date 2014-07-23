@@ -12,7 +12,7 @@
             //TODO:@BRIAN do we enforce the password?
 
             var modal;
-            var modaldefaults = { IdListing: fileManagerDefaults.id, password: "", file: "" };
+            var modaldefaults = { IdListing: fileManagerDefaults.id, password: "", uploadedFile: "" };
             var status = false;
             var totalUploads = TotalUploads;
             var getFiles = $.proxy(this.getFiles, this);
@@ -20,7 +20,7 @@
                 modal.find("form")[0].submit();
                 setTimeout(function () {
                     getFiles(function (uploadedFileCount) {
-                        
+
                         if (uploadedFileCount > totalUploads) {
                             status = true;
                         } else {
@@ -32,7 +32,7 @@
             };
 
             if (fileManagerContext) {
-
+                console.log($.extend({ }, modaldefaults, fileManagerContext));
                 modal = UIManager.getModal('modal-upload-file',
                                                 $.extend({}, modaldefaults, fileManagerContext),
                                                 uploadCallback);
