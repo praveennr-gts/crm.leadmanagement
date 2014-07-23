@@ -1,38 +1,37 @@
 ﻿define(["uimanager", "api"], function (UIManager, api) {
     return function (defaults) {
         var fileManagerContext = null;
+
         var fileManagerDefaults = $.extend({}, {
             type: "listing", //default listing could be lead, etc, needs the support for other in c# getfilemanagercontext
             id: "",
             displayFilesEle: null
         }, defaults);
-        var TotalUploads = 0;
+        //var TotalUploads = 0;
 
         this.showFileUpload = function () {
             //TODO:@BRIAN do we enforce the password?
 
             var modal;
             var modaldefaults = { IdListing: fileManagerDefaults.id, password: "", uploadedFile: "" };
-            var status = false;
-            var totalUploads = TotalUploads;
-            var getFiles = $.proxy(this.getFiles, this);
             var uploadCallback = function (formData, modalComplete) {
                 modal.find("form")[0].submit();
-                setTimeout(function () {
-                    getFiles(function (uploadedFileCount) {
+                modalComplete({ Status: true }, false);
+                //Still a problem ... cannot call getFiles - 
+                //                setTimeout(function () {
+                //                    getFiles(function (uploadedFileCount) {
 
-                        if (uploadedFileCount > totalUploads) {
-                            status = true;
-                        } else {
-                            status = false;
-                        }
-                        modalComplete({ Status: status });
-                    });
-                }, 10000);
+                //                        if (uploadedFileCount > totalUploads) {
+                //                            status = true;
+                //                        } else {
+                //                            status = false;
+                //                        }
+                //                        modalComplete({ Status: status });
+                //                    });
+                //                }, 10000);
             };
 
             if (fileManagerContext) {
-                console.log($.extend({ }, modaldefaults, fileManagerContext));
                 modal = UIManager.getModal('modal-upload-file',
                                                 $.extend({}, modaldefaults, fileManagerContext),
                                                 uploadCallback);
@@ -69,8 +68,6 @@
 
         };
         this.getFile = function (idlistingfile) {
-
-
             var modal = UIManager.loadModal('modal-verify-password');
             var serviceUrl;
 
@@ -110,12 +107,13 @@
                 });
             }
         };
-        this.getFiles = function (callback) {
+
+        var getFiles = function (callback) {
 
             api.getUploadedFiles({ idlisting: fileManagerDefaults.id, type: fileManagerDefaults.type }, function (data) {
                 //api.setViewCache("totalUploads", data.length);
                 console.log("in get files");
-                TotalUploads = data.length;
+                //TotalUploads = data.length;
                 data.forEach(function (ele) {
                     ele = processData(ele);
                 });
@@ -123,14 +121,28 @@
                 fileManagerDefaults.displayFilesEle.html(dochtml);
                 if (callback) {
                     callback(data.length);
-
                 }
 
 
             });
-
-
         };
+
+        this.getFiles = getFiles;
+
+        window.addEventListener("message", function (event) {
+            console.log(event.data);
+            var message = event.data;
+
+            if (message.status) {
+                Growl.success({ title: message.title, text: message.text });                
+                getFiles();
+            }
+            else {
+                console.log(message.error);
+                Growl.error({ title: message.title, text: message.text });
+            }
+        });
+
 
         function processData(ele) {
             var index = api.getViewCache("sumDoc");
@@ -141,7 +153,7 @@
             var type = ele.FileName.split(".")[1];
             var size = ele.FileSize;
 
-            for (i = 0; i < types.length; i++) {
+            for (var i = 0; i < types.length; i++) {
                 if (type == types[i].type) ele.Type = types[i].icon;
             }
 
