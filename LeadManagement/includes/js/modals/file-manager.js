@@ -3,32 +3,20 @@
         var fileManagerContext = null;
 
         var fileManagerDefaults = $.extend({}, {
-            type: "listing", //default listing could be lead, etc, needs the support for other in c# getfilemanagercontext
-            id: "",
-            displayFilesEle: null
+            IdListing: null,
+            IdLead: null,
+            displayFilesEle: null,
+            type: null
         }, defaults);
-        //var TotalUploads = 0;
 
         this.showFileUpload = function () {
             //TODO:@BRIAN do we enforce the password?
 
             var modal;
-            var modaldefaults = { IdListing: fileManagerDefaults.id, password: "", uploadedFile: "" };
+            var modaldefaults = { password: "", uploadedFile: "", IdListing: fileManagerDefaults.IdListing, IdLead: fileManagerDefaults.IdLead };
             var uploadCallback = function (formData, modalComplete) {
                 modal.find("form")[0].submit();
                 modalComplete({ Status: true }, false);
-                //Still a problem ... cannot call getFiles - 
-                //                setTimeout(function () {
-                //                    getFiles(function (uploadedFileCount) {
-
-                //                        if (uploadedFileCount > totalUploads) {
-                //                            status = true;
-                //                        } else {
-                //                            status = false;
-                //                        }
-                //                        modalComplete({ Status: status });
-                //                    });
-                //                }, 10000);
             };
 
             if (fileManagerContext) {
@@ -41,7 +29,7 @@
                     fileManagerContext = $.extend({}, fileManagerDefaults, result);
 
                     modal = UIManager.loadModal('modal-upload-file',
-                                                { "ServiceUrl": fileManagerContext.ServiceUrl },
+                                                { "ServiceUrl": fileManagerContext.ServiceUrl, IdListing: fileManagerDefaults.IdListing, IdLead: fileManagerDefaults.IdLead },
                                                 $.extend({}, modaldefaults, fileManagerContext),
                                                 uploadCallback);
 
@@ -67,41 +55,43 @@
 
 
         };
-        this.getFile = function (idlistingfile) {
+        
+        this.getFile = function (id) {
             var modal = UIManager.loadModal('modal-verify-password');
             var serviceUrl;
+            var qs = {};
+            qs["id" + fileManagerDefaults.type + "File"] = id;
+            var downloadcallback = function (formData, modalComplete) {
+                qs["password"] = formData.password;
+                if ($("#download").length) {
+                    $("#download").attr("src", serviceUrl + "?" + decodeURIComponent($.param(qs)));
+                } else {
+                    $("<iframe/>").attr({
+                        src: serviceUrl + "?" + decodeURIComponent($.param(qs)),
+                        style: "visibility:hidden;display:none",
+                        id: "download"
+                    }).appendTo('body');
+                }
+                modalComplete({ Status: true }, false);
 
-            var downloadCallback = function (formData, modalComplete) {
-
-                api.getFile($.extend(formData, { IdListingFile: idlistingfile }), function (data) {
-                    if (data.Status) {
-
-                        //window.open(serviceUrl + data.Data.StorageAccessKey + "&originalname=" + data.Data.FileName, "_blank");
-                        //TODO: @Brian - how many will we open?
-                        $("<iframe/>").attr({
-                            src: serviceUrl + data.Data.StorageAccessKey + "&originalname=" + data.Data.FileName,
-                            style: "visibility:hidden;display:none"
-                        }).appendTo('body');
-                    }
-                    modalComplete(data);
-
-                });
             };
             if (fileManagerContext) {
-                serviceUrl = fileManagerContext.ServiceUrl + "/file?name=";
+                serviceUrl = fileManagerContext.ServiceUrl + "/file";
+                qs["token"] = fileManagerContext.Token;
                 modal = UIManager.getModal('modal-verify-password',
                                             { password: "" },
-                                            downloadCallback);
+                                            downloadcallback);
                 modal.modal("show");
             } else {
                 api.getFileManagerContext({ type: fileManagerDefaults.type }, function (result) {
                     fileManagerContext = $.extend({}, fileManagerDefaults, result);
+                    serviceUrl = fileManagerContext.ServiceUrl + "/file";
+                    qs["token"] = fileManagerContext.Token;
 
-                    serviceUrl = fileManagerContext.ServiceUrl + "/file?name=";
-                    //
                     modal = UIManager.getModal('modal-verify-password',
                                             { password: "" },
-                                            downloadCallback);
+                                            downloadcallback
+                                            );
                     modal.modal("show");
 
                 });
@@ -109,8 +99,9 @@
         };
 
         var getFiles = function (callback) {
+            var params = fileManagerDefaults.type == "Listing" ? { idlisting: fileManagerDefaults.IdListing} : { idlead: fileManagerDefaults.IdLead };
 
-            api.getUploadedFiles({ idlisting: fileManagerDefaults.id, type: fileManagerDefaults.type }, function (data) {
+            api.getUploadedFiles(params, function (data) {
                 //api.setViewCache("totalUploads", data.length);
                 console.log("in get files");
                 //TotalUploads = data.length;
@@ -130,25 +121,28 @@
         this.getFiles = getFiles;
 
         window.addEventListener("message", function (event) {
-            console.log(event.data);
+            console.log("in window event listener");
+
             var message = event.data;
 
             if (message.status) {
-                Growl.success({ title: message.title, text: message.text });                
-                getFiles();
+                Growl.success({ title: message.title, text: message.text });
+                if (message.refresh)
+                    getFiles();
             }
             else {
                 console.log(message.error);
                 Growl.error({ title: message.title, text: message.text });
             }
+
         });
 
 
         function processData(ele) {
-            var index = api.getViewCache("sumDoc");
+            //var index = api.getViewCache("sumDoc");
             var types = [{ type: "doc", icon: "file" }, { type: "pdf", icon: "columns" }, { type: "img", icon: "picture"}];
 
-            api.setViewCache("sumDoc", ++index);
+            //api.setViewCache("sumDoc", ++index);
             var name = ele.FileName.split(".")[0];
             var type = ele.FileName.split(".")[1];
             var size = ele.FileSize;

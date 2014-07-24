@@ -12,7 +12,12 @@
                     <input type="password" name="password" />
                     <div style="padding-top:20px">
                         <input type="file" name="uploadedFile" accept="image/jpg, image/gif, image/png, image/bmp, application/pdf, application/msword" class="uniform uploader"/>
-                        <input type="hidden" name="IdListing" />
+                        {{#IdListing}}
+							<input type="hidden" name="IdListing" />
+                        {{/IdListing}}
+                        {{#IdLead}}
+							<input type="hidden" name="IdLead" />
+						{{/IdLead}}
                         <input type="hidden" name="Token" />
                         <span class="error" style="color:red;" />
                     </div>

@@ -7,7 +7,7 @@
         <ul class="thumbnails row">      
             {{#AdditionalDocs}}
             <li class="col-md-4 {{Hide}}">
-                <a class="thumbnail doc" data-id="{{IdListingFile}}" href="javascript:void(0);" >
+                <a class="thumbnail doc" data-id="{{IdFile}}" href="javascript:void(0);" >
                     <div class="thumb">
                         <div class="clearfix">
                             <i class="icon-{{Type}} icon"></i>

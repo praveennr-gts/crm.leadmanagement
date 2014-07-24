@@ -36,7 +36,7 @@ namespace LeadManagement.Includes.ajax
                                 AgentInfo agentInfo =
                                     LeadManagementHelper.AgentLookupById(curLoginUser.Agents, lead.IdAgent);
 
-                                lead.AgentName = String.IsNullOrEmpty(agentInfo.AgentName) ? "unassigned" : agentInfo.AgentName;
+                                lead.AgentName = String.IsNullOrEmpty(agentInfo.AgentName) ? "[unassigned]" : agentInfo.AgentName;
                             }
                         }
                         if (Action == PageAction.ToCSV)
@@ -137,13 +137,7 @@ namespace LeadManagement.Includes.ajax
                         Lead lead = curLoginUser.GetLead(ActionParameters.GetInt("idlead"));
                         //we no longer checking the idagent for the lead..
                         
-                        //if(ActionParameters.GetString("idagent")==string.Empty)
-                        //{
-                        //    returnValue = LeadManagementHelper.Serialize(new ProcessActionResult
-                        //                      {Status = false, Message = "Adding activity to unassigned lead"});
-                        //}
-                        //else
-                        //{
+                       
                            if (!lead.Valid || ActionParameters.GetInt("activitytype") == (int)ActivityType.Undefined)
                             {
                                 //set error 500
@@ -152,7 +146,7 @@ namespace LeadManagement.Includes.ajax
 
                             ProcessActionResult actionResult = curLoginUser.ProcessAction(PageAction.AddLeadActivity, ActionParameters);
                             returnValue = LeadManagementHelper.Serialize(actionResult);
-                        //}
+                       
                         
                     }
                     catch (Exception ex)

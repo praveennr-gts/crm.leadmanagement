@@ -71,7 +71,7 @@ namespace LeadManagement.Includes.ajax
                             new
                             {
                                 Token = curLoginUser.Token, 
-                                ServiceUrl = type=="listing" ? "http://localhost:3000" : "http://localhost:5000"
+                                ServiceUrl = type.ToLower()=="listing" ? "http://localhost:3000" : "http://localhost:5000"
                             };
                         returnValue = LeadManagementHelper.Serialize(uploadsettings);
                         break;
@@ -79,16 +79,16 @@ namespace LeadManagement.Includes.ajax
                 case PageAction.GetUploadedFiles:
                     {
 
-                        List<UploadedFile> result = curLoginUser.GetUploadedFiles(ActionParameters.GetString("idlisting"), ActionParameters.GetString("type"));
+                        List<UploadedFile> result = curLoginUser.GetUploadedFiles(ActionParameters.GetString("idlisting"), ActionParameters.GetString("IdLead"));
                         returnValue = LeadManagementHelper.Serialize(result);
                         break;
                     }
-                case PageAction.GetFile:
-                    {
-                        ProcessActionResult res = curLoginUser.ProcessAction(PageAction.GetFile, ActionParameters);
-                        returnValue = LeadManagementHelper.Serialize(res);
-                        break;
-                    }
+                //case PageAction.GetFile:
+                //    {
+                //        ProcessActionResult res = curLoginUser.ProcessAction(PageAction.GetFile, ActionParameters);
+                //        returnValue = LeadManagementHelper.Serialize(res);
+                //        break;
+                //    }
             }
             if (!Response.IsClientConnected) return;
             returnValue = returnValue.Trim();

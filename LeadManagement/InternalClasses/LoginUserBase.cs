@@ -196,9 +196,9 @@ namespace Gabriels.CRM.LeadManagement
             return ListingController.GetShowings(IdListing);
         }
 
-        public List<UploadedFile> GetUploadedFiles(string Id, string Type)
+        public List<UploadedFile> GetUploadedFiles(string IdListing, string IdLead)
         {
-            return FileController.GetUploadedFiles(Id, Type);
+            return FileController.GetUploadedFiles(IdListing, IdLead);
         }
 
         public List<CSVAgentInfo> GetFitleredAgents(string Filters)
@@ -791,13 +791,7 @@ namespace Gabriels.CRM.LeadManagement
 
                     #endregion
                     #region Case GetFile
-                    case PageAction.GetFile:
-                        {
-                            return FileController.GetFile(Parameters.GetInt("idlistingfile"),
-                                                          Parameters.GetString("password"));
-                        }
-
-                        #endregion
+                    #endregion
                 }
 
             }

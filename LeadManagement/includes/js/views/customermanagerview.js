@@ -4,9 +4,7 @@
         //TODO: Refactor Into NavigateManager
         $('td:eq(0)', nRow).html('<a class="btn-lead-detail" data-id="' + aData.IdLead + '">' + aData.Name + '</a>' + (aData.IsRegistered ? ' <icon class="icon-star"></icon>' : ''));
         $('td:eq(1)', nRow).html(displayPhoneFormatter(aData.Phone));
-        if (aData.AgentName == "unassigned") {
-            $('td:eq(4)', nRow).html('[unassigned]');
-        }
+
         var actionContext = { row: [{ idlead: aData.IdLead, idagent: aData.IdAgent, isMobile: false}] };
         var actionhtml = UIManager.getTemplate({ path: "misc/", template: "action", data: actionContext });
         $('td:eq(5)', nRow).html(actionhtml);

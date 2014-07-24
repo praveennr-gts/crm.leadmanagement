@@ -3,9 +3,7 @@ define(["mustache", "uimanager", "api", "config", "backbone"], function (Mustach
         //TODO: Refactor Into NavigateManager
         $('td:eq(0)', nRow).html('<a class="btn-lead-detail" data-id="' + aData.IdLead + '">' + aData.Name + '</a>' + (aData.IsRegistered ? ' <icon class="icon-star"></icon>' : ''));
         $('td:eq(1)', nRow).html(displayPhoneFormatter(aData.Phone));
-        if (aData.AgentName == "unassigned") {
-            $('td:eq(4)', nRow).html('[unassigned]');
-        }
+
 
         if (!config.enableGTS) {
             var infoContext = { ContactListingsCount: aData.ContactListingsCount, SavedListingsCount: aData.SavedListingsCount, SavedSearchesCount: aData.SavedSearchesCount };
@@ -194,10 +192,6 @@ define(["mustache", "uimanager", "api", "config", "backbone"], function (Mustach
                     //loadRowData(nRow, aData);
                     $('td:eq(0)', nRow).html('<a class="btn-lead-detail" data-id="' + aData.IdLead + '">' + aData.Name + '</a>' + (aData.IsRegistered ? ' <icon class="icon-star"></icon>' : ''));
                     $('td:eq(1)', nRow).html(displayPhoneFormatter(aData.Phone));
-
-                    if (aData.AgentName == "unassigned") {
-                        $('td:eq(4)', nRow).html('[unassigned]');
-                    }
 
                     var actionContext = { row: [{ idlead: aData.IdLead, idagent: aData.IdAgent, isMobile: false}] };
                     var actionhtml = UIManager.getTemplate({ path: "misc/", template: "action", data: actionContext });
@@ -662,13 +656,7 @@ define(["mustache", "uimanager", "api", "config", "backbone"], function (Mustach
 
         loadAgentSelect: function () {
             api.getAgents(function (agents) {
-                //                var r = '<select class="chzn-select">';
-                //                $.each(agents, function (ind, ele) {
-                //                    r += '<option value="' + ele.Value + '">' + ele.Value + '</option>';
-                //                });
-                //                $("#Agents").append(r + '<option value="unassigned">[unassigned]</option><option value="">All</option></select>');
-                //                $("#Agents").find("select.chzn-select").select2();
-                //                $("#Agents").find("select.chzn-select").select2("val", "");
+                agents.push({ "Key": "unassigned", "Value": "[unassigned]" });
                 agents.unshift({ "Key": "", "Value": "" });
                 var data = [];
 

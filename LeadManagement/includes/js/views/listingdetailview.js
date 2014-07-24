@@ -5,8 +5,6 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/showing-mana
         initialize: function (options) {
             api.setViewCache("idListing", options["id"]);
             api.setViewCache("sumDoc", 0);
-
-
             this.render(options);
 
         },
@@ -21,8 +19,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/showing-mana
             api.getListing({ "idlisting": api.getViewCache("idListing") }, function (listingResult) {
                 var listinghtml = UIManager.getTemplate({ path: "misc/", template: "listing", data: listingResult });
                 $("#dataListing").html(listinghtml);
-                var file = new fileManager({ id: api.getViewCache("idListing"), type: "listing", "displayFilesEle": $("#dataListing").find("#Docs") });
-                console.log(file);
+                var file = new fileManager({ IdListing: api.getViewCache("idListing"),  type:"Listing", "displayFilesEle": $("#dataListing").find("#Docs") });
                 api.setViewCache("file", file);
                 api.getViewCache("file").getFiles();
                 showingManager.render($("#dataListing"), api.getViewCache("idListing"));
@@ -56,8 +53,6 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/showing-mana
             });
 
             $("body").on("click", ".btn-addDoc", function () {
-                console.log("clicked");
-                console.log(api.getViewCache("file"));
                 api.getViewCache("file").showFileUpload();
             });
 
