@@ -71,7 +71,8 @@ namespace LeadManagement.Includes.ajax
                             new
                             {
                                 Token = curLoginUser.Token, 
-                                ServiceUrl = type.ToLower()=="listing" ? "http://localhost:3000" : "http://localhost:5000"
+                                //ServiceUrl = type.ToLower()=="listing" ? "http://localhost:3000" : "http://localhost:5000"
+                                ServiceUrl = "http://localhost:3000"
                             };
                         returnValue = LeadManagementHelper.Serialize(uploadsettings);
                         break;

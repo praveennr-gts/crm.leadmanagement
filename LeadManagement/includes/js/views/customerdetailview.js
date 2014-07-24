@@ -1,4 +1,4 @@
-﻿define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart", "modals/drip-email", "backbone"], function (Mustache, UIManager, api, mobile, config, leadchart, dripEmail) {
+﻿define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart", "modals/drip-email", "modals/file-manager", "backbone"], function (Mustache, UIManager, api, mobile, config, leadchart, dripEmail, fileManager) {
     return Backbone.View.extend({
         el: "#mainContentView",
 
@@ -16,8 +16,14 @@
         render: function (options) {
             this.$el.html(UIManager.getTemplate({ template: "customerdetail", data: options }));
             UIManager.formatView(this);
+
+            var file = new fileManager({ IdLead: api.getViewCache("idLead"), type: "Lead", "displayFilesEle": $("#Docs") });
+            api.setViewCache("file", file);
+            api.getViewCache("file").getFiles();
+
             this.loadLeadData();
 
+           
             $("body").on("click.addMode", ".btn-add", function () {
                 var form = $(this).closest(".form-group");
                 var template = "#tpl_" + $(this).data("field");
@@ -46,6 +52,20 @@
 
                 $(this).closest(".extra").remove();
             });
+
+            $("body").on("mouseover", ".doc", function () {
+                $(this).find(".download").show();
+            }).on("mouseout", ".doc", function () {
+                $(this).find(".download").hide();
+            }).on("click", ".doc", function () {
+                var idlistingfile = $(this).data("id");
+                api.getViewCache("file").getFile(idlistingfile);
+            });
+
+            $("body").on("click", ".btn-addDoc", function () {
+                api.getViewCache("file").showFileUpload();
+            });
+
 
             return this;
         },
@@ -285,6 +305,9 @@
 
                     var leadhtml = UIManager.getTemplate({ path: "misc/", template: "customer", data: result });
                     $("#dataLead").html(leadhtml).find(".tip").tooltip();
+
+                   
+
 
                     UIManager.loadModal('modal-add-contact', { "title": "Add To PhoneBook", "name": api.getViewCache("leadContext").Name, "phone": api.getViewCache("leadContext").Phone, "email": api.getViewCache("leadContext").Email });
 

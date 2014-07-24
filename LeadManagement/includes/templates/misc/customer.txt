@@ -4,7 +4,9 @@
         <span class="title">Customer Details</span>
     </div>
     <div class="box-content">
+       
         <div id="detailLead">
+           
             <table cellpadding="0" cellspacing="0" border="0" class="dataTable">
                 <tbody>
                     <tr>
@@ -27,11 +29,11 @@
                         <td><div>Status</div></td>
                         <td><div>{{LeadStatus}}</div></td>
                     </tr>
-					  <tr>
+                    <tr>
                         <td><div>Type</div></td>
                         <td><div>{{LeadType}}</div></td>
                     </tr>
-                  </tbody>
+                </tbody>
             </table>
         </div>
     </div>
