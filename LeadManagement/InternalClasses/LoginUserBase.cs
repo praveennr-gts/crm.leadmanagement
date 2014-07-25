@@ -207,6 +207,8 @@ namespace Gabriels.CRM.LeadManagement
                                                               record["TrackingUrl"].ToString()));
                     urls.Add(new KeyValuePair<string, string>("ManagementUrl",
                                                               record["ManagementUrl"].ToString()));
+                    urls.Add(new KeyValuePair<string, string>("FileServiceUrl",
+                                                              record["FileServiceUrl"].ToString()));
                 }
 
             }
@@ -838,4 +840,5 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
        
     }
+
 }
