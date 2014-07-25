@@ -44,7 +44,7 @@ namespace LeadManagement.test
 
                 //add listings for nustashe 
 
-                List<KeyValuePair<string, string>> configurationServiceUrls = GetConfigurationServiceUrls(curLoginUser.IdAccount, curLoginUser.IdAccountGroup);
+                List<KeyValuePair<string, string>> configurationServiceUrls = curLoginUser.GetConfigurationServiceUrls();
 
                 //string trackingurl = String.Format("http://localhost:9001/tracking?verificationcode={0}&action=open&redirect=", guid);
                 //string trackinglistingulr = String.Format("http://localhost:9001/tracking?verificationcode={0}&action=redirect&redirect=", guid);
@@ -88,37 +88,6 @@ namespace LeadManagement.test
             }
         }
 
-        private List<KeyValuePair<string, string>> GetConfigurationServiceUrls(int IdAccount, int IdAccountGroup)
-        {
-            List<KeyValuePair<string, string>> urls = new List<KeyValuePair<string, string>>();
-            SqlParameter[] parameters = new SqlParameter[]
-                                           {
-                                               new SqlParameter("@IdAccount", IdAccount),
-                                               new SqlParameter("@IdAccountGroup", IdAccountGroup)
-                                           };
-            try
-            {
-                DataSet serviceurls = DbHelperSQL.RunProcedure("usp_Configuration_ServiceUrl", parameters, "ServiceUrls");
-                if (serviceurls != null)
-                {
-                    //urls.AddRange(from DataRow record in serviceurls.Tables[0].Rows select new KeyValuePair<string, string>("SubscriptionUrl", record["SubscriptionUrl"].ToString()));
-                    DataRow record = serviceurls.Tables[0].Rows[0];
-                    urls.Add(new KeyValuePair<string, string>("SubscriptionUrl",
-                                                              record["SubscriptionUrl"].ToString()));
-                    urls.Add(new KeyValuePair<string, string>("TrackingUrl",
-                                                              record["TrackingUrl"].ToString()));
-                    urls.Add(new KeyValuePair<string, string>("ManagementUrl",
-                                                              record["ManagementUrl"].ToString()));
-                }
-
-            }
-            catch (Exception ex)
-            {
-                ExceptionLogger.LogException(new CRMException(String.Format("LeadController GetConfigurationServiceUrls  Error {0} {1} ", IdAccount, IdAccountGroup), ex));
-
-            }
-
-            return urls;
-        }
+        
     }
 }

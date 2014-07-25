@@ -192,10 +192,16 @@ define(['config'], function (config) {
             callback(result);
         });
     };
-
     api.getFileManagerContext = function (formData, callback) {
-        var params = $.extend({}, formData);
-        apiRequest("/ajax/user.aspx", "GetFileManagerContext", params, callback);
+        if (!cache.FileManagerContext) {
+            apiRequest("/ajax/user.aspx", "GetFileManagerContext", {}, function (result) {
+                cache.FileManagerContext = result;
+                //console.log("loading agents from the server first time...");
+                callback(result);
+            });
+        } else {
+            callback(cache.FileManagerContext);
+        }
     };
     api.getFile = function (formData, callback) {
         var params = $.extend({}, formData);

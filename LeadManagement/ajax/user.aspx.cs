@@ -63,16 +63,15 @@ namespace LeadManagement.Includes.ajax
                     }
                 case PageAction.GetFileManagerContext:
                     {
-                        string type = ActionParameters.GetString("type") ;
-                        type = type ?? "listing";
-                        //TODO:@Brian lets add the url in the procedure that returns all serviceurls...
-
+                        //TODO: once we need more broad usage we can change the name as well as what we return
+                        //TODO: right now we are using it only in file-manager module only 
+                        List<KeyValuePair<string, string>> configurationServiceUrls = curLoginUser.GetConfigurationServiceUrls();
+                        string fileServiceUrl = configurationServiceUrls.First(Kvp => Kvp.Key == "FileServiceUrl").Value;
                         var uploadsettings =
                             new
                             {
                                 Token = curLoginUser.Token, 
-                                //ServiceUrl = type.ToLower()=="listing" ? "http://localhost:3000" : "http://localhost:5000"
-                                ServiceUrl = "http://localhost:3000"
+                                ServiceUrl = fileServiceUrl
                             };
                         returnValue = LeadManagementHelper.Serialize(uploadsettings);
                         break;
@@ -84,12 +83,7 @@ namespace LeadManagement.Includes.ajax
                         returnValue = LeadManagementHelper.Serialize(result);
                         break;
                     }
-                //case PageAction.GetFile:
-                //    {
-                //        ProcessActionResult res = curLoginUser.ProcessAction(PageAction.GetFile, ActionParameters);
-                //        returnValue = LeadManagementHelper.Serialize(res);
-                //        break;
-                //    }
+                
             }
             if (!Response.IsClientConnected) return;
             returnValue = returnValue.Trim();

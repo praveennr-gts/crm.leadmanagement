@@ -357,8 +357,7 @@ namespace Gabriels.CRM.LeadManagement
                                         {
                                             new SqlParameter("@Name", Name),
                                             new SqlParameter("@Phone", OfficePhone),
-                                            new SqlParameter("@Location", Location.Contains("_")?Location.Split('_')[0]:Location),
-                                            new SqlParameter("@State", Location.Contains("_")?Location.Split('_')[1]:Location),
+                                            new SqlParameter("@Location", Location),
                                             new SqlParameter("@Url", Url)
                                         };
            try
