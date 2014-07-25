@@ -17,6 +17,7 @@
                                 <li class="download"><i class="icon-download-alt"></i></li>
                             </ul>
                         </div>
+                        <i class="icon-lock"></i>
                     </div>
                 </a>
             </li>
@@ -27,9 +28,9 @@
                     <div class="progress-bar" style="width: 0%;"></div>
                 </div>
 
-                <a class="thumbnail">
+                <a class="thumbnail btn-addDoc">
                     <div class="thumb">
-                        <i class="icon-plus-sign icon-2x btn-addDoc"></i> 
+                        <i class="icon-plus-sign icon-2x"></i> 
 					</div>
                 </a>
             </li>

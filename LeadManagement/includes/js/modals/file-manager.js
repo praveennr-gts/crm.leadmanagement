@@ -140,7 +140,7 @@
 
         function processData(ele) {
             //var index = api.getViewCache("sumDoc");
-            var types = [{ type: "doc", icon: "file" }, { type: "pdf", icon: "columns" }, { type: "img", icon: "picture"}];
+            var types = [{ type: "doc", icon: "file" }, { type: "pdf", icon: "columns" }, { type: "jpg", icon: "picture"}];
 
             //api.setViewCache("sumDoc", ++index);
             var name = ele.FileName.split(".")[0];

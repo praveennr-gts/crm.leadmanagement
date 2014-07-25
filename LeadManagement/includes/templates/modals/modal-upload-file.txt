@@ -3,7 +3,7 @@
         <div class="modal-content">
             <div class="modal-header">
                 <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
-                <p id="modal-formLabel">Upload Document</p>
+                <h6 id="modal-formLabel">Upload Document</h6>
             </div>
             <div class="modal-body">
                 <iframe name="upload_target" src="about:blank" style="display:none; height:0px; width:0px; "></iframe>
