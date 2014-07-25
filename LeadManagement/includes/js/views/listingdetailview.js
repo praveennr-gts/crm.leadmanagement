@@ -19,7 +19,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/showing-mana
             api.getListing({ "idlisting": api.getViewCache("idListing") }, function (listingResult) {
                 var listinghtml = UIManager.getTemplate({ path: "misc/", template: "listing", data: listingResult });
                 $("#dataListing").html(listinghtml);
-                var file = new fileManager({ IdListing: api.getViewCache("idListing"),  type:"Listing", "displayFilesEle": $("#dataListing").find("#Docs") });
+                var file = new fileManager({ IdListing: api.getViewCache("idListing"), type: "Listing", "displayFilesEle": $("#dataListing").find("#Docs") });
                 api.setViewCache("file", file);
                 api.getViewCache("file").getFiles();
                 showingManager.render($("#dataListing"), api.getViewCache("idListing"));
@@ -49,9 +49,9 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/showing-mana
                 $(this).find(".download").hide();
             }).on("click", ".doc", function () {
                 var idlistingfile = $(this).data("id");
-                api.getViewCache("file").getFile(idlistingfile);
+                var isPasswordProtected = $(this).data("protected");
+                api.getViewCache("file").getFile(idlistingfile, isPasswordProtected);
             });
-
             $("body").on("click", ".btn-addDoc", function () {
                 api.getViewCache("file").showFileUpload();
             });

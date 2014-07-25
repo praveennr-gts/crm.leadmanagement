@@ -19,7 +19,7 @@
                 modalComplete({ Status: true }, false);
             };
 
-            if (fileManagerContext) {
+            if (fileManagerContext && modal) {
                 modal = UIManager.getModal('modal-upload-file',
                                                 $.extend({}, modaldefaults, fileManagerContext),
                                                 uploadCallback);
@@ -55,9 +55,8 @@
 
 
         };
-        
-        this.getFile = function (id) {
-            var modal = UIManager.loadModal('modal-verify-password');
+
+        this.getFile = function (id, isPasswordProtected) {
             var serviceUrl;
             var qs = {};
             qs["id" + fileManagerDefaults.type + "File"] = id;
@@ -72,27 +71,40 @@
                         id: "download"
                     }).appendTo('body');
                 }
-                modalComplete({ Status: true }, false);
+
+                if (isPasswordProtected)
+                    modalComplete({ Status: true }, false);
 
             };
+
+            var modal = isPasswordProtected ? UIManager.loadModal('modal-verify-password') : {};
+
             if (fileManagerContext) {
                 serviceUrl = fileManagerContext.ServiceUrl + "/file";
                 qs["token"] = fileManagerContext.Token;
-                modal = UIManager.getModal('modal-verify-password',
+                if (isPasswordProtected) {
+                    modal = UIManager.getModal('modal-verify-password',
                                             { password: "" },
                                             downloadcallback);
-                modal.modal("show");
+                    modal.modal("show");
+                } else {
+                    downloadcallback({ password: "" });
+                }
+
             } else {
                 api.getFileManagerContext({ type: fileManagerDefaults.type }, function (result) {
                     fileManagerContext = $.extend({}, fileManagerDefaults, result);
                     serviceUrl = fileManagerContext.ServiceUrl + "/file";
                     qs["token"] = fileManagerContext.Token;
-
-                    modal = UIManager.getModal('modal-verify-password',
-                                            { password: "" },
-                                            downloadcallback
-                                            );
-                    modal.modal("show");
+                    if (isPasswordProtected) {
+                        modal = UIManager.getModal('modal-verify-password',
+                            { password: "" },
+                            downloadcallback
+                        );
+                        modal.modal("show");
+                    } else {
+                        downloadcallback({ password: "" });
+                    }
 
                 });
             }
@@ -146,7 +158,7 @@
             var name = ele.FileName.split(".")[0];
             var type = ele.FileName.split(".")[1];
             var size = ele.FileSize;
-
+           
             for (var i = 0; i < types.length; i++) {
                 if (type == types[i].type) ele.Type = types[i].icon;
             }
@@ -157,7 +169,6 @@
             else ele.FileSize = size + "Bytes";
 
             //ele.Hide = (index > 3) ? "hide" : "";
-
             return ele;
         }
     };

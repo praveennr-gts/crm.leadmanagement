@@ -20,6 +20,7 @@ namespace Gabriels.CRM.LeadManagement
         public string FileName { get; set; }
         public long FileSize { get; set;  }
         public string DateCreated { get; set; }
+        public bool PasswordProtected { get; set; }
 
         #endregion
         #region Constructor
@@ -29,6 +30,7 @@ namespace Gabriels.CRM.LeadManagement
             FileName = (Record.Table.Columns.Contains("FileName")) ? Convert.ToString(Record["FileName"]) : "";
             FileSize = (Record.Table.Columns.Contains("FileSize")) ? Convert.ToInt64(Record["FileSize"]) : -1;
             DateCreated = (Record.Table.Columns.Contains("DateCreated")) ? Convert.ToString(Record["DateCreated"]) : "";
+            PasswordProtected =  (Record.Table.Columns.Contains("PasswordProtected")) && (Convert.ToString(Record["PasswordProtected"])=="Y" ? true:false);
         }
         #endregion
     }
