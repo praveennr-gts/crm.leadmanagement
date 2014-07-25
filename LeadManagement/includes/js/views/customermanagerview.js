@@ -84,7 +84,7 @@
             $("#myLeads .table-header").append('<div id="tableFilter" class="clearfix"><label>Search:</label><input type="text" /></div>');
             $("#myLeads .table-header").append('<div id="leadStatus" class="clearfix"><label>Status:</label></div>').addClass("clearfix");
             $("#leadStatus").append(this.loadSelect()).find(".title").hide();
-            $("#myLeads .table-header").append('<div id="agents" class="clearfix"><label>Agent:</label></div>');
+            $("#myLeads .table-header").append('<div id="Agents" class="clearfix"><label>Agent:</label></div>');
             this.loadAgentSelect();
 
             var status = window.location.hash.substr(1);
@@ -124,7 +124,7 @@
                 }
             });
 
-            $("#agents").on('change.toggleAgents', 'select', function () {
+            $("#Agents").on('change.toggleAgents', 'select', function () {
                 oTable.column(4).search(this.value).draw();
             });
 
@@ -243,9 +243,9 @@
                 $.each(agents, function (ind, ele) {
                     r += '<option value="' + ele.Value + '">' + ele.Value + '</option>';
                 });
-                $("#agents").append(r + '<option value="">All</option></select>');
-                $("#agents").find("select.chzn-select").select2();
-                $("#agents").find("select.chzn-select").select2("val", "");
+                $("#Agents").append(r + '<option value="">All</option></select>');
+                $("#Agents").find("select.chzn-select").select2();
+                $("#Agents").find("select.chzn-select").select2("val", "");
             });
         },
 
