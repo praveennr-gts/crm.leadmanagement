@@ -59,7 +59,8 @@
                 $(this).find(".download").hide();
             }).on("click", ".doc", function () {
                 var idlistingfile = $(this).data("id");
-                api.getViewCache("file").getFile(idlistingfile);
+                var passwordProtected = $(this).data("protected");
+                api.getViewCache("file").getFile(idlistingfile, passwordProtected);
             });
 
             $("body").on("click", ".btn-addDoc", function () {
