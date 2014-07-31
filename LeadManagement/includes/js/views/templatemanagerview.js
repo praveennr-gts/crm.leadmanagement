@@ -1,4 +1,4 @@
-﻿define(["uimanager", "api", "modals/drip-email-new", "backbone", "ckeditor-jquery"], function (UIManager, api, dripEmail) {
+﻿define(["uimanager", "api", "modals/drip-email-new", "modals/media-manager", "backbone", "ckeditor-jquery"], function (UIManager, api, dripEmail, mediaManager) {
     return Backbone.View.extend({
         el: "#mainContentView",
 
@@ -18,10 +18,14 @@
 
         events: {
             "click #toolBar #btnAdd": "processTemplate",
+            "click #toolBar #btnUpload": "uploadMedia",
             "click .btn-template-detail": "navigateToDetail",
             "click #btn_drip": "dripEmailWizard"
         },
-
+        uploadMedia: function () {
+            var media = new mediaManager();
+            media.showMediaUpload();
+        },
         renderBrowser: function (options) {
             this.$el.html(UIManager.getTemplate({ template: "templatemanager", data: options }));
             UIManager.formatView(this);

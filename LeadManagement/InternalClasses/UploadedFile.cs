@@ -9,11 +9,6 @@ namespace Gabriels.CRM.LeadManagement
     public class UploadedFile
     {
         
-
-        //var data = [{ "FileId": 1, 
-        //"FileName": "Floormap.pdf", "FileSize": 1000, "DateCreated": 123456789, 
-        //"Link": "http://placehold.it/240x100" }, 
-        
         #region Fields and Properties
 
         public int IdFile { get; set; }

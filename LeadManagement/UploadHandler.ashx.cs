@@ -27,14 +27,98 @@ namespace LeadManagement
             {
                 ProcessActionResult actionResult = new ProcessActionResult() { Status = false, Message = "Unauthorize User" };
                 context.Response.Write(LeadManagementHelper.Serialize(actionResult));
+                context.Response.End();
 
             }
-            string uploadedFileUrl = "";
+            string returnValue = "";
+            ProcessActionResult result = new ProcessActionResult {Status = false, Data = null, Message = ""};
             if (context.Request.Files.Count != 0)
             {
-                try
+                string type = context.Request["type"];
+                if(string.IsNullOrEmpty(type))
+                    type = "feedback";
+                if (context.Request["type"]=="feedback")
                 {
-                    HttpPostedFile uploadedfile = context.Request.Files[0];
+                    result = SaveFeedback(context, curLoginUser);
+                }
+                else if (context.Request["type"] == "contact")
+                {
+                    result = ConvertToContact(context, curLoginUser);
+                }
+            }
+            returnValue = LeadManagementHelper.Serialize(result);
+            returnValue = returnValue.Trim();
+            context.Response.Write(returnValue);
+       
+        }
+
+        private ProcessActionResult ConvertToContact(HttpContext Context, ILoginUser CurLoginUser)
+        {
+            string uploadedFileUrl = "";
+            List<KeyValuePair<int, string>> errorLines = new List<KeyValuePair<int, string>>();
+            int idcontactgroup = !String.IsNullOrEmpty(Context.Request["IdContactGroup"])
+                                     ? Convert.ToInt32(Context.Request["IdContactGroup"])
+                                     : 0;
+            try
+            {
+                HttpPostedFile uploadedfile = Context.Request.Files[0];
+                System.IO.Stream inStream = uploadedfile.InputStream;
+                StreamReader sr = new StreamReader(uploadedfile.InputStream);
+                string csvData = sr.ReadToEnd();
+                errorLines = Validate(csvData);
+                //TODO: for testing uncomment line 69 and comment line 70
+                //errorLines.Add(new KeyValuePair<int, string>(3, "irina, marina, balerina"));
+                if(errorLines.Count>0)
+                    return new ProcessActionResult() { Status = false, Message = "ValidationError", Data = errorLines };
+                
+                string[] lines = csvData.Split(Char.Parse(Environment.NewLine));
+                List<CSVContactInfo> contacts = new List<CSVContactInfo>();
+                
+                for(int counter = 1; counter<contacts.Count; counter++)
+                {
+                    CSVContactInfo contact = contacts[counter];
+                    bool status = ContactController.AddContact(idcontactgroup,
+                                                                CurLoginUser.IdAccount,
+                                                                CurLoginUser.IdAccountGroup,
+                                                                contact.Name,
+                                                                contact.Email,
+                                                                contact.Phone,
+                                                                   "",
+                                                                   "",
+                                                                   0,
+                                                                  CurLoginUser.UserType == UserType.Agent ? CurLoginUser.IdUser : null) > -1;
+                    if (!status)
+                    {
+                        errorLines.Add(new KeyValuePair<int, string>(counter, contact.Source));
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException("ConvertToContact", ex));
+                new ProcessActionResult() { Status = false, Message = "Error converting file", Data = ex };
+            }
+            return new ProcessActionResult() { Status = true, Message = "Your CSV data has been converted" , Data = null};
+        }
+        private List<KeyValuePair<int, string>> Validate(string CSVData)
+        {
+            string[] lines = CSVData.Split(new string[] { System.Environment.NewLine },System.StringSplitOptions.RemoveEmptyEntries);
+            List<KeyValuePair<int, string>> errorLines = new List<KeyValuePair<int, string>>();
+            int count = 0;
+            foreach(string line in lines)
+            {
+                if (line.Split(',').Length < 3) errorLines.Add(new KeyValuePair<int, string>(count, line));
+                count++;
+            }
+            return errorLines;
+        }
+
+        private ProcessActionResult SaveFeedback(HttpContext Context, ILoginUser CurLoginUser)
+        {
+            string uploadedFileUrl = "";
+            try
+                {
+                    HttpPostedFile uploadedfile = Context.Request.Files[0];
 
                     string fileName = uploadedfile.FileName;
                     string fileType = uploadedfile.ContentType;
@@ -44,51 +128,47 @@ namespace LeadManagement
                         Directory.CreateDirectory(folder);
 
                     //should we make sure the file name is unique in a way?
-                    fileName = String.Format("{0}_{1}_{2}_{3}", curLoginUser.IdUser, DateTime.Now.ToShortDateString().Replace("/", "-"),
+                    fileName = String.Format("{0}_{1}_{2}_{3}", CurLoginUser.IdUser, DateTime.Now.ToShortDateString().Replace("/", "-"),
                                              DateTime.Now.ToLongTimeString().Replace(":", "-"), fileName);
                                 
 
                     uploadedfile.SaveAs(folder + "\\" + fileName);
-                    uploadedFileUrl = String.Format("http://{0}/Uploads/{1}", context.Request.Url.Host, fileName);
+                    uploadedFileUrl = String.Format("http://{0}/Uploads/{1}", Context.Request.Url.Host, fileName);
                 }
                 catch (Exception ex)
                 {
-                    ExceptionLogger.LogException(new CRMException(String.Format("Upload Feedback user:{0}, file: {1}", curLoginUser.IdUser,uploadedFileUrl), ex));
+                    ExceptionLogger.LogException(new CRMException(String.Format("Upload Feedback user:{0}, file: {1}", CurLoginUser.IdUser,uploadedFileUrl), ex));
                 }
 
-            }
+            
 
-            if (!String.IsNullOrEmpty(uploadedFileUrl) || !String.IsNullOrEmpty(context.Request["comments"]))
+            if (!String.IsNullOrEmpty(uploadedFileUrl) || !String.IsNullOrEmpty(Context.Request["comments"]))
             {
                 //lets send the email with either fileurl or/and comments
                 try
                 {
                     Dictionary<string, object> renderData = new Dictionary<string, object>();
                     renderData.Add("Feedback", true);
-                    renderData.Add("Comments", context.Request["comments"]);
+                    renderData.Add("Comments", Context.Request["comments"]);
                     renderData.Add("UploadedFile", uploadedFileUrl);
                     string message =
                             Nustache.Core.Render.FileToString(
                                 System.Web.HttpContext.Current.Server.MapPath("~/InternalTemplates/" + SUPPORT_TEMPLATE),
                                 renderData);
                     SmtpClient smtpClient = MailUtility.GetSmtpClient(BaseConfiguration.SmtpPort, BaseConfiguration.SmtpHost);
-                    MailMessage mailMessage = MailUtility.GetMailMessage("leadmanagement@gabriels.net", BaseConfiguration.GTSSupportEmail, BaseConfiguration.SmtpSenderEmail, String.Format("CMA Support - User:{0} - Email:{1} Comments", curLoginUser.IdUser, curLoginUser.Email), message);
+                    MailMessage mailMessage = MailUtility.GetMailMessage("leadmanagement@gabriels.net", BaseConfiguration.GTSSupportEmail, BaseConfiguration.SmtpSenderEmail, String.Format("CMA Support - User:{0} - Email:{1} Comments", CurLoginUser.IdUser, CurLoginUser.Email), message);
                     smtpClient.Send(mailMessage);
                 }
                 catch (Exception ex)
                 {
-                    ExceptionLogger.LogException(new CRMException(String.Format("Send Feedback user:{0}, comments:{1}", curLoginUser.IdUser, context.Request["comments"] + uploadedFileUrl), ex));
+                    ExceptionLogger.LogException(new CRMException(String.Format("Send Feedback user:{0}, comments:{1}", CurLoginUser.IdUser, Context.Request["comments"] + uploadedFileUrl), ex));
                 }
             }
 
-            ProcessActionResult result = new ProcessActionResult() {Status = true, Message="Your feedback has been sent." };
-                string returnValue = LeadManagementHelper.Serialize(result);
-                        returnValue = returnValue.Trim();
-                        context.Response.Write(returnValue);
-                 
+            return new ProcessActionResult() {Status = true, Message="Your feedback has been sent." };
 
-        }
-        
+    }
+
         public bool IsReusable
         {
             get { return false; }

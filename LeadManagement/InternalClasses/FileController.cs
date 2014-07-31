@@ -43,8 +43,38 @@ namespace Gabriels.CRM.LeadManagement
             return files;
 
         }
-       
 
+        public static List<Media> GetMedia(int IdAccount, int IdAccountGroup)
+        {
+            // either one parameter is null - if you pass idlisting the files would be retrieved for idlisting
+            // if you pass idlead the files for lead will be retrieved
+            List<Media> media = new List<Media>();
+
+            SqlParameter[] parameters = new SqlParameter[]
+                                                {
+                                                   new SqlParameter("@IdAccount", IdAccount),
+                                                   new SqlParameter("@IdAccountGroup", IdAccountGroup),
+                                                };
+
+            try
+            {
+                DataSet mediaFiles = DbHelperSQL.RunProcedure("usp_File_GetMediaFiles", parameters, "Media");
+                if (mediaFiles != null)
+                {
+                    media.AddRange(from DataRow record in mediaFiles.Tables[0].Rows select new Media(record));
+                }
+
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(
+                    new CRMException("GetMedia", ex));
+
+            }
+
+            return media;
+
+        }
         #endregion
 
     }

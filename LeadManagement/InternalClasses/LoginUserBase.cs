@@ -231,6 +231,10 @@ namespace Gabriels.CRM.LeadManagement
             return ListingController.GetShowings(IdListing);
         }
 
+        public List<Media> GetMedia()
+        {
+            return FileController.GetMedia(this.IdAccount, this.IdAccountGroup);
+        }
         public List<UploadedFile> GetUploadedFiles(string IdListing, string IdLead)
         {
             return FileController.GetUploadedFiles(IdListing, IdLead);

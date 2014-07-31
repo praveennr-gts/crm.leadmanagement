@@ -20,6 +20,7 @@
 
         events: {
             "click #toolBar #btnAdd": "processContact",
+            "click #toolBar #btnConvertFromCSV": "convertContacts",
             "click #toolBar #groupAdd": "processContactGroup",
             "change .icheck": "toggleCheck",
             "change #btn_checkAll": "toggleCheckAll",
@@ -119,7 +120,7 @@
                 //enabled only for configurations that allow child accounts
                 $("#advancedSearch").append('<div id="contactType" class="clearfix"><label>Type:</label></div>');
                 this.initType();
-                
+
                 $("#contactType").on('click.filterType', 'li', function () {
                     var contactType = $("#contactType");
                     var title = $.trim(contactType.find(".title").text());
@@ -532,7 +533,57 @@
             }
             $(nRow).find(".tip").tooltip("destroy").tooltip();
         },
+        convertContacts: function () {
+            var myTable = $("#myContacts table").DataTable();
+            var modal = UIManager.getModal(
+                'modal-upload-contacts',
+                { IdContactGroup: 0, uploadedFile: "" },
+                function (formData, modalComplete) {
+                    var filedata = new FormData();
 
+                    var files = $('input[type=file]')[0].files;
+                    $.each(files, function (key, value) {
+                        filedata.append(key, value);
+                    });
+                    api.uploadCSVContact(formData, filedata, function (data) {
+                        if (!data.Status) {
+                            if (data.Message == "ValidationError") {
+                                var errorlog = "* There were problems converting following lines";
+                                modal.find(".error").html(errorlog).show();
+                                $.each(data.Data, function (ind, kvp) {
+                                    $("<div/>").html("Line:[" + kvp.Key + "] Data:" + kvp.Value).appendTo(modal.find(".error"));
+                                });
+                            } else {
+                                modalComplete(data);
+                            }
+                        } else {
+                            modalComplete(data);
+                            myTable.ajax.reload();
+                        }
+
+                    });
+                });
+            modal.find(".error").hide();
+            modal.modal("show");
+
+            modal.off(".contactUpload");
+
+            modal.on("change.contactUpload", "input[type='file']", function (e) {
+
+                var types = ['application/vnd.ms-excel', 'text/csv'];
+                $.each(e.target.files, function (key, value) {
+                    console.log(value.type);
+                    if ($.inArray(value.type, types) == -1) {
+                        modal.find(".error").html("* Only text/csv files are allowed").show();
+                        $("input[type = 'file']").val("");
+                        $.uniform.update();
+                    } else {
+                        modal.find(".error").hide();
+                    }
+                });
+            });
+
+        },
         processContact: function () {
             var myTable = $("#myContacts table").DataTable();
             var getContactInfo = $.proxy(this.getContactInfo, this);
@@ -679,7 +730,8 @@
             api.getContactGroups({}, function (data) {
                 $(".modal[data-type='contact']").remove();
 
-                var modal = UIManager.loadModal('modal-contact', { "title": "Add Contact", "contactgroup": data });
+                UIManager.loadModal('modal-contact', { "title": "Add Contact", "contactgroup": data });
+                UIManager.loadModal('modal-upload-contacts', { "contactgroup": data });
                 $("#contactGroups").find(".btn-group").empty();
                 $("#moveGroup").find(".btn-group").empty();
                 $("#userDetails").find(".groups").empty();

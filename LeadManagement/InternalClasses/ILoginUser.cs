@@ -70,5 +70,6 @@ namespace Gabriels.CRM.LeadManagement
         List<UploadedFile> GetUploadedFiles(string IdListing, string IdLead);
         List<KeyValuePair<string, string>> GetConfigurationServiceUrls();
 
+        List<Media> GetMedia();
     }
 }

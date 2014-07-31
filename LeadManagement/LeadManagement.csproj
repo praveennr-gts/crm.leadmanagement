@@ -322,6 +322,7 @@
     <Content Include="Includes\js\libs\require.js" />
     <Content Include="Includes\js\modals\calendar-manager.js" />
     <Content Include="Includes\js\modals\file-manager.js" />
+    <Content Include="Includes\js\modals\media-manager.js" />
     <Content Include="Includes\js\modals\showing-manager.js" />
     <Content Include="Includes\js\modals\drip-email-new.js" />
     <Content Include="Includes\js\modals\drip-email.js" />
@@ -413,7 +414,9 @@
     <Content Include="Includes\templates\modals\modal-save-campaign.txt" />
     <Content Include="Includes\templates\modals\modal-support.txt" />
     <Content Include="Includes\templates\modals\modal-template.txt" />
+    <Content Include="Includes\templates\modals\modal-upload-contacts.txt" />
     <Content Include="Includes\templates\modals\modal-upload-file.txt" />
+    <Content Include="Includes\templates\modals\modal-upload-media.txt" />
     <Content Include="Includes\templates\modals\modal-verify-password.txt" />
     <Content Include="Includes\templates\modals\wizard-drip-email-new.txt" />
     <Content Include="Includes\templates\modals\wizard-drip-email.txt" />
@@ -486,6 +489,7 @@
     <Compile Include="InternalClasses\CalendarEvent.cs" />
     <Compile Include="InternalClasses\Configuration.cs" />
     <Compile Include="InternalClasses\FileController.cs" />
+    <Compile Include="InternalClasses\Media.cs" />
     <Compile Include="InternalClasses\MyPortfolioUser.cs" />
     <Compile Include="InternalClasses\NotificationController.cs" />
     <Compile Include="InternalClasses\ShowingsInstructions.cs" />

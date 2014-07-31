@@ -1,8 +1,10 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Text;
+using System.Text.RegularExpressions;
 using Gabriels.CRM.LeadCore.Exceptions;
 using Gabriels.CRM.LeadCore.Utilities;
 using System.Data;
@@ -219,22 +221,45 @@ namespace Gabriels.CRM.LeadManagement
 
             return linie.ToString();
         }
-        private static string ToCsvFields(string Separator, IEnumerable<FieldInfo> Fields, object O)
+        public static string CsvToJson(string Value, char Delimiter = ',')
         {
-            StringBuilder linie = new StringBuilder();
+            // Get lines.
+            if (Value == null) return null;
+            string[] lines = Value.Split(new string[] { Environment.NewLine }, StringSplitOptions.RemoveEmptyEntries);
+            if (lines.Length < 2) throw new InvalidDataException("Must have header line.");
 
-            foreach (var f in Fields)
+            // Get headers.
+            string[] headers = SplitWhilePreservingQuotedValues(lines.First(), Delimiter).ToArray();
+            
+            //BRIAN - question how to split quoted lines? what if we have there
+            //something like Name - "Catherine The Greatest, Tzarica of Russia"
+            // Build JSON array.
+
+            StringBuilder sb = new StringBuilder();
+            sb.AppendLine("[");
+            for (int i = 1; i < lines.Length; i++)
             {
-                if (linie.Length > 0)
-                    linie.Append(Separator);
-
-                var x = f.GetValue(O);
-
-                if (x != null)
-                    linie.Append(x.ToString());
+                string[] fields = SplitWhilePreservingQuotedValues(lines[i], Delimiter).ToArray();
+                if (fields.Length != headers.Length) throw new InvalidDataException("Field count must match header count.");
+                var jsonElements = headers.Zip(fields, (Header, Field) => string.Format("{0}: {1}", Header, Field)).ToArray();
+                string jsonObject = "{" + string.Format("{0}", string.Join(",", jsonElements)) + "}";
+                if (i < lines.Length - 1)
+                    jsonObject += ",";
+                sb.AppendLine(jsonObject);
             }
+            sb.AppendLine("]");
+            return sb.ToString();
+        }
 
-            return linie.ToString();
+        private static IEnumerable<string> SplitWhilePreservingQuotedValues(string Value, char Delimiter)
+        {
+            Regex csvPreservingQuotedStrings = new Regex(string.Format("(\"[^\"]*\"|[^{0}])+", Delimiter));
+            var values =
+                csvPreservingQuotedStrings.Matches(Value)
+                .Cast<Match>()
+                .Select(M => M.Value.Trim())
+                .Where(V => !string.IsNullOrWhiteSpace(V));
+            return values;
         }
        
     }

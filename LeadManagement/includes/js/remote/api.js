@@ -211,18 +211,18 @@ define(['config'], function (config) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/user.aspx", "GetUploadedFiles", params, callback);
     };
+    api.getMedia = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/user.aspx", "GetMedia", params, callback);
+    };
     api.sendFeedback = function (comments, filedata, callback) {
-        $.ajax({
-            url: 'UploadHandler.ashx?comments=' + comments,
-            type: 'POST',
-            data: filedata,
-            dataType: 'json',
-            processData: false,
-            contentType: false,
-            success: function (response) {
-                callback(response);
-            }
-        });
+        apiUpload({ "comments": comments, type: "feedback" }, filedata, callback);
+    };
+    api.uploadCSVContact = function (formData, filedata, callback) {
+        //for formData - expected parameter is IdContactGroup - must keep the same case as it is not 
+        //processed in the standard ajax file!!
+        var params = $.extend({ type: "contact" }, formData);
+        apiUpload(params, filedata, callback);
     };
     //calendar
     api.addCalendarEvent = function (formData, callback) {
@@ -313,7 +313,7 @@ define(['config'], function (config) {
         apiRequest("/ajax/leads.aspx", "ViewAll", params, callback);
     };
     api.getTags = function (callback) {
-        apiRequest("/ajax/contacts.aspx", "GetTags", { }, callback);
+        apiRequest("/ajax/contacts.aspx", "GetTags", {}, callback);
     };
     api.getPortfolioUsers = function (formData, callback) {
         var params = $.extend({}, formData);
@@ -490,6 +490,22 @@ define(['config'], function (config) {
         api.addLeadActivity(idLead, idAgent, { comments: comments, activitytype: ActivityTypeEnum.CALLED }, callback);
 
     };
+    function apiUpload(params, filedata, callback) {
+        $.ajax({
+            url: 'UploadHandler.ashx?' + $.param(params),
+            type: 'POST',
+            data: filedata,
+            dataType: 'json',
+            processData: false,
+            contentType: false,
+            success: function (response) {
+                callback(response);
+            }
+        }).error(function (err, ajaxOptions, thrownError) {
+            //file upload error handler
+        });
+    }
+
     function apiRequest(url, action, params, callback, sync, spinnerTarget, spinnerEl) {
         // Add UI Loading Logic -- e.g. Add Spinning
         if (spinnerTarget && spinnerEl) {

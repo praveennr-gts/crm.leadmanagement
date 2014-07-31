@@ -71,7 +71,7 @@ namespace LeadManagement.Includes.ajax
                             new
                             {
                                 Token = curLoginUser.Token, 
-                                ServiceUrl = fileServiceUrl
+                                ServiceUrl = "http://localhost:3000"//fileServiceUrl
                             };
                         returnValue = LeadManagementHelper.Serialize(uploadsettings);
                         break;
@@ -80,6 +80,12 @@ namespace LeadManagement.Includes.ajax
                     {
 
                         List<UploadedFile> result = curLoginUser.GetUploadedFiles(ActionParameters.GetString("idlisting"), ActionParameters.GetString("IdLead"));
+                        returnValue = LeadManagementHelper.Serialize(result);
+                        break;
+                    }
+                case PageAction.GetMedia:
+                    {
+                        List<Media> result = curLoginUser.GetMedia();
                         returnValue = LeadManagementHelper.Serialize(result);
                         break;
                     }

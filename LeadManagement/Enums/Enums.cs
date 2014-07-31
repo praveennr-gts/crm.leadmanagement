@@ -128,7 +128,8 @@
         GetUploadedFiles,
         GetFile,
         GetTags,
-        GetFileManagerContext
+        GetFileManagerContext,
+        GetMedia
     }
 
     public enum ActivityType
