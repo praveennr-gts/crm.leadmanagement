@@ -6,6 +6,7 @@ namespace Gabriels.CRM.LeadManagement
 {
     public class Contact
     {
+        #region Fields And Properties
         /// <summary>
         /// Id Contact
         /// </summary>
@@ -85,7 +86,7 @@ namespace Gabriels.CRM.LeadManagement
         /// Status of the contact
         /// </summary>
         public bool Active { get; set; }
-
+        #endregion
         public Contact[] ChildContacts { get; set; }
         public bool Valid
         {
@@ -143,6 +144,7 @@ namespace Gabriels.CRM.LeadManagement
         {
         }
     }
+
     public class CSVContactInfo
     {
         public String Name { get; set; }

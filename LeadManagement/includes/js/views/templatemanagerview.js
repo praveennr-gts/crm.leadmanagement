@@ -4,7 +4,7 @@
 
         initialize: function (options) {
             this.render(options);
-
+            this.media = new mediaManager();
         },
 
         render: function (options) {
@@ -23,8 +23,7 @@
             "click #btn_drip": "dripEmailWizard"
         },
         uploadMedia: function () {
-            var media = new mediaManager();
-            media.showMediaUpload();
+            this.media.showMediaUpload();
         },
         renderBrowser: function (options) {
             this.$el.html(UIManager.getTemplate({ template: "templatemanager", data: options }));
