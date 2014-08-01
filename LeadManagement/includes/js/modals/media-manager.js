@@ -54,6 +54,7 @@
         var getMedia = function (callback) {
             api.getMedia({}, function (data) {
                 console.log(data);
+
                 //UI ... 
             });
         };
@@ -65,6 +66,8 @@
             console.log("in window event listener");
 
             var message = event.data;
+            var type = message.type;
+            if (type != "media") return;
 
             if (message.status) {
                 Growl.success({ title: message.title, text: message.text });

@@ -136,7 +136,8 @@
             console.log("in window event listener");
 
             var message = event.data;
-
+            var type = message.type;
+            if (type != "file") return;
             if (message.status) {
                 Growl.success({ title: message.title, text: message.text });
                 if (message.refresh)
