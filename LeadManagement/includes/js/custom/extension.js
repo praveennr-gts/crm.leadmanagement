@@ -44,8 +44,8 @@ $.fn.deserializeJSON = function (json) {
 var FileTypeEnum = {
     LISTING:1,
     LEAD:2,
-    MEDIA:3,
-    DOCUMENT:4
+    MEDIA:10,
+    DOCUMENT:11
 };
 
 var ActivityTypeEnum = {

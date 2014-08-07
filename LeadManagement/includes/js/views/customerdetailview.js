@@ -1,4 +1,4 @@
-﻿define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart", "modals/drip-email", "modals/upload-protected-manager", "backbone"], function (Mustache, UIManager, api, mobile, config, leadchart, dripEmail, uploadProtectedManager) {
+﻿define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart", "modals/drip-email", "modals/upload-protected-manager", "backbone"], function (Mustache, UIManager, api, mobile, config, leadchart, dripEmail, protectedUpload) {
     return Backbone.View.extend({
         el: "#mainContentView",
 
@@ -17,7 +17,7 @@
             this.$el.html(UIManager.getTemplate({ template: "customerdetail", data: options }));
             UIManager.formatView(this);
 
-            var file = new uploadProtectedManager({ IdSource: api.getViewCache("idLead"), IdFileType: FileTypeEnum.LEAD, "displayFilesEle": $("#Docs") });
+            var file = new protectedUpload({ IdSource: api.getViewCache("idLead"), IdFileType: FileTypeEnum.LEAD, "displayFilesEle": $("#Docs") });
             api.setViewCache("file", file);
             api.getViewCache("file").getFiles();
 

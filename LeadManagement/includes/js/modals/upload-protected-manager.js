@@ -19,7 +19,7 @@
             };
            
             if (fileManagerContext && modal) {
-                modal = UIManager.getModal('modal-upload-private',
+                modal = UIManager.getModal('modal-upload-protected',
                                                 $.extend({}, modaldefaults, fileManagerContext),
                                                 uploadCallback);
                 modal.modal("show");
@@ -27,8 +27,8 @@
                 api.getFileManagerContext({ IdFileType: fileManagerDefaults.IdFileType }, function (result) {
                     fileManagerContext = $.extend({}, fileManagerDefaults, result);
 
-                    modal = UIManager.loadModal('modal-upload-private',
-                                                { "ServiceUrl": fileManagerContext.ServiceUrl + path, IdFileType: fileManagerDefaults.IdFileType, IdSource: fileManagerDefaults.IdSource },
+                    modal = UIManager.loadModal('modal-upload-protected',
+                                                { "ServiceUrl": fileManagerContext.ServiceUrl, IdFileType: fileManagerDefaults.IdFileType, IdSource: fileManagerDefaults.IdSource },
                                                 $.extend({}, modaldefaults, fileManagerContext),
                                                 uploadCallback);
 

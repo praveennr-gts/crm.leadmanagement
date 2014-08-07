@@ -1,10 +1,10 @@
-﻿define(["uimanager", "api", "modals/drip-email-new", "modals/upload-manager", "backbone", "ckeditor-jquery"], function (UIManager, api, dripEmail, uploadManager) {
+﻿define(["uimanager", "api", "modals/drip-email-new", "modals/upload-manager", "backbone", "ckeditor-jquery"], function (UIManager, api, dripEmail, publicUpload) {
     return Backbone.View.extend({
         el: "#mainContentView",
 
         initialize: function (options) {
             this.render(options);
-            api.setViewCache("upload", new uploadManager({IdFileType:FileTypeEnum.MEDIA}));
+            api.setViewCache("upload", new publicUpload({IdFileType:FileTypeEnum.MEDIA}));
             
         },
 

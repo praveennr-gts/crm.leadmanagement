@@ -1,10 +1,10 @@
-﻿define(["uimanager", "api", "mobile", "config", "modals/upload-manager", "backbone"], function (UIManager, api, mobile, config, uploadPrivateManager) {
+﻿define(["uimanager", "api", "mobile", "config", "modals/upload-manager", "backbone"], function (UIManager, api, mobile, config, publicUpload) {
     return Backbone.View.extend({
         el: "#mainContentView",
 
         initialize: function (options) {
             this.render(options);
-            this.file = new uploadPrivateManager({ IdFileType: FileTypeEnum.DOCUMENT });
+            this.file = new publicUpload({ IdFileType: FileTypeEnum.DOCUMENT });
             api.setViewCache("file", this.file); //just in case..
 
         },
@@ -67,8 +67,8 @@
                     $("#lbl_count").html(display.length);
                 }
             });
-            
-            $("body").on("refresh.uploadManager", function (e) {
+
+            $("body").on("refresh.publicUpload", function (e) {
                 oTable.ajax.reload();
             });
 

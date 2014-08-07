@@ -1,4 +1,4 @@
-define(["mustache", "uimanager", "api", "mobile", "config", "modals/showing-manager", "modals/upload-protected-manager", "backbone"], function (Mustache, UIManager, api, mobile, config, showingManager, uploadProtectedManager) {
+define(["mustache", "uimanager", "api", "mobile", "config", "modals/showing-manager", "modals/upload-protected-manager", "backbone"], function (Mustache, UIManager, api, mobile, config, showingManager, protectedUpload) {
     return Backbone.View.extend({
         el: "#mainContentView",
 
@@ -19,7 +19,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/showing-mana
             api.getListing({ "idlisting": api.getViewCache("idListing") }, function (listingResult) {
                 var listinghtml = UIManager.getTemplate({ path: "misc/", template: "listing", data: listingResult });
                 $("#dataListing").html(listinghtml);
-                var file = new uploadProtectedManager({ IdSource: api.getViewCache("idListing"), IdFileType: FileTypeEnum.LISTING, "displayFilesEle": $("#dataListing").find("#Docs") });
+                var file = new protectedUpload({ IdSource: api.getViewCache("idListing"), IdFileType: FileTypeEnum.LISTING, "displayFilesEle": $("#dataListing").find("#Docs") });
                 api.setViewCache("file", file);
                 api.getViewCache("file").getFiles();
                 showingManager.render($("#dataListing"), api.getViewCache("idListing"));

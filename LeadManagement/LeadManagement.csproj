@@ -417,7 +417,7 @@
     <Content Include="Includes\templates\modals\modal-support.txt" />
     <Content Include="Includes\templates\modals\modal-template.txt" />
     <Content Include="Includes\templates\modals\modal-upload-contacts.txt" />
-    <Content Include="Includes\templates\modals\modal-upload-private.txt" />
+    <Content Include="Includes\templates\modals\modal-upload-protected.txt" />
     <Content Include="Includes\templates\modals\modal-upload.txt" />
     <Content Include="Includes\templates\modals\modal-verify-password.txt" />
     <Content Include="Includes\templates\modals\wizard-drip-email-new.txt" />
