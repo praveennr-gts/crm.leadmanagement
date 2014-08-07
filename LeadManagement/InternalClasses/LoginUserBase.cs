@@ -231,11 +231,11 @@ namespace Gabriels.CRM.LeadManagement
             return ListingController.GetShowings(IdListing);
         }
 
-        public List<PublicFile> GetFiles(int IdFileType)
+        public List<UploadedFile> GetFiles(int IdFileType)
         {
             return FileController.GetFiles(IdFileType,this.IdAccount, this.IdAccountGroup);
         }
-        public List<ProtectedFile> GetProtectedFiles(string IdSource, int IdFileType)
+        public List<UploadedProtectedFile> GetProtectedFiles(string IdSource, int IdFileType)
         {
             return FileController.GetProtectedFiles(this.Token , IdSource, IdFileType);
         }

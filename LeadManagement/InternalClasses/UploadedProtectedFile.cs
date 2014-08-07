@@ -6,7 +6,7 @@ using System.Data;
 namespace Gabriels.CRM.LeadManagement
 {
 
-    public class ProtectedFile
+    public class UploadedProtectedFile
     {
         
         #region Fields and Properties
@@ -21,7 +21,7 @@ namespace Gabriels.CRM.LeadManagement
 
         #endregion
         #region Constructor
-        public ProtectedFile(DataRow Record)
+        public UploadedProtectedFile(DataRow Record)
         {
             IdFile = (Record.Table.Columns.Contains("IdFile")) ? Convert.ToInt32(Record["IdFile"]) : -1;
             FileName = (Record.Table.Columns.Contains("FileName")) ? Convert.ToString(Record["FileName"]) : "";

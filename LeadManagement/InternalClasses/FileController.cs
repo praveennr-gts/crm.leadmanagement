@@ -12,11 +12,11 @@ namespace Gabriels.CRM.LeadManagement
     {
         #region Get files
 
-        public static List<ProtectedFile> GetProtectedFiles(string AuthenticationToken, string IdSource, int IdFileType)
+        public static List<UploadedProtectedFile> GetProtectedFiles(string AuthenticationToken, string IdSource, int IdFileType)
         {
             // either one parameter is null - if you pass idlisting the files would be retrieved for idlisting
             // if you pass idlead the files for lead will be retrieved
-            List<ProtectedFile> files = new List<ProtectedFile>();
+            List<UploadedProtectedFile> files = new List<UploadedProtectedFile>();
           
                 SqlParameter[] parameters = new SqlParameter[]
                                                 {
@@ -30,7 +30,7 @@ namespace Gabriels.CRM.LeadManagement
                     DataSet agentFiles = DbHelperSQL.RunProcedure("usp_File_GetProtectedFiles", parameters, "Files");
                     if (agentFiles != null)
                     {
-                        files.AddRange(from DataRow record in agentFiles.Tables[0].Rows select new ProtectedFile(record));
+                        files.AddRange(from DataRow record in agentFiles.Tables[0].Rows select new UploadedProtectedFile(record));
                     }
 
                 }
@@ -45,11 +45,11 @@ namespace Gabriels.CRM.LeadManagement
 
         }
 
-        public static List<PublicFile> GetFiles(int IdFileType, int IdAccount, int IdAccountGroup)
+        public static List<UploadedFile> GetFiles(int IdFileType, int IdAccount, int IdAccountGroup)
         {
             // either one parameter is null - if you pass idlisting the files would be retrieved for idlisting
             // if you pass idlead the files for lead will be retrieved
-            List<PublicFile> media = new List<PublicFile>();
+            List<UploadedFile> media = new List<UploadedFile>();
 
             SqlParameter[] parameters = new SqlParameter[]
                                                 {
@@ -63,7 +63,7 @@ namespace Gabriels.CRM.LeadManagement
                 DataSet publicFiles = DbHelperSQL.RunProcedure("usp_File_GetFiles", parameters, "PublicFiles");
                 if (publicFiles != null)
                 {
-                    media.AddRange(from DataRow record in publicFiles.Tables[0].Rows select new PublicFile(record));
+                    media.AddRange(from DataRow record in publicFiles.Tables[0].Rows select new UploadedFile(record));
                 }
 
             }

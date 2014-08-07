@@ -32,8 +32,8 @@
                                                 $.extend({}, modaldefaults, fileManagerContext),
                                                 uploadCallback);
 
-                    modal.off(".privateUpload");
-                    modal.on("change.privateUpload", "input[type='file']", function (e) {
+                    modal.off(".protectedUpload");
+                    modal.on("change.protectedUpload", "input[type='file']", function (e) {
 
                         var types = ['image/jpeg', 'image/jpg', 'image/gif', 'image/png', 'image/bmp', 'application/pdf', 'application/msword'];
                         $.each(e.target.files, function (key, value) {
@@ -140,7 +140,7 @@
             if (message.status) {
                 Growl.success({ title: message.title, text: message.text });
                 if (message.refresh) {
-                    $("body").trigger("refresh.privateUpload");
+                    $("body").trigger("refresh.protectedUpload");
                 }
 
             }
