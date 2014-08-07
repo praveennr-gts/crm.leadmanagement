@@ -231,15 +231,15 @@ namespace Gabriels.CRM.LeadManagement
             return ListingController.GetShowings(IdListing);
         }
 
-        public List<Media> GetMedia()
+        public List<PublicFile> GetFiles(int IdFileType)
         {
-            return FileController.GetMedia(this.IdAccount, this.IdAccountGroup);
+            return FileController.GetFiles(IdFileType,this.IdAccount, this.IdAccountGroup);
         }
-        public List<UploadedFile> GetUploadedFiles(string IdListing, string IdLead)
+        public List<ProtectedFile> GetProtectedFiles(string IdSource, int IdFileType)
         {
-            return FileController.GetUploadedFiles(IdListing, IdLead);
+            return FileController.GetProtectedFiles(this.Token , IdSource, IdFileType);
         }
-
+       
         public List<CSVAgentInfo> GetFitleredAgents(string Filters)
         {
             return ListingController.GetFitleredAgents(Website, Filters);

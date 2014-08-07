@@ -1,10 +1,11 @@
-﻿define(["uimanager", "api", "modals/drip-email-new", "modals/media-manager", "backbone", "ckeditor-jquery"], function (UIManager, api, dripEmail, mediaManager) {
+﻿define(["uimanager", "api", "modals/drip-email-new", "modals/upload-manager", "backbone", "ckeditor-jquery"], function (UIManager, api, dripEmail, uploadManager) {
     return Backbone.View.extend({
         el: "#mainContentView",
 
         initialize: function (options) {
             this.render(options);
-            this.media = new mediaManager();
+            api.setViewCache("upload", new uploadManager({IdFileType:FileTypeEnum.MEDIA}));
+            
         },
 
         render: function (options) {
@@ -23,7 +24,7 @@
             "click #btn_drip": "dripEmailWizard"
         },
         uploadMedia: function () {
-            this.media.showMediaUpload();
+             api.getViewCache("upload").showFileUpload();
         },
         renderBrowser: function (options) {
             this.$el.html(UIManager.getTemplate({ template: "templatemanager", data: options }));
@@ -95,6 +96,10 @@
                     });
                 });
                 modal.modal("show");
+            });
+
+            $("body").on("refresh.publicUpload", function (e) {
+                api.getViewCache("upload").getFiles();
             });
 
         },

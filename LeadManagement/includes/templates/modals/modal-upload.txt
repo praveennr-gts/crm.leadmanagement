@@ -1,16 +1,17 @@
-﻿<div class="modal fade" data-title="Upload Media">
+﻿<div class="modal fade" data-title="{{title}}">
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header">
                 <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
-                <h6 id="modal-formLabel">Upload Media</h6>
+                <h6 id="modal-formLabel">{{title}}</h6>
             </div>
             <div class="modal-body">
                 <iframe name="upload_target" src="about:blank" style="display:none; height:0px; width:0px; "></iframe>
-                <form class="form-horizontal fill-up separate-sections" method="post" action="{{ServiceUrl}}/media" target="upload_target" enctype="multipart/form-data" >
+                <form class="form-horizontal fill-up separate-sections" method="post" action="{{ServiceUrl}}/uploadpublic" target="upload_target" enctype="multipart/form-data" >
                     <div style="padding-top:20px">
                         <input type="file" name="uploadedFile" accept="image/jpg, image/gif, image/png" class="uniform uploader"/>
                         <input type="hidden" name="Token" />
+						<input type="hidden" name="IdFileType" />
 						<span class="error" style="color:red;" />
                     </div>
                 </form>

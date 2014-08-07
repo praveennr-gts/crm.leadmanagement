@@ -321,13 +321,13 @@
     <Content Include="Includes\js\libs\mustache.js" />
     <Content Include="Includes\js\libs\require.js" />
     <Content Include="Includes\js\modals\calendar-manager.js" />
-    <Content Include="Includes\js\modals\file-manager.js" />
-    <Content Include="Includes\js\modals\media-manager.js" />
     <Content Include="Includes\js\modals\showing-manager.js" />
     <Content Include="Includes\js\modals\drip-email-new.js" />
     <Content Include="Includes\js\modals\drip-email.js" />
     <Content Include="Includes\js\modals\filter-listings.js" />
     <Content Include="Includes\js\modals\lead-chart.js" />
+    <Content Include="Includes\js\modals\upload-manager.js" />
+    <Content Include="Includes\js\modals\upload-private-manager.js" />
     <Content Include="Includes\js\remote\api.js" />
     <Content Include="Includes\js\remote\browser.js" />
     <Content Include="Includes\js\remote\config.js" />
@@ -337,6 +337,7 @@
     <Content Include="Includes\js\views\campaignmanagerview.js" />
     <Content Include="Includes\js\views\contactdetailview.js" />
     <Content Include="Includes\js\views\contactmanagerview.js" />
+    <Content Include="Includes\js\views\documentmanagerview.js" />
     <Content Include="Includes\js\views\listingdetailview.js" />
     <Content Include="Includes\js\views\templatedetailview.js" />
     <Content Include="Includes\js\views\customerdetailview.js" />
@@ -376,6 +377,7 @@
     <Content Include="Includes\templates\campaigndetail.txt" />
     <Content Include="Includes\templates\contactdetail.txt" />
     <Content Include="Includes\templates\campaignmanager.txt" />
+    <Content Include="Includes\templates\documentmanager.txt" />
     <Content Include="Includes\templates\listingdetail.txt" />
     <Content Include="Includes\templates\customerdetail.txt" />
     <Content Include="Includes\templates\customermanager.txt" />
@@ -415,8 +417,8 @@
     <Content Include="Includes\templates\modals\modal-support.txt" />
     <Content Include="Includes\templates\modals\modal-template.txt" />
     <Content Include="Includes\templates\modals\modal-upload-contacts.txt" />
-    <Content Include="Includes\templates\modals\modal-upload-file.txt" />
-    <Content Include="Includes\templates\modals\modal-upload-media.txt" />
+    <Content Include="Includes\templates\modals\modal-upload-private.txt" />
+    <Content Include="Includes\templates\modals\modal-upload.txt" />
     <Content Include="Includes\templates\modals\modal-verify-password.txt" />
     <Content Include="Includes\templates\modals\wizard-drip-email-new.txt" />
     <Content Include="Includes\templates\modals\wizard-drip-email.txt" />
@@ -425,6 +427,8 @@
     <Content Include="Includes\templates\signup.txt" />
     <Content Include="Includes\templates\templatedetail.txt" />
     <Content Include="Includes\templates\templatemanager.txt" />
+    <Content Include="modal-upload-private.txt" />
+    <Content Include="modal-upload.txt" />
     <Content Include="NotificationConfirmations.aspx" />
     <Content Include="subscribe.html" />
     <Content Include="test\emailCampaign.aspx" />
@@ -489,13 +493,13 @@
     <Compile Include="InternalClasses\CalendarEvent.cs" />
     <Compile Include="InternalClasses\Configuration.cs" />
     <Compile Include="InternalClasses\FileController.cs" />
-    <Compile Include="InternalClasses\Media.cs" />
     <Compile Include="InternalClasses\MyPortfolioUser.cs" />
     <Compile Include="InternalClasses\NotificationController.cs" />
+    <Compile Include="InternalClasses\ProtectedFile.cs" />
+    <Compile Include="InternalClasses\PublicFile.cs" />
     <Compile Include="InternalClasses\ShowingsInstructions.cs" />
     <Compile Include="InternalClasses\Template.cs" />
     <Compile Include="InternalClasses\TemplateController.cs" />
-    <Compile Include="InternalClasses\UploadedFile.cs" />
     <Compile Include="NotificationConfirmations.aspx.cs">
       <DependentUpon>NotificationConfirmations.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>

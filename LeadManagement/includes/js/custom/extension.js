@@ -41,6 +41,13 @@ $.fn.deserializeJSON = function (json) {
     }
 };
 
+var FileTypeEnum = {
+    LISTING:1,
+    LEAD:2,
+    MEDIA:3,
+    DOCUMENT:4
+};
+
 var ActivityTypeEnum = {
     DEFAULT: 0,
     REASSIGNLEAD: 1,

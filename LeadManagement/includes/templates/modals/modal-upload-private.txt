@@ -7,19 +7,24 @@
             </div>
             <div class="modal-body">
                 <iframe name="upload_target" src="about:blank" style="display:none; height:0px; width:0px; "></iframe>
-                <form class="form-horizontal fill-up separate-sections" method="post" action="{{ServiceUrl}}/upload" target="upload_target" enctype="multipart/form-data" >
+                <form class="form-horizontal fill-up separate-sections"id="frm_activity" method="post" action="{{ServiceUrl}}/uploadprotected" target="upload_target" enctype="multipart/form-data" >
                     <label>Password:</label>
                     <input type="password" name="password" />
                     <div style="padding-top:20px">
                         <input type="file" name="uploadedFile" accept="image/jpg, image/gif, image/png, image/bmp, application/pdf, application/msword" class="uniform uploader"/>
-                        {{#IdListing}}
-							<input type="hidden" name="IdListing" />
-                        {{/IdListing}}
-                        {{#IdLead}}
-							<input type="hidden" name="IdLead" />
-						{{/IdLead}}
-                        <input type="hidden" name="Token" />
-                        <span class="error" style="color:red;" />
+                        <input type="hidden" name="IdSource" />
+                        <input type="hidden" name="IdFileType" />
+						<input type="hidden" name="Token" />
+						
+                        <div class="btn-group clearfix" data-toggle="buttons" style="padding-top:20px">
+                            <label class="btn btn-default">
+                                <input type="radio" name="isPrivate" value="N"> Public
+                            </label>
+                            <label class="btn btn-default">
+                                <input type="radio" name="isPrivate" value="Y"> Private
+                            </label>
+                        </div>
+						<span class="error" style="color:red;" />
                     </div>
                 </form>
             </div>

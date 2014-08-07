@@ -64,32 +64,31 @@ namespace LeadManagement.Includes.ajax
                 case PageAction.GetFileManagerContext:
                     {
                         //TODO: once we need more broad usage we can change the name as well as what we return
-                        //TODO: right now we are using it only in file-manager module only 
+                        //TODO: right now we are using it only in upload-private-manager and upload-manager module only 
                         List<KeyValuePair<string, string>> configurationServiceUrls = curLoginUser.GetConfigurationServiceUrls();
                         string fileServiceUrl = configurationServiceUrls.First(Kvp => Kvp.Key == "FileServiceUrl").Value;
                         var uploadsettings =
                             new
                             {
-                                Token = curLoginUser.Token, 
-                                ServiceUrl = "http://localhost:3000"//fileServiceUrl
+                                Token = curLoginUser.Token,
+                                ServiceUrl = "http://localhost:9011" //fileServiceUrl //
                             };
                         returnValue = LeadManagementHelper.Serialize(uploadsettings);
                         break;
                     }
-                case PageAction.GetUploadedFiles:
+                case PageAction.GetProtectedFiles:
                     {
-
-                        List<UploadedFile> result = curLoginUser.GetUploadedFiles(ActionParameters.GetString("idlisting"), ActionParameters.GetString("IdLead"));
+                        List<ProtectedFile> result = curLoginUser.GetProtectedFiles(ActionParameters.GetString("idsource"), ActionParameters.GetInt("IdFileType"));
                         returnValue = LeadManagementHelper.Serialize(result);
                         break;
                     }
-                case PageAction.GetMedia:
+                case PageAction.GetFiles:
                     {
-                        List<Media> result = curLoginUser.GetMedia();
+                        List<PublicFile> result = curLoginUser.GetFiles(ActionParameters.GetInt("IdFileType"));
                         returnValue = LeadManagementHelper.Serialize(result);
                         break;
                     }
-                
+               
             }
             if (!Response.IsClientConnected) return;
             returnValue = returnValue.Trim();

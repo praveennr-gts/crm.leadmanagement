@@ -131,7 +131,13 @@
                 <span>Templates</span>
             </a>
         </li>
-		
+		<li>
+            <span class="glow"></span>
+            <a data-ref="documentmanager">
+                <i class="icon-copy icon-2x"></i>
+                <span>Documents</span>
+            </a>
+        </li>
     </ul>
 </div>
 

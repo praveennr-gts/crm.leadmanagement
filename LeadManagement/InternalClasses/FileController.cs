@@ -12,31 +12,32 @@ namespace Gabriels.CRM.LeadManagement
     {
         #region Get files
 
-        public static List<UploadedFile> GetUploadedFiles(string IdListing, string IdLead)
+        public static List<ProtectedFile> GetProtectedFiles(string AuthenticationToken, string IdSource, int IdFileType)
         {
             // either one parameter is null - if you pass idlisting the files would be retrieved for idlisting
             // if you pass idlead the files for lead will be retrieved
-            List<UploadedFile> files = new List<UploadedFile>();
+            List<ProtectedFile> files = new List<ProtectedFile>();
           
                 SqlParameter[] parameters = new SqlParameter[]
                                                 {
-                                                   new SqlParameter("@IdListing", IdListing),
-                                                   new SqlParameter("@IdLead", IdLead),
+                                                   new SqlParameter("@AuthenticationToken", AuthenticationToken),
+                                                    new SqlParameter("@IdSource", IdSource),
+                                                   new SqlParameter("@IdFileType", IdFileType),
                                                 };
 
                 try
                 {
-                    DataSet agentFiles = DbHelperSQL.RunProcedure("usp_File_GetFiles", parameters, "Files");
+                    DataSet agentFiles = DbHelperSQL.RunProcedure("usp_File_GetProtectedFiles", parameters, "Files");
                     if (agentFiles != null)
                     {
-                        files.AddRange(from DataRow record in agentFiles.Tables[0].Rows select new UploadedFile(record));
+                        files.AddRange(from DataRow record in agentFiles.Tables[0].Rows select new ProtectedFile(record));
                     }
 
                 }
                 catch (Exception ex)
                 {
                     ExceptionLogger.LogException(
-                        new CRMException(String.Format("GetUploadedFiles Id:{0} IdLead:{1} Error ", IdListing, IdLead), ex));
+                        new CRMException(String.Format("GetProtectedFiles IdSource:{0} IdFileType:{1} Error ", IdSource, IdFileType), ex));
 
                 }
             
@@ -44,37 +45,39 @@ namespace Gabriels.CRM.LeadManagement
 
         }
 
-        public static List<Media> GetMedia(int IdAccount, int IdAccountGroup)
+        public static List<PublicFile> GetFiles(int IdFileType, int IdAccount, int IdAccountGroup)
         {
             // either one parameter is null - if you pass idlisting the files would be retrieved for idlisting
             // if you pass idlead the files for lead will be retrieved
-            List<Media> media = new List<Media>();
+            List<PublicFile> media = new List<PublicFile>();
 
             SqlParameter[] parameters = new SqlParameter[]
                                                 {
+                                                   new SqlParameter("@IdFileType", IdFileType),
                                                    new SqlParameter("@IdAccount", IdAccount),
                                                    new SqlParameter("@IdAccountGroup", IdAccountGroup),
                                                 };
 
             try
             {
-                DataSet mediaFiles = DbHelperSQL.RunProcedure("usp_File_GetMediaFiles", parameters, "Media");
-                if (mediaFiles != null)
+                DataSet publicFiles = DbHelperSQL.RunProcedure("usp_File_GetFiles", parameters, "PublicFiles");
+                if (publicFiles != null)
                 {
-                    media.AddRange(from DataRow record in mediaFiles.Tables[0].Rows select new Media(record));
+                    media.AddRange(from DataRow record in publicFiles.Tables[0].Rows select new PublicFile(record));
                 }
 
             }
             catch (Exception ex)
             {
                 ExceptionLogger.LogException(
-                    new CRMException("GetMedia", ex));
+                    new CRMException("GetFiles", ex));
 
             }
 
             return media;
 
         }
+
         #endregion
 
     }

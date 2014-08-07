@@ -4,20 +4,22 @@ using System.Data;
 namespace Gabriels.CRM.LeadManagement
 {
 
-    public class Media
+    public class PublicFile
     {
 
         #region Fields and Properties
 
-        public int IdMediaFile { get; set; }
+        public int IdFile { get; set; }
+        public string FileName { get; set; }
         public string Url { get; set; }
         public string DateCreated { get; set; }
 
         #endregion
         #region Constructor
-        public Media(DataRow Record)
+        public PublicFile(DataRow Record)
         {
-            IdMediaFile = (Record.Table.Columns.Contains("IdMediaFile")) ? Convert.ToInt32(Record["IdMediaFile"]) : 0;
+            IdFile = (Record.Table.Columns.Contains("IdFile")) ? Convert.ToInt32(Record["IdFile"]) : 0;
+            FileName = (Record.Table.Columns.Contains("FileName")) ? Convert.ToString(Record["FileName"]) : "";
             Url = (Record.Table.Columns.Contains("Url")) ? Convert.ToString(Record["Url"]) : "";
             DateCreated = (Record.Table.Columns.Contains("DateCreated")) ? Convert.ToString(Record["DateCreated"]) : "";
         }

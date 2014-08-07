@@ -1,41 +1,50 @@
 ﻿define(["uimanager", "api"], function (UIManager, api) {
     return function (defaults) {
-        var mediaManagerContext = null;
+        var fileManagerContext = null;
         //TODO: BRIAN - not sure if we need instances of this module if not - better maybe a static class
         //maybe they want later videos as well so, then type can be used ... 
-        var mediaManagerDefaults = $.extend({}, {
+        var fileManagerDefaults = $.extend({}, {
+            IdFileType: null
         }, defaults);
 
-        this.showMediaUpload = function () {
+        this.showFileUpload = function () {
             //TODO: show Media upload modal to test the code ... 
             var modal;
-            var modaldefaults = { uploadedFile: "" };
+            var title = (fileManagerDefaults.IdFileType == FileTypeEnum.DOCUMENT) ? "Upload Document" : "Upload Media";
+            var modaldefaults = { uploadedFile: "", IdFileType: fileManagerDefaults.IdFileType, title: title };
+
             var uploadCallback = function (formData, modalComplete) {
                 modal.find("form")[0].submit();
                 modalComplete({ Status: true }, false);
             };
 
-            if (mediaManagerContext && modal) {
-                modal = UIManager.getModal('modal-upload-media',
-                                                $.extend({}, modaldefaults, mediaManagerContext),
+            if (fileManagerContext && modal) {
+                modal = UIManager.getModal('modal-upload',
+                                                $.extend({}, modaldefaults, fileManagerContext),
                                                 uploadCallback);
                 modal.modal("show");
             } else {
                 api.getFileManagerContext({}, function (result) {
-                    mediaManagerContext = $.extend({}, mediaManagerDefaults, result);
+                    fileManagerContext = $.extend({}, fileManagerDefaults, result);
 
-                    modal = UIManager.loadModal('modal-upload-media',
-                                                { "ServiceUrl": mediaManagerContext.ServiceUrl },
-                                                $.extend({}, modaldefaults, mediaManagerContext),
+                    modal = UIManager.loadModal('modal-upload',
+                                                { title: title, "ServiceUrl": fileManagerContext.ServiceUrl },
+                                                $.extend({}, modaldefaults, fileManagerContext),
                                                 uploadCallback);
 
-                    modal.off(".mediaUpload");
-                    modal.on("change.mediaUpload", "input[type='file']", function (e) {
+                    modal.off(".publicUpload");
+                    modal.on("change.publicUpload", "input[type='file']", function (e) {
                         var types = ['image/jpeg', 'image/jpg', 'image/gif', 'image/png'];
+                        var typesPrompt = "* Only image/jpeg, image/jpg, image/gif, image/png";
+
+                        if (fileManagerDefaults.IdFileType == FileTypeEnum.DOCUMENT) {
+                            types = ['image/jpeg', 'image/jpg', 'image/gif', 'image/png', 'image/bmp', 'application/pdf', 'application/msword'];
+                            typesPrompt = "* Only image/jpeg, image/jpg, image/gif, image/bmp, application/pdf, application/msword files are allowed";
+                        }
                         //TODO: more types? 
                         $.each(e.target.files, function (key, value) {
                             if ($.inArray(value.type, types) == -1) {
-                                modal.find(".error").html("* Only image/jpeg, image/jpg, image/gif, image/png").show();
+                                modal.find(".error").html(typesPrompt).show();
                                 $("input[type = 'file']").val("");
                                 $.uniform.update();
                             } else {
@@ -51,28 +60,30 @@
 
         };
 
-        var getMedia = function (callback) {
-            api.getMedia({}, function (data) {
+        var getFiles = function (callback) {
+            api.getPublicFiles({ IdFileType: fileManagerDefaults.IdFileType }, function (data) {
                 console.log(data);
-
-                //UI ... 
+                if (callback)
+                    callback(data);
             });
         };
 
-        this.getMedia = getMedia;
+        this.getFiles = getFiles;
         //TODO: BRIAN - this is something we need to discuss as we have it two files - i think we need to move it to uimanager 
         //or even global and pass callback to that function....
         window.addEventListener("message", function (event) {
             console.log("in window event listener");
-
+            console.log(event);
             var message = event.data;
             var type = message.type;
-            if (type != "media") return;
+            if (type < 10) return;
 
             if (message.status) {
                 Growl.success({ title: message.title, text: message.text });
-                if (message.refresh)
-                    getMedia();
+                if (message.refresh) {
+                    $("body").trigger("refresh.publicUpload");
+                }
+
             }
             else {
                 console.log(message.error);

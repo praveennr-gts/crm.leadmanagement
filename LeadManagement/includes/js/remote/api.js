@@ -207,13 +207,14 @@ define(['config'], function (config) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/user.aspx", "GetFile", params, callback);
     };
-    api.getUploadedFiles = function (formData, callback) {
+    api.getProtectedFiles = function (formData, callback) {
         var params = $.extend({}, formData);
-        apiRequest("/ajax/user.aspx", "GetUploadedFiles", params, callback);
+        apiRequest("/ajax/user.aspx", "GetProtectedFiles", params, callback);
     };
-    api.getMedia = function (formData, callback) {
+    
+    api.getPublicFiles = function (formData, callback) {
         var params = $.extend({}, formData);
-        apiRequest("/ajax/user.aspx", "GetMedia", params, callback);
+        apiRequest("/ajax/user.aspx", "GetFiles", params, callback);
     };
     api.sendFeedback = function (comments, filedata, callback) {
         apiUpload({ "comments": comments, type: "feedback" }, filedata, callback);

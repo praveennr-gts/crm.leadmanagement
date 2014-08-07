@@ -6,7 +6,7 @@ using System.Data;
 namespace Gabriels.CRM.LeadManagement
 {
 
-    public class UploadedFile
+    public class ProtectedFile
     {
         
         #region Fields and Properties
@@ -16,16 +16,19 @@ namespace Gabriels.CRM.LeadManagement
         public long FileSize { get; set;  }
         public string DateCreated { get; set; }
         public bool PasswordProtected { get; set; }
+        public string Url { get; set; }
+        
 
         #endregion
         #region Constructor
-        public UploadedFile(DataRow Record)
+        public ProtectedFile(DataRow Record)
         {
             IdFile = (Record.Table.Columns.Contains("IdFile")) ? Convert.ToInt32(Record["IdFile"]) : -1;
             FileName = (Record.Table.Columns.Contains("FileName")) ? Convert.ToString(Record["FileName"]) : "";
             FileSize = (Record.Table.Columns.Contains("FileSize")) ? Convert.ToInt64(Record["FileSize"]) : -1;
             DateCreated = (Record.Table.Columns.Contains("DateCreated")) ? Convert.ToString(Record["DateCreated"]) : "";
-            PasswordProtected =  (Record.Table.Columns.Contains("PasswordProtected")) && (Convert.ToString(Record["PasswordProtected"])=="Y" ? true:false);
+            PasswordProtected = (Record.Table.Columns.Contains("PasswordProtection")) && (Convert.ToString(Record["PasswordProtection"]) == "Y" ? true : false);
+            Url = (Record.Table.Columns.Contains("Url")) ? Convert.ToString(Record["Url"]) : "";
         }
         #endregion
     }
