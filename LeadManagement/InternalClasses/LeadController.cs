@@ -134,7 +134,7 @@ namespace Gabriels.CRM.LeadManagement
                                            };
            try
            {
-               DataSet latestLeadCounts = DbHelperSQL.RunProcedure("usp_Reporting_GetLastestLeadCount", parameters, "LatestLeadCounts");
+               DataSet latestLeadCounts = DbHelperSQL.RunProcedure("usp_Report_GetLastestLeadCount", parameters, "LatestLeadCounts");
                if (latestLeadCounts != null)
                {
                    leadcounts.AddRange(from DataRow record in latestLeadCounts.Tables[0].Rows select new KeyValuePair<string, int>(DateTime.Parse(record["ReportDate"].ToString()).ToString("yyyy-MM-dd"), Convert.ToInt32(record["ReportCount"])));
@@ -212,7 +212,7 @@ namespace Gabriels.CRM.LeadManagement
                                            };
            try
            {
-               DataSet leadStatusCount = DbHelperSQL.RunProcedure("usp_Reporting_GetLeadStatusCount", parameters, "LeadStatusCount");
+               DataSet leadStatusCount = DbHelperSQL.RunProcedure("usp_Report_GetLeadStatusCount", parameters, "LeadStatusCount");
                if (leadStatusCount != null)
                {
                    result.AddRange(from DataRow record in leadStatusCount.Tables[0].Rows select (new KeyValuePair<string, int>(Convert.ToString(record["Name"]), Convert.ToInt32(record["CNT"]))));
