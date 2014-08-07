@@ -444,6 +444,65 @@
 
 /* Edit Template */
 #templateDetails input, #templateDetails textarea, #templateDetails select { width: 100%; }
+    
+    /*---- CKeditor Add Media Dialog ----*/
+    .cke_dialog_ui_html i { font-family: FontAwesome; font-size: 15px; }
+
+    /* .media-upload */
+    .cke_dialog_ui_html .media-upload { height: 680px; border-top: 1px solid #ddd; border-bottom: 1px solid #ddd; position: relative; }
+    .cke_dialog_ui_html .media-upload .upload-ui { position: absolute; top: 30%; left: 0; right: 0; }
+    .cke_dialog_ui_html .media-upload .upload-ui > div { width: 200px; margin: 4em auto; }
+    .cke_dialog_ui_html .media-upload .upload-bar { width: 100%; height: 48px; position: relative; overflow: hidden; }
+    .cke_dialog_ui_html .media-upload .upload-bar > input { position: absolute; top: -100px; right: 0; width: 100%; opacity: 0; filter: alpha(opacity: 0); }
+    .cke_dialog_ui_html .media-upload .upload-bar .btn-upload { width: 99%; height: 46px; line-height: 46px; color: #fff; vertical-align: top; text-align: center; font-size: 14px; font-weight: 700; }
+
+    .cke_dialog_ui_html .media-upload .upload-ui .error { color:#B81306; display: block; padding-top: 5px; }
+
+    /* .media-lib */
+    .cke_dialog_ui_html .media-library { border: 1px solid #ddd; }
+    .cke_dialog_ui_html .media-lib { float: left; width: 72%; height: 680px; background-color: #fff; }
+    .cke_dialog_ui_html .media-lib > div { border-right: 1px solid #ddd; text-align: center; }
+    .cke_dialog_ui_html .media-lib > div > i { color: #666; font-size: 20px; }
+    .cke_dialog_ui_html .attachments { height: 680px; overflow-y: auto; }
+    .cke_dialog_ui_html .attachment { position: relative; float: left; width: 120px; margin: 8px; color: #464646; list-style: none; text-align: center; }
+    .cke_dialog_ui_html .attachment-preview { width: 120px; height: 120px; position: relative; -webkit-box-shadow: inset 0 0 15px rgba(0,0,0,.1),inset 0 0 0 1px rgba(0,0,0,.05); box-shadow: inset 0 0 15px rgba(0,0,0,.1),inset 0 0 0 1px rgba(0,0,0,.05); background-color: #eee; cursor: pointer; }
+    .cke_dialog_ui_html .attachment .thumbnail { width: 120px; height: 120px; position: absolute; top: 0; left: 0; margin: 0 auto; overflow: hidden; max-width: 100%; max-height: 100%; }
+    .cke_dialog_ui_html .attachment .thumbnail .centered { width: 100%; height: 100%; transform: translate(50%,50%); -webkit-transform: translate(50%,50%); -ms-transform: translate(50%,50%); } 
+    .cke_dialog_ui_html .attachment .thumbnail img { width: auto; height: 120px; tranform: translate(-50%,-50%); -webkit-transform: translate(-50%,-50%); -ms-transform: translate(-50%,-50%); }
+    .cke_dialog_ui_html .attachment .check { position: absolute; width: 24px; height: 24px; top: -6px; right: -6px; background-color: #1e8cbe; box-shadow: 0 0 0 1px #fff,0 0 0 2px #1e8cbe; -webkit-box-shadow: 0 0 0 1px #fff,0 0 0 2px #1e8cbe; display: none; }
+    .cke_dialog_ui_html .attachment .check i { width: 100%; height: 100%; color: #fff; padding-top: 3px; cursor: pointer; }
+    .cke_dialog_ui_html .attachment.selected { box-shadow: 0 0 0 1px #fff,0 0 0 5px #1e8cbe; -webkit-box-shadow: 0 0 0 1px #fff,0 0 0 5px #1e8cbe; }
+    .cke_dialog_ui_html .attachment.selected .check { display: block; }
+
+    /* .media-selection */
+    .cke_dialog_ui_html .media-selection { padding-left: 6px; }
+    .cke_dialog_ui_html .media-selection.empty { display: none; }
+    .cke_dialog_ui_html .media-selection > div { display: inline-block; float: left; }
+    .cke_dialog_ui_html .media-selection .selection-info { margin-right: 10px; }
+    .cke_dialog_ui_html .media-selection .count { display: block; padding-top: 12px; font-size: 14px; line-height: 20px; font-weight: 700; padding-left: 9px; }
+    .cke_dialog_ui_html .media-selection .clear-selection { display: block; width: 31px;  margin-top: 3px; padding: 1px 8px; color: Red; }
+    .cke_dialog_ui_html .media-selection .clear-selection:hover { color: #fff; background-color: Red; }
+    .cke_dialog_ui_html .selections { display: inline-block; height: 48px; margin-top: 8px; overflow: hidden; vertical-align: top; }
+    .cke_dialog_ui_html .selections .attachment { width: 40px; margin: 5px; }
+    .cke_dialog_ui_html .selections .attachment.selected { box-shadow: 0 0 0 1px #fff,0 0 0 3px #1e8cbe; -webkit-box-shadow: 0 0 0 1px #fff,0 0 0 3px #1e8cbe; }
+    .cke_dialog_ui_html .selections .attachment-preview { width: 40px; height: 40px; }
+    .cke_dialog_ui_html .selections .attachment-preview .thumbnail { width: 40px; height: 40px; }
+    .cke_dialog_ui_html .selections .attachment-preview .thumbnail img { width: auto; height: 40px; }
+
+    /* .media-detail */
+    .cke_dialog_ui_html .media-detail { float: left; width: 28%; height: 680px; overflow-y: auto; background-color: #f3f3f3; }
+    .cke_dialog_ui_html .media-detail > div { padding: 20px 15px; display: none; }
+    .cke_dialog_ui_html .media-detail h3 { font-weight: 700; text-transform: uppercase; color: #666; margin: 8px 0 8px; font-size: 13px; }
+    .cke_dialog_ui_html .media-detail .attachment-info { overflow: hidden; margin-bottom: 16px; padding-bottom: 11px; border-bottom: 1px solid #ddd; color: #666; }
+    .cke_dialog_ui_html .media-detail .attachment-info * { color: #666; }
+    .cke_dialog_ui_html .media-detail .attachment-info .thumbnail { float: left; max-width: 120px; max-height: 120px; margin-top: 5px; margin-bottom: 5px; margin-right: 10px; }
+    .cke_dialog_ui_html .media-detail .attachment-info .thumbnail img { display: block; max-width: 120px; max-height: 120px; margin: 0 auto; }
+    .cke_dialog_ui_html .media-detail .attachment-info .details { float: left; max-width: 100%; }
+    .cke_dialog_ui_html .media-detail .attachment-info .filename { font-weight: 700; color: #464646; word-wrap: break-word; white-space: normal; margin-top: 3px; margin-bottom: 3px; }
+    .cke_dialog_ui_html .media-detail label { display: block; margin: 1px 0; float: left; width: 100%; }
+    .cke_dialog_ui_html .media-detail label span { float: left; min-width: 26%; min-height: 22px; margin-right: 4%; padding-top: 8px; line-height: 16px; text-align: right; font-weight: 400; color: #666; }
+    .cke_dialog_ui_html .media-detail label input { float: left; width: 63%; margin: 1px; padding: 3px 5px; line-height: 16px; }
+    /*---- End CKeditor Add Media Dialog ----*/
 
 
 /* Wizard Modal Overwrite */

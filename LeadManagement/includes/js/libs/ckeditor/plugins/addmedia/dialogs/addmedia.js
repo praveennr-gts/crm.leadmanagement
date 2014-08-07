@@ -1,0 +1,186 @@
+/**
+ * The media dialog definition.
+ *
+ * Created out of the CKEditor Plugin SDK:
+ * http://docs.ckeditor.com/#!/guide/plugin_sdk_sample_1
+ */
+
+// The dialog definition.
+CKEDITOR.dialog.add('mediaDialog', function (editor) {
+    return {
+        title: 'Insert Media',
+        minWidth: 1000,
+        minHeight: 750,
+
+        contents: [
+		    {
+		        id: 'tab-upload',
+		        label: 'Upload Files',
+
+		        elements: [
+				    {
+				        type: 'html',
+				        id: 'upload',
+				        html: '<div><div class="media-uploadui"></div><div class="media-selection empty"><div class="selection-info"><span class="count">0 selected</span><a class="clear-selection">Clear</a></div><div class="selection-view"><ul class="selections clearfix"></ul></div></div></div>',
+				        setup: function () {
+				            var element = this;
+
+				            require(["api"], function (api) {
+				                api.getFileManagerContext({}, function (result) {
+
+				                    var uploadHtml = '<div class="media-upload"><div class="upload-ui"><div><iframe name="upload_target" src="about:blank" style="display:none; height:0px; width:0px; "></iframe><form class="upload-form" method="post" action="' + result.ServiceUrl + '/uploadpublic" target="upload_target" enctype="multipart/form-data" ><div class="upload-bar"><input type="file" name="uploadedFile" accept="image/jpg, image/gif, image/png"/><a class="btn btn-blue btn-upload" href="#">Upload</a></div><input type="hidden" name="IdFileType" value="' + FileTypeEnum.MEDIA + '"/><input type="hidden" name="Token" value="' + result.Token + '" /><span class="error"/></form></div></div></div>';
+
+				                    $('#' + element.domId).find(".media-uploadui").html(uploadHtml);
+
+				                });
+				            });
+				        }
+				    }
+			    ]
+		    },
+
+			{
+			    id: 'tab-lib',
+			    label: 'Media Library',
+			    elements: [
+				    {
+				        type: 'html',
+				        id: 'library',
+				        html: '<div><div class="media-library clearfix"><div class="media-lib"><i class="icon-spinner icon-spin"></i></div><div class="media-detail"><div><h3>Media Details</h3><div class="attachment-info clearfix"></div><form class="attachment-setting clearfix"><label><span>Title</span><input type="text" name="title"></label><label><span>Alt Text</span><input type="text" name="alt"></label><label><span>Width</span><input type="text" name="width"></label><label><span>Height</span><input type="text" name="height"></label></form></div></div></div><div class="media-selection empty clearfix"><div class="selection-info"><span class="count">0 selected</span><a class="clear-selection">Clear</a></div><div class="selection-view"><ul class="selections clearfix"></ul></div></div></div>',
+				        setup: function () {
+				            var element = this;
+
+				            require(["api"], function (api) {
+				                api.getPublicFiles({ IdFileType: FileTypeEnum.MEDIA }, function (result) {
+				                    var imgArr = '<div><ul class="attachments clearfix">';
+
+				                    result.forEach(function (ele, ind) {
+				                        imgArr += '<li class="attachment"><div class="attachment-preview"><div class="thumbnail"><div class="centered"><img src="' + ele.Url + '" data-date="' + ele.DateCreated + '" data-name="' + ele.FileName + '" data-id="' + ele.IdFile + '"></div></div><a class="check" title="Deselect"><i class="icon-ok"></i></a></div></li>';
+				                    });
+				                    imgArr += '</ul></div>';
+
+				                    $('#' + element.domId).find(".media-lib").html(imgArr);
+
+				                    // set up selected image if new image is uploaded
+				                    if (element.getDialog().uploaded == true) {
+				                        $(element.getElement().$).find(".attachments .attachment:last").trigger("click");
+				                        element.getDialog().uploaded = false;
+				                    }
+				                });
+				            });
+				        }
+				    }
+			    ]
+			}
+		],
+
+        onLoad: function () {
+            //console.log(this);
+            var dialog = this;
+            var dom = dialog.getElement().$;
+            var $dom = $(dom);
+
+            dialog.uploaded = false;
+            dialog.setupContent();
+
+            $dom.on("click", ".btn-upload", function () {
+                $dom.find("input[type=file]").trigger("click");
+            });
+
+            $dom.on("change.mediaUpload", "input[type='file']", function (e) {
+                var types = ['image/jpeg', 'image/jpg', 'image/gif', 'image/png'];
+                //TODO: more types? 
+                $.each(e.target.files, function (key, value) {
+                    if ($.inArray(value.type, types) == -1) {
+                        $dom.find(".error").html("* Only image/jpeg, image/jpg, image/gif, image/png").show();
+                        this.val("");
+                    } else {
+                        $dom.find(".error").hide();
+                        $dom.find(".upload-form").submit();
+                    }
+                });
+            });
+
+            $dom.on("click", ".attachment", function () {
+                $dom.find(".attachment").removeClass("selected");
+                $(this).addClass("selected");
+
+                //show div.media-selection
+                var count = $dom.find(".selected").length;
+                $dom.find(".selection-info").find(".count").html(count + " selected");
+                $dom.find(".selections").empty();
+                $dom.find(".media-selection").removeClass("empty");
+                $(this).clone().find(".check").remove().end().appendTo($dom.find(".selections"));
+
+                //show div.media-detail
+                var url = $(this).find("img").attr("src");
+                var date = $(this).find("img").data("date");
+                var name = $(this).find("img").data("name");
+                var element = '<div class="thumbnail"><img src="' + url + '"></div><div class="details"><div class="filename">' + name + '</div><div class="uploaded">' + date + '</div></div>';
+                $dom.find(".attachment-info").html(element);
+                $dom.find(".media-detail").find("form").find("input").val("");
+                $dom.find(".media-detail").find("form").find("input[name=title]").val(name);
+                $dom.find(".media-detail > div").show();
+            });
+
+            $dom.on("mouseover", ".check", function () {
+                if ($(this).find("i").hasClass("icon-ok")) $(this).find("i").removeClass("icon-ok").addClass("icon-minus");
+            }).on("mouseout", ".check", function () {
+                if ($(this).find("i").hasClass("icon-minus")) $(this).find("i").removeClass("icon-minus").addClass("icon-ok");
+            }).on("click", ".check", function (e) {
+                e.stopPropagation();
+
+                $(this).closest("li").removeClass("selected");
+                $(this).find("i").removeClass("icon-minus").addClass("icon-ok");
+
+                $dom.find(".selection-info").find(".count").html("0 selected");
+                $dom.find(".selections").empty();
+                $dom.find(".media-selection").addClass("empty");
+
+                $dom.find(".attachment-info").empty();
+                $dom.find(".media-detail > div").hide();
+            });
+
+            $dom.on("click", ".clear-selection", function () {
+                $dom.find(".attachments").find(".selected").find(".check").trigger("click");
+            });
+
+            window.addEventListener("message", function (event) {
+                var message = event.data;
+                var type = message.type;
+                if (type < 10) return;
+
+                if (message.status) {
+                    dialog.uploaded = true;
+                    dialog.selectPage("tab-lib");
+                    dialog.setupContent();
+                }
+                else {
+                    $dom.find(".upload-bar").append("<span class='error'>" + message.error + "</span>");
+                }
+
+            });
+
+        },
+
+        onShow: function () {
+            this.selectPage("tab-lib");
+        },
+
+        onOk: function () {
+            var dom = this.getElement().$;
+            var $dom = $(dom);
+            var image = editor.document.createElement('img');
+            var url = $dom.find(".attachment.selected").find("img").attr("src");
+            var form = $dom.find(".attachment-setting").serializeArray();
+
+            form.forEach(function (ele, ind) {
+                if (ele.value !== "") image.setAttribute(ele.name, ele.value);
+            });
+
+            image.setAttribute("src", url);
+
+            editor.insertElement(image);
+        }
+    };
+});

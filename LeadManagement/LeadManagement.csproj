@@ -224,6 +224,9 @@
     <Content Include="Includes\js\libs\ckeditor\plugins\about\dialogs\about.js" />
     <Content Include="Includes\js\libs\ckeditor\plugins\about\dialogs\hidpi\logo_ckeditor.png" />
     <Content Include="Includes\js\libs\ckeditor\plugins\about\dialogs\logo_ckeditor.png" />
+    <Content Include="Includes\js\libs\ckeditor\plugins\addmedia\dialogs\addmedia.js" />
+    <Content Include="Includes\js\libs\ckeditor\plugins\addmedia\icons\addmedia.png" />
+    <Content Include="Includes\js\libs\ckeditor\plugins\addmedia\plugin.js" />
     <Content Include="Includes\js\libs\ckeditor\plugins\clipboard\dialogs\paste.js" />
     <Content Include="Includes\js\libs\ckeditor\plugins\dialog\dialogDefinition.js" />
     <Content Include="Includes\js\libs\ckeditor\plugins\divarea\plugin.js" />
@@ -394,6 +397,7 @@
     <Content Include="Includes\templates\misc\leadstatuscount.txt" />
     <Content Include="Includes\templates\misc\confirmselected.txt" />
     <Content Include="Includes\templates\contactmanager.txt" />
+    <Content Include="Includes\templates\modals\modal-filter-lead.txt" />
     <Content Include="Includes\templates\modals\modal-import-leads.txt" />
     <Content Include="Includes\templates\modals\modal-showing-instruct.txt" />
     <Content Include="Includes\templates\modals\modal-showing.txt" />
