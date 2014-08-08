@@ -8,7 +8,7 @@
 // The dialog definition.
 CKEDITOR.dialog.add('mediaDialog', function (editor) {
     return {
-        title: 'Insert Media',
+        title: 'Add Media',
         minWidth: 1000,
         minHeight: 750,
 
