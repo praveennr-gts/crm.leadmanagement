@@ -17,7 +17,7 @@ namespace Gabriels.CRM.LeadManagement
         {
             try
             {
-                return Convert.ToInt32(parameters[Key.ToLower()]);;
+                return Convert.ToInt32(parameters[Key.ToLower()]);
             }
             catch (Exception ex)
             {
@@ -53,10 +53,12 @@ namespace Gabriels.CRM.LeadManagement
                 parameters.Add(key.ToLower(), temp[key]);
             }
         }
-      
+        public object GetObject (string Key)
+        {
+            return parameters[Key.ToLower()];
+        }
 
-     
-       
+
 
     }
 }

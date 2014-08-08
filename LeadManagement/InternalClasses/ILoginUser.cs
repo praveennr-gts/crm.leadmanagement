@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections;
 using System.Collections.Generic;
 
 namespace Gabriels.CRM.LeadManagement
@@ -71,5 +72,11 @@ namespace Gabriels.CRM.LeadManagement
         List<KeyValuePair<string, string>> GetConfigurationServiceUrls();
 
         List<UploadedFile> GetFiles(int IdFileType);
+
+        //List<KeyValuePair<string, int>> GetReports();
+        List<ReportConfig> GetReports();
+        ReportConfig GetReportConfigById(int IdReport);
+
+       
     }
 }

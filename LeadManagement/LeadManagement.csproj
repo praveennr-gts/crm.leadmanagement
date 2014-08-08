@@ -79,6 +79,7 @@
     <Content Include="ajax\misc.aspx" />
     <Content Include="ajax\mobile.aspx" />
     <Content Include="ajax\notifications.aspx" />
+    <Content Include="ajax\reports.aspx" />
     <Content Include="ajax\stats.aspx" />
     <Content Include="ajax\subscribe.aspx" />
     <Content Include="ajax\templates.aspx" />
@@ -342,6 +343,7 @@
     <Content Include="Includes\js\views\contactmanagerview.js" />
     <Content Include="Includes\js\views\documentmanagerview.js" />
     <Content Include="Includes\js\views\listingdetailview.js" />
+    <Content Include="Includes\js\views\reportmanagerview.js" />
     <Content Include="Includes\js\views\templatedetailview.js" />
     <Content Include="Includes\js\views\customerdetailview.js" />
     <Content Include="Includes\js\views\customermanagerview.js" />
@@ -428,6 +430,7 @@
     <Content Include="Includes\templates\modals\wizard-drip-email.txt" />
     <Content Include="Includes\templates\modals\wizard-filter-listings.txt" />
     <Content Include="Includes\templates\modals\wizard-listing-picker.txt" />
+    <Content Include="Includes\templates\reportmanager.txt" />
     <Content Include="Includes\templates\signup.txt" />
     <Content Include="Includes\templates\templatedetail.txt" />
     <Content Include="Includes\templates\templatemanager.txt" />
@@ -468,6 +471,10 @@
       <DependentUpon>notifications.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
     </Compile>
+    <Compile Include="ajax\reports.aspx.cs">
+      <DependentUpon>reports.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
     <Compile Include="ajax\subscribe.aspx.cs">
       <DependentUpon>subscribe.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
@@ -497,6 +504,8 @@
     <Compile Include="InternalClasses\FileController.cs" />
     <Compile Include="InternalClasses\MyPortfolioUser.cs" />
     <Compile Include="InternalClasses\NotificationController.cs" />
+    <Compile Include="InternalClasses\ReportController.cs" />
+    <Compile Include="InternalClasses\ReportData.cs" />
     <Compile Include="InternalClasses\UploadedProtectedFile.cs" />
     <Compile Include="InternalClasses\UploadedFile.cs" />
     <Compile Include="InternalClasses\ShowingsInstructions.cs" />

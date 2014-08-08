@@ -39,6 +39,7 @@ namespace LeadManagement.Includes.ajax
                
                 case PageAction.AddTemplate:
                 case PageAction.UpdateTemplate:
+                case PageAction.DeleteTemplate:    
                 {
 
                         if (Action == PageAction.AddTemplate || ActionParameters.GetInt("IdEmailTemplate") > 0)

@@ -128,7 +128,9 @@
         GetTags,
         GetFileManagerContext,
         GetProtectedFiles,
-        GetFiles
+        GetFiles,
+        DeleteTemplate,
+        RunReport
     }
 
     public enum ActivityType

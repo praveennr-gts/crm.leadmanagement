@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Data;
 using System.Data.SqlClient;
@@ -235,11 +236,24 @@ namespace Gabriels.CRM.LeadManagement
         {
             return FileController.GetFiles(IdFileType,this.IdAccount, this.IdAccountGroup);
         }
+
+        //public List<KeyValuePair<string, int>> GetReports()
+        //{
+        //   return ReportController.GetReports(this.IdAccount, this.IdAccountGroup);
+        //}
+        public List<ReportConfig> GetReports()
+        {
+            return ReportController.GetReports(this.IdAccount, this.IdAccountGroup);
+        }
+
+        public ReportConfig GetReportConfigById(int IdReport)
+        {
+            return ReportController.GetReportConfigById(IdReport);
+        }
         public List<UploadedProtectedFile> GetProtectedFiles(string IdSource, int IdFileType)
         {
             return FileController.GetProtectedFiles(this.Token , IdSource, IdFileType);
         }
-       
         public List<CSVAgentInfo> GetFitleredAgents(string Filters)
         {
             return ListingController.GetFitleredAgents(Website, Filters);
@@ -707,7 +721,7 @@ namespace Gabriels.CRM.LeadManagement
                                                                     Parameters.GetString("Body"));
                         return new ProcessActionResult { Status = (idEmailTemlate > 0), Message = (status) ? "New template has been created" : "Error creating template", Data = new { IdEmailTemplate = idEmailTemlate } };
                     #endregion
-                    #region Case AddTemplate
+                    #region Case UpdateTemplate
                     case PageAction.UpdateTemplate:
                         status = TemplateController.UpdateTemplate(Parameters.GetInt("IdEmailTemplate"),
                                                                    (Parameters.Exists("Name")
@@ -727,6 +741,13 @@ namespace Gabriels.CRM.LeadManagement
                                                                         : null));
 
                         return new ProcessActionResult { Status = status, Message = (status) ? "Success updating template" : "Error updating template" };
+                    #endregion
+                    #region Case DeleteTemplate
+                    case PageAction.DeleteTemplate:
+
+                        status = TemplateController.DeleteTemplate(Parameters.GetInt("IdEmailTemplate"));
+                        return new ProcessActionResult { Status = status, Message = (status) ? "Template has been deleted" : "Error deleting Template" };
+
                     #endregion
                     #region UpdateLeadRouting
                     case PageAction.UpdateLeadRouting:
@@ -829,7 +850,28 @@ namespace Gabriels.CRM.LeadManagement
                         return new ProcessActionResult { Status = status, Message = (status) ? "Success adding showing" : "Error adding showing" };
 
                     #endregion
-                    #region Case GetFile
+                    #region RunReport
+                        case PageAction.RunReport:
+                        ReportConfig config = ReportController.GetReportConfigById(Parameters.GetInt("IdReport"));
+                        if(config.IdReport > 0)
+                        {
+                            string procedure = config.StoredProcedureName;
+                            List<SqlParameter> sqlParams = new List<SqlParameter>();
+                            string[] prm =
+                                config.StoredProcedureParams.Where(S => (S != "IdAccount" || S != "IdAccountGroup" || S != "IdUser")).
+                                    ToArray();
+                            sqlParams.AddRange(from param in prm
+                                               select new SqlParameter(param, Parameters.GetObject(param)));
+                            sqlParams.Add(new SqlParameter("IdAccount", this.IdAccount));
+                            sqlParams.Add(new SqlParameter("IdAccountGroup", this.IdAccountGroup));
+                            sqlParams.Add(new SqlParameter("IdUser", (this.UserType == UserType.Agent)?this.IdUser:null));
+                            ReportData rd = ReportController.RunReport(procedure, sqlParams);
+                            if(rd.DataRows.Count>0)
+                            {
+                                return new ProcessActionResult { Data = rd, Message = "", Status = true };
+                            }
+                        }
+                        return new ProcessActionResult{Data=null, Message="No Report", Status=false};
                     #endregion
                 }
 

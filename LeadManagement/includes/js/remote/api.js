@@ -17,6 +17,16 @@ define(['config'], function (config) {
     api.getViewCache = function (key) {
         return cache[key];
     };
+    //reports
+    api.getReports = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/reports.aspx", "ViewAll", params, callback);
+    };
+    api.runReport = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/reports.aspx", "RunReport", params, callback);
+    };
+    //end reports
     //listing details showings and instructions
     api.getInstructions = function (formData, callback) {
         console.log("in get instructions");
@@ -211,7 +221,7 @@ define(['config'], function (config) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/user.aspx", "GetProtectedFiles", params, callback);
     };
-    
+
     api.getPublicFiles = function (formData, callback) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/user.aspx", "GetFiles", params, callback);
@@ -303,6 +313,10 @@ define(['config'], function (config) {
     api.updateTemplate = function (formData, callback) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/templates.aspx", "UpdateTemplate", params, callback);
+    };
+    api.deleteTemplate = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/templates.aspx", "DeleteTemplate", params, callback);
     };
     //--end templates--
     api.getCampaignEmails = function (formData, callback) {

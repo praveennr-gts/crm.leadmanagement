@@ -17,10 +17,21 @@
         },
 
         events: {
-            "click .btn-submit": "updateTemplate",
-            "click .btn-preview": "previewTemplate"
+            "click .btn-update": "updateTemplate",
+            "click .btn-preview": "previewTemplate",
+            "click .btn-delete": "deleteTemplate"
         },
+        deleteTemplate: function () {
+            api.deleteTemplate({ IdEmailTemplate: this.id }, function (result) {
+                //redirect to template manager if success
+                console.log(result);
+                if (result.Status) {
+                    console.log("redirecting");
+                    setTimeout(function () { UIManager.navigateTo("templatemanager"); }, 500);
+                }
+            });
 
+        },
         renderBrowser: function (options) {
             this.$el.html(UIManager.getTemplate({ template: "templatedetail", data: options }));
 

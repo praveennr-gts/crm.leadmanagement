@@ -37,6 +37,7 @@
 
 <div class="container padded">
     <div class="row">
+        
         <div class="col-lg-12">
             <form id="templateDetails">
 
@@ -89,7 +90,8 @@
                     <div class="col-lg-12">
                         <div class="form-group">
                             <button type="button" class="btn btn-default btn-preview">Preview</button>
-                            <button type="button" class="btn btn-blue btn-submit">Update</button>
+                            <button type="button" class="btn btn-blue btn-submit btn-update">Update</button>
+							<button type="button" class="btn btn-red btn-submit btn-delete"  >Delete</button>
                         </div>
                     </div>
                 </div>

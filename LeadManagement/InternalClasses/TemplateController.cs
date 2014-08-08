@@ -135,6 +135,26 @@ namespace Gabriels.CRM.LeadManagement
             return false;
         }
         #endregion
-      
+
+        #region Delete Template
+        public static bool DeleteTemplate(int IdEmailTemplate)
+        {
+            SqlParameter[] parameters = new SqlParameter[]
+                                        {
+                                            new SqlParameter("@IdEmailTemplate", IdEmailTemplate)};
+            try
+            {
+                int rowsAffected = 0;
+                DbHelperSQL.RunProcedure("usp_CRM_DeleteEmailTemplate", parameters, out rowsAffected);
+                return (rowsAffected > 0);
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("Delete Template {0} ", IdEmailTemplate), ex));
+            }
+            return false;
+            
+        }
+        #endregion
     }
 }
