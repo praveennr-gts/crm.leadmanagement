@@ -450,13 +450,17 @@
 
     /* .media-upload */
     .cke_dialog_ui_html .media-upload { height: 680px; border-top: 1px solid #ddd; border-bottom: 1px solid #ddd; position: relative; }
-    .cke_dialog_ui_html .media-upload .upload-ui { position: absolute; top: 30%; left: 0; right: 0; }
-    .cke_dialog_ui_html .media-upload .upload-ui > div { width: 200px; margin: 4em auto; }
+    .cke_dialog_ui_html .media-upload .upload-ui { position: absolute; top: 25%; left: 0; right: 0; }
+    .cke_dialog_ui_html .media-upload .upload-ui > h3 { font-size: 20px; line-height: 28px; color: #444; font-weight: 400; margin-top: 4em; margin-bottom: 1em; text-align: center; }
+    .cke_dialog_ui_html .media-upload .upload-ui > p { font-size: 12px; color: #222; margin-top: 1em; margin-bottom: 4em; text-align: center; }
+    .cke_dialog_ui_html .media-upload .upload-ui > div { width: 200px; margin: 0 auto; }
     .cke_dialog_ui_html .media-upload .upload-bar { width: 100%; height: 48px; position: relative; overflow: hidden; }
     .cke_dialog_ui_html .media-upload .upload-bar > input { position: absolute; top: -100px; right: 0; width: 100%; opacity: 0; filter: alpha(opacity: 0); }
-    .cke_dialog_ui_html .media-upload .upload-bar .btn-upload { width: 99%; height: 46px; line-height: 46px; color: #000; vertical-align: top; text-align: center; font-size: 14px; font-weight: 700; }
-
+    .cke_dialog_ui_html .media-upload .upload-bar .btn-upload { width: 99%; height: 46px; line-height: 46px; color: #444; vertical-align: top; text-align: center; font-size: 14px; font-weight: 600; }
     .cke_dialog_ui_html .media-upload .upload-ui .error { color:#B81306; display: block; padding-top: 5px; }
+    
+    .cke_dialog .dropover { width: 100%; height: 100%; position: absolute; top: 0; left: 0; z-index: 10011; background-color: rgba(30, 140, 190, 0.95); }
+    .cke_dialog .dropover > p { position: relative; top: 42%; text-align: center; font-size: 36px; color: #fff; }
 
     /* .media-lib */
     .cke_dialog_ui_html .media-library { border: 1px solid #ddd; }

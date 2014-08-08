@@ -28,7 +28,7 @@ CKEDITOR.dialog.add('mediaDialog', function (editor) {
 				            require(["api"], function (api) {
 				                api.getFileManagerContext({}, function (result) {
 
-				                    var uploadHtml = '<div class="media-upload"><div class="upload-ui"><div><iframe name="upload_target" src="about:blank" style="display:none; height:0px; width:0px; "></iframe><form class="upload-form" method="post" action="' + result.ServiceUrl + '/uploadpublic" target="upload_target" enctype="multipart/form-data" ><div class="upload-bar"><input type="file" name="uploadedFile" accept="image/jpeg, image/jpg, image/gif, image/png"/><a class="btn btn-default btn-upload" href="#">Upload</a></div><input type="hidden" name="IdFileType" value="' + FileTypeEnum.MEDIA + '"/><input type="hidden" name="Token" value="' + result.Token + '" /><span class="error"></span></form></div></div></div>';
+				                    var uploadHtml = '<div class="media-upload"><div class="upload-ui"><h3>Drop files anywhere to upload</h3><div><iframe name="upload_target" src="about:blank" style="display:none; height:0px; width:0px; "></iframe><form class="upload-form" method="post" action="' + result.ServiceUrl + '/uploadpublic" target="upload_target" enctype="multipart/form-data" ><div class="upload-bar"><input type="file" name="uploadedFile" accept="image/jpeg, image/jpg, image/gif, image/png"/><a class="btn btn-default btn-upload" href="#">Select Files</a></div><input type="hidden" name="IdFileType" value="' + FileTypeEnum.MEDIA + '"/><input type="hidden" name="Token" value="' + result.Token + '" /><span class="error"></span></form></div><p>Maximum upload file size: 5MB.</p></div></div>';
 
 				                    $('#' + element.domId).find(".media-uploadui").html(uploadHtml);
 
@@ -83,8 +83,9 @@ CKEDITOR.dialog.add('mediaDialog', function (editor) {
             dialog.uploaded = false;
             dialog.setupContent();
 
-            $dom.on("click", ".btn-upload", function () {
+            $dom.on("click", ".btn-upload", function (e) {
                 $dom.find("input[type=file]").trigger("click");
+                e.preventDefault(); // prevent navigation to "#"
             });
 
             $dom.on("change.mediaUpload", "input[type='file']", function (e) {
@@ -144,6 +145,59 @@ CKEDITOR.dialog.add('mediaDialog', function (editor) {
             $dom.on("click", ".clear-selection", function () {
                 $dom.find(".attachments").find(".selected").find(".check").trigger("click");
             });
+
+            /* file drag & drop */
+            dom.addEventListener("dragenter", function (e) {
+                e.stopPropagation();
+                e.preventDefault();
+                if ($dom.find(".dropover").length == 0) $dom.find("table.cke_dialog").append('<div class="dropover"><p>Drop files to upload</p></div>');
+            }, false);
+
+            dom.addEventListener("dragover", function (e) {
+                e.stopPropagation();
+                e.preventDefault();
+                if ($dom.find(".dropover").length == 0) $dom.find("table.cke_dialog").append('<div class="dropover"><p>Drop files to upload</p></div>');
+            }, false);
+
+            document.addEventListener("dragleave", function (e) {
+                if (e.target.className == "dropover") {
+                    e.stopPropagation();
+                    e.preventDefault();
+                    $dom.find(".dropover").remove();
+                }
+            }, false);
+
+            dom.addEventListener("drop", function (e) {
+                e.stopPropagation();
+                e.preventDefault();
+                $dom.find(".dropover").remove();
+                $dom.find(".error").hide();
+
+                // Menaully submit the form with file object attached
+                var files = e.dataTransfer.files;
+                var uri = $dom.find(".upload-form").attr("action");
+                var token = $dom.find("input[name=Token]").val();
+                var type = $dom.find("input[name=IdFileType]").val();
+                var xhr = new XMLHttpRequest();
+                var fd = new FormData();
+
+                xhr.open("POST", uri, true);
+                xhr.onreadystatechange = function () {
+                    if (xhr.readyState == 4 && xhr.status == 200) {
+                        $dom.find(".error").html(xhr.responseText);
+                    } else {
+                        dialog.uploaded = true;
+                        dialog.selectPage("tab-lib");
+                        dialog.setupContent();
+                    }
+                };
+
+                fd.append("Token", token);
+                fd.append("IdFileType", type);
+                fd.append('uploadedFile', files[0]);
+                xhr.send(fd);
+
+            }, false);
 
             window.addEventListener("message", function (event) {
                 var message = event.data;
