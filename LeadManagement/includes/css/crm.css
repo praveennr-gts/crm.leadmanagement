@@ -454,7 +454,7 @@
     .cke_dialog_ui_html .media-upload .upload-ui > div { width: 200px; margin: 4em auto; }
     .cke_dialog_ui_html .media-upload .upload-bar { width: 100%; height: 48px; position: relative; overflow: hidden; }
     .cke_dialog_ui_html .media-upload .upload-bar > input { position: absolute; top: -100px; right: 0; width: 100%; opacity: 0; filter: alpha(opacity: 0); }
-    .cke_dialog_ui_html .media-upload .upload-bar .btn-upload { width: 99%; height: 46px; line-height: 46px; color: #fff; vertical-align: top; text-align: center; font-size: 14px; font-weight: 700; }
+    .cke_dialog_ui_html .media-upload .upload-bar .btn-upload { width: 99%; height: 46px; line-height: 46px; color: #000; vertical-align: top; text-align: center; font-size: 14px; font-weight: 600; }
 
     .cke_dialog_ui_html .media-upload .upload-ui .error { color:#B81306; display: block; padding-top: 5px; }
 

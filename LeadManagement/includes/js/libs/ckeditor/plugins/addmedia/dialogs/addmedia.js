@@ -28,7 +28,7 @@ CKEDITOR.dialog.add('mediaDialog', function (editor) {
 				            require(["api"], function (api) {
 				                api.getFileManagerContext({}, function (result) {
 
-				                    var uploadHtml = '<div class="media-upload"><div class="upload-ui"><div><iframe name="upload_target" src="about:blank" style="display:none; height:0px; width:0px; "></iframe><form class="upload-form" method="post" action="' + result.ServiceUrl + '/uploadpublic" target="upload_target" enctype="multipart/form-data" ><div class="upload-bar"><input type="file" name="uploadedFile" accept="image/jpg, image/gif, image/png"/><a class="btn btn-blue btn-upload" href="#">Upload</a></div><input type="hidden" name="IdFileType" value="' + FileTypeEnum.MEDIA + '"/><input type="hidden" name="Token" value="' + result.Token + '" /><span class="error"/></form></div></div></div>';
+				                    var uploadHtml = '<div class="media-upload"><div class="upload-ui"><div><iframe name="upload_target" src="about:blank" style="display:none; height:0px; width:0px; "></iframe><form class="upload-form" method="post" action="' + result.ServiceUrl + '/uploadpublic" target="upload_target" enctype="multipart/form-data" ><div class="upload-bar"><input type="file" name="uploadedFile" accept="image/jpg, image/gif, image/png"/><a class="btn btn-default btn-upload" href="#">Upload</a></div><input type="hidden" name="IdFileType" value="' + FileTypeEnum.MEDIA + '"/><input type="hidden" name="Token" value="' + result.Token + '" /><span class="error"/></form></div></div></div>';
 
 				                    $('#' + element.domId).find(".media-uploadui").html(uploadHtml);
 
