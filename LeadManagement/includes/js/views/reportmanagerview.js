@@ -4,8 +4,6 @@
 
         initialize: function (options) {
             this.render(options);
-
-
         },
 
         render: function (options) {
@@ -20,101 +18,98 @@
         events: {
             "click .btn-report": "runReport"
         },
+
         runReport: function (e) {
-            var data = $.extend({}, { IdReport: api.getViewCache("IdReport") }, $("#frmConfig").serializeObject());
+            var data = $.extend({}, { IdReport: api.getViewCache("IdReport") }, $("#reportConfig > form").serializeObject());
+
             api.runReport(data, function (result) {
-                var showImg = false;
-                var columns = result.Data.Columns.map(function (ele) {
-                    if (ele.indexOf("ListingPropertyThumbnail") > -1) {
-                        return { "data": ele, "title": "" };
-                    } else {
-                        return { "data": ele, "title": ele };
+                var data = {};
+                data.columns = result.Data.Columns.map(function (ele) {
+                    return { "column": ele };
+                });
+                //console.log(data);
+                var template = $("#tpl_report").text();
+                var html = Mustache.render(template, data);
+                var rows = "";
+
+                result.Data.DataRows.forEach(function (ele, ind) {
+                    rows += "<tr>";
+
+                    for (var i = 0; i < result.Data.Columns.length; i++) {
+                        if (result.Data.Columns[i] == "ListingPropertyThumbnail") rows += "<td><img src='" + ele[result.Data.Columns[i]] + "' class='thumb'/></td>";
+                        else rows += "<td>" + ele[result.Data.Columns[i]] + "</td>";
                     }
+
+                    rows += "</tr>";
                 });
 
-                var rows = result.Data.DataRows.map(function (ele) {
-                    
-                    //how to make it more robust - not to use the full property name? 
-                    return $.extend({ }, ele, { "ListingPropertyThumbnail": "<img src='" + ele["ListingPropertyThumbnail"] + "' class='thumb'>" });
-                });
-                
-                $("#reportData").empty();
-                $("#reportData").append('<table/>');   //add a class name here maybe the one that corresponds to the report procedure name?
+                $("#reportData").html(html).find("tbody").append(rows);
 
-                $("#reportData table").dataTable({
-                    "data": rows,
-                    "columns": columns
-                });
             });
 
             e.preventDefault();
             return false;
         },
-        loadReportSelect: function () {
-            api.getReports({}, function (reports) {
-                api.setViewCache("reports", reports);
-                var data = [];
-                data.push({ "id": "", "text": "" });
 
-                console.log(reports);
-                for (var i = 0; i < reports.length; i++) {
-                    data.push({ id: reports[i].IdReport, text: reports[i].ReportName });
-                }
-                $("#reportList").find("#Reports > input").select2({ data: data });
-
-            });
-        },
         renderMobile: function (options) {
             //TODO
         },
 
         renderBrowser: function (options) {
+            var $el = this.$el;
+            var startDate = getTodayDate("yyyy-mm-dd");
 
-            this.$el.html(UIManager.getTemplate({ template: "reportmanager", data: options }));
-            $("#reportList").append('<div id="Reports" class="clearfix"><label>Reports:</label><input type="hidden"/></div>');
-
-            this.loadReportSelect();
+            api.getReports({}, function (reports) {
+                api.setViewCache("reports", reports);
+                var data = $.extend({}, options, { reports: reports });
+                $el.html(UIManager.getTemplate({ template: "reportmanager", data: data }));
+            });
 
             UIManager.formatView(this);
 
-            $("#Reports").on('change', 'input', function (e) {
-                //$(this).select2("data").id same as e.val
-                if (e.val != 0) {
-                    var idreport = e.val;
+            $("body").on('click', '.report-name', function () {
+                var idreport = $(this).data("value");
+                $("#reportList").find("a").removeClass("active");
+                $("#reportData > table").remove();
+
+                if (idreport !== 0) {
                     api.setViewCache("IdReport", idreport);
-                    //get the report config from api.getViewCache("reports")
+
                     var reportConfig = api.getViewCache("reports").filter(function (report) {
                         return report.IdReport == idreport;
                     });
-                    console.log(reportConfig);
                     var data = {};
+
                     if (reportConfig.length > 0) {
-
                         $.each(reportConfig[0].StoredProcedureParams, function (ind, ele) {
-                            //console.log(ele);
-
                             data[ele] = true;
-
-
                         });
-                        console.log(data);
+                        //console.log(data);
                         var template = $("#tpl_config").text();
                         var html = Mustache.render(template, data);
-                        console.log(html);
                         $("#reportConfig").html(html);
+
+                        $(".form_datetime").datetimepicker({
+                            format: "m/d/yyyy",
+                            autoclose: true,
+                            startView: "month",
+                            minView: "month",
+                            maxView: "month",
+                            todayBtn: true,
+                            minuteStep: 15,
+                            startDate: startDate,
+                            pickerPosition: "bottom-left"
+                        });
                     }
+                    $(this).addClass("active");
 
                 } else {
-                    //lets clear the content of div...
                     $("#reportConfig").html("");
                     api.setViewCache("IdReport", null);
+                    $("#reportData").html("");
                 }
 
             });
-
-
-
-
 
         }
 

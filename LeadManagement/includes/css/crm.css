@@ -440,6 +440,16 @@
 #showScheduled > label { float: left; margin-right: 10px; } 
 
 
+/* Reports Result */
+#reportList ul li { list-style-type: none; padding-bottom: 5px; }
+#reportList ul li a.active { color: #337ca1; font-weight: 600; }
+#reportList ul li a.active::after { content: ""; display: inline-block; margin-left: 5px; position: relative; top: 1px; width: 0; height: 0; border-width: 5px; border-style: solid; border-color: transparent; cursor: pointer; border-left-color: #337ca1; border-right-width: 0; }
+
+#reportConfig form label { margin-right: 10px; }
+#reportConfig form label > input { margin-left: 7px; }
+
+
+
 /* Templates */
 #myTemplates .table-header > div { float: left; height: 33px; line-height: 33px; margin-right: 20px; }
 #myTemplates .btn-green, #myTemplates .btn-blue { padding: 4px 7px; } 
