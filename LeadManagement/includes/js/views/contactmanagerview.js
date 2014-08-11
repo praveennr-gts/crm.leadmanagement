@@ -549,15 +549,19 @@
                         if (!data.Status) {
                             if (data.Message == "ValidationError") {
                                 var errorlog = "* There were problems converting following lines";
-                                modal.find(".error").html(errorlog).show();
+                                modal.find(".status").html(errorlog).css("color","red").show();
                                 $.each(data.Data, function (ind, kvp) {
-                                    $("<div/>").html("Line:[" + kvp.Key + "] Data:" + kvp.Value).appendTo(modal.find(".error"));
+                                    $("<div/>").html("Line:[" + kvp.Key + "] Data:" + kvp.Value).appendTo(modal.find(".status"));
                                 });
                             } else {
                                 modalComplete(data);
                             }
                         } else {
-                            modalComplete(data);
+                            //modalComplete(data);
+                            console.log(data);
+                            $("<div/>").html(data.Data.count + " new contac(s) has been created").appendTo(modal.find(".status"));
+                            $("<div/>").html(data.Data.duplicates + " duplicates found.").appendTo(modal.find(".status"));
+                            modal.find(".status").css("color","green").show();
                             myTable.ajax.reload();
                         }
 
@@ -729,7 +733,7 @@
         initGroups: function () {
             api.getContactGroups({}, function (data) {
                 $(".modal[data-type='contact']").remove();
-
+                console.log(data);
                 UIManager.loadModal('modal-contact', { "title": "Add Contact", "contactgroup": data });
                 UIManager.loadModal('modal-upload-contacts', { "contactgroup": data });
                 $("#contactGroups").find(".btn-group").empty();
