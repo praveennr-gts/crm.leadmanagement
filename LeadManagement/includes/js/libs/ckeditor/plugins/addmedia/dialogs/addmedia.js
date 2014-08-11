@@ -1,5 +1,5 @@
 /**
- * The media dialog definition.
+ * The media dialog definition by Yan Zhang.
  *
  * Created out of the CKEditor Plugin SDK:
  * http://docs.ckeditor.com/#!/guide/plugin_sdk_sample_1

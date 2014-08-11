@@ -1,5 +1,5 @@
 /**
- * Plugin for inserting media element into CKEditor editing area.
+ * Plugin for inserting media element into CKEditor editing area by Yan Zhang.
  *
  * Created out of the CKEditor Plugin SDK:
  * http://docs.ckeditor.com/#!/guide/plugin_sdk_sample_1
