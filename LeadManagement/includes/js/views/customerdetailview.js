@@ -17,12 +17,21 @@
             this.$el.html(UIManager.getTemplate({ template: "customerdetail", data: options }));
             UIManager.formatView(this);
 
+            //Demo pie chart for client site launch countdown
+            $("#countDown").sparkline([10, 20, 30, 40, 50], {
+                type: 'pie',
+                width: 200,
+                height: 200,
+                sliceColors: ['#779148', '#C75D5D', '#6E97AA', '#96C877', '#FF9F01'],
+                tooltipFormat: '<span style="color: {{color}}">&#9679;</span> {{value}} days for {{value:names}} ({{percent.0}}%)',
+                tooltipValueLookups: { names: $.range_map({ 10:'Make an Offer', 20:'Sign Contract', 30:'Disclosure Review', 40:'Appraisal', 50:'Inspections'}) }
+            });
+
             var file = new protectedUpload({ IdSource: api.getViewCache("idLead"), IdFileType: FileTypeEnum.LEAD, "displayFilesEle": $("#Docs") });
             api.setViewCache("file", file);
             api.getViewCache("file").getFiles();
 
             this.loadLeadData();
-
 
             $("body").on("click.addMode", ".btn-add", function () {
                 var form = $(this).closest(".form-group");

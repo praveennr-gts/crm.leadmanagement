@@ -424,6 +424,10 @@
 #detailContact .address span { padding-right: 2px; }
 
 
+/* Customer Detail */
+#statusChart { text-align: center; }
+
+
 /* Calendar */
 .datetimepicker { font-size: 12px; } 
 .datetimepicker legend { font-size: 14px; }
