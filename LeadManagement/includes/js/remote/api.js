@@ -455,7 +455,19 @@ define(['config'], function (config) {
         var params = $.extend({}, { "mode": period });
         apiRequest("/ajax/stats.aspx", "GetLeadCount", params, callback);
     };
-
+    //gts users only 
+    api.getLaunchAllStatus = function (callback) {
+        apiRequest("/ajax/stats.aspx", "GetLaunchAllStatus", {}, callback);
+    };
+    api.getLaunchStatusById = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/stats.aspx", "GetLaunchStatusById", params, callback);
+    };
+    api.updateLaunchStatus = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/stats.aspx", "UpdateLaunchStatus", params, callback);
+    };
+    //---
     api.createLead = function (formData, callback) {
         apiRequest("/ajax/leads.aspx", "CreateLead", formData, callback);
     };

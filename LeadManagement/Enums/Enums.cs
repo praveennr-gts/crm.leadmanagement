@@ -130,7 +130,10 @@
         GetProtectedFiles,
         GetFiles,
         DeleteTemplate,
-        RunReport
+        RunReport,
+        GetLaunchAllStatus,
+        GetLaunchStatusById,
+        UpdateLaunchStatus
     }
 
     public enum ActivityType

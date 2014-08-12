@@ -295,6 +295,15 @@ namespace Gabriels.CRM.LeadManagement
         {
             return LeadController.GetLeadType(IdAccountGroup, IdAccount);
         }
+        public List<KeyValuePair<string, int>> GetCustomerAllStatus()
+        {
+           return LeadController.GetCustomerAllStatus();
+        }
+        public List<KeyValuePair<string, int>> GetCustomerStatusById(int IdLead)
+        {
+            return LeadController.GetCustomerStatusById(IdLead);
+        }
+        
         public List<LatestLeadMessage> GetLatestLeadMessage(int RecordCount)
         {
             return LeadController.GetLatestLeadMessage(IdAccountGroup, Website, (UserType == UserType.Agent) ? -1 : IdAccount, RecordCount, (UserType == UserType.Agent) ? IdUser : null);
@@ -872,6 +881,11 @@ namespace Gabriels.CRM.LeadManagement
                             }
                         }
                         return new ProcessActionResult{Data=null, Message="No Report", Status=false};
+                    #endregion
+                    #region UpdateLaunchStatus
+                        case PageAction.UpdateLaunchStatus:
+                        status = LeadController.UpdateLaunchStatus(Parameters.GetInt("IdLead"), Parameters.GetInt("IdLaunchStatus"), Parameters.GetString("date"));
+                        return new ProcessActionResult { Status = status, Message = (status) ? "Success updating launch status" : "Error updating lunch status" };
                     #endregion
                 }
 

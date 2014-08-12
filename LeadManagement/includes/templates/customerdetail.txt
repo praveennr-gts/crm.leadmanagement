@@ -104,8 +104,13 @@
     <div class="row">
         <div class="col-md-4">
             <div class="box">
-                <div class="box-header"><span class="title">Status Chart</span></div>
-                <div class="box-content padded"><div id="countDown"></div></div>
+                <div class="box-header"><span class="title">Launch Status</span>
+                    <button class="tip btn btn-blue btn-status" title="Edit" >
+					<i class="icon-pencil"></i>
+					</button>
+					</div>
+                <div class="title" id="currentStatus"></div>
+				<div class="box-content padded"><div id="countDown"></div></div>
             </div>
         </div>
 

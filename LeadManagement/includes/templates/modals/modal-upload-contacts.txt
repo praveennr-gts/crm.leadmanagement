@@ -1,4 +1,4 @@
-﻿<div class="modal fade" data-title="Convert Contacts">
+﻿<div class="modal fade" data-title="Import Contacts">
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header">

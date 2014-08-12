@@ -16,7 +16,7 @@
                     <a href="javascript:void(0);" id="btnUpload">                      
                         <span>Upload</span>
                     </a>
-                    <span class="triangle-button orange"><i class="icon-plus"></i></span>
+                    <span class="triangle-button orange"><i class="icon-upload"></i></span>
                 </div>
             </div>
         </div>

@@ -20,16 +20,16 @@
                 </div>
 				<div class="col-sm-3 action-nav-button">
                     <a href="javascript:void(0);" id="btnConvertFromCSV">                      
-                        <span>Convert</span>
+                        <span>Import CSV</span>
                     </a>
-                    <span class="triangle-button blue"><i class="icon-heart"></i></span>
+                    <span class="triangle-button green"><i class="icon-upload"></i></span>
                 </div>
 				{{#showEditGroupButton}}
                 <div class="col-sm-3 action-nav-button">
                     <a href="javascript:void(0);" id="groupAdd">
                         <span>Edit Groups</span>
                     </a>
-                    <span class="triangle-button green"><i class="icon-plus-sign"></i></span>
+                    <span class="triangle-button blue"><i class="icon-edit"></i></span>
                 </div>
 				{{/showEditGroupButton}}
             </div>

@@ -401,6 +401,7 @@
     <Content Include="Includes\templates\contactmanager.txt" />
     <Content Include="Includes\templates\modals\modal-filter-lead.txt" />
     <Content Include="Includes\templates\modals\modal-import-leads.txt" />
+    <Content Include="Includes\templates\modals\modal-lunch-status.txt" />
     <Content Include="Includes\templates\modals\modal-showing-instruct.txt" />
     <Content Include="Includes\templates\modals\modal-showing.txt" />
     <Content Include="Includes\templates\modals\modal-generate-agents.txt" />

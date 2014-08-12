@@ -15,17 +15,27 @@
 
         render: function (options) {
             this.$el.html(UIManager.getTemplate({ template: "customerdetail", data: options }));
-            UIManager.formatView(this);
 
-            //Demo pie chart for client site launch countdown
-            $("#countDown").sparkline([10, 20, 30, 40, 50], {
-                type: 'pie',
-                width: 200,
-                height: 200,
-                sliceColors: ['#779148', '#C75D5D', '#6E97AA', '#96C877', '#FF9F01'],
-                tooltipFormat: '<span style="color: {{color}}">&#9679;</span> {{value}} days for {{value:names}} ({{percent.0}}%)',
-                tooltipValueLookups: { names: $.range_map({ 10:'Make an Offer', 20:'Sign Contract', 30:'Disclosure Review', 40:'Appraisal', 50:'Inspections'}) }
+            api.getLaunchAllStatus(function (data) {
+                UIManager.loadModal('modal-lunch-status', { "title": "Edit Status", "status": data });
+                //should we set up calendar?
+                $(".form_datetime").datetimepicker({
+                    format: "m/d/yyyy",
+                    autoclose: true,
+                    startView: "month",
+                    minView: "month",
+                    maxView: "month",
+                    todayBtn: true,
+                    minuteStep: 15,
+                    //startDate: $.fullCalendar.formatDate(new Date(), "M/d/yyyy"),
+                    pickerPosition: "bottom-left"
+                });
+
             });
+            UIManager.formatView(this);
+            this.showLaunchStatus();
+            //Demo pie chart for client site launch countdown
+
 
             var file = new protectedUpload({ IdSource: api.getViewCache("idLead"), IdFileType: FileTypeEnum.LEAD, "displayFilesEle": $("#Docs") });
             api.setViewCache("file", file);
@@ -94,7 +104,54 @@
             "click .listing-picker": "showListingPicker",
             "click #showall": "toggleShowAll",
             "click .btn_detailCampaign": "navigateToCampaignDetail",
-            "click #btn_drip": "dripEmailWizzard"
+            "click #btn_drip": "dripEmailWizzard",
+            "click .btn-status": "updateLaunchStatus"
+
+        },
+        showLaunchStatus: function () {
+            api.getLaunchStatusById({ "IdLead": api.getViewCache("idLead") }, function (result) {
+                if(result.length) {
+                    var values = result.map(function (ele) {
+                        return ele.Value;
+                    });
+
+                    $("#currentStatus").html("Current Status: " + result.pop().Key);
+
+                    var tooltipLookup = {};
+                    for (var i = 0; i < result.length; i++) {
+                        tooltipLookup[i] = result[i].Key;
+                    }
+                    console.log(tooltipLookup);
+                    $("#countDown").sparkline(values, {
+                        type: 'pie',
+                        offset: -90,
+                        width: 200,
+                        height: 200,
+                        sliceColors: ['#779148', '#C75D5D', '#6E97AA', '#96C877', '#FF9F01', '#CDAF95'],
+                        tooltipFormat: '<span style="color: {{color}}">&#9679;</span> {{value}} days for {{offset:names}} ({{percent.0}}%)',
+                        tooltipValueLookups: { names: tooltipLookup }
+                    }); 
+                }
+                
+
+            });
+            $(".btn-status.tip").tooltip("destroy").tooltip();
+        },
+        updateLaunchStatus: function () {
+            var showLaunchStatus = this.showLaunchStatus;
+            var modal = UIManager.getModal(
+                            'modal-lunch-status',
+                            { "title": "Edit Status", "date": "", IdLaunchStatus: 100 },
+                            function (formData, modalComplete) {
+                                var params = $.extend({ IdLead: api.getViewCache("idLead") }, formData);
+                                api.updateLaunchStatus(params, function (result) {
+                                    modalComplete(result);
+                                    if(result.Status) {
+                                        showLaunchStatus();
+                                    }
+                                });
+                            });
+            modal.modal("show");
 
         },
         dripEmailWizzard: function () {

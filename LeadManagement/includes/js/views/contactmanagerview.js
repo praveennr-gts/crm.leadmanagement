@@ -537,7 +537,7 @@
             var myTable = $("#myContacts table").DataTable();
             var modal = UIManager.getModal(
                 'modal-upload-contacts',
-                { IdContactGroup: 0, uploadedFile: "" },
+                { IdContactGroup: 0, filename: "" },
                 function (formData, modalComplete) {
                     var filedata = new FormData();
 
@@ -567,7 +567,7 @@
 
                     });
                 });
-            modal.find(".error").hide();
+            modal.find(".status").hide();
             modal.modal("show");
 
             modal.off(".contactUpload");

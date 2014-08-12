@@ -62,6 +62,25 @@ namespace LeadManagement.Includes.ajax
                         break;
 
                     }
+                case PageAction.GetLaunchAllStatus:
+                    {
+                        List<KeyValuePair<string, int>> customerstatus = curLoginUser.GetCustomerAllStatus();
+                        returnValue = LeadManagementHelper.Serialize(customerstatus.ToArray());
+                        break;
+                    }
+                case PageAction.GetLaunchStatusById:
+                    {
+                        List<KeyValuePair<string, int>> customerstatus =
+                        curLoginUser.GetCustomerStatusById(ActionParameters.GetInt("IdLead"));
+                        returnValue = LeadManagementHelper.Serialize(customerstatus.ToArray());
+                        break;
+                    }
+                case PageAction.UpdateLaunchStatus:
+                    {
+                        ProcessActionResult actionResult = curLoginUser.ProcessAction(Action, ActionParameters);
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+                        break;   
+                    }
             }
             if (!Response.IsClientConnected) return;
             returnValue = returnValue.Trim();

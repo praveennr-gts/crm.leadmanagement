@@ -175,7 +175,61 @@ namespace Gabriels.CRM.LeadManagement
 
            return result;
        }
+        public static List<KeyValuePair<string, int>> GetCustomerAllStatus()
+        {
+           List<KeyValuePair<string, int>> result = new List<KeyValuePair<string, int>>();
+           SqlParameter[] parameters = new SqlParameter[]{};
+           try
+           {
+               DataSet allStatus = DbHelperSQL.RunProcedure("usp_Configuration_GTS_CustomerLaunchStatus", parameters, "allstatus");
+               if (allStatus != null)
+               {
+                   result.AddRange(from DataRow record in allStatus.Tables[0].Rows select (new KeyValuePair<string, int>(Convert.ToString(record["Name"]), Convert.ToInt32(record["IdLaunchStatus"]))));
+               }
 
+           }
+           catch (Exception ex)
+           {
+               ExceptionLogger.LogException(new CRMException("LeadController GetLaunchAllStatus ", ex));
+           }
+
+           return result;
+        }
+
+        public static List<KeyValuePair<string, int>> GetCustomerStatusById(int IdLead)
+       {
+           
+           
+           List<KeyValuePair<string, DateTime>> temp = new List<KeyValuePair<string, DateTime>>();
+           List<KeyValuePair<string, int>> result = new List<KeyValuePair<string, int>>();
+           SqlParameter[] parameters = new SqlParameter[]
+                                           {
+                                                new SqlParameter("@IdLead", IdLead)
+                                           };
+           try
+           {
+               DataSet customerStatus = DbHelperSQL.RunProcedure("usp_GTS_GetCustomerLaunchStatus", parameters, "status");
+               if (customerStatus != null)
+               {
+                   temp.AddRange(from DataRow record in customerStatus.Tables[0].Rows select (new KeyValuePair<string, DateTime>(Convert.ToString(record["Name"]), Convert.ToDateTime(record["DateCreated"]))));
+                   if(temp.Count > 1)
+                   {
+                       for(int j=0; j < temp.Count ;j++)
+                       {
+                           result.Add(new KeyValuePair<string, int>(temp[j].Key,
+                                                                    (temp[j + 1].Value.Subtract(temp[j].Value)).Days));
+                       }
+                   }
+               }
+
+           }
+           catch (Exception ex)
+           {
+               ExceptionLogger.LogException(new CRMException(String.Format("LeadController GetLaunchStatusById IdLead:{0}", IdLead), ex));
+           }
+
+           return result;
+       }
        public static List<KeyValuePair<string, int>> GetLeadType(int IdAccountGroup, int IdAccount)
        {
            List<KeyValuePair<string, int>> result = new List<KeyValuePair<string, int>>();
@@ -632,7 +686,27 @@ namespace Gabriels.CRM.LeadManagement
 
            
        }
-     
+
+       public static bool UpdateLaunchStatus(int IdLead, int IdLaunchStatus, string DateCreated)
+        {
+            List<SqlParameter> parameters = new List<SqlParameter>
+                                        {
+                                            new SqlParameter("@IdLead", IdLead),
+                                            new SqlParameter("@IdLaunchStatus", IdLaunchStatus),
+                                            new SqlParameter("@DateCreated", Convert.ToDateTime(DateCreated))
+                                        };
+            try
+            {
+                int RowsAffected = 0;
+                DbHelperSQL.RunProcedure("usp_GTS_CreateCustomerLaunchStatus", parameters.ToArray(), out RowsAffected);
+                return (RowsAffected > 0);
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("UpdateLaunchStatus for {0} to new status[{1}]",IdLead, IdLaunchStatus), ex));
+            }
+            return false;
+        }
     }
 
 }
