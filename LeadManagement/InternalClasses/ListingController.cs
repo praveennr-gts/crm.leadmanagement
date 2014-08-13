@@ -247,12 +247,16 @@ namespace Gabriels.CRM.LeadManagement
                 
                 IEnumerable<Dictionary<string, string>> eneResult = EndecaUtility.GetFilteredListings(Website.IdWebsite , refinements, Parameters.GetString("keyword"), priceMin, priceMax, new List<string>
                                                                  {
-                                                                     "PropertyThumbnail",
+                                                                      "PropertyThumbnail",
+                                                                     "Photos",
                                                                      "RecordType",
                                                                      "Address",
                                                                      "AddrStateAbbr",
                                                                      "AddrCity",
                                                                      "AddrZip",
+                                                                     "AddrCountry",
+                                                                     "SqFeetInteriorDisplay",
+                                                                     "LotSizeDisplay",
                                                                      "NameCountryISO3",
                                                                      "BathsFull",
                                                                      "BathsPartial",
@@ -266,7 +270,9 @@ namespace Gabriels.CRM.LeadManagement
                                                                      "IdListing",
                                                                      "IdClient",
                                                                      "IdBroker",
-                                                                     "IdAgents", 
+                                                                     "IdAgents",
+                                                                     "AgentDirectoryNames",
+                                                                     "AdvertiserName",
                                                                      "IdMLS",
                                                                      "Price",
                                                                      "PriceDisplay"

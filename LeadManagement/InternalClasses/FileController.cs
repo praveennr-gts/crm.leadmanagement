@@ -11,7 +11,24 @@ namespace Gabriels.CRM.LeadManagement
     public static class FileController
     {
         #region Get files
-
+        public static bool DeleteFile (int IdFile)
+        {
+            SqlParameter[] parameters = new SqlParameter[]
+                                            {
+                                                new SqlParameter("@IdFile", IdFile)
+                                            };
+            try
+            {
+                int rowsAffected = 0;
+                DbHelperSQL.RunProcedure("usp_File_DeleteFile", parameters, out rowsAffected);
+                return (rowsAffected > 0);
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("DeleteFile {0}", IdFile), ex));
+            }
+            return false;
+        }
         public static List<UploadedProtectedFile> GetProtectedFiles(string AuthenticationToken, string IdSource, int IdFileType)
         {
             // either one parameter is null - if you pass idlisting the files would be retrieved for idlisting

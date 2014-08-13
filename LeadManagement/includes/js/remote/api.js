@@ -221,7 +221,10 @@ define(['config'], function (config) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/user.aspx", "GetProtectedFiles", params, callback);
     };
-
+    api.deleteFile = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/user.aspx", "DeleteFile", params, callback);
+    };
     api.getPublicFiles = function (formData, callback) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/user.aspx", "GetFiles", params, callback);

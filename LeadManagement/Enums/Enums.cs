@@ -133,7 +133,8 @@
         RunReport,
         GetLaunchAllStatus,
         GetLaunchStatusById,
-        UpdateLaunchStatus
+        UpdateLaunchStatus,
+        DeleteFile
     }
 
     public enum ActivityType

@@ -88,7 +88,13 @@ namespace LeadManagement.Includes.ajax
                         returnValue = LeadManagementHelper.Serialize(result);
                         break;
                     }
-               
+                case PageAction.DeleteFile:
+                    {
+                        ProcessActionResult result = curLoginUser.ProcessAction(Action, ActionParameters);
+                        returnValue = LeadManagementHelper.Serialize(result);
+                        break;
+                    }
+
             }
             if (!Response.IsClientConnected) return;
             returnValue = returnValue.Trim();
