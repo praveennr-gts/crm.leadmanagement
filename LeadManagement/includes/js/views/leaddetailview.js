@@ -81,6 +81,11 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
                 }
             });
 
+            $("body").on("change", "#Start", function () {
+                var value = $(this).val();
+                calendarManager.validateTime(value);
+            });
+
             return this;
         },
 

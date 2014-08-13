@@ -12,12 +12,12 @@
             "date": "",
             "idLead": "",
             "isPrivate": "N",
-            "startTime": "",
-            "endTime": "11:30 PM"
+            "startTime": "9:00 AM",
+            "endTime": "10:00 AM"
         }, options);
 
         //console.log(modalOptions);
-        
+
         var modal = UIManager.getModal(
                     'modal-add-event',
         //{ "title": "Add Event", "eventTitle": "", "description": "", "date": "", "idLead": "", "isPrivate": "N", "startTime": "", "endTime": "11:30 PM" },
@@ -51,6 +51,8 @@
         modal.find(".btn[data-submittype='delete'], .btn[data-submittype='completed']").hide();
         modal.find(".icheck").iCheck("uncheck");
         modal.find(".ev-time").show();
+
+        calendarManager.validateTime(modalOptions.startTime);
         modal.modal("show");
     };
 

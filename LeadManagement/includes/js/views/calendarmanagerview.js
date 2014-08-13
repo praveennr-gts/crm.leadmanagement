@@ -201,7 +201,6 @@
                 $("#frm_activity").find(".ev-time").hide();
             }
 
-            calendarManager.validateTime(starttime);
             modal.modal("show");
         },
 
