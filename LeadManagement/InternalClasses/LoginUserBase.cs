@@ -61,6 +61,12 @@ namespace Gabriels.CRM.LeadManagement
             //get { return !_EneRecord.ContainsKey("IdAccount") ? -1 : Convert.ToInt32(_EneRecord["IdAccount"]); }
             get { return _idAccount; }
         }
+        private string _advertiserName = "";
+        public string AdvertiserName
+        {
+            get { return !_EneRecord.ContainsKey("AdvertiserName") ? "" : Convert.ToString(_EneRecord["AdvertiserName"]); }
+           
+        }
         public string Fax
         {
             get { return !_EneRecord.ContainsKey("AgentFax") ? "" : Convert.ToString(_EneRecord["AgentFax"]); }

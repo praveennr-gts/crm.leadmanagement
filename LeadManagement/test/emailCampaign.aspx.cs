@@ -36,6 +36,7 @@ namespace LeadManagement.test
                                                                 {"Listings", listings},
                                                                 {"Message", "Campaign Listings"},
                                                                 {"Name", curLoginUser.Name},
+                                                                {"AdvertiserName", curLoginUser.AdvertiserName},
                                                                 {"Phone", curLoginUser.Phone},
                                                                 {"Fax", curLoginUser.Fax},
                                                                 {"OfficePhone", curLoginUser.OfficePhone},
@@ -62,7 +63,7 @@ namespace LeadManagement.test
                 //well we need to get the lead data from campaign
                 ListingSearch lSearch = CampaignController.GetListingSearchById(idCampaign, curLoginUser.IdAccount, (curLoginUser.UserType == UserType.Agent)?curLoginUser.IdUser:null);
                 Lead lead = curLoginUser.GetLead(lSearch.IdLead);
-                Template dbtemplate = curLoginUser.GetTemplate(16);
+                Template dbtemplate = curLoginUser.GetTemplate(31);
                 string message =
                     Nustache.Core.Render.StringToString( dbtemplate.Body, renderData);
 

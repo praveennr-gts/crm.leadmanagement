@@ -59,7 +59,21 @@ namespace Gabriels.CRM.LeadManagement
         
         public string NameCountryISO3 { get { return !_EneListing.ContainsKey("NameCountryISO3") ? "" : Convert.ToString(_EneListing["NameCountryISO3"]); } set { }
         }
-
+        public string AddrCountry
+        {
+            get { return !_EneListing.ContainsKey("AddrCountry") ? "" : Convert.ToString(_EneListing["AddrCountry"]).Split(':')[0]; }
+            set { }
+        }
+        public string LotSizeDisplay
+        {
+            get { return !_EneListing.ContainsKey("LotSizeDisplay") ? "" : Convert.ToString(_EneListing["LotSizeDisplay"]); }
+            set { }
+        }
+        public string SqFeetInteriorDisplay
+        {
+            get { return !_EneListing.ContainsKey("SqFeetInteriorDisplay") ? "" : Convert.ToString(_EneListing["SqFeetInteriorDisplay"]); }
+            set { }
+        }
         public string BathsFull
         {
             get { return ((!_EneListing.ContainsKey("BathsFull")) || (_EneListing["BathsFull"]=="-1")) ? "" : Convert.ToString(_EneListing["BathsFull"]); }
@@ -103,7 +117,15 @@ namespace Gabriels.CRM.LeadManagement
             }
             set { }
         }
-
+        public string AdvertiserName
+        {
+            get
+            {
+                return ((!_EneListing.ContainsKey("AdvertiserName")) ? "" : Convert.ToString(_EneListing["AdvertiserName"]));
+                
+            }
+            set { }
+        }
         public string PostedDaysAgo
         {
             get
@@ -159,6 +181,30 @@ namespace Gabriels.CRM.LeadManagement
             get { return String.Format("http://{0}/id/{1}", this.WebsiteUrl, this.IdListing); }
             set { }
         }
+
+        public List<KeyValuePair< int, string>> Photos
+        {
+            get
+            {
+                List<KeyValuePair<int, string>> _photos = new List<KeyValuePair<int, string>>();
+                if(_EneListing.ContainsKey("Photos") ){
+                
+                   string[] temp =  Convert.ToString(_EneListing["Photos"]).Split('^');
+                        if(temp.Length>6)
+                        {
+                            temp = temp.Take(6).ToArray();
+
+                        }
+                    _photos.AddRange(temp.Select((T, J) => new KeyValuePair<int, string>(J + 1, T)));
+                }
+                return _photos;
+
+            }
+            set { } 
+        }
+
+       
+
 
         private string WebsiteUrl { get; set; }
 

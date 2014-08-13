@@ -12,6 +12,7 @@ namespace Gabriels.CRM.LeadManagement
         string IdUser { get; }
         int IdAccount { get; }
         int IdAccountGroup { get; }
+        string AdvertiserName { get; }
         UserType UserType { get; }
         string Phone { get; }
         string Fax { get; }

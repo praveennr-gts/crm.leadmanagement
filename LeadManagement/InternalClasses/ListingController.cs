@@ -18,11 +18,15 @@ namespace Gabriels.CRM.LeadManagement
             Dictionary<string, string> eneListing = EndecaUtility.GetRecord(IdListing, new List<string>
                                                                  {
                                                                      "PropertyThumbnail",
+                                                                     "Photos",
                                                                      "RecordType",
                                                                      "Address",
                                                                      "AddrStateAbbr",
                                                                      "AddrCity",
                                                                      "AddrZip",
+                                                                     "AddrCountry",
+                                                                     "SqFeetInteriorDisplay",
+                                                                     "LotSizeDisplay",
                                                                      "NameCountryISO3",
                                                                      "BathsFull",
                                                                      "BathsPartial",
@@ -38,6 +42,7 @@ namespace Gabriels.CRM.LeadManagement
                                                                      "IdBroker",
                                                                      "IdAgents",
                                                                      "AgentDirectoryNames",
+                                                                     "AdvertiserName",
                                                                      "IdMLS",
                                                                      "Price",
                                                                      "PriceDisplay"
