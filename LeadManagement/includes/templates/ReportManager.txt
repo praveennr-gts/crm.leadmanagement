@@ -15,7 +15,7 @@
                 <div class="box-header">
                     <span class="title">Pick a report</span>
                     <ul class="box-toolbar">
-                        <li><button class="report-name btn btn-sm btn-red" data-value="0">Clear Report</button></li>
+                        <li><button class="report-name btn btn-sm btn-red" data-value="0">Clear</button></li>
                     </ul>
                 </div>
                 <div class="box-content padded">
@@ -58,7 +58,8 @@
 	    {{#EndDate}}
 		    <label>End Date:<input type="text" value="" name="EndDate" class="form_datetime"/></label>
 	    {{/EndDate}} 
-	    <button class="btn btn-blue btn-report">Run Report</button>          
+	    <button class="btn btn-blue btn-report">Run Report</button>   
+        <button class="btn btn-blue btn-print">Print</button>       
 	</form>		
 </script>
 <%={{ }}=%>

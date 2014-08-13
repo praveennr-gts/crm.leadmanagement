@@ -16,39 +16,8 @@
         },
 
         events: {
-            "click .btn-report": "runReport"
-        },
-
-        runReport: function (e) {
-            var data = $.extend({}, { IdReport: api.getViewCache("IdReport") }, $("#reportConfig > form").serializeObject());
-
-            api.runReport(data, function (result) {
-                var data = {};
-                data.columns = result.Data.Columns.map(function (ele) {
-                    return { "column": ele };
-                });
-                //console.log(data);
-                var template = $("#tpl_report").text();
-                var html = Mustache.render(template, data);
-                var rows = "";
-
-                result.Data.DataRows.forEach(function (ele, ind) {
-                    rows += "<tr>";
-
-                    for (var i = 0; i < result.Data.Columns.length; i++) {
-                        if (result.Data.Columns[i] == "ListingPropertyThumbnail") rows += "<td><img src='" + ele[result.Data.Columns[i]] + "' class='thumb'/></td>";
-                        else rows += "<td>" + ele[result.Data.Columns[i]] + "</td>";
-                    }
-
-                    rows += "</tr>";
-                });
-
-                $("#reportData").html(html).find("tbody").append(rows);
-
-            });
-
-            e.preventDefault();
-            return false;
+            "click .btn-report": "runReport",
+            "click .btn-print": "printReport"
         },
 
         renderMobile: function (options) {
@@ -57,7 +26,6 @@
 
         renderBrowser: function (options) {
             var $el = this.$el;
-            var startDate = getTodayDate("yyyy-mm-dd");
 
             api.getReports({}, function (reports) {
                 api.setViewCache("reports", reports);
@@ -68,49 +36,105 @@
             UIManager.formatView(this);
 
             $("body").on('click', '.report-name', function () {
-                var idreport = $(this).data("value");
-                $("#reportList").find("a").removeClass("active");
-                $("#reportData > table").remove();
+                if ($(this).hasClass("active")) return false;
+                else {
+                    var idreport = $(this).data("value");
+                    $("#reportList").find("a").removeClass("active");
+                    $("#reportData > table").remove();
+                    $(".datetimepicker").remove();
 
-                if (idreport !== 0) {
-                    api.setViewCache("IdReport", idreport);
+                    if (idreport !== 0) {
+                        api.setViewCache("IdReport", idreport);
 
-                    var reportConfig = api.getViewCache("reports").filter(function (report) {
-                        return report.IdReport == idreport;
-                    });
-                    var data = {};
-
-                    if (reportConfig.length > 0) {
-                        $.each(reportConfig[0].StoredProcedureParams, function (ind, ele) {
-                            data[ele] = true;
+                        var reportConfig = api.getViewCache("reports").filter(function (report) {
+                            return report.IdReport == idreport;
                         });
-                        //console.log(data);
-                        var template = $("#tpl_config").text();
-                        var html = Mustache.render(template, data);
-                        $("#reportConfig").html(html);
+                        var data = {};
 
-                        $(".form_datetime").datetimepicker({
-                            format: "m/d/yyyy",
-                            autoclose: true,
-                            startView: "month",
-                            minView: "month",
-                            maxView: "month",
-                            todayBtn: true,
-                            minuteStep: 15,
-                            startDate: startDate,
-                            pickerPosition: "bottom-left"
-                        });
+                        if (reportConfig.length > 0) {
+                            $.each(reportConfig[0].StoredProcedureParams, function (ind, ele) {
+                                data[ele] = true;
+                            });
+                            //console.log(data);
+                            var template = $("#tpl_config").text();
+                            var html = Mustache.render(template, data);
+                            $("#reportConfig").html(html);
+
+                            $(".form_datetime").datetimepicker({
+                                format: "m/d/yyyy",
+                                autoclose: true,
+                                startView: "month",
+                                minView: "month",
+                                maxView: "month",
+                                todayBtn: true,
+                                minuteStep: 15,
+                                pickerPosition: "bottom-left"
+                            });
+                        }
+                        $(this).addClass("active");
+
+                    } else {
+                        $("#reportConfig").html("");
+                        $("#reportData").html("");
+                        api.setViewCache("IdReport", null);
                     }
-                    $(this).addClass("active");
+                }
+            });
 
+        },
+
+        runReport: function (e) {
+            var data = $.extend({}, { IdReport: api.getViewCache("IdReport") }, $("#reportConfig > form").serializeObject());
+
+            api.runReport(data, function (result) {
+                if (result.Data == null) {
+                    $("#reportData").html(result.Message);
+                    if ($(".btn-print").is(":visible")) $(".btn-print").hide();
                 } else {
-                    $("#reportConfig").html("");
-                    api.setViewCache("IdReport", null);
-                    $("#reportData").html("");
+                    var data = {};
+                    var datarows = result.Data.DataRows;
+                    var datacolumns = result.Data.Columns;
+                    data.columns = result.Data.Columns.map(function (ele) {
+                        return { "column": ele };
+                    });
+                    //console.log(data);
+                    var template = $("#tpl_report").text();
+                    var html = Mustache.render(template, data);
+                    var rows = "";
+
+                    datarows.forEach(function (ele, ind) {
+                        rows += "<tr>";
+
+                        for (var i = 0; i < datacolumns.length; i++) {
+                            if (ele[datacolumns[i]] == null) rows += "<td></td>";
+                            else {
+                                if (datacolumns[i] == "ListingPropertyThumbnail") rows += "<td><img src='" + ele[datacolumns[i]] + "' class='thumb'/></td>";
+                                else rows += "<td>" + ele[datacolumns[i]] + "</td>";
+                            }
+                        }
+
+                        rows += "</tr>";
+                    });
+
+                    $("#reportData").html(html).find("tbody").append(rows);
+                    if (!$(".btn-print").is(":visible")) $(".btn-print").show();
                 }
 
             });
 
+            return false;
+        },
+
+        printReport: function (e) {
+            var content = '<head><link href="http://crm-dev.gabriels.net/includes/css/application.css" type="text/css" rel="stylesheet" /><style>.thumb {width:78px;height:58px;} table {font-size:12px;}</style></head><body><div style="width:800px; height:auto; margin:20px auto;">' + $("#reportData").html() + '</div></body>';
+            var myReport = window.open('', 'myReport');
+
+            myReport.document.write(content);
+            setTimeout(function () {
+                myReport.print();
+            }, 200);            
+
+            return false;
         }
 
     });
