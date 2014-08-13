@@ -19,14 +19,26 @@
         },
 
         events: {
-            "click #toolBar #btnUpload": "uploadFile"
+            "click #toolBar #btnUpload": "uploadFile",
+            "click .delete": 'deleteFile'
         },
         uploadFile: function () {
             this.file.showFileUpload();
         },
+        deleteFile: function (e) {
+            var id = $(e.currentTarget).data("id");
+            var oTable = $("#myDocuments table").DataTable();
+            api.deleteFile({ IdFile: id }, function (result) {
+
+                UIManager.promptResult(result, "Delete File");
+                if (result.Status)
+                    oTable.ajax.reload();
+            });
+        },
         renderMobile: function (options) {
             //TODO
         },
+
         renderBrowser: function (options) {
             this.$el.html(UIManager.getTemplate({ template: "documentmanager", data: options }));
             UIManager.formatView(this);
@@ -42,7 +54,7 @@
                 "dom": "<\"table-header\">t<\"table-footer\"ip>",
                 "sAjaxSource": "",
                 "ajax": function (data, callback) {
-                    api.getPublicFiles({IdFileType:FileTypeEnum.DOCUMENT}, function (result) {
+                    api.getPublicFiles({ IdFileType: FileTypeEnum.DOCUMENT }, function (result) {
                         //api.setViewCache("documents", result);
                         callback({ "data": result });
                     });
@@ -59,7 +71,7 @@
                 "rowCallback": function (nRow, aData) {
                     $(nRow).data("id", aData.IdFile);
                     $('td:eq(0)', nRow).html('<a href="' + aData.Url + '" target="_blank">' + aData.FileName + '</a>');
-                    var actionhtml = "<button class='tip btn btn-blue' title='What do we do ...?'><i class='icon-pencil'></i></button>";
+                    var actionhtml = "<button class='tip btn btn-red delete' title='Delete' data-id='" + aData.IdFile + "'><i class='icon-remove'></i></button>";
                     $('td:eq(2)', nRow).html(actionhtml);
                     $(nRow).find(".tip").tooltip("destroy").tooltip();
                 },
