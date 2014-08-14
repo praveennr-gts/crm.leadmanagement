@@ -49,6 +49,7 @@
                 wizard.childcontacts = wizardContext.childcontacts;
                 wizard.groups = wizardContext.groups;
                 wizard.statusgroups = wizardContext.statusgroups;
+                wizard.taggroups = wizardContext.taggroups;
                 wizard.templates = wizardContext.templates;
                 wizard.selectedListings = wizardContext.selectedListings;
                 wizard.recipientType = wizardContext.recipientType;
@@ -64,6 +65,9 @@
                         wizardContext.contacts = result.Data.contacts;
                         wizardContext.groups = result.Data.groups;
                         wizardContext.statusgroups = result.Data.statusgroups;
+                        // taggroups data could come from ajax call formatted as result.Data.taggroups
+                        wizardContext.taggroups = [{ "IdTag": "yoga", "Name": "yoga" }, { "IdTag": "test1", "Name": "test1" }, { "IdTag": "gts", "Name": "gts" }, { "IdTag": "ballet", "Name": "ballet" }, { "IdTag": "broker", "Name": "broker" }, { "IdTag": "opera", "Name": "opera" }, { "IdTag": "football", "Name": "football" }, { "IdTag": "test2", "Name": "test2" }, { "IdTag": "nj", "Name": "nj" }, { "IdTag": "kadabra", "Name": "kadabra" }, { "IdTag": "test3", "Name": "test3" }, { "IdTag": "ny", "Name": "ny" }, { "IdTag": "test4", "Name": "test4" }, { "IdTag": "Showing Agent", "Name": "Showing Agent" }, { "IdTag": "moscow", "Name": "moscow" }, { "IdTag": "russia", "Name": "russia"}];
+
                         wizardContext = $.extend({}, wizardDefaults, wizardContext);
                         wizardContext.templates = result.Data.templates;
                         wizard = initDripEmailWizard(options ? options.callback : null);
@@ -110,12 +114,10 @@
             var nameB = b.Name.toLowerCase().split(" ", 1);
 
             if (nameA > nameB) return 1;
-            if (nameA < nameB) return -1;
-            return 0;
+            else if (nameA < nameB) return -1;
+            else return 0;
         }
         /* End of Utility functions */
-
-
 
         function initDripEmailWizard(callback) {
             if (wizardContext.contacts.length > 100) {
@@ -127,6 +129,7 @@
             wizardModal.contacts = wizardContext.contacts;
             wizardModal.groups = wizardContext.groups;
             wizardModal.statusgroups = wizardContext.statusgroups;
+            wizardModal.taggroups = wizardContext.taggroups;
             wizardModal.templates = wizardContext.templates;
             wizardModal.selectedListings = wizardContext.selectedListings;
 
@@ -216,11 +219,17 @@
                 });
                 data = $.extend(data, { "idgroups": idgroups.join(",") });
 
-                //console.log(data);
+                var taggroups;
+                taggroups = $.map(wizardModal.el.find(".contacts .tag.taggroup"), function (ele) {
+                    return $(ele).data("id");
+                });
+                data = $.extend(data, { "idtaggroups": taggroups.join(",") });
+
+                console.log(data);
                 return data;
             };
             // end getWizardFormData --
-
+            console.log(wizardContext.recipientType);
             var recipientType = wizardContext.recipientType || 'contact';
 
             var arrTitle = { "contact": "Contacts", "group": "Groups" };
@@ -295,6 +304,7 @@
                         rec.find(".groupsource").scrollTop(0);
                     }
 
+                    $(this).find("input[type='radio']").iCheck('toggle');
                     recipientType = $(this).find("input[type='radio']").val();
                     card.el.find('.recipient').hide();
                     card.el.find('div[id="' + recipientType + '"]').show();
@@ -356,8 +366,9 @@
 
                 card.el.on("click", ".add", function () {
                     var ele = $(this);
-                    var tagsinput = ele.closest("div").attr("id");
+                    var tagsinput = ele.closest(".tab-pane").attr("id");
                     var id = ele.parent(".tag").data("id");
+                    var contacts = $('div[id="' + recipientType + '"]').find(".contacts");
 
                     if (tagsinput == "idcontacts") {
                         wizardContext.contacts = $.grep(wizardContext.contacts, function (ele, ind) {
@@ -371,10 +382,16 @@
                         wizardContext.groups = $.grep(wizardContext.groups, function (ele, ind) {
                             return ele.IdGroup !== id;
                         });
+                    } else if (tagsinput == "idtaggroups") {
+                        wizardContext.taggroups = $.grep(wizardContext.taggroups, function (ele, ind) {
+                            return ele.IdTag !== id;
+                        });
                     }
                     //console.log("once added: status: " + wizardContext.statusgroups.length + ", idgroup: " + wizardContext.groups.length + ", contacts: " + wizardContext.contacts.length);
 
-                    ele.removeClass("add").addClass("remove").find("i").removeClass("icon-circle-arrow-right").addClass("icon-remove-sign").end().parent(".tag").appendTo($('div[id="' + recipientType + '"]').find(".contacts"));
+                    if (contacts.length > 0 && contacts.find(".tag").attr("class") !== ele.closest(".tag").attr("class"))
+                        contacts.find(".remove").trigger("click");
+                    ele.removeClass("add").addClass("remove").find("i").removeClass("icon-circle-arrow-right").addClass("icon-remove-sign").end().parent(".tag").appendTo(contacts);
                     $(".wizard-modal-footer").find(".wizard-next").removeClass("disabled");
 
                 });
@@ -389,10 +406,13 @@
 
                     if (ele.parent(".tag").hasClass("statusgroup")) {
                         wizardContext.statusgroups.push({ IdStatusGroup: id, Name: name });
-                        groupsource = $("#idstatusgroups");
+                        groupsource = $("#idstatusgroups").find(".groupsource");
                     } else if (ele.parent(".tag").hasClass("idgroup")) {
                         wizardContext.groups.push({ IdGroup: id, Name: name });
-                        groupsource = $("#idgroups");
+                        groupsource = $("#idgroups").find(".groupsource");
+                    } else if (ele.parent(".tag").hasClass("taggroup")) {
+                        wizardContext.taggroups.push({ IdTag: id, Name: name });
+                        groupsource = $("#idtaggroups").find(".groupsource");
                     } else {
                         wizardContext.contacts.push({ IdContact: id, Name: name });
                     }
@@ -471,13 +491,17 @@
                 //                    card.el.find(".error").popover("destroy");
                 //                });
                 $(".wizard-modal-footer").find(".wizard-next").removeClass("disabled");
-
                 $("#confirm").html("");
-
                 $('input[name=recipients]:first-child').trigger('click');
-                wizard.el.deserializeJSON({ idcontacts: (wizardContext.recipientType == 'contact') ? wizardContext.recipient || "" : "",
-                    idgroups: (wizardContext.recipientType == 'group') ? wizardContext.recipient || "" : "", idstatusgroups: (wizardContext.recipientType == 'statusgroup') ? wizardContext.recipient || "" : "", idtemplate: wizardContext.template ? wizardContext.template : 0
+
+                wizard.el.deserializeJSON({
+                    idcontacts: (wizardContext.recipientType == 'contact') ? wizardContext.recipient || "" : "",
+                    idgroups: (wizardContext.recipientType == 'group') ? wizardContext.recipient || "" : "",
+                    idstatusgroups: (wizardContext.recipientType == 'statusgroup') ? wizardContext.recipient || "" : "",
+                    idtaggroups: (wizardContext.recipientType == 'idtaggroups') ? wizardContext.recipient || "" : "",
+                    idtemplate: wizardContext.template ? wizardContext.template : 0
                 });
+
                 if (config.isMobile) {
                     $.uniform.update();
                 } else
@@ -501,8 +525,6 @@
                     return ($.inArray(parseInt(contact.IdContact), selectedIds) > -1);
                 });
 
-
-
                 var selectedGroupIds;
                 selectedGroupIds = $.map(wizardModal.el.find(".contacts .tag.idgroup"), function (ele) {
                     return $(ele).data("id");
@@ -521,10 +543,19 @@
                     return ($.inArray(group.IdStatusGroup, selectedStatusIds) > -1);
                 });
 
+                var selectedTagIds;
+                selectedTagIds = $.map(wizardModal.el.find(".contacts .tag.taggroup"), function (ele) {
+                    return $(ele).data("id");
+                });
+
+                var selectedTagGroups = $.grep(wizardModal.taggroups, function (group) {
+                    return ($.inArray(group.IdTag, selectedTagIds) > -1);
+                });
+
                 var selectedTemplate = $.grep(wizardModal.templates, function (item) { return item.id == $("select[name='idtemplate']").val(); });
 
                 // adding logic to check the total count of recipients...
-                api.getEmailRecipientsCount({ "idcontacts": selectedIds.join(","), "idstatusgroups": selectedStatusIds.join(","), "idgroups": selectedGroupIds.join(",") }, function (result) {
+                api.getEmailRecipientsCount({ "idcontacts": selectedIds.join(","), "idstatusgroups": selectedStatusIds.join(","), "idgroups": selectedGroupIds.join(","), "idtaggroups": selectedTagIds.join(",") }, function (result) {
                     //other controls on the wizard ui
                     var confirmation = {
                         "showListings": (wizardModal.selectedListings) ? "show" : "",
@@ -532,6 +563,7 @@
                         "contacts": selectedContacts,
                         "groups": selectedGroups,
                         "statusgroups": selectedStatusGroups,
+                        "taggroups": selectedTagGroups,
                         "title": arrTitle[recipientType],
                         "templates": selectedTemplate,
                         "type": wizardModal.Type,

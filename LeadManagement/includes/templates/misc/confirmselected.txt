@@ -13,6 +13,10 @@
 	{{#statusgroups}}
     <li>{{Name}}</li>
 	{{/statusgroups}}
+
+    {{#taggroups}}
+    <li>{{Name}}</li>
+	{{/taggroups}}
 </ul>
 <h6 class="text-info">Total Recipients : {{numberofrecipients}} </h6>
 <h6 class="text-info">Template</h6>

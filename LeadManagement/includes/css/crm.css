@@ -541,10 +541,14 @@ li.wizard-nav-item.active .wizard-nav-link { background-color: #eaeaea; }
 .wizard-modal .wizard-card-container .wizard-card { height: 415px !important; padding-bottom: 0; }
 .wizard-drip-email-new .wizard-card h3 { font-size: 14px; margin-top: 0; margin-bottom: 15px; }
 
+.wizard-card .recipient .box { border: 1px solid #d7d7d7; }
+.wizard-card .recipient .box .box-header  { border-bottom: 1px solid #d7d7d7; }
+.wizard-card .recipient .box .box-header .nav-tabs > .active > a { border-right-color: #d7d7d7; }
+
 .wizard-card .source { height: 240px; overflow-y: auto; margin-top: 10px; }
 .wizard-card .source .tag > span { margin-right: 10px; }
 .wizard-card .contacts { height: 310px; overflow-y: auto; }
-.wizard-card .groupsource { height: 137px; overflow-y: auto; }
+.wizard-card .groupsource { height: 259px; overflow-y: auto; border: none; padding: 0; }
 .wizard-card .groupsource .tag { display: inline-block; }
 .wizard-card .groupsource .tag > span { padding-right: 3px; }
 .wizard-card .groupsource .tag a { float: none; }

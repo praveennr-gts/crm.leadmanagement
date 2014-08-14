@@ -4,8 +4,8 @@
 
         initialize: function (options) {
             this.render(options);
-            api.setViewCache("upload", new publicUpload({IdFileType:FileTypeEnum.MEDIA}));
-            
+            api.setViewCache("upload", new publicUpload({ IdFileType: FileTypeEnum.MEDIA }));
+
         },
 
         render: function (options) {
@@ -107,6 +107,7 @@
                 $.each(api.getViewCache("tempatesLookup"), function (ind, template) {
                     tempTemplates.push({ "id": template.IdEmailTemplate, "name": template.Name });
                 });
+
                 this.wizardDripEmail = new dripEmail(
                                             { templates: tempTemplates,
                                                 type: EmailTemplateTypeEnum.CUSTOMIZED,
