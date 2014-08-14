@@ -19,13 +19,10 @@
 
         events: {
             "click #toolBar #btnAdd": "processTemplate",
-            "click #toolBar #btnUpload": "uploadMedia",
             "click .btn-template-detail": "navigateToDetail",
             "click #btn_drip": "dripEmailWizard"
         },
-        uploadMedia: function () {
-             api.getViewCache("upload").showFileUpload();
-        },
+
         renderBrowser: function (options) {
             this.$el.html(UIManager.getTemplate({ template: "templatemanager", data: options }));
             UIManager.formatView(this);
@@ -103,6 +100,7 @@
             });
 
         },
+
         dripEmailWizard: function () {
             if (!this.wizardDripEmail) {
                 var tempTemplates = [];
@@ -117,6 +115,7 @@
             }
             this.wizardDripEmail.showWizard();
         },
+
         initTools: function () {
             UIManager.loadModal('modal-template');
         },

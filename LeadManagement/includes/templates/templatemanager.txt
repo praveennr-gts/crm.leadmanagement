@@ -24,12 +24,6 @@
                     </a>
                     <span class="triangle-button gold"><i class="icon-envelope"></i></span>
                 </div>
-				<div class="col-sm-3 action-nav-button ">
-                    <a href="javascript:void(0);" id="btnUpload">                      
-                        <span>Upload Media</span>
-                    </a>
-                    <span class="triangle-button green"><i class="icon-upload"></i></span>
-                </div>
             </div>
         </div>
     </div>
