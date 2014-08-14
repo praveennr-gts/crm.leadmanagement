@@ -387,6 +387,9 @@
 
 #campaignFilters > span { display: inline-block; margin-right: 3px; margin-bottom: 3px; }
 
+#myListingSearch .progress { position: relative; }
+#myListingSearch .progress > div { position: absolute; z-index: 1; top: 0; left: 0; }
+
 
 /* Contacts */
 #myContacts .table-header > div { float: left; height: 33px; line-height: 33px; margin-right: 20px; }

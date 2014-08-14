@@ -57,8 +57,11 @@
 
                     //                    $('td:eq(2)', nRow).html('<a class="btn-campaign-frequency editable-click" data-original-title="Change Frequency">' + getValueByKey([{ Key: 0, Value: "Daily" }, { Key: 1, Value: "Weekly" }, { Key: 2, Value: "Monthly"}], aData.Frequency) + '</a>');
 
-                    var ratio = ((aData.EmailSentValidated / (aData.EmailSentValidated + aData.EmailSentPending)) * 100).toFixed();
-                    $('td:eq(2)', nRow).html('<div class="progress tip" title="' + aData.EmailSentValidated + ' Checked"><div class="progress-bar progress-blue" data-percent="' + ratio + '" style="width: ' + ratio + '%"></div></div><div class="stats-label">' + (aData.EmailSentValidated + aData.EmailSentPending) + ' Total</div>');
+                    //dummy data for EmailSentClicked
+                    aData.EmailSentClicked = Math.floor(Math.random() * aData.EmailSentValidated);
+                    var openedratio = ((aData.EmailSentValidated / (aData.EmailSentValidated + aData.EmailSentPending)) * 100).toFixed();
+                    var clickedratio = ((aData.EmailSentClicked / (aData.EmailSentValidated + aData.EmailSentPending)) * 100).toFixed();
+                    $('td:eq(2)', nRow).html('<div class="progress tip" title="' + aData.EmailSentValidated + ' Opened, ' + aData.EmailSentClicked + ' Clicked"><div class="progress-bar progress-blue" data-percent="' + openedratio + '" style="width: ' + openedratio + '%"></div><div class="progress-bar progress-orange" data-percent="' + clickedratio + '" style="width: ' + clickedratio + '%"></div></div><div class="stats-label">' + (aData.EmailSentValidated + aData.EmailSentPending) + ' Sent</div>');
 
                     var status = aData.Active == "Y" ? "Active" : "Inactive";
                     $('td:eq(3)', nRow).html(status);
