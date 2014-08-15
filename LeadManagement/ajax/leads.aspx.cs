@@ -95,6 +95,11 @@ namespace LeadManagement.Includes.ajax
                             //List<Lead> myleads = curLoginUser.GetLeads(0, ActionParameters.GetString("idleads"));
                             //var leads = myleads.Select(L => new {Name=L.Name,IdLead=L.IdLead}).ToArray();
                             List<Contact> mycontacts = curLoginUser.GetContacts();
+
+                            string strAllTags = String.Join(",", mycontacts.Select(O => O.Tag).ToArray());
+                            string[] allTags = strAllTags.Split(',').Distinct().ToArray();
+                            allTags = allTags.Where(T => !String.IsNullOrEmpty(T)).ToArray();
+
                             var contacts = mycontacts.Select(C => new {Name=C.Name, IdContact=C.IdContact}).ToArray();
                             List<KeyValuePair<int, string>> groups = curLoginUser.GetContactGroups();
                             var gr = groups.Select(G => new {IdGroup=G.Key, Name=G.Value}).ToArray();
@@ -115,7 +120,8 @@ namespace LeadManagement.Includes.ajax
                                         contacts = contacts,
                                         groups = gr,
                                         statusgroups = statusgroup,
-                                        templates = temps.ToArray()
+                                        templates = temps.ToArray(),
+                                        taggroups = allTags.Select(T=> new {IdTag=T, Name=T}).ToArray()
                                     }
                             };
                         }

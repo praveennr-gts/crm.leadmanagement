@@ -18,7 +18,11 @@ namespace Gabriels.CRM.LeadManagement
         
         public string Address { get { return !_EneListing.ContainsKey("Address") ? "" : Convert.ToString(_EneListing["Address"]); } set { }
         }
-
+        public string AddrDisplay
+        {
+            get { return !_EneListing.ContainsKey("AddrDisplay") ? "" : Convert.ToString(_EneListing["AddrDisplay"]); }
+            set { }
+        }
         public string AddressDisplay
         {
             get { 
@@ -48,7 +52,11 @@ namespace Gabriels.CRM.LeadManagement
         
         public string AddrStateAbbr { get { return !_EneListing.ContainsKey("AddrStateAbbr") ? "" : Convert.ToString(_EneListing["AddrStateAbbr"]); } set { }
         }
-
+        public string AddrState
+        {
+            get { return !_EneListing.ContainsKey("AddrState") ? "" : Convert.ToString(_EneListing["AddrState"]).Split(':')[0]; }
+            set { }
+        }
         public string AddrCity
         {
             get { return !_EneListing.ContainsKey("AddrCity") ? "" : Convert.ToString(_EneListing["AddrCity"]).Split(':')[0]; }
@@ -156,8 +164,11 @@ namespace Gabriels.CRM.LeadManagement
         
         public string IdListing { get { return !_EneListing.ContainsKey("IdListing") ? "" : Convert.ToString(_EneListing["IdListing"]); } set { }
         }
-        
-        public string IdWeb { get { return !_EneListing.ContainsKey("IdClient") ? "" : Convert.ToString(_EneListing["IdClient"]); } set { }
+
+        public string IdWeb
+        {
+            get { return !_EneListing.ContainsKey("IdWeb") ? "" : Convert.ToString(_EneListing["IdWeb"]); }
+            set { }
         }
 
         public string IdMLS
@@ -190,10 +201,9 @@ namespace Gabriels.CRM.LeadManagement
                 if(_EneListing.ContainsKey("Photos") ){
                 
                    string[] temp =  Convert.ToString(_EneListing["Photos"]).Split('^');
-                        if(temp.Length>6)
+                        if(temp.Length >= 6)
                         {
                             temp = temp.Take(6).ToArray();
-
                         }
                     _photos.AddRange(temp.Select((T, J) => new KeyValuePair<int, string>(J + 1, T)));
                 }

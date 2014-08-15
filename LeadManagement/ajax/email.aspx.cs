@@ -23,6 +23,7 @@ namespace LeadManagement.Includes.ajax
                     {
                         if ((String.IsNullOrEmpty(ActionParameters.GetString("idcontacts")) &&
                             String.IsNullOrEmpty(ActionParameters.GetString("idstatusgroups")) &&
+                            String.IsNullOrEmpty(ActionParameters.GetString("idtaggroups")) &&
                             String.IsNullOrEmpty(ActionParameters.GetString("idgroups"))))
                         {
                             HandleError((int)HttpStatusCode.InternalServerError, "Invalid call");
@@ -40,6 +41,7 @@ namespace LeadManagement.Includes.ajax
 
                         if ((String.IsNullOrEmpty(ActionParameters.GetString("idcontacts")) &&
                             String.IsNullOrEmpty(ActionParameters.GetString("idstatusgroups")) &&
+                            String.IsNullOrEmpty(ActionParameters.GetString("idtaggroups")) &&
                             String.IsNullOrEmpty(ActionParameters.GetString("idgroups"))))
                         {
                             HandleError((int)HttpStatusCode.InternalServerError, "Invalid call");
@@ -179,6 +181,18 @@ namespace LeadManagement.Includes.ajax
                 recipients =
                     contacts.Where(C => arrGroupIds.Contains(C.IdContactGroup.ToString())).ToList().Select(
                         L => new Recipient { Name = L.Name, Id = L.IdContact, Email = L.Email }).ToList();
+            }
+            if (!String.IsNullOrEmpty(ActionParameters.GetString("idtaggroups")))
+            {
+                arrGroupIds = ActionParameters.GetString("idtaggroups").Split(',').ToList<string>();
+                for(int i=0; i< arrGroupIds.Count; i++)
+                {
+
+                    recipients.AddRange(contacts.Where(C => C.Tag.Split(',').ToList().IndexOf(arrGroupIds[i]) >= 0).
+                       Select(L => new Recipient { Name = L.Name, Id = L.IdContact, Email = L.Email }).ToList());
+                }
+                
+                
             }
 
             if (!String.IsNullOrEmpty(ActionParameters.GetString("idstatusgroups")))
