@@ -3,8 +3,7 @@
         el: "#mainContentView",
 
         initialize: function (options) {
-            api.setViewCache("leadContext", null);
-            api.setViewCache("LeadStatusLookup", api.getLeadStatus(2));
+            api.setViewCache("leadConfusLookup", api.getLeadStatus(2));
             api.setViewCache("idLead", options.id);
             api.setViewCache("leadContext", null);
 
@@ -17,7 +16,7 @@
             this.$el.html(UIManager.getTemplate({ template: "customerdetail", data: options }));
 
             api.getLaunchAllStatus(function (data) {
-                UIManager.loadModal('modal-lunch-status', { "title": "Edit Status", "status": data });
+                UIManager.loadModal('modal-launch-status', { "title": "Edit Status", "status": data });
                 //should we set up calendar?
                 $(".form_datetime").datetimepicker({
                     format: "m/d/yyyy",
@@ -140,7 +139,7 @@
         updateLaunchStatus: function () {
             var showLaunchStatus = this.showLaunchStatus;
             var modal = UIManager.getModal(
-                            'modal-lunch-status',
+                            'modal-launch-status',
                             { "title": "Edit Status", "date": "", IdLaunchStatus: 100 },
                             function (formData, modalComplete) {
                                 var params = $.extend({ IdLead: api.getViewCache("idLead") }, formData);
