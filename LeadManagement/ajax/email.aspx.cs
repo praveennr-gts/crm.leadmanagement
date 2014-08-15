@@ -61,6 +61,7 @@ namespace LeadManagement.Includes.ajax
                         }
                         
                         renderData.Add("Listings", listings);
+                        renderData.Add("IdRecords", (listings!=null)? String.Join(",",listings.Select(L => L.IdListing).ToArray()):"");
                         renderData.Add("Name", curLoginUser.Name);
                         renderData.Add("Phone", curLoginUser.Phone);
                         renderData.Add("Fax", curLoginUser.Fax);
@@ -216,13 +217,17 @@ namespace LeadManagement.Includes.ajax
                
                 SqlParameter[] parameters = new SqlParameter[]
                                             {
+                                                new SqlParameter("@IdContact", contact.Id),
+                                                new SqlParameter("@IdCampaign", Convert.ToInt32(0)),
+                                                new SqlParameter("@ActivityComments", activityComments), 
                                                 new SqlParameter("@ReplyToAddress", (curLoginUser.UserType == UserType.Agent)? curLoginUser.Email: "leadmanagement@gabriels.net"),
                                                 new SqlParameter("@ToAddress", String.Format("{0} <{1}>", contact.Name, contact.Email)),
                                                 new SqlParameter("@CCAddress", CC ),
+                                                new SqlParameter("@IdRecords", RenderData["IdRecords"]),
                                                 new SqlParameter("@FromAddress", String.Format("{0} <{1}>", curLoginUser.Name, From) ),
                                                 new SqlParameter("@BCCAddress", BCC),
                                                 new SqlParameter("@Subject", String.IsNullOrEmpty(Subject)? String.Format("Listings for {0} - {1}", contact.Name, DateTime.Now.ToShortDateString()):Subject),
-                                                new SqlParameter("@Body",body)
+                                                new SqlParameter("@Body",String.IsNullOrEmpty(body)? "" : body)
                                             };
                 try
                 {
@@ -235,7 +240,7 @@ namespace LeadManagement.Includes.ajax
                     ExceptionLogger.LogException(new CRMException(String.Format("QueueEmail Contact {0}", contact.Id), ex));
                 }
 
-                LeadController.AddContactActivity(contact.Id, (int)ActivityType.EmailSent, activityComments);
+                //LeadController.AddContactActivity(contact.Id, (int)ActivityType.EmailSent, activityComments);
 
 
             }
@@ -243,8 +248,9 @@ namespace LeadManagement.Includes.ajax
             ProcessActionResult result = new ProcessActionResult() { Status = true };
             Response.Write(LeadManagementHelper.Serialize(result));
         }
-
-       private void SendEmail(string Message, 
+        //SendEmail will send email from the aspx page but there will not be tracking and unsubscribe links added
+        //this option should be used for testing options
+        private void SendEmail(string Message, 
             Dictionary<string, object> RenderData,
             IEnumerable<Recipient> Recipients, 
             String From, 
