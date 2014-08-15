@@ -31,10 +31,9 @@
                 });
 
             });
+
             UIManager.formatView(this);
             this.showLaunchStatus();
-            //Demo pie chart for client site launch countdown
-
 
             var file = new protectedUpload({ IdSource: api.getViewCache("idLead"), IdFileType: FileTypeEnum.LEAD, "displayFilesEle": $("#Docs") });
             api.setViewCache("file", file);
@@ -107,34 +106,40 @@
             "click .btn-status": "updateLaunchStatus"
 
         },
+
         showLaunchStatus: function () {
             api.getLaunchStatusById({ "IdLead": api.getViewCache("idLead") }, function (result) {
-                if(result.length) {
+
+                if (result.length > 0) {
                     var values = result.map(function (ele) {
                         return ele.Value;
                     });
 
-                    $("#currentStatus").html("Current Status: " + result.pop().Key);
+                    var total = values.reduce(function (a, b) {
+                        return a + b;
+                    });
 
                     var tooltipLookup = {};
                     for (var i = 0; i < result.length; i++) {
                         tooltipLookup[i] = result[i].Key;
                     }
-                    console.log(tooltipLookup);
+
                     $("#countDown").sparkline(values, {
                         type: 'pie',
                         offset: -90,
-                        width: 200,
-                        height: 200,
-                        sliceColors: ['#779148', '#C75D5D', '#6E97AA', '#96C877', '#FF9F01', '#CDAF95'],
+                        width: 150,
+                        height: 150,
+                        sliceColors: ['#E8EEF1', '#C6DBEF', '#9ECAE1', '#6BAED6', '#3182BD', '#A1D99B'],
                         tooltipFormat: '<span style="color: {{color}}">&#9679;</span> {{value}} days for {{offset:names}} ({{percent.0}}%)',
                         tooltipValueLookups: { names: tooltipLookup }
-                    }); 
-                }
-                
+                    });
+                    $("#statusSum").find(".current-status").html(result[result.length - 1].Key).end().find(".total-days").html(total);
 
+                }
             });
+
             $(".btn-status.tip").tooltip("destroy").tooltip();
+
         },
         updateLaunchStatus: function () {
             var showLaunchStatus = this.showLaunchStatus;
@@ -145,7 +150,7 @@
                                 var params = $.extend({ IdLead: api.getViewCache("idLead") }, formData);
                                 api.updateLaunchStatus(params, function (result) {
                                     modalComplete(result);
-                                    if(result.Status) {
+                                    if (result.Status) {
                                         showLaunchStatus();
                                     }
                                 });

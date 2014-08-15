@@ -1,26 +1,37 @@
 ﻿<div class="modal fade" data-title="{{title}}">
     <div class="modal-dialog">
         <div class="modal-content">
+
             <div class="modal-header">
                 <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
                 <h6 id="modal-formLabel">{{title}}</h6>
             </div>
+
             <div class="modal-body">
-                <form>
-                    <label>Status:</label>
-                    <select name="IdLaunchStatus" class="uniform">
-                        {{#status}}
-                        <option value="{{Value}}">{{Key}}</option>
-                        {{/status}}
-                    </select>
-
-					<label>Date:</label><input type="text" class="form_datetime"  name="date" />
-
+                <form class="fill-up">
+                    <div class="row">
+                        <div class="col-lg-6">
+                            <div class="form-group">
+                                <label>Status:</label>
+                                <select name="IdLaunchStatus" class="uniform">
+                                    {{#status}}
+                                    <option value="{{Value}}">{{Key}}</option>
+                                    {{/status}}
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-lg-6">
+                            <div class="form-group">
+                                <label>Date:</label><input type="text" class="form_datetime" name="date" />
+                            </div>
+                        </div>
+                    </div>                    	
                 </form>
             </div>
+
             <div class="modal-footer">
                 <button class="btn btn-default" data-dismiss="modal">Cancel</button>
-                <button class="btn btn-blue btn-submit">Edit</button>
+                <button class="btn btn-blue btn-submit">Save</button>
             </div>
         </div>
     </div>

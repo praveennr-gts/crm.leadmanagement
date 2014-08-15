@@ -429,6 +429,9 @@
 
 /* Customer Detail */
 #statusChart { text-align: center; }
+#statusDocs .btn-status { padding: 4px 7px; }
+#countDown { width: 150px; height: 150px; float: left; margin-right: 15px; }
+#statusSum { line-height: 20px; }
 
 
 /* Calendar */
