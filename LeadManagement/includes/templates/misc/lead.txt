@@ -107,7 +107,7 @@
                         <th><div>Title</div></th>
                         <th><div>Description</div></th>
                         <th><div>Status</div></th>
-						<th width="160"><div>Action</div></th>
+						<th width="50"><div>Action</div></th>
                     </tr>
                 </thead>
                 <tbody>
@@ -117,7 +117,7 @@
                         <td><div>{{Title}}</div></td>
 						<td><div>{{Description}}</div></td>
                         <td><div>{{#displayEventStatus}}{{IdEventStatus}}{{/displayEventStatus}}</div></td>
-						<td>{{#showMarkAsCompleted}}{{IdEventStatus}}{{/showMarkAsCompleted}}</td>
+						<td><div><button class="tip btn btn-blue edit-event" data-original-title="Edit Event"><i class="icon-edit"></i></button></div></td>
                     </tr>
                     {{/CalendarEvents}}
                 </tbody>

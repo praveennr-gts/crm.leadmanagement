@@ -23,7 +23,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
 
             api.getLeads({ "mode": 0 }, function (result) {
                 var modal = UIManager.loadModal('modal-add-event', { "leads": result });
-                modal.find("[data-submittype='delete']").hide();
+                modal.find(".modal-footer .btn").show().end().find("[data-submittype='delete']").hide();
 
                 $(".form_datetime").datetimepicker({
                     format: "m/d/yyyy",
@@ -81,6 +81,32 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
                 }
             });
 
+            var show = true;
+            $("body").on("click.setAllDay", ".all-day", function () {
+                if (show) {
+                    $(this).find(".icheck").iCheck("check");
+                    $("#frm_activity").find(".ev-time").hide().find("#Start").val("12:00 AM").end().find("#End").val("11:30 PM");
+                    $.uniform.update(".uniform");
+                    show = false;
+                } else {
+                    $(this).find(".icheck").iCheck("uncheck");
+                    $("#frm_activity").find(".ev-time").show();
+                    show = true;
+                }
+            });
+            $("body").on("ifChanged.setAllDay", ".icheck", function () {
+                if (show) {
+                    $(this).iCheck("check");
+                    $("#frm_activity").find(".ev-time").hide().find("#Start").val("12:00 AM").end().find("#End").val("11:30 PM");
+                    $.uniform.update(".uniform");
+                    show = false;
+                } else {
+                    $(this).iCheck("uncheck");
+                    $("#frm_activity").find(".ev-time").show();
+                    show = true;
+                }
+            });
+
             $("body").on("change", "#Start", function () {
                 var value = $(this).val();
                 calendarManager.validateTime(value);
@@ -103,7 +129,8 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
             "click #btn_drip": "dripEmailWizzard",
             "click #btn_toCustomer": "convertToCustomer",
             "click .toContactDetail, .extra-info": "navigageToContactDetail",
-            "click #btn_addEvent": "addEvent"
+            "click #btn_addEvent": "addEvent",
+            "click .edit-event": "editEvent"
         },
 
         convertToCustomer: function () {
@@ -377,17 +404,18 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
                                         if (status == 10) return "Scheduled";
                                         if (status == 100) return "Completed";
                                     };
-                                },
-                                showMarkAsCompleted: function () {
-                                    return function (text, render) {
-                                        var status = render(text);
-                                        if (status == 10) {
-                                            return "<button class='btn btn-gray completed'>Mark As Completed</button>";
-                                        } else {
-                                            return "";
-                                        }
-                                    };
                                 }
+                                //                            ,
+                                //                            showMarkAsCompleted: function () {
+                                //                                return function (text, render) {
+                                //                                    var status = render(text);
+                                //                                    if (status == 10) {
+                                //                                        return "<button class='btn btn-gray completed'>Mark As Completed</button>";
+                                //                                    } else {
+                                //                                        return "";
+                                //                                    }
+                                //                                };
+                                //                            }
                             });
 
 
@@ -482,20 +510,20 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
                     var leadChart = new leadchart(result, "#leadChart");
                     leadChart.drawChart();
 
-                    $("#dataLead").on("click", ".completed", function () {
-                        var ele = $(this).closest("tr");
-                        var idCalendarEvent = ele.data("id");
+                    //                    $("#dataLead").on("click", ".completed", function () {
+                    //                        var ele = $(this).closest("tr");
+                    //                        var idCalendarEvent = ele.data("id");
 
-                        var butContainer = ele.find("td:last");
-                        var statusDisplay = ele.find("td:nth-last-child(2)");
+                    //                        var butContainer = ele.find("td:last");
+                    //                        var statusDisplay = ele.find("td:nth-last-child(2)");
 
-                        api.markCalendarEventAsCompleted({ idevent: idCalendarEvent }, function (result) {
-                            UIManager.promptResult(result, "Mark calendar event as completed", function () {
-                                butContainer.html(""); //remove button from the td
-                                statusDisplay.html("Completed");
-                            });
-                        });
-                    });
+                    //                        api.markCalendarEventAsCompleted({ idevent: idCalendarEvent }, function (result) {
+                    //                            UIManager.promptResult(result, "Mark calendar event as completed", function () {
+                    //                                butContainer.html(""); //remove button from the td
+                    //                                statusDisplay.html("Completed");
+                    //                            });
+                    //                        });
+                    //                    });
 
                     $(".iButton-icons").iButton({
                         labelOn: "<i class='icon-table'></i>",
@@ -620,6 +648,62 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
                 $.proxy(this.loadLeadData, this),
                 { idLead: api.getViewCache("idLead") }
             );
+
+        },
+
+        editEvent: function (e) {
+            var idevent = $(e.currentTarget).closest(".datarow").data("id");
+            var event = api.getViewCache("leadContext").CalendarEvents.filter(function (ele) { return ele.IdCalendarEvent == idevent });
+            console.log(event[0]);
+            var title = event[0].Title;
+            var status = event[0].IdEventStatus;
+            var description = event[0].Description;
+            var idlead = event[0].IdLead;
+            var isprivate = event[0].IsPrivate;
+            var isallday = event[0].IsAllDay;
+            var date = event[0].StartDate.split(" ")[0];
+            var starttime = calendarManager.formatTime(event[0].StartDate);
+            var endtime = calendarManager.formatTime(event[0].EndDate);
+            //console.log(date + ", " + starttime + ", " + endtime);
+            var loadLeadData = $.proxy(this.loadLeadData, this);
+
+            var modal = UIManager.getModal(
+                            'modal-add-event',
+                            { "title": "Edit/Delete Event", "eventTitle": title, "description": description, "date": date, "idLead": idlead, "isPrivate": isprivate, "startTime": starttime, "endTime": endtime },
+                            function (formData, modalComplete) {
+                                if (!formData.isAllDay) formData.isAllDay = "N";
+                                formData = $.extend({}, formData, { "title": formData.eventTitle, "startDate": formData.date + " " + formData.startTime, "endDate": formData.date + " " + formData.endTime, "idevent": idevent, "IdEventStatus": status });
+                                //console.log(formData);
+
+                                if (formData.submittype == "delete") {
+                                    api.deleteCalendarEvent({ "idevent": idevent }, function (result) {
+                                        //TODO: should we change the title to Edit/Delete - this way the prompt will say success Edit/Delete...?
+                                        modalComplete(result);
+                                        if (result.Status) loadLeadData();
+                                    });
+
+                                } else if (formData.submittype == "completed") {
+                                    api.markCalendarEventAsCompleted({ "idevent": idevent }, function (result) {
+                                        modalComplete(result);
+                                        if (result.Status) loadLeadData();
+                                    });
+                                } else {
+                                    api.editCalendarEvent(formData, function (result) {
+                                        modalComplete(result);
+                                        if (result.Status) loadLeadData();
+                                    });
+                                }
+                            });
+
+            if (status == 10) modal.find(".modal-footer .btn").show();
+            if (status == 100) modal.find(".modal-footer .btn").hide().end().find(".btn[data-submittype='delete'], .btn[data-dismiss='modal']").show();
+
+            if (isallday == "Y") {
+                modal.find(".icheck").iCheck("check");
+                $("#frm_activity").find(".ev-time").hide();
+            }
+
+            modal.modal("show");
 
         }
 

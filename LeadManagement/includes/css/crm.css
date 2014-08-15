@@ -300,6 +300,8 @@
 #cityImport > label { margin-top: 6px; }
 #cityImport > input { width: 80%; }*/
 
+#calendarEvents .edit-event { padding: 4px 7px; } 
+
 
 /* Listings */
 #btn_filter { float: left; margin-right: 20px; }
