@@ -6,7 +6,7 @@
     <div class="box-content padded">
         <ul class="thumbnails row">      
             {{#AdditionalDocs}}
-            <li class="col-md-4 {{Hide}}">
+            <li class="col-md-{{n}} {{Hide}}">
                 <a class="thumbnail doc" data-id="{{IdFile}}" data-protected = {{PasswordProtected}} href="javascript:void(0);" >
                     <div class="thumb">
                         <div class="clearfix">
@@ -25,7 +25,7 @@
             </li>
             {{/AdditionalDocs}}      
 
-            <li class="col-md-4" id="add_doc">
+            <li class="col-md-{{n}}" id="add_doc">
                 <div class="progress hide">
                     <div class="progress-bar" style="width: 0%;"></div>
                 </div>

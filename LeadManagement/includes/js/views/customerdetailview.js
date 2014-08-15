@@ -35,7 +35,7 @@
             UIManager.formatView(this);
             this.showLaunchStatus();
 
-            var file = new protectedUpload({ IdSource: api.getViewCache("idLead"), IdFileType: FileTypeEnum.LEAD, "displayFilesEle": $("#Docs") });
+            var file = new protectedUpload({ IdSource: api.getViewCache("idLead"), IdFileType: FileTypeEnum.LEAD, displayFilesEle: $("#Docs"), colNum: 3 });
             api.setViewCache("file", file);
             api.getViewCache("file").getFiles();
 
@@ -124,7 +124,7 @@
                         tooltipLookup[i] = result[i].Key;
                     }
 
-                    $("#statusDocs").find(".box-content").append('<div id="countDown"></div><div id="statusSum">Current Status <span class="label label-blue current-status">' + result[result.length - 1].Key + '</span> , Total Days <span class="label label-blue total-days">' + total + '</span> .</div>');
+                    $("#statusDocs").find(".box-content").empty().append('<div id="countDown"></div><div id="statusSum">Current Status <span class="label label-blue current-status">' + result[result.length - 1].Key + '</span> , Total Days <span class="label label-blue total-days">' + total + '</span> .</div>');
                     $("#countDown").sparkline(values, {
                         type: 'pie',
                         offset: -90,

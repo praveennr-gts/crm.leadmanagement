@@ -4,7 +4,8 @@
         var fileManagerDefaults = $.extend({}, {
             IdSource: null,
             displayFilesEle: null,
-            IdFileType: null
+            IdFileType: null,
+            colNum: 4
         }, defaults);
 
         this.showFileUpload = function () {
@@ -17,7 +18,7 @@
                 modal.find("form")[0].submit();
                 modalComplete({ Status: true }, false);
             };
-           
+
             if (fileManagerContext && modal) {
                 modal = UIManager.getModal('modal-upload-protected',
                                                 $.extend({}, modaldefaults, fileManagerContext),
@@ -110,7 +111,7 @@
         };
 
         var getFiles = function (callback) {
-            
+
             var params = { IdSource: fileManagerDefaults.IdSource, IdFileType: fileManagerDefaults.IdFileType };
 
             api.getProtectedFiles(params, function (data) {
@@ -120,7 +121,8 @@
                 data.forEach(function (ele) {
                     ele = processData(ele);
                 });
-                var dochtml = UIManager.getTemplate({ path: "misc/", template: "docs", data: { "AdditionalDocs": data} });
+
+                var dochtml = UIManager.getTemplate({ path: "misc/", template: "docs", data: { "AdditionalDocs": data, "n": fileManagerDefaults.colNum } });
                 fileManagerDefaults.displayFilesEle.html(dochtml);
                 if (callback) {
                     callback(data.length);
@@ -171,6 +173,7 @@
             else ele.FileSize = size + "Bytes";
 
             //ele.Hide = (index > 3) ? "hide" : "";
+            ele.n = fileManagerDefaults.colNum;
             return ele;
         }
     };

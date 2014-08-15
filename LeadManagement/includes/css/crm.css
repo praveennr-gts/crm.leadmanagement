@@ -356,16 +356,16 @@
 #dataListing .thumbnail img { width: 100%; height: auto; }
 #dataListing .info dt { float: left; width: 100px; }
 
-#dataListing .thumbnails .thumbnail { margin-bottom: 10px; }
-#dataListing .thumbnails .thumbnail .thumb { width: 100%; height: 60px; background-color: #E0E0E0; color: #979797; position: relative; }
-#dataListing .thumbnails .thumbnail .thumb > div { padding: 5px; }
-#dataListing .thumbnails .thumbnail .thumb .icon { margin-right: 5px; float: left; }
-#dataListing .thumbnails .thumbnail .thumb .fileinfo { float: left; margin-top: -2px; list-style-type: none; list-style-position: inside; }
-#dataListing .thumbnails .thumbnail .thumb .filename { font-size: 12px; font-weight: 600; white-space: normal; word-wrap: normal; }
-#dataListing .thumbnails .thumbnail .thumb .filesize { font-size: 10px; margin-top: 1px; color: #B4B4B4; }
-#dataListing .thumbnails .thumbnail .thumb .download { margin-top: 3px; display: none; }
-#dataListing .thumbnails .thumbnail .thumb .icon-plus-sign { margin-top: 16px; margin-left: 50%; position: relative; left: -14px; }
-#dataListing .thumbnails .thumbnail .thumb .icon-lock { position: absolute; bottom: 3px; right: 0; color: #B4B4B4; }
+#Docs .thumbnails .thumbnail { margin-bottom: 10px; }
+#Docs .thumbnails .thumbnail .thumb { width: 100%; height: 60px; background-color: #E0E0E0; color: #979797; position: relative; }
+#Docs .thumbnails .thumbnail .thumb > div { padding: 5px; }
+#Docs .thumbnails .thumbnail .thumb .icon { margin-right: 5px; float: left; }
+#Docs .thumbnails .thumbnail .thumb .fileinfo { float: left; margin-top: -2px; list-style-type: none; list-style-position: inside; }
+#Docs .thumbnails .thumbnail .thumb .filename { font-size: 12px; font-weight: 600; white-space: normal; word-wrap: normal; }
+#Docs .thumbnails .thumbnail .thumb .filesize { font-size: 10px; margin-top: 1px; color: #B4B4B4; }
+#Docs .thumbnails .thumbnail .thumb .download { margin-top: 3px; display: none; }
+#Docs .thumbnails .thumbnail .thumb .icon-plus-sign { margin-top: 16px; margin-left: 50%; position: relative; left: -14px; }
+#Docs .thumbnails .thumbnail .thumb .icon-lock { position: absolute; bottom: 3px; right: 0; color: #B4B4B4; }
 
 #userDetails .new-agent { display: none; background-color: white; padding-top: 10px; margin-bottom: 10px; position: relative; }
 #userDetails .new-agent:before { content: ""; width: 0; height: 0; border-color: transparent; border-style: solid; border-width: 8px; position: absolute; display: block; top: -8px; left: 20px; border-top-width: 0; border-bottom-color: #FFF; }
