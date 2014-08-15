@@ -110,10 +110,7 @@
                         <li><button class="tip btn btn-blue btn-status" title="Edit"><i class="icon-pencil"></i></button></li>
                     </ul>                   
 			    </div>                
-				<div class="box-content padded clearfix">
-                    <div id="countDown"></div>
-                    <div id="statusSum">Current Status <span class="label label-blue current-status"></span> , Total Days <span class="label label-blue total-days"></span> .</div>
-                </div>
+				<div class="box-content padded clearfix"></div>
             </div>
         </div>
 

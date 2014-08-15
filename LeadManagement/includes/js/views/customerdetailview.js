@@ -124,6 +124,7 @@
                         tooltipLookup[i] = result[i].Key;
                     }
 
+                    $("#statusDocs").find(".box-content").append('<div id="countDown"></div><div id="statusSum">Current Status <span class="label label-blue current-status">' + result[result.length - 1].Key + '</span> , Total Days <span class="label label-blue total-days">' + total + '</span> .</div>');
                     $("#countDown").sparkline(values, {
                         type: 'pie',
                         offset: -90,
@@ -133,8 +134,6 @@
                         tooltipFormat: '<span style="color: {{color}}">&#9679;</span> {{value}} days for {{offset:names}} ({{percent.0}}%)',
                         tooltipValueLookups: { names: tooltipLookup }
                     });
-                    $("#statusSum").find(".current-status").html(result[result.length - 1].Key).end().find(".total-days").html(total);
-
                 }
             });
 
