@@ -3,7 +3,8 @@
     public enum CampaignType
     {
         ListingSearch = 0, 
-        Workflow = 1
+        Workflow = 1,
+        MassEmail = 2
     }
 
     public enum ValidationStatus

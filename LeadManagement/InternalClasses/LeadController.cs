@@ -556,7 +556,7 @@ namespace Gabriels.CRM.LeadManagement
             }
             return entries;
         }
-       public static List<Activity> GetLeadActivities(int IdLead)
+       public static List<Activity> GetLeadActivities(int IdLead, bool EnableGTS)
         {
             List<Activity> activities = new List<Activity>();
             SqlParameter[] parameters = new SqlParameter[]
@@ -568,7 +568,7 @@ namespace Gabriels.CRM.LeadManagement
                 DataSet activitiesData = DbHelperSQL.RunProcedure("usp_CRM_GetLeadActivities", parameters, "Activities");
                 if (activitiesData != null)
                 {
-                    activities.AddRange(from DataRow record in activitiesData.Tables[0].Rows select new Activity(record));
+                    activities.AddRange(from DataRow record in activitiesData.Tables[0].Rows select new Activity(record, EnableGTS));
                    
                 }
             }

@@ -27,7 +27,9 @@ namespace Gabriels.CRM.LeadManagement
         
         public int EmailSentPending { get; set; }
         public int EmailSentValidated { get; set; }
-       
+        public int EmailSentOpened { get; set; }
+        public int EmailSentClicked { get; set; }
+        public int EmailSentUnsubscribed { get; set; }
         #endregion
         #region Constructor
 
@@ -40,19 +42,19 @@ namespace Gabriels.CRM.LeadManagement
         {            
             Id = Convert.ToInt32(Record["IdCampaign"]);
             Name = Convert.ToString(Record["CampaignName"]);
-            //IdAgent = Convert.ToString(Record["IdAgent"]);
-
-            Active = Convert.ToString(Record["Active"]);
+            Active = (Record.Table.Columns.Contains("Active"))?Convert.ToString(Record["Active"]):"";
             DateCreated = Convert.ToDateTime(Record["DateCreated"]).ToShortDateString();
-            DateUnsubscribed = (Record["DateUnsubscribed"] is DBNull) ? null : Convert.ToDateTime(Record["DateUnsubscribed"]).ToShortDateString();
+            DateUnsubscribed = (Record.Table.Columns.Contains("DateUnsubscribed"))?((Record["DateUnsubscribed"] is DBNull) ? null : Convert.ToDateTime(Record["DateUnsubscribed"]).ToShortDateString()):"";
             //do we need to know if campain was created by admin or agent?
             //or another agent in case if campaign is disabled
             CreatedBy = Convert.ToString(Record["CreatedBy"]);
             CreatedByName = ""; //"(CreatedBy.Contains("admin") ? "Admin" : "");
 
-            EmailSentPending = (Record.Table.Columns.Contains("EmailSentPending"))?Convert.ToInt32(Record["EmailSentPending"]):-1;
-            EmailSentValidated = (Record.Table.Columns.Contains("EmailSentValidated")) ? Convert.ToInt32(Record["EmailSentValidated"]) : -1;
-
+            EmailSentPending = (Record.Table.Columns.Contains("EmailSentPending")) ? Convert.ToInt32(Record["EmailSentPending"]): 0;
+            EmailSentValidated = (Record.Table.Columns.Contains("EmailSentValidated")) ? Convert.ToInt32(Record["EmailSentValidated"]) : 0;
+            EmailSentOpened = (Record.Table.Columns.Contains("EmailSentOpened")) ? Convert.ToInt32(Record["EmailSentOpened"]) : 0;
+            EmailSentClicked = (Record.Table.Columns.Contains("EmailSentClicked")) ? Convert.ToInt32(Record["EmailSentClicked"]) : 0;
+            EmailSentUnsubscribed = (Record.Table.Columns.Contains("EmailSentUnsubscribed")) ? Convert.ToInt32(Record["EmailSentUnsubscribed"]) : 0;
 
         }
 

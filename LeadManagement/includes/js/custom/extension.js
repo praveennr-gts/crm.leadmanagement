@@ -58,7 +58,8 @@ var ActivityTypeEnum = {
 
 var CampaignTypeEnum = {
     LISTINGSEARCH: 0,
-    WORKFLOW: 1
+    WORKFLOW: 1,
+    MASSEMAIL:2
 };
 
 var EmailTemplateTypeEnum = { 

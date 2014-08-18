@@ -34,6 +34,11 @@ namespace LeadManagement.Includes.ajax
                             returnValue = LeadManagementHelper.Serialize(searches);
                                 
                         }
+                        else if(type== CampaignType.MassEmail)
+                        {
+                            List<Campaign> massEmails = curLoginUser.GetMassEmails();
+                            returnValue = LeadManagementHelper.Serialize(massEmails);
+                        }
                         else
                         {
                             List<Workflow> workflows = curLoginUser.GetWorkflows();

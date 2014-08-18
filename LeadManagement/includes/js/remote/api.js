@@ -387,6 +387,7 @@ define(['config'], function (config) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/campaigns.aspx", "ViewAll", params, callback);
     };
+   
     api.updateCampaignFilters = function (formData, callback) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/campaigns.aspx", "UpdateCampaignFilters", params, callback);

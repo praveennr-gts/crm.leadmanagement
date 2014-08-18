@@ -7,6 +7,7 @@ namespace Gabriels.CRM.LeadManagement
 
         public ActivityType Type { get; set; }
         public String DisplayType { get; set; }
+        public String ContactName { get; set; }
         public string IdAgent { get; set; }
         public string IdRecord { get; set; }
         public string AgentName { get; set; }
@@ -14,12 +15,15 @@ namespace Gabriels.CRM.LeadManagement
         public string Comments { get; set; }
         private Contact Contact { get; set; }
 
-        public Activity(DataRow Record)
+        public Activity(DataRow Record, bool EnableGTS)
         {
             this.Type = (ActivityType)Convert.ToInt32(Record["ActivityType"]);
-            this.Contact = (Record["IdContact"] is DBNull)
+            if(EnableGTS)
+            {
+                this.Contact = (Record["IdContact"] is DBNull)
                                ? null
                                : ContactController.GetContact(Convert.ToInt32(Record["IdContact"]));
+            }
             string name = (Contact != null && !String.IsNullOrEmpty(Contact.Name)) ? Contact.Name : "";
             switch (this.Type)
             {
@@ -42,7 +46,7 @@ namespace Gabriels.CRM.LeadManagement
                     this.DisplayType = this.Type.ToString();
                     break;
             }
-
+            
             if (!String.IsNullOrEmpty(name) && (this.Type == ActivityType.EmailSent || this.Type == ActivityType.Called))
             {
                 this.DisplayType += " to " + name;

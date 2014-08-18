@@ -364,6 +364,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
                 result.Campaigns = camp;
                 result.LeadCampaignCount = camp.length;
                 result.ActivityCount = result.Activities.length;
+                console.log(result.Activities);
                 result.ActivitiesFiltered = result.Activities.filter(function (item) {
                     return item.Type != 40;
                 });

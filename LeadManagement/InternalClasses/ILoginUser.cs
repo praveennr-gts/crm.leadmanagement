@@ -82,6 +82,7 @@ namespace Gabriels.CRM.LeadManagement
 
         int AddMassEmailCampaign(string Name);
 
+        List<Campaign> GetMassEmails();
 
     }
 }

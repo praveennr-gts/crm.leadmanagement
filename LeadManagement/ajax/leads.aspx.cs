@@ -197,8 +197,9 @@ namespace LeadManagement.Includes.ajax
                                 lead.SavedSearchesCount = 0;
                             }
 
-                            lead.Activities = LeadController.GetLeadActivities(lead.IdLead).ToArray();
+                            lead.Activities = LeadController.GetLeadActivities(lead.IdLead, curLoginUser.Configuration.GetBool("enableGTS")).ToArray();
                             
+
                             //here we need to look up the IdAgent -> AgentName 
                             //TODO - refactor to create some global lookup
                             foreach (Activity act in lead.Activities)

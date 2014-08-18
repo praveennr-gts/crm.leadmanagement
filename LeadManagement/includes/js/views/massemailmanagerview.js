@@ -23,11 +23,11 @@
 
             var listTableConfig = $.extend(tableDefaults, {
                 "ajax": function (data, callback) {
-                    //                    api.getCampaigns({ campaigntype: CampaignTypeEnum.LISTINGSEARCH }, function (result) {
-                    //                        callback({ "data": result });
-                    //                    });
+                    api.getCampaigns({ campaigntype: CampaignTypeEnum.MASSEMAIL }, function (result) {
+                        callback({ "data": result });
+                    });
                     //dummy data
-                    callback({ "data": [{ Name: "test1", DateCreated: "6/10/2014", EmailSentPending: 7, EmailSentValidated: 5, EmailSentClicked: 3, Id: 74 }, { Name: "test2", DateCreated: "8/10/2014", EmailSentPending: 10, EmailSentValidated: 15, EmailSentClicked: 5, Id: 75}] });
+                    //callback({ "data": [{ Name: "test1", DateCreated: "6/10/2014", EmailSentPending: 7, EmailSentValidated: 5, EmailSentClicked: 3, Id: 74 }, { Name: "test2", DateCreated: "8/10/2014", EmailSentPending: 10, EmailSentValidated: 15, EmailSentClicked: 5, Id: 75}] });
                 },
                 "columns": [
                     { "data": "Name" },
