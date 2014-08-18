@@ -514,15 +514,15 @@
                 card.el.find("input[name='campaignname']").val("");
                 card.el.find("input[name='campaignname']").hide();
                 
-                card.el.find("input.icheck").on("ifChecked", function () {
-                    card.el.find("input[name='campaignname']").show();
+                card.el.find("input.icheck").on("ifChanged", function () {
+                    console.log($(this).prop("checked"));
+                    if ($(this).prop("checked")) {
+                        card.el.find("input[name='campaignname']").show();
+                    } else {
+                        card.el.find("input[name='campaignname']").val("");
+                        card.el.find("input[name='campaignname']").hide();
+                    }
                 });
-                card.el.find("input.icheck").on("ifUnchecked", function () {
-                    card.el.find("input[name='campaignname']").val("");
-                    card.el.find("input[name='campaignname']").hide();
-                });
-
-
 
             });
             wizardModal.cards["confirm"].on("selected", function () {

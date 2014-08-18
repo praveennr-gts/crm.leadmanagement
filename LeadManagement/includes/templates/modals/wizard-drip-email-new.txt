@@ -174,8 +174,9 @@
                 <h3>Confirm:</h3>
                 <div id="confirm"></div>
                 <div id="campaign" >
-                    <input type="checkbox" name="savecampaign" class="icheck" />Create a campaign 
-                    <input type="text" name="campaignname" />
+                    <input type="checkbox" name="savecampaign" class="icheck" /> <label>Save as Campaign</label>
+                    <br/> 
+					<input type="text" name="campaignname" placeholder="Campaign Name" />
                 </div>
             </div>
         </div>
