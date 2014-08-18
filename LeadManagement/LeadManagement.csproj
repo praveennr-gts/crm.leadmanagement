@@ -341,6 +341,7 @@
     <Content Include="Includes\js\views\campaignmanagerview.js" />
     <Content Include="Includes\js\views\contactdetailview.js" />
     <Content Include="Includes\js\views\contactmanagerview.js" />
+    <Content Include="Includes\js\views\massemailmanagerview.js" />
     <Content Include="Includes\js\views\documentmanagerview.js" />
     <Content Include="Includes\js\views\listingdetailview.js" />
     <Content Include="Includes\js\views\reportmanagerview.js" />
