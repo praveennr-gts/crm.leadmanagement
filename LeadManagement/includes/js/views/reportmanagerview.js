@@ -134,7 +134,6 @@
 
             myReport.document.write(content);
             myReport.document.close();
-            //myReport.print();
             setTimeout(function () {
                 myReport.print();
             }, 200);
