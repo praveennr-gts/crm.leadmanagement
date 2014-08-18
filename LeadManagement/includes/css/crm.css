@@ -431,9 +431,15 @@
 
 /* Customer Detail */
 #statusChart { text-align: center; }
+
+#statusDocs .box-content { min-height: 120px; }
 #statusDocs .btn-status { padding: 4px 7px; }
 #countDown { width: 150px; height: 150px; float: left; margin-right: 15px; }
-#statusSum { line-height: 20px; }
+
+#statusSum { line-height: 20px; float: left; list-style-type: none; }
+#statusSum > span { display: inline-block; margin-right: 3px; }
+#statusSum .status-label { font-weight: 600; font-size: 10px; }
+#statusSum .label { text-transform: uppercase; }
 
 
 /* Calendar */
@@ -449,7 +455,8 @@
 
 
 /* Reports Result */
-#reportList ul li { list-style-type: none; padding-bottom: 5px; }
+#reportList ul li { list-style-type: none; padding-bottom: 7px; }
+#reportList ul li a { font-size: 11px; }
 #reportList ul li.active a { color: #337ca1; background: #fff; box-shadow: none; -webkit-box-shadow: none; -moz-box-shadow: none; }
 #reportList ul li.active a::after { content: ""; display: inline-block; margin-left: 5px; position: relative; top: 1px; width: 0; height: 0; border-width: 5px; border-style: solid; border-color: transparent; cursor: pointer; border-left-color: #337ca1; border-right-width: 0; }
 
