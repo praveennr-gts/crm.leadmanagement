@@ -6,6 +6,7 @@
             api.setViewCache("leadConfusLookup", api.getLeadStatus(2));
             api.setViewCache("idLead", options.id);
             api.setViewCache("leadContext", null);
+            api.setViewCache("colorArr", [{ Key: "Contract Signed", Value: "#E8EEF1" }, { Key: "Questionnaire Receipt", Value: "#C6DBEF" }, { Key: "Kick Off Call", Value: "#9ECAE1" }, { Key: "Beta Site Delivery", Value: "#6BAED6" }, { Key: "Soft Launch", Value: "#3182BD" }, { Key: "Launch", Value: "#A1D99B"}]);
 
             this.initLeadAction();
             this.initContactGroups();
@@ -108,6 +109,8 @@
         },
 
         showLaunchStatus: function () {
+            var colorArr = api.getViewCache("colorArr");
+
             api.getLaunchStatusById({ "IdLead": api.getViewCache("idLead") }, function (result) {
 
                 if (result.length > 0) {
@@ -120,9 +123,19 @@
                     });
 
                     var tooltipLookup = {};
-                    for (var i = 0; i < result.length; i++) {
-                        tooltipLookup[i] = result[i].Key;
-                    }
+                    values.forEach(function (ele) {
+                        for (var i = 0; i < result.length; i++) {
+                            if (ele == result[i].Value) tooltipLookup[ele] = result[i].Key;
+                        }
+                    });
+                    //console.log(tooltipLookup);
+
+                    var colors = result.map(function (ele) {
+                        for (var i = 0; i < colorArr.length; i++) {
+                            if ($.trim(ele.Key) == $.trim(colorArr[i].Key)) return colorArr[i].Value;
+                        }
+                    });
+                    //console.log(colors);
 
                     $("#statusDocs").find(".box-content").empty().append('<div id="countDown"></div><ul id="statusSum"><li class="status-label">Current Status</li><li class="label label-green current-status">' + result[result.length - 1].Key + '</li><li class="status-label">Total Days</li><li class="label label-green total-days">' + total + '</li></ul>');
                     $("#countDown").sparkline(values, {
@@ -130,8 +143,8 @@
                         offset: -90,
                         width: 150,
                         height: 150,
-                        sliceColors: ['#E8EEF1', '#C6DBEF', '#9ECAE1', '#6BAED6', '#3182BD', '#A1D99B'],
-                        tooltipFormat: '<span style="color: {{color}}">&#9679;</span> {{value}} days for {{offset:names}} ({{percent.0}}%)',
+                        sliceColors: colors,
+                        tooltipFormat: '<span style="color: {{color}}">&#9679;</span> {{value}} days for {{value:names}} ({{percent.0}}%)',
                         tooltipValueLookups: { names: tooltipLookup }
                     });
                 }
