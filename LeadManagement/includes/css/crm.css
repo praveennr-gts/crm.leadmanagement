@@ -63,7 +63,7 @@
 
 
 .dark-nav > ul { background-color: transparent; box-shadow: 0 0 4px 1px rgba(0, 0, 0, 0.1) inset; -webkit-box-shadow: 0 0 4px 1px rgba(0, 0, 0, 0.1) inset; -moz-box-shadow: 0 0 4px 1px rgba(0, 0, 0, 0.1) inset;}
-.dark-nav > ul li a { border-top: 1px solid #134366; border-bottom: 1px solid #0C262F; color: #C8C8C8; padding: 6px 5px 6px 42px; }
+.dark-nav > ul li a { border-top: 1px solid #134366; border-bottom: 1px solid #0C262F; color: #C8C8C8; padding: 6px 5px 6px 62px; }
 
 .login.box .box-header, .login .btn.btn-blue, #latestMessages .news .avatar.blue { 
     background: #3793ce; /* Old browsers */
@@ -383,7 +383,7 @@
 #myCampaigns .progress { margin-bottom: 0; } 
 #myCampaigns .stats-label { text-align: center; }
 
-#myListingSearch .table-header > div { float: left; display: inline; height: 33px; line-height: 33px; margin-left: 20px; }
+#myListingSearch .table-header > div { float: left; display: inline; height: 33px; line-height: 33px; margin-right: 20px; }
 #activeStatus > label { margin-right: 18px; float: left; }
 #activeStatus .ibutton-container { float: left; margin-top: 7px; }
 
@@ -537,6 +537,13 @@
     .cke_dialog_ui_html .media-detail label span { float: left; min-width: 26%; min-height: 22px; margin-right: 4%; padding-top: 8px; line-height: 16px; text-align: right; font-weight: 400; color: #666; }
     .cke_dialog_ui_html .media-detail label input { float: left; width: 63%; margin: 1px; padding: 3px 5px; line-height: 16px; }
     /*---- End CKeditor Add Media Dialog ----*/
+
+
+/* Mass Email */
+#myMassEmail .table-header > div { float: left; height: 33px; line-height: 33px; margin-right: 20px; }
+#myMassEmail table .btn-blue { padding: 4px 7px; }
+#myMassEmail .progress { position: relative; margin-bottom: 0; }
+#myMassEmail .progress > div { position: absolute; z-index: 1; top: 0; left: 0; }
 
 
 /* Wizard Modal Overwrite */

@@ -107,12 +107,17 @@
             <ul id="Campaigns" class="collapse">
                 <li>
                     <a data-ref="campaignmanager">
-                        <i class="icon-hand-up"></i> Listing Search
+                        Listing Search
+                    </a>
+                </li>
+                <li>
+                    <a data-ref="massemailmanager">
+                        Mass Email
                     </a>
                 </li>
                 <li>
                     <a data-ref="">
-                        <i class="icon-beaker"></i> Drip Marketing
+                        Drip Marketing
                     </a>
                 </li>
             </ul>

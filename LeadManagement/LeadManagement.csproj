@@ -383,6 +383,7 @@
     <Content Include="Includes\templates\campaigndetail.txt" />
     <Content Include="Includes\templates\contactdetail.txt" />
     <Content Include="Includes\templates\campaignmanager.txt" />
+    <Content Include="Includes\templates\massemailmanager.txt" />
     <Content Include="Includes\templates\documentmanager.txt" />
     <Content Include="Includes\templates\listingdetail.txt" />
     <Content Include="Includes\templates\customerdetail.txt" />
