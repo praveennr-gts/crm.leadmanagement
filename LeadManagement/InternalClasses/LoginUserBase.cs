@@ -232,7 +232,11 @@ namespace Gabriels.CRM.LeadManagement
         {
             return ListingController.GetInstructions(IdListing);
         }
-
+        public int AddMassEmailCampaign(string CampaignName)
+        {
+            return CampaignController.AddMassEmailCampaign(CampaignName, IdUser);
+        }
+        
         public List<Showing> GetShowings(string IdListing)
         {
             return ListingController.GetShowings(IdListing);
@@ -893,13 +897,12 @@ namespace Gabriels.CRM.LeadManagement
                         status = LeadController.UpdateLaunchStatus(Parameters.GetInt("IdLead"), Parameters.GetInt("IdLaunchStatus"), Parameters.GetString("date"));
                         return new ProcessActionResult { Status = status, Message = (status) ? "Success updating launch status" : "Error updating lunch status" };
                     #endregion
-
-
-                        #region Case DeleteFile
+                    #region Case DeleteFile
                         case PageAction.DeleteFile:
                         status = FileController.DeleteFile(Parameters.GetInt("IdFile"));
                         return new ProcessActionResult { Status = status, Message = (status) ? "Document has been deleted" : "Error deleting document" };
                     #endregion
+                   
                 }
 
             }

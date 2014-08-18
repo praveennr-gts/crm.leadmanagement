@@ -525,6 +525,34 @@ namespace Gabriels.CRM.LeadManagement
         }
         #endregion
 
-       
+        #region Add Mass Email Campaign
+        public static int AddMassEmailCampaign(string CampaignName, string IdUser)
+        {
+            SqlParameter[] parameters = new SqlParameter[]
+                                            {
+                                                new SqlParameter("@Name", CampaignName ),
+                                                new SqlParameter("@CreatedBy", IdUser )
+                                                
+                                            };
+            try
+            {
+                DataSet newCampaign = DbHelperSQL.RunProcedure("usp_CRM_CreateCampaign_MassEmail", parameters, "MassEmailCampaign");
+                if (newCampaign != null)
+                {
+                    DataRow row = newCampaign.Tables[0].Rows[0];
+                    return Convert.ToInt32(row["IdCampaign"]);
+                }
+
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("CRM Adding MassEmailCampaign by {0} Error ", IdUser), ex));
+
+            }
+            return 0;
+        }
+
+        #endregion
+
     }
 }

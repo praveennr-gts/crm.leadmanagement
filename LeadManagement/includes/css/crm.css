@@ -578,7 +578,7 @@ li.wizard-nav-item.active .wizard-nav-link { background-color: #eaeaea; }
 .wizard-card a.cke_button { height: inherit; }
 
 #confirm ul li { list-style-position: inside; }
-
+#campaign > input { width: auto;} 
 .wizard-steps { width: 30%; }
 .wizard-close { display: inline-block; } /* fix the click delay issue on mobile */
 

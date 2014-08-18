@@ -94,15 +94,18 @@ namespace LeadManagement.Includes.ajax
                                       : subject;
                             cc = String.IsNullOrEmpty(cc) ? dbtemplate.DefaultCC: cc;
                             bcc = String.IsNullOrEmpty(bcc) ? dbtemplate.DefaultBCC : bcc;
-                        }     
-                  
+                        }
+
 
                         string activityComments = String.Format("Template: [{0}]{1}",
-                                                                    templateName,
-                                                                    String.IsNullOrEmpty(ActionParameters.GetString("idlistings"))?
-                                                                    "" : String.Format(" --- Listings: [{0}]", ActionParameters.GetString("idlistings"))
-                                                                    );
-
+                                                                templateName,
+                                                                String.IsNullOrEmpty(
+                                                                    ActionParameters.GetString("idlistings"))
+                                                                    ? ""
+                                                                    : String.Format(" --- Listings: [{0}]",
+                                                                                    ActionParameters.GetString(
+                                                                                        "idlistings")));
+                       
                         if(Action == PageAction.PreviewEmailTemplate)
                         {
                             // Assume only these tokens are available
@@ -140,9 +143,15 @@ namespace LeadManagement.Includes.ajax
                         }
                         else if(Action==PageAction.Email )
                         {
+                             int campaignId = 0;                                           
+                             if (!String.IsNullOrEmpty(ActionParameters.GetString("campaignname")))
+                             {
+                                campaignId =
+                                curLoginUser.AddMassEmailCampaign(ActionParameters.GetString("campaignname"));
+                             }
                             if (BaseConfiguration.SQLMailQueueEnabled)
                             {
-                                PushEmailQueue(message, renderData, recipients, from, subject, cc, bcc, activityComments);
+                                PushEmailQueue(message, renderData, recipients, from, subject, cc, bcc, activityComments, campaignId);
                             }
                             else
                             {
@@ -209,7 +218,7 @@ namespace LeadManagement.Includes.ajax
             return recipients;
         }
 
-        private void PushEmailQueue(string Message, Dictionary<string, object> RenderData, IEnumerable<Recipient> Recipients, String From, string Subject, string CC, string BCC, string activityComments)
+        private void PushEmailQueue(string Message, Dictionary<string, object> RenderData, IEnumerable<Recipient> Recipients, String From, string Subject, string CC, string BCC, string activityComments, int idCampaign)
         {
             foreach (Recipient contact in Recipients)
             {
@@ -232,7 +241,7 @@ namespace LeadManagement.Includes.ajax
                 SqlParameter[] parameters = new SqlParameter[]
                                             {
                                                 new SqlParameter("@IdContact", contact.Id),
-                                                new SqlParameter("@IdCampaign", Convert.ToInt32(0)),
+                                                new SqlParameter("@IdCampaign", Convert.ToInt32(idCampaign)),
                                                 new SqlParameter("@ActivityComments", activityComments), 
                                                 new SqlParameter("@ReplyToAddress", (curLoginUser.UserType == UserType.Agent)? curLoginUser.Email: "leadmanagement@gabriels.net"),
                                                 new SqlParameter("@ToAddress", String.Format("{0} <{1}>", contact.Name, contact.Email)),

@@ -488,11 +488,15 @@
             });
 
             wizardModal.on("reset", function (wizard) {
-                //                $.each(wizard.cards, function (ind, card) {
-                //                    card.el.find(".error").popover("destroy");
-                //                });
                 $(".wizard-modal-footer").find(".wizard-next").removeClass("disabled");
                 $("#confirm").html("");
+
+
+                $("#campaign .icheck").prop('checked', false);
+                wizard.el.find("input[name='campaignname']").val('');
+                wizard.el.find("input[name='campaignname']").hide();
+                $("#campaign .icheck").iCheck('update');
+
                 $('input[name=recipients]:first-child').trigger('click');
 
                 wizard.el.deserializeJSON({
@@ -500,18 +504,27 @@
                     idgroups: (wizardContext.recipientType == 'group') ? wizardContext.recipient || "" : "",
                     idstatusgroups: (wizardContext.recipientType == 'statusgroup') ? wizardContext.recipient || "" : "",
                     idtaggroups: (wizardContext.recipientType == 'idtaggroups') ? wizardContext.recipient || "" : "",
-                    idtemplate: wizardContext.template ? wizardContext.template : 0
+                    idtemplate: 0
                 });
 
-                if (config.isMobile) {
-                    $.uniform.update();
-                } else
-                    $(this).select2("val", (wizardContext.recipient || "")).change();
-
+                $.uniform.update();
                 $("textarea[name='body']").val(wizardContext.body || "");
+            });
+            wizardModal.cards["confirm"].on("loaded", function (card) {
+                card.el.find("input[name='campaignname']").val("");
+                card.el.find("input[name='campaignname']").hide();
+                
+                card.el.find("input.icheck").on("ifChecked", function () {
+                    card.el.find("input[name='campaignname']").show();
+                });
+                card.el.find("input.icheck").on("ifUnchecked", function () {
+                    card.el.find("input[name='campaignname']").val("");
+                    card.el.find("input[name='campaignname']").hide();
+                });
+
+
 
             });
-
             wizardModal.cards["confirm"].on("selected", function () {
                 //TODO: discuss if we need to make sure we are looking for controls in context of card.wizard
                 //TODO: removed card from event params as it is not used.
