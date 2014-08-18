@@ -52,7 +52,7 @@
                             <div id="reportList">
                                 <ul>
                                     {{#reports}}
-                                    <li><a class="report-name" data-value="{{IdReport}}">{{ReportName}}</a></li>
+                                    <li class="report-name"><a class="label label-blue" data-value="{{IdReport}}">{{ReportName}}</a></li>
                                     {{/reports}}
                                 </ul>
                             </div>
