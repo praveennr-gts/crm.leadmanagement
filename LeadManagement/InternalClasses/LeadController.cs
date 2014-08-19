@@ -195,13 +195,12 @@ namespace Gabriels.CRM.LeadManagement
 
            return result;
         }
-
-        public static List<KeyValuePair<string, int>> GetCustomerStatusById(int IdLead)
+        
+       public static List<GTSCustomerLaunchStatus> GetCustomerStatusById(int IdLead)
        {
-           
-           
+
+           List<GTSCustomerLaunchStatus> result = new List<GTSCustomerLaunchStatus>();
            List<KeyValuePair<string, DateTime>> temp = new List<KeyValuePair<string, DateTime>>();
-           List<KeyValuePair<string, int>> result = new List<KeyValuePair<string, int>>();
            SqlParameter[] parameters = new SqlParameter[]
                                            {
                                                 new SqlParameter("@IdLead", IdLead)
@@ -212,13 +211,21 @@ namespace Gabriels.CRM.LeadManagement
                if (customerStatus != null)
                {
                    temp.AddRange(from DataRow record in customerStatus.Tables[0].Rows select (new KeyValuePair<string, DateTime>(Convert.ToString(record["Name"]), Convert.ToDateTime(record["DateCreated"]))));
+                   //if not found then add as a last option 
+                   
+                   if (temp.FirstOrDefault(Kvp => Kvp.Key.ToUpper() == "LAUNCH").Equals(default(KeyValuePair<string, DateTime>)))
+                   {
+                       temp.Add(new KeyValuePair<string, DateTime>("PresentTime", DateTime.Now));
+                   }
                    if(temp.Count > 1)
                    {
                        for(int j=0; j < temp.Count ;j++)
                        {
-                           result.Add(new KeyValuePair<string, int>(temp[j].Key,
-                                                                    (temp[j + 1].Value.Subtract(temp[j].Value)).Days));
+                           result.Add(new GTSCustomerLaunchStatus {Status=temp[j].Key,
+                                          Duration=(temp[j + 1].Value.Subtract(temp[j].Value)).Days, Date=temp[j].Value.ToShortDateString()});
                        }
+                       
+                    
                    }
                }
 

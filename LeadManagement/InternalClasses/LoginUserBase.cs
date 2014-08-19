@@ -314,7 +314,7 @@ namespace Gabriels.CRM.LeadManagement
         {
            return LeadController.GetCustomerAllStatus();
         }
-        public List<KeyValuePair<string, int>> GetCustomerStatusById(int IdLead)
+        public List<GTSCustomerLaunchStatus> GetCustomerStatusById(int IdLead)
         {
             return LeadController.GetCustomerStatusById(IdLead);
         }

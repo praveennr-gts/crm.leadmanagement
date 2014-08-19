@@ -27,7 +27,7 @@
                     maxView: "month",
                     todayBtn: true,
                     minuteStep: 15,
-                    //startDate: $.fullCalendar.formatDate(new Date(), "M/d/yyyy"),
+                    endDate: $.fullCalendar.formatDate(new Date(), "M/d/yyyy"),
                     pickerPosition: "bottom-left"
                 });
 
@@ -115,7 +115,7 @@
 
                 if (result.length > 0) {
                     var values = result.map(function (ele) {
-                        return ele.Value;
+                        return ele.Duration;
                     });
 
                     var total = values.reduce(function (a, b) {
@@ -125,19 +125,19 @@
                     var tooltipLookup = {};
                     values.forEach(function (ele) {
                         for (var i = 0; i < result.length; i++) {
-                            if (ele == result[i].Value) tooltipLookup[ele] = result[i].Key;
+                            if (ele == result[i].Duration) tooltipLookup[ele] = result[i].Status;
                         }
                     });
                     //console.log(tooltipLookup);
 
                     var colors = result.map(function (ele) {
                         for (var i = 0; i < colorArr.length; i++) {
-                            if ($.trim(ele.Key) == $.trim(colorArr[i].Key)) return colorArr[i].Value;
+                            if ($.trim(ele.Status) == $.trim(colorArr[i].Key)) return colorArr[i].Value;
                         }
                     });
                     //console.log(colors);
 
-                    $("#statusDocs").find(".box-content").empty().append('<div id="countDown"></div><ul id="statusSum"><li class="status-label">Current Status</li><li class="label label-green current-status">' + result[result.length - 1].Key + '</li><li class="status-label">Total Days</li><li class="label label-green total-days">' + total + '</li></ul>');
+                    $("#statusDocs").find(".box-content").empty().append('<div id="countDown"></div><ul id="statusSum"><li class="status-label">Current Status</li><li class="label label-green current-status">' + result[result.length - 1].Status + '</li><li class="status-label">Total Days</li><li class="label label-green total-days">' + total + '</li></ul>');
                     $("#countDown").sparkline(values, {
                         type: 'pie',
                         offset: -90,

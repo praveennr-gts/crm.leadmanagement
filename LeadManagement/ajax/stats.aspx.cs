@@ -70,7 +70,7 @@ namespace LeadManagement.Includes.ajax
                     }
                 case PageAction.GetLaunchStatusById:
                     {
-                        List<KeyValuePair<string, int>> customerstatus =
+                        List<GTSCustomerLaunchStatus> customerstatus =
                         curLoginUser.GetCustomerStatusById(ActionParameters.GetInt("IdLead"));
                         returnValue = LeadManagementHelper.Serialize(customerstatus.ToArray());
                         break;
