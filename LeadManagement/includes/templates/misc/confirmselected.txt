@@ -1,35 +1,39 @@
-﻿<h6 class="text-info">
-[{{title}}] 
-</h6>
-<ul>
-    {{#contacts}}
-    <li>{{Name}}</li>
-    {{/contacts}}
+﻿<div class="col-sm-6">
+    <h6 class="text-info">{{title}}</h6>
+    <ul>
+        {{#contacts}}
+        <li>{{Name}}</li>
+        {{/contacts}}
 
-	{{#groups}}
-    <li>{{Name}}</li>
-    {{/groups}}
+	    {{#groups}}
+        <li>{{Name}}</li>
+        {{/groups}}
 
-	{{#statusgroups}}
-    <li>{{Name}}</li>
-	{{/statusgroups}}
+	    {{#statusgroups}}
+        <li>{{Name}}</li>
+	    {{/statusgroups}}
 
-    {{#taggroups}}
-    <li>{{Name}}</li>
-	{{/taggroups}}
-</ul>
-<h6 class="text-info">Total Recipients : {{numberofrecipients}} </h6>
-<h6 class="text-info">Template</h6>
-<ul>
-    {{#templates}}
-    <li>{{name}}</li>
-    {{/templates}}
-</ul>
-{{#showListings}}
-	<h6 class="text-info">Listings</h6>
-	<ul>
-		{{#listings}}
-		<li>{{Address}}, {{AddrZip}}</li>
-		{{/listings}}
-	</ul>
-{{/showListings}}
+        {{#taggroups}}
+        <li>{{Name}}</li>
+	    {{/taggroups}}
+    </ul>
+    <h6 class="text-info">Total Recipients : {{numberofrecipients}}</h6>            
+</div>
+
+<div class="col-sm-6">
+    <h6 class="text-info">Template</h6>
+    <ul>
+        {{#templates}}
+        <li>{{name}}</li>
+        {{/templates}}
+    </ul>
+    {{#showListings}}
+	    <h6 class="text-info">Listings</h6>
+	    <ul>
+		    {{#listings}}
+		    <li>{{Address}}, {{AddrZip}}</li>
+		    {{/listings}}
+	    </ul>
+    {{/showListings}}
+</div>
+

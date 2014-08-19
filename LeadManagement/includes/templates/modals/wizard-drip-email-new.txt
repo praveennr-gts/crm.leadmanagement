@@ -171,12 +171,14 @@
     <div class="wizard-card" data-cardname="confirm">
         <div class="row">
             <div class="col-sm-12">
-                <h3>Confirm:</h3>
-                <div id="confirm"></div>
-                <div id="campaign" >
-                    <input type="checkbox" name="savecampaign" class="icheck" /> <label>Save as Campaign</label>
-                    <br/> 
-					<input type="text" name="campaignname" placeholder="Campaign Name" />
+                <h3 style="margin-bottom:0">Confirm:</h3>
+                <div id="confirm" class="row box-section"></div>
+                <div id="campaign" class="box-section">
+                    <h6>
+                        <input type="checkbox" name="savecampaign" class="icheck" />
+                        <label class="text-info">Save as Campaign</label> 
+					    <input type="text" name="campaignname" placeholder="Campaign Name" />
+                    </h6>
                 </div>
             </div>
         </div>

@@ -515,7 +515,7 @@
                 card.el.find("input[name='campaignname']").hide();
                 
                 card.el.find("input.icheck").on("ifChanged", function () {
-                    console.log($(this).prop("checked"));
+                    //console.log($(this).prop("checked"));
                     if ($(this).prop("checked")) {
                         card.el.find("input[name='campaignname']").show();
                     } else {
