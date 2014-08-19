@@ -13,7 +13,9 @@ namespace Gabriels.CRM.LeadManagement
         public string AgentName { get; set; }
         public string DateCreated { get; set; }
         public string Comments { get; set; }
+        public string ValidationStatus { get; set; }
         private Contact Contact { get; set; }
+        
 
         public Activity(DataRow Record, bool EnableGTS)
         {
@@ -56,6 +58,7 @@ namespace Gabriels.CRM.LeadManagement
             this.AgentName = ""; //we will lookup the agent name from the currLoginUserAgents session lookup
             this.DateCreated = Convert.ToString(Record["DateCreated"]);
             this.Comments = Convert.ToString(Record["Comments"]);
+            this.ValidationStatus = Convert.ToString(Record["ValidationStatus"]);
             
 
         }
