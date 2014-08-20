@@ -45,7 +45,7 @@ namespace LeadManagement.test
                  //well we need to get the lead data from campaign
                 ListingSearch lSearch = CampaignController.GetListingSearchById(idCampaign, curLoginUser.IdAccount, (curLoginUser.UserType == UserType.Agent)?curLoginUser.IdUser:null);
                 Lead lead = curLoginUser.GetLead(lSearch.IdLead);
-                Template dbtemplate = curLoginUser.GetTemplate(31);
+                Template dbtemplate = curLoginUser.GetTemplate(9);
                 string message =
                     Nustache.Core.Render.StringToString( dbtemplate.Body, renderData);
 

@@ -1,4 +1,4 @@
-define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart", "modals/drip-email-new", "modals/calendar-manager", "backbone", "ckeditor-jquery"], function (Mustache, UIManager, api, mobile, config, leadchart, dripEmail, calendarManager) {
+define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart", "modals/drip-email-new", "modals/calendar-manager", "modals/contact-editor", "backbone", "ckeditor-jquery"], function (Mustache, UIManager, api, mobile, config, leadchart, dripEmail, calendarManager, contactEditor) {
     return Backbone.View.extend({
         el: "#mainContentView",
 
@@ -9,7 +9,8 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
             api.setViewCache("idLead", options.id);
             this.initLeadAction();
 
-            this.initContactGroups();
+            //this.initContactGroups(); - the contact editor initializes the groups when new instance is created
+            this.contactEditor = new contactEditor();
             this.render(options);
         },
 
@@ -123,53 +124,32 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
             "click #btn_addContact": "addToContacts",
             "click #btn_call": "makeCall",
             "click #btn_delete": "deleteLead",
-            "click #btn_add_contact": "processContact",
             "click .listing-picker": "showListingPicker",
             "click #showall": "toggleShowAll",
             "click .btn_detailCampaign": "navigateToCampaignDetail",
             "click #btn_drip": "dripEmailWizzard",
             "click #btn_toCustomer": "convertToCustomer",
-            "click .toContactDetail, .extra-info": "navigageToContactDetail",
+            "click .extra-info": "navigageToContactDetail",
             "click #btn_addEvent": "addEvent",
             "click .edit-event": "editEvent",
-            "click .edit-contact": "editContact"
+            "click #btn_edit_contact, .toContactDetail": "editContact",
+            "click #btn_add_contact": "addContact"
+            
+        },
+        addContact: function (e) {
+            var loadLeadData = this.loadLeadData;
+            this.contactEditor.showAddContactEditor({ idParentContact: $(e.currentTarget).data("id"), callback: loadLeadData });
         },
 
         editContact: function (e) {
-            var id = $(e.currentTarget).data("id");
-            var extraInfo = [];
-
-            try {
-                if (api.getViewCache("contactContext").ExtraInfo)
-                    extraInfo = JSON.parse(api.getViewCache("contactContext").ExtraInfo);
-            } catch (err) {
-                // potential ExtraInfo serialization bug
-                // ignore all Extrainfo.
-            }
-
             var loadLeadData = $.proxy(this.loadLeadData, this);
-            var getContactInfo = $.proxy(this.getContactInfo, this);
-            var modal = UIManager.getModal(
-                'modal-contact',
-                { title: "Edit Contact", "Name": api.getViewCache("contactContext").Name, "Tag": api.getViewCache("contactContext").Tag, "Email": api.getViewCache("contactContext").Email, "Phone": api.getViewCache("contactContext").Phone, "IdContactGroup": api.getViewCache("contactContext").IdContactGroup },
-                function (formData, modalComplete) {
-                    var contact = $("#contactDetails");
-                    var info = getContactInfo(contact);
+            var callback = function () {
+                $(".arrow").removeClass("arrow-up").addClass("arrow-down");
+                $("#extraInfo").hide();
+                loadLeadData();
+            };
+            this.contactEditor.showEditContactEditor({ IdContact: $(e.currentTarget).data("id"), callback: callback });
 
-                    formData = $.extend(formData, { "idcontact": id, "extraInfo": JSON.stringify(info) });
-                    api.updateContact(formData, function (result) {
-                        if (result.Status) {
-                            //reload the lead data... 
-                            $(".arrow").removeClass("arrow-up").addClass("arrow-down");
-                            $("#extraInfo").hide();
-                            loadLeadData();
-                        }
-                        modalComplete(result);
-                    });
-
-                });
-            this.configContactModal(modal, extraInfo);
-            modal.modal("show");
         },
 
         convertToCustomer: function () {
@@ -213,107 +193,6 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
 
             this.wizardDripEmail.showWizard({ callback: this.loadLeadData });
 
-        },
-
-        initContactGroups: function () {
-            api.getContactGroups({}, function (data) {
-                $(".modal[data-type='contact']").remove();
-                UIManager.loadModal('modal-contact', { "title": "Add Contact", "contactgroup": data });
-            });
-        },
-
-        processContact: function () {
-            var loadLeadData = $.proxy(this.loadLeadData, this);
-            var getContactInfo = $.proxy(this.getContactInfo, this);
-            var idParentContact = api.getViewCache("leadContext").IdContact;
-            var modal = UIManager.getModal(
-                'modal-contact',
-                { "Name": "", "Email": "", "Phone": "", "IdContactGroup": 0, "title": "Add Contact", "Tag": "" },
-                function (formData, modalComplete) {
-                    var newContact = $("#contactDetails");
-                    var info = getContactInfo(newContact);
-                    formData = $.extend(formData, { "extraInfo": JSON.stringify(info), "idparentcontact": idParentContact });
-                    api.addContact(formData, function (result) {
-                        modalComplete(result);
-                        loadLeadData();
-                    });
-
-                });
-            this.configContactModal(modal, []);
-            modal.modal("show");
-        },
-
-        getContactInfo: function (newContact) {
-            var info = [];
-
-            newContact.find(".phone").each(function () {
-                var control = $.extend($(this).serializeObjectById(), { "control": "phone" });
-                if (control.phonenumber)
-                    info.push(control);
-            });
-
-            newContact.find(".email").each(function () {
-                var control = $.extend($(this).serializeObjectById(), { "control": "email" });
-                if (control.email)
-                    info.push(control);
-            });
-
-            newContact.find(".address").each(function () {
-                var address = $.extend($(this).serializeObjectById(), { "control": "address" });
-                //Save address only if there is at least one address field set
-                if (address.address1 || address.address2 || address.city || address.state || address.zip) {
-                    info.push(address);
-                }
-            });
-
-            newContact.find(".other").each(function () {
-                var other = $.extend($(this).serializeObjectById(), { "control": "other" });
-                //do not save any of the empty controls
-                if (other.othervalue !== '') {
-                    other.othername = other.othername || "Other";
-                    info.push(other);
-                }
-            });
-            console.log("info");
-            console.log(info);
-            return info;
-        },
-
-        configContactModal: function (modal, extraInfo) {
-            // Reset Logic
-            modal.find(".btn-green").removeClass("btn-green").addClass("btn-red").find("i").removeClass("icon-ok").addClass("icon-pencil");
-            modal.find(".deleting").removeClass("deleting").end().find(".btn-delete").hide();
-            modal.find(".extra").remove();
-            try {
-                $.each(extraInfo, function (ind, ele) {
-                    ele.ptSelected = function () {
-                        return function (val) {
-                            return (ele.phonetype == val) ? "selected" : "";
-                        };
-                    };
-                    var template = $("#tpl_" + ele.control).text();
-                    var html = Mustache.render(template, ele);
-
-                    modal.find(".btn-add[data-field='" + ele.control + "']").closest(".form-group").append(html).find(".uniform").uniform().end().find(".btn-delete").show();
-
-                });
-
-            }
-            catch (err) {
-                console.log(err);
-            }
-            // Apply Values
-
-            // PlaceHolder Logic
-            if (modal.find(".address").length === 0) {
-                modal.find(".btn-add[data-field='address']").trigger("click");
-                modal.find(".btn-add[data-field='address']").closest(".form-group").find(".btn-delete").hide().end().find(".icon-remove-sign").hide().end().find(".edit").css("width", "100%");
-            }
-
-            if (modal.find(".other").length === 0) {
-                modal.find(".btn-add[data-field='other']").trigger("click");
-                modal.find(".btn-add[data-field='other']").closest(".form-group").find(".btn-delete").hide().end().find(".icon-remove-sign").hide().end().find(".edit").css("width", "100%");
-            }
         },
 
         navigateToCampaignDetail: function (e) {

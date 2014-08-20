@@ -1,9 +1,10 @@
-﻿define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], function (Mustache, UIManager, api, mobile, config) {
+﻿define(["mustache", "uimanager", "api", "mobile", "config","modals/contact-editor", "backbone"], function (Mustache, UIManager, api, mobile,  config, contactEditor) {
     return Backbone.View.extend({
         el: "#mainContentView",
 
         initialize: function (options) {
             api.setViewCache("selectedContacts", []);
+            this.contactEditor = new contactEditor();
             this.render(options);
         },
 
@@ -19,7 +20,7 @@
         },
 
         events: {
-            "click #toolBar #btnAdd": "processContact",
+            "click #toolBar #btnAdd": "addContact",
             "click #toolBar #btnConvertFromCSV": "convertContacts",
             "click #toolBar #groupAdd": "processContactGroup",
             "change .icheck": "toggleCheck",
@@ -588,137 +589,29 @@
             });
 
         },
-        processContact: function () {
-            var myTable = $("#myContacts table").DataTable();
-            var getContactInfo = $.proxy(this.getContactInfo, this);
-            var populateTags = $.proxy(this.populateTags, this);
-            var modal = UIManager.getModal(
-                'modal-contact',
-                { "Name": "", "Email": "", "Phone": "", "IdContactGroup": 0, "title": "Add Contact", Tag: "" },
-                function (formData, modalComplete) {
-                    var newContact = $("#contactDetails");
-                    var info = getContactInfo(newContact);
-                    var newTagList = formData.Tag.split(",");
-                    $.each(newTagList, function (i, e) {
-                        if ($.inArray(e, api.getViewCache("tags")) == -1)
-                            api.getViewCache("tags").push(e);
-                    });
-                    populateTags();
-                    formData = $.extend(formData, { "extraInfo": JSON.stringify(info) });
-                    api.addContact(formData, function (result) {
-                        modalComplete(result);
-                        myTable.ajax.reload();
-                    });
-
-                });
-            this.configContactModal(modal, []);
-            modal.modal("show");
+        addContact: function () {
+            var callback = function () {
+                $("#myContacts table").DataTable().ajax.reload();
+            }
+            this.contactEditor.showAddContactEditor({ idParentContact: 0, callback: callback });
         },
-
         editContact: function (e) {
-            var id = $(e.currentTarget).data("id");
-            var nRow = $(e.currentTarget).closest("tr")[0];
-            var myTable = $("#myContacts table").DataTable();
-            var configContactModal = $.proxy(this.configContactModal, this);
-            var getContactInfo = $.proxy(this.getContactInfo, this);
             var populateTags = $.proxy(this.populateTags, this);
-
-            api.getContact({ idcontact: id }, function (result) {
-                var extraInfo = [];
-                if (result.ExtraInfo)
-                    extraInfo = JSON.parse(result.ExtraInfo);
-
-                var modal = UIManager.getModal(
-                'modal-contact',
-                { "Name": result.Name, "Email": result.Email, "Tag": result.Tag, "Phone": result.Phone, "IdContactGroup": result.IdContactGroup, title: "Edit Contact" },
-                function (formData, modalComplete) {
-                    var contact = $("#contactDetails");
-                    var info = getContactInfo(contact);
-                    formData = $.extend(formData, { "idcontact": id, "extraInfo": JSON.stringify(info) });
-                    api.updateContact(formData, function (response) {
-                        if (response.Status) {
-                            //TODO: Data must include Contact object in Data on C#
-                            var aData = response.Data;
-                            var newTagList = formData.Tag.split(",");
-                            $.each(newTagList, function (i, e) {
-                                if ($.inArray(e, api.getViewCache("tags")) == -1)
-                                    api.getViewCache("tags").push(e);
-                            });
-                            populateTags();
-                            myTable.row(nRow).data(aData).draw();
-                        }
-                        modalComplete(response);
-                    });
-
+            var callback = function (formData,response) {
+                var aData = response.Data;
+                //i need to find the row by id cause that is what im passing
+                var nRow = $(e.currentTarget).closest("tr")[0];                
+                
+                var newTagList = formData.Tag.split(",");
+                $.each(newTagList, function (i, e) {
+                    if ($.inArray(e, api.getViewCache("tags")) == -1)
+                        api.getViewCache("tags").push(e);
                 });
-                configContactModal(modal, extraInfo);
-                modal.modal("show");
-            });
-        },
+                populateTags();
+                $("#myContacts table").DataTable().row(nRow).data(aData).draw();
+            };
+            this.contactEditor.showEditContactEditor({ IdContact: $(e.currentTarget).data("id"), callback: callback});
 
-        getContactInfo: function (newContact) {
-            var info = [];
-            newContact.find(".phone").each(function () {
-                var control = $.extend($(this).serializeObjectById(), { "control": "phone" });
-                if (control.phonenumber)
-                    info.push(control);
-            });
-            newContact.find(".email").each(function () {
-                var control = $.extend($(this).serializeObjectById(), { "control": "email" });
-                if (control.email)
-                    info.push(control);
-            });
-
-            newContact.find(".address").each(function () {
-                var address = $.extend($(this).serializeObjectById(), { "control": "address" });
-                //Save address only if there is at least one address field set
-                if (address.address1 || address.address2 || address.city || address.state || address.zip) {
-                    info.push(address);
-                }
-            });
-
-            newContact.find(".other").each(function () {
-                var other = $.extend($(this).serializeObjectById(), { "control": "other" });
-                //do not save any of the empty controls
-                if (other.othervalue !== '') {
-                    other.othername = other.othername || "Other";
-                    info.push(other);
-                }
-            });
-
-            return info;
-        },
-
-        configContactModal: function (modal, extraInfo) {
-            // Reset Logic
-            modal.find(".btn-green").removeClass("btn-green").addClass("btn-red").find("i").removeClass("icon-ok").addClass("icon-pencil");
-            modal.find(".deleting").removeClass("deleting").end().find(".btn-delete").hide();
-            modal.find(".extra").remove();
-
-            // Apply Values
-            $.each(extraInfo, function (ind, ele) {
-                ele.ptSelected = function () {
-                    return function (val, render) {
-                        return (ele.phonetype == val) ? "selected" : "";
-                    };
-                };
-                var template = $("#tpl_" + ele.control).text();
-                var html = Mustache.render(template, ele);
-
-                modal.find(".btn-add[data-field='" + ele.control + "']").closest(".form-group").append(html).find(".uniform").uniform().end().find(".btn-delete").show();
-
-            });
-
-            // PlaceHolder Logic
-            if (modal.find(".address").length === 0) {
-                modal.find(".btn-add[data-field='address']").trigger("click");
-                modal.find(".btn-add[data-field='address']").closest(".form-group").find(".btn-delete").hide().end().find(".icon-remove-sign").hide().end().find(".edit").css("width", "100%");
-            }
-
-            if (modal.find(".other").length === 0) {
-                modal.find(".btn-add[data-field='other']").trigger("click");
-                modal.find(".btn-add[data-field='other']").closest(".form-group").find(".btn-delete").hide().end().find(".icon-remove-sign").hide().end().find(".edit").css("width", "100%");
-            }
         },
 
         initType: function () {
