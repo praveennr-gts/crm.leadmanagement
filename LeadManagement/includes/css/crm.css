@@ -250,9 +250,9 @@
     #detailLead .arrow-up { border-top-width: 0; border-bottom-color: #758294; }
 
 #detailLead .blue { background: #F3F4F8; }
-#extraInfo { padding: 10px; border-top: 1px solid #cdcdcd; display: none; }
+#extraInfo { padding: 10px; border-top: 1px solid #cdcdcd; display: none; min-height: 50px;}
     #extraInfo .other { margin-right: 10px; } 
-    #extraInfo .extra-info { float: right; margin-top: -28px; }
+    #extraInfo .extra-info { position:absolute; bottom: 10px; right: 10px; }
 
     /* 'More' Button Dropdown Overwrite */
     #toolBar.action-nav-normal .action-nav-button .dropdown-menu { top: 110%; left: 15px; }

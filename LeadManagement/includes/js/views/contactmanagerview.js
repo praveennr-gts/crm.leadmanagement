@@ -90,7 +90,7 @@
             $("#myContacts .table-header").append('<div id="tableFilter" class="clearfix"><label>Search:</label><input type="text" /></div>');
             $("#myContacts .table-header").append('<div id="contactGroups" class="clearfix"><label>Group:</label></div>' +
                '<div id="moveGroup" class="clearfix"><label class="disabled">Move to:</label></div>');
-            $("#myContacts .table-header").append('<div id="Advanced"><button class="btn btn-xs btn-blue">Advanced</button></div><div id="Reset"><button class="btn btn-xs btn-blue">Reset</button></div>');
+            $("#myContacts .table-header").append('<div id="Advanced"><button class="btn btn-sm btn-blue">Advanced</button></div><div id="Reset"><button class="btn btn-sm btn-blue">Reset</button></div>');
             $("#myContacts .table-header").append('<div id="advancedSearch" class="clearfix"><div id="tableTagFilter" class="clearfix"><label>Tag:</label><input type="hidden" style="width:200px;" /></div></div>');
 
             $("#tableFilter").on('keyup change', 'input', function () {

@@ -51,7 +51,7 @@
                     "emptyTable": "<span> No records found ...</span>"
                 },
                 "pagingType": "full_numbers",
-                "dom": "<\"table-header\">t<\"table-footer\"ip>",
+                "dom": "t<\"table-footer\"ip>",
                 "sAjaxSource": "",
                 "ajax": function (data, callback) {
                     api.getPublicFiles({ IdFileType: FileTypeEnum.DOCUMENT }, function (result) {

@@ -439,7 +439,6 @@
     <Content Include="Includes\templates\templatedetail.txt" />
     <Content Include="Includes\templates\templatemanager.txt" />
     <Content Include="NotificationConfirmations.aspx" />
-    <Content Include="subscribe.html" />
     <Content Include="test\emailCampaign.aspx" />
     <Content Include="test\tracking.aspx" />
     <Content Include="test\Transparent.gif" />
@@ -631,12 +630,13 @@
     <None Include="Includes\js\libs\ckeditor\plugins\wsc\LICENSE.md" />
     <None Include="Includes\js\libs\ckeditor\plugins\wsc\README.md" />
     <None Include="Includes\js\libs\ckeditor\skins\moono\readme.md" />
-    <None Include="InternalTemplates\PreviewEmailTemplateHeader.nustache" />
-    <None Include="InternalTemplates\ReassingNotificationTemplate.nustatche" />
-    <None Include="InternalTemplates\SignUpConfirmation.nustache" />
-    <None Include="InternalTemplates\SupportTemplate.nustache" />
+    <Content Include="InternalTemplates\PreviewEmailTemplateHeader.nustache" />
+    <Content Include="InternalTemplates\ReassingNotificationTemplate.nustatche" />
+    <Content Include="InternalTemplates\SignUpConfirmation.nustache" />
+    <Content Include="InternalTemplates\SupportTemplate.nustache" />
     <Content Include="Web.GTS_Release.config">
       <DependentUpon>Web.config</DependentUpon>
+      <SubType>Designer</SubType>
     </Content>
   </ItemGroup>
   <Import Project="$(MSBuildBinPath)\Microsoft.CSharp.targets" />

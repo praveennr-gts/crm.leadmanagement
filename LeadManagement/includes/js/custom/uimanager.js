@@ -151,7 +151,7 @@
     UIManager.masterView = null;
     UIManager.subview = null;
 
-    UIManager.navigateTo = function (view, params) {
+    UIManager.navigateTo = function (view, params, newWindow) {
 
         params = params || {};
         //first make sure to remove all temp values cashed for view
@@ -177,12 +177,14 @@
                 });
             }
         } else {
+            var url = "/" + view;
+
             if ("id" in params)
-                window.location = "/" + view + "/" + params.id;
+                url = "/" + view + "/" + params.id;                
             else if ("status" in params)
-                window.location = "/" + view + "#" + params.status;
-            else
-                window.location = "/" + view;
+                url = "/" + view + "#" + params.status;
+
+            window.open(url, (newWindow) ? "_blank" : "_self");
         }
     };
 

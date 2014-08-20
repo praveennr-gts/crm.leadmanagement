@@ -221,7 +221,7 @@ define(["mustache", "uimanager", "api", "config", "backbone"], function (Mustach
                 this.loadAgentSelect();
             }
 
-            $("#myLeads .table-header").append('<div id="Advanced"><button class="btn btn-xs btn-blue">Advanced</button></div><div id="Reset"><button class="btn btn-xs btn-blue">Reset</button></div>');
+            $("#myLeads .table-header").append('<div id="Advanced"><button class="btn btn-sm btn-blue">Advanced</button></div><div id="Reset"><button class="btn btn-sm btn-blue">Reset</button></div>');
             this.loadAdvancedSearch();
 
             var status = window.location.hash.substr(1);
@@ -701,7 +701,7 @@ define(["mustache", "uimanager", "api", "config", "backbone"], function (Mustach
 
         navigateToDetail: function (e) {
             var id = $(e.currentTarget).data("id");
-            UIManager.navigateTo("LeadDetail", { id: id });
+            UIManager.navigateTo("LeadDetail", { id: id }, config.enableGTS);
         },
 
         initLeadAction: function () {

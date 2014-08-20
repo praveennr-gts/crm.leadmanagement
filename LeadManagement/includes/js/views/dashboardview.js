@@ -128,7 +128,7 @@ define(["uimanager", "api", "config", "backbone"], function (UIManager, api, con
                 var eventsData = "";
                 if (result.length > 0) {
                     var context = {
-                        event: result.length > 10 ? result.slice(0, 10) : result,
+                        event: result.length > 50 ? result.slice(0, 50) : result,
                         wrappedDate: function () {
                             return function (text, render) {
                                 var timeArr = render(text).split(" ")[0].split("/");
