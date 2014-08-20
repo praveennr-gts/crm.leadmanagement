@@ -46,15 +46,15 @@
                                     <div class="list-side col-lg-6">
                                         <label>List Side:</label>
                                         <div class="form-group">
-                                            <input type="text" name="listPer" /> % 
-                                            <input type="text" name="listPrice" /> $
+                                            <label><input type="text" name="listPer" />%</label>
+                                            <label><input type="text" name="listPrice" />$</label>
                                         </div>
                                     </div>
                                     <div class="buy-side col-lg-6">
                                         <label>Buy Side:</label>
                                         <div class="form-group">
-                                            <input type="text" name="buyPer" /> %
-                                            <input type="text" name="buyPrice" /> $
+                                            <label><input type="text" name="buyPer" />%</label>
+                                            <label><input type="text" name="buyPrice" />$</label>
                                         </div>
                                     </div>
                                 </div>

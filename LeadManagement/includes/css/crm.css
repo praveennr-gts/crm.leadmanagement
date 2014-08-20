@@ -377,7 +377,9 @@
 #userDetails .new-agent:before { content: ""; width: 0; height: 0; border-color: transparent; border-style: solid; border-width: 8px; position: absolute; display: block; top: -8px; left: 20px; border-top-width: 0; border-bottom-color: #FFF; }
 
 #dealDetails .agents { display: none; }
-#dealDetails .list-side .form-group input, #dealDetails .buy-side .form-group input { width: 44%; }
+#dealDetails .list-side .form-group label, #dealDetails .buy-side .form-group label { width: 49%; }
+#dealDetails .list-side .form-group label:first-child, #dealDetails .buy-side .form-group label:first-child { margin-right: 2px; }
+#dealDetails .list-side .form-group input, #dealDetails .buy-side .form-group input { width: 91%; }
 
 
 /* Campaigns */
