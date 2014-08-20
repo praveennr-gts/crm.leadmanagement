@@ -58,10 +58,9 @@
                     //                    $('td:eq(2)', nRow).html('<a class="btn-campaign-frequency editable-click" data-original-title="Change Frequency">' + getValueByKey([{ Key: 0, Value: "Daily" }, { Key: 1, Value: "Weekly" }, { Key: 2, Value: "Monthly"}], aData.Frequency) + '</a>');
 
                     //dummy data for EmailSentClicked
-                    aData.EmailSentClicked = Math.floor(Math.random() * aData.EmailSentValidated);
-                    var openedratio = ((aData.EmailSentValidated / (aData.EmailSentValidated + aData.EmailSentPending)) * 100).toFixed();
-                    var clickedratio = ((aData.EmailSentClicked / (aData.EmailSentValidated + aData.EmailSentPending)) * 100).toFixed();
-                    $('td:eq(2)', nRow).html('<div class="progress tip" title="' + aData.EmailSentValidated + ' Opened, ' + aData.EmailSentClicked + ' Clicked"><div class="progress-bar progress-blue" data-percent="' + openedratio + '" style="width: ' + openedratio + '%"></div><div class="progress-bar progress-orange" data-percent="' + clickedratio + '" style="width: ' + clickedratio + '%"></div></div><div class="stats-label">' + (aData.EmailSentValidated + aData.EmailSentPending) + ' Sent</div>');
+                    var openedratio = ((aData.EmailOpened / aData.EmailSent) * 100).toFixed();
+                    var clickedratio = ((aData.EmailClicked / aData.EmailSent) * 100).toFixed();
+                    $('td:eq(2)', nRow).html('<div class="progress tip" title="' + aData.EmailOpened + ' Opened, ' + aData.EmailClicked + ' Clicked"><div class="progress-bar progress-blue" data-percent="' + openedratio + '" style="width: ' + openedratio + '%"></div><div class="progress-bar progress-orange" data-percent="' + clickedratio + '" style="width: ' + clickedratio + '%"></div></div><div class="stats-label">' + aData.EmailSent + ' Sent</div>');
 
                     var status = aData.Active == "Y" ? "Active" : "Inactive";
                     $('td:eq(3)', nRow).html(status);
@@ -158,17 +157,10 @@
                         if (response.Status) {
                             modalComplete(response);
                             data["DateUnsubscribed"] = null;
-                            data["EmailSentPending"] = 0;
-                            data["EmailSentValidated"] = 0;
+                            data["EmailSent"] = 0;
+                            data["EmailOpened"] = 0;
                             listingTable.row(ele.closest("tr")).data(data).draw();
-                            //                            ele.closest("tr").data("dateunsubscribed", null);
-                            //                            ele.find(".icon-warning-sign").remove();
-                            //                            ele.removeClass("btn-campaign-reset-toggle btn-default").addClass("btn-campaign-toggle btn-green");
-                            //                            ele.attr('title', 'Change Status');
-                            //                            ele.closest("tr").data("active", true);
-                            //                            ele.closest("tr").find("td:nth-last-child(2)").text("Active");
-                            //                            ele.closest("tr").find("td:nth-last-child(3)").html('<div class="progress tip" title="0 Checked"><div class="progress-bar progress-blue" data-percent="0" style="width: 0%"></div></div><div class="stats-label">0 Total</div>');
-                            //                            ele.tooltip("destroy").tooltip();
+                           
                         }
                     });
                 });

@@ -26,13 +26,11 @@
                     api.getCampaigns({ campaigntype: CampaignTypeEnum.MASSEMAIL }, function (result) {
                         callback({ "data": result });
                     });
-                    //dummy data
-                    //callback({ "data": [{ Name: "test1", DateCreated: "6/10/2014", EmailSentPending: 7, EmailSentValidated: 5, EmailSentClicked: 3, Id: 74 }, { Name: "test2", DateCreated: "8/10/2014", EmailSentPending: 10, EmailSentValidated: 15, EmailSentClicked: 5, Id: 75}] });
-                },
+                  },
                 "columns": [
                     { "data": "Name" },
                     { "data": "DateCreated" },
-                    { "data": "EmailSentPending", "width": "100px" },
+                    { "data": "EmailSent", "width": "100px" },
                     { "data": "Id", "width": "65px" }
 
                 ],
@@ -42,9 +40,10 @@
 
                 ],
                 "rowCallback": function (nRow, aData) {
-                    var openedratio = ((aData.EmailSentValidated / (aData.EmailSentValidated + aData.EmailSentPending)) * 100).toFixed();
-                    var clickedratio = ((aData.EmailSentClicked / (aData.EmailSentValidated + aData.EmailSentPending)) * 100).toFixed();
-                    $('td:eq(2)', nRow).html('<div class="progress tip" title="' + aData.EmailSentValidated + ' Opened, ' + aData.EmailSentClicked + ' Clicked"><div class="progress-bar progress-blue" data-percent="' + openedratio + '" style="width: ' + openedratio + '%"></div><div class="progress-bar progress-orange" data-percent="' + clickedratio + '" style="width: ' + clickedratio + '%"></div></div><div class="stats-label">' + (aData.EmailSentValidated + aData.EmailSentPending) + ' Sent</div>');
+                    var openedratio = ((aData.EmailOpened/ aData.EmailSent) * 100).toFixed();
+                    var clickedratio = ((aData.EmailClicked / aData.EmailSent) * 100).toFixed();
+                    
+                    $('td:eq(2)', nRow).html('<div class="progress tip" title="' + aData.EmailOpened + ' Opened, ' + aData.EmailClicked + ' Clicked"><div class="progress-bar progress-blue" data-percent="' + openedratio + '" style="width: ' + openedratio + '%"></div><div class="progress-bar progress-orange" data-percent="' + clickedratio + '" style="width: ' + clickedratio + '%"></div></div><div class="stats-label">' + (aData.EmailSent) + ' Sent</div>');
 
                     var actionhtml = "<button class='tip btn-massemail-detail btn btn-blue' title='Details' data-id='" + aData.Id + "'><i class='icon-book'></i></button>";
                     $('td:eq(3)', nRow).html(actionhtml);

@@ -208,12 +208,12 @@ namespace Gabriels.CRM.LeadManagement
                 {
                     //urls.AddRange(from DataRow record in serviceurls.Tables[0].Rows select new KeyValuePair<string, string>("SubscriptionUrl", record["SubscriptionUrl"].ToString()));
                     DataRow record = serviceurls.Tables[0].Rows[0];
-                    urls.Add(new KeyValuePair<string, string>("SubscriptionUrl",
-                                                              record["SubscriptionUrl"].ToString()));
-                    urls.Add(new KeyValuePair<string, string>("TrackingUrl",
-                                                              record["TrackingUrl"].ToString()));
-                    urls.Add(new KeyValuePair<string, string>("ManagementUrl",
-                                                              record["ManagementUrl"].ToString()));
+                    //urls.Add(new KeyValuePair<string, string>("SubscriptionUrl",
+                    //                                          record["SubscriptionUrl"].ToString()));
+                    //urls.Add(new KeyValuePair<string, string>("TrackingUrl",
+                    //                                          record["TrackingUrl"].ToString()));
+                    //urls.Add(new KeyValuePair<string, string>("ManagementUrl",
+                    //                                          record["ManagementUrl"].ToString()));
                     urls.Add(new KeyValuePair<string, string>("FileServiceUrl",
                                                               record["FileServiceUrl"].ToString()));
                 }

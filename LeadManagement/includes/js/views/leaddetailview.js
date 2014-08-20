@@ -3,10 +3,12 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
         el: "#mainContentView",
 
         initialize: function (options) {
+            api.setViewCache("contactContext", null);
             api.setViewCache("leadContext", null);
             api.setViewCache("CustomerStatusLookup", {});
             api.setViewCache("idLead", options.id);
             this.initLeadAction();
+
             this.initContactGroups();
             this.render(options);
         },
@@ -68,16 +70,15 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
                 $(this).closest(".extra").remove();
             });
 
-            var extraShow = false;
+            //var extraShow = false;
+
             $("body").on("click", ".arrow", function () {
-                if (extraShow == false) {
+                if ($(this).hasClass("arrow-down")) {
                     $(this).removeClass("arrow-down").addClass("arrow-up");
                     $("#extraInfo").show();
-                    extraShow = true;
                 } else {
                     $(this).removeClass("arrow-up").addClass("arrow-down");
                     $("#extraInfo").hide();
-                    extraShow = false;
                 }
             });
 
@@ -130,7 +131,45 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
             "click #btn_toCustomer": "convertToCustomer",
             "click .toContactDetail, .extra-info": "navigageToContactDetail",
             "click #btn_addEvent": "addEvent",
-            "click .edit-event": "editEvent"
+            "click .edit-event": "editEvent",
+            "click .edit-contact": "editContact"
+        },
+
+        editContact: function (e) {
+            var id = $(e.currentTarget).data("id");
+            var extraInfo = [];
+
+            try {
+                if (api.getViewCache("contactContext").ExtraInfo)
+                    extraInfo = JSON.parse(api.getViewCache("contactContext").ExtraInfo);
+            } catch (err) {
+                // potential ExtraInfo serialization bug
+                // ignore all Extrainfo.
+            }
+
+            var loadLeadData = $.proxy(this.loadLeadData, this);
+            var getContactInfo = $.proxy(this.getContactInfo, this);
+            var modal = UIManager.getModal(
+                'modal-contact',
+                { title: "Edit Contact", "Name": api.getViewCache("contactContext").Name, "Tag": api.getViewCache("contactContext").Tag, "Email": api.getViewCache("contactContext").Email, "Phone": api.getViewCache("contactContext").Phone, "IdContactGroup": api.getViewCache("contactContext").IdContactGroup },
+                function (formData, modalComplete) {
+                    var contact = $("#contactDetails");
+                    var info = getContactInfo(contact);
+
+                    formData = $.extend(formData, { "idcontact": id, "extraInfo": JSON.stringify(info) });
+                    api.updateContact(formData, function (result) {
+                        if (result.Status) {
+                            //reload the lead data... 
+                            $(".arrow").removeClass("arrow-up").addClass("arrow-down");
+                            $("#extraInfo").hide();
+                            loadLeadData();
+                        }
+                        modalComplete(result);
+                    });
+
+                });
+            this.configContactModal(modal, extraInfo);
+            modal.modal("show");
         },
 
         convertToCustomer: function () {
@@ -177,7 +216,6 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
         },
 
         initContactGroups: function () {
-            if (!config.allowChildContactsPerAccount) return;
             api.getContactGroups({}, function (data) {
                 $(".modal[data-type='contact']").remove();
                 UIManager.loadModal('modal-contact', { "title": "Add Contact", "contactgroup": data });
@@ -215,7 +253,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
             });
 
             newContact.find(".email").each(function () {
-                var control = $.extend($.extend($(this).serializeObjectById(), { "control": "email" }));
+                var control = $.extend($(this).serializeObjectById(), { "control": "email" });
                 if (control.email)
                     info.push(control);
             });
@@ -236,7 +274,8 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
                     info.push(other);
                 }
             });
-
+            console.log("info");
+            console.log(info);
             return info;
         },
 
@@ -245,20 +284,25 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
             modal.find(".btn-green").removeClass("btn-green").addClass("btn-red").find("i").removeClass("icon-ok").addClass("icon-pencil");
             modal.find(".deleting").removeClass("deleting").end().find(".btn-delete").hide();
             modal.find(".extra").remove();
-
-            // Apply Values
-            $.each(extraInfo, function (ind, ele) {
-                ele.ptSelected = function () {
-                    return function (val) {
-                        return (ele.phonetype == val) ? "selected" : "";
+            try {
+                $.each(extraInfo, function (ind, ele) {
+                    ele.ptSelected = function () {
+                        return function (val) {
+                            return (ele.phonetype == val) ? "selected" : "";
+                        };
                     };
-                };
-                var template = $("#tpl_" + ele.control).text();
-                var html = Mustache.render(template, ele);
+                    var template = $("#tpl_" + ele.control).text();
+                    var html = Mustache.render(template, ele);
 
-                modal.find(".btn-add[data-field='" + ele.control + "']").closest(".form-group").append(html).find(".uniform").uniform().end().find(".btn-delete").show();
+                    modal.find(".btn-add[data-field='" + ele.control + "']").closest(".form-group").append(html).find(".uniform").uniform().end().find(".btn-delete").show();
 
-            });
+                });
+
+            }
+            catch (err) {
+                console.log(err);
+            }
+            // Apply Values
 
             // PlaceHolder Logic
             if (modal.find(".address").length === 0) {
@@ -337,6 +381,10 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
         loadLeadData: function () {
             var idLead = api.getViewCache("idLead");
             api.getLeadDetail(idLead, function (result) {
+                api.getContact({ idcontact: result.IdContact }, function (data) {
+                    //we keep the original data for lookup
+                    api.setViewCache("contactContext", data);
+                });
                 api.setViewCache("leadContext", result);
                 if (result.LeadStatus) {
                     result.LeadStatus = getKeyByValue(api.getLeadStatus(), result.LeadStatus);
@@ -377,7 +425,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
                     }
                     return el;
                 });
-                //console.log(result.ChildContacts);
+
                 result.CalendarEventsCount = result.CalendarEvents.length;
                 result.showCalendarEvents = config.enableGTS;
                 if (result.Valid) {

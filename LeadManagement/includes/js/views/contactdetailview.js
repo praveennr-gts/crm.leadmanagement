@@ -240,18 +240,23 @@
             modal.find(".extra").remove();
 
             // Apply Values
-            $.each(extraInfo, function (ind, ele) {
-                ele.ptSelected = function () {
-                    return function (val, render) {
-                        return (ele.phonetype == val) ? "selected" : "";
+            try {
+                $.each(extraInfo, function (ind, ele) {
+                    ele.ptSelected = function () {
+                        return function (val, render) {
+                            return (ele.phonetype == val) ? "selected" : "";
+                        };
                     };
-                };
-                var template = $("#tpl_" + ele.control).text();
-                var html = Mustache.render(template, ele);
+                    var template = $("#tpl_" + ele.control).text();
+                    var html = Mustache.render(template, ele);
 
-                modal.find(".btn-add[data-field='" + ele.control + "']").closest(".form-group").append(html).find(".uniform").uniform().end().find(".btn-delete").show();
+                    modal.find(".btn-add[data-field='" + ele.control + "']").closest(".form-group").append(html).find(".uniform").uniform().end().find(".btn-delete").show();
 
-            });
+                });
+            } catch (err) {
+                console.log(err);
+            }
+
 
             // PlaceHolder Logic
             if (modal.find(".address").length === 0) {

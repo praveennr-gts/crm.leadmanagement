@@ -47,7 +47,8 @@
 				{{#ExtraInfoEmails}}
 								<p><span class="other">Email:</span>{{email}}</p>
                 {{/ExtraInfoEmails}}
-                <button class="btn btn-sm btn-blue extra-info" data-id="{{IdContact}}">Contact Detail</button>
+				<button class="btn btn-sm btn-blue edit-contact" data-id="{{IdContact}}">Edit Contact</button> 
+                <button class="btn btn-sm btn-blue extra-info " data-id="{{IdContact}}">Contact Detail</button>
             </div>
         </div>
     </div>

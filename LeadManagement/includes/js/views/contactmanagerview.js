@@ -664,7 +664,7 @@
                     info.push(control);
             });
             newContact.find(".email").each(function () {
-                var control = $.extend($.extend($(this).serializeObjectById(), { "control": "email" }));
+                var control = $.extend($(this).serializeObjectById(), { "control": "email" });
                 if (control.email)
                     info.push(control);
             });

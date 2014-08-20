@@ -25,11 +25,14 @@ namespace Gabriels.CRM.LeadManagement
         public string CreatedBy { get; set; }
         public string CreatedByName { get; set; }
         
+        public int EmailSent{ get; set; }
+        public int EmailOpened { get; set; }
+        public int EmailClicked { get; set; }
+
         public int EmailSentPending { get; set; }
         public int EmailSentValidated { get; set; }
-        public int EmailSentOpened { get; set; }
-        public int EmailSentClicked { get; set; }
-        public int EmailSentUnsubscribed { get; set; }
+
+        public int EmailUnsubscribed { get; set; }
         #endregion
         #region Constructor
 
@@ -52,9 +55,10 @@ namespace Gabriels.CRM.LeadManagement
 
             EmailSentPending = (Record.Table.Columns.Contains("EmailSentPending")) ? Convert.ToInt32(Record["EmailSentPending"]): 0;
             EmailSentValidated = (Record.Table.Columns.Contains("EmailSentValidated")) ? Convert.ToInt32(Record["EmailSentValidated"]) : 0;
-            EmailSentOpened = (Record.Table.Columns.Contains("EmailSentOpened")) ? Convert.ToInt32(Record["EmailSentOpened"]) : 0;
-            EmailSentClicked = (Record.Table.Columns.Contains("EmailSentClicked")) ? Convert.ToInt32(Record["EmailSentClicked"]) : 0;
-            EmailSentUnsubscribed = (Record.Table.Columns.Contains("EmailSentUnsubscribed")) ? Convert.ToInt32(Record["EmailSentUnsubscribed"]) : 0;
+
+            EmailSent = (Record.Table.Columns.Contains("EmailSent")) ? Convert.ToInt32(Record["EmailSent"]) : 0;
+            EmailOpened = (Record.Table.Columns.Contains("EmailOpened")) ? Convert.ToInt32(Record["EmailOpened"]) : 0;
+            EmailUnsubscribed = (Record.Table.Columns.Contains("EmailUnsubscribed")) ? Convert.ToInt32(Record["EmailUnsubscribed"]) : 0;
 
         }
 
