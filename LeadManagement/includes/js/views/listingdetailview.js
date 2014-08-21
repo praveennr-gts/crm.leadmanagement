@@ -32,7 +32,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/showing-mana
                 range: "min",
                 min: 0,
                 max: 100,
-                step: 1,
+                step: 5,
                 value: 50,
                 slide: function (event, ui) {
                     updateSliderLabel(ui.value);
@@ -93,77 +93,72 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/showing-mana
                 }
             });
 
-            $("body").on("keyup", ".deal-info", function () {
+            $("body").on("change", ".deal-info", function () {
                 // validationEngine returns inversed for fields
                 if (!$(this).validationEngine("validate")) {
                     var value = $(this).val();
 
-                    if (!value || !$(".deal-info").not(this).val()) {
+                    if (value) {
+                        value = parseFloat(value).toFixed(2);
+                        $(this).val(value);
+
+                        if ($(this).attr("name") == "commission" && (parseFloat(value) < 0 || parseFloat(value) > 100)) {
+                            $(this).validationEngine("showPrompt", "Percentage must be between 0% - 100%", "load");
+                        }
+
+                        if ($(".deal-info").not(this).val()) {
+                            $(".overlay").removeClass("oncover");
+                            var sliderValue = $(".ranged-slider-ui.commission-slide").slider("option", "value");
+                            updateSliderLabel(sliderValue);
+                        }
+                    } else {
                         $(".overlay").addClass("oncover");
                         $(".list-side, .buy-side").find("input").val("");
                         $(".ranged-slider-ui.commission-slide").slider("option", "value", 0);
                     }
-                    else {
-                        if ($(this).attr("name") == "commission" && (parseFloat(value) < 0 || parseFloat(value) > 100)) {
-                            $(this).validationEngine("showPrompt", "Percentage must be between 0% - 100%", "load");
-                            $(".overlay").addClass("oncover");
-                            $(".list-side, .buy-side").find("input").val("");
-                            $(".ranged-slider-ui.commission-slide").slider("option", "value", 0);
-                        } else {
-                            $(".overlay").removeClass("oncover");
-
-                            if (value.indexOf(".") > 0 && value.split(".")[1].length > 2) {
-                                value = parseFloat(value).toFixed(2);
-                                $(this).val(value);
-                            }
-
-                            var sliderValue = $(".ranged-slider-ui.commission-slide").slider("option", "value");
-                            updateSliderLabel(sliderValue);
-                        }
-                    }
                 }
             });
 
-            $("body").on("keyup", ".percent-info", function () {
+            $("body").on("change", ".percent-info", function () {
                 if (!$(this).validationEngine("validate")) {
-                    var value = parseFloat($(this).val());
+                    var value = $(this).val();
                     var commission = parseFloat($(".deal-info[name=commission]").val());
 
-                    if (value < 0 || value > commission) {
-                        $(this).validationEngine("showPrompt", "Percentage must be between 0% - " + commission + "%", "load");
-                    } else {
-                        if (value) {
+                    if (value) {
+                        if (value < 0 || value > commission) {
+                            $(this).validationEngine("showPrompt", "Percentage must be between 0% - " + commission + "%", "load");
+                        } else {
+                            value = parseFloat(value);
                             var name = $(this).attr("name");
-
-                            if (value.toString().indexOf(".") > 0 && value.toString().split(".")[1].length > 2) {
-                                value = parseFloat(value.toFixed(2));
-                            }
+                            console.log(value);
                             updateCommissionInput(name, value);
-                            //console.log(value);
                         }
+                    } else {
+                        $(".list-side, .buy-side").find("input").val("");
+                        $(".ranged-slider-ui.commission-slide").slider("option", "value", 0);
                     }
                 }
             });
 
-            $("body").on("keyup", ".price-info", function () {
+            $("body").on("change", ".price-info", function () {
                 if (!$(this).validationEngine("validate")) {
-                    var value = parseFloat($(this).val());
+                    var value = $(this).val();
                     var commission = parseFloat($(".deal-info[name=commission]").val());
                     var price = parseFloat($(".deal-info[name=dealPrice]").val());
                     price = price * commission / 100;
 
-                    if (value < 0 || value > price) {
-                        $(this).validationEngine("showPrompt", "Price must be between 0 - " + price, "load");
-                    } else {
-                        if (value) {
+                    if (value) {
+                        if (value < 0 || value > price) {
+                            $(this).validationEngine("showPrompt", "Price must be between 0 - " + price, "load");
+                        } else {
+                            value = parseFloat(value);
                             var name = $(this).attr("name");
-
-                            if (value.toString().indexOf(".") > 0 && value.toString().split(".")[1].length > 2) {
-                                value = parseFloat(value.toFixed(2));
-                            }
+                            console.log(value);
                             updateCommissionInput(name, value);
-                            //console.log(value);
                         }
+                    } else {
+                        $(".list-side, .buy-side").find("input").val("");
+                        $(".ranged-slider-ui.commission-slide").slider("option", "value", 0);
                     }
                 }
             });
@@ -226,6 +221,8 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/showing-mana
             var inputs;
             var price = parseFloat($("#dealDetails").find("input[name=dealPrice]").val());
             var percentage = parseFloat($("#dealDetails").find("input[name=commission]").val());
+            val = (Math.round(val * 100) / 100).toFixed(2);
+            console.log(val);
 
             switch (name) {
                 case "listPer":
@@ -260,15 +257,15 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/showing-mana
             };
 
             if (name == "listPer") {
-                inputs["listPrice"] = round(sidePrice1);
-                inputs["buyPer"] = round(sidePer);
-                inputs["buyPrice"] = round(sidePrice2);
-                $(".ranged-slider-ui.commission-slide").slider("option", "value", sliderVal1.toFixed());
+                inputs["listPrice"] = round(sidePrice1).toFixed(2);
+                inputs["buyPer"] = round(sidePer).toFixed(2);
+                inputs["buyPrice"] = round(sidePrice2).toFixed(2);
+                $(".ranged-slider-ui.commission-slide").slider("option", "value", Math.round(sliderVal1));
             } else if (name == "buyPer") {
-                inputs["buyPrice"] = round(sidePrice1);
-                inputs["listPer"] = round(sidePer);
-                inputs["listPrice"] = round(sidePrice2);
-                $(".ranged-slider-ui.commission-slide").slider("option", "value", sliderVal2.toFixed());
+                inputs["buyPrice"] = round(sidePrice1).toFixed(2);
+                inputs["listPer"] = round(sidePer).toFixed(2);
+                inputs["listPrice"] = round(sidePrice2).toFixed(2);
+                $(".ranged-slider-ui.commission-slide").slider("option", "value", Math.round(sliderVal2));
             }
             inputs[name] = val;
 
@@ -287,15 +284,15 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/showing-mana
             };
 
             if (name == "listPrice") {
-                inputs["listPer"] = round(sidePer1);
-                inputs["buyPer"] = round(sidePer2);
-                inputs["buyPrice"] = round(sidePrice);
-                $(".ranged-slider-ui.commission-slide").slider("option", "value", sliderVal1.toFixed());
+                inputs["listPer"] = round(sidePer1).toFixed(2);
+                inputs["buyPer"] = round(sidePer2).toFixed(2);
+                inputs["buyPrice"] = round(sidePrice).toFixed(2);
+                $(".ranged-slider-ui.commission-slide").slider("option", "value", Math.round(sliderVal1));
             } else if (name == "buyPrice") {
-                inputs["buyPer"] = round(sidePer1);
-                inputs["listPer"] = round(sidePer2);
-                inputs["listPrice"] = round(sidePrice);
-                $(".ranged-slider-ui.commission-slide").slider("option", "value", sliderVal2.toFixed());
+                inputs["buyPer"] = round(sidePer1).toFixed(2);
+                inputs["listPer"] = round(sidePer2).toFixed(2);
+                inputs["listPrice"] = round(sidePrice).toFixed(2);
+                $(".ranged-slider-ui.commission-slide").slider("option", "value", Math.round(sliderVal2));
             }
             inputs[name] = val;
 
