@@ -130,7 +130,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/showing-mana
                         } else {
                             value = parseFloat(value);
                             var name = $(this).attr("name");
-                            console.log(value);
+                            //console.log(value);
                             updateCommissionInput(name, value);
                         }
                     } else {
@@ -153,7 +153,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/showing-mana
                         } else {
                             value = parseFloat(value);
                             var name = $(this).attr("name");
-                            console.log(value);
+                            //console.log(value);
                             updateCommissionInput(name, value);
                         }
                     } else {
@@ -221,8 +221,8 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/showing-mana
             var inputs;
             var price = parseFloat($("#dealDetails").find("input[name=dealPrice]").val());
             var percentage = parseFloat($("#dealDetails").find("input[name=commission]").val());
-            val = (Math.round(val * 100) / 100).toFixed(2);
-            console.log(val);
+            //val = (Math.round(val * 100) / 100).toFixed(2);
+            //console.log(val);
 
             switch (name) {
                 case "listPer":
@@ -247,24 +247,25 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/showing-mana
 
         calculatePer: function (name, val, price, percentage) {
             var inputs = {};
+            var round = function (value) {
+                return (Math.round(value * 100) / 100).toFixed(2);
+            };
+            val = round(val);
             var sidePer = percentage - val;
             var sidePrice1 = val / 100 * price;
             var sidePrice2 = sidePer / 100 * price;
             var sliderVal1 = val / percentage * 100;
             var sliderVal2 = sidePer / percentage * 100;
-            var round = function (value) {
-                return Math.round(value * 100) / 100;
-            };
 
             if (name == "listPer") {
-                inputs["listPrice"] = round(sidePrice1).toFixed(2);
-                inputs["buyPer"] = round(sidePer).toFixed(2);
-                inputs["buyPrice"] = round(sidePrice2).toFixed(2);
+                inputs["listPrice"] = round(sidePrice1);
+                inputs["buyPer"] = round(sidePer);
+                inputs["buyPrice"] = round(sidePrice2);
                 $(".ranged-slider-ui.commission-slide").slider("option", "value", Math.round(sliderVal1));
             } else if (name == "buyPer") {
-                inputs["buyPrice"] = round(sidePrice1).toFixed(2);
-                inputs["listPer"] = round(sidePer).toFixed(2);
-                inputs["listPrice"] = round(sidePrice2).toFixed(2);
+                inputs["buyPrice"] = round(sidePrice1);
+                inputs["listPer"] = round(sidePer);
+                inputs["listPrice"] = round(sidePrice2);
                 $(".ranged-slider-ui.commission-slide").slider("option", "value", Math.round(sliderVal2));
             }
             inputs[name] = val;
@@ -274,24 +275,25 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/showing-mana
 
         calculatePrice: function (name, val, price, percentage) {
             var inputs = {};
+            var round = function (value) {
+                return (Math.round(value * 100) / 100).toFixed(2);
+            };
+            val = round(val);
             var sidePrice = price * percentage / 100 - val;
             var sidePer1 = val / price * 100;
             var sidePer2 = percentage - sidePer1;
             var sliderVal1 = sidePer1 / percentage * 100;
             var sliderVal2 = sidePer2 / percentage * 100;
-            var round = function (value) {
-                return Math.round(value * 100) / 100;
-            };
 
             if (name == "listPrice") {
-                inputs["listPer"] = round(sidePer1).toFixed(2);
-                inputs["buyPer"] = round(sidePer2).toFixed(2);
-                inputs["buyPrice"] = round(sidePrice).toFixed(2);
+                inputs["listPer"] = round(sidePer1);
+                inputs["buyPer"] = round(sidePer2);
+                inputs["buyPrice"] = round(sidePrice);
                 $(".ranged-slider-ui.commission-slide").slider("option", "value", Math.round(sliderVal1));
             } else if (name == "buyPrice") {
-                inputs["buyPer"] = round(sidePer1).toFixed(2);
-                inputs["listPer"] = round(sidePer2).toFixed(2);
-                inputs["listPrice"] = round(sidePrice).toFixed(2);
+                inputs["buyPer"] = round(sidePer1);
+                inputs["listPer"] = round(sidePer2);
+                inputs["listPrice"] = round(sidePrice);
                 $(".ranged-slider-ui.commission-slide").slider("option", "value", Math.round(sliderVal2));
             }
             inputs[name] = val;
