@@ -174,11 +174,15 @@
                 <h3 style="margin-bottom:0">Confirm:</h3>
                 <div id="confirm" class="row box-section"></div>
                 <div id="campaign" class="box-section">
+                    <div class="row">
                     <h6>
-                        <input type="checkbox" name="savecampaign" class="icheck" />
-                        <label class="text-info">Save as Campaign</label> 
-					    <input type="text" name="campaignname" placeholder="Campaign Name" />
+                        <div class="col-sm-3">
+                            <input type="checkbox" name="savecampaign" class="icheck" />
+                            <label class="text-info">Save as Campaign</label>
+                        </div>
+					    <div class="col-sm-9"><input type="text" name="campaignname" placeholder="Campaign Name" /></div>
                     </h6>
+                    </div>
                 </div>
             </div>
         </div>

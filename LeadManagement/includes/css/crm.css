@@ -597,7 +597,6 @@ li.wizard-nav-item.active .wizard-nav-link { background-color: #eaeaea; }
 
 #confirm { border-top: none; }
 #confirm ul li { list-style-position: inside; }
-#campaign input[name="campaignname"] { width: auto; position: relative; left: 10px; top: -5px; } 
 
 .wizard-steps { width: 30%; }
 .wizard-close { display: inline-block; } /* fix the click delay issue on mobile */
