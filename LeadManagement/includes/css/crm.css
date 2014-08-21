@@ -380,6 +380,8 @@
 #dealDetails .list-side .form-group label, #dealDetails .buy-side .form-group label { width: 49%; }
 #dealDetails .list-side .form-group label:first-child, #dealDetails .buy-side .form-group label:first-child { margin-right: 2px; }
 #dealDetails .list-side .form-group input, #dealDetails .buy-side .form-group input { width: 91%; }
+#dealDetails .overlay { position: relative; }
+#dealDetails .oncover::after { content: ""; display: block; width: 100%; height: 100%; position: absolute; z-index: 10; top: 0; left: 0; background: rgba(247, 247, 247, 0.75); }
 
 
 /* Campaigns */

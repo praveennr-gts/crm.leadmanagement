@@ -13,7 +13,6 @@
                             <div class="form-group">
                                 <label>Deal Type:</label>
                                 <select class="uniform deal-type" name="dealType">
-                                    <option value=""></option>
 									<option value="1">List Side</option>
                                     <option value="2">Buy Side</option>
                                     <option value="3">Both Side</option>
@@ -21,66 +20,69 @@
                             </div>         
                         </div>                      
                     </div>
+
                     <div class="row">
                         <div class="col-lg-6">
                             <div class="form-group">
                                 <label>Contract Price: ($)</label>
-                                <input type="text" name="dealPrice" class="deal-info" />
+                                <input type="text" name="dealPrice" class="deal-info validate[required, custom[number]]" data-prompt-position="topLeft" />
                             </div>
                        </div>
                         <div class="col-lg-6">
                             <div class="form-group">
                                 <label>Commission: (%)</label>
-                                <input type="text" name="commission" class="deal-info" />
+                                <input type="text" name="commission" class="deal-info validate[required, custom[number]]" data-prompt-position="topLeft" />
                             </div>         
                         </div>                       
                     </div>
-                    <div class="row">
-                        <div class="col-lg-12">
-                            <div class="form-group">
+
+                    <div class="overlay">
+                        <div class="row">
+                            <div class="col-lg-12">
                                 <label>Commission Percentage:</label>
                                 <div class="row form-group">
                                     <div class="col-lg-10 col-lg-offset-1"><div class="ranged-slider-ui commission-slide"></div></div>                            
                                 </div>
-                                <div class="row form-group">
+                                <div class="row">
                                     <div class="list-side col-lg-6">
                                         <label>List Side:</label>
                                         <div class="form-group">
-                                            <label><input type="text" name="listPer" />%</label>
-                                            <label><input type="text" name="listPrice" />$</label>
+                                            <label><input type="text" name="listPer" class="percent-info validate[custom[number]]" data-prompt-position="topLeft" />%</label>
+                                            <label><input type="text" name="listPrice" class="price-info validate[custom[number]]" data-prompt-position="topLeft" />$</label>
                                         </div>
                                     </div>
                                     <div class="buy-side col-lg-6">
                                         <label>Buy Side:</label>
                                         <div class="form-group">
-                                            <label><input type="text" name="buyPer" />%</label>
-                                            <label><input type="text" name="buyPrice" />$</label>
+                                            <label><input type="text" name="buyPer" class="percent-info validate[custom[number]]" data-prompt-position="topLeft" />%</label>
+                                            <label><input type="text" name="buyPrice" class="price-info validate[custom[number]]" data-prompt-position="topLeft" />$</label>
                                         </div>
                                     </div>
-                                </div>
-                            </div>         
-                        </div>                       
-                    </div>
-                    <div class="row">
-                        <div class="col-lg-6">
-                            <div class="form-group list-agent agents">
-                                <label>List Agent:</label>
-                                <select class="uniform" name="listAgent">
-                                    <option value=""></option>
-                                    <option value="1">Yan</option>
-                                </select>
-                            </div>         
+                                </div>     
+                            </div>                       
                         </div>
-                       <div class="col-lg-6">
-                            <div class="form-group buy-agent agents">
-                                <label>Buy Agent:</label>
-                                <select class="uniform" name="buyAgent">
-                                    <option value=""></option>
-                                    <option value="1">Yan</option>
-                                </select>
+                        <div class="row">
+                            <div class="col-lg-6">
+                                <div class="form-group list-agent agents">
+                                    <label>List Agent:</label>
+                                    <select class="uniform" name="listAgent">
+                                        <option value=""></option>
+                                        <option value="1">Yan</option>
+                                    </select>
+                                </div>         
                             </div>
-                       </div>
+                           <div class="col-lg-6">
+                                <div class="form-group buy-agent agents">
+                                    <label>Buy Agent:</label>
+                                    <select class="uniform" name="buyAgent">
+                                        <option value=""></option>
+                                        <option value="1">Yan</option>
+                                    </select>
+                                </div>
+                           </div>
+                        </div>
                     </div>
+
                 </form>
             </div>
 
