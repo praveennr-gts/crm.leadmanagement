@@ -83,7 +83,6 @@
     <Content Include="ajax\stats.aspx" />
     <Content Include="ajax\subscribe.aspx" />
     <Content Include="ajax\templates.aspx" />
-    <Content Include="Billing\billingmanager.aspx" />
     <Content Include="Billing\css\custom.css" />
     <Content Include="Billing\css\foundation.css" />
     <Content Include="Billing\css\foundation.min.css" />
@@ -441,6 +440,7 @@
     <Content Include="Includes\templates\misc\confirmselected.txt" />
     <Content Include="Includes\templates\contactmanager.txt" />
     <Content Include="Includes\templates\modals\modal-add-commission.txt" />
+    <Content Include="Includes\templates\modals\modal-add-deal.txt" />
     <Content Include="Includes\templates\modals\modal-filter-lead.txt" />
     <Content Include="Includes\templates\modals\modal-import-leads.txt" />
     <Content Include="Includes\templates\modals\modal-launch-status.txt" />
@@ -537,10 +537,6 @@
     </Compile>
     <Compile Include="ajax\stats.aspx.cs">
       <DependentUpon>stats.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="Billing\billingmanager.aspx.cs">
-      <DependentUpon>billingmanager.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
     </Compile>
     <Compile Include="InternalClasses\AgentInfo.cs" />

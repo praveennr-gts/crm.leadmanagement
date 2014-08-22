@@ -28,6 +28,7 @@
             var updateSliderLabel = $.proxy(this.updateSliderLabel, this);
             var updateCommissionInput = $.proxy(this.updateCommissionInput, this);
             var checkType = $.proxy(this.checkType, this);
+            var startDate = getTodayDate("yyyy-mm-dd");
 
             this.$el.html(UIManager.getTemplate({ template: "dealmanager", data: options }));
             UIManager.formatView(this);
@@ -80,7 +81,7 @@
 
             // lead will be returned from api call, these two functions could be grouped together
             UIManager.loadModal('modal-add-commission');
-            //UIManager.loadModal('modal-add-deal');
+            UIManager.loadModal('modal-add-deal');
 
             $(".ranged-slider-ui.commission-slide").slider({
                 range: "min",
@@ -96,10 +97,23 @@
                 }
             });
 
+            $(".form_datetime").datetimepicker({
+                format: "m/d/yyyy",
+                autoclose: true,
+                startView: "month",
+                minView: "month",
+                maxView: "month",
+                todayBtn: true,
+                minuteStep: 15,
+                startDate: startDate,
+                pickerPosition: "bottom-left"
+            });
+
             $("#tableFilter").on('keyup change', 'input', function () {
                 oTable.column(0).search(this.value).draw();
             });
 
+            // Add Commission Modal UI
             $("body").on("change", ".deal-type", function () {
                 checkType($(this).val());
             });
@@ -174,7 +188,30 @@
                     }
                 }
             });
+            //End of Add Commission Modal UI
 
+            //Add Deal Modal UI
+            $("body").on("click", ".btn-search", function () {
+                var value = $(".address").val();
+
+                if (value) {
+                    // api.getListings();
+                    var dummydata = "<ul><li class='listing'><a>searched listing 1</a></li><li class='listing'><a>searched listing 2</a></li></ul>";
+                    $(".add-listing").find("input").val("").end().hide();
+                    $(".search-listing").find(".form-group").html(dummydata).end().show();
+                }
+            });
+
+            $("body").on("click", ".listing", function () {
+                $(".address").val($(this).text());
+            });
+
+            $("body").on("click", ".btn-new", function () {
+                $(".address").val("");
+                $(".search-listing").find(".form-group").empty().end().hide();
+                $(".add-listing").show();
+            });
+            //End of Add Deal Modal UI
         },
 
         addCommission: function (e) {
@@ -195,6 +232,7 @@
             if (dealInfo[0].DealType !== "") {
                 checkType(dealInfo[0].DealType);
             }
+            modal.find(".overlay").addClass("oncover");
             modal.find("input[name=Commission]").val("");
             modal.find(".ranged-slider-ui.commission-slide").slider("option", "value", 0);
             modal.find(".percent-info, .price-info").val("");
@@ -203,7 +241,7 @@
 
         updateSliderLabel: function (val) {
             var price = Number($(".deal-info[name=DealPrice]").val().replace(/[^0-9\.]+/g, ""));
-            var percentage = parseFloat($("#dealDetails").find("input[name=Commission]").val());
+            var percentage = parseFloat($("#commissionDetails").find("input[name=Commission]").val());
             if (price && percentage) {
                 var listPer = (val / 100) * (percentage / 100) * 100;
                 var listPrice = listPer / 100 * price;
@@ -222,7 +260,7 @@
             var calculatePrice = $.proxy(this.calculatePrice, this);
             var inputs;
             var price = Number($(".deal-info[name=DealPrice]").val().replace(/[^0-9\.]+/g, ""));
-            var percentage = parseFloat($("#dealDetails").find("input[name=Commission]").val());
+            var percentage = parseFloat($("#commissionDetails").find("input[name=Commission]").val());
 
             switch (name) {
                 case "listPer":
@@ -315,6 +353,20 @@
                     $(".agents").show();
                     break;
             }
+        },
+
+        addDeal: function () {
+            var modal = UIManager.getModal(
+                'modal-add-deal',
+                { address: "", lead: "", price: "", date: "" },
+                function (formData, modalComplete) {
+                    console.log(formData);
+                }
+            );
+
+            modal.find(".search-listing").find(".form-group").empty().end().hide();
+            modal.find(".add-listing").find("input").val("").end().hide();
+            modal.modal("show");
         }
 
     });

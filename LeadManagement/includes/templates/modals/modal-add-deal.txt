@@ -10,76 +10,78 @@
                 <form id="dealDetails" class="fill-up">
                     <div class="row">
                         <div class="col-lg-12">
-                            <div class="form-group">
-                                <label>Deal Type:</label>
-                                <select class="uniform deal-type" name="dealType">
-									<option value="1">List Side</option>
-                                    <option value="2">Buy Side</option>
-                                    <option value="3">Both Side</option>
-                                </select>
-                            </div>         
+                            <label>Search Address:</label>
+                            <div class="row">
+                                <div class="col-sm-8">
+                                    <div class="form-group">
+                                        <input type="text" name="address" class="address validate[required]" data-prompt-position="topLeft" />
+                                    </div>
+                                </div>
+                                <div class="col-sm-4">
+                                    <div class="form-group">
+                                        <button class="btn btn-blue btn-search">Search</button>
+                                        <label style="padding:0 5px">or</label>
+                                        <button class="btn btn-blue btn-new"><i class="icon-plus"></i></button>
+                                    </div>
+                                </div>
+                            </div>
                         </div>                      
+                    </div>
+
+                    <div class="row search-listing">
+                        <div class="col-lg-12">
+                            <div class="form-group">
+                            </div>
+                       </div>
+                    </div>
+
+                    <div class="row add-listing">
+                        <div class="col-lg-12">
+                            <div class="form-group">
+                                <label>Address:</label>
+                                <input type="text" name="newAddress" class="validate[required]" data-prompt-position="topLeft" />
+                            </div>
+                       </div>
+                       <div class="col-lg-6">
+                            <div class="form-group">
+                                <label>Listing Price:</label>
+                                <input type="text" name="newPrice" class="validate[required]" data-prompt-position="topLeft" />
+                            </div>
+                       </div>
+                       <div class="col-lg-6">
+                            <div class="form-group">
+                                <label>MLS ID:</label>
+                                <input type="text" name="newMLS" class="validate[required]" data-prompt-position="topLeft" />
+                            </div>
+                       </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-lg-12">
+                            <div class="form-group">
+                                <label>Lead:</label>
+                                <select class="uniform validate[required]" name="lead" data-prompt-position="topLeft">
+                                    <option value=""></option>
+                                    <option value="1">Yan</option>
+                                    <option value="2">Brian</option>
+                                    <option value="3">Irina</option>
+                                </select>
+                            </div>
+                       </div>
                     </div>
 
                     <div class="row">
                         <div class="col-lg-6">
                             <div class="form-group">
                                 <label>Contract Price: ($)</label>
-                                <input type="text" name="dealPrice" class="deal-info validate[required, custom[number]]" data-prompt-position="topLeft" />
+                                <input type="text" name="price" class="validate[required]" data-prompt-position="topLeft" />
                             </div>
-                       </div>
+                        </div>
                         <div class="col-lg-6">
                             <div class="form-group">
-                                <label>Commission: (%)</label>
-                                <input type="text" name="commission" class="deal-info validate[required, custom[number]]" data-prompt-position="topLeft" />
-                            </div>         
-                        </div>                       
-                    </div>
-
-                    <div class="overlay">
-                        <div class="row">
-                            <div class="col-lg-12">
-                                <label>Commission Percentage:</label>
-                                <div class="row form-group">
-                                    <div class="col-lg-10 col-lg-offset-1"><div class="ranged-slider-ui commission-slide"></div></div>                            
-                                </div>
-                                <div class="row">
-                                    <div class="list-side col-lg-6">
-                                        <label>List Side:</label>
-                                        <div class="form-group">
-                                            <label><input type="text" name="listPer" class="percent-info validate[custom[number]]" data-prompt-position="topLeft" />%</label>
-                                            <label><input type="text" name="listPrice" class="price-info validate[custom[number]]" data-prompt-position="topLeft" />$</label>
-                                        </div>
-                                    </div>
-                                    <div class="buy-side col-lg-6">
-                                        <label>Buy Side:</label>
-                                        <div class="form-group">
-                                            <label><input type="text" name="buyPer" class="percent-info validate[custom[number]]" data-prompt-position="topLeft" />%</label>
-                                            <label><input type="text" name="buyPrice" class="price-info validate[custom[number]]" data-prompt-position="topLeft" />$</label>
-                                        </div>
-                                    </div>
-                                </div>     
-                            </div>                       
-                        </div>
-                        <div class="row">
-                            <div class="col-lg-6">
-                                <div class="form-group list-agent agents">
-                                    <label>List Agent:</label>
-                                    <select class="uniform" name="listAgent">
-                                        <option value=""></option>
-                                        <option value="1">Yan</option>
-                                    </select>
-                                </div>         
+                                <label>Closing Date:</label>
+                                <input type="text" name="date" class="form_datetime validate[required]" data-prompt-position="topLeft" />
                             </div>
-                           <div class="col-lg-6">
-                                <div class="form-group buy-agent agents">
-                                    <label>Buy Agent:</label>
-                                    <select class="uniform" name="buyAgent">
-                                        <option value=""></option>
-                                        <option value="1">Yan</option>
-                                    </select>
-                                </div>
-                           </div>
                         </div>
                     </div>
 
