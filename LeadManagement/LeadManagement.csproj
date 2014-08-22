@@ -83,6 +83,41 @@
     <Content Include="ajax\stats.aspx" />
     <Content Include="ajax\subscribe.aspx" />
     <Content Include="ajax\templates.aspx" />
+    <Content Include="Billing\billingmanager.aspx" />
+    <Content Include="Billing\css\custom.css" />
+    <Content Include="Billing\css\foundation.css" />
+    <Content Include="Billing\css\foundation.min.css" />
+    <Content Include="Billing\css\normalize.css" />
+    <Content Include="Billing\fonts\Avenir\AvenirLT-Heavy.svg" />
+    <Content Include="Billing\fonts\Avenir\AvenirLT-Light.svg" />
+    <Content Include="Billing\fonts\Avenir\AvenirLT-Medium.svg" />
+    <Content Include="Billing\fonts\Avenir\AvenirLT-Roman.svg" />
+    <Content Include="Billing\images\gts-logo.png" />
+    <Content Include="Billing\images\nav-divider.gif" />
+    <Content Include="Billing\images\subnav-bg.gif" />
+    <Content Include="Billing\js\foundation.min.js" />
+    <Content Include="Billing\js\foundation\foundation.abide.js" />
+    <Content Include="Billing\js\foundation\foundation.accordion.js" />
+    <Content Include="Billing\js\foundation\foundation.alert.js" />
+    <Content Include="Billing\js\foundation\foundation.clearing.js" />
+    <Content Include="Billing\js\foundation\foundation.dropdown.js" />
+    <Content Include="Billing\js\foundation\foundation.equalizer.js" />
+    <Content Include="Billing\js\foundation\foundation.interchange.js" />
+    <Content Include="Billing\js\foundation\foundation.joyride.js" />
+    <Content Include="Billing\js\foundation\foundation.js" />
+    <Content Include="Billing\js\foundation\foundation.magellan.js" />
+    <Content Include="Billing\js\foundation\foundation.offcanvas.js" />
+    <Content Include="Billing\js\foundation\foundation.orbit.js" />
+    <Content Include="Billing\js\foundation\foundation.reveal.js" />
+    <Content Include="Billing\js\foundation\foundation.slider.js" />
+    <Content Include="Billing\js\foundation\foundation.tab.js" />
+    <Content Include="Billing\js\foundation\foundation.tooltip.js" />
+    <Content Include="Billing\js\foundation\foundation.topbar.js" />
+    <Content Include="Billing\js\vendor\fastclick.js" />
+    <Content Include="Billing\js\vendor\jquery.cookie.js" />
+    <Content Include="Billing\js\vendor\jquery.js" />
+    <Content Include="Billing\js\vendor\modernizr.js" />
+    <Content Include="Billing\js\vendor\placeholder.js" />
     <Content Include="Includes\css\application.css" />
     <Content Include="Includes\css\crm.css" />
     <Content Include="Includes\css\mobile.css" />
@@ -325,6 +360,7 @@
     <Content Include="Includes\js\libs\mustache.js" />
     <Content Include="Includes\js\libs\require.js" />
     <Content Include="Includes\js\modals\calendar-manager.js" />
+    <Content Include="Includes\js\modals\contact-editor.js" />
     <Content Include="Includes\js\modals\showing-manager.js" />
     <Content Include="Includes\js\modals\drip-email-new.js" />
     <Content Include="Includes\js\modals\drip-email.js" />
@@ -503,6 +539,10 @@
       <DependentUpon>stats.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
     </Compile>
+    <Compile Include="Billing\billingmanager.aspx.cs">
+      <DependentUpon>billingmanager.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
     <Compile Include="InternalClasses\AgentInfo.cs" />
     <Compile Include="InternalClasses\CalendarController.cs" />
     <Compile Include="InternalClasses\CalendarEvent.cs" />
@@ -628,6 +668,18 @@
   </ItemGroup>
   <ItemGroup>
     <Content Include="Includes\templates\js\userconfig.txt" />
+    <None Include="Billing\fonts\Avenir\AvenirLT-Heavy.eot" />
+    <None Include="Billing\fonts\Avenir\AvenirLT-Heavy.ttf" />
+    <None Include="Billing\fonts\Avenir\AvenirLT-Heavy.woff" />
+    <None Include="Billing\fonts\Avenir\AvenirLT-Light.eot" />
+    <None Include="Billing\fonts\Avenir\AvenirLT-Light.ttf" />
+    <None Include="Billing\fonts\Avenir\AvenirLT-Light.woff" />
+    <None Include="Billing\fonts\Avenir\AvenirLT-Medium.eot" />
+    <None Include="Billing\fonts\Avenir\AvenirLT-Medium.ttf" />
+    <None Include="Billing\fonts\Avenir\AvenirLT-Medium.woff" />
+    <None Include="Billing\fonts\Avenir\AvenirLT-Roman.eot" />
+    <None Include="Billing\fonts\Avenir\AvenirLT-Roman.ttf" />
+    <None Include="Billing\fonts\Avenir\AvenirLT-Roman.woff" />
     <None Include="Includes\js\libs\ckeditor\plugins\scayt\LICENSE.md" />
     <None Include="Includes\js\libs\ckeditor\plugins\scayt\README.md" />
     <None Include="Includes\js\libs\ckeditor\plugins\wsc\LICENSE.md" />

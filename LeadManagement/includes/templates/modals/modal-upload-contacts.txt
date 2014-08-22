@@ -7,17 +7,18 @@
             </div>
             <div class="modal-body">
                 <form class="form-horizontal fill-up separate-sections" enctype="multipart/form-data" >
-                   <div style="padding-top:20px">
-					   <label>Contact Group:</label>
-                       <select class="uniform" name="IdContactGroup">
-                           {{#contactgroup}}
-                           <option value={{Key}}>{{Value}}</option>
-                           {{/contactgroup}}
-                       </select>
+                    <div style="padding-top:20px; padding-bottom:10px">
+                        <label>Contact Group:</label>
+                        <select class="uniform" name="IdContactGroup">
+                            {{#contactgroup}}
+                            <option value={{Key}}>{{Value}}</option>
+                            {{/contactgroup}}
+                        </select>
 
                         <input type="file" name="filename" accept="text/csv" class="uniform uploader"/>
                         <span class="status" style="color:red;" />
-                    </div>
+                     </div>
+					 <a href="/includes/download/contact_template.csv">CSV Template</a>
 				</form>
             </div>
             <div class="modal-footer">
