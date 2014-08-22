@@ -184,7 +184,7 @@
 #myLeads .action-nav-normal .label { display: inline-block; position: relative; top: -2px; right: 5px; color: #808080; padding: 0 0 0 5px; font-size: 14px; }
 #myLeads .btn-group > .btn { float: none; }
 
-#myLeads .table-header > div { float: left; height: 33px; line-height: 33px; margin-right: 20px; }
+#myLeads .table-header > div, #tableFilter { float: left; height: 33px; line-height: 33px; margin-right: 20px; }
 #leadStatus > label, #tableFilter > label, #tableTagFilter > label { float: left; margin-right: 18px; }
 #leadStatus > div, #tableFilter > input, #tableTagFilter > div { float: left; }
 #tableFilter > input { padding: 1px 20px 0px 7px; height: auto; margin-top: 4px; }
@@ -476,6 +476,10 @@
 
 #reportConfig .btn-print { display: none; }
 
+/* Deals */
+#myDeals .commission { padding: 4px 7px; }
+
+
 
 /* Templates */
 #myTemplates .table-header > div { float: left; height: 33px; line-height: 33px; margin-right: 20px; }
@@ -621,7 +625,7 @@ li.wizard-nav-item.active .wizard-nav-link { background-color: #eaeaea; }
   .action-nav-normal .action-nav-button { display: inline-block; width: 49.999%; float: left; }
   #leadStatusCount .col-md-6 { width: 33.33%; float: left; }
 
-  #myLeads .table-header > div, #myContacts .table-header > div, #myListingSearch .table-header > div, #advancedSearch > div { width: 100%; margin-top: 8px; float: none; }
+  #myLeads .table-header > div, #myContacts .table-header > div, #myListingSearch .table-header > div, #advancedSearch > div, #myDeals .table-header > div { width: 100%; margin-top: 8px; float: none; }
   #myLeads .table-header #advancedSearch { height: 88px; }
    
   #userDetails .name { margin-bottom: 10px; width: 100%; }

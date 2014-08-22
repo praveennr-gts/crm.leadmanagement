@@ -138,6 +138,7 @@
                     //console.log(colors);
 
                     $("#statusDocs").find(".box-content").empty().append('<div id="countDown"></div><ul id="statusSum"><li class="status-label">Current Status</li><li class="label label-green current-status">' + result[result.length - 1].Status + '</li><li class="status-label">Total Days</li><li class="label label-green total-days">' + total + '</li></ul>');
+
                     $("#countDown").sparkline(values, {
                         type: 'pie',
                         offset: -90,

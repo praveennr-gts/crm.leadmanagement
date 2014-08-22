@@ -341,6 +341,7 @@
     <Content Include="Includes\js\views\campaignmanagerview.js" />
     <Content Include="Includes\js\views\contactdetailview.js" />
     <Content Include="Includes\js\views\contactmanagerview.js" />
+    <Content Include="Includes\js\views\dealmanagerview.js" />
     <Content Include="Includes\js\views\massemailmanagerview.js" />
     <Content Include="Includes\js\views\documentmanagerview.js" />
     <Content Include="Includes\js\views\listingdetailview.js" />
@@ -383,6 +384,7 @@
     <Content Include="Includes\templates\campaigndetail.txt" />
     <Content Include="Includes\templates\contactdetail.txt" />
     <Content Include="Includes\templates\campaignmanager.txt" />
+    <Content Include="Includes\templates\dealmanager.txt" />
     <Content Include="Includes\templates\massemailmanager.txt" />
     <Content Include="Includes\templates\documentmanager.txt" />
     <Content Include="Includes\templates\listingdetail.txt" />
@@ -393,6 +395,7 @@
     <Content Include="Includes\templates\misc\campaign.txt" />
     <Content Include="Includes\templates\misc\contact.txt" />
     <Content Include="Includes\templates\misc\docs.txt" />
+    <Content Include="Includes\templates\misc\extrainfo.txt" />
     <Content Include="Includes\templates\misc\instructions.txt" />
     <Content Include="Includes\templates\misc\showings.txt" />
     <Content Include="Includes\templates\misc\listing.txt" />
@@ -401,7 +404,7 @@
     <Content Include="Includes\templates\misc\leadstatuscount.txt" />
     <Content Include="Includes\templates\misc\confirmselected.txt" />
     <Content Include="Includes\templates\contactmanager.txt" />
-    <Content Include="Includes\templates\modals\modal-add-deal.txt" />
+    <Content Include="Includes\templates\modals\modal-add-commission.txt" />
     <Content Include="Includes\templates\modals\modal-filter-lead.txt" />
     <Content Include="Includes\templates\modals\modal-import-leads.txt" />
     <Content Include="Includes\templates\modals\modal-launch-status.txt" />
