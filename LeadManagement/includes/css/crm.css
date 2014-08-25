@@ -438,12 +438,22 @@
 
 #statusDocs .box-content { min-height: 120px; }
 #statusDocs .btn-status { padding: 4px 7px; }
-#countDown { width: 150px; height: 150px; float: left; margin-right: 15px; }
+#countDown { width: 150px; height: 150px; float: left; margin-right: 25px; }
 
-#statusSum { line-height: 20px; float: left; list-style-type: none; }
+#statusSum { line-height: 20px; float: left; margin-right: 15px; list-style-type: none; }
 #statusSum > span { display: inline-block; margin-right: 3px; }
-#statusSum .status-label { font-weight: 600; font-size: 10px; }
+#statusSum .status-label, #colorLegend li { font-weight: 600; font-size: 10px; }
 #statusSum .label { text-transform: uppercase; }
+
+#colorLegend { float: left; list-style-type: none; margin-top: 10px; margin-bottom: 0; }
+#colorLegend li { margin-bottom: 1px; position: relative; }
+#colorLegend .palette { width: 10px; height: 10px; display: inline-block; margin-right: 5px; position: relative; top: 2px; }
+#colorLegend .palette.pal-1 { background-color: #E8EEF1; }
+#colorLegend .palette.pal-2 { background-color: #C6DBEF; }
+#colorLegend .palette.pal-3 { background-color: #9ECAE1; }
+#colorLegend .palette.pal-4 { background-color: #6BAED6; }
+#colorLegend .palette.pal-5 { background-color: #3182BD; }
+#colorLegend .palette.pal-6 { background-color: #A1D99B; }
 
 
 /* Calendar */

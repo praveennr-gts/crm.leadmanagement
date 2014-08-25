@@ -95,7 +95,7 @@
         events: {
             "click #toolBar #btn_edit": "processLead",
             "click #toolBar .activity": "processActivity",
-            "click #toolBar #btn_managebilling" : "manageBilling",
+            "click #toolBar #btn_managebilling": "manageBilling",
             "click .navLink": "onNavLink",
             "click #btn_addContact": "addToContacts",
             "click #btn_call": "makeCall",
@@ -106,12 +106,14 @@
             "click .btn_detailCampaign": "navigateToCampaignDetail",
             "click #btn_drip": "dripEmailWizzard",
             "click .btn-status": "updateLaunchStatus"
-            
+
 
         },
+
         manageBilling: function () {
             window.location.href = "/billing/billingmanager.aspx?id=" + api.getViewCache("idLead");
         },
+
         showLaunchStatus: function () {
             var colorArr = api.getViewCache("colorArr");
 
@@ -129,7 +131,7 @@
                     var tooltipLookup = {};
                     values.forEach(function (ele) {
                         for (var i = 0; i < result.length; i++) {
-                            if (ele == result[i].Duration) tooltipLookup[ele] = result[i].Status;
+                            if (ele == result[i].Duration) tooltipLookup[ele] = result[i].Status + " since " + result[i].Date;
                         }
                     });
                     //console.log(tooltipLookup);
@@ -141,7 +143,7 @@
                     });
                     //console.log(colors);
 
-                    $("#statusDocs").find(".box-content").empty().append('<div id="countDown"></div><ul id="statusSum"><li class="status-label">Current Status</li><li class="label label-green current-status">' + result[result.length - 1].Status + '</li><li class="status-label">Total Days</li><li class="label label-green total-days">' + total + '</li></ul>');
+                    $("#statusDocs").find("#colorLegend").before('<div id="countDown"></div><ul id="statusSum"><li class="status-label">Current Status</li><li class="label label-green current-status">' + result[result.length - 1].Status + '</li><li class="status-label">Total Days</li><li class="label label-green total-days">' + total + '</li></ul>');
 
                     $("#countDown").sparkline(values, {
                         type: 'pie',
@@ -221,7 +223,7 @@
             });
 
             newContact.find(".email").each(function () {
-                var control =$.extend($(this).serializeObjectById(), { "control": "email" });
+                var control = $.extend($(this).serializeObjectById(), { "control": "email" });
                 if (control.email)
                     info.push(control);
             });
