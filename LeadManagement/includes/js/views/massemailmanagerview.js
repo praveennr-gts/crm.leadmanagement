@@ -71,8 +71,7 @@
 
         navigateToDetail: function (e) {
             var id = $(e.currentTarget).closest("button").data("id");
-            console.log(id);
-            //UIManager.navigateTo("MassEmailDetail", { id: id });
+            UIManager.navigateTo("MassEmailDetail", { id: id });
         }
 
     });

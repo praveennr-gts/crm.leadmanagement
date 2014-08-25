@@ -577,6 +577,18 @@
 #myMassEmail .progress > div { position: absolute; z-index: 1; top: 0; left: 0; }
 
 
+/* Mass Email Detail */
+#massEmailInfo .action-nav-normal .action-nav-button a { color: #4C9ECD; font-size: 2em; }
+#massEmailInfo .action-nav-normal .action-nav-button a.email-sent { padding: 40px 0; font-size: 4em; }
+#massEmailInfo .action-nav-normal .action-nav-button a > span { text-transform: uppercase; font-size: 12px; font-weight: 400; color: #626262; }
+#massEmailInfo .action-nav-normal .action-nav-button > span { display: none; }
+
+#emailDetail .chat-box .arrow-box-left .avatar .label { position: static; }
+#emailDetail .chat-box.timeline .content { padding: 10px; }
+#emailDetail .chat-box li { display: none; }
+#emailDetail .btn-lead-detail { font-size: 12px; } 
+
+
 /* Wizard Modal Overwrite */
 .wizard-modal .wizard-steps { width: 100%; height: inherit !important; float: none !important; }
 .wizard-modal-header.modal-header h3 { font-size: 14px; line-height: 14px; }
@@ -639,6 +651,7 @@ li.wizard-nav-item.active .wizard-nav-link { background-color: #eaeaea; }
 
 @media (max-width: 991px) {
   .action-nav-normal .action-nav-button { display: inline-block; width: 49.999%; float: left; }
+  #massEmailInfo .action-nav-normal .action-nav-button { display: block; width: auto; float: none; }
   #leadStatusCount .col-md-6 { width: 33.33%; float: left; }
 
   #myLeads .table-header > div, #myContacts .table-header > div, #myListingSearch .table-header > div, #advancedSearch > div, #myDeals .table-header > div { width: 100%; margin-top: 8px; float: none; }

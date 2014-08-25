@@ -1,0 +1,124 @@
+﻿<div class="container">
+    <div class="row">
+      <div class="area-top clearfix">
+        <div class="pull-left header">
+          <h3 class="title"><i class="icon-book"></i>Mass Email Detail</h3>
+        </div>
+      </div>
+    </div>
+</div>
+
+{{^isMobile}}
+<div class="container padded">
+    <div class="row">
+
+        <!-- Breadcrumb line -->
+        <div id="breadcrumbs">         
+            <div class="breadcrumb-button blue">
+                <span class="breadcrumb-label"><i class="icon-inbox"></i> Home</span>
+                <span class="breadcrumb-arrow"><span></span></span>
+            </div>
+      
+            <div class="breadcrumb-button">
+                <a class="nav-link" data-ref="campaignmanager"><span class="breadcrumb-label"><i class="icon-bullhorn"></i> Mass Email</span></a>
+                <span class="breadcrumb-arrow"><span></span></span>
+            </div>
+
+            <div class="breadcrumb-button">
+                <span class="breadcrumb-label">
+                <i class="icon-book"></i> Mass Email Detail
+                </span>
+                <span class="breadcrumb-arrow"><span></span></span>
+            </div>
+        </div>
+    </div>
+</div>
+{{/isMobile}}
+
+<div class="container" id="massEmailInfo">
+    <div class="action-nav-normal action-nav-line">
+        <div class="row action-nav-row">
+            <div class="col-sm-6 action-nav-button">
+                <a class="email-sent">100<span>Emails Sent Totally</span></a>
+                <span class="label label-green">100</span>
+            </div>
+            <div class="col-sm-3 action-nav-button">
+                <a class="email-opened">25%<span>Emails Opened</span></a>
+                <span class="label label-green">25</span>
+            </div>
+            <div class="col-sm-3 action-nav-button">
+                <a class="email-clicked">20%<span>Emails Clicked</span></a>
+                <span class="label label-green">20</span>
+            </div>
+            <div class="col-sm-3 action-nav-button">
+                <a class="email-validated">20%<span>Emails Validated</span></a>
+                <span class="label label-green">20</span>
+            </div>
+            <div class="col-sm-3 action-nav-button">
+                <a class="email-subscribed">20%<span>Emails Subscribed</span></a>
+                <span class="label label-green">25</span>
+            </div>
+        </div>   
+        
+        <div class="row" id="emailDetail">
+            <div class="col-sm-12">
+                <ul class="chat-box timeline">
+                    <li class="arrow-box-left gray email-sent">
+                        <div class="avatar">
+                            <span class="label label-green">100</span>
+                        </div>
+                        <div class="content">
+                            <div class="row">
+                                <div class="col-sm-4">
+                                    <a class="btn-lead-detail" data-id="46442">Alex &amp; Patsy</a>
+                                </div>
+                                <div class="col-sm-4">
+                                    <a class="btn-lead-detail" data-id="17586">Alexandria</a>
+                                </div>
+                                <div class="col-sm-4">
+                                    <a class="btn-lead-detail" data-id="63709">Ambica Letkeman</a>
+                                </div>   
+                                <div class="col-sm-4">
+                                    <a class="btn-lead-detail" data-id="46442">Alex &amp; Patsy</a>
+                                </div> 
+                                <div class="col-sm-4">
+                                    <a class="btn-lead-detail" data-id="17586">Alexandria</a>
+                                </div>
+                                <div class="col-sm-4">
+                                    <a class="btn-lead-detail" data-id="63709">Ambica Letkeman</a>
+                                </div>
+                            </div>
+                        </div>
+                    </li>
+                    <li class="arrow-box-left gray email-opened">
+                        <div class="avatar">
+                            <span class="label label-green">25</span>
+                        </div>
+                        <div class="content"></div>
+                    </li>
+                    <li class="arrow-box-left gray email-clicked">
+                        <div class="avatar">
+                            <span class="label label-green">20</span>
+                        </div>
+                        <div class="content"></div>
+                    </li>
+                    <li class="arrow-box-left gray email-validated">
+                        <div class="avatar">
+                            <span class="label label-green">20</span>
+                        </div>
+                        <div class="content"></div>
+                    </li>
+                    <li class="arrow-box-left gray email-subscribed">
+                        <div class="avatar">
+                            <span class="label label-green">20</span>
+                        </div>
+                        <div class="content"></div>
+                    </li>
+                </ul>
+            </div>
+        </div>     
+    </div>
+</div><!--end container-->
+
+
+
