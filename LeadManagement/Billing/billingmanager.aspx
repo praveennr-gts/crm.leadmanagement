@@ -285,19 +285,19 @@
 
                           <div class="row">
                             <div class="small-4 columns">
-                              <select name="lst_agentnum"        class="select-service">
-                                <option value="1|500|425"       data-price-setup="500"   data-label="Primary Modules - Up to 5"     >Up to 5</option>
-                                <option value="2|750|650"       data-price-setup="750"   data-label="Primary Modules - 6 to 15"     >6 to 15</option>
-                                <option value="3|1000|850"      data-price-setup="1000"  data-label="Primary Modules - 16 to 25"    >16 to 25</option>
-                                <option value="4|1250|1050"     data-price-setup="1250"  data-label="Primary Modules - 25 to 34"    >25 to 34</option>
-                                <option value="5|1500|1275"     data-price-setup="1500"  data-label="Primary Modules - 35 to 50"    >35 to 50</option>
-                                <option value="6|2000|1700"     data-price-setup="2000"  data-label="Primary Modules - 51 to 100"   >51 to 100</option>
-                                <option value="7|2500|2125"     data-price-setup="2500"  data-label="Primary Modules - 101 to 150"  >101 to 150</option>
-                                <option value="8|3000|2550"     data-price-setup="3000"  data-label="Primary Modules - 151 to 200"  >151 to 200</option>
-                                <option value="9|3500|2975"     data-price-setup="3500"  data-label="Primary Modules - 201 to 300"  >201 to 300</option>
-                                <option value="10|4000|3400"    data-price-setup="4000"  data-label="Primary Modules - 301 to 500"  >301 to 500</option>
-                                <option value="11|4500|3825"    data-price-setup="4500"  data-label="Primary Modules - 501 to 750"  >501 to 750</option>
-                                <option value="12|5000|4250"    data-price-setup="5000"  data-label="Primary Modules - 751 to 1000" >751 to 1000</option>
+                              <select name="lst_agentnum"     data-type="fixed"   class="select-service">
+                                <option value="1|500|425"       data-price-setup="500" data-price-monthly="0"  data-label="Primary Modules - Up to 5"     >Up to 5</option>
+                                <option value="2|750|650"       data-price-setup="750"     data-price-monthly="0" data-label="Primary Modules - 6 to 15"     >6 to 15</option>
+                                <option value="3|1000|850"      data-price-setup="1000"   data-price-monthly="0" data-label="Primary Modules - 16 to 25"    >16 to 25</option>
+                                <option value="4|1250|1050"     data-price-setup="1250"  data-price-monthly="0"  data-label="Primary Modules - 25 to 34"    >25 to 34</option>
+                                <option value="5|1500|1275"     data-price-setup="1500"  data-price-monthly="0"  data-label="Primary Modules - 35 to 50"    >35 to 50</option>
+                                <option value="6|2000|1700"     data-price-setup="2000"   data-price-monthly="0" data-label="Primary Modules - 51 to 100"   >51 to 100</option>
+                                <option value="7|2500|2125"     data-price-setup="2500"   data-price-monthly="0" data-label="Primary Modules - 101 to 150"  >101 to 150</option>
+                                <option value="8|3000|2550"     data-price-setup="3000"   data-price-monthly="0" data-label="Primary Modules - 151 to 200"  >151 to 200</option>
+                                <option value="9|3500|2975"     data-price-setup="3500"   data-price-monthly="0" data-label="Primary Modules - 201 to 300"  >201 to 300</option>
+                                <option value="10|4000|3400"    data-price-setup="4000"  data-price-monthly="0"  data-label="Primary Modules - 301 to 500"  >301 to 500</option>
+                                <option value="11|4500|3825"    data-price-setup="4500"  data-price-monthly="0"  data-label="Primary Modules - 501 to 750"  >501 to 750</option>
+                                <option value="12|5000|4250"    data-price-setup="5000"  data-price-monthly="0"  data-label="Primary Modules - 751 to 1000" >751 to 1000</option>
                               </select> 
                             </div>
                             <div class="small-4 columns">
@@ -1027,12 +1027,15 @@
             $("input, select").on("change", function () {
                 var total = 0;
                 var monthly = 0;
-                if ($(this).data("type") == "unit") {
-                    
-                };
+
+                $("input[data-type='unit']").each(function () {
+                    total += $(this).data("unit") * $(this).data('unit-price');
+                });
+
                 $("select").each(function () {
                     if ($(this).data("type") == "fixed") {
                         var selOpt = $(this).find('option:selected');
+                        
                         total += selOpt.data("price-setup");
                         monthly += selOpt.data("price-monthly");
                     }

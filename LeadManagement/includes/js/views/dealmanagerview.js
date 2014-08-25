@@ -195,10 +195,20 @@
                 var value = $(".address").val();
 
                 if (value) {
-                    // api.getListings();
-                    var dummydata = "<ul><li class='listing'><a>searched listing 1</a></li><li class='listing'><a>searched listing 2</a></li></ul>";
-                    $(".add-listing").find("input").val("").end().hide();
-                    $(".search-listing").find(".form-group").html(dummydata).end().show();
+
+                    api.getListings({ keyword: value }, function (listings) {
+                        var listingdata="";
+                        $.each(listings, function (ind, listing) {
+                           listingdata += ("<li class='listing'><a>" + listing.AddressDisplay + "</a></li>");
+                        });
+                        if (listingdata.length>0) {
+                            $(".add-listing").find("input").val("").end().hide();
+                            $(".search-listing").find(".form-group").html("<ul>" + listingdata + "</ul>").end().show();
+                        }
+                    });
+                    //                    var dummydata = "<ul><li class='listing'><a>searched listing 1</a></li><li class='listing'><a>searched listing 2</a></li></ul>";
+                    //                    $(".add-listing").find("input").val("").end().hide();
+                    //                    $(".search-listing").find(".form-group").html(dummydata).end().show();
                 }
             });
 
