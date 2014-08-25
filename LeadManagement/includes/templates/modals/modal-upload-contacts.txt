@@ -3,24 +3,33 @@
         <div class="modal-content">
             <div class="modal-header">
                 <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
-                <p id="modal-formLabel">Convert</p>
+                <h6 id="modal-formLabel">Convert</h6>
             </div>
-            <div class="modal-body">
-                <form class="form-horizontal fill-up separate-sections" enctype="multipart/form-data" >
-                    <div style="padding-top:20px; padding-bottom:10px">
-                        <label>Contact Group:</label>
-                        <select class="uniform" name="IdContactGroup">
-                            {{#contactgroup}}
-                            <option value={{Key}}>{{Value}}</option>
-                            {{/contactgroup}}
-                        </select>
 
-                        <input type="file" name="filename" accept="text/csv" class="uniform uploader"/>
-                        <span class="status" style="color:red;" />
-                     </div>
-					 <a href="/includes/download/contact_template.csv">CSV Template</a>
+            <div class="modal-body">
+                <form class="fill-up" enctype="multipart/form-data" >
+                    <div class="row">
+                        <div class="col-sm-12">
+                            <div class="form-group">
+                                <label>Contact Group:</label>
+                                <select class="uniform" name="IdContactGroup">
+                                    {{#contactgroup}}
+                                    <option value={{Key}}>{{Value}}</option>
+                                    {{/contactgroup}}
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <input type="file" name="filename" accept="text/csv" class="uniform uploader"/>
+                                <span class="status" style="color:red;" />
+                            </div>
+                            <div class="form-group">
+					            <label><a href="/includes/download/contact_template.csv" class="label label-blue">CSV Template</a></label>
+                            </div>    
+                        </div>                                   
+                    </div>
 				</form>
             </div>
+
             <div class="modal-footer">
                 <button class="btn btn-default" data-dismiss="modal">Cancel</button>
                 <button class="btn btn-blue btn-submit">Convert</button>
