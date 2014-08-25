@@ -94,6 +94,13 @@
                     </a>
                     <span class="triangle-button grey"><i class="icon-remove-sign"></i></span>
                 </div>
+				
+				<div class="col-sm-2 action-nav-button">
+                    <a href="javascript:void(0);" id="btn_managebilling" data-type='40'>
+                        <span>Manage Billing </span>
+                    </a>
+                    <span class="triangle-button green"><i class="icon-money"></i></span>
+                </div>
                 
             </div>
         </div>

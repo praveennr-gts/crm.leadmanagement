@@ -676,6 +676,7 @@
     <None Include="Billing\fonts\Avenir\AvenirLT-Roman.eot" />
     <None Include="Billing\fonts\Avenir\AvenirLT-Roman.ttf" />
     <None Include="Billing\fonts\Avenir\AvenirLT-Roman.woff" />
+    <None Include="Includes\download\contact_template.csv" />
     <None Include="Includes\js\libs\ckeditor\plugins\scayt\LICENSE.md" />
     <None Include="Includes\js\libs\ckeditor\plugins\scayt\README.md" />
     <None Include="Includes\js\libs\ckeditor\plugins\wsc\LICENSE.md" />

@@ -95,6 +95,7 @@
         events: {
             "click #toolBar #btn_edit": "processLead",
             "click #toolBar .activity": "processActivity",
+            "click #toolBar #btn_managebilling" : "manageBilling",
             "click .navLink": "onNavLink",
             "click #btn_addContact": "addToContacts",
             "click #btn_call": "makeCall",
@@ -105,9 +106,12 @@
             "click .btn_detailCampaign": "navigateToCampaignDetail",
             "click #btn_drip": "dripEmailWizzard",
             "click .btn-status": "updateLaunchStatus"
+            
 
         },
-
+        manageBilling: function () {
+            window.location.href = "/billing/billingmanager.aspx?id=" + api.getViewCache("idLead");
+        },
         showLaunchStatus: function () {
             var colorArr = api.getViewCache("colorArr");
 
