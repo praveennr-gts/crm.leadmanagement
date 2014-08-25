@@ -80,7 +80,11 @@
             $("#myDeals .table-header").addClass("clearfix").append('<div id="tableFilter" class="clearfix"><label>Search:</label><input type="text" /></div>');
 
             // lead will be returned from api call, these two functions could be grouped together
-            UIManager.loadModal('modal-add-commission');
+            api.getAgents(function (result) {
+                //console.log(result);
+                UIManager.loadModal('modal-add-commission', { "agents": result });
+            });
+
             UIManager.loadModal('modal-add-deal');
 
             $(".ranged-slider-ui.commission-slide").slider({
@@ -197,11 +201,11 @@
                 if (value) {
 
                     api.getListings({ keyword: value }, function (listings) {
-                        var listingdata="";
+                        var listingdata = "";
                         $.each(listings, function (ind, listing) {
-                           listingdata += ("<li class='listing'><a>" + listing.AddressDisplay + "</a></li>");
+                            listingdata += ("<li class='listing'><a>" + listing.AddressDisplay + "</a></li>");
                         });
-                        if (listingdata.length>0) {
+                        if (listingdata.length > 0) {
                             $(".add-listing").find("input").val("").end().hide();
                             $(".search-listing").find(".form-group").html("<ul>" + listingdata + "</ul>").end().show();
                         }

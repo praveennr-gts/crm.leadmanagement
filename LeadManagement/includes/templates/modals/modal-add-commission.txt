@@ -78,9 +78,11 @@
                                     <label>Buy Agent:</label>
                                     <select class="uniform" name="BuyAgentId">
                                         <option value=""></option>
-                                        <option value="1">Yan</option>
-                                        <option value="2">Brian</option>
-                                        <option value="3">Irina</option>
+                                        {{#agents}}
+										<option value="{{Key}}">
+											{{Value}}
+										</option>
+									{{/agents}}
                                     </select>
                                 </div>
                            </div>
