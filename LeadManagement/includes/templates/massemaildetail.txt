@@ -40,23 +40,23 @@
         <div class="row action-nav-row">
             <div class="col-sm-6 action-nav-button">
                 <a class="email-sent">100<span>Emails Sent Totally</span></a>
-                <span class="label label-green">100</span>
+                <span class="label label-green"><i class="icon-ok"></i></span>
             </div>
             <div class="col-sm-3 action-nav-button">
                 <a class="email-opened">25%<span>Emails Opened</span></a>
-                <span class="label label-green">25</span>
+                <span class="label label-green"><i class="icon-ok"></i></span>
             </div>
             <div class="col-sm-3 action-nav-button">
                 <a class="email-clicked">20%<span>Emails Clicked</span></a>
-                <span class="label label-green">20</span>
+                <span class="label label-green"><i class="icon-ok"></i></span>
             </div>
             <div class="col-sm-3 action-nav-button">
                 <a class="email-validated">20%<span>Emails Validated</span></a>
-                <span class="label label-green">20</span>
+                <span class="label label-green"><i class="icon-ok"></i></span>
             </div>
             <div class="col-sm-3 action-nav-button">
                 <a class="email-subscribed">20%<span>Emails Subscribed</span></a>
-                <span class="label label-green">25</span>
+                <span class="label label-green"><i class="icon-ok"></i></span>
             </div>
         </div>   
         

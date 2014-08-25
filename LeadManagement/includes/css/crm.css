@@ -582,6 +582,7 @@
 #massEmailInfo .action-nav-normal .action-nav-button a.email-sent { padding: 40px 0; font-size: 4em; }
 #massEmailInfo .action-nav-normal .action-nav-button a > span { text-transform: uppercase; font-size: 12px; font-weight: 400; color: #626262; }
 #massEmailInfo .action-nav-normal .action-nav-button > span { display: none; }
+#massEmailInfo .action-nav-normal .action-nav-button > span i { font-size: 10px; }
 
 #emailDetail .chat-box .arrow-box-left .avatar .label { position: static; }
 #emailDetail .chat-box.timeline .content { padding: 10px; }
