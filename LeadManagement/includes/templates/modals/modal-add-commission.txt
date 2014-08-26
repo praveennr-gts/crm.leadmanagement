@@ -25,7 +25,7 @@
                         <div class="col-lg-6">
                             <div class="form-group">
                                 <label>Contract Price: ($)</label>
-                                <input type="text" name="DealPrice" class="deal-info validate[required, custom[number]]" data-prompt-position="topLeft" />
+                                <input type="text" name="ListingPrice" class="deal-info validate[required, custom[number]]" data-prompt-position="topLeft" />
                             </div>
                        </div>
                         <div class="col-lg-6">
@@ -82,7 +82,7 @@
 										<option value="{{Key}}">
 											{{Value}}
 										</option>
-									{{/agents}}
+									    {{/agents}}
                                     </select>
                                 </div>
                            </div>

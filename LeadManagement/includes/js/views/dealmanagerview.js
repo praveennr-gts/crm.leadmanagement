@@ -42,25 +42,11 @@
                 },
                 "pagingType": "full_numbers",
                 "dom": "<\"table-header\">t<\"table-footer\"ip>",
-                "ajax": function (data, callback) {
-                    //dummy data
-                    //                    var result = [{ DisplayAddress: "706 Dixie Avenue, MACON, GA, 31206",
-                    //                        DealSide: "List",
-                    //                        IdAgentList: "1",
-                    //                        NameAgentList: "Benjamin Welch",
-                    //                        IdAgentBuy: "",
-                    //                        NameAgentBuy: "",
-                    //                        DateCreated: "9/22/2014",
-                    //                        ContractPrice: "13,900.00",
-                    //                        IdListing: "258-l-1788-5321371"
-                    //                    },
-                    //                        { DisplayAddress: "371 Sarah Lane, LAWRENCEVILLE, GA, 30046", DealSide: "Buy", ListAgent: "", NameAgentList: "", IdAgentBuy: "2", NameAgentBuy: "Maisie Thompson", DateCreated: "1/18/2015", ContractPrice: "224,950.00", IdListing: "258-l-1788-5253300" }, { DisplayAddress: "3835 Plumcrest RD SE, SMYRNA, GA, 30082", DealSide: "Both", IdAgentList: "1", NameAgentList: "Erin Yocom", IdAgentBuy: "3", NameAgentBuy: "Gordon Obarski", DateCreated: "12/20/2014", ContractPrice: "264,750.00", IdListing: "258-l-1788-5321372"}];
-                    //                  
+                "ajax": function (data, callback) {           
                     api.getDeals({ }, function(result) {
                         api.setViewCache("dealsLookup", result);
                         callback({ "data": result });
-                    });
-                    
+                    });                   
                 },
                 "columns": [
                     { "data": "DisplayAddress" },
@@ -96,38 +82,38 @@
             // lead will be returned from api call, these two functions could be grouped together
             api.getAgents(function (result) {
                 //console.log(result);
-                UIManager.loadModal('modal-add-commission', { "agents": result });
+                var modal = UIManager.loadModal('modal-add-commission', { "agents": result });
+
+                modal.find(".ranged-slider-ui.commission-slide").slider({
+                    range: "min",
+                    min: 0,
+                    max: 100,
+                    step: 5,
+                    value: 50,
+                    slide: function (event, ui) {
+                        updateSliderLabel(ui.value);
+                    },
+                    stop: function (event, ui) {
+                        updateSliderLabel(ui.value);
+                    }
+                });
+
             });
 
             api.getLeads({ "mode": 0 }, function (result) {
-                UIManager.loadModal('modal-add-deal', { leads: result });
-            });
+                var modal = UIManager.loadModal('modal-add-deal', { leads: result });
 
-
-            $(".ranged-slider-ui.commission-slide").slider({
-                range: "min",
-                min: 0,
-                max: 100,
-                step: 5,
-                value: 50,
-                slide: function (event, ui) {
-                    updateSliderLabel(ui.value);
-                },
-                stop: function (event, ui) {
-                    updateSliderLabel(ui.value);
-                }
-            });
-
-            $(".form_datetime").datetimepicker({
-                format: "m/d/yyyy",
-                autoclose: true,
-                startView: "month",
-                minView: "month",
-                maxView: "month",
-                todayBtn: true,
-                minuteStep: 15,
-                startDate: startDate,
-                pickerPosition: "bottom-left"
+                modal.find(".form_datetime").datetimepicker({
+                    format: "m/d/yyyy",
+                    autoclose: true,
+                    startView: "month",
+                    minView: "month",
+                    maxView: "month",
+                    todayBtn: true,
+                    minuteStep: 15,
+                    startDate: startDate,
+                    pickerPosition: "bottom-left"
+                });
             });
 
             $("#tableFilter").on('keyup change', 'input', function () {
@@ -190,7 +176,7 @@
                 if (!$(this).validationEngine("validate")) {
                     var value = $(this).val();
                     var commission = parseFloat($(".deal-info[name=Commission]").val());
-                    var price = Number($(".deal-info[name=ContractPrice]").val().replace(/[^0-9\.]+/g, ""));
+                    var price = Number($(".deal-info[name=ListingPrice]").val().replace(/[^0-9\.]+/g, ""));
                     //console.log(price);
                     price = price * commission / 100;
 
@@ -268,7 +254,7 @@
                 }
             );
 
-            if (dealInfo[0].DealSide !== "") {
+            if (dealInfo[0].DealSide !== null) {
                 checkType(dealInfo[0].DealSide);
             }
             modal.find(".overlay").addClass("oncover");
@@ -279,7 +265,7 @@
         },
 
         updateSliderLabel: function (val) {
-            var price = Number($(".deal-info[name=ContractPrice]").val().replace(/[^0-9\.]+/g, ""));
+            var price = Number($(".deal-info[name=ListingPrice]").val().replace(/[^0-9\.]+/g, ""));
             var percentage = parseFloat($("#commissionDetails").find("input[name=Commission]").val());
             if (price && percentage) {
                 var listPer = (val / 100) * (percentage / 100) * 100;
@@ -298,7 +284,7 @@
             var calculatePer = $.proxy(this.calculatePer, this);
             var calculatePrice = $.proxy(this.calculatePrice, this);
             var inputs;
-            var price = Number($(".deal-info[name=ContractPrice]").val().replace(/[^0-9\.]+/g, ""));
+            var price = Number($(".deal-info[name=ListingPrice]").val().replace(/[^0-9\.]+/g, ""));
             var percentage = parseFloat($("#commissionDetails").find("input[name=Commission]").val());
 
             switch (name) {
