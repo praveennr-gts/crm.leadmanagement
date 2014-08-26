@@ -45,7 +45,7 @@
                 "ajax": function (data, callback) {
                     //dummy data
                     var result = [{ DisplayAddress: "706 Dixie Avenue, MACON, GA, 31206",
-                        DealType: "List",
+                        DealSide: "List",
                         IdAgentList: "1",
                         NameAgentList: "Benjamin Welch",
                         IdAgentBuy: "",
@@ -54,13 +54,13 @@
                         ContractPrice: "13,900.00",
                         IdListing: "258-l-1788-5321371"
                     },
-                        { DisplayAddress: "371 Sarah Lane, LAWRENCEVILLE, GA, 30046", DealType: "Buy", ListAgent: "", NameAgentList: "", IdAgentBuy: "2", NameAgentBuy: "Maisie Thompson", DateCreated: "1/18/2015", ContractPrice: "224,950.00", IdListing: "258-l-1788-5253300" }, { DisplayAddress: "3835 Plumcrest RD SE, SMYRNA, GA, 30082", DealType: "Both", IdAgentList: "1", NameAgentList: "Erin Yocom", IdAgentBuy: "3", NameAgentBuy: "Gordon Obarski", DateCreated: "12/20/2014", ContractPrice: "264,750.00", IdListing: "258-l-1788-5321372"}];
+                        { DisplayAddress: "371 Sarah Lane, LAWRENCEVILLE, GA, 30046", DealSide: "Buy", ListAgent: "", NameAgentList: "", IdAgentBuy: "2", NameAgentBuy: "Maisie Thompson", DateCreated: "1/18/2015", ContractPrice: "224,950.00", IdListing: "258-l-1788-5253300" }, { DisplayAddress: "3835 Plumcrest RD SE, SMYRNA, GA, 30082", DealSide: "Both", IdAgentList: "1", NameAgentList: "Erin Yocom", IdAgentBuy: "3", NameAgentBuy: "Gordon Obarski", DateCreated: "12/20/2014", ContractPrice: "264,750.00", IdListing: "258-l-1788-5321372"}];
                     api.setViewCache("dealsLookup", result);
                     callback({ "data": result });
                 },
                 "columns": [
                     { "data": "DisplayAddress" },
-                    { "data": "DealType", "width": "80px" },
+                    { "data": "DealSide", "width": "80px" },
                     { "data": null },
                     { "data": "DateCreated", "width": "220px" },
                     { "data": "ContractPrice" },
@@ -264,8 +264,8 @@
                 }
             );
 
-            if (dealInfo[0].DealType !== "") {
-                checkType(dealInfo[0].DealType);
+            if (dealInfo[0].DealSide !== "") {
+                checkType(dealInfo[0].DealSide);
             }
             modal.find(".overlay").addClass("oncover");
             modal.find("input[name=Commission]").val("");

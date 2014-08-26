@@ -19,7 +19,7 @@ namespace Gabriels.CRM.LeadManagement
        public decimal ContractPrice { get; set; }
        public string ClosingDate { get; set; }
        public int IdDealSide { get; set; }
-       public string DealType { get; set; }
+       public string DealSide { get; set; }
         public string IdAgentBuy { get; set; }
        public string NameAgentBuy { get; set; }
        public string IdAgentList { get; set; }
@@ -48,13 +48,13 @@ namespace Gabriels.CRM.LeadManagement
                switch (IdDealSide)
                { 
                    case 1:
-                       DealType = "Buy";
+                       DealSide = "Buy";
                        break;
                    case 2:
-                       DealType = "List";
+                       DealSide = "List";
                        break;
                    case 3:
-                       DealType = "Both";
+                       DealSide = "Both";
                        break;
 
                }
