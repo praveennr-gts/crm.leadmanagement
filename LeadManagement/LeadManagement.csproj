@@ -76,6 +76,7 @@
     <Content Include="ajax\calendar.aspx" />
     <Content Include="ajax\campaigns.aspx" />
     <Content Include="ajax\contacts.aspx" />
+    <Content Include="ajax\dealmanager.aspx" />
     <Content Include="ajax\misc.aspx" />
     <Content Include="ajax\mobile.aspx" />
     <Content Include="ajax\notifications.aspx" />
@@ -83,6 +84,7 @@
     <Content Include="ajax\stats.aspx" />
     <Content Include="ajax\subscribe.aspx" />
     <Content Include="ajax\templates.aspx" />
+    <Content Include="Billing\ajax\billing.aspx" />
     <Content Include="Billing\billingmanager.aspx" />
     <Content Include="Billing\css\custom.css" />
     <Content Include="Billing\css\foundation.css" />
@@ -508,6 +510,10 @@
       <DependentUpon>contacts.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
     </Compile>
+    <Compile Include="ajax\dealmanager.aspx.cs">
+      <DependentUpon>dealmanager.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
     <Compile Include="ajax\mobile.aspx.cs">
       <DependentUpon>mobile.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
@@ -542,6 +548,10 @@
       <DependentUpon>stats.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
     </Compile>
+    <Compile Include="Billing\ajax\billing.aspx.cs">
+      <DependentUpon>billing.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
     <Compile Include="Billing\billingmanager.aspx.cs">
       <DependentUpon>billingmanager.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
@@ -550,6 +560,8 @@
     <Compile Include="InternalClasses\CalendarController.cs" />
     <Compile Include="InternalClasses\CalendarEvent.cs" />
     <Compile Include="InternalClasses\Configuration.cs" />
+    <Compile Include="InternalClasses\Deal.cs" />
+    <Compile Include="InternalClasses\DealController.cs" />
     <Compile Include="InternalClasses\FileController.cs" />
     <Compile Include="InternalClasses\GTSCustomerLaunchStatus.cs" />
     <Compile Include="InternalClasses\MyPortfolioUser.cs" />

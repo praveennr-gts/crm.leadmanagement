@@ -50,6 +50,7 @@ namespace Gabriels.CRM.LeadManagement
 
         Listing GetListing(string IdListing);
 
+        List<Deal> GetDeals();
         List<LatestLeadMessage> GetLatestLeadMessage(int RecordCount);
 
         List<KeyValuePair<string, int>> GetLatestLeadCount(int Mode);
@@ -85,4 +86,6 @@ namespace Gabriels.CRM.LeadManagement
         List<Campaign> GetMassEmails();
 
     }
+
+    
 }

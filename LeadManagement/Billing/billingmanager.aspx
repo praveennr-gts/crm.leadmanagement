@@ -103,7 +103,7 @@
             <!-- Main Content -->          
             <div class="large-9 medium-8 columns">
               <div class="main-content">
-                <form>
+                <form autocomplete="off" id="myForm" method="POST">
                   <div class="tabs-content vertical">
 
                     <div class="content active" id="webImple">
@@ -148,7 +148,7 @@
                               <label><strong>$150/Hour</strong></label>
                             </div>
                             <div class="small-3 columns">
-                              <input type="text" onkeyup="$(this).data('unit', this.value);" name="txt_newfunction" data-label="Home Page Implementation - New Functionality" data-type="unit"  data-price-setup="0" data-price-monthly="0" data-unit-price="150" data-unit="">
+                              <input type="text" name="txt_newfunction" data-label="Home Page Implementation - New Functionality" data-type="unit"  data-price-setup="0" data-price-monthly="0" data-unit-price="150" data-unit="" value="">
                             </div>
                           </div>
                         </div>
@@ -216,7 +216,7 @@
                               <label><strong>$250</strong></label>
                             </div>
                             <div class="small-3 columns">
-                              <input type="radio" name="rdo_blogimple" value="noblog" data_label="Blog Implementation - No Current Blog" data-type="fixed" data-unit-price="" data-unit="" data-price-setup="250" data-price-monthly="0">
+                              <input type="radio" name="rdo_blogimple" value="noblog" data-label="Blog Implementation - No Current Blog" data-type="fixed" data-unit-price="" data-unit="" data-price-setup="250" data-price-monthly="0">
                             </div>
                           </div>
 
@@ -286,6 +286,7 @@
                           <div class="row">
                             <div class="small-4 columns">
                               <select name="lst_agentnum"     data-type="fixed"   class="select-service">
+                                <option value="0|0|0"       data-price-setup="0" data-price-monthly="0"  data-label="Primary Modules - N/A"     >N/A</option>
                                 <option value="1|500|425"       data-price-setup="500" data-price-monthly="0"  data-label="Primary Modules - Up to 5"     >Up to 5</option>
                                 <option value="2|750|650"       data-price-setup="750"     data-price-monthly="0" data-label="Primary Modules - 6 to 15"     >6 to 15</option>
                                 <option value="3|1000|850"      data-price-setup="1000"   data-price-monthly="0" data-label="Primary Modules - 16 to 25"    >16 to 25</option>
@@ -453,7 +454,7 @@
                               <label><strong>Set-up $250 + $50 per Month</strong></label>
                             </div>
                             <div class="small-2 columns">
-                              <input type="checkbox" name="chk_listingpost" value="listingpost"  data-label="Blog Services (GTS Hosted) - Automated Listing Posts"  data-type="fixed" data-unit-price="" data-unit=""data-price-setup="250" data-price-monthly="50">
+                              <input type="checkbox" name="chk_listingpost" value="listingpost"  data-label="Blog Services (GTS Hosted) - Automated Listing Posts"  data-type="fixed" data-unit-price="" data-unit="" data-price-setup="250" data-price-monthly="50">
                             </div>
                           </div>
 
@@ -851,7 +852,7 @@
                               <label><strong>Set-up $500 + $100 per Month</strong></label>
                             </div>
                             <div class="small-2 columns">
-                              <input type="checkbox" name="chk_showschedule" data-label="CRM Premium Modules Additional Options- Showing Scheduler value="showschedule" data-type="fixed" data-unit-price="" data-unit=""  data-price-setup="500" data-price-monthly="100">
+                              <input type="checkbox" name="chk_showschedule" value="showschedule" data-label="CRM Premium Modules Additional Options- Showing Scheduler"  data-type="fixed" data-unit-price="" data-unit=""  data-price-setup="500" data-price-monthly="100">
                             </div>
                           </div>
                           <!--
@@ -922,6 +923,9 @@
                       </div>
                       <div class="small-3 large-2 columns">
                         <a id="btnNext" class="small radius button">Continue</a>
+                      </div>
+                      <div class="small-3 large-2 columns">
+                        <a id="btnSubmit" class="small radius button">Submit</a>
                       </div>
                     </div>
                   </div>
@@ -1004,7 +1008,8 @@
                     $(".tab-title a[data-tab-order='" + navTabPnt + "']").click();
                 }
             });
-
+            
+            
             $("#btnPre").click(function () {
                 if (navTabPnt > 1) {
                     navTabPnt--;
@@ -1015,27 +1020,71 @@
             $(".tabs").on("toggled", function (event, tab) {
                 navTabPnt = $(".tab-title.active a").data("tab-order");
 
-                if (navTabPnt >= totalTabCnt) $("#btnNext").hide();
-                else $("#btnNext").show();
-
+                if (navTabPnt >= totalTabCnt) {
+                    $("#btnNext").hide();
+                    $("#btnSubmit").show();
+                }
+                else {
+                    $("#btnNext").show();
+                    $("#btnSubmit").hide();
+                }
                 if (navTabPnt <= 1) $("#btnPre").hide();
                 else $("#btnPre").show();
             });
 
             $(".tabs").trigger("toggled");
 
+            var params;
             $("input, select").on("change", function () {
                 var total = 0;
                 var monthly = 0;
+                params = [];
+                var billingitem;
+                switch ($(this).data("type")) {
+                    case "unit":
+                        var unit = parseFloat($(this).val());
+                        if(unit!=NaN) {
+                            var unitPrice = parseFloat($(this).data("unit-price"));
+                            $(this).data("unit", unit);
+                            $(this).data("price-setup", unit * unitPrice);
+                            billingitem = { IdLead: <%=IdLead %> ,
+                                        FieldName  : this.name,
+                                        FieldType  : this.type,
+                                        FieldLabel : $(this).data("label"),
+                                        FieldValue : this.value,
+                                        FeeSetup   : $(this).data("price-setup"),
+                                        FeeMonthly : $(this).data("price-monthly"),
+                                        Note       : "" //we need the textarea 
+                                        };
+                            params.push(billingitem);
+                        }
+                        
+                        
+                        break;
+                    default:
+                        break;
+                }
 
                 $("input[data-type='unit']").each(function () {
                     total += $(this).data("unit") * $(this).data('unit-price');
+                   
                 });
 
                 $("select").each(function () {
                     if ($(this).data("type") == "fixed") {
                         var selOpt = $(this).find('option:selected');
-                        
+                        if(selOpt.get(0).index>0) {
+                            billingitem = { IdLead: <%=IdLead %> ,
+                                        FieldName  : this.name,
+                                        FieldType  : this.type,
+                                        FieldValue : this.value,
+                                        FieldLabel : selOpt.data("label"),
+                                        FeeSetup   : selOpt.data("price-setup"),
+                                        FeeMonthly : selOpt.data("price-monthly"),
+                                        Note       : "" //we need the textarea 
+                                        };
+                        params.push(billingitem);
+                        }
                         total += selOpt.data("price-setup");
                         monthly += selOpt.data("price-monthly");
                     }
@@ -1043,28 +1092,61 @@
 
 
                 $("input:checked").each(function () {
-                    console.log(this.name);
-                    console.log(this.value);
-                    console.log(this.type);
-                    console.log($(this).data("type"));
-                    console.log($(this).data("unit-price"));
-                    console.log($(this).data("unit"));
-                    console.log($(this).data("price-setup"));
-                    console.log($(this).data("price-monthly"));
+//                    console.log(this.name);
+//                    console.log(this.value);
+//                    console.log(this.type);
+//                    console.log($(this).data("type"));
+//                    console.log($(this).data("unit-price"));
+//                    console.log($(this).data("unit"));
+//                    console.log($(this).data("price-setup"));
+//                    console.log($(this).data("price-monthly"));
 
                     if ($(this).data("type") == "fixed") {
 
                         total += $(this).data("price-setup");
                         monthly += $(this).data("price-monthly");
+                        billingitem = { IdLead: <%=IdLead %> ,
+                                        FieldName  : this.name,
+                                        FieldType  : this.type,
+                                        FieldValue : this.value,
+                                        FieldLabel : $(this).data("label"),
+                                        FeeSetup   : $(this).data("price-setup"),
+                                        FeeMonthly : $(this).data("price-monthly"),
+                                        Note       : "" //we need the textarea 
+                                        };
+                     params.push(billingitem);
                     }
 
                 });
-
+                
                 $("#sideBar .order-num-total").html("$" + Number(total.toFixed(1)).toLocaleString());
                 $("#sideBar .order-num-monthly").html("$" + Number(monthly.toFixed(1)).toLocaleString());
+                
+            });
+            
+            $("#btnSubmit").click(function () {
+                console.log(params);
+                $.ajax({
+                    async: true,
+                    url: "ajax/billing.aspx",
+                    method: "POST",
+                    dataType: "json",
+                    data: { "params": JSON.stringify(params)}
+                }).success(function (result) {
+                    //we should display the info here...
+                    
+                }).error(function (err, ajaxOptions, thrownError) {
+                    //
+                }).complete(function () {
+                    //
+                });
+                //end of ajax call
             });
 
-            $(".select-service").trigger("change");
+
+            $("form").get(0).reset();
+            $("#btnSubmit").hide();
+            //$(".select-service").trigger("change");
         });
         
     </script>

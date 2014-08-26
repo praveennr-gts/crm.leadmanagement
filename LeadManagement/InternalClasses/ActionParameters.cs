@@ -59,6 +59,28 @@ namespace Gabriels.CRM.LeadManagement
         }
 
 
+        public decimal? GetDecimal(string Key)
+        {
+            try
+            {
+                return Convert.ToDecimal(parameters[Key.ToLower()]);
+            }
+            catch (Exception ex)
+            {
+                return null;
+            }
+        }
 
+        public double GetDouble(string Key)
+        {
+            try
+            {
+                return Convert.ToDouble(parameters[Key.ToLower()]);
+            }
+            catch (Exception ex)
+            {
+                return 0;
+            }
+        }
     }
 }

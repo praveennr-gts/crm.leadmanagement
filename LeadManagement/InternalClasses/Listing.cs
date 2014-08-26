@@ -49,7 +49,16 @@ namespace Gabriels.CRM.LeadManagement
             }
             set { }
         }
-        
+
+        public Double PriceUnformatted
+        {
+         get
+            {
+                return (!_EneListing.ContainsKey("Price")) ? 0 : Convert.ToDouble(_EneListing["Price"]);
+            }
+            set { }
+        }
+
         public string AddrStateAbbr { get { return !_EneListing.ContainsKey("AddrStateAbbr") ? "" : Convert.ToString(_EneListing["AddrStateAbbr"]); } set { }
         }
         public string AddrState

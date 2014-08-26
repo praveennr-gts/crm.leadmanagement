@@ -44,16 +44,26 @@
                 "dom": "<\"table-header\">t<\"table-footer\"ip>",
                 "ajax": function (data, callback) {
                     //dummy data
-                    var result = [{ Address: "706 Dixie Avenue, MACON, GA, 31206", DealType: "List", ListAgentId: "1", ListAgentName: "Benjamin Welch", BuyAgentId: "", BuyAgentName: "", DateClosed: "9/22/2014", DealPrice: "13,900.00", IdListing: "258-l-1788-5321371" }, { Address: "371 Sarah Lane, LAWRENCEVILLE, GA, 30046", DealType: "Buy", ListAgent: "", ListAgentName: "", BuyAgentId: "2", BuyAgentName: "Maisie Thompson", DateClosed: "1/18/2015", DealPrice: "224,950.00", IdListing: "258-l-1788-5253300" }, { Address: "3835 Plumcrest RD SE, SMYRNA, GA, 30082", DealType: "Both", ListAgentId: "1", ListAgentName: "Erin Yocom", BuyAgentId: "3", BuyAgentName: "Gordon Obarski", DateClosed: "12/20/2014", DealPrice: "264,750.00", IdListing: "258-l-1788-5321372"}];
+                    var result = [{ DisplayAddress: "706 Dixie Avenue, MACON, GA, 31206",
+                        DealType: "List",
+                        IdAgentList: "1",
+                        NameAgentList: "Benjamin Welch",
+                        IdAgentBuy: "",
+                        NameAgentBuy: "",
+                        DateCreated: "9/22/2014",
+                        ContractPrice: "13,900.00",
+                        IdListing: "258-l-1788-5321371"
+                    },
+                        { DisplayAddress: "371 Sarah Lane, LAWRENCEVILLE, GA, 30046", DealType: "Buy", ListAgent: "", NameAgentList: "", IdAgentBuy: "2", NameAgentBuy: "Maisie Thompson", DateCreated: "1/18/2015", ContractPrice: "224,950.00", IdListing: "258-l-1788-5253300" }, { DisplayAddress: "3835 Plumcrest RD SE, SMYRNA, GA, 30082", DealType: "Both", IdAgentList: "1", NameAgentList: "Erin Yocom", IdAgentBuy: "3", NameAgentBuy: "Gordon Obarski", DateCreated: "12/20/2014", ContractPrice: "264,750.00", IdListing: "258-l-1788-5321372"}];
                     api.setViewCache("dealsLookup", result);
                     callback({ "data": result });
                 },
                 "columns": [
-                    { "data": "Address" },
+                    { "data": "DisplayAddress" },
                     { "data": "DealType", "width": "80px" },
                     { "data": null },
-                    { "data": "DateClosed", "width": "220px" },
-                    { "data": "DealPrice" },
+                    { "data": "DateCreated", "width": "220px" },
+                    { "data": "ContractPrice" },
                     { "data": "IdListing", "width": "80px" }
                 ],
                 "columnDefs": [
@@ -62,8 +72,8 @@
                 ],
                 "rowCallback": function (nRow, aData) {
                     var agents = [];
-                    if (aData.ListAgentName !== "") agents.push(aData.ListAgentName);
-                    if (aData.BuyAgentName !== "") agents.push(aData.BuyAgentName);
+                    if (aData.NameAgentList !== "") agents.push(aData.NameAgentList);
+                    if (aData.NameAgentBuy !== "") agents.push(aData.NameAgentBuy);
                     if (agents.length == 0) agents = "";
                     else agents = agents.join(", ");
                     $('td:eq(2)', nRow).html(agents);
@@ -85,7 +95,10 @@
                 UIManager.loadModal('modal-add-commission', { "agents": result });
             });
 
-            UIManager.loadModal('modal-add-deal');
+            api.getLeads({ "mode": 0 }, function (result) {
+                UIManager.loadModal('modal-add-deal', { leads: result });
+            });
+
 
             $(".ranged-slider-ui.commission-slide").slider({
                 range: "min",
@@ -173,7 +186,7 @@
                 if (!$(this).validationEngine("validate")) {
                     var value = $(this).val();
                     var commission = parseFloat($(".deal-info[name=Commission]").val());
-                    var price = Number($(".deal-info[name=DealPrice]").val().replace(/[^0-9\.]+/g, ""));
+                    var price = Number($(".deal-info[name=ContractPrice]").val().replace(/[^0-9\.]+/g, ""));
                     //console.log(price);
                     price = price * commission / 100;
 
@@ -201,27 +214,35 @@
                 if (value) {
 
                     api.getListings({ keyword: value }, function (listings) {
+
                         var listingdata = "";
                         $.each(listings, function (ind, listing) {
-                            listingdata += ("<li class='listing'><a>" + listing.AddressDisplay + "</a></li>");
+                            listingdata += ("<li class='listing' data-idlisting='" + listing.IdListing + "' data-mlsid='" + listing.IdMLS + "' data-listingprice='" + listing.PriceUnformatted + "'><a>" + listing.AddressDisplay + "</a></li>");
                         });
                         if (listingdata.length > 0) {
                             $(".add-listing").find("input").val("").end().hide();
                             $(".search-listing").find(".form-group").html("<ul>" + listingdata + "</ul>").end().show();
                         }
                     });
-                    //                    var dummydata = "<ul><li class='listing'><a>searched listing 1</a></li><li class='listing'><a>searched listing 2</a></li></ul>";
-                    //                    $(".add-listing").find("input").val("").end().hide();
-                    //                    $(".search-listing").find(".form-group").html(dummydata).end().show();
                 }
             });
 
             $("body").on("click", ".listing", function () {
                 $(".address").val($(this).text());
+                $(".search-listing").find(".form-group").empty().end().hide();
+                
+                $("input[name=IdListing]").val($(this).data("idlisting"));
+                $("input[name=DisplayAddress]").val($(this).text());
+                $("input[name=ListingPrice]").val($(this).data("listingprice"));
+                $("input[name=MLSId]").val($(this).data("mlsid"));
             });
 
             $("body").on("click", ".btn-new", function () {
                 $(".address").val("");
+                $("input[name=IdListing]").val("");
+                $("input[name=DisplayAddress]").val("");
+                $("input[name=ListingPrice]").val("");
+                $("input[name=MLSId]").val("");
                 $(".search-listing").find(".form-group").empty().end().hide();
                 $(".add-listing").show();
             });
@@ -254,7 +275,7 @@
         },
 
         updateSliderLabel: function (val) {
-            var price = Number($(".deal-info[name=DealPrice]").val().replace(/[^0-9\.]+/g, ""));
+            var price = Number($(".deal-info[name=ContractPrice]").val().replace(/[^0-9\.]+/g, ""));
             var percentage = parseFloat($("#commissionDetails").find("input[name=Commission]").val());
             if (price && percentage) {
                 var listPer = (val / 100) * (percentage / 100) * 100;
@@ -273,7 +294,7 @@
             var calculatePer = $.proxy(this.calculatePer, this);
             var calculatePrice = $.proxy(this.calculatePrice, this);
             var inputs;
-            var price = Number($(".deal-info[name=DealPrice]").val().replace(/[^0-9\.]+/g, ""));
+            var price = Number($(".deal-info[name=ContractPrice]").val().replace(/[^0-9\.]+/g, ""));
             var percentage = parseFloat($("#commissionDetails").find("input[name=Commission]").val());
 
             switch (name) {
@@ -372,9 +393,17 @@
         addDeal: function () {
             var modal = UIManager.getModal(
                 'modal-add-deal',
-                { address: "", lead: "", price: "", date: "" },
+                { displayaddress: "", idlead: "", contractprice: "", datecreated: "" },
                 function (formData, modalComplete) {
                     console.log(formData);
+                    api.addDeal(formData, function (data) {
+                        modalComplete(data);
+                        if (data.Status) {
+                            var oTable = $("#myDeals table").DataTable();
+                            oTable.ajax.reload();
+                        }
+
+                    });
                 }
             );
 

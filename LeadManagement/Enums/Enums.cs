@@ -135,7 +135,9 @@
         GetLaunchAllStatus,
         GetLaunchStatusById,
         UpdateLaunchStatus,
-        DeleteFile
+        DeleteFile,
+        AddDeal,
+        UpdateDeal
     }
 
     public enum ActivityType

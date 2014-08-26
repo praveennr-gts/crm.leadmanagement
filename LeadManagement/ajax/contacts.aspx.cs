@@ -6,7 +6,8 @@ using Gabriels.CRM.LeadManagement;
 
 namespace LeadManagement.Includes.ajax{
    
-    public class Contacts : BaseAjaxPage{
+    public class Contacts : BaseAjaxPage
+    {
         protected void Page_Load(object Sender, EventArgs E)
         {
             String returnValue = "";

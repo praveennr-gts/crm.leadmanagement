@@ -311,7 +311,12 @@ namespace Gabriels.CRM.LeadManagement
         {
             return LeadController.GetCustomerStatusById(IdLead);
         }
-        
+
+        public List<Deal> GetDeals()
+        {
+            return DealController.GetDeals(IdAccount, IdAccountGroup, (this.UserType == UserType.Agent ? IdUser : null));
+        }
+
         public List<LatestLeadMessage> GetLatestLeadMessage(int RecordCount)
         {
             return LeadController.GetLatestLeadMessage(IdAccountGroup, Website, (UserType == UserType.Agent) ? -1 : IdAccount, RecordCount, (UserType == UserType.Agent) ? IdUser : null);
@@ -900,7 +905,46 @@ namespace Gabriels.CRM.LeadManagement
                         status = FileController.DeleteFile(Parameters.GetInt("IdFile"));
                         return new ProcessActionResult { Status = status, Message = (status) ? "Document has been deleted" : "Error deleting document" };
                     #endregion
+                    #region Case AddDeal
+                        case PageAction.AddDeal:
+                        status = DealController.AddDeal(IdAccount, IdAccountGroup, 
+                            Parameters.GetInt("IdLead"),
+                            Parameters.GetString("IdListing"), 
+                            Parameters.GetString("AddressDisplay"), 
+                            Parameters.GetDecimal("ListingPrice"),
+                            Parameters.GetString("MLSID"),
+                            Parameters.GetDecimal("ContractPrice"),
+                            Parameters.GetString("ClosingDate"),
+                            Parameters.GetInt("IdDealSide"),
+                            Parameters.GetInt("IdAgentBuy"),
+                            Parameters.GetString("IdAgentList"),
+                            Parameters.GetDouble("CommissionRateBuy"),
+                            Parameters.GetDouble("CommissionRateList"),
+                            IdUser
+
+                            );
+                        return new ProcessActionResult { Status = status, Message = (status) ? "Deal has been created" : "Error creating deal" };
                    
+                    #endregion
+                    #region Case AddDeal
+                        case PageAction.UpdateDeal:
+                        status = DealController.UpdateDeal(Parameters.GetInt("IdDeal"),
+                            Parameters.GetInt("IdLead"),
+                            Parameters.GetString("IdListing"),
+                            Parameters.GetString("AddressDisplay"),
+                            Parameters.GetDecimal("ListingPrice"),
+                            Parameters.GetString("MLSID"),
+                            Parameters.GetDecimal("ContractPrice"),
+                            Parameters.GetString("ClosingDate"),
+                            Parameters.GetInt("IdDealSide"),
+                            Parameters.GetInt("IdAgentBuy"),
+                            Parameters.GetString("IdAgentList"),
+                            Parameters.GetDouble("CommissionRateBuy"),
+                            Parameters.GetDouble("CommissionRateList")
+                            );
+                        return new ProcessActionResult { Status = status, Message = (status) ? "Deal has been updated" : "Error updating deal" };
+
+                        #endregion
                 }
 
             }

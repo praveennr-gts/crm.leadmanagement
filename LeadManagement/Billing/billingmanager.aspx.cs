@@ -7,11 +7,11 @@ namespace LeadManagement.Billing
     {
         protected string CustomerName { get; set; }
 
-
+        protected int IdLead { get; set; }
         protected void Page_Load(object sender, EventArgs e)
         {
-            int idLead = Convert.ToInt32(Request.QueryString["id"]);
-            Lead lead = curLoginUser.GetLead(idLead);
+            IdLead = Convert.ToInt32(Request.QueryString["id"]);
+            Lead lead = curLoginUser.GetLead(IdLead);
             if(lead.Valid)
             {
                 CustomerName = lead.Name;
