@@ -12,11 +12,11 @@ namespace Gabriels.CRM.LeadManagement
        public int IdLead { get; set; }
        public int IdAccount { get; set; }
        public int IdAccountGroup { get; set; }
-       public decimal ListingPrice { get; set; }
-       public string AddressDisplay { get; set; }
+       public double ListingPrice { get; set; }
+       public string DisplayAddress { get; set; }
        public string IdListing { get; set; }
        public string MLSId { get; set; }
-       public decimal ContractPrice { get; set; }
+       public double ContractPrice { get; set; }
        public string ClosingDate { get; set; }
        public int IdDealSide { get; set; }
        public string DealSide { get; set; }
@@ -38,9 +38,9 @@ namespace Gabriels.CRM.LeadManagement
                IdAccount = (Record.Table.Columns.Contains("IdAccount")) ? Convert.ToInt32(Record["IdAccount"]) : 0;
                IdAccountGroup = (Record.Table.Columns.Contains("IdAccountGroup")) ? Convert.ToInt32(Record["IdAccountGroup"]) : 0;
 
-               ListingPrice = (Record.Table.Columns.Contains("ListingPrice")) ? Convert.ToDecimal(Record["ListingPrice"]) : 0;
-               ContractPrice = (Record.Table.Columns.Contains("ContractPrice")) ? Convert.ToDecimal(Record["ContractPrice"]) : 0;
-               AddressDisplay = (Record.Table.Columns.Contains("AddressDisplay")) ? Convert.ToString(Record["AddressDisplay"]) : "";
+               ListingPrice = (Record.Table.Columns.Contains("ListingPrice")) ? Convert.ToDouble(Record["ListingPrice"]) : 0;
+               ContractPrice = (Record.Table.Columns.Contains("ContractPrice")) ? Convert.ToDouble(Record["ContractPrice"]) : 0;
+               DisplayAddress = (Record.Table.Columns.Contains("AddressDisplay")) ? Convert.ToString(Record["AddressDisplay"]) : "";
                IdListing = (Record.Table.Columns.Contains("IdListing")) ? Convert.ToString(Record["IdListing"]) :"";
                MLSId = (Record.Table.Columns.Contains("MLSId")) ? Convert.ToString(Record["MLSId"]) : "";
                

@@ -44,19 +44,23 @@
                 "dom": "<\"table-header\">t<\"table-footer\"ip>",
                 "ajax": function (data, callback) {
                     //dummy data
-                    var result = [{ DisplayAddress: "706 Dixie Avenue, MACON, GA, 31206",
-                        DealSide: "List",
-                        IdAgentList: "1",
-                        NameAgentList: "Benjamin Welch",
-                        IdAgentBuy: "",
-                        NameAgentBuy: "",
-                        DateCreated: "9/22/2014",
-                        ContractPrice: "13,900.00",
-                        IdListing: "258-l-1788-5321371"
-                    },
-                        { DisplayAddress: "371 Sarah Lane, LAWRENCEVILLE, GA, 30046", DealSide: "Buy", ListAgent: "", NameAgentList: "", IdAgentBuy: "2", NameAgentBuy: "Maisie Thompson", DateCreated: "1/18/2015", ContractPrice: "224,950.00", IdListing: "258-l-1788-5253300" }, { DisplayAddress: "3835 Plumcrest RD SE, SMYRNA, GA, 30082", DealSide: "Both", IdAgentList: "1", NameAgentList: "Erin Yocom", IdAgentBuy: "3", NameAgentBuy: "Gordon Obarski", DateCreated: "12/20/2014", ContractPrice: "264,750.00", IdListing: "258-l-1788-5321372"}];
-                    api.setViewCache("dealsLookup", result);
-                    callback({ "data": result });
+                    //                    var result = [{ DisplayAddress: "706 Dixie Avenue, MACON, GA, 31206",
+                    //                        DealSide: "List",
+                    //                        IdAgentList: "1",
+                    //                        NameAgentList: "Benjamin Welch",
+                    //                        IdAgentBuy: "",
+                    //                        NameAgentBuy: "",
+                    //                        DateCreated: "9/22/2014",
+                    //                        ContractPrice: "13,900.00",
+                    //                        IdListing: "258-l-1788-5321371"
+                    //                    },
+                    //                        { DisplayAddress: "371 Sarah Lane, LAWRENCEVILLE, GA, 30046", DealSide: "Buy", ListAgent: "", NameAgentList: "", IdAgentBuy: "2", NameAgentBuy: "Maisie Thompson", DateCreated: "1/18/2015", ContractPrice: "224,950.00", IdListing: "258-l-1788-5253300" }, { DisplayAddress: "3835 Plumcrest RD SE, SMYRNA, GA, 30082", DealSide: "Both", IdAgentList: "1", NameAgentList: "Erin Yocom", IdAgentBuy: "3", NameAgentBuy: "Gordon Obarski", DateCreated: "12/20/2014", ContractPrice: "264,750.00", IdListing: "258-l-1788-5321372"}];
+                    //                  
+                    api.getDeals({ }, function(result) {
+                        api.setViewCache("dealsLookup", result);
+                        callback({ "data": result });
+                    });
+                    
                 },
                 "columns": [
                     { "data": "DisplayAddress" },
@@ -230,7 +234,7 @@
             $("body").on("click", ".listing", function () {
                 $(".address").val($(this).text());
                 $(".search-listing").find(".form-group").empty().end().hide();
-                
+
                 $("input[name=IdListing]").val($(this).data("idlisting"));
                 $("input[name=DisplayAddress]").val($(this).text());
                 $("input[name=ListingPrice]").val($(this).data("listingprice"));
