@@ -22,6 +22,7 @@
             <ul class="right">
               <li><a href="#">My Account</a></li>
               <li class="has-form"><a href="#" class="small radius button">Sign Out</a></li>
+              <li class="has-form"><a class="small radius button btn-save">SAVE</a></li>
             </ul>
           </section>
         </nav>
@@ -108,7 +109,7 @@
 
                     <div class="content active" id="webImple">
                       <h2><%=CustomerName %> - Real Estate Brokerage Website</h2>
-
+                      
                       <div class="inner-content">
 
                         <h3>Website Implementation</h3>
@@ -256,7 +257,7 @@
                               <label><strong>$1,750</strong></label>
                             </div>
                             <div class="small-3 columns">
-                              <input type="checkbox" name="chk_seostart" value="seostart" data-type="fixed" data_label="SEO Site Implementation Package - Kick Start" data-unit-price="" data-unit="" data-price-setup="1750" data-price-monthly="0">
+                              <input type="checkbox" name="chk_seostart" value="seostart" data-type="fixed" data-label="SEO Site Implementation Package - Kick Start" data-unit-price="" data-unit="" data-price-setup="1750" data-price-monthly="0">
                             </div>
                           </div>
                         </div>
@@ -1034,35 +1035,38 @@
 
             $(".tabs").trigger("toggled");
 
-            var params;
+            var params = [];
+
+            
+            
             $("input, select").on("change", function () {
                 var total = 0;
                 var monthly = 0;
                 params = [];
                 var billingitem;
                 switch ($(this).data("type")) {
-                    case "unit":
-                        var unit = parseFloat($(this).val());
-                        if(unit!=NaN) {
-                            var unitPrice = parseFloat($(this).data("unit-price"));
-                            $(this).data("unit", unit);
-                            $(this).data("price-setup", unit * unitPrice);
-                            billingitem = { IdLead: <%=IdLead %> ,
-                                        FieldName  : this.name,
-                                        FieldType  : this.type,
-                                        FieldLabel : $(this).data("label"),
-                                        FieldValue : this.value,
-                                        FeeSetup   : $(this).data("price-setup"),
-                                        FeeMonthly : $(this).data("price-monthly"),
-                                        Note       : "" //we need the textarea 
-                                        };
-                            params.push(billingitem);
-                        }
+                case "unit":
+                    var unit = parseFloat($(this).val());
+                    if(unit!=NaN) {
+                        var unitPrice = parseFloat($(this).data("unit-price"));
+                        $(this).data("unit", unit);
+                        $(this).data("price-setup", unit * unitPrice);
+                        billingitem = { IdLead: <%=IdLead %> ,
+                            FieldName  : this.name,
+                            FieldType  : this.type,
+                            FieldLabel : $(this).data("label"),
+                            FieldValue : this.value,
+                            FeeSetup   : $(this).data("price-setup"),
+                            FeeMonthly : $(this).data("price-monthly"),
+                            Note       : "" //we need the textarea 
+                        };
+                        params.push(billingitem);
+                    }
                         
                         
-                        break;
-                    default:
-                        break;
+                    break;
+                default:
+                    break;
                 }
 
                 $("input[data-type='unit']").each(function () {
@@ -1075,15 +1079,15 @@
                         var selOpt = $(this).find('option:selected');
                         if(selOpt.get(0).index>0) {
                             billingitem = { IdLead: <%=IdLead %> ,
-                                        FieldName  : this.name,
-                                        FieldType  : this.type,
-                                        FieldValue : this.value,
-                                        FieldLabel : selOpt.data("label"),
-                                        FeeSetup   : selOpt.data("price-setup"),
-                                        FeeMonthly : selOpt.data("price-monthly"),
-                                        Note       : "" //we need the textarea 
-                                        };
-                        params.push(billingitem);
+                                FieldName  : this.name,
+                                FieldType  : this.type,
+                                FieldValue : this.value,
+                                FieldLabel : selOpt.data("label"),
+                                FeeSetup   : selOpt.data("price-setup"),
+                                FeeMonthly : selOpt.data("price-monthly"),
+                                Note       : "" //we need the textarea 
+                            };
+                            params.push(billingitem);
                         }
                         total += selOpt.data("price-setup");
                         monthly += selOpt.data("price-monthly");
@@ -1106,15 +1110,15 @@
                         total += $(this).data("price-setup");
                         monthly += $(this).data("price-monthly");
                         billingitem = { IdLead: <%=IdLead %> ,
-                                        FieldName  : this.name,
-                                        FieldType  : this.type,
-                                        FieldValue : this.value,
-                                        FieldLabel : $(this).data("label"),
-                                        FeeSetup   : $(this).data("price-setup"),
-                                        FeeMonthly : $(this).data("price-monthly"),
-                                        Note       : "" //we need the textarea 
-                                        };
-                     params.push(billingitem);
+                            FieldName  : this.name,
+                            FieldType  : this.type,
+                            FieldValue : this.value,
+                            FieldLabel : $(this).data("label"),
+                            FeeSetup   : $(this).data("price-setup"),
+                            FeeMonthly : $(this).data("price-monthly"),
+                            Note       : "" //we need the textarea 
+                        };
+                        params.push(billingitem);
                     }
 
                 });
@@ -1124,7 +1128,7 @@
                 
             });
             
-            $("#btnSubmit").click(function () {
+            $("#btnSubmit,.btn-save").click(function () {
                 console.log(params);
                 $.ajax({
                     async: true,
@@ -1133,8 +1137,10 @@
                     dataType: "json",
                     data: { "params": JSON.stringify(params)}
                 }).success(function (result) {
-                    //we should display the info here...
-                    
+                  if(result.Status) {
+                      window.location.reload();
+                  }
+
                 }).error(function (err, ajaxOptions, thrownError) {
                     //
                 }).complete(function () {
@@ -1143,12 +1149,52 @@
                 //end of ajax call
             });
 
-
             $("form").get(0).reset();
             $("#btnSubmit").hide();
+            
+            
+            //serializing form
+            var initialized = <%=JSBillingItems %>;
+            $.each(initialized, function(ind, ele) {
+                var type = ele.FieldName.split('_')[0];
+                switch(type) {
+                case "chk":
+                case "rdo":
+                case "txt":
+                    {
+                        var input = $("form").find("input[name='" + ele.FieldName + "']");
+                        $.each(input, function(ind, c) {
+                            $(c).data("label", ele.FieldLabel);
+                            $(c).data("price-setup", ele.FieldSetup);
+                            $(c).data("price-monthly", ele.FieldMonthly);
+                            if(type!="txt") {
+                                 $(c).prop("checked", true);
+                            } else {
+                                c.value = ele.FieldValue;
+                            }
+                            $(c).trigger("change");
+                        });
+                        
+                    }
+                    break;
+                  case "lst":
+                     var selOption = $("form").find("select[name='" + ele.FieldName + "'] option[value='" + ele.FieldValue + "']").get(0);
+                            
+                            $(selOption).data("label", ele.FieldLabel);
+                            $(selOption).data("price-setup", ele.FieldSetup);
+                            $(selOption).data("price-monthly", ele.FieldMonthly);
+                            $(selOption).attr('selected', 'selected');
+                            $(selOption).trigger("change");
+                        
+                         
+                  break;
+                }
+            });
+
+
             //$(".select-service").trigger("change");
         });
-        
+
     </script>
 
   </body>
