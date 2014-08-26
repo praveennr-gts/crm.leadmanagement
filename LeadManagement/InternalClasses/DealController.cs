@@ -1,0 +1,147 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Data;
+using System.Data.SqlClient;
+using System.Linq;
+using System.Text.RegularExpressions;
+using Gabriels.CRM.LeadCore.Exceptions;
+using Gabriels.CRM.LeadCore.Utilities;
+
+namespace Gabriels.CRM.LeadManagement
+{
+    public static class DealController
+    {
+        #region AddDeal
+        public static bool AddDeal(int IdAccount, 
+                            int IdAccountGroup, 
+                            int IdLead, 
+                            string IdListing, 
+                            string AddressDisplay,
+                            decimal? ListingPrice,
+                            string MLSId,
+                            decimal? ContractPrice,
+                            string ClosingDate,
+                            int IdDealSide,
+                            int IdAgentBuy,
+                            string IdAgentList,
+                            double CommissionRateBuy,
+                            double CommissionRateList,
+                            string IdUser
+                            )
+        {
+            
+            List<KeyValuePair<string, int>> leadcounts = new List<KeyValuePair<string, int>>();
+            SqlParameter[] parameters = new SqlParameter[]
+                                           {
+                                               new SqlParameter("@IdLead", IdLead),
+                                               new SqlParameter("@IdAccount", IdAccount),
+                                               new SqlParameter("@IdAccountGroup", IdAccountGroup),
+                                               new SqlParameter("@AddressDisplay", AddressDisplay),
+                                               new SqlParameter("@IdListing", IdListing),
+                                               new SqlParameter("@ListingPrice", ListingPrice==-1?null:ListingPrice),
+                                               new SqlParameter("@MLSId", MLSId),
+                                               new SqlParameter("@ContractPrice", ContractPrice==-1?null:ContractPrice),
+                                               new SqlParameter("@ClosingDate", ClosingDate),
+                                               new SqlParameter("@IdDealSide", IdDealSide),
+                                               new SqlParameter("@IdAgentBuy ", IdAgentBuy),
+                                               new SqlParameter("@IdAgentList", IdAgentList),
+                                               new SqlParameter("@CommissionRateBuy", CommissionRateBuy),
+                                               new SqlParameter("@CommissionRateList ", CommissionRateList),
+                                               new SqlParameter( "@CreatedBy", IdUser)
+                                           };
+            try
+            {
+                int rowsAffected = 0;
+                DbHelperSQL.RunProcedure("usp_CRM_CreateDeal", parameters, out rowsAffected);
+                return (rowsAffected > 0);
+
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("DealController AddDeal  Error for IdLead[{0}] IdListing[{1}] created by [{2}]",  IdLead, IdListing, IdUser), ex));
+
+            }
+            return false;
+
+        }
+        #endregion
+
+        #region UpdateDeal
+        public static bool UpdateDeal(int IdDeal,
+                            int IdLead,
+                            string IdListing,
+                            string AddressDisplay,
+                            decimal? ListingPrice,
+                            string MLSId,
+                            decimal? ContractPrice,
+                            string ClosingDate,
+                            int IdDealSide,
+                            int IdAgentBuy,
+                            string IdAgentList,
+                            double CommissionRateBuy,
+                            double CommissionRateList
+                            )
+        {
+
+            List<KeyValuePair<string, int>> leadcounts = new List<KeyValuePair<string, int>>();
+            SqlParameter[] parameters = new SqlParameter[]
+                                           {
+                                               new SqlParameter("@IdDeal", IdDeal),
+                                               new SqlParameter("@AddressDisplay", AddressDisplay),
+                                               new SqlParameter("@IdListing", IdListing),
+                                               new SqlParameter("@ListingPrice", ListingPrice==-1?null:ListingPrice),
+                                               new SqlParameter("@MLSId", MLSId),
+                                               new SqlParameter("@ContractPrice", ContractPrice==-1?null:ContractPrice),
+                                               new SqlParameter("@ClosingDate", ClosingDate),
+                                               new SqlParameter("@IdDealSide", IdDealSide),
+                                               new SqlParameter("@IdAgentBuy ", IdAgentBuy),
+                                               new SqlParameter("@IdAgentList", IdAgentList),
+                                               new SqlParameter("@CommissionRateBuy", CommissionRateBuy),
+                                               new SqlParameter("@CommissionRateList ", CommissionRateList)
+                                           };
+            try
+            {
+                int rowsAffected = 0;
+                DbHelperSQL.RunProcedure("usp_CRM_UpdateDeal", parameters, out rowsAffected);
+                return (rowsAffected > 0);
+
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("DealController UpdateDeal  Error - IdDeal [{0}]", IdDeal), ex));
+
+            }
+            return false;
+
+        }
+        #endregion
+        #region GetDeals
+        public static List<Deal> GetDeals(int IdAccount, int IdAccountGroup, string IdUser)
+        {
+            List<Deal> deals = new List<Deal>();
+            SqlParameter[] parameters = new SqlParameter[]
+                                            {
+                                                new SqlParameter("@IdAgent", IdUser),
+                                                new SqlParameter("@IdAccountGroup", IdAccountGroup),
+                                                new SqlParameter("@IdAccount", IdAccount)
+                                            };
+            try
+            {
+                DataSet dealsSet = DbHelperSQL.RunProcedure("usp_CRM_GetDeals", parameters, "deals");
+                if (dealsSet != null)
+                {
+                    deals.AddRange(from DataRow record in dealsSet.Tables[0].Rows select new Deal(record));
+                }
+
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(
+                    new CRMException(String.Format("CRM Agent Retrieving contacts for {0} Error ", IdUser), ex));
+
+            }
+            return deals;
+        }
+        #endregion
+    }
+}

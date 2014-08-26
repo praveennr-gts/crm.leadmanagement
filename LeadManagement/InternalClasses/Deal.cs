@@ -1,0 +1,75 @@
+﻿using System;
+using System.Data;
+using Gabriels.CRM.LeadCore.Exceptions;
+
+namespace Gabriels.CRM.LeadManagement
+{
+    public class Deal
+    {
+       #region Fields and Properties
+
+       public int IdDeal { get; set; }
+       public int IdLead { get; set; }
+       public int IdAccount { get; set; }
+       public int IdAccountGroup { get; set; }
+       public decimal ListingPrice { get; set; }
+       public string AddressDisplay { get; set; }
+       public string IdListing { get; set; }
+       public string MLSId { get; set; }
+       public decimal ContractPrice { get; set; }
+       public string ClosingDate { get; set; }
+       public int IdDealSide { get; set; }
+       public string DealType { get; set; }
+        public string IdAgentBuy { get; set; }
+       public string NameAgentBuy { get; set; }
+       public string IdAgentList { get; set; }
+       public string NameAgentList { get; set; }
+       public double CommissionRateBuy { get; set; }
+       public double CommissionRateList { get; set; }
+       public string DateCreated { get; set; }
+       public string CreatedBy { get; set; }
+   
+        #endregion
+       #region constructor
+           public Deal( DataRow Record)
+           {
+               IdDeal = (Record.Table.Columns.Contains("IdDeal")) ? Convert.ToInt32(Record["IdDeal"]) : 0;
+               IdLead = (Record.Table.Columns.Contains("IdLead")) ? Convert.ToInt32(Record["IdLead"]) : 0;
+               IdAccount = (Record.Table.Columns.Contains("IdAccount")) ? Convert.ToInt32(Record["IdAccount"]) : 0;
+               IdAccountGroup = (Record.Table.Columns.Contains("IdAccountGroup")) ? Convert.ToInt32(Record["IdAccountGroup"]) : 0;
+
+               ListingPrice = (Record.Table.Columns.Contains("ListingPrice")) ? Convert.ToDecimal(Record["ListingPrice"]) : 0;
+               ContractPrice = (Record.Table.Columns.Contains("ContractPrice")) ? Convert.ToDecimal(Record["ContractPrice"]) : 0;
+               AddressDisplay = (Record.Table.Columns.Contains("AddressDisplay")) ? Convert.ToString(Record["AddressDisplay"]) : "";
+               IdListing = (Record.Table.Columns.Contains("IdListing")) ? Convert.ToString(Record["IdListing"]) :"";
+               MLSId = (Record.Table.Columns.Contains("MLSId")) ? Convert.ToString(Record["MLSId"]) : "";
+               
+               IdDealSide = (Record.Table.Columns.Contains("IdDealSide")) ? Convert.ToInt32(Record["IdDealSide"]) : 0;
+               switch (IdDealSide)
+               { 
+                   case 1:
+                       DealType = "Buy";
+                       break;
+                   case 2:
+                       DealType = "List";
+                       break;
+                   case 3:
+                       DealType = "Both";
+                       break;
+
+               }
+               ClosingDate = (Record.Table.Columns.Contains("ClosingDate")) ? Convert.ToString(Record["ClosingDate"]) : "";
+
+               IdAgentBuy = (Record.Table.Columns.Contains("IdAgentBuy")) ? Convert.ToString(Record["IdAgentBuy"]) : "";
+               IdAgentList = (Record.Table.Columns.Contains("IdAgentList")) ? Convert.ToString(Record["IdAgentList"]) : "";
+               DateCreated = (Record.Table.Columns.Contains("DateCreated")) ? Convert.ToString(Record["DateCreated"]) : "";
+               CreatedBy = (Record.Table.Columns.Contains("CreatedBy")) ? Convert.ToString(Record["CreatedBy"]) : "";
+
+               CommissionRateBuy = (Record.Table.Columns.Contains("CommissionRateBuy")) ? Convert.ToDouble(Record["CommissionRateBuy"]) : 0;
+               CommissionRateList = (Record.Table.Columns.Contains("CommissionRateList")) ? Convert.ToDouble(Record["CommissionRateList"]) : 0;
+               
+           }
+
+       #endregion
+    }
+}
