@@ -39,23 +39,23 @@
     <div class="action-nav-normal action-nav-line">
         <div class="row action-nav-row">
             <div class="col-sm-6 action-nav-button">
-                <a class="email-sent">100<span>Emails Sent Totally</span></a>
+                <a class="email-sent" data-email="{{total}}">{{total}}<span>Emails Sent Totally</span></a>
                 <span class="label label-green"><i class="icon-ok"></i></span>
             </div>
             <div class="col-sm-3 action-nav-button">
-                <a class="email-opened">25%<span>Emails Opened</span></a>
+                <a class="email-opened" data-email="{{opened}}">{{#wrapped}}{{opened}}{{/wrapped}}<span>Emails Opened</span></a>
                 <span class="label label-green"><i class="icon-ok"></i></span>
             </div>
             <div class="col-sm-3 action-nav-button">
-                <a class="email-clicked">20%<span>Emails Clicked</span></a>
+                <a class="email-clicked" data-email="{{clicked}}">{{#wrapped}}{{clicked}}{{/wrapped}}<span>Email Clicked</span></a>
                 <span class="label label-green"><i class="icon-ok"></i></span>
             </div>
             <div class="col-sm-3 action-nav-button">
-                <a class="email-validated">20%<span>Emails Validated</span></a>
+                <a class="email-validated" data-email="{{validated}}">{{#wrapped}}{{validated}}{{/wrapped}}<span>Emails Validated</span></a>
                 <span class="label label-green"><i class="icon-ok"></i></span>
             </div>
             <div class="col-sm-3 action-nav-button">
-                <a class="email-subscribed">20%<span>Emails Subscribed</span></a>
+                <a class="email-subscribed" data-email="{{subscribed}}">{{#wrapped}}{{subscribed}}{{/wrapped}}<span>Emails Subscribed</span></a>
                 <span class="label label-green"><i class="icon-ok"></i></span>
             </div>
         </div>   
@@ -63,56 +63,51 @@
         <div class="row" id="emailDetail">
             <div class="col-sm-12">
                 <ul class="chat-box timeline">
-                    <li class="arrow-box-left gray email-sent">
+                    <li class="arrow-box-left gray">
                         <div class="avatar">
-                            <span class="label label-green">100</span>
-                        </div>
-                        <div class="content">
-                            <div class="row">
-                                <div class="col-sm-4">
-                                    <a class="btn-lead-detail" data-id="46442">Alex &amp; Patsy</a>
-                                </div>
-                                <div class="col-sm-4">
-                                    <a class="btn-lead-detail" data-id="17586">Alexandria</a>
-                                </div>
-                                <div class="col-sm-4">
-                                    <a class="btn-lead-detail" data-id="63709">Ambica Letkeman</a>
-                                </div>   
-                                <div class="col-sm-4">
-                                    <a class="btn-lead-detail" data-id="46442">Alex &amp; Patsy</a>
-                                </div> 
-                                <div class="col-sm-4">
-                                    <a class="btn-lead-detail" data-id="17586">Alexandria</a>
-                                </div>
-                                <div class="col-sm-4">
-                                    <a class="btn-lead-detail" data-id="63709">Ambica Letkeman</a>
+                            <div class="box">
+                                <div class="box-content padded separate-sections">
+                                    <div class="easy-pie-chart" data-percent="0"><span>0</span></div>
                                 </div>
                             </div>
                         </div>
-                    </li>
-                    <li class="arrow-box-left gray email-opened">
-                        <div class="avatar">
-                            <span class="label label-green">25</span>
+                        <div class="content">
+                            <div class="row email-sent">
+                                {{#EmailSent}}
+                                <div class="col-sm-3">
+                                    <a class="btn-lead-detail" data-id="{{IdLead}}">{{Name}}</a>
+                                </div>
+                                {{/EmailSent}}
+                            </div>
+                            <div class="row email-opened">
+                                {{#EmailOpened}}
+                                <div class="col-sm-3">
+                                    <a class="btn-lead-detail" data-id="{{IdLead}}">{{Name}}</a>
+                                </div>
+                                {{/EmailOpened}}
+                            </div>
+                            <div class="row email-clicked">
+                                {{#EmailClicked}}
+                                <div class="col-sm-3">
+                                    <a class="btn-lead-detail" data-id="{{IdLead}}">{{Name}}</a>
+                                </div>
+                                {{/EmailClicked}}
+                            </div>
+                            <div class="row email-validated">
+                                {{#EmailSentValidated}}
+                                <div class="col-sm-3">
+                                    <a class="btn-lead-detail" data-id="{{IdLead}}">{{Name}}</a>
+                                </div>
+                                {{/EmailSentValidated}}
+                            </div>
+                            <div class="row email-subscribed">
+                                {{#EmailSubscribed}}
+                                <div class="col-sm-3">
+                                    <a class="btn-lead-detail" data-id="{{IdLead}}">{{Name}}</a>
+                                </div>
+                                {{/EmailSubscribed}}
+                            </div>
                         </div>
-                        <div class="content"></div>
-                    </li>
-                    <li class="arrow-box-left gray email-clicked">
-                        <div class="avatar">
-                            <span class="label label-green">20</span>
-                        </div>
-                        <div class="content"></div>
-                    </li>
-                    <li class="arrow-box-left gray email-validated">
-                        <div class="avatar">
-                            <span class="label label-green">20</span>
-                        </div>
-                        <div class="content"></div>
-                    </li>
-                    <li class="arrow-box-left gray email-subscribed">
-                        <div class="avatar">
-                            <span class="label label-green">20</span>
-                        </div>
-                        <div class="content"></div>
                     </li>
                 </ul>
             </div>

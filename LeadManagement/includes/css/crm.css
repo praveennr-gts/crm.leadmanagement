@@ -584,9 +584,11 @@
 #massEmailInfo .action-nav-normal .action-nav-button > span { display: none; }
 #massEmailInfo .action-nav-normal .action-nav-button > span i { font-size: 10px; }
 
+#emailDetail .chat-box, #emailDetail .chat-box .content .row { display: none; }
+#emailDetail .chat-box .arrow-box-left { margin-left: 140px; }
+#emailDetail .chat-box .arrow-box-left .avatar { top: -1px; left: -141px; }
 #emailDetail .chat-box .arrow-box-left .avatar .label { position: static; }
 #emailDetail .chat-box.timeline .content { padding: 10px; }
-#emailDetail .chat-box li { display: none; }
 #emailDetail .btn-lead-detail { font-size: 12px; } 
 
 
