@@ -10,7 +10,7 @@
     <script src="js/vendor/modernizr.js"></script>
   </head>
   <body>
-    
+   
     <div class="off-canvas-wrap global-wrapper" data-offcanvas>
       <div class="inner-wrap">   
 
@@ -960,6 +960,21 @@
         $(document).foundation();
 
         $(function () {
+            //Add billing item each time option/control is selected
+            var params = [];
+            function addBillingItem(name, type, value, label, pSetup, pMonthly, note) {
+                var billingitem = { IdLead: <%=IdLead %> ,
+                            FieldName  : name,
+                            FieldType  : type,
+                            FieldValue : value,
+                            FieldLabel : label,
+                            FeeSetup   : pSetup,
+                            FeeMonthly : pMonthly,
+                            Note       : note
+                        };
+                params.push(billingitem);
+            }
+
             var navTabPnt = 1;
             var totalTabCnt = $(".tab-title").length;
 
@@ -1035,15 +1050,13 @@
 
             $(".tabs").trigger("toggled");
 
-            var params = [];
-
-            
             
             $("input, select").on("change", function () {
                 var total = 0;
                 var monthly = 0;
+                
+                //Empty the global array each time we calculate total
                 params = [];
-                var billingitem;
                 switch ($(this).data("type")) {
                 case "unit":
                     var unit = parseFloat($(this).val());
@@ -1051,19 +1064,8 @@
                         var unitPrice = parseFloat($(this).data("unit-price"));
                         $(this).data("unit", unit);
                         $(this).data("price-setup", unit * unitPrice);
-                        billingitem = { IdLead: <%=IdLead %> ,
-                            FieldName  : this.name,
-                            FieldType  : this.type,
-                            FieldLabel : $(this).data("label"),
-                            FieldValue : this.value,
-                            FeeSetup   : $(this).data("price-setup"),
-                            FeeMonthly : $(this).data("price-monthly"),
-                            Note       : "" //we need the textarea 
-                        };
-                        params.push(billingitem);
+                        addBillingItem(this.name, this.type, this.value, $(this).data("label"), $(this).data("price-setup"), $(this).data("price-monthly"), "");
                     }
-                        
-                        
                     break;
                 default:
                     break;
@@ -1078,17 +1080,8 @@
                     if ($(this).data("type") == "fixed") {
                         var selOpt = $(this).find('option:selected');
                         if(selOpt.get(0).index>0) {
-                            billingitem = { IdLead: <%=IdLead %> ,
-                                FieldName  : this.name,
-                                FieldType  : this.type,
-                                FieldValue : this.value,
-                                FieldLabel : selOpt.data("label"),
-                                FeeSetup   : selOpt.data("price-setup"),
-                                FeeMonthly : selOpt.data("price-monthly"),
-                                Note       : "" //we need the textarea 
-                            };
-                            params.push(billingitem);
-                        }
+                            addBillingItem(this.name, this.type, this.value, selOpt.data("label"), selOpt.data("price-setup"), selOpt.data("price-monthly"), "");
+                    }
                         total += selOpt.data("price-setup");
                         monthly += selOpt.data("price-monthly");
                     }
@@ -1109,16 +1102,8 @@
 
                         total += $(this).data("price-setup");
                         monthly += $(this).data("price-monthly");
-                        billingitem = { IdLead: <%=IdLead %> ,
-                            FieldName  : this.name,
-                            FieldType  : this.type,
-                            FieldValue : this.value,
-                            FieldLabel : $(this).data("label"),
-                            FeeSetup   : $(this).data("price-setup"),
-                            FeeMonthly : $(this).data("price-monthly"),
-                            Note       : "" //we need the textarea 
-                        };
-                        params.push(billingitem);
+                        addBillingItem(this.name, this.type, this.value, $(this).data("label"), $(this).data("price-setup"), $(this).data("price-monthly"), "");
+                      
                     }
 
                 });
@@ -1138,7 +1123,7 @@
                     data: { "params": JSON.stringify(params)}
                 }).success(function (result) {
                   if(result.Status) {
-                      window.location.reload();
+                      //window.location.reload();
                   }
 
                 }).error(function (err, ajaxOptions, thrownError) {
@@ -1154,6 +1139,7 @@
             
             
             //serializing form
+            
             var initialized = <%=JSBillingItems %>;
             $.each(initialized, function(ind, ele) {
                 var type = ele.FieldName.split('_')[0];
@@ -1178,7 +1164,7 @@
                     }
                     break;
                   case "lst":
-                     var selOption = $("form").find("select[name='" + ele.FieldName + "'] option[value='" + ele.FieldValue + "']").get(0);
+                  var selOption = $("form").find("select[name='" + ele.FieldName + "'] option[value='" + ele.FieldValue + "']").get(0);
                             
                             $(selOption).data("label", ele.FieldLabel);
                             $(selOption).data("price-setup", ele.FieldSetup);
@@ -1190,9 +1176,7 @@
                   break;
                 }
             });
-
-
-            //$(".select-service").trigger("change");
+            
         });
 
     </script>
