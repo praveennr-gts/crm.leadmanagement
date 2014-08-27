@@ -66,9 +66,6 @@
                         wizardContext.groups = result.Data.groups;
                         wizardContext.statusgroups = result.Data.statusgroups;
                         wizardContext.taggroups = result.Data.taggroups;
-                        // taggroups data could come from ajax call formatted as result.Data.taggroups
-                        //wizardContext.taggroups = [{ "IdTag": "yoga", "Name": "yoga" }, { "IdTag": "test1", "Name": "test1" }, { "IdTag": "gts", "Name": "gts" }, { "IdTag": "ballet", "Name": "ballet" }, { "IdTag": "broker", "Name": "broker" }, { "IdTag": "opera", "Name": "opera" }, { "IdTag": "football", "Name": "football" }, { "IdTag": "test2", "Name": "test2" }, { "IdTag": "nj", "Name": "nj" }, { "IdTag": "kadabra", "Name": "kadabra" }, { "IdTag": "test3", "Name": "test3" }, { "IdTag": "ny", "Name": "ny" }, { "IdTag": "test4", "Name": "test4" }, { "IdTag": "Showing Agent", "Name": "Showing Agent" }, { "IdTag": "moscow", "Name": "moscow" }, { "IdTag": "russia", "Name": "russia"}];
-
                         wizardContext = $.extend({}, wizardDefaults, wizardContext);
                         wizardContext.templates = result.Data.templates;
                         wizard = initDripEmailWizard(options ? options.callback : null);
@@ -311,8 +308,11 @@
                     card.el.find('div[id="' + recipientType + '"]').show();
                 };
 
-                card.el.on("click ifChanged", ".reci-type", cb);
-
+                card.el.on("click", ".reci-type", cb);
+                $(".reci-type .icheck").on("ifClicked", function () {
+                    $(this).closest(".reci-type").trigger("click");
+                });
+                
                 var txtFilter = card.el.find("#filter");
                 txtFilter.keydown(function (e) {
 
@@ -513,7 +513,7 @@
             wizardModal.cards["confirm"].on("loaded", function (card) {
                 card.el.find("input[name='campaignname']").val("");
                 card.el.find("input[name='campaignname']").hide();
-                
+
                 card.el.find("input.icheck").on("ifChanged", function () {
                     //console.log($(this).prop("checked"));
                     if ($(this).prop("checked")) {
