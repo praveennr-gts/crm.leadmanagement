@@ -24,6 +24,17 @@ namespace Gabriels.CRM.LeadManagement
                 return 0;
             }
         }
+        public int? GetIntOrNull(string Key)
+        {
+            try
+            {
+                return Convert.ToInt32(parameters[Key.ToLower()]);
+            }
+            catch (Exception ex)
+            {
+                return null;
+            }
+        }
         public string GetString(string Key)
         {
             try
@@ -58,8 +69,19 @@ namespace Gabriels.CRM.LeadManagement
             return parameters[Key.ToLower()];
         }
 
+        public decimal GetDecimal(string Key)
+        {
+            try
+            {
+                return Convert.ToDecimal(parameters[Key.ToLower()]);
+            }
+            catch (Exception ex)
+            {
+                return 0;
+            }
+        }
 
-        public decimal? GetDecimal(string Key)
+        public decimal? GetDecimalOrNull(string Key)
         {
             try
             {
@@ -70,7 +92,6 @@ namespace Gabriels.CRM.LeadManagement
                 return null;
             }
         }
-
         public double GetDouble(string Key)
         {
             try
@@ -80,6 +101,17 @@ namespace Gabriels.CRM.LeadManagement
             catch (Exception ex)
             {
                 return 0;
+            }
+        }
+        public double? GetDoubleOrNull(string Key)
+        {
+            try
+            {
+                return Convert.ToDouble(parameters[Key.ToLower()]);
+            }
+            catch (Exception ex)
+            {
+                return null;
             }
         }
     }

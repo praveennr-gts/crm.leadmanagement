@@ -929,18 +929,18 @@ namespace Gabriels.CRM.LeadManagement
                     #region Case AddDeal
                         case PageAction.UpdateDeal:
                         status = DealController.UpdateDeal(Parameters.GetInt("IdDeal"),
-                            Parameters.GetInt("IdLead"),
+                            Parameters.GetIntOrNull("IdLead"),
                             Parameters.GetString("IdListing"),
                             Parameters.GetString("AddressDisplay"),
-                            Parameters.GetDouble("ListingPrice"),
+                            Parameters.GetDoubleOrNull("ListingPrice"),
                             Parameters.GetString("MLSID"),
-                            Parameters.GetDouble("ContractPrice"),
+                            Parameters.GetDoubleOrNull("ContractPrice"),
                             Parameters.GetString("ClosingDate"),
-                            Parameters.GetInt("IdDealSide"),
-                            Parameters.GetInt("IdAgentBuy"),
+                            Parameters.GetString("DealSide"),
+                            Parameters.GetString("IdAgentBuy"),
                             Parameters.GetString("IdAgentList"),
-                            Parameters.GetDouble("CommissionRateBuy"),
-                            Parameters.GetDouble("CommissionRateList")
+                            Parameters.GetDoubleOrNull("CommissionRateBuy"),
+                            Parameters.GetDoubleOrNull("CommissionRateList")
                             );
                         return new ProcessActionResult { Status = status, Message = (status) ? "Deal has been updated" : "Error updating deal" };
 

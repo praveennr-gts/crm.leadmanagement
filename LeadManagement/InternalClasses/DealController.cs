@@ -65,24 +65,34 @@ namespace Gabriels.CRM.LeadManagement
 
         }
         #endregion
-
         #region UpdateDeal
         public static bool UpdateDeal(int IdDeal,
-                            int IdLead,
+                            int? IdLead,
                             string IdListing,
                             string AddressDisplay,
-                            double ListingPrice,
+                            double? ListingPrice,
                             string MLSId,
-                            double ContractPrice,
+                            double? ContractPrice,
                             string ClosingDate,
-                            int IdDealSide,
-                            int IdAgentBuy,
+                            string DealSide,
+                            string IdAgentBuy,
                             string IdAgentList,
-                            double CommissionRateBuy,
-                            double CommissionRateList
+                            double? CommissionRateBuy,
+                            double? CommissionRateList
                             )
         {
-
+            int idDealSide = 0;
+            switch (DealSide.ToLower()){
+                case "both":
+                    idDealSide = 3;
+                    break;
+                case "list":
+                    idDealSide = 3;
+                    break;
+                case "buy":
+                    idDealSide = 3;
+                    break;
+            }
             List<KeyValuePair<string, int>> leadcounts = new List<KeyValuePair<string, int>>();
             SqlParameter[] parameters = new SqlParameter[]
                                            {
@@ -93,7 +103,7 @@ namespace Gabriels.CRM.LeadManagement
                                                new SqlParameter("@MLSId", MLSId),
                                                new SqlParameter("@ContractPrice", ContractPrice),
                                                new SqlParameter("@ClosingDate", ClosingDate),
-                                               new SqlParameter("@IdDealSide", IdDealSide),
+                                               new SqlParameter("@IdDealSide", idDealSide),
                                                new SqlParameter("@IdAgentBuy ", IdAgentBuy),
                                                new SqlParameter("@IdAgentList", IdAgentList),
                                                new SqlParameter("@CommissionRateBuy", CommissionRateBuy),

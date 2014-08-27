@@ -12,10 +12,10 @@
                         <div class="col-lg-12">
                             <div class="form-group">
                                 <label>Deal Type:</label>
-                                <select class="uniform deal-type" name="DealType">
+                                <select class="uniform deal-type" name="DealSide">
 									<option value="List">List Side</option>
                                     <option value="Buy">Buy Side</option>
-                                    <option value="Both">Both Side</option>
+                                    <option value="Both">Both Sides</option>
                                 </select>
                             </div>         
                         </div>                      
@@ -25,7 +25,7 @@
                         <div class="col-lg-6">
                             <div class="form-group">
                                 <label>Contract Price: ($)</label>
-                                <input type="text" name="ListingPrice" class="deal-info validate[required, custom[number]]" data-prompt-position="topLeft" />
+                                <input type="text" name="ContractPrice" class="deal-info validate[required, custom[number]]" data-prompt-position="topLeft" />
                             </div>
                        </div>
                         <div class="col-lg-6">
@@ -47,14 +47,14 @@
                                     <div class="list-side col-lg-6">
                                         <label>List Side:</label>
                                         <div class="form-group">
-                                            <label><input type="text" name="listPer" class="percent-info validate[custom[number]]" data-prompt-position="topLeft" />%</label>
+                                            <label><input type="text" name="CommissionRateList" class="percent-info validate[custom[number]]" data-prompt-position="topLeft" />%</label>
                                             <label><input type="text" name="listPrice" class="price-info validate[custom[number]]" data-prompt-position="topLeft" />$</label>
                                         </div>
                                     </div>
                                     <div class="buy-side col-lg-6">
                                         <label>Buy Side:</label>
                                         <div class="form-group">
-                                            <label><input type="text" name="buyPer" class="percent-info validate[custom[number]]" data-prompt-position="topLeft" />%</label>
+                                            <label><input type="text" name="CommissionRateBuy" class="percent-info validate[custom[number]]" data-prompt-position="topLeft" />%</label>
                                             <label><input type="text" name="buyPrice" class="price-info validate[custom[number]]" data-prompt-position="topLeft" />$</label>
                                         </div>
                                     </div>
@@ -65,18 +65,20 @@
                             <div class="col-lg-6">
                                 <div class="form-group list-agent agents">
                                     <label>List Agent:</label>
-                                    <select class="uniform" name="ListAgentId">
+                                    <select class="uniform" name="IdAgentList">
                                         <option value=""></option>
-                                        <option value="1">Yan</option>
-                                        <option value="2">Brian</option>
-                                        <option value="3">Irina</option>
+                                         {{#agents}}
+											<option value="{{Key}}">
+												{{Value}}
+											</option>
+										 {{/agents}}
                                     </select>
                                 </div>         
                             </div>
                            <div class="col-lg-6">
                                 <div class="form-group buy-agent agents">
                                     <label>Buy Agent:</label>
-                                    <select class="uniform" name="BuyAgentId">
+                                    <select class="uniform" name="IdAgentBuy">
                                         <option value=""></option>
                                         {{#agents}}
 										<option value="{{Key}}">
