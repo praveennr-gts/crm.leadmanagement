@@ -196,7 +196,7 @@
                 if (!$(this).validationEngine("validate")) {
                     var value = $(this).val();
                     var commission = parseFloat($(".deal-info[name=Commission]").val());
-                    var price = Number($(".deal-info[name=ListingPrice]").val().replace(/[^0-9\.]+/g, ""));
+                    var price = Number($(".deal-info[name=ContractPrice]").val().replace(/[^0-9\.]+/g, ""));
                     //console.log(price);
                     price = price * commission / 100;
 
@@ -312,10 +312,11 @@
         },
 
         updateCommissionInput: function (name, val) {
+            
             var calculatePer = $.proxy(this.calculatePer, this);
             var calculatePrice = $.proxy(this.calculatePrice, this);
             var inputs;
-            var price = Number($(".deal-info[name=ListingPrice]").val().replace(/[^0-9\.]+/g, ""));
+            var price = Number($(".deal-info[name=ContractPrice]").val().replace(/[^0-9\.]+/g, ""));
             var percentage = parseFloat($("#commissionDetails").find("input[name=Commission]").val());
 
             switch (name) {
@@ -356,7 +357,7 @@
                 inputs["CommissionRateBuy"] = round(sidePer);
                 inputs["buyPrice"] = round(sidePrice2);
                 $(".ranged-slider-ui.commission-slide").slider("option", "value", Math.round(sliderVal1));
-            } else if (name == "buyPer") {
+            } else if (name == "CommissionRateBuy") {
                 inputs["buyPrice"] = round(sidePrice1);
                 inputs["CommissionRateList"] = round(sidePer);
                 inputs["listPrice"] = round(sidePrice2);
