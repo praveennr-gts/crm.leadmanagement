@@ -43,7 +43,7 @@
                 <div class="box-header">
                     <span class="title">Pick a report</span>
                     <ul class="box-toolbar">
-                        <li><button class="report-name btn btn-sm btn-red" data-value="0">Clear</button></li>
+                        <li class="report-name"><button class="btn btn-sm btn-red" data-value="0">Clear</button></li>
                     </ul>
                 </div>
                 <div class="box-content padded">

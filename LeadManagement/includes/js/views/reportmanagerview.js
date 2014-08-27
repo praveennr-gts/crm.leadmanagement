@@ -38,7 +38,7 @@
             $("body").on('click', '.report-name', function () {
                 if ($(this).hasClass("active")) return false;
                 else {
-                    var idreport = $(this).find("a").data("value");
+                    var idreport = $(this).children().data("value");
                     $("#reportList").find("li").removeClass("active");
                     $("#reportData > table").remove();
                     $(".datetimepicker").remove();
