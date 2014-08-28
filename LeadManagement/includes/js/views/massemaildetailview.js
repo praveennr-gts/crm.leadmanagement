@@ -11,7 +11,7 @@
 
         render: function (options) {
             //dummy data from api call
-            
+
 
             //            var statsdata = {
             //                EmailSent: [{ IdContact: 1, IdLead: 21704, Name: "Ameni" }, { IdLead: 35317, Name: "Ashley" }, { IdLead: 68847, Name: "Caroline Clarke" }, { IdLead: 67256, Name: "Chiquita Davis" }, { IdLead: 24519, Name: "Chris Walton" }, { IdLead: 36025, Name: "Elaine Garcia"}],
@@ -30,7 +30,7 @@
                 var statsdata = {};
                 statsdata["EmailSent"] = result; //all users
                 statsdata["EmailOpened"] = result.filter(function (item) {
-                    return item.ValidationStatus == 1;
+                    return (item.ValidationStatus == 1 || item.ValidationStatus == 10);
                 });
                 statsdata["EmailClicked"] = result.filter(function (item) {
                     return item.ValidationStatus == 10;
@@ -38,16 +38,16 @@
                 statsdata["EmailUnsubscribed"] = result.filter(function (item) {
                     return item.ValidationStatus == -1;
                 });
-                statsdata["EmailSentValidated"] = result.filter(function (item) {
+                statsdata["EmailBounced"] = result.filter(function (item) {
                     return item.ValidationStatus == 0;
                 });
-                
+
                 var total = statsdata.EmailSent.length;
                 var opened = statsdata.EmailOpened.length;
                 var clicked = statsdata.EmailClicked.length;
-                var validated = statsdata.EmailSentValidated.length;
+                var bounced = statsdata.EmailBounced.length;
                 var unsubscribed = statsdata.EmailUnsubscribed.length;
-                var data = $.extend({}, options, statsdata, { total: total, opened: opened, clicked: clicked, validated: validated, unsubscribed: unsubscribed,
+                var data = $.extend({}, options, statsdata, { total: total, opened: opened, clicked: clicked, bounced: bounced, unsubscribed: unsubscribed,
                     wrapped: function () {
                         return function (text, render) {
                             var text = render(text);
@@ -81,13 +81,14 @@
         emailDetail: function (e) {
             var $target = $(e.target);
             var name = $target.closest("a").attr("class");
-            var value = parseFloat($target.closest("a").data("email"));
+            var html = $target.closest("a").data("email");
+            var value = parseFloat($target.closest("a").text());
             //console.log(value);
 
             if (api.getViewCache("activeEmail") == name) return false;
             else {
                 $(".easy-pie-chart").data('easyPieChart').update(Math.round(value / api.getViewCache("totalEmail") * 100));
-                $(".easy-pie-chart").find("span").html(value);
+                $(".easy-pie-chart").find("span").html(html);
 
                 $("#emailDetail .chat-box").show();
                 $("#emailDetail .content").find(".row").hide().end().find("." + name).show();
