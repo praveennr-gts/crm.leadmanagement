@@ -30,7 +30,7 @@
                 var statsdata = {};
                 $.each(result, function (ind, ele) {
                     ele["Detail"] = (ele.IdLead != 0) ? "LeadDetail" : "ContactDetail";
-                    ele["Id"] = (ele.IdLead != 0) ? ele.IdLead : ele.IdContact ;
+                    ele["IdLeadOrContact"] = (ele.IdLead != 0) ? ele.IdLead : ele.IdContact ;
                 });
                 statsdata["EmailSent"] = result; //all users
                 statsdata["EmailOpened"] = result.filter(function (item) {
