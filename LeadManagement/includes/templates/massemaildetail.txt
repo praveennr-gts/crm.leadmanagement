@@ -75,35 +75,35 @@
                             <div class="row email-sent">
                                 {{#EmailSent}}
                                 <div class="col-sm-3">
-                                    <a class="btn-lead-detail" data-id="{{IdLead}}">{{Name}}</a>
+                                    <a class="btn-lead-detail" data-navigate="{{Detail}}"  data-id="{{id}}" >{{Name}}</a>
                                 </div>
                                 {{/EmailSent}}
                             </div>
                             <div class="row email-opened">
                                 {{#EmailOpened}}
                                 <div class="col-sm-3">
-                                    <a class="btn-lead-detail" data-id="{{IdLead}}">{{Name}}</a>
+                                    <a class="btn-lead-detail" data-navigate="{{Detail}}"  data-id="{{id}}">{{Name}}</a>
                                 </div>
                                 {{/EmailOpened}}
                             </div>
                             <div class="row email-clicked">
                                 {{#EmailClicked}}
                                 <div class="col-sm-3">
-                                    <a class="btn-lead-detail" data-id="{{IdLead}}">{{Name}}</a>
+                                    <a class="btn-lead-detail" data-navigate="{{Detail}}"  data-id="{{id}}">{{Name}}</a>
                                 </div>
                                 {{/EmailClicked}}
                             </div>
                             <div class="row email-validated">
                                 {{#EmailBounced}}
                                 <div class="col-sm-3">
-                                    <a class="btn-lead-detail" data-id="{{IdLead}}">{{Name}}</a>
+                                    <a class="btn-lead-detail" data-navigate="{{Detail}}"  data-id="{{id}}">{{Name}}</a>
                                 </div>
                                 {{/EmailBounced}}
                             </div>
                             <div class="row email-subscribed">
                                 {{#EmailUnsubscribed}}
                                 <div class="col-sm-3">
-                                    <a class="btn-lead-detail" data-id="{{IdLead}}">{{Name}}</a>
+                                    <a class="btn-lead-detail" data-navigate="{{Detail}}"  data-id="{{id}}">{{Name}}</a>
                                 </div>
                                 {{/EmailUnsubscribed}}
                             </div>

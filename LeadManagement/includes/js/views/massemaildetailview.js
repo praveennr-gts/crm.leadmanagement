@@ -28,6 +28,10 @@
             api.getMassEmailStats({ IdCampaign: api.getViewCache("id") }, $.proxy(function (result) {
                 //TODO: Question to Brian how do I map them and what is subscribed? i changed to unsubscribed ... 
                 var statsdata = {};
+                $.each(result, function (ind, ele) {
+                    ele["Detail"] = (ele.IdLead != 0) ? "LeadDetail" : "ContactDetail";
+                    ele["Id"] = (ele.IdLead != 0) ? ele.IdLead : ele.IdContact ;
+                });
                 statsdata["EmailSent"] = result; //all users
                 statsdata["EmailOpened"] = result.filter(function (item) {
                     return (item.ValidationStatus == 1 || item.ValidationStatus == 10);
@@ -101,7 +105,8 @@
 
         navigateToDetail: function (e) {
             var id = $(e.currentTarget).closest("a").data("id");
-            UIManager.navigateTo("LeadDetail", { id: id });
+            var navigateTo = $(e.currentTarget).closest("a").data("navigate");
+            UIManager.navigateTo(navigateTo, { id: id });
         }
 
     });
