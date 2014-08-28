@@ -4,6 +4,8 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/showing-mana
 
         initialize: function (options) {
             api.setViewCache("idListing", options["id"]);
+            api.setViewCache("view", options["view"]);
+            api.setViewCache("addressDisplay", null);
             api.setViewCache("sumDoc", 0);
             this.render(options);
         },
@@ -11,8 +13,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/showing-mana
         render: function (options) {
             var timeArr = ["12:00 AM", "12:30 AM", "1:00 AM", "1:30 AM", "2:00 AM", "2:30 AM", "3:00 AM", "3:30 AM", "4:00 AM", "4:30 AM", "5:00 AM", "5:30 AM", "6:00 AM", "6:30 AM", "7:00 AM", "7:30 AM", "8:00 AM", "8:30 AM", "9:00 AM", "9:30 AM", "10:00 AM", "10:30 AM", "11:00 AM", "11:30 AM", "12:00 PM", "12:30 PM", "1:00 PM", "1:30 PM", "2:00 PM", "2:30 PM", "3:00 PM", "3:30 PM", "4:00 PM", "4:30 PM", "5:00 PM", "5:30 PM", "6:00 PM", "6:30 PM", "7:00 PM", "7:30 PM", "8:00 PM", "8:30 PM", "9:00 PM", "9:30 PM", "10:00 PM", "10:30 PM", "11:00 PM", "11:30 PM"];
             var loadRowData = $.proxy(this.loadRowData, this);
-            var updateSliderLabel = $.proxy(this.updateSliderLabel, this);
-            var updateCommissionInput = $.proxy(this.updateCommissionInput, this);
+            var startDate = getTodayDate("yyyy-mm-dd");
 
             this.$el.html(UIManager.getTemplate({ template: "listingdetail", data: options }));
             UIManager.formatView(this);
@@ -24,21 +25,27 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/showing-mana
                 api.setViewCache("file", file);
                 api.getViewCache("file").getFiles();
                 showingManager.render($("#dataListing"), api.getViewCache("idListing"));
+                api.setViewCache("addressDisplay", listingResult.AddressDisplay);
             });
 
-            UIManager.loadModal('modal-add-deal');
+            api.getLeads({ "mode": 0 }, function (result) {
+                var modal = UIManager.loadModal('modal-add-deal', { leads: result });
 
-            $(".ranged-slider-ui.commission-slide").slider({
-                range: "min",
-                min: 0,
-                max: 100,
-                step: 5,
-                value: 50,
-                slide: function (event, ui) {
-                    updateSliderLabel(ui.value);
-                },
-                stop: function (event, ui) {
-                    updateSliderLabel(ui.value);
+                modal.find(".form_datetime").datetimepicker({
+                    format: "m/d/yyyy",
+                    autoclose: true,
+                    startView: "month",
+                    minView: "month",
+                    maxView: "month",
+                    todayBtn: true,
+                    minuteStep: 15,
+                    startDate: startDate,
+                    pickerPosition: "bottom-left"
+                });
+
+                if (api.getViewCache("view") == "listingdetailview") {
+                    modal.find(".current-listing").hide();
+                    modal.find(".add-listing").addClass("for-listing").show().find(".col-lg-6").hide();
                 }
             });
 
@@ -75,7 +82,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/showing-mana
                 api.getViewCache("file").getFiles();
             });
 
-          
+
             return this;
         },
 
@@ -100,7 +107,19 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/showing-mana
         },
 
         addDeal: function () {
-            
+            var modal = UIManager.getModal(
+                'modal-add-deal',
+                { DisplayAddress: api.getViewCache("addressDisplay"), idlead: "", contractprice: "", datecreated: "", address: "" },
+                function (formData, modalComplete) {
+                    //console.log(formData);
+                    api.addDeal(formData, function (data) {
+                        modalComplete(data);
+                    });
+                }
+            );
+
+            modal.find(".search-listing").find(".form-group").empty().end().hide();
+            modal.modal("show");
         }
 
     });

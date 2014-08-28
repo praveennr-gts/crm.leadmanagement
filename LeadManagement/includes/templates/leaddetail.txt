@@ -66,7 +66,14 @@
                     </a>
                     <span class="triangle-button orange"><i class="icon-table"></i></span>
                 </div>          
-          
+                
+                <div class="col-sm-2 action-nav-button ">
+                    <a href="javascript:void(0);" id="btn_drip">                      
+                        <span>Drip Email</span>
+                    </a>
+                    <span class="triangle-button gold"><i class="icon-envelope"></i></span>
+                </div>
+
                 <div class="col-sm-2 action-nav-button">
                     <a href="javascript:void(0);" id="btn_addEvent">
                         <span>Add Event</span>
@@ -74,11 +81,11 @@
                     <span class="triangle-button green"><i class="icon-plus-sign"></i></span>
                 </div>
 				
-				<div class="col-sm-2 action-nav-button ">
-                    <a href="javascript:void(0);" id="btn_drip">                      
-                        <span>Drip Email</span>
+                <div class="col-sm-2 action-nav-button">
+                    <a href="javascript:void(0);" id="btn_addDeal">                      
+                        <span>Add Deal</span>
                     </a>
-                    <span class="triangle-button gold"><i class="icon-envelope"></i></span>
+                    <span class="triangle-button blue"><i class="icon-plus-sign"></i></span>
                 </div>
 
                 <div class="col-sm-2 action-nav-button">

@@ -491,6 +491,8 @@
 
 #dealDetails .search-listing, #dealDetails .add-listing { display: none; background-color: white; padding-top: 10px; margin-bottom: 10px; position: relative; }
 #userDetails .search-listing:before, #dealDetails .add-listing:before { content: ""; width: 0; height: 0; border-color: transparent; border-style: solid; border-width: 8px; position: absolute; display: block; top: -8px; left: 20px; border-top-width: 0; border-bottom-color: #FFF; }
+#dealDetails .add-listing.for-listing { background-color: transparent; padding-top: 0; }
+#dealDetails .add-listing.for-listing:before { display: none; }
 
 #dealDetails .search-listing ul { list-style-type: none; }
 #dealDetails .search-listing ul li a { color: #599cc7; font-weight: 600; text-transform: capitalize; }

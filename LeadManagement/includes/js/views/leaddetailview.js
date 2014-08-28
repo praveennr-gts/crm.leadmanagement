@@ -8,7 +8,6 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
             api.setViewCache("CustomerStatusLookup", {});
             api.setViewCache("idLead", options.id);
             this.initLeadAction();
-
             //this.initContactGroups(); - the contact editor initializes the groups when new instance is created
             this.contactEditor = new contactEditor();
             this.render(options);
@@ -40,6 +39,22 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
                     pickerPosition: "bottom-left"
                 });
 
+            });
+
+            api.getLeads({ "mode": 0 }, function (result) {
+                var modal = UIManager.loadModal('modal-add-deal', { leads: result });
+
+                modal.find(".form_datetime").datetimepicker({
+                    format: "m/d/yyyy",
+                    autoclose: true,
+                    startView: "month",
+                    minView: "month",
+                    maxView: "month",
+                    todayBtn: true,
+                    minuteStep: 15,
+                    startDate: startDate,
+                    pickerPosition: "bottom-left"
+                });
             });
 
             $("body").on("click.addMode", ".btn-add", function () {
@@ -114,6 +129,49 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
                 calendarManager.validateTime(value);
             });
 
+            //Add Deal Modal UI
+            $("body").on("click", ".btn-search", function () {
+                var value = $(".address").val();
+
+                if (value) {
+
+                    api.getListings({ keyword: value }, function (listings) {
+                        if (listings.length == 0) $(".search-listing").find(".form-group").html("<p>No matching listings found.</p>").end().show();
+                        else {
+                            var listingdata = "";
+                            $.each(listings, function (ind, listing) {
+                                listingdata += ("<li class='listing' data-idlisting='" + listing.IdListing + "' data-mlsid='" + listing.IdMLS + "' data-listingprice='" + listing.PriceUnformatted + "'><a>" + listing.AddressDisplay + "</a></li>");
+                            });
+                            if (listingdata.length > 0) {
+                                $(".add-listing").find("input").val("").end().hide();
+                                $(".search-listing").find(".form-group").html("<ul>" + listingdata + "</ul>").end().show();
+                            }
+                        }
+                    });
+                }
+            });
+
+            $("body").on("click", ".listing", function () {
+                $(".address").val($(this).text());
+                $(".search-listing").find(".form-group").empty().end().hide();
+
+                $("input[name=IdListing]").val($(this).data("idlisting"));
+                $("input[name=DisplayAddress]").val($(this).text());
+                $("input[name=ListingPrice]").val($(this).data("listingprice"));
+                $("input[name=MLSId]").val($(this).data("mlsid"));
+            });
+
+            $("body").on("click", ".btn-new", function () {
+                $(".address").val("");
+                $("input[name=IdListing]").val("");
+                $("input[name=DisplayAddress]").val("");
+                $("input[name=ListingPrice]").val("");
+                $("input[name=MLSId]").val("");
+                $(".search-listing").find(".form-group").empty().end().hide();
+                $(".add-listing").show();
+            });
+            //End of Add Deal Modal UI
+
             return this;
         },
 
@@ -133,8 +191,9 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
             "click #btn_addEvent": "addEvent",
             "click .edit-event": "editEvent",
             "click #btn_edit_contact, .toContactDetail": "editContact",
-            "click #btn_add_contact": "addContact"
-            
+            "click #btn_add_contact": "addContact",
+            "click #btn_addDeal": "addDeal"
+
         },
         addContact: function (e) {
             var loadLeadData = this.loadLeadData;
@@ -633,6 +692,23 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
 
             modal.modal("show");
 
+        },
+
+        addDeal: function () {
+            var modal = UIManager.getModal(
+                'modal-add-deal',
+                { DisplayAddress: "", idlead: api.getViewCache("idLead"), contractprice: "", datecreated: "", address: "" },
+                function (formData, modalComplete) {
+                    //console.log(formData);
+                    api.addDeal(formData, function (data) {
+                        modalComplete(data);
+                    });
+                }
+            );
+
+            modal.find(".search-listing").find(".form-group").empty().end().hide();
+            modal.find(".add-listing").find("input").val("").end().hide();
+            modal.modal("show");
         }
 
     });
