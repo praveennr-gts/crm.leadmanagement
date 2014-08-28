@@ -51,9 +51,6 @@ namespace LeadManagement.Includes.ajax
                         returnValue = LeadManagementHelper.Serialize(leadType.ToArray());
                         break;
                     }
-
-
-
                 case PageAction.GetSuggest:
                     {
                         EndecaUtility.SetConnection(curLoginUser.Website.IdWebsite);
@@ -80,6 +77,11 @@ namespace LeadManagement.Includes.ajax
                         ProcessActionResult actionResult = curLoginUser.ProcessAction(Action, ActionParameters);
                         returnValue = LeadManagementHelper.Serialize(actionResult);
                         break;   
+                    }
+                case PageAction.GetMassEmailStats:
+                    {
+                        returnValue = LeadManagementHelper.Serialize(curLoginUser.GetMassEmailUserStatusDetail(ActionParameters.GetInt("IdCampaign")));
+                        break;
                     }
             }
             if (!Response.IsClientConnected) return;

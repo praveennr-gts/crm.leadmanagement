@@ -526,6 +526,31 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region Mass Email Campaign
+
+        public static List<CampaignStats> GetMassEmailUserStatusDetail(int IdCampaign)
+        {
+            List<CampaignStats> userGroups = new List<CampaignStats>();
+            SqlParameter[] parameters = new SqlParameter[]
+                                            {
+                                                new SqlParameter("@IdCampaign", IdCampaign )
+                                            };
+            try
+            {
+                DataSet users = DbHelperSQL.RunProcedure("usp_CRM_GetCampaignStatsById", parameters, "stats");
+
+                if (users != null)
+                {
+                    userGroups.AddRange(from DataRow record in users.Tables[0].Rows select new CampaignStats(record));
+                }
+
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("CRM Getting MassEmailCampaign Status Details for {0} Error ", IdCampaign), ex));
+            }
+
+            return userGroups;
+        }
         public static int AddMassEmailCampaign(string CampaignName, string IdUser)
         {
             SqlParameter[] parameters = new SqlParameter[]

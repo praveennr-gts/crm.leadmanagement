@@ -39,6 +39,7 @@ namespace Gabriels.CRM.LeadManagement
         public bool Valid { get; set;  }
         public Campaign()
         {
+
         }
 
         public Campaign(DataRow Record)
@@ -64,5 +65,22 @@ namespace Gabriels.CRM.LeadManagement
 
 
         #endregion
+    }
+
+    public class CampaignStats
+    {
+        public int IdContact { get; set; }
+        public int IdLead { get; set; }
+        public string Name { get; set; }
+        public int ValidationStatus { get; set; }
+        public string DisplayValidationStatus { get; set; }
+        public CampaignStats(DataRow Record)
+        {
+            IdContact = (Record.Table.Columns.Contains("IdContact")) ? Convert.ToInt32(Record["IdContact"]) : 0;
+            IdLead = (Record.Table.Columns.Contains("IdLead")) ? Convert.ToInt32(Record["IdLead"]) : 0;
+            Name = (Record.Table.Columns.Contains("Name")) ? Convert.ToString(Record["Name"]) : "";
+            ValidationStatus = (Record.Table.Columns.Contains("ValidationStatus")) ? Convert.ToInt32(Record["ValidationStatus"]) : -999;
+            DisplayValidationStatus = Enum.GetName(typeof (ValidationStatus), ValidationStatus);
+        }
     }
 }

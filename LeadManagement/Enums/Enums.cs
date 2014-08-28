@@ -9,8 +9,9 @@
 
     public enum ValidationStatus
     {   Unread = 0,
-        Read = 1,
-        Unsubscribed = -1
+        Opened = 1,
+        Unsubscribed = -1,
+        Clicked = 10
     }
 
     public enum EventStatus
@@ -137,7 +138,8 @@
         UpdateLaunchStatus,
         DeleteFile,
         AddDeal,
-        UpdateDeal
+        UpdateDeal,
+        GetMassEmailStats
     }
 
     public enum ActivityType

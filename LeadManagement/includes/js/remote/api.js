@@ -17,7 +17,7 @@ define(['config'], function (config) {
     api.getViewCache = function (key) {
         return cache[key];
     };
-    
+
     //deals -----------------------------------------
     api.addDeal = function (formData, callback) {
         var params = $.extend({}, formData);
@@ -32,7 +32,7 @@ define(['config'], function (config) {
         apiRequest("/ajax/dealmanager.aspx", "ViewAll", params, callback);
     };
     //end deals --------------------------------------
-    
+
     //reports
     api.getReports = function (formData, callback) {
         var params = $.extend({}, formData);
@@ -338,6 +338,11 @@ define(['config'], function (config) {
         apiRequest("/ajax/templates.aspx", "DeleteTemplate", params, callback);
     };
     //--end templates--
+    
+    api.getMassEmailStats = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/stats.aspx", "GetMassEmailStats", params, callback);
+    };
     api.getCampaignEmails = function (formData, callback) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/campaigns.aspx", "GetCampaignEmails", params, callback);

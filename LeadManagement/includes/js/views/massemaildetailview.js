@@ -5,41 +5,71 @@
         initialize: function (options) {
             api.setViewCache("activeEmail", null);
             api.setViewCache("totalEmail", null);
-
+            api.setViewCache("id", options.id);
             this.render(options);
         },
 
         render: function (options) {
             //dummy data from api call
-            var dummydata = { EmailSent: [{ IdLead: 21704, Name: "Ameni" }, { IdLead: 35317, Name: "Ashley" }, { IdLead: 68847, Name: "Caroline Clarke" }, { IdLead: 67256, Name: "Chiquita Davis" }, { IdLead: 24519, Name: "Chris Walton" }, { IdLead: 36025, Name: "Elaine Garcia"}], EmailOpened: [{ IdLead: 35317, Name: "Ashley" }, { IdLead: 68847, Name: "Caroline Clarke" }, { IdLead: 67256, Name: "Chiquita Davis"}], EmailClicked: [{ IdLead: 21704, Name: "Ameni" }, { IdLead: 35317, Name: "Ashley" }, { IdLead: 68847, Name: "Caroline Clarke"}], EmailSentValidated: [{ IdLead: 24519, Name: "Chris Walton" }, { IdLead: 36025, Name: "Elaine Garcia"}], EmailSubscribed: [{ IdLead: 21704, Name: "Ameni"}] };
-            var total = dummydata.EmailSent.length;
-            var opened = dummydata.EmailOpened.length;
-            var clicked = dummydata.EmailClicked.length;
-            var validated = dummydata.EmailSentValidated.length;
-            var subscribed = dummydata.EmailSubscribed.length;
-            var data = $.extend({}, options, dummydata, { total: total, opened: opened, clicked: clicked, validated: validated, subscribed: subscribed,
-                wrapped: function () {
-                    return function (text, render) {
-                        var text = render(text);
-                        text = Math.round(text / total * 100) + "%";
-                        return text;
-                    };
-                }
-            });
+            
 
-            api.setViewCache("totalEmail", total);
-            this.$el.html(UIManager.getTemplate({ template: "massemaildetail", data: data }));
-            UIManager.formatView(this);
+            //            var statsdata = {
+            //                EmailSent: [{ IdContact: 1, IdLead: 21704, Name: "Ameni" }, { IdLead: 35317, Name: "Ashley" }, { IdLead: 68847, Name: "Caroline Clarke" }, { IdLead: 67256, Name: "Chiquita Davis" }, { IdLead: 24519, Name: "Chris Walton" }, { IdLead: 36025, Name: "Elaine Garcia"}],
+            //                EmailOpened: [{ IdLead: 35317, Name: "Ashley" }, { IdLead: 68847, Name: "Caroline Clarke" }, { IdLead: 67256, Name: "Chiquita Davis"}],
+            //                EmailClicked: [{ IdLead: 21704, Name: "Ameni" }, { IdLead: 35317, Name: "Ashley" }, { IdLead: 68847, Name: "Caroline Clarke"}],
+            //                EmailSentValidated: [{ IdLead: 24519, Name: "Chris Walton" }, { IdLead: 36025, Name: "Elaine Garcia"}],
+            //                EmailSubscribed: [{ IdLead: 21704, Name: "Ameni"}]
+            //            };
 
-            $(".easy-pie-chart").easyPieChart({
-                lineWidth: 8,
-                size: 90,
-                lineCap: "square",
-                barColor: "#6e97aa",
-                scaleColor: "#6B787F",
-                animate: 600
-            });
+            //            Unread = 0,
+            //            Opened = 1,
+            //            Unsubscribed = -1,
+            //            Clicked = 10
+            api.getMassEmailStats({ IdCampaign: api.getViewCache("id") }, $.proxy(function (result) {
+                //TODO: Question to Brian how do I map them and what is subscribed? i changed to unsubscribed ... 
+                var statsdata = {};
+                statsdata["EmailSent"] = result; //all users
+                statsdata["EmailOpened"] = result.filter(function (item) {
+                    return item.ValidationStatus == 1;
+                });
+                statsdata["EmailClicked"] = result.filter(function (item) {
+                    return item.ValidationStatus == 10;
+                });
+                statsdata["EmailUnsubscribed"] = result.filter(function (item) {
+                    return item.ValidationStatus == -1;
+                });
+                statsdata["EmailSentValidated"] = result.filter(function (item) {
+                    return item.ValidationStatus == 0;
+                });
+                
+                var total = statsdata.EmailSent.length;
+                var opened = statsdata.EmailOpened.length;
+                var clicked = statsdata.EmailClicked.length;
+                var validated = statsdata.EmailSentValidated.length;
+                var unsubscribed = statsdata.EmailUnsubscribed.length;
+                var data = $.extend({}, options, statsdata, { total: total, opened: opened, clicked: clicked, validated: validated, unsubscribed: unsubscribed,
+                    wrapped: function () {
+                        return function (text, render) {
+                            var text = render(text);
+                            text = Math.round(text / total * 100) + "%";
+                            return text;
+                        };
+                    }
+                });
+                console.log(data);
+                api.setViewCache("totalEmail", total);
+                this.$el.html(UIManager.getTemplate({ template: "massemaildetail", data: data }));
+                UIManager.formatView(this);
 
+                $(".easy-pie-chart").easyPieChart({
+                    lineWidth: 8,
+                    size: 90,
+                    lineCap: "square",
+                    barColor: "#6e97aa",
+                    scaleColor: "#6B787F",
+                    animate: 600
+                });
+            }, this));
             return this;
         },
 

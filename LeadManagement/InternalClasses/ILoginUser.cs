@@ -85,6 +85,8 @@ namespace Gabriels.CRM.LeadManagement
 
         List<Campaign> GetMassEmails();
 
+        List<CampaignStats> GetMassEmailUserStatusDetail(int IdCampaign);
+
     }
 
     

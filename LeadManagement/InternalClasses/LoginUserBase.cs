@@ -235,6 +235,11 @@ namespace Gabriels.CRM.LeadManagement
             return CampaignController.GetMassEmailCampaign(IdAccountGroup, IdAccount, this.UserType == UserType.Broker? null : this.IdUser);
         }
 
+        public List<CampaignStats> GetMassEmailUserStatusDetail(int IdCampaign)
+        {
+            return CampaignController.GetMassEmailUserStatusDetail(IdCampaign);
+        }
+
         public List<Showing> GetShowings(string IdListing)
         {
             return ListingController.GetShowings(IdListing);

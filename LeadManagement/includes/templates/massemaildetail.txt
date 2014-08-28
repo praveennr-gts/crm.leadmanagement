@@ -55,7 +55,7 @@
                 <span class="label label-green"><i class="icon-ok"></i></span>
             </div>
             <div class="col-sm-3 action-nav-button">
-                <a class="email-subscribed" data-email="{{subscribed}}">{{#wrapped}}{{subscribed}}{{/wrapped}}<span>Emails Subscribed</span></a>
+                <a class="email-subscribed" data-email="{{unsubscribed}}">{{#wrapped}}{{unsubscribed}}{{/wrapped}}<span>Emails Unubscribed</span></a>
                 <span class="label label-green"><i class="icon-ok"></i></span>
             </div>
         </div>   
@@ -101,11 +101,11 @@
                                 {{/EmailSentValidated}}
                             </div>
                             <div class="row email-subscribed">
-                                {{#EmailSubscribed}}
+                                {{#EmailUnsubscribed}}
                                 <div class="col-sm-3">
                                     <a class="btn-lead-detail" data-id="{{IdLead}}">{{Name}}</a>
                                 </div>
-                                {{/EmailSubscribed}}
+                                {{/EmailUnsubscribed}}
                             </div>
                         </div>
                     </li>

@@ -21,7 +21,6 @@
           <section class="top-bar-section">
             <ul class="right">
               <li><a href="#">My Account</a></li>
-              <li class="has-form"><a href="#" class="small radius button">Sign Out</a></li>
               <li class="has-form"><a class="small radius button btn-save">SAVE</a></li>
             </ul>
           </section>
@@ -104,6 +103,11 @@
             <!-- Main Content -->          
             <div class="large-9 medium-8 columns">
               <div class="main-content">
+                  <div id="promptArea"></div>
+               <%--   <div data-alert class="prompt" >
+                      <div id="message"></div>
+                      <a href="#" class="close">&times;</a>
+                  </div>--%>
                 <form autocomplete="off" id="myForm" method="POST">
                   <div class="tabs-content vertical">
 
@@ -958,8 +962,13 @@
     <script src="js/foundation.min.js"></script>
     <script>
         $(document).foundation();
-
-        $(function () {
+//        RemovePrompt();
+//        function RemovePrompt() {
+//            $(".prompt").hide();
+//            $("#message").html("");
+//        }
+       
+      $(function () {
             //Add billing item each time option/control is selected
             var params = [];
             function addBillingItem(name, type, value, label, pSetup, pMonthly, note) {
@@ -974,7 +983,7 @@
                         };
                 params.push(billingitem);
             }
-
+            $('.prompt').foundation({alert: {speed: 6000}});
             var navTabPnt = 1;
             var totalTabCnt = $(".tab-title").length;
 
@@ -1064,7 +1073,6 @@
                         var unitPrice = parseFloat($(this).data("unit-price"));
                         $(this).data("unit", unit);
                         $(this).data("price-setup", unit * unitPrice);
-                        addBillingItem(this.name, this.type, this.value, $(this).data("label"), $(this).data("price-setup"), $(this).data("price-monthly"), "");
                     }
                     break;
                 default:
@@ -1072,16 +1080,16 @@
                 }
 
                 $("input[data-type='unit']").each(function () {
-                    total += $(this).data("unit") * $(this).data('unit-price');
-                   
+                   total += $(this).data("unit") * $(this).data('unit-price');
+                   addBillingItem(this.name, this.type, this.value, $(this).data("label"), $(this).data("price-setup"), $(this).data("price-monthly"), "");
                 });
 
                 $("select").each(function () {
                     if ($(this).data("type") == "fixed") {
                         var selOpt = $(this).find('option:selected');
-                        if(selOpt.get(0).index>0) {
+                        if(selOpt.get(0).index > 0) {
                             addBillingItem(this.name, this.type, this.value, selOpt.data("label"), selOpt.data("price-setup"), selOpt.data("price-monthly"), "");
-                    }
+                        }
                         total += selOpt.data("price-setup");
                         monthly += selOpt.data("price-monthly");
                     }
@@ -1089,15 +1097,6 @@
 
 
                 $("input:checked").each(function () {
-//                    console.log(this.name);
-//                    console.log(this.value);
-//                    console.log(this.type);
-//                    console.log($(this).data("type"));
-//                    console.log($(this).data("unit-price"));
-//                    console.log($(this).data("unit"));
-//                    console.log($(this).data("price-setup"));
-//                    console.log($(this).data("price-monthly"));
-
                     if ($(this).data("type") == "fixed") {
 
                         total += $(this).data("price-setup");
@@ -1120,16 +1119,23 @@
                     url: "ajax/billing.aspx",
                     method: "POST",
                     dataType: "json",
-                    data: { "params": JSON.stringify(params)}
-                }).success(function (result) {
-                  if(result.Status) {
-                      //window.location.reload();
-                  }
-
-                }).error(function (err, ajaxOptions, thrownError) {
-                    //
-                }).complete(function () {
-                    //
+                    data: { "params": JSON.stringify(params) }
+                }).success(function(result) {
+                    var alertBox = '<div data-alert class="alert-box success radius">Success Save Billing Items. <a href="#" class="close">&times;</a></div>';
+                    $("#promptArea").html("");
+                    $("#promptArea").append(alertBox).foundation("alert", // libraries -- if it's undefined or "reflow" it will loop on all libs
+                                                                undefined, // method -- if it's undefined it will call init
+                                                                {speed: "slow", animation: "slideUp", callback: function() {}}).show();
+                    
+                }).error(function(err, ajaxOptions, thrownError) {
+//                     $("#message").html("Error.");
+//                     $(".prompt").removeClass("alert-box success radius").addClass("alert-box alert round").show();
+//                     setTimeout("RemovePrompt();", 3000);
+                    var alertBox = '<div data-alert class="alert-box alert round">Error <a href="#" class="close">&times;</a></div>';
+                    $("#promptArea").html("");
+                    $("#promptArea").append(alertBox).foundation("alert", // libraries -- if it's undefined or "reflow" it will loop on all libs
+                                                                undefined, // method -- if it's undefined it will call init
+                                                                {speed: "slow", animation: "slideUp", callback: function() {}}).show();
                 });
                 //end of ajax call
             });
@@ -1141,6 +1147,7 @@
             //serializing form
             
             var initialized = <%=JSBillingItems %>;
+          console.log(initialized);
             $.each(initialized, function(ind, ele) {
                 var type = ele.FieldName.split('_')[0];
                 switch(type) {
@@ -1150,12 +1157,16 @@
                     {
                         var input = $("form").find("input[name='" + ele.FieldName + "']");
                         $.each(input, function(ind, c) {
+                            
                             $(c).data("label", ele.FieldLabel);
                             $(c).data("price-setup", ele.FieldSetup);
                             $(c).data("price-monthly", ele.FieldMonthly);
-                            if(type!="txt") {
-                                 $(c).prop("checked", true);
+                            if(type !="txt") {
+                                 if(ele.FieldValue==c.value) {
+                                    $(c).prop("checked", true); 
+                                 }
                             } else {
+                                console.log(ele.FieldValue);
                                 c.value = ele.FieldValue;
                             }
                             $(c).trigger("change");
