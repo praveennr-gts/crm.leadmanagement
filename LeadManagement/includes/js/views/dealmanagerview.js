@@ -284,10 +284,7 @@
                 }
             );
 
-            if (dealInfo[0].DealSide !== null) {
-                checkType(dealInfo[0].DealSide);
-            }
-
+            checkType(dealInfo[0].DealSide);
             modal.find(".overlay").addClass("oncover");
             modal.find("input[name=Commission]").val("");
             modal.find(".ranged-slider-ui.commission-slide").slider("option", "value", 0);
@@ -400,6 +397,7 @@
         checkType: function (val) {
             switch (val) {
                 case "List":
+                case null:
                     $(".agents").hide();
                     $(".list-agent").show();
                     break;
