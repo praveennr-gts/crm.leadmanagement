@@ -57,7 +57,7 @@
                     { "data": "IdListing", "width": "80px" }
                 ],
                 "columnDefs": [
-                    { "orderable": false, "targets": [1, 2, 3, 4, 5] },
+                    { "orderable": false, "targets": [5] },
                     { "className": "center", "targets": [5] }
                 ],
                 "rowCallback": function (nRow, aData) {
