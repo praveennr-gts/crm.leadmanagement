@@ -367,9 +367,22 @@ namespace Gabriels.CRM.LeadManagement
                                             string EndDate,
                                             int IdContactShowingAgent,
                                             int IdShowingStatusOption,
-                                            string Note)
+                                            string Note,
+                                            string Thumbnail,
+                                            string Title)
         {
             SqlParameter[] parameters = new SqlParameter[]
+                                            {
+                                                new SqlParameter("@IdRecord", IdListing),
+                                                new SqlParameter("@PropertyThumbnail", Thumbnail),
+                                                new SqlParameter("@Title", Title )
+                                            };
+            try
+            {
+                int rowsAffected = 0;
+                DbHelperSQL.RunProcedure("usp_Utility_AppendRecordLookup", parameters, out rowsAffected);
+                
+                parameters = new SqlParameter[]
                                             {
                                                 new SqlParameter("@IdListing", IdListing),
                                                 new SqlParameter("@StartDate ", StartDate ),
@@ -378,16 +391,17 @@ namespace Gabriels.CRM.LeadManagement
                                                 new SqlParameter("@IdShowingStatusOption ", IdShowingStatusOption ),
                                                 new SqlParameter("@Note", Note)
                                             };
-            try
-            {
-                int rowsAffected = 0;
+                
+                rowsAffected = 0;
                 DbHelperSQL.RunProcedure("usp_Listing_CreateShowingEvent", parameters, out rowsAffected);
                 return (rowsAffected > 0);
+
             }
             catch (Exception ex)
             {
                 ExceptionLogger.LogException(new CRMException(String.Format("CreateShowingEvent idlisting {0}", IdListing), ex));
             }
+            
             return false;
         }
         public static List<Showing> GetShowings(string IdListing)

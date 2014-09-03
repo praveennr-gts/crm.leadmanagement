@@ -30,8 +30,12 @@
                                                     { Value: 8, Key: "Follow-up - See Note" }
                                                 ];
 
-    showingManager.render = function (parentNode, idlisting) {
-        showingManager.IdListing = idlisting;
+    showingManager.render = function (parentNode, listingData) {
+
+        showingManager.IdListing = listingData.IdListing;
+        showingManager.Thumbnail = listingData.Thumbnail;
+        showingManager.ListingTitle = listingData.Title;
+        
         UIManager.loadModal('modal-showing-instruct',
             { DisplayEntryInstructions: showingManager.DisplayEntryInstructions,
                 DisplayShowingInstructions: showingManager.DisplayShowingInstructions
@@ -115,7 +119,8 @@
             if (formData.Company != "") {
                 extraInfo = [{ "othername": "company", "othervalue": formData.Company, "control": "other"}];
             }
-            formData = $.extend(formData, { idListing: showingManager.IdListing, startDate: formData.date + " " + formData.startTime, endDate: formData.date + " " + formData.endTime, "extraInfo": JSON.stringify(extraInfo) });
+            formData = $.extend(formData, { idListing: showingManager.IdListing, thumbnail: showingManager.Thumbnail, title: showingManager.ListingTitle, startDate: formData.date + " " + formData.startTime, endDate: formData.date + " " + formData.endTime, "extraInfo": JSON.stringify(extraInfo) });
+            console.log(formData);
             api.addShowing(formData, function (result) {
                 modalComplete(result);
                 showingManager.renderShowings($("#Showings"));

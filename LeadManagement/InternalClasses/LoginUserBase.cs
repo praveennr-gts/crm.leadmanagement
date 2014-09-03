@@ -855,7 +855,7 @@ namespace Gabriels.CRM.LeadManagement
                     #region AddShowing
                     case PageAction.AddShowing:
                         int idContact = Parameters.GetInt("agentName");
-                        if(idContact ==-1)
+                        if(idContact == -1)
                         {
                             //create a new contact first and pass the id of a new contact 
                             idContact = ContactController.AddContact(0, IdAccount, IdAccountGroup, Parameters.GetString("Name"),
@@ -870,7 +870,9 @@ namespace Gabriels.CRM.LeadManagement
                                                                 Parameters.GetString("endDate"),
                                                                 idContact,
                                                                 Parameters.GetInt("status"),
-                                                                Parameters.GetString("note"));
+                                                                Parameters.GetString("note"),
+                                                                Parameters.GetString("thumbnail"),
+                                                                Parameters.GetString("title"));
                         }
                         else
                             status = false;

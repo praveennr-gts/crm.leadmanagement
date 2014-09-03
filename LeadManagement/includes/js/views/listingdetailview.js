@@ -24,7 +24,8 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/showing-mana
                 var file = new protectedUpload({ IdSource: api.getViewCache("idListing"), IdFileType: FileTypeEnum.LISTING, "displayFilesEle": $("#dataListing").find("#Docs") });
                 api.setViewCache("file", file);
                 api.getViewCache("file").getFiles();
-                showingManager.render($("#dataListing"), api.getViewCache("idListing"));
+                var listingData = { IdListing: api.getViewCache("idListing"), Thumbnail: listingResult.PropertyThumbnail, Title: listingResult.AddressDisplay };
+                showingManager.render($("#dataListing"), listingData);
                 api.setViewCache("addressDisplay", listingResult.AddressDisplay);
             });
 
