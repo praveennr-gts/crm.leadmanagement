@@ -35,7 +35,8 @@
         showingManager.IdListing = listingData.IdListing;
         showingManager.Thumbnail = listingData.Thumbnail;
         showingManager.ListingTitle = listingData.Title;
-        
+        showingManager.IdAgents = listingData.IdAgents;
+        showingManager.ListingAgentEmail = listingData.ListingAgentEmail;
         UIManager.loadModal('modal-showing-instruct',
             { DisplayEntryInstructions: showingManager.DisplayEntryInstructions,
                 DisplayShowingInstructions: showingManager.DisplayShowingInstructions
@@ -119,8 +120,9 @@
             if (formData.Company != "") {
                 extraInfo = [{ "othername": "company", "othervalue": formData.Company, "control": "other"}];
             }
-            formData = $.extend(formData, { idListing: showingManager.IdListing, thumbnail: showingManager.Thumbnail, title: showingManager.ListingTitle, startDate: formData.date + " " + formData.startTime, endDate: formData.date + " " + formData.endTime, "extraInfo": JSON.stringify(extraInfo) });
+            formData = $.extend(formData, { idListing: showingManager.IdListing, thumbnail: showingManager.Thumbnail, title: showingManager.ListingTitle, listingAgentEmail: showingManager.ListingAgentEmail, startDate: formData.date + " " + formData.startTime, endDate: formData.date + " " + formData.endTime, "extraInfo": JSON.stringify(extraInfo) });
             console.log(formData);
+            console.log(showingManager.ListingAgentEmail);
             api.addShowing(formData, function (result) {
                 modalComplete(result);
                 showingManager.renderShowings($("#Showings"));

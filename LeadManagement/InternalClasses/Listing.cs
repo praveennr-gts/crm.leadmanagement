@@ -134,6 +134,17 @@ namespace Gabriels.CRM.LeadManagement
             }
             set { }
         }
+        public string AgentDirectoryEmails
+        {
+            get
+            {
+                string name = ((!_EneListing.ContainsKey("AgentDirectoryEmails")) ? "" : Convert.ToString(_EneListing["AgentDirectoryEmails"]));
+                return name;
+                //return (!name.Contains("^")) ? name : name.Split('^')[0];
+            }
+            set { }
+        }
+        
         public string AdvertiserName
         {
             get

@@ -42,6 +42,7 @@ namespace Gabriels.CRM.LeadManagement
                                                                      "IdBroker",
                                                                      "IdAgents",
                                                                      "AgentDirectoryNames",
+                                                                     "AgentDirectoryEmails",
                                                                      "AdvertiserName",
                                                                      "IdMLS",
                                                                      "Price",
@@ -369,7 +370,8 @@ namespace Gabriels.CRM.LeadManagement
                                             int IdShowingStatusOption,
                                             string Note,
                                             string Thumbnail,
-                                            string Title)
+                                            string Title,
+                                            string ListingAgentEmail)
         {
             SqlParameter[] parameters = new SqlParameter[]
                                             {
@@ -389,7 +391,8 @@ namespace Gabriels.CRM.LeadManagement
                                                 new SqlParameter("@EndDate ", EndDate ),
                                                 new SqlParameter("@IdContactShowingAgent ", IdContactShowingAgent ),
                                                 new SqlParameter("@IdShowingStatusOption ", IdShowingStatusOption ),
-                                                new SqlParameter("@Note", Note)
+                                                new SqlParameter("@Note", Note),
+                                                new SqlParameter("@ListingAgentEmail", ListingAgentEmail) 
                                             };
                 
                 rowsAffected = 0;
