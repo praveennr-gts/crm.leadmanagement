@@ -14,7 +14,7 @@
                             <div class="row">
                                 <div class="col-sm-8">
                                     <div class="form-group">
-                                        <input type="text" name="address" class="address validate[required]" data-prompt-position="topLeft" />
+                                        <input type="text" name="address" class="address addrgroup validate[groupRequired[addrgroup]]" data-prompt-position="topLeft" />
                                         <input type="hidden" name="IdListing" />
                                     </div>
                                 </div>
@@ -40,7 +40,7 @@
                         <div class="col-lg-12">
                             <div class="form-group">
                                 <label>Address:</label>
-                                <input type="text" name="DisplayAddress" class="validate[required]" data-prompt-position="topLeft" />
+                                <input type="text" name="DisplayAddress" class="addrgroup validate[groupRequired[addrgroup]]" data-prompt-position="topLeft" />
                             </div>
                        </div>
                        <div class="col-lg-6">
