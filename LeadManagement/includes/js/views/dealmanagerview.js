@@ -52,9 +52,9 @@
                     { "data": "DisplayAddress" },
                     { "data": "DealSide", "width": "80px" },
                     { "data": null },
-                    { "data": "DateCreated", "width": "220px" },
+                    { "data": "DateCreated" },
                     { "data": "ContractPrice" },
-                    { "data": "IdListing", "width": "80px" }
+                    { "data": "IdDeal", "width": "80px" }
                 ],
                 "columnDefs": [
                     { "orderable": false, "targets": [5] },
@@ -68,7 +68,7 @@
                     else agents = agents.join(", ");
                     $('td:eq(2)', nRow).html(agents);
                     $('td:eq(4)', nRow).html(formatMoney(aData.ContractPrice, 0, "", ",", "$")); //format with no decimal digits
-                    var actionhtml = "<button class='tip btn btn-blue commission' title='Commission' data-id='" + aData.IdListing + "'><i class='icon-edit'></i></button>";
+                    var actionhtml = "<button class='tip btn btn-blue commission' title='Commission' data-id='" + aData.IdDeal + "'><i class='icon-edit'></i></button>";
                     $('td:eq(5)', nRow).html(actionhtml);
                     $(nRow).find(".tip").tooltip("destroy").tooltip();
                 },
@@ -184,6 +184,7 @@
                     }
                 }
             });
+
             $("body").on("focusin", "input[name='ContractPrice']", function () {
                 $(this).val($(this).val().replace(/\D/g, ''));
             });
@@ -264,7 +265,7 @@
             var checkType = $.proxy(this.checkType, this);
             var id = $(e.currentTarget).data("id");
             var dealInfo = $.grep(api.getViewCache("dealsLookup"), function (deal) {
-                return deal.IdListing == id;
+                return deal.IdDeal == id;
             });
             //console.log(dealInfo[0]);
             var modal = UIManager.getModal(
@@ -414,7 +415,7 @@
         addDeal: function () {
             var modal = UIManager.getModal(
                 'modal-add-deal',
-                { DisplayAddress: "", address:"", IdListing:"", ListingPrice:"", MLSId:"", idlead: "", contractprice: "", datecreated: "" },
+                { DisplayAddress: "", address: "", IdListing: "", ListingPrice: "", MLSId: "", idlead: "", ContractPrice: "", datecreated: "" },
                 function (formData, modalComplete) {
                     //console.log(formData);
                     api.addDeal(formData, function (data) {

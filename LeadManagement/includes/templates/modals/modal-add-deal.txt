@@ -77,7 +77,7 @@
                         <div class="col-lg-6">
                             <div class="form-group">
                                 <label>Contract Price: ($)</label>
-                                <input type="text" name="contractprice" class="validate[required]" data-prompt-position="topLeft" />
+                                <input type="text" name="ContractPrice" class="validate[required]" data-prompt-position="topLeft" />
                             </div>
                         </div>
                         <div class="col-lg-6">

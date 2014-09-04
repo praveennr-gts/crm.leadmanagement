@@ -170,6 +170,13 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
                 $(".search-listing").find(".form-group").empty().end().hide();
                 $(".add-listing").show();
             });
+
+            $("body").on("focusin", "input[name='ContractPrice']", function () {
+                $(this).val($(this).val().replace(/\D/g, ''));
+            });
+            $("body").on("focusout", "input[name='ContractPrice']", function () {
+                $(this).val(formatMoney($(this).val(), 0, ""));
+            });
             //End of Add Deal Modal UI
 
             return this;
@@ -697,7 +704,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
         addDeal: function () {
             var modal = UIManager.getModal(
                 'modal-add-deal',
-                { DisplayAddress: "", idlead: api.getViewCache("idLead"), contractprice: "", datecreated: "", address: "" },
+                { DisplayAddress: "", idlead: api.getViewCache("idLead"), ContractPrice: "", datecreated: "", address: "" },
                 function (formData, modalComplete) {
                     //console.log(formData);
                     api.addDeal(formData, function (data) {
