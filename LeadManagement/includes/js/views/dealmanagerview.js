@@ -414,7 +414,7 @@
         addDeal: function () {
             var modal = UIManager.getModal(
                 'modal-add-deal',
-                { DisplayAddress: "", idlead: "", contractprice: "", datecreated: "" },
+                { DisplayAddress: "", address:"", IdListing:"", ListingPrice:"", MLSId:"", idlead: "", contractprice: "", datecreated: "" },
                 function (formData, modalComplete) {
                     //console.log(formData);
                     api.addDeal(formData, function (data) {
