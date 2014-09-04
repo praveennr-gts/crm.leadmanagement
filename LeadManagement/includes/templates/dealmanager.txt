@@ -69,9 +69,12 @@
                 <thead class="show-browser">
                     <tr>
                         <th>
+                            <div>Lead</div>
+                        </th>
+                        <th>
                             <div>Listing</div>
                         </th>
-						<th>
+                        <th>
                             <div>Side</div>
                         </th>
                         <th>
@@ -81,12 +84,12 @@
                             <div>Closing Date</div>
                         </th>
                         <th>
-                            <div>Contract Price</div>
+                            <div>Contract</div>
                         </th>
                         <th>
                             <div>Action</div>
                         </th>
-                     </tr>
+                    </tr>
                 </thead>
                 {{/isMobile}}
                 <tbody></tbody>

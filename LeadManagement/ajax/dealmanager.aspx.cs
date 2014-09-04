@@ -37,7 +37,9 @@ namespace LeadManagement.ajax
                                    LeadManagementHelper.AgentLookupById(curLoginUser.Agents, d.IdAgentList);
                                 d.NameAgentList = agentInfo.AgentName;
                             }
-                            
+                            Lead lead = curLoginUser.GetLead(d.IdLead);
+                            d.LeadName = lead.Name;
+
                         }
 
                         returnValue = LeadManagementHelper.Serialize(deals);

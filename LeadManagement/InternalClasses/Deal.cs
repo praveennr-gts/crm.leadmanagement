@@ -12,6 +12,7 @@ namespace Gabriels.CRM.LeadManagement
        public int IdLead { get; set; }
        public int IdAccount { get; set; }
        public int IdAccountGroup { get; set; }
+       public string LeadName { get; set; }
        public double ListingPrice { get; set; }
        public string DisplayAddress { get; set; }
        public string IdListing { get; set; }

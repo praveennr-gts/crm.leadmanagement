@@ -49,6 +49,7 @@
                     });
                 },
                 "columns": [
+                    { "data": "LeadName" },
                     { "data": "DisplayAddress" },
                     { "data": "DealSide", "width": "80px" },
                     { "data": null },
@@ -57,8 +58,8 @@
                     { "data": "IdDeal", "width": "80px" }
                 ],
                 "columnDefs": [
-                    { "orderable": false, "targets": [5] },
-                    { "className": "center", "targets": [5] }
+                    { "orderable": false, "targets": [6] },
+                    { "className": "center", "targets": [6] }
                 ],
                 "rowCallback": function (nRow, aData) {
                     var agents = [];
@@ -66,10 +67,10 @@
                     if (aData.NameAgentBuy !== "") agents.push(aData.NameAgentBuy);
                     if (agents.length == 0) agents = "";
                     else agents = agents.join(", ");
-                    $('td:eq(2)', nRow).html(agents);
-                    $('td:eq(4)', nRow).html(formatMoney(aData.ContractPrice, 0, "", ",", "$")); //format with no decimal digits
+                    $('td:eq(3)', nRow).html(agents);
+                    $('td:eq(5)', nRow).html(formatMoney(aData.ContractPrice, 0, "", ",", "$")); //format with no decimal digits
                     var actionhtml = "<button class='tip btn btn-blue commission' title='Commission' data-id='" + aData.IdDeal + "'><i class='icon-edit'></i></button>";
-                    $('td:eq(5)', nRow).html(actionhtml);
+                    $('td:eq(6)', nRow).html(actionhtml);
                     $(nRow).find(".tip").tooltip("destroy").tooltip();
                 },
                 "footerCallback": function (thead, data, start, end, display) {
@@ -116,7 +117,7 @@
             });
 
             $("#tableFilter").on('keyup change', 'input', function () {
-                oTable.column(0).search(this.value).draw();
+                oTable.column(1).search(this.value).draw();
             });
 
             // Add Commission Modal UI
