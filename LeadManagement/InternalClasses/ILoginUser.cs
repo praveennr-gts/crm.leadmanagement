@@ -43,7 +43,7 @@ namespace Gabriels.CRM.LeadManagement
 
         List<Template> GetTemplates(int Type = (int)EmailTemplateType.Customized);
         Template GetTemplate(int ID);
-
+        Template GetNotificationTemplate(int IdNotificationType);
         List<Listing> GetFilteredListings(ActionParams Parameters);
 
         Lead GetLead(int IdLead);
@@ -87,6 +87,7 @@ namespace Gabriels.CRM.LeadManagement
 
         List<CampaignStats> GetMassEmailUserStatusDetail(int IdCampaign);
 
+        List<Listing> GetOpenHouseListings();
     }
 
     

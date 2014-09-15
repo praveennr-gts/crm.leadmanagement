@@ -322,15 +322,19 @@ namespace Gabriels.CRM.LeadManagement
             Dictionary<string, object> renderData = new Dictionary<string, object>();
             renderData.Add("Message", userSignUpData);
 
-            string message = Nustache.Core.Render.FileToString(
-                System.Web.HttpContext.Current.Server.MapPath("~/InternalTemplates/SignUpConfirmation.nustache"),
-                renderData);
+            // 0 For Reassign, 1 for Sign Up, 2 for Password Reset, 3 for Support
+            int idNotificationType = (IsSignUp) ? 1 : 2;
+
+
+            Template dbtemplate = TemplateController.GetNotificationTemplate(idNotificationType);
+            string message =
+                Nustache.Core.Render.StringToString(dbtemplate.Body, renderData);
 
 
             try
             {
                 SmtpClient smtpClient = MailUtility.GetSmtpClient(BaseConfiguration.SmtpPort, BaseConfiguration.SmtpHost);
-                MailMessage mailMessage = MailUtility.GetMailMessage("leadmanagement@gabriels.net", UserEmail, BaseConfiguration.SmtpSenderEmail, (IsSignUp)? "Registration Confirmation" : "Password Reset" , message,
+                MailMessage mailMessage = MailUtility.GetMailMessage("leadmanagement@gabriels.net", UserEmail, BaseConfiguration.SmtpSenderEmail, dbtemplate.Subject , message,
                     Username, LocalTestEmail: BaseConfiguration.LocalTestEmail);
 
                 smtpClient.Send(mailMessage);

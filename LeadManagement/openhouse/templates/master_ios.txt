@@ -1,0 +1,37 @@
+{{#curUser}}
+<div class="main-content" id="mainContentView">
+    
+</div>
+
+<div style="height:50px;"></div>
+
+<nav class="navbar navbar-default navbar-fixed-bottom navbar-inverse" role="navigation" id="ios-footer">
+    <div>
+        <div class="btn-group btn-group-justified">
+            <a class="btn btn-default link" data-ref="dashboard">
+                <i class="icon-dashboard icon-2x"></i> Dashboard
+            </a>
+            <a class="btn btn-default link" data-ref="leadmanager">
+                <i class="icon-user icon-2x"></i> Leads
+            </a>
+            <a class="btn btn-default link" data-ref="listingmanager">
+                <i class="icon-home icon-2x"></i> Listings
+            </a>
+            <a class="btn btn-default" id="Profile" data-ref="">
+                <i class="icon-user icon-2x"></i> My Profile
+            </a>
+            <a class="btn btn-default" id="Logout" data-ref="">
+                <i class="icon-off icon-2x"></i> Logout</span>
+            </a>
+        </div>
+    </div>
+</nav>
+
+{{/curUser}}
+
+{{^curUser}}
+<div class="container" id="mainContentView">
+    
+</div>
+{{/curUser}}
+

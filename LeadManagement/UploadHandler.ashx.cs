@@ -161,15 +161,20 @@ namespace LeadManagement
                 {
                     Dictionary<string, object> renderData = new Dictionary<string, object>();
                     renderData.Add("Feedback", true);
+                    renderData.Add("User", CurLoginUser.IdUser);
+                    renderData.Add("Email",  CurLoginUser.Email);
                     renderData.Add("Comments", Context.Request["comments"]);
                     renderData.Add("UploadedFile", uploadedFileUrl);
+                    
+                   
+                     //0 For Reassign, 1/2 for Sign Up/Register, 3 for Support
+                    Template dbtemplate = TemplateController.GetNotificationTemplate(3);
                     string message =
-                            Nustache.Core.Render.FileToString(
-                                System.Web.HttpContext.Current.Server.MapPath("~/InternalTemplates/" + SUPPORT_TEMPLATE),
-                                renderData);
-                    SmtpClient smtpClient = MailUtility.GetSmtpClient(BaseConfiguration.SmtpPort, BaseConfiguration.SmtpHost);
-                    MailMessage mailMessage = MailUtility.GetMailMessage("leadmanagement@gabriels.net", BaseConfiguration.GTSSupportEmail, BaseConfiguration.SmtpSenderEmail, String.Format("CMA Support - User:{0} - Email:{1} Comments", CurLoginUser.IdUser, CurLoginUser.Email), message);
-                    smtpClient.Send(mailMessage);
+                    Nustache.Core.Render.StringToString(dbtemplate.Body, renderData);
+
+                        SmtpClient smtpClient = MailUtility.GetSmtpClient(BaseConfiguration.SmtpPort, BaseConfiguration.SmtpHost);
+                        MailMessage mailMessage = MailUtility.GetMailMessage("leadmanagement@gabriels.net", BaseConfiguration.GTSSupportEmail, BaseConfiguration.SmtpSenderEmail,dbtemplate.Subject , message);
+                        smtpClient.Send(mailMessage);
                 }
                 catch (Exception ex)
                 {

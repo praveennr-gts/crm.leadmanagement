@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Data.SqlClient;
 using System.Diagnostics;
 using System.Linq;
 using System.Net;
@@ -242,7 +243,7 @@ namespace LeadManagement.Includes.ajax
                         break;
                     }
                 #endregion
-                #region Reassign, Update, Delete
+                #region Reassign, Update, Delete, Create, Import Lead
                 case PageAction.ReassignLead:
                 case PageAction.Update:
                 case PageAction.DeleteLead:
@@ -273,11 +274,15 @@ namespace LeadManagement.Includes.ajax
                     }
                 case PageAction.CreateLead:
                 case PageAction.ImportLead:
+                case PageAction.CreateOpenHouseLead:
+                case PageAction.CreateOpenHouseLeadListings:
                     {
                         ProcessActionResult actionResult = curLoginUser.ProcessAction(Action, ActionParameters);
                         returnValue = LeadManagementHelper.Serialize(actionResult);
                         break;
                     }
+                
+
                 #endregion
                 #region ViewAllPortfolioUsers
                 case PageAction.ViewAllPortfolioUsers:
@@ -342,7 +347,6 @@ namespace LeadManagement.Includes.ajax
                     }
 
                     #endregion
-                
                 #region LeadRouting
                 case PageAction.GetLeadRouting:
                     if (curLoginUser.UserType == UserType.Agent)
@@ -397,16 +401,18 @@ namespace LeadManagement.Includes.ajax
                                                             {"Comments", Comments }
                                                         };
 
+
+            //0 For Reassign, 1/2 for Sign Up/Register, 3 for Support
+            Template dbtemplate = curLoginUser.GetNotificationTemplate(0);
             string message =
-                           Nustache.Core.Render.FileToString(
-                               System.Web.HttpContext.Current.Server.MapPath("~/InternalTemplates/ReassingNotificationTemplate.nustatche"),
-                               renderData);
+                Nustache.Core.Render.StringToString(dbtemplate.Body, renderData);
             try
             {
-                SmtpClient smtpClient = MailUtility.GetSmtpClient(BaseConfiguration.SmtpPort, BaseConfiguration.SmtpHost);
-                MailMessage mailMessage = MailUtility.GetMailMessage("leadmanagement@gabriels.net", Agent.Email, BaseConfiguration.SmtpSenderEmail, "New Lead Notification", message,
-                    Agent.AgentName, LocalTestEmail: BaseConfiguration.LocalTestEmail);
-                smtpClient.Send(mailMessage);
+                    SmtpClient smtpClient = MailUtility.GetSmtpClient(BaseConfiguration.SmtpPort, BaseConfiguration.SmtpHost);
+                    MailMessage mailMessage = MailUtility.GetMailMessage("leadmanagement@gabriels.net", Agent.Email, BaseConfiguration.SmtpSenderEmail, dbtemplate.Subject, message,
+                        Agent.AgentName, LocalTestEmail: BaseConfiguration.LocalTestEmail);
+                    smtpClient.Send(mailMessage);
+               
             }
             catch (Exception ex)
             {
@@ -414,4 +420,5 @@ namespace LeadManagement.Includes.ajax
             }
         }
     }
+
 }

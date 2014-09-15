@@ -1,0 +1,355 @@
+﻿define(["mustache", "api", "config"], function (Mustache, api, config) {
+    var tplBaseUrl = config.tplBaseUrl;
+    var isMobile = config.isMobile;
+    var UIManager = {};
+    var navHistory = [];
+    var notificationData = {};
+
+    UIManager.formatView = function (view) {
+        view.$(".uniform").uniform();
+        view.$(".chzn-select").select2();
+        view.$('.icheck').iCheck({
+            checkboxClass: 'icheckbox_flat-aero',
+            radioClass: 'iradio_flat-aero'
+        });
+        view.$(".editable").editable();
+    };
+
+    UIManager.setNotification = function (notification) {
+        notificationData = notification;
+        $(".leads").find(".badge").text(notificationData.Count);
+        if (+($(".leads").find(".badge").text()) > 0) {
+            $("#Leads").addClass("new-alert");
+        } else { $("#Leads").removeClass("new-alert"); }
+    };
+
+    UIManager.setupNavbar = function (view, name) {
+        $("#Logout").on("click", function () {
+            api.logoutUser(function (result) {
+                if (result.success) {
+                    UIManager.navigateTo("Home");
+                    navHistory = [];
+                } else {
+                    Growl.error({
+                        title: "Logot Error",
+                        text: "User Logout failed. Please retry."
+                    });
+                }
+            });
+        });
+
+        $("#Support").on("click", function () {
+            var modal = UIManager.loadModal(
+                'modal-support',
+                {},
+                { comments: "" },
+                function (formData, modalComplete) {
+                    var filedata = new FormData(); 
+
+                    var files = $('input[type=file]')[0].files;
+                    $.each(files, function (key, value) {
+                        filedata.append(key, value);
+                    });
+                    api.sendFeedback(formData.comments, filedata, function (data) {
+                        modalComplete(data);
+                    });
+                });
+            modal.modal("show");
+
+            modal.off(".fileUpload");
+
+            modal.on("change.fileUpload", "input[type='file']", function (e) {
+
+                var types = ['image/jpeg', 'image/jpg', 'image/gif', 'image/png', 'image/bmp'];
+                $.each(e.target.files, function (key, value) {
+                    if ($.inArray(value.type, types) == -1) {
+                        modal.find(".error").html("* Only image/jpeg, image/jpg, image/gif, image/bmp files are allowed").show();
+                        $("input[type = 'file']").val("");
+                        $.uniform.update();
+                    } else {
+                        modal.find(".error").hide();
+                    }
+                });
+            });
+
+        });
+
+        $("#Profile").on("click", function () {
+            api.getUserDetail(function (result) {
+                var modal = UIManager.loadModal(
+                    'modal-profile',
+                    result,
+                    { password: "" },
+                    function (formData, modalComplete) {
+                        if ($("#txtPassword").val().length > 0 && $("#txtPassword").val().length < 7) {
+                            $("#txtPassword").validationEngine('showPrompt', '* Min 7 characters', 'load');
+                            return;
+                        }
+                        api.updateProfile(formData, function (data) {
+                            modalComplete(data);
+                        });
+                    });
+                modal.modal("show");
+            });
+        });
+
+
+       
+
+        if (isMobile)
+            view.$(".show-browser").remove();
+        else
+            view.$(".show-mobile").remove();
+
+        $(".primary-sidebar ul li a").each(function () {
+            if (name == ($(this).data("ref") + "view")) {
+                $(this).parents("li").addClass("active");
+                var sublist = $(this).closest("ul");
+                if (sublist.attr("id") == "Campaigns") sublist.removeClass("collapse").addClass("in");
+            }
+        });
+
+        $("#ios-footer .btn-group a.link").each(function () {
+            if (name == ($(this).data("ref") + "view")) $(this).addClass("active");
+        });
+
+        UIManager.subview = view;
+    };
+
+    UIManager.masterView = null;
+    UIManager.subview = null;
+
+    UIManager.navigateTo = function (view, params, newWindow) {
+
+        params = params || {};
+        //first make sure to remove all temp values cashed for view
+        api.resetViewCache();
+        if (isMobile) {
+            view = view + "view";
+            // required for mobile, as it is case sensitive.
+            view = view.toLowerCase();
+            var options;
+
+            var platform = (device.platform || "android").toLowerCase();
+
+            if (UIManager.masterView) {
+                UIManager.subview.remove();
+                options = $.extend({ view: view, curUser: api.getUserName(), isMobile: true, platform: platform }, params);
+                UIManager.masterView.render(options);
+                navHistory.push(options);
+            }
+            else {
+                require(["./views/masterview"], function (View) {
+                    options = { view: view, isMobile: true, platform: platform };
+                    UIManager.masterView = new View(options);
+                });
+            }
+        } else {
+            var url = "/" + view;
+
+            if ("id" in params)
+                url = "/" + view + "/" + params.id;                
+            else if ("status" in params)
+                url = "/" + view + "#" + params.status;
+
+            window.open(url, (newWindow) ? "_blank" : "_self");
+        }
+    };
+
+    UIManager.navigateBack = function () {
+        if (navHistory.length > 1) {
+            var options = navHistory[navHistory.length - 2];
+
+            if (options.view != "home") {
+                navHistory.pop();
+                UIManager.subview.remove();
+                UIManager.masterView.render(options);
+            }
+        }
+    };
+
+    UIManager.openExternalUrl = function (url) {
+        if (!isMobile) window.open(url, '_blank');
+    };
+
+    UIManager.resizeTables = function (target, arr) {
+
+        for (var i = 0; i < arr.length; i++) {
+            //target.fnSetColumnVis(arr[i], ($(window).width() > 767));
+            target.column(arr[i]).visible($(window).width() > 767).draw();
+        }
+
+    };
+
+    UIManager.getTemplate = function (params) {
+        return getTemplateAjax(params);
+    };
+
+    var modals = {};
+
+
+    // Load existing modals
+    UIManager.getModal = function (name, defaults, callback) {
+        //remove all event listener on .btn-once -- for reusable modal only.
+        //TODO: should we remove validation once we reopen ?
+
+        var modal = modals[name];
+        if (modal) {
+            modal.find(".btn-once").off();
+            setupModal(modal, defaults, callback);
+        }
+
+        return modal;
+    };
+
+    // Load modal from template
+    UIManager.loadModal = function (name, context, defaults, callback) {
+        var modalHtml = getTemplateAjax({ template: name, data: context, path: "modals/" });
+        var modal = $(modalHtml);
+
+        if (name in modals)
+            modals[name].remove();
+
+        modals[name] = modal;
+        $("body").append(modal);
+
+        modal.find(".chzn-select").select2();
+        modal.find(".uniform").uniform();
+        modal.find('.icheck').iCheck({
+            checkboxClass: 'icheckbox_flat-aero',
+            radioClass: 'iradio_flat-aero'
+        });
+        modal.find(".tagsInput").tagsInput();
+        
+        modal.find("form").on("submit", function () {
+            return false;
+        });
+
+        setupModal(modal, defaults, callback);
+
+        return modal;
+    };
+
+    UIManager.promptResult = function (result, title, callback) {
+        if (result.Status) {
+            Growl.success({ title: "Success", text: title + " succeeded" });
+            if (callback) callback(result);
+        } else
+            Growl.error({ title: "Error", text: title + " failed. Please retry." });
+    };
+
+    function setupModal(modal, defaults, callback) {
+        if (modal.find("form:first")) modal.find("form").validationEngine("hide");
+        modal.find(".btn-group .btn input[type='radio']").prop("checked", false);
+        modal.find(".icheck").iCheck('uncheck');
+        modal.find(".btn-group .btn.active").removeClass("active");
+        
+        if (defaults) {
+            modal.deserializeJSON(defaults);
+            //hide validation on the form
+            modal.find(".chzn-select").trigger("change");
+            modal.find(".icheck").iCheck('update');
+            modal.find(".btn-group .btn input[type='radio']:checked").closest('.btn').addClass("active");
+            
+            modal.find(".tagsInput").each(function (index, value) {
+                $(this).importTags(defaults[value.name]);
+            });
+
+            $.uniform.update();
+
+            if ("title" in defaults) {
+                modal.find(".modal-header h6").text(defaults.title);
+                modal.data("title", defaults.title);
+            }
+        }
+
+        if (callback) {
+
+            var form = modal.find("form:first");
+            modal.off(".modalManager");
+            modal.on("click.modalManager", "input,textarea", function () {
+                $(this).validationEngine('hide');
+            });
+
+            modal.on("click.modalManager", ".btn-submit", function () {
+                if (form.validationEngine("validate")) {
+                    //TODO: Brian if data-submittype attribute is not defined the value is undefined
+                    //should we add something else - empty string maybe?
+                    var submittype = $(this).data("submittype");
+                    var data = $.extend({}, { submittype: submittype }, form.serializeObject());
+                    callback(data, function (result, showPrompt) {
+                        showPrompt = showPrompt !== false;
+                        if (showPrompt)
+                            UIManager.promptResult(result, modal.data("title"));
+
+                        modal.modal('hide');
+                    });
+                }
+            });
+        }
+    }
+
+    // Load existing wizards
+    UIManager.getWizard = function (name, defaults) {
+        var wizardModal = modals[name];
+
+        if (defaults) {
+            wizardModal.el.deserializeJSON(defaults);
+            wizardModal.el.find(".chzn-select").trigger("change");
+            $.uniform.update();
+            wizardModal.el.find(".icheck").iCheck("update");
+        }
+
+        return wizardModal;
+    };
+
+    // Load wizard from template and set it up
+    UIManager.loadWizard = function (name, context, options) {
+
+        var wizardModalHtml = getTemplateAjax({ template: name, data: context, path: "modals/" });
+        var wizardModal = $(wizardModalHtml);
+        $("body").append(wizardModal);
+
+
+        wizardModal.find(".chzn-select").select2();
+        wizardModal.find(".uniform").uniform();
+        wizardModal.find('.icheck').iCheck({
+            checkboxClass: 'icheckbox_flat-aero',
+            radioClass: 'iradio_flat-aero'
+        });
+        wizardModal = wizardModal.wizard(options);
+        wizardModal.el.find("form").addClass("fill-up " + name);
+        modals[name] = wizardModal;
+
+        return wizardModal;
+    };
+
+    var mustache_templates = {};
+
+    var defaults = {
+        path: "",
+        extension: ".txt",
+        callback: $.noop
+    };
+
+    function getTemplateAjax(params) {
+        var options = $.extend({}, defaults, params);
+
+        var template = mustache_templates[options.template];
+        //Irina - error for generic...
+        if (!template) {
+            $.ajax({
+                url: tplBaseUrl + options.path + options.template + options.extension, // + "?v=" + APP_VERSION,
+                dataType: "text",
+                async: false,
+                success: function (data) {
+                    mustache_templates[options.template] = template = data;
+                }
+            });
+        }
+
+        return Mustache.render(template, options.data);
+    }
+
+    return UIManager;
+});

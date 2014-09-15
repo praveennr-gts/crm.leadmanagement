@@ -240,6 +240,11 @@ namespace Gabriels.CRM.LeadManagement
             return CampaignController.GetMassEmailUserStatusDetail(IdCampaign);
         }
 
+        public List<Listing> GetOpenHouseListings()
+        {
+           return ListingController.GetOpenHouseListings(Website);
+        }
+
         public List<Showing> GetShowings(string IdListing)
         {
             return ListingController.GetShowings(IdListing);
@@ -282,6 +287,10 @@ namespace Gabriels.CRM.LeadManagement
         public Template GetTemplate(int ID)
         {
             return TemplateController.GetTemplate(ID);
+        }
+        public Template GetNotificationTemplate(int IdNotificationType)
+        {
+            return TemplateController.GetNotificationTemplate(IdNotificationType, IdAccount, IdAccountGroup);
         }
         public  List<Listing> GetFilteredListings(ActionParams Parameters)
         {
@@ -422,8 +431,7 @@ namespace Gabriels.CRM.LeadManagement
                     case PageAction.UpdateCampaignFilters:
 
                         EndecaUtility.SetConnection(Website.IdWebsite);
-                        Dictionary<string, List<KeyValuePair<string, string>>> searchlookup = EndecaUtility.GetWebsiteFilters(Website.IdWebsite,
-                                                                                   new List<string> { "Property Type", "Channel", "LifeStyle", "Open House", "DataSourceType" });
+                        Dictionary<string, List<KeyValuePair<string, string>>> searchlookup = EndecaUtility.GetWebsiteFilters(Website.IdWebsite);
                         string searchPropertyTypes = "";
                         string searchLifeStyles = "";
                         string searchChannel = "";
@@ -485,8 +493,7 @@ namespace Gabriels.CRM.LeadManagement
                     #region Case AddLeadCampaign
                     case PageAction.AddLeadCampaign:
                         EndecaUtility.SetConnection(Website.IdWebsite);
-                        Dictionary<string, List<KeyValuePair<string, string>>> lookup = EndecaUtility.GetWebsiteFilters(Website.IdWebsite,
-                        new List<string> { "Property Type", "Channel", "LifeStyle", "Open House", "DataSourceType" });
+                        Dictionary<string, List<KeyValuePair<string, string>>> lookup = EndecaUtility.GetWebsiteFilters(Website.IdWebsite);
 
                         string propertyTypes = "";
                         string oHouse = "";
@@ -552,8 +559,7 @@ namespace Gabriels.CRM.LeadManagement
                     #region Case GetSearchFilters
                     case PageAction.GetSearchFilters:
                         EndecaUtility.SetConnection(Website.IdWebsite);
-                        Dictionary<string, List<KeyValuePair<string, string>>> filters = EndecaUtility.GetWebsiteFilters(Website.IdWebsite,
-                                                                                   new List<string> { "Property Type", "Channel", "LifeStyle", "Open House", "DataSourceType" });
+                        Dictionary<string, List<KeyValuePair<string, string>>> filters = EndecaUtility.GetWebsiteFilters(Website.IdWebsite);
                         if (filters != null)
                         {
                             status = true;
@@ -585,6 +591,57 @@ namespace Gabriels.CRM.LeadManagement
                         }
                         message = (status) ? "" : "Error Creating Lead";
                         return new ProcessActionResult() { Status = status, Message = message, Data = GetLead(idLead) };
+                    #endregion
+                    #region Case CreateOpenHouse Lead
+                    case PageAction.CreateOpenHouseLead:
+                        {
+                            int id = LeadController.CreateOpenHouseLead(Website, 
+                                IdAccount, 
+                                IdAccountGroup, 
+                                Parameters.GetString("name"), 
+                                Parameters.GetString("email"), 
+                                Parameters.GetString("phone"), 
+                                (UserType == UserType.Agent) ? IdUser : "", 
+                                Parameters.GetString("comments"), 
+                                Parameters.GetString("idrecord"),
+                                Parameters.GetString("propertythumnail"),
+                                Parameters.GetString("title"),
+                                Parameters.GetString("seourl"),
+                                Parameters.GetInt("leadstatus"), 
+                                Parameters.GetInt("leadtype"));
+                            if (id > 0)
+                            {
+                                status = true;
+                            }
+                            message = (status) ? "" : "Error Creating Lead";
+                            //TODO: maybe later we will need the lead object ; for now lets return id only
+                            //return new ProcessActionResult() { Status = status, Message = message, Data = GetLead(id) };
+                            return new ProcessActionResult() { Status = status, Message = message, Data = id };
+                        }
+                    #endregion
+                    #region Case CreateOpenHouseLeadListings
+                    case PageAction.CreateOpenHouseLeadListings:
+                        {
+                            int id = LeadController.CreateOpenHouseLeadListings(Website, 
+                                IdAccount, 
+                                IdAccountGroup, 
+                                Parameters.GetString("name"), 
+                                Parameters.GetString("email"), 
+                                Parameters.GetString("phone"), 
+                                (UserType == UserType.Agent) ? IdUser : "", 
+                                Parameters.GetString("comments"), 
+                                Parameters.GetString("idrecords"),
+                                Parameters.GetInt("leadstatus"), 
+                                Parameters.GetInt("leadtype"));
+                            if (id > 0)
+                            {
+                                status = true;
+                            }
+                            message = (status) ? "" : "Error Creating Lead";
+                            //TODO: maybe later we will need the lead object ; for now lets return id only
+                            //return new ProcessActionResult() { Status = status, Message = message, Data = GetLead(id) };
+                            return new ProcessActionResult() { Status = status, Message = message, Data = id };
+                        }
                     #endregion
                     #region ImportLead
                     case PageAction.ImportLead:
@@ -934,7 +991,7 @@ namespace Gabriels.CRM.LeadManagement
                         return new ProcessActionResult { Status = status, Message = (status) ? "Deal has been created" : "Error creating deal" };
                    
                     #endregion
-                    #region Case AddDeal
+                    #region Case UpdateDeal
                         case PageAction.UpdateDeal:
                         status = DealController.UpdateDeal(Parameters.GetInt("IdDeal"),
                             Parameters.GetIntOrNull("IdLead"),

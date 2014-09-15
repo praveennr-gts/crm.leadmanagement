@@ -11,6 +11,7 @@ namespace Gabriels.CRM.LeadManagement
     public static class TemplateController
     {
         #region Get Templates
+
         public static List<Template> GetTemplates(int IdAccount, int IdAccountGroup, int IdType = 20)
         {
 
@@ -23,7 +24,7 @@ namespace Gabriels.CRM.LeadManagement
                                             };
             try
             {
-                DataSet tblTemplates = DbHelperSQL.RunProcedure("usp_CRM_GetEmailTemplates", parameters, "Contacts");
+                DataSet tblTemplates = DbHelperSQL.RunProcedure("usp_CRM_GetEmailTemplates", parameters, "Templates");
                 if (tblTemplates != null)
                 {
                     templates.AddRange(from DataRow record in tblTemplates.Tables[0].Rows select new Template(record));
@@ -76,7 +77,7 @@ namespace Gabriels.CRM.LeadManagement
         }
         #endregion
 
-        #region Get Template by ID
+        #region Get Template by ID, Get Notification Template by IdNotificationType (for reassing, support, sign up notifications)
         public static Template GetTemplate(int ID)
         {
             SqlParameter[] parameters = new SqlParameter[]
@@ -100,6 +101,39 @@ namespace Gabriels.CRM.LeadManagement
             catch (Exception ex)
             {
                 ExceptionLogger.LogException(new CRMException(String.Format("CRM GetTemplate {0}", ID), ex));
+            }
+            return null;
+        }
+
+
+        public static Template GetNotificationTemplate(int IdNotificationType, int IdAccount=0, int IdAccountGroup=0)
+        {
+            SqlParameter[] parameters = new SqlParameter[]
+                                            {
+                                                new SqlParameter("@IdNotificationType", IdNotificationType),
+                                                new SqlParameter("@IdAccount", IdAccount),
+                                                new SqlParameter("@IdAccountGroup", IdAccountGroup),
+                                               
+                                            };
+            try
+            {
+                DataSet templates = DbHelperSQL.RunProcedure("usp_CRM_GetEmailTemplate_Notification", parameters, "Template");
+                if (templates.Tables.Count > 0)
+                {
+                    DataRowCollection rows = templates.Tables[0].Rows;
+                    //the id is unique identifier we should have one contact
+                    if (rows.Count > 0)
+                    {
+                        DataRow record = rows[0];
+                        return new Template(record);
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(
+                    new CRMException(String.Format("CRM User Retrieving notificationtemplates for {0}, Notification Type - {1} Error ", IdAccount, IdNotificationType), ex));
+
             }
             return null;
         }

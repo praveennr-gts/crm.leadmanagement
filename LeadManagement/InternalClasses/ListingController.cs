@@ -200,6 +200,20 @@ namespace Gabriels.CRM.LeadManagement
             return agents;
 
         }
+        public static List<Listing> GetOpenHouseListings(Website Website)
+        {
+            EndecaUtility.SetConnection(Website.IdWebsite);
+            Dictionary<string, List<KeyValuePair<string, string>>> filters = EndecaUtility.GetWebsiteFilters(Website.IdWebsite);
+            if(filters.Count==0)
+            {
+                return new List<Listing>();
+            }
+
+            ActionParams actPar = new ActionParams();
+            //TODO:each refinement(filter) returns a list of keyvalue pairs [name/id|name] - open house so far returns only one value
+            actPar.Add("openhouse", filters["Open House"][0].Value.Split('|')[0]);
+            return GetFilteredListings(Website, actPar);
+        }
         public static List<Listing> GetFilteredListings(Website Website, ActionParams Parameters)
         {
             List<Listing> listings = new List<Listing>();
@@ -248,7 +262,7 @@ namespace Gabriels.CRM.LeadManagement
                 
                 IEnumerable<Dictionary<string, string>> eneResult = EndecaUtility.GetFilteredListings(Website.IdWebsite , refinements, Parameters.GetString("keyword"), priceMin, priceMax, new List<string>
                                                                  {
-                                                                      "PropertyThumbnail",
+                                                                     "PropertyThumbnail",
                                                                      "Photos",
                                                                      "RecordType",
                                                                      "Address",
@@ -276,7 +290,13 @@ namespace Gabriels.CRM.LeadManagement
                                                                      "AdvertiserName",
                                                                      "IdMLS",
                                                                      "Price",
-                                                                     "PriceDisplay"
+                                                                     "PriceDisplay",
+                                                                     "OpenHouse1Date",
+                                                                     "OpenHouse2Date",
+                                                                     "OpenHouse3Date",
+                                                                     "OpenHouse1Time",
+                                                                     "OpenHouse2Time",
+                                                                     "OpenHouse3Time"
                                                                  });
                 if (!String.IsNullOrEmpty(Parameters.GetString("beds")))
                 {
@@ -313,6 +333,7 @@ namespace Gabriels.CRM.LeadManagement
             }
             return listingsByIds;
         }
+
         #endregion
         #region Showings And Instructions
         public static bool UpdateShowing(int IdShowing,

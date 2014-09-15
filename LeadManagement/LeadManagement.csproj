@@ -482,7 +482,46 @@
     <Content Include="Includes\templates\signup.txt" />
     <Content Include="Includes\templates\templatedetail.txt" />
     <Content Include="Includes\templates\templatemanager.txt" />
+    <Content Include="InternalTemplates\ReassingNotificationTemplate.nustatche" />
     <Content Include="NotificationConfirmations.aspx" />
+    <Content Include="openhouse\config.xml" />
+    <Content Include="openhouse\css\application.css" />
+    <Content Include="openhouse\css\crm.css" />
+    <Content Include="openhouse\css\mobile.css" />
+    <Content Include="openhouse\fonts\fontawesome-webfont.svg" />
+    <Content Include="openhouse\icon\72x72.png" />
+    <Content Include="openhouse\images\bg.png" />
+    <Content Include="openhouse\images\blue%402x.png" />
+    <Content Include="openhouse\images\blue.png" />
+    <Content Include="openhouse\images\clear.png" />
+    <Content Include="openhouse\images\crm-logo.png" />
+    <Content Include="openhouse\images\ie-spacer.gif" />
+    <Content Include="openhouse\images\loading.gif" />
+    <Content Include="openhouse\images\select2-spinner.gif" />
+    <Content Include="openhouse\images\select2.png" />
+    <Content Include="openhouse\images\select2x2.png" />
+    <Content Include="openhouse\index.html" />
+    <Content Include="openhouse\js\custom\extension.js" />
+    <Content Include="openhouse\js\custom\uimanager.js" />
+    <Content Include="openhouse\js\libs\application-min.js" />
+    <Content Include="openhouse\js\libs\backbone.js" />
+    <Content Include="openhouse\js\libs\mustache.js" />
+    <Content Include="openhouse\js\libs\require.js" />
+    <Content Include="openhouse\js\remote\api.js" />
+    <Content Include="openhouse\js\remote\browser.js" />
+    <Content Include="openhouse\js\remote\config.js" />
+    <Content Include="openhouse\js\remote\mobile.js" />
+    <Content Include="openhouse\js\views\masterview.js" />
+    <Content Include="openhouse\js\views\openhouseview.js" />
+    <Content Include="openhouse\templates\home.txt" />
+    <Content Include="openhouse\js\views\homeview.js" />
+    <Content Include="openhouse\templates\master.txt" />
+    <Content Include="openhouse\templates\master_android.txt" />
+    <Content Include="openhouse\templates\master_ios.txt" />
+    <Content Include="openhouse\templates\misc\listing.txt" />
+    <Content Include="openhouse\templates\modals\modal-register-lead.txt" />
+    <Content Include="openhouse\templates\modals\modal-lead.txt" />
+    <Content Include="openhouse\templates\openhouse.txt" />
     <Content Include="test\emailCampaign.aspx" />
     <Content Include="test\tracking.aspx" />
     <Content Include="test\Transparent.gif" />
@@ -703,13 +742,16 @@
     <None Include="Includes\js\libs\ckeditor\plugins\wsc\README.md" />
     <None Include="Includes\js\libs\ckeditor\skins\moono\readme.md" />
     <Content Include="InternalTemplates\PreviewEmailTemplateHeader.nustache" />
-    <Content Include="InternalTemplates\ReassingNotificationTemplate.nustatche" />
     <Content Include="InternalTemplates\SignUpConfirmation.nustache" />
     <Content Include="InternalTemplates\SupportTemplate.nustache" />
     <Content Include="Web.GTS_Release.config">
       <DependentUpon>Web.config</DependentUpon>
       <SubType>Designer</SubType>
     </Content>
+    <Content Include="openhouse\fonts\fontawesome-webfont.eot" />
+    <Content Include="openhouse\fonts\fontawesome-webfont.ttf" />
+    <Content Include="openhouse\fonts\fontawesome-webfont.woff" />
+    <Content Include="openhouse\fonts\FontAwesome.otf" />
   </ItemGroup>
   <Import Project="$(MSBuildBinPath)\Microsoft.CSharp.targets" />
   <Import Project="$(MSBuildExtensionsPath32)\Microsoft\VisualStudio\v10.0\WebApplications\Microsoft.WebApplication.targets" />

@@ -338,7 +338,7 @@ define(['config'], function (config) {
         apiRequest("/ajax/templates.aspx", "DeleteTemplate", params, callback);
     };
     //--end templates--
-    
+
     api.getMassEmailStats = function (formData, callback) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/stats.aspx", "GetMassEmailStats", params, callback);
@@ -386,7 +386,7 @@ define(['config'], function (config) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/leads.aspx", "DeleteLead", params, callback);
     };
-
+   
     api.getListings = function (formData, callback) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/listings.aspx", "ViewAll", params, callback);

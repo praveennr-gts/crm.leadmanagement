@@ -146,11 +146,20 @@ namespace Gabriels.CRM.LeadCore.Utilities
         /// <param name="IdWebsite"></param>
         /// <param name="Refinements"></param>
         /// <returns></returns>
-        public static Dictionary<string, List<KeyValuePair<string, string>>> GetWebsiteFilters(int IdWebsite, IEnumerable<string> Refinements)
+        public static Dictionary<string, List<KeyValuePair<string, string>>> GetWebsiteFilters(int IdWebsite)
         {
+            //we should not pass refinements but define it here. as we are cashing them...
+            IEnumerable<string> refinements = new List<string>
+                                                  {
+                                                      "Property Type",
+                                                      "Channel",
+                                                      "LifeStyle",
+                                                      "Open House",
+                                                      "DataSourceType"
+                                                  };
             if (!RefinementsLookup.ContainsKey(IdWebsite) || RefinementsLookup[IdWebsite] == null)
             {
-                Dictionary<string, List<KeyValuePair<string, string>>> filters = GetSearchFilters(IdWebsite, Refinements);
+                Dictionary<string, List<KeyValuePair<string, string>>> filters = GetSearchFilters(IdWebsite, refinements);
                 if(filters!=null)
                 {
                     RefinementsLookup.Add(IdWebsite, filters);

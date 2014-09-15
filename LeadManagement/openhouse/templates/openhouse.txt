@@ -1,0 +1,51 @@
+﻿<div class="container">
+    <div class="row">
+        <div class="area-top clearfix">
+            <div class="pull-left header">
+                <h3 class="title"><i class="icon-key"></i>Open House Listings</h3> 
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<div class="container padded">
+    <div class="row">
+
+        <!-- Breadcrumb line -->
+        <div id="breadcrumbs">
+            <div class="breadcrumb-button blue">
+                <span class="breadcrumb-label">
+                    <i class="icon-inbox"></i> Home
+                </span>
+                <span class="breadcrumb-arrow">
+                    <span></span>
+                </span>
+            </div>
+
+            <div class="breadcrumb-button">
+                <span class="breadcrumb-label">
+                    <i class="icon-key"></i> Open House Listings
+                </span>
+                <span class="breadcrumb-arrow">
+                    <span></span>
+                </span>
+            </div>
+        </div>
+    </div>
+	<div class="container padded">
+	<div class="row">
+	    <div id="toolBar" class="row col-md-6 action-nav-normal action-nav-line">
+	        <div class="action-nav-row">
+	            <div class="col-sm-4 action-nav-button ">
+	                <a href="javascript:void(0);" id="btn_register">                      
+	                    <span>Register</span>
+	                </a>
+	                <span class="label label-default sel-counter">0</span>
+	            </div>
+	        </div>
+	    </div>
+	</div>
+	</div>
+	<div class="row" id="dataListing"></div>
+</div>

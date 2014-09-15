@@ -144,7 +144,36 @@ namespace Gabriels.CRM.LeadManagement
             }
             set { }
         }
-        
+
+        public string[] OpenHouse
+        {
+            get
+            {
+                List<string> datestimes = new List<string>();
+                double date1 = ((!_EneListing.ContainsKey("OpenHouse1Date")) ? 0 : Convert.ToDouble(_EneListing["OpenHouse1Date"]));
+                string time1 = ((!_EneListing.ContainsKey("OpenHouse1Time")) ? "" : " " + Convert.ToString(_EneListing["OpenHouse1Time"]));
+                string dt1 = GetOpenHouseDateTime(date1, time1);
+                
+                datestimes.Add(dt1);
+                
+                double date2 = ((!_EneListing.ContainsKey("OpenHouse2Date")) ? 0 : Convert.ToDouble(_EneListing["OpenHouse2Date"]));
+                string time2 = ((!_EneListing.ContainsKey("OpenHouse2Time")) ? "" : " " + Convert.ToString(_EneListing["OpenHouse2Time"]));
+                string dt2 = GetOpenHouseDateTime(date2, time2);
+                
+                datestimes.Add(dt2);
+                
+                double date3 = ((!_EneListing.ContainsKey("OpenHouse3Date")) ? 0 : Convert.ToDouble(_EneListing["OpenHouse3Date"]));
+                string time3 = ((!_EneListing.ContainsKey("OpenHouse3Time")) ? "" : " " + Convert.ToString(_EneListing["OpenHouse3Time"]));
+                string dt3 = GetOpenHouseDateTime(date3, time3);
+                
+                datestimes.Add(dt3);
+
+                return datestimes.Where(S => !string.IsNullOrWhiteSpace(S)).Distinct().ToArray();
+            }
+            set { }
+        }
+
+
         public string AdvertiserName
         {
             get
@@ -234,7 +263,7 @@ namespace Gabriels.CRM.LeadManagement
         }
 
        
-
+        
 
         private string WebsiteUrl { get; set; }
 
@@ -252,6 +281,24 @@ namespace Gabriels.CRM.LeadManagement
         {
             this._EneListing = EneListingRecord;
             this.WebsiteUrl  = WebsiteUrl;
+        }
+        private string GetOpenHouseDateTime(double OpenHouseDate, string OpenHouseTime)
+        {
+            try
+            {
+                string dt = "";
+                if (OpenHouseDate != 0)
+                {
+                    System.DateTime dtDateTime1 = new DateTime(1970, 1, 1, 0, 0, 0, 0, System.DateTimeKind.Utc);
+                    dt = dtDateTime1.AddMilliseconds(OpenHouseDate).ToShortDateString();
+                    dt += (String.IsNullOrEmpty(OpenHouseTime)) ? "" : (" " + OpenHouseTime);
+                }
+                return dt;
+            }
+            catch (Exception ex)
+            {
+                return null;
+            }
         }
     }
 }

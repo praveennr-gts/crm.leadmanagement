@@ -139,7 +139,10 @@
         DeleteFile,
         AddDeal,
         UpdateDeal,
-        GetMassEmailStats
+        GetMassEmailStats,
+        GetOpenHouseListings,
+        CreateOpenHouseLead,
+        CreateOpenHouseLeadListings
     }
 
     public enum ActivityType
