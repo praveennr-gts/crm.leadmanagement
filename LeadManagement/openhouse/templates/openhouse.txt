@@ -33,19 +33,5 @@
             </div>
         </div>
     </div>
-	<div class="container padded">
-	<div class="row">
-	    <div id="toolBar" class="row col-md-6 action-nav-normal action-nav-line">
-	        <div class="action-nav-row">
-	            <div class="col-sm-4 action-nav-button ">
-	                <a href="javascript:void(0);" id="btn_register">                      
-	                    <span>Register</span>
-	                </a>
-	                <span class="label label-default sel-counter">0</span>
-	            </div>
-	        </div>
-	    </div>
-	</div>
-	</div>
 	<div class="row" id="dataListing"></div>
 </div>

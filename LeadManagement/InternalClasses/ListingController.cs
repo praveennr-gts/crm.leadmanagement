@@ -46,7 +46,13 @@ namespace Gabriels.CRM.LeadManagement
                                                                      "AdvertiserName",
                                                                      "IdMLS",
                                                                      "Price",
-                                                                     "PriceDisplay"
+                                                                     "PriceDisplay",
+                                                                     "OpenHouse1Date",
+                                                                     "OpenHouse2Date",
+                                                                     "OpenHouse3Date",
+                                                                     "OpenHouse1Time",
+                                                                     "OpenHouse2Time",
+                                                                     "OpenHouse3Time"
 
                                                                  });
             return new Listing(eneListing, Website.WebsiteUrl);

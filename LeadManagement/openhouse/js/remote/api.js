@@ -22,7 +22,7 @@ define(['config'], function (config) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/listings.aspx", "GetOpenHouseListings", params, callback);
     };
-
+    
     api.createOpenHouseLead = function (formData, callback) {
         apiRequest("/ajax/leads.aspx", "CreateOpenHouseLead", formData, callback);
     };

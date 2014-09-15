@@ -142,7 +142,8 @@
         GetMassEmailStats,
         GetOpenHouseListings,
         CreateOpenHouseLead,
-        CreateOpenHouseLeadListings
+        CreateOpenHouseLeadListings,
+        GetOpenHouseListing
     }
 
     public enum ActivityType

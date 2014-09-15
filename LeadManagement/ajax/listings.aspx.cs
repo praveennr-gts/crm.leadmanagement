@@ -13,8 +13,7 @@ namespace LeadManagement.Includes.ajax
             String returnValue = "";
             switch (Action)
             {
-                              
-                case PageAction.GetOpenHouseListings:
+               case PageAction.GetOpenHouseListings:
                     {
                         returnValue = LeadManagementHelper.Serialize(curLoginUser.GetOpenHouseListings());
                         break;

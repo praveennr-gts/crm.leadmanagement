@@ -47,10 +47,7 @@
                         </a>
                     </div>
                 </form>
-				<div class="noteWrapper">
-				    <a href="javascript:void(0)" id="btnSignup">Don't have an account? <strong>SignUp</strong></a>
-                    <a href="javascript:void(0)" id="btnForgetPassword">Forgot your password?</a>
-				</div>
+				
             </div>
         </div>
     </div>

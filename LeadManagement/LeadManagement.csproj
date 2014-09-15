@@ -511,10 +511,12 @@
     <Content Include="openhouse\js\remote\browser.js" />
     <Content Include="openhouse\js\remote\config.js" />
     <Content Include="openhouse\js\remote\mobile.js" />
+    <Content Include="openhouse\js\views\openhousedetailview.js" />
     <Content Include="openhouse\js\views\masterview.js" />
     <Content Include="openhouse\js\views\openhouseview.js" />
     <Content Include="openhouse\templates\home.txt" />
     <Content Include="openhouse\js\views\homeview.js" />
+    <Content Include="openhouse\templates\openhousedetail.txt" />
     <Content Include="openhouse\templates\master.txt" />
     <Content Include="openhouse\templates\master_android.txt" />
     <Content Include="openhouse\templates\master_ios.txt" />
@@ -682,6 +684,7 @@
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />
+    <Folder Include="openhouse\css\custom\" />
     <Folder Include="Uploads\" />
   </ItemGroup>
   <ItemGroup>
