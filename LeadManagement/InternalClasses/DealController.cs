@@ -81,16 +81,17 @@ namespace Gabriels.CRM.LeadManagement
                             double? CommissionRateList
                             )
         {
+
             int idDealSide = 0;
             switch (DealSide.ToLower()){
                 case "both":
                     idDealSide = 3;
                     break;
                 case "list":
-                    idDealSide = 3;
+                    idDealSide = 2;
                     break;
                 case "buy":
-                    idDealSide = 3;
+                    idDealSide = 1;
                     break;
             }
             List<KeyValuePair<string, int>> leadcounts = new List<KeyValuePair<string, int>>();
