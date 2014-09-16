@@ -595,6 +595,7 @@ namespace Gabriels.CRM.LeadManagement
                     #region Case CreateOpenHouse Lead
                     case PageAction.CreateOpenHouseLead:
                         {
+                            
                             int id = LeadController.CreateOpenHouseLead(Website, 
                                 IdAccount, 
                                 IdAccountGroup, 
@@ -602,6 +603,7 @@ namespace Gabriels.CRM.LeadManagement
                                 Parameters.GetString("email"), 
                                 Parameters.GetString("phone"), 
                                 Parameters.GetString("idrecord"));
+
                             if (id > 0)
                             {
                                 status = true;

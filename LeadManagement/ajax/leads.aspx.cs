@@ -276,7 +276,60 @@ namespace LeadManagement.Includes.ajax
                 case PageAction.ImportLead:
                 case PageAction.CreateOpenHouseLead:
                 {
-                        ProcessActionResult actionResult = curLoginUser.ProcessAction(Action, ActionParameters);
+
+                    if(Action==PageAction.CreateOpenHouseLead)
+                    {
+                        string iSsEmail = ActionParameters.Exists("isEmail") ? ActionParameters.GetString("isEmail") : "N";
+                        if (iSsEmail.ToLower() == "y")
+                        {
+                            try
+                            {
+                                Template dbtemplate = TemplateController.GetListingSearchTemplate(0);
+                                List<Listing> listings = curLoginUser.GetListingsByIds(ActionParameters.GetString("IdRecord"));
+                                Dictionary<string, object> renderData = new Dictionary<string, object>
+                                                                            {
+                                                                                {"Listings", listings},
+                                                                                {
+                                                                                    "IdRecords",
+                                                                                    (listings != null)
+                                                                                        ? String.Join(",",
+                                                                                                      listings.Select(
+                                                                                                          L => L.IdListing)
+                                                                                                          .ToArray())
+                                                                                        : ""
+                                                                                    },
+                                                                                {"Name", curLoginUser.Name},
+                                                                                {"Phone", curLoginUser.Phone},
+                                                                                {"Fax", curLoginUser.Fax},
+                                                                                {"OfficePhone", curLoginUser.OfficePhone},
+                                                                                {"PhotoUrl", curLoginUser.PhotoUrl},
+                                                                                {
+                                                                                    "AgentUrl",
+                                                                                    (curLoginUser.UserType ==
+                                                                                     UserType.Agent)
+                                                                                        ? "/associate/" +
+                                                                                          curLoginUser.IdUser
+                                                                                        : ""
+                                                                                    }
+                                                                            };
+
+
+                                string message =
+                                Nustache.Core.Render.StringToString(dbtemplate.Body, renderData);
+                                SmtpClient smtpClient = MailUtility.GetSmtpClient(BaseConfiguration.SmtpPort, BaseConfiguration.SmtpHost);
+                                MailMessage mailMessage = MailUtility.GetMailMessage("leadmanagement@gabriels.net", ActionParameters.GetString("email"), "irinak@gabriels.net", "Open House Registration Listing", message);
+                                smtpClient.Send(mailMessage);
+                            }
+                            catch (Exception ex)
+                            {
+                                ExceptionLogger.LogException(new CRMException("Send open house listing error", ex));
+                            }
+
+                        }
+
+
+                    }
+                    ProcessActionResult actionResult = curLoginUser.ProcessAction(Action, ActionParameters);
                         returnValue = LeadManagementHelper.Serialize(actionResult);
                         break;
                     }
