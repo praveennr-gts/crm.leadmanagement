@@ -30,7 +30,7 @@
                 var statsdata = {};
                 $.each(result, function (ind, ele) {
                     ele["Detail"] = (ele.IdLead != 0) ? "LeadDetail" : "ContactDetail";
-                    ele["IdLeadOrContact"] = (ele.IdLead != 0) ? ele.IdLead : ele.IdContact ;
+                    ele["IdLeadOrContact"] = (ele.IdLead != 0) ? ele.IdLead : ele.IdContact;
                 });
                 statsdata["EmailSent"] = result; //all users
                 statsdata["EmailOpened"] = result.filter(function (item) {
@@ -42,9 +42,10 @@
                 statsdata["EmailUnsubscribed"] = result.filter(function (item) {
                     return item.ValidationStatus == -1;
                 });
-                statsdata["EmailBounced"] = result.filter(function (item) {
-                    return item.ValidationStatus == 0;
-                });
+                statsdata["EmailBounced"] = [];
+                //                statsdata["EmailBounced"] = result.filter(function (item) {
+                //                    return item.ValidationStatus == 0;
+                //                });
 
                 var total = statsdata.EmailSent.length;
                 var opened = statsdata.EmailOpened.length;
