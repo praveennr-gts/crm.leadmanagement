@@ -142,7 +142,6 @@
         GetMassEmailStats,
         GetOpenHouseListings,
         CreateOpenHouseLead,
-        CreateOpenHouseLeadListings,
         GetOpenHouseListing
     }
 

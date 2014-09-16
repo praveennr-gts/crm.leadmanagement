@@ -364,6 +364,8 @@
 #dataListing {margin-top: 10px}
 
 
+
+
 #Docs .thumbnails .thumbnail { margin-bottom: 10px; }
 #Docs .thumbnails .thumbnail .thumb { width: 100%; height: 60px; background-color: #E0E0E0; color: #979797; position: relative; }
 #Docs .thumbnails .thumbnail .thumb > div { padding: 5px; }
@@ -499,7 +501,8 @@
 #userDetails .search-lead ul li a { color: #599cc7; font-weight: 600; font-size: 12px; text-transform: capitalize; }
 #userDetails .search-lead ul li a:hover { color: #78808a; }
 
-
+#user .text { width: 400px;height: 50px;font-size:x-large}
+#user label { width: 200px;}
 /* Templates */
 #myTemplates .table-header > div { float: left; height: 33px; line-height: 33px; margin-right: 20px; }
 #myTemplates .btn-green, #myTemplates .btn-blue { padding: 4px 7px; } 

@@ -268,7 +268,8 @@
             var dealInfo = $.grep(api.getViewCache("dealsLookup"), function (deal) {
                 return deal.IdDeal == id;
             });
-            //console.log(dealInfo[0]);
+            console.log(dealInfo[0]);
+
             var modal = UIManager.getModal(
                 'modal-add-commission',
                 dealInfo[0],
@@ -288,9 +289,15 @@
 
             checkType(dealInfo[0].DealSide);
             modal.find(".overlay").addClass("oncover");
-            modal.find("input[name=Commission]").val("");
-            modal.find(".ranged-slider-ui.commission-slide").slider("option", "value", 0);
-            modal.find(".percent-info, .price-info").val("");
+            modal.find("input[name=Commission]").val(dealInfo[0].CommissionRateBuy + dealInfo[0].CommissionRateList);
+
+            $(".overlay").removeClass("oncover");
+
+            //modal.find(".ranged-slider-ui.commission-slide").slider("option", "value", 0);
+            //modal.find(".percent-info, .price-info").val("");
+
+            this.updateCommissionInput("CommissionRateList", dealInfo[0].CommissionRateList);
+
             modal.find("input[name=ContractPrice]").val(formatMoney(modal.find("input[name=ContractPrice]").val(), 0, ""));
             modal.modal("show");
         },
@@ -401,10 +408,12 @@
                 case "List":
                 case null:
                     $(".agents").hide();
+                    $(".buy-agent .uniform").val("");
                     $(".list-agent").show();
                     break;
                 case "Buy":
                     $(".agents").hide();
+                    $(".list-agent .uniform").val("");
                     $(".buy-agent").show();
                     break;
                 case "Both":

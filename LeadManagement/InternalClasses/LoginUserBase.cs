@@ -601,14 +601,7 @@ namespace Gabriels.CRM.LeadManagement
                                 Parameters.GetString("name"), 
                                 Parameters.GetString("email"), 
                                 Parameters.GetString("phone"), 
-                                (UserType == UserType.Agent) ? IdUser : "", 
-                                Parameters.GetString("comments"), 
-                                Parameters.GetString("idrecord"),
-                                Parameters.GetString("propertythumnail"),
-                                Parameters.GetString("title"),
-                                Parameters.GetString("seourl"),
-                                Parameters.GetInt("leadstatus"), 
-                                Parameters.GetInt("leadtype"));
+                                Parameters.GetString("idrecord"));
                             if (id > 0)
                             {
                                 status = true;
@@ -619,30 +612,7 @@ namespace Gabriels.CRM.LeadManagement
                             return new ProcessActionResult() { Status = status, Message = message, Data = id };
                         }
                     #endregion
-                    #region Case CreateOpenHouseLeadListings
-                    case PageAction.CreateOpenHouseLeadListings:
-                        {
-                            int id = LeadController.CreateOpenHouseLeadListings(Website, 
-                                IdAccount, 
-                                IdAccountGroup, 
-                                Parameters.GetString("name"), 
-                                Parameters.GetString("email"), 
-                                Parameters.GetString("phone"), 
-                                (UserType == UserType.Agent) ? IdUser : "", 
-                                Parameters.GetString("comments"), 
-                                Parameters.GetString("idrecords"),
-                                Parameters.GetInt("leadstatus"), 
-                                Parameters.GetInt("leadtype"));
-                            if (id > 0)
-                            {
-                                status = true;
-                            }
-                            message = (status) ? "" : "Error Creating Lead";
-                            //TODO: maybe later we will need the lead object ; for now lets return id only
-                            //return new ProcessActionResult() { Status = status, Message = message, Data = GetLead(id) };
-                            return new ProcessActionResult() { Status = status, Message = message, Data = id };
-                        }
-                    #endregion
+                    
                     #region ImportLead
                     case PageAction.ImportLead:
                         int idImportedLead = LeadController.ImportLead(Parameters.GetString("name"), Parameters.GetString("location"), Parameters.GetString("officephone"), Parameters.GetString("url"));

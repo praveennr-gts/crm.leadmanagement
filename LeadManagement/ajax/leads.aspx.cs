@@ -275,8 +275,7 @@ namespace LeadManagement.Includes.ajax
                 case PageAction.CreateLead:
                 case PageAction.ImportLead:
                 case PageAction.CreateOpenHouseLead:
-                case PageAction.CreateOpenHouseLeadListings:
-                    {
+                {
                         ProcessActionResult actionResult = curLoginUser.ProcessAction(Action, ActionParameters);
                         returnValue = LeadManagementHelper.Serialize(actionResult);
                         break;

@@ -77,7 +77,7 @@ namespace Gabriels.CRM.LeadManagement
         }
         #endregion
 
-        #region Get Template by ID, Get Notification Template by IdNotificationType (for reassing, support, sign up notifications)
+        #region Get Template by ID, Get Notification Template by IdNotificationType (for reassing, support, sign up notifications), ListingSearchType
         public static Template GetTemplate(int ID)
         {
             SqlParameter[] parameters = new SqlParameter[]
@@ -105,7 +105,34 @@ namespace Gabriels.CRM.LeadManagement
             return null;
         }
 
+        public static Template GetListingSearchTemplate(int IdListingSearchType)
+        {
+            SqlParameter[] parameters = new SqlParameter[]
+                                            {
+                                                new SqlParameter("@IdListingSearchType", IdListingSearchType)
+                                            };
+            try
+            {
+                DataSet templates = DbHelperSQL.RunProcedure("usp_CRM_GetEmailTemplate_ListingSearch", parameters, "Template");
+                if (templates.Tables.Count > 0)
+                {
+                    DataRowCollection rows = templates.Tables[0].Rows;
+                    //the id is unique identifier we should have one contact
+                    if (rows.Count > 0)
+                    {
+                        DataRow record = rows[0];
+                        return new Template(record);
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(
+                    new CRMException(String.Format("CRM User Retrieving listingsearchtemplate  {0}", IdListingSearchType), ex));
 
+            }
+            return null;
+        }
         public static Template GetNotificationTemplate(int IdNotificationType, int IdAccount=0, int IdAccountGroup=0)
         {
             SqlParameter[] parameters = new SqlParameter[]

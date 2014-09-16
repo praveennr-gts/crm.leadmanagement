@@ -717,72 +717,13 @@ namespace Gabriels.CRM.LeadManagement
 
 
 
-       public static int CreateOpenHouseLeadListings(Website Website, 
-            int IdAccount, 
-            int IdAccountGroup, 
-            string Name, 
-            string Email, 
-            string Phone, 
-            string ContactIdAgent, 
-            string Comments, 
-            string IdRecords, int LeadStatus, int LeadType)
-        {
-            
-           //first letst get all the data from IdRecords from endeca
-           List<Listing> listings = new List<Listing>();
-           List<Dictionary<string, string>> eneResult = EndecaUtility.GetRecords(new List<string>(IdRecords.Split(',')), new List<string>
-                                                                                {
-                                                                                     "PropertyThumbnail",
-                                                                                     "Photos",
-                                                                                     "RecordType",
-                                                                                     "Address",
-                                                                                     "AddrStateAbbr",
-                                                                                     "AddrCity",
-                                                                                     "AddrZip",
-                                                                                     "AddrCountry",
-                                                                                     "SqFeetInteriorDisplay",
-                                                                                     "LotSizeDisplay",
-                                                                                     "NameCountryISO3",
-                                                                                     "BathsFull",
-                                                                                     "BathsPartial",
-                                                                                     "Bedroom",
-                                                                                     "BuiltYear",
-                                                                                     "CommentsLong",
-                                                                                     "DaysOnMarket",
-                                                                                     "DecodePropertyType",
-                                                                                     "IdAccount",
-                                                                                     "IdAccountGroup",
-                                                                                     "IdListing",
-                                                                                     "IdClient",
-                                                                                     "IdBroker",
-                                                                                     "IdAgents",
-                                                                                     "AgentDirectoryNames",
-                                                                                     "AdvertiserName",
-                                                                                     "IdMLS",
-                                                                                     "Price",
-                                                                                     "PriceDisplay",
-                                                                                     "OpenHouse1Date",
-                                                                                     "OpenHouse2Date",
-                                                                                     "OpenHouse3Date",
-                                                                                     "OpenHouse1Time",
-                                                                                     "OpenHouse2Time",
-                                                                                     "OpenHouse3Time"
-                                                                                });
-
-            listings.AddRange(eneResult.Select(ENERecord => new Listing(ENERecord, Website.WebsiteUrl)));
-            // now we have multiple listings and we can pass the procedure or we can pass the values to 
-            return 1;
-        }
         public static int CreateOpenHouseLead(Website Website, 
             int IdAccount, 
             int IdAccountGroup, 
             string Name, 
             string Email, 
             string Phone, 
-            string ContactIdAgent, 
-            string Comments, 
-            string IdRecord, 
-            string PropertyThumbnail, string Title, string SEOUrl, int LeadStatus, int LeadType)
+            string IdRecord)
         {
             //TODO: Should we use usp_CRM_SaveLead procedure? Anyway I am passing all the parameters 
             //TODO: that we possible can have on the register form.
