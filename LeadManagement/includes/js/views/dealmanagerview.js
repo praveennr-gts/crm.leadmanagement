@@ -186,10 +186,10 @@
                 }
             });
 
-            $("body").on("focusin", "input[name='ContractPrice']", function () {
+            $("body").on("focusin", ".formatMoney", function () {
                 $(this).val($(this).val().replace(/\D/g, ''));
             });
-            $("body").on("focusout", "input[name='ContractPrice']", function () {
+            $("body").on("focusout", ".formatMoney", function () {
                 $(this).val(formatMoney($(this).val(), 0, ""));
             });
 
