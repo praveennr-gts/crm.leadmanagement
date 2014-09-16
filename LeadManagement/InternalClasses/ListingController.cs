@@ -410,7 +410,7 @@ namespace Gabriels.CRM.LeadManagement
             {
                 int rowsAffected = 0;
                 DbHelperSQL.RunProcedure("usp_Utility_AppendRecordLookup", parameters, out rowsAffected);
-                
+                ListingAgentEmail = ListingAgentEmail.Contains("^") ? ListingAgentEmail.Replace("^", ",") : ListingAgentEmail;
                 parameters = new SqlParameter[]
                                             {
                                                 new SqlParameter("@IdListing", IdListing),
