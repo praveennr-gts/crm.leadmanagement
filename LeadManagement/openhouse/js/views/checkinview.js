@@ -20,6 +20,7 @@
 
             var params = $.extend({}, { idrecord: api.getViewCache("idListing") }, $("#user").serializeObject());
             console.log(params);
+            
             api.createOpenHouseLead(params, function (data) {
                 if (data.Status) {
                     Growl.success({ title: "Success", text: "Your info is submitted." });

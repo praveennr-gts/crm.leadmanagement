@@ -21,8 +21,9 @@ define(['config'], function (config) {
         apiRequest("/ajax/leads.aspx", "CreateOpenHouseLead", formData, callback);
     };
 
-    api.createOpenHouseLeadListings = function (formData, callback) {
-        apiRequest("/ajax/leads.aspx", "CreateOpenHouseLeadListings", formData, callback);
+    api.getOpenHouseListings = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/listings.aspx", "GetOpenHouseListings", params, callback);
     };
     
     api.saveData = function (k, v) {
