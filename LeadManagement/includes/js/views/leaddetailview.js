@@ -476,9 +476,21 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
                                     }
                                 case "other":
                                     {
-                                        result.ExtraInfoOther = $.grep(extraInfo, function (o) {
-                                            return o.control == "other";
-                                        });
+                                        if (config.enableGTS) {
+                                            if (control.othername.toLowerCase() == "url") {
+                                                result.URL = control.othervalue;
+                                            } else if (control.othername.toLowerCase() == "location") {
+                                                result.Location = control.othervalue;
+                                            } else {
+                                                result.ExtraInfoOther = $.grep(extraInfo, function (o) {
+                                                    return o.control == "other";
+                                                });
+                                            }
+                                        } else {
+                                            result.ExtraInfoOther = $.grep(extraInfo, function (o) {
+                                                return o.control == "other";
+                                            });
+                                        }
                                         break;
                                     }
                                 default:
@@ -488,6 +500,9 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
                                     }
                             }
                         });
+                        console.log(result.URL);
+                        console.log(result.Location);
+                        console.log(result.ExtraInfoOther);
                     } catch (e) {
                         console.log(e);
                         console.log(extraInfo);
@@ -495,7 +510,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
 
 
 
-                    var leadhtml = UIManager.getTemplate({ path: "misc/", template: "lead", data: result });
+                    var leadhtml = UIManager.getTemplate({ path: "misc/", template: "lead", data: $.extend(result, {enableGTS:config.enableGTS}) });
                     $("#dataLead").html(leadhtml).find(".tip").tooltip();
 
                     UIManager.loadModal('modal-add-contact', { "title": "Add To PhoneBook", "name": api.getViewCache("leadContext").Name, "phone": api.getViewCache("leadContext").Phone, "email": api.getViewCache("leadContext").Email });
