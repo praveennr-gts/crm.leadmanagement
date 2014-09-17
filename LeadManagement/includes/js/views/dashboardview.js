@@ -8,8 +8,8 @@ define(["uimanager", "api", "config", "backbone"], function (UIManager, api, con
         },
 
         render: function (options) {
-
-            this.$el.html(UIManager.getTemplate({ template: "dashboard", data: options }));
+            var showAgents = config.enableGTS && api.getUserType() == "Broker";
+            this.$el.html(UIManager.getTemplate({ template: "dashboard", data: $.extend({},options, {showAgents:showAgents}) }));
             UIManager.formatView(this);
 
             this.getUpcomingEvents();
@@ -17,7 +17,7 @@ define(["uimanager", "api", "config", "backbone"], function (UIManager, api, con
             var getChart = $.proxy(this.getChart, this);
             var getLeadStatusCount = $.proxy(this.getLeadStatusCount, this);
 
-            if (config.enableGTS) {
+            if (showAgents) {
                 this.loadAgentSelect();
 
                 $("#Agents").on('change', 'input', function (e) {
@@ -78,7 +78,7 @@ define(["uimanager", "api", "config", "backbone"], function (UIManager, api, con
         getChart: function () {
 
             var mode = parseInt($("[name='mode']:checked").val() || 0);
-            
+
             var data = { "mode": mode };
             if (api.getViewCache("selectedAgent")) {
                 data = $.extend({}, data, { IdAgent: api.getViewCache("selectedAgent") });

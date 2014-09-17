@@ -39,7 +39,7 @@
     		<div class="box">
     		  <div class="box-header">
     		      <div class="title">Lead Summary</div>
-				  {{#enableGTS}}<div id="Agents" style="float:right; margin: 5px;"><label>Agent:</label><input type="hidden"/></div>{{/enableGTS}}
+				  {{#showAgents}}<div id="Agents" style="float:right; margin: 5px;"><label>Agent:</label><input type="hidden"/></div>{{/showAgents}}
     		  </div>
 
     		  <div class="box-content padded">
