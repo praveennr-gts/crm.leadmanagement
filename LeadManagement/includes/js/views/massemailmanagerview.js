@@ -35,7 +35,7 @@
 
                 ],
                 "columnDefs": [
-                    { "orderable": false, "targets": [1, 2, 3] },
+                    { "orderable": false, "targets": [2, 3] },
                     { "className": "center", "targets": [2, 3] }
 
                 ],

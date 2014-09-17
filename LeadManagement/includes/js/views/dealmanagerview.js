@@ -268,14 +268,19 @@
             var dealInfo = $.grep(api.getViewCache("dealsLookup"), function (deal) {
                 return deal.IdDeal == id;
             });
-            console.log(dealInfo[0]);
+            
+            var dealInfo = dealInfo[0];
+
+            var commission = dealInfo.CommissionRateBuy + dealInfo.CommissionRateList;
+            if (commission > 0)
+                dealInfo.Commission = commission;
 
             var modal = UIManager.getModal(
                 'modal-add-commission',
-                dealInfo[0],
+                dealInfo,
                 function (formData, modalComplete) {
                     formData["ContractPrice"] = formData["ContractPrice"].replace(/\D/g, '');
-                    var params = $.extend({ IdDeal: dealInfo[0].IdDeal }, formData);
+                    var params = $.extend({ IdDeal: dealInfo.IdDeal }, formData);
                     console.log(params);
                     api.updateDeal(params, function (result) {
                         modalComplete(result);
@@ -287,16 +292,14 @@
                 }
             );
 
-            checkType(dealInfo[0].DealSide);
-            modal.find(".overlay").addClass("oncover");
-            modal.find("input[name=Commission]").val(dealInfo[0].CommissionRateBuy + dealInfo[0].CommissionRateList);
+            checkType(dealInfo.DealSide);
 
-            $(".overlay").removeClass("oncover");
-
-            //modal.find(".ranged-slider-ui.commission-slide").slider("option", "value", 0);
-            //modal.find(".percent-info, .price-info").val("");
-
-            this.updateCommissionInput("CommissionRateList", dealInfo[0].CommissionRateList);
+            if (commission > 0)
+            {
+                this.updateCommissionInput("CommissionRateList", dealInfo.CommissionRateList);
+            }else{
+                $(".overlay").addClass("oncover");
+            }
 
             modal.find("input[name=ContractPrice]").val(formatMoney(modal.find("input[name=ContractPrice]").val(), 0, ""));
             modal.modal("show");
