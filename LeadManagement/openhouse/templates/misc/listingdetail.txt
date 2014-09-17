@@ -13,7 +13,30 @@
                    
                     <div class="clearfix">
                         <div class="thumbnail col-md-6" >
-                            <a href="javascript:void(0)"  ><img src="{{{PropertyThumbnail}}}" /></a>
+                            {{^showCarousel}}
+								<img src="{{{PropertyThumbnail}}}" alt="{{AddressDisplay}}">
+							{{/showCarousel}}
+							{{#showCarousel}}
+								<div id="carousel-openhouse" class="carousel slide" data-ride="carousel" >
+								    <!-- Wrapper for slides -->
+									
+								    <div class="carousel-inner">
+								        {{#Photos}}
+								        <div class="{{ItemClass}}">
+								            <img src="{{Value}}" alt="Key">
+								        </div>
+										{{/Photos}}
+								    </div>
+									
+								    <!-- Controls -->
+								    <a class="left carousel-control" href="#carousel-openhouse" role="button" data-slide="prev">
+								        <span class="glyphicon glyphicon-chevron-left">prev</span>
+								    </a>
+								    <a class="right carousel-control" href="#carousel-openhouse" role="button" data-slide="next">
+								        <span class="glyphicon glyphicon-chevron-right">next</span>
+								    </a>
+								</div>
+							{{/showCarousel}}
                         </div>
                         <dl class="info col-md-6" >
                             <dt >Price:</dt>
@@ -32,6 +55,8 @@
                             {{#OpenHouse}}
                             <dd>{{.}}</dd>
                             {{/OpenHouse}}
+							<dt>Comments:</dt>
+                            <dd>{{CommentsLong}}</dd>
                         </dl>
                     </div>
                 </div>

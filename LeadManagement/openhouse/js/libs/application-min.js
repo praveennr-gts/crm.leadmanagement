@@ -58890,6 +58890,7 @@ Editableform based on Twitter Bootstrap 3
 /* ========================================================================
  * Bootstrap: carousel.js v3.0.0
  * http://twbs.github.com/bootstrap/javascript.html#carousel
+ //http://getbootstrap.com/javascript/#carousel the new one ?
  * ========================================================================
  * Copyright 2012 Twitter, Inc.
  *

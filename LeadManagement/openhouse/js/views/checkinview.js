@@ -19,12 +19,13 @@
         checkinUser: function () {
 
             var params = $.extend({}, { idrecord: api.getViewCache("idListing") }, $("#user").serializeObject());
+           
             console.log(params);
-            
+
             api.createOpenHouseLead(params, function (data) {
                 if (data.Status) {
                     Growl.success({ title: "Success", text: "Your info is submitted." });
-                    window.setTimeout(function () { backToListingDetail(); }, 3000);
+                    window.setTimeout(function () { UIManager.navigateTo("openhousedetail", { id: api.getViewCache("idListing") }); }, 3000);
                 } else
                     Growl.error({ title: "Error", text: "There was a problem submitting your info. Please try again." });
             });

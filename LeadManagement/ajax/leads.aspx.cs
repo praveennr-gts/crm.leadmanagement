@@ -284,7 +284,8 @@ namespace LeadManagement.Includes.ajax
                         {
                             try
                             {
-                                Template dbtemplate = TemplateController.GetListingSearchTemplate(0);
+                                //0 For New Listings, 1 For Open House
+                                Template dbtemplate = TemplateController.GetListingSearchTemplate(1);
                                 List<Listing> listings = curLoginUser.GetListingsByIds(ActionParameters.GetString("IdRecord"));
                                 Dictionary<string, object> renderData = new Dictionary<string, object>
                                                                             {
