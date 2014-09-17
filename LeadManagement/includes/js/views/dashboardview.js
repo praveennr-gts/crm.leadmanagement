@@ -111,7 +111,8 @@ define(["uimanager", "api", "config", "backbone"], function (UIManager, api, con
                 today.setHours(0, 0, 0, 0);
 
                 result = result.filter(function (evt) {
-                    return (new Date(evt.StartDate)).getTime() >= today.getTime();
+                    return (new Date(evt.StartDate)).getTime() >= today.getTime() &&
+                        evt.IdEventStatus != 100;
                 });
 
                 // Display only Scheduled Event;
