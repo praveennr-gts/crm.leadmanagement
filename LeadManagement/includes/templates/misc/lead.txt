@@ -26,24 +26,20 @@
                         <td class="blue"><div class="bold">Lead Type</div></td>
                         <td><div>{{LeadType}}</div></td>
                     </tr>
+
+					{{#enableGTS}}
+                    <tr>
+                        <td class="blue"><div>URL</div></td>
+                        <td><div><a href="{{URL}}" target="_blank"><i class="icon-link"></i></a></div></td>                         
+                        <td class="blue"><div class="bold">Location</div></td>
+                        <td><div>{{Location}}</div></td>
+                    </tr>
+					{{/enableGTS}}
+
                     <tr>
                         <td class="blue"><div>Agent Assigned</div></td>
-                        <td><div>{{#AgentName}}{{AgentName}}{{/AgentName}}{{^AgentName}}[unassigned]{{/AgentName}}</div></td>
-                        {{#enableGTS}}
-							{{#Location}}
-								<td class="blue"><div class="bold">Location</div></td>
-								<td><div>{{.}}</div></td>
-							{{/Location}}
-                        {{/enableGTS}}
+                        <td><div>{{#AgentName}}{{AgentName}}{{/AgentName}}{{^AgentName}}[unassigned]{{/AgentName}}</div></td>                        
                     </tr>
-                    {{#enableGTS}}
-					{{#URL}}
-						<tr>
-							<td class="blue"><div>URL</div></td>
-							<td><div><a href="{{.}}" target="_blank"><i class="icon-link"></i></a></div></td> 
-						</tr>
-					{{/URL}}
-					{{/enableGTS}}
                 </tbody>
             </table>
             <div id="extraInfo" class="clearfix">
