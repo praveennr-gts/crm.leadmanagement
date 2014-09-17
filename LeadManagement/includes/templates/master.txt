@@ -143,13 +143,14 @@
                 <span>Documents</span>
             </a>
         </li>
-		<li>
+        <li>
             <span class="glow"></span>
             <a data-ref="reportmanager">
                 <i class="icon-bar-chart icon-2x"></i>
                 <span>Reports</span>
             </a>
         </li>
+		{{^enableGTS}}
         <li>
             <span class="glow"></span>
             <a data-ref="dealmanager">
@@ -157,6 +158,7 @@
                 <span>Deals</span>
             </a>
         </li>
+		{{/enableGTS}}
     </ul>
 </div>
 
