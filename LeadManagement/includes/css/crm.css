@@ -245,9 +245,9 @@
 #dataLead .ibutton-container { margin-right: 10px; }
 
 #detailLead { position: relative; }
-    #detailLead .arrow { position: absolute; bottom: 12px; right: 15px; display: block; width: 0; height: 0; border-width: 7px; border-style: solid; border-color: transparent; cursor: pointer; }
-    #detailLead .arrow-down { border-bottom-width: 0; border-top-color: #758294; }
-    #detailLead .arrow-up { border-top-width: 0; border-bottom-color: #758294; }
+    #detailLead .arrow { position: absolute; right: 15px; display: block; width: 0; height: 0; border-width: 7px; border-style: solid; border-color: transparent; cursor: pointer; }
+    #detailLead .arrow-down { bottom: 12px;;border-bottom-width: 0; border-top-color: #758294; }
+    #detailLead .arrow-up { bottom: 60px; border-top-width: 0; border-bottom-color: #758294; }
 
 #detailLead .blue { background: #F3F4F8; }
 #extraInfo { padding: 10px; border-top: 1px solid #cdcdcd; display: none; min-height: 50px;}
