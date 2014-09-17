@@ -23,13 +23,13 @@ namespace LeadManagement.Includes.ajax
                     }
                     case PageAction.GetLeadCount:
                     {
-                        List<KeyValuePair<string, int>> latestLeadCount = curLoginUser.GetLatestLeadCount(ActionParameters.GetInt("mode"));
+                        List<KeyValuePair<string, int>> latestLeadCount = curLoginUser.GetLatestLeadCount(ActionParameters.GetInt("mode"), ActionParameters.GetString("IdAgent"));
                         returnValue = LeadManagementHelper.Serialize(latestLeadCount.ToArray());
                         break;
                     }
                 case PageAction.GetLeadStatusCount:
                     {
-                        List<KeyValuePair<string, int>> leadStatusCount = curLoginUser.GetLeadStatusCount();
+                        List<KeyValuePair<string, int>> leadStatusCount = curLoginUser.GetLeadStatusCount(ActionParameters.GetString("IdAgent"));
                         var result = leadStatusCount.Select(Kvp => new
                                                                                 {
                                                                                     name = Kvp.Key, count = Kvp.Value

@@ -301,13 +301,17 @@ namespace Gabriels.CRM.LeadManagement
         {
             return LeadController.ConvertPortfolioUserToLead(IdUser, Website, IdAccount, IdAccountGroup);
         }
-        public List<KeyValuePair<string, int>> GetLatestLeadCount(int Mode)
+        public List<KeyValuePair<string, int>> GetLatestLeadCount(int Mode, string IdAgent = null)
         {
-            return LeadController.GetLatestLeadCount(IdAccount, IdAccountGroup, Mode, (UserType == UserType.Agent) ? IdUser : null);
+            string id = (IdAgent ?? ((UserType == UserType.Agent) ? IdUser : null));
+            return LeadController.GetLatestLeadCount(IdAccount, IdAccountGroup, Mode, id);
         }
-        public List<KeyValuePair<string, int>> GetLeadStatusCount()
+
+
+        public List<KeyValuePair<string, int>> GetLeadStatusCount(string IdAgent = null)
         {
-            return LeadController.GetLeadStatusCount(IdAccountGroup, IdAccount, (UserType == UserType.Agent) ? IdUser : null);
+            string id = (IdAgent ?? ((UserType == UserType.Agent) ? IdUser : null));
+            return LeadController.GetLeadStatusCount(IdAccountGroup, IdAccount, id);
         }
         public List<KeyValuePair<string, int>> GetLeadStatus()
         {

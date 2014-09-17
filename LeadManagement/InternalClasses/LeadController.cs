@@ -125,13 +125,28 @@ namespace Gabriels.CRM.LeadManagement
        public static List<KeyValuePair<string, int>> GetLatestLeadCount (int IdAccount, int IdAccountGroup, int Mode, string IdAgent = null)
        {
            List<KeyValuePair<string, int>> leadcounts = new  List<KeyValuePair<string, int>> ();
-           SqlParameter[] parameters = new SqlParameter[]
+           SqlParameter[] parameters;
+           if (IdAgent == null)
+           {
+               parameters = new SqlParameter[]
                                            {
-                                               new SqlParameter("@IdAgent", IdAgent),
+                                               new SqlParameter("@IdAgent", null),
                                                new SqlParameter("@IdAccount", IdAccount),
                                                new SqlParameter("@IdAccountGroup", IdAccountGroup),
-                                               new SqlParameter("@TimeUnit ", Mode),
+                                               new SqlParameter("@TimeUnit ", Mode)
                                            };
+           }
+           else
+           {
+               parameters = new SqlParameter[]
+                                           {
+                                               new SqlParameter("@IdAgent", IdAgent),
+                                               new SqlParameter("@IdAccount", null),
+                                               new SqlParameter("@IdAccountGroup", IdAccountGroup),
+                                               new SqlParameter("@TimeUnit ", Mode)
+                                           };
+           }
+         
            try
            {
                DataSet latestLeadCounts = DbHelperSQL.RunProcedure("usp_Report_GetLastestLeadCount", parameters, "LatestLeadCounts");
@@ -265,12 +280,26 @@ namespace Gabriels.CRM.LeadManagement
        public static List<KeyValuePair<string, int>>  GetLeadStatusCount(int IdAccountGroup, int IdAccount , string IdAgent = null )
        {
            List<KeyValuePair<string, int>> result = new List<KeyValuePair<string, int>>();
-           SqlParameter[] parameters = new SqlParameter[]
+           SqlParameter[] parameters;
+           if(IdAgent==null)
+           {
+               parameters = new SqlParameter[]
+                                           {
+                                               new SqlParameter("@IdAgent", null),
+                                               new SqlParameter("@IdAccountGroup", IdAccountGroup),
+                                               new SqlParameter( "@IdAccount", IdAccount)
+                                           };
+           }
+           else
+           {
+               parameters = new SqlParameter[]
                                            {
                                                new SqlParameter("@IdAgent", IdAgent),
-                                                new SqlParameter("@IdAccountGroup", IdAccountGroup),
-                                                new SqlParameter( "@IdAccount", IdAccount)
+                                               new SqlParameter("@IdAccountGroup", IdAccountGroup),
+                                               new SqlParameter( "@IdAccount", null)
                                            };
+           }
+           
            try
            {
                DataSet leadStatusCount = DbHelperSQL.RunProcedure("usp_Report_GetLeadStatusCount", parameters, "LeadStatusCount");

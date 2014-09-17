@@ -386,7 +386,7 @@ define(['config'], function (config) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/leads.aspx", "DeleteLead", params, callback);
     };
-   
+
     api.getListings = function (formData, callback) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/listings.aspx", "ViewAll", params, callback);
@@ -447,8 +447,9 @@ define(['config'], function (config) {
         var params = $.extend({}, { "count": count });
         apiRequest("/ajax/stats.aspx", "GetLeadMessage", params, callback);
     };
-    api.getLeadStatusCount = function (callback) {
-        apiRequest("/ajax/stats.aspx", "GetLeadStatusCount", {}, callback);
+    api.getLeadStatusCount = function (formData, callback) {
+        var params = $.extend({ }, formData);
+        apiRequest("/ajax/stats.aspx", "GetLeadStatusCount", params, callback);
     };
 
     api.getLeadStatus = function (mode) {
@@ -476,8 +477,8 @@ define(['config'], function (config) {
         return cache.LeadTypeLookup;
     };
 
-    api.getLeadCount = function (period, callback) {
-        var params = $.extend({}, { "mode": period });
+    api.getLeadCount = function (formData, callback) {
+        var params = $.extend({}, formData);
         apiRequest("/ajax/stats.aspx", "GetLeadCount", params, callback);
     };
     //gts users only 

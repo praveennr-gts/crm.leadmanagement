@@ -8,19 +8,25 @@ define(["uimanager", "api", "config", "backbone"], function (UIManager, api, con
         },
 
         render: function (options) {
-            this.$el.html(UIManager.getTemplate({ template: "dashboard", data: options }));
 
+            this.$el.html(UIManager.getTemplate({ template: "dashboard", data: options }));
             UIManager.formatView(this);
 
             this.getUpcomingEvents();
             this.getLeadMessage();
+            if (config.enableGTS) {
+                this.loadAgentSelect();
+            }
+            this.loadLeadSummary();
 
+            var loadLeadSummary = $.proxy(this.loadLeadSummary, this);
 
-            api.getLeadStatusCount(function (result) {
-                var context = { records: result };
-                $("#leadStatusCount").html(UIManager.getTemplate({ path: "misc/", template: "leadstatuscount", data: context }));
+            $("#Agents").on('change', 'input', function (e) {
+                if (e.val !== 0) {
+                    //console.log(e.val);
+                    loadLeadSummary(e.val);
+                }
             });
-            this.getChart();
 
             return this;
         },
@@ -33,11 +39,42 @@ define(["uimanager", "api", "config", "backbone"], function (UIManager, api, con
             "change input[name='mode']": "getChart",
             "click #btnViewCalendar": "navigateToCalendar"
         },
+        loadLeadSummary: function (id) {
 
-        getChart: function () {
+            this.getLeadStatusCount(id);
+            this.getChart(id);
+        },
+        getLeadStatusCount: function (id) {
+            console.log(id);
+            var data = {};
+            if (id) {
+                data = { IdAgent: id };
+            }
+            api.getLeadStatusCount(data, function (result) {
+                var context = { records: result };
+                $("#leadStatusCount").html(UIManager.getTemplate({ path: "misc/", template: "leadstatuscount", data: context }));
+            });
+        },
+        loadAgentSelect: function () {
+            api.getAgents(function (agents) {
+                agents.unshift({ "Key": "", "Value": "" });
+                var data = [];
+
+                for (var i = 0; i < agents.length; i++) {
+                    data.push({ id: agents[i].Key, text: agents[i].Value });
+                }
+                $("#Agents > input").select2({ data: data });
+
+            });
+        },
+        getChart: function (id) {
+
             var mode = parseInt($("[name='mode']:checked").val() || 0);
-
-            api.getLeadCount(mode, function (result) {
+            var data = { "mode": mode };
+            if (id) {
+                data = $.extend({ }, data, { IdAgent: id });
+            }
+            api.getLeadCount(data, function (result) {
                 var oData = [];
                 $.each(result, function (ind, ele) {
                     var o = { "x": ele.Key, "y": ele.Value };

@@ -53,8 +53,8 @@ namespace Gabriels.CRM.LeadManagement
         List<Deal> GetDeals();
         List<LatestLeadMessage> GetLatestLeadMessage(int RecordCount);
 
-        List<KeyValuePair<string, int>> GetLatestLeadCount(int Mode);
-        List<KeyValuePair<string, int>> GetLeadStatusCount();
+        List<KeyValuePair<string, int>> GetLatestLeadCount(int Mode, string IdAgent = null);
+        List<KeyValuePair<string, int>> GetLeadStatusCount(string IdAgent = null);
         List<KeyValuePair<string, int>> GetLeadStatus();
         List<KeyValuePair<string, int>> GetLeadType();
         List<KeyValuePair<string, int>> GetCustomerAllStatus();
