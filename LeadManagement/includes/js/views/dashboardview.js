@@ -6,7 +6,6 @@ define(["uimanager", "api", "config", "backbone"], function (UIManager, api, con
             this.render(options);
             api.setViewCache("selectedAgent", null);
         },
-
         render: function (options) {
             var showAgents = config.enableGTS && api.getUserType() == "Broker";
             this.$el.html(UIManager.getTemplate({ template: "dashboard", data: $.extend({},options, {showAgents:showAgents}) }));
@@ -22,11 +21,13 @@ define(["uimanager", "api", "config", "backbone"], function (UIManager, api, con
 
                 $("#Agents").on('change', 'input', function (e) {
                     if (e.val !== "") {
-                        //console.log(e.val);
                         api.setViewCache("selectedAgent", e.val);
-                        getLeadStatusCount();
-                        getChart();
+                    } else {
+                        api.setViewCache("selectedAgent",null);
                     }
+                    getLeadStatusCount();
+                    getChart();
+                    
                 });
             }
 
@@ -108,7 +109,7 @@ define(["uimanager", "api", "config", "backbone"], function (UIManager, api, con
                 ]
                 };
                 var opts = {
-                    paddingLeft: 25,
+                    paddingLeft: 35,
                     paddingRight: 0,
                     axisPaddingTop: 5,
                     axisPaddingLeft: 5,
@@ -200,7 +201,6 @@ define(["uimanager", "api", "config", "backbone"], function (UIManager, api, con
 
                                 var toTime = endDated.split(" ")[1];
                                 toTime = toTime.split(":")[0] + ":" + toTime.split(":")[1] + " " + endDated.split(" ")[2];
-
                                 return fromTime + " - " + toTime;
                             };
                         },
