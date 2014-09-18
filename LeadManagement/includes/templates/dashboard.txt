@@ -42,14 +42,13 @@
                    <!--div class="title">Lead Summary</div-->
                    <ul class="nav nav-tabs nav-tabs-left">
                        <li class="active">
-                           <a href="#leadsummary" data-toggle="tab" class="tab" data-tab="leadsummary">
+                           <a href="#leadsummary" data-toggle="tab" class="tab">
                                <div>Lead Summary</div>
-							
                            </a>
                        </li>
                        <li>
-                           <a href="#activitysummary" data-toggle="tab" class="tab" data-tab="activitysummary">
-                               <div>Activity Summary</div>
+                           <a href="#activitysummary" data-toggle="tab" class="tab" >
+                               <div>Activities Summary</div>
                            </a>
                        </li>
                    </ul>
