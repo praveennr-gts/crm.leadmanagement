@@ -28,7 +28,7 @@ define(["uimanager", "api", "config", "backbone"], function (UIManager, api, con
                     } else {
                         api.setViewCache("selectedAgent", null);
                     }
-                    
+
                     if ($("#leadsummary").hasClass("active")) {
                         getLeadStatusCount();
                         getChart();
@@ -59,11 +59,12 @@ define(["uimanager", "api", "config", "backbone"], function (UIManager, api, con
             "click .glyph": "navigateToLead",
             "click #btnMore": "getLeadMessage",
             "click #btnViewCalendar": "navigateToCalendar",
-            "click .tab": "showChart"
+            "click .tab": "loadTab"
         },
-        showChart: function (e) {
+        loadTab: function (e) {
             var tab = $(e.currentTarget).attr("href");
-            if (tab.indexOf("leadsummary")>-1) {
+            if (tab.indexOf("leadsummary") > -1) {
+                this.getLeadStatusCount();
                 this.getChart();
             } else { //activitysummary
                 this.getActivityChart();
@@ -71,7 +72,10 @@ define(["uimanager", "api", "config", "backbone"], function (UIManager, api, con
 
         },
         getLeadStatusCount: function () {
-            var data = { IdAgent: api.getViewCache("selectedAgent") };
+            var data = {};
+            if (api.getViewCache("selectedAgent")) {
+                data = { IdAgent: api.getViewCache("selectedAgent") };
+            }
             api.getLeadStatusCount(data, function (result) {
                 var context = { records: result };
                 $("#leadStatusCount").html(UIManager.getTemplate({ path: "misc/", template: "leadstatuscount", data: context }));
@@ -91,8 +95,10 @@ define(["uimanager", "api", "config", "backbone"], function (UIManager, api, con
         },
         getActivityChart: function () {
             var mode = parseInt($("[name='activitymode']:checked").val() || 0);
-            var data = { "mode": mode, IdAgent: api.getViewCache("selectedAgent") };
-         
+            var data = { "mode": mode};
+            if (api.getViewCache("selectedAgent")) {
+                data = $.extend({}, data, { IdAgent: api.getViewCache("selectedAgent") });
+            }
             api.getLeadCount(data, function (result) {
                 var oData1 = [];
                 var oData2 = [];
@@ -132,7 +138,6 @@ define(["uimanager", "api", "config", "backbone"], function (UIManager, api, con
                         "className": ".main.l3",
                         "data": oData3
                     }
-                    
                 ]
                 };
                 var opts = {
@@ -177,9 +182,10 @@ define(["uimanager", "api", "config", "backbone"], function (UIManager, api, con
         getChart: function () {
 
             var mode = parseInt($("[name='mode']:checked").val() || 0);
-
-            var data = { "mode": mode, IdAgent: api.getViewCache("selectedAgent") };
-            console.log(data);
+            var data = { "mode": mode };
+            if (api.getViewCache("selectedAgent")) {
+                data = $.extend({}, data, { IdAgent: api.getViewCache("selectedAgent") });
+            }
             api.getLeadCount(data, function (result) {
                 var oData = [];
                 $.each(result, function (ind, ele) {
