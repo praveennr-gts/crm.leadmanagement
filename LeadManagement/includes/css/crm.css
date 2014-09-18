@@ -169,8 +169,7 @@
 #btnMore { display: block; padding: 10px 0; text-align: center; background-color: #EFEFEF; color: #A2A2A2; text-shadow: 0 1px white; font-weight: 600; }
 
 #xchart-sine .xchart .axis text { fill: #999999; stroke: none; font-weight: bold; }
-
-
+#activity-xchart-sine .xchart .axis text { fill: #999999; stroke: none; font-weight: bold; }
 /* Leads */
 #myLeads { position: relative; }
 #myLeads table .dropdown-menu { right: 0; left: auto; text-align: left; }

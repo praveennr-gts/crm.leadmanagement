@@ -5,34 +5,48 @@ define(["uimanager", "api", "config", "backbone"], function (UIManager, api, con
         initialize: function (options) {
             this.render(options);
             api.setViewCache("selectedAgent", null);
+            api.setViewCache("selectedTab", "leadsummary");
         },
         render: function (options) {
             var showAgents = config.enableGTS && api.getUserType() == "Broker";
-            this.$el.html(UIManager.getTemplate({ template: "dashboard", data: $.extend({},options, {showAgents:showAgents}) }));
+            this.$el.html(UIManager.getTemplate({ template: "dashboard", data: $.extend({}, options, { showAgents: showAgents }) }));
             UIManager.formatView(this);
 
             this.getUpcomingEvents();
             this.getLeadMessage();
+
             var getChart = $.proxy(this.getChart, this);
+            var getActivityChart = $.proxy(this.getActivityChart, this);
             var getLeadStatusCount = $.proxy(this.getLeadStatusCount, this);
 
             if (showAgents) {
                 this.loadAgentSelect();
 
                 $("#Agents").on('change', 'input', function (e) {
-                    if (e.val !== "") {
-                        api.setViewCache("selectedAgent", e.val);
-                    } else {
-                        api.setViewCache("selectedAgent",null);
-                    }
-                    getLeadStatusCount();
-                    getChart();
                     
+                    if (e.val !== "") {
+                    api.setViewCache("selectedAgent", e.val);
+                    } else {
+                    api.setViewCache("selectedAgent", null);
+                    }
+                    
+                   
+                    if (api.getViewCache("selectedTab") == "leadsummary") {
+                        getLeadStatusCount();
+                        getChart();
+                    } else {
+                        getActivityChart();
+                    }
+
                 });
             }
 
             $("body").on("change", "input[name = 'mode']", function () {
                 getChart();
+            });
+
+            $("body").on("change", "input[name = 'activitymode']", function () {
+                getActivityChart();
             });
 
             this.getLeadStatusCount();
@@ -46,15 +60,23 @@ define(["uimanager", "api", "config", "backbone"], function (UIManager, api, con
             "click .listing-title": "openListingUrl",
             "click .glyph": "navigateToLead",
             "click #btnMore": "getLeadMessage",
-            "click #btnViewCalendar": "navigateToCalendar"
+            "click #btnViewCalendar": "navigateToCalendar",
+            "click .tab": "showChart"
         },
-        loadLeadSummary: function () {
+        showChart: function (e) {
+            var tab = $(e.currentTarget).data("tab");
+            api.setViewCache("selectedTab", tab);
+            console.log(tab);
+            if (tab == "leadsummary") {
+                this.getChart();
+            } else {
+                this.getActivityChart();
+            }
 
-            this.getLeadStatusCount();
-            this.getChart();
         },
         getLeadStatusCount: function () {
-            console.log(api.getViewCache("selectedAgent"));
+            //console.log(api.getViewCache("selectedAgent"));
+            //console.log($("#Agents").val());
             var data = {};
             if (api.getViewCache("selectedAgent")) {
                 data = { IdAgent: api.getViewCache("selectedAgent") };
@@ -75,6 +97,87 @@ define(["uimanager", "api", "config", "backbone"], function (UIManager, api, con
                 $("#Agents > input").select2({ data: data });
 
             });
+        },
+        getActivityChart: function () {
+            var mode = parseInt($("[name='activitymode']:checked").val() || 0);
+            var data = { "mode": mode };
+            if (api.getViewCache("selectedAgent")) {
+                data = $.extend({}, data, { IdAgent: api.getViewCache("selectedAgent") });
+            }
+            console.log("activity chart");
+            console.log(data);
+
+            api.getLeadCount(data, function (result) {
+                var oData1 = [];
+                var oData2 = [];
+                
+                $.each(result, function (ind, ele) {
+                    var o = { "x": ele.Key, "y": ele.Value };
+                    oData1.push(o);
+                });
+                $.each(result, function (ind, ele) {
+                    var o = { "x": ele.Key, "y": ele.Value + Math.random() * 9 + 1 };
+                    oData2.push(o);
+                });
+                
+                var tt = document.createElement('div'),
+                leftOffset = -($('html').css('padding-left').replace('px', '') + $('body').css('margin-left').replace('px', '')),
+                topOffset = -32;
+                tt.className = 'ex-tooltip';
+                document.body.appendChild(tt);
+
+                var data = {
+                    "xScale": "time",
+                    "yScale": "linear",
+                    "main": [
+                    {
+                        "className": ".main.l1",
+                        "data": oData1
+                    },
+                    {
+                        "className": ".main.l2",
+                        "data": oData2
+                    }
+                ]
+                };
+                var opts = {
+                    paddingLeft: 35,
+                    paddingRight: 0,
+                    axisPaddingTop: 5,
+                    axisPaddingLeft: 5,
+                    dataFormatX: function (x) {
+                        return d3.time.format('%Y-%m-%d').parse(x);
+                    },
+                    //tickFormatX: function (x) { return d3.time.format('%m/%d')(x) + ", " + d3.time.format('%a')(x); },
+                    tickFormatX: function (x) {
+                        //we might want to format 
+                        switch (mode) {
+                            case 0: //day
+                            case 1: //week
+                                return d3.time.format('%m/%d')(x);
+                            case 2:
+                                return d3.time.format('%b %y')(x);
+                        }
+                    },
+                    tickFormatY: function (y) {
+                        if (y == parseInt(y)) { return y; }
+                        return "";
+                    },
+                    mouseover: function (d) {
+                        var tt_text = (mode != 2) ? d3.time.format('%m/%d')(d.x) + ' : ' + d.y : d3.time.format('%b %y')(d.x) + ' : ' + d.y;
+                        var pos = $(this).offset();
+                        $(tt).text(tt_text)
+                        .css({ top: topOffset + pos.top, left: pos.left + leftOffset })
+                        .show();
+                    },
+                    "mouseout": function (x) { $(tt).hide(); }
+                };
+
+                if ($("#activity-xchart-sine").length > 0) {
+                    new xChart('line-dotted', data, '#activity-xchart-sine', opts);
+                }
+            });
+
         },
         getChart: function () {
 

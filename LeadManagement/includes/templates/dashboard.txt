@@ -34,42 +34,78 @@
 <div class="container">
    
    <div class="row">
-    	<div class="col-md-9">
+       <div class="col-md-9">
+		   
 
-    		<div class="box">
-    		  <div class="box-header">
-    		      <div class="title">Lead Summary</div>
-				  {{#showAgents}}<div id="Agents" style="float:right; margin: 5px;"><label>Agent:</label><input type="hidden"/></div>{{/showAgents}}
-    		  </div>
+           <div class="box">
+               <div class="box-header">
+                   <!--div class="title">Lead Summary</div-->
+                   <ul class="nav nav-tabs nav-tabs-left">
+                       <li class="active">
+                           <a href="#leadsummary" data-toggle="tab" class="tab" data-tab="leadsummary">
+                               <div>Lead Summary</div>
+							
+                           </a>
+                       </li>
+                       <li>
+                           <a href="#activitysummary" data-toggle="tab" class="tab" data-tab="activitysummary">
+                               <div>Activity Summary</div>
+                           </a>
+                       </li>
+                   </ul>
+				   {{#showAgents}}<div id="Agents" style="float:right; margin: 0px;"><label>Agent:</label><input type="hidden"/></div>{{/showAgents}}
+                  </div>
 
-    		  <div class="box-content padded">
-    			<div class="row">
-    			  <div style="margin-top: 5px;" class="col-md-4 separate-sections">
-                    <h6 style="margin-top:0;">Lead Status Subtotal</h6>
-    				<div class="row" id="leadStatusCount">
-    				 
-    				</div>
-    			  </div>
-    			    <div class="col-md-8">   			        
-                        <label>Recent Lead Count By </label>
-                        <div class="btn-group chart-mode" data-toggle="buttons" style="display:inline-block">
-                            <label class="btn btn-default active">
-                                <input type="radio" name="mode"  value="0" checked="checked"> DAY
-                            </label>
-                            <label class="btn btn-default">
-                                <input type="radio" name="mode"  value="1"> WEEK
-                            </label>
-	                            <label class="btn btn-default">
-                                <input type="radio" name="mode"  value="2"> MONTH
-                            </label>
-                        </div>
-                        <div id="xchart-sine" class="sine-chart" style="margin-top:10px;"></div>    			  
-    			    </div>
-    			</div>
-    		  </div>
-    		</div>
+               <div class="box-content padded">
+                   <div class="tab-content">
+                       <div class="tab-pane active" id="leadsummary">
+                           <div class="row">
+                               <div style="margin-top: 5px;" class="col-md-4 separate-sections">
+                                   <h6 style="margin-top:0;">Lead Status Subtotal</h6>
+                                   <div class="row" id="leadStatusCount">
+                                   </div>
+                               </div>
+                               <div class="col-md-8">   			        
+                                   <label>Recent Lead Count By </label>
+                                   <div class="btn-group chart-mode" data-toggle="buttons" style="display:inline-block">
+                                       <label class="btn btn-default active">
+                                           <input type="radio" name="mode"  value="0" checked="checked"> DAY
+                                       </label>
+                                       <label class="btn btn-default">
+                                           <input type="radio" name="mode"  value="1"> WEEK
+                                       </label>
+                                       <label class="btn btn-default">
+                                           <input type="radio" name="mode"  value="2"> MONTH
+                                       </label>
+                                   </div>
+                                   <div id="xchart-sine" class="sine-chart" style="margin-top:10px;"></div>    			  
+                               </div>
+                           </div>
+                       </div>
+                       <div class="tab-pane" id="activitysummary">
+                           <div class="row">
+                              <div class="col-md-8">   			        
+                                   <label>Recent Activity Count By </label>
+                                   <div class="btn-group chart-mode" data-toggle="buttons" style="display:inline-block">
+                                       <label class="btn btn-default active">
+                                           <input type="radio" name="activitymode"  value="0" checked="checked"> DAY
+                                       </label>
+                                       <label class="btn btn-default">
+                                           <input type="radio" name="activitymode"  value="1"> WEEK
+                                       </label>
+                                       <label class="btn btn-default">
+                                           <input type="radio" name="activitymode"  value="2"> MONTH
+                                       </label>
+                                   </div>
+                                   <div id="activity-xchart-sine" class="sine-chart" style="margin-top:10px;"></div>    			  
+                               </div>
+                           </div>
+                       </div>
+					</div>
+               </div>
+           </div>
 
-      </div>
+       </div>
   </div>
 
     
