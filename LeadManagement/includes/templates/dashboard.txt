@@ -84,7 +84,7 @@
                        <div class="tab-pane" id="activitysummary">
                            <div class="row">
                               <div class="col-md-8">   			        
-                                   <label>Recent Activity Count By </label>
+                                   <label>Recent Activities Count By </label>
                                    <div class="btn-group chart-mode" data-toggle="buttons" style="display:inline-block">
                                        <label class="btn btn-default active">
                                            <input type="radio" name="activitymode"  value="0" checked="checked"> DAY
