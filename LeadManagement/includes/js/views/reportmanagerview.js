@@ -4,6 +4,7 @@
 
         initialize: function (options) {
             this.render(options);
+            api.setViewCache("agents", null);
         },
 
         render: function (options) {
@@ -31,6 +32,12 @@
                 api.setViewCache("reports", reports);
                 var data = $.extend({}, options, { reports: reports });
                 $el.html(UIManager.getTemplate({ template: "reportmanager", data: data }));
+
+            });
+
+            //TODO: question to BRIAN - no overhead for getting agents as they are in cache more likely ...
+            api.getAgents(function (agents) {
+                if (agents.length > 0) api.setViewCache("agents", agents);
             });
 
             UIManager.formatView(this);
@@ -55,10 +62,12 @@
                             $.each(reportConfig[0].StoredProcedureParams, function (ind, ele) {
                                 data[ele] = true;
                             });
-                            //console.log(data);
+                            data = $.extend({}, data, { agents: api.getViewCache("agents") });
                             var template = $("#tpl_config").text();
                             var html = Mustache.render(template, data);
+
                             $("#reportConfig").html(html);
+                            $("#reportConfig .uniform").uniform();
 
                             $(".form_datetime").datetimepicker({
                                 format: "m/d/yyyy",
@@ -78,6 +87,7 @@
                         $("#reportData").html("");
                         api.setViewCache("IdReport", null);
                     }
+
                 }
             });
 
@@ -85,7 +95,7 @@
 
         runReport: function (e) {
             var data = $.extend({}, { IdReport: api.getViewCache("IdReport") }, $("#reportConfig > form").serializeObject());
-
+            console.log(data);
             api.runReport(data, function (result) {
                 if (result.Data == null) {
                     $("#reportData").html(result.Message);
