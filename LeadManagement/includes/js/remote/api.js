@@ -476,7 +476,16 @@ define(['config'], function (config) {
         }
         return cache.LeadTypeLookup;
     };
-
+    
+    api.getActivityType = function () {
+        if (!cache.LeadActivityLookup) {
+            apiRequest("/ajax/stats.aspx", "GetActivityType", {}, function (result) {
+                cache.ActivityTypeLookup = result;
+            }, true);
+        }
+        return cache.ActivityTypeLookup;
+    };
+    
     api.getLeadCount = function (formData, callback) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/stats.aspx", "GetLeadCount", params, callback);

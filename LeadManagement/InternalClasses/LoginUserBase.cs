@@ -321,6 +321,10 @@ namespace Gabriels.CRM.LeadManagement
         {
             return LeadController.GetLeadType(IdAccountGroup, IdAccount);
         }
+        public List<KeyValuePair<string, int>> GetActivityType()
+        {
+            return LeadController.GetActivityType(IdAccountGroup, IdAccount);
+        }
         public List<KeyValuePair<string, int>> GetCustomerAllStatus()
         {
            return LeadController.GetCustomerAllStatus();

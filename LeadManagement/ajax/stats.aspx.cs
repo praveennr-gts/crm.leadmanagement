@@ -51,6 +51,13 @@ namespace LeadManagement.Includes.ajax
                         returnValue = LeadManagementHelper.Serialize(leadType.ToArray());
                         break;
                     }
+                case PageAction.GetActivityType:
+                    {
+                        //gets the enum values for lead type
+                        List<KeyValuePair<string, int>> activityType = curLoginUser.GetActivityType();
+                        returnValue = LeadManagementHelper.Serialize(activityType.ToArray());
+                        break;
+                    }
                 case PageAction.GetSuggest:
                     {
                         EndecaUtility.SetConnection(curLoginUser.Website.IdWebsite);
