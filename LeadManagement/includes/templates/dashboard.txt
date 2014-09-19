@@ -48,7 +48,7 @@
                        </li>
                        <li>
                            <a href="#activitysummary" data-toggle="tab" class="tab" >
-                               <div>Activities Summary</div>
+                               <div>Activity History</div>
                            </a>
                        </li>
                    </ul>
