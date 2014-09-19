@@ -49,7 +49,6 @@ var FileTypeEnum = {
 };
 
 var ActivityTypeEnum = {
-    DEFAULT: 0,
     REASSIGNLEAD: 1,
     EMAILSENT: 10,
     CALLED: 20,
