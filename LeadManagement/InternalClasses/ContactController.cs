@@ -57,7 +57,7 @@ namespace Gabriels.CRM.LeadManagement
                     //order alphabeticaly
                     contactsGroups = contactsGroups.OrderBy(Group => Group.Value).ToList();
                     //but keep "Default" on top
-                    var ind = contactsGroups.FindIndex(Group => Group.Value == "Default");
+                    var ind = contactsGroups.FindIndex(Group => Group.Key == 0); //Key (IdContactGroup for DEFAULT group for each client)
                     var defaultGroup = contactsGroups[ind];
                     contactsGroups.RemoveAt(ind);
                     contactsGroups.Insert(0, defaultGroup);
