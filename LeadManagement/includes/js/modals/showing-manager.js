@@ -222,12 +222,12 @@
         api.getInstructions({ "idlisting": showingManager.IdListing }, function (result) {
 
             result.displayShowingInstructions = $.grep(showingManager.DisplayShowingInstructions, function (ele, ind) {
-                return ele.Value == result.EntryInstruct;
+                return ele.Value == result.ShowingInstruct;
             });
             result.displayShowingInstructions = result.displayShowingInstructions.length ? result.displayShowingInstructions[0].Key : "";
 
-            result.displayEntryInstructions = $.grep(showingManager.DisplayShowingInstructions, function (ele, ind) {
-                return ele.Value == result.ShowingInstruct;
+            result.displayEntryInstructions = $.grep(showingManager.DisplayEntryInstructions, function (ele, ind) {
+                return ele.Value == result.EntryInstruct;
             });
             result.displayEntryInstructions = result.displayEntryInstructions.length ? result.displayEntryInstructions[0].Key : "";
             api.setViewCache("instructionsContext", result);
