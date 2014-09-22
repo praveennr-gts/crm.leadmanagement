@@ -265,7 +265,7 @@ namespace Gabriels.CRM.LeadManagement
                DataSet activity = DbHelperSQL.RunProcedure("usp_Configuration_LeadActivity", parameters, "type");
                if (activity != null)
                {
-                   result.AddRange(from DataRow record in activity.Tables[0].Rows select (new KeyValuePair<string, int>(Convert.ToString(record["ActivityType"]), Convert.ToInt32(record["Description"]))));
+                   result.AddRange(from DataRow record in activity.Tables[0].Rows select (new KeyValuePair<string, int>(Convert.ToString(record["Description"]), Convert.ToInt32(record["ActivityType"]))));
                }
 
            }

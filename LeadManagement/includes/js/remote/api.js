@@ -478,7 +478,7 @@ define(['config'], function (config) {
     };
     
     api.getActivityType = function () {
-        if (!cache.LeadActivityLookup) {
+        if (!cache.ActivityTypeLookup) {
             apiRequest("/ajax/stats.aspx", "GetActivityType", {}, function (result) {
                 cache.ActivityTypeLookup = result;
             }, true);

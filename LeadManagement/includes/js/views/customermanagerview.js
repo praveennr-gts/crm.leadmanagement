@@ -305,13 +305,16 @@
                     context = { title: 'Add Notes', commentsLabel: "Notes", showActivityTypeDropdown: false };
                     break;
                 default:
-                    context = { title: 'Add Activity', commentsLabel: "Comments", showActivityTypeDropdown: true };
+                    context = { title: 'Add Activity', 
+                            commentsLabel: "Comments", 
+                            showActivityTypeDropdown: true
+                    };
                     break;
             }
             api.getLeadChildContacts({ idlead: idlead }, function (data) {
                 var showChildContacts = false;
                 if (data || data.Data) {
-                    showChildContacts = (data.Data.length > 0) && (activitytype == ActivityTypeEnum.EMAILSENT || activitytype == ActivityTypeEnum.CALLED) && config.enableGTS;
+                    showChildContacts = (data.Data.length > 0) && (activitytype == ActivityTypeEnum.EMAILSENT && activitytype == ActivityTypeEnum.CALLED) && config.enableGTS;
                 }
                 context = $.extend(context, { childContacts: data.Data, showChildContacts: showChildContacts });
                 //console.log(context);

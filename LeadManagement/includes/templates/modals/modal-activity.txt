@@ -11,8 +11,9 @@
                     <label>Activity Type:</label>
                     <select name="activitytype" class="uniform">
                         <option value="0">--Select Activity--</option>
-                        <option value="10">Email Sent</option>
-                        <option value="20">Called</option>
+						{{#ActivityTypeList}}
+							<option value="{{Value}}">{{Key}}</option>
+                        {{/ActivityTypeList}}
                     </select>
                   {{/showActivityTypeDropdown}}
                   {{^showActivityTypeDropdown}}

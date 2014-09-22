@@ -91,7 +91,7 @@
 		    <label>End Date: </label><input type="text" value="" name="EndDate" class="form_datetime"/>
 	    </div>
 		{{/EndDate}}
-		{{#IdAgent}} 
+		
 		<div class="col-sm-4">		
 			<label >Agent:</label>			
 				<select class="uniform" name="IdAgent"  >
@@ -103,7 +103,7 @@
 					{{/agents}}
 				</select>					
 		</div>
-		{{/IdAgent}}   
+		
 	</div>  
 	<div class="row padded" >
 		<div class="col-sm-4" >		

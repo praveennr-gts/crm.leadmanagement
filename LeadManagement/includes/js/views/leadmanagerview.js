@@ -755,7 +755,10 @@ define(["mustache", "uimanager", "api", "config", "backbone"], function (Mustach
                     context = { title: 'Add Notes', commentsLabel: "Notes", showActivityTypeDropdown: false };
                     break;
                 default:
-                    context = { title: 'Add Activity', commentsLabel: "Comments", showActivityTypeDropdown: true };
+                    context = { title: 'Add Activity',
+                        commentsLabel: "Comments", 
+                        showActivityTypeDropdown: true
+                    };
                     break;
             }
             api.getLeadChildContacts({ idlead: idlead }, function (data) {

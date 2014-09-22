@@ -501,7 +501,12 @@
                     context = { title: 'Add Notes', commentsLabel: "Notes", showActivityTypeDropdown: false };
                     break;
                 default:
-                    context = { title: 'Add Activity', commentsLabel: "Comments", showActivityTypeDropdown: true };
+                    context = { title: 'Add Activity', commentsLabel: "Comments", 
+                        showActivityTypeDropdown: { ActivityTypeList: api.getActivityType().filter(function (activity) {
+                                        return (activity.Value != ActivityTypeEnum.REASSIGNLEAD && activity.Value != ActivityTypeEnum.ADDNOTE);
+                                        })
+                    }
+                    };
                     if (api.getViewCache("leadContext").ChildContacts.length > 0) {
                         context = $.extend(context, { childContacts: api.getViewCache("leadContext").ChildContacts, showChildContacts: config.enableGTS });
                     }

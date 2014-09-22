@@ -510,7 +510,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
 
 
 
-                    var leadhtml = UIManager.getTemplate({ path: "misc/", template: "lead", data: $.extend(result, {enableGTS:config.enableGTS}) });
+                    var leadhtml = UIManager.getTemplate({ path: "misc/", template: "lead", data: $.extend(result, { enableGTS: config.enableGTS }) });
                     $("#dataLead").html(leadhtml).find(".tip").tooltip();
 
                     UIManager.loadModal('modal-add-contact', { "title": "Add To PhoneBook", "name": api.getViewCache("leadContext").Name, "phone": api.getViewCache("leadContext").Phone, "email": api.getViewCache("leadContext").Email });
@@ -607,6 +607,9 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
             var context = {};
             var modal = null;
             var activitytype = $(e.currentTarget).closest(".activity").data("type");
+            /*console.log(api.getActivityType().filter(function(activity) {
+                return (activity.Value != ActivityTypeEnum.REASSIGNLEAD && activity.Value != ActivityTypeEnum.ADDNOTE);
+            }));*/
             var idLead = api.getViewCache("idLead");
             var idAgent = api.getViewCache("leadContext").IdAgent;
             loadLeadData = $.proxy(this.loadLeadData, this);
@@ -626,7 +629,14 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
                     context = { title: 'Add Notes', commentsLabel: "Notes", showActivityTypeDropdown: false };
                     break;
                 default:
-                    context = { title: 'Add Activity', commentsLabel: "Comments", showActivityTypeDropdown: true };
+                    context = { title: 'Add Activity',
+                        commentsLabel: "Comments",
+                        showActivityTypeDropdown: { ActivityTypeList: api.getActivityType().filter(function (activity) {
+                            return (activity.Value != ActivityTypeEnum.REASSIGNLEAD && activity.Value != ActivityTypeEnum.ADDNOTE);
+                        })
+                        }
+                    };
+
                     if (api.getViewCache("leadContext").ChildContacts.length > 0) {
                         context = $.extend(context, { childContacts: api.getViewCache("leadContext").ChildContacts, showChildContacts: config.enableGTS });
                     }

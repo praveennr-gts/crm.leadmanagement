@@ -24,6 +24,12 @@
         <li>
             <a href="javascript:void(0)" class="activity" data-type='30'>Add Note</a>
         </li>
+		
+        {{#ActivityType}}
+			 <li>
+            <a href="javascript:void(0)" class="activity" data-type='{{Key}}'>{{Value}}</a>
+        </li>
+		{{/ActivityType}}
     </ul>
 </div>
 	{{/isMobile}}
