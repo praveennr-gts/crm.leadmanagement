@@ -47,10 +47,8 @@ namespace LeadManagement.ajax
                     }
                 case PageAction.Detail:
                 {
-                    List<Deal> deals = curLoginUser.GetDeals();
-                    Deal d = deals.FirstOrDefault(D => D.IdDeal == ActionParameters.GetInt("idDeal"));
-                    if(!object.Equals(d, default(Deal)))
-                    {
+                    Deal d = curLoginUser.GetDeal(ActionParameters.GetInt("idDeal"));
+                   
                         d.NameAgentBuy = "";
                         if (!String.IsNullOrEmpty(d.IdAgentBuy))
                         {
@@ -67,11 +65,7 @@ namespace LeadManagement.ajax
                         }
                         Lead lead = curLoginUser.GetLead(d.IdLead);
                         d.LeadName = lead.Name;
-                    }
-                    else
-                    {
-                        d = null;
-                    }
+                   
                     returnValue = LeadManagementHelper.Serialize(d);
                     break;
                 }

@@ -153,19 +153,16 @@ namespace Gabriels.CRM.LeadManagement
             }
             return deals;
         }
-        public static Deal GetDeal(int IdDeal, int IdAccount, int IdAccountGroup, string IdUser)
+        public static Deal GetDeal(int IdDeal)
         {
             Deal deal = null;
             SqlParameter[] parameters = new SqlParameter[]
                                             {
-                                                new SqlParameter("@IdDeal", IdDeal),
-                                                new SqlParameter("@IdAgent", IdUser),
-                                                new SqlParameter("@IdAccountGroup", IdAccountGroup),
-                                                new SqlParameter("@IdAccount", IdAccount)
+                                                new SqlParameter("@IdDeal", IdDeal)
                                             };
             try
             {
-                DataSet dealSet = DbHelperSQL.RunProcedure("usp_CRM_GetDeal", parameters, "deal");
+                DataSet dealSet = DbHelperSQL.RunProcedure("usp_CRM_GetDealById", parameters, "deal");
                 if (dealSet != null)
                 {
                     deal = new Deal(dealSet.Tables[0].Rows[0]);

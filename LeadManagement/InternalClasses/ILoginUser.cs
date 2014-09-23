@@ -51,6 +51,8 @@ namespace Gabriels.CRM.LeadManagement
         Listing GetListing(string IdListing);
 
         List<Deal> GetDeals();
+        Deal GetDeal(int IdDeal);
+
         List<LatestLeadMessage> GetLatestLeadMessage(int RecordCount);
 
         List<KeyValuePair<string, int>> GetLatestLeadCount(int Mode, string IdAgent = null);

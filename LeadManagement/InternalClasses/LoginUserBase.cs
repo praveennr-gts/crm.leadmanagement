@@ -338,6 +338,11 @@ namespace Gabriels.CRM.LeadManagement
         {
             return DealController.GetDeals(IdAccount, IdAccountGroup, (this.UserType == UserType.Agent ? IdUser : null));
         }
+        public Deal GetDeal(int IdDeal)
+        {
+            return DealController.GetDeal(IdDeal);
+        }
+
 
         public List<LatestLeadMessage> GetLatestLeadMessage(int RecordCount)
         {
