@@ -36,7 +36,8 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
             "click #btn_filter": "showFilterListingsWizard",
             "click .filter": "removeFilter",
             "click #btn_showAgentList": "showFilteredAgents",
-            "click .btn-listing-detail": "navigateToDetail"
+            "click .btn-listing-detail": "navigateToDetail",
+            "click .listingDetail" : "navigateToDetail"
         },
 
         renderBrowser: function (options) {
@@ -78,7 +79,11 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
                     { "data": "DecodePropertyType", "width": "150px" },
                     { "data": "Price", "width": "150px" },
                     { "data": "Bedroom", "width": "70px" },
-                    { "data": "BathsFull", "width": "80px" }
+                    { "data": "BathsFull", "width": "80px" },
+                    { "data": null, "width": "70px" }
+                ],
+                "columnDefs": [
+                    { "orderable": false, "targets": [7] }
                 ],
                 "rowCallback": function (nRow, aData) {
                     loadRowData(nRow, aData, options.isMobile);
@@ -165,15 +170,19 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
                 else {
 
                     if (aData.PropertyThumbnail === "") {
-                        $('td:eq(1)', nRow).html('<a class="btn-listing-detail" data-id="' + aData.IdListing + '"><div class="no-image"><i class="icon-picture icon-4x"></i></div></a>');
+                        $('td:eq(1)', nRow).html('<a  href="' + aData.SeoURL + '" target="_blank"><div class="no-image"><i class="icon-picture icon-4x"></i></div></a>');
                     } else {
-                        $('td:eq(1)', nRow).html('<a class="btn-listing-detail" data-id="' + aData.IdListing + '"><img src="http://gimagesr.gabriels.net/RENO/ImageReader.aspx?IDListing=CRM&W=160&H=120&ImageUrl=' + aData.PropertyThumbnail + '" class="thumb"></a>');
+                        $('td:eq(1)', nRow).html('<a  href="' + aData.SeoURL + '" target="_blank"><img src="http://gimagesr.gabriels.net/RENO/ImageReader.aspx?IDListing=CRM&W=160&H=120&ImageUrl=' + aData.PropertyThumbnail + '" class="thumb"></a>');
                     }
                     $('td:eq(2)', nRow).html('<a style="text-decoration:underline" class="text-info" href="' + aData.SeoURL + '" target="_blank">' + aData.AddressDisplay + '</a>');
                     $('td:eq(3)', nRow).html(aData.DecodePropertyType);
                     $('td:eq(4)', nRow).html(aData.Price);
                     $('td:eq(5)', nRow).html(aData.Bedroom);
                     $('td:eq(6)', nRow).html(aData.BathsFull);
+
+                    var actionhtml = "<button class='tip btn btn-blue btn-listing-detail' title='Details' data-id='" + aData.IdListing + "'><i class='icon-book'></i></button>";
+                    $('td:eq(7)', nRow).html(actionhtml);
+                    $(nRow).find(".tip").tooltip("destroy").tooltip();
                 }
 
             }
