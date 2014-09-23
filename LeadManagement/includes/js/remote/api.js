@@ -494,6 +494,12 @@ define(['config'], function (config) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/stats.aspx", "GetLeadCount", params, callback);
     };
+    
+    api.getActivityCount = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/stats.aspx", "GetActivityCount", params, callback);
+    };
+    
     //gts users only 
     api.getLaunchAllStatus = function (callback) {
         apiRequest("/ajax/stats.aspx", "GetLaunchAllStatus", {}, callback);

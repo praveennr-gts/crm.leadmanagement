@@ -143,7 +143,8 @@
         GetOpenHouseListings,
         CreateOpenHouseLead,
         GetOpenHouseListing,
-        GetActivityType
+        GetActivityType,
+        GetActivityCount
     }
 
     public enum ActivityType

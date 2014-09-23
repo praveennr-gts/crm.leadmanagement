@@ -165,7 +165,51 @@ namespace Gabriels.CRM.LeadManagement
            return leadcounts;
 
        }
+       public static List<KeyValuePair<string, int>> GetLatestActivityCount(int IdAccount, int IdAccountGroup, int Mode, int IdActivityType, string IdAgent = null)
+       {
+           List<KeyValuePair<string, int>> leadcounts = new List<KeyValuePair<string, int>>();
+           SqlParameter[] parameters;
+           if (IdAgent == null)
+           {
+               parameters = new SqlParameter[]
+                                           {
+                                               new SqlParameter("@IdAgent", null),
+                                               new SqlParameter("@IdAccount", IdAccount),
+                                               new SqlParameter("@IdAccountGroup", IdAccountGroup),
+                                               new SqlParameter("@ActivityType",  IdActivityType ), 
+                                               new SqlParameter("@TimeUnit ", Mode)
+                                           };
+           }
+           else
+           {
+               parameters = new SqlParameter[]
+                                           {
+                                               new SqlParameter("@IdAgent", IdAgent),
+                                               new SqlParameter("@IdAccount", null),
+                                               new SqlParameter("@IdAccountGroup", IdAccountGroup),
+                                               new SqlParameter("@ActivityType",  IdActivityType ), 
+                                               new SqlParameter("@TimeUnit ", Mode)
+                                           };
+           }
 
+           try
+           {
+               DataSet latestActivityCounts = DbHelperSQL.RunProcedure("usp_Report_GetLeadActivityCount", parameters, "LatestActivitiesCounts");
+               if (latestActivityCounts != null)
+               {
+                   leadcounts.AddRange(from DataRow record in latestActivityCounts.Tables[0].Rows select new KeyValuePair<string, int>(DateTime.Parse(record["ReportDate"].ToString()).ToString("yyyy-MM-dd"), Convert.ToInt32(record["ReportCount"])));
+               }
+
+           }
+           catch (Exception ex)
+           {
+               ExceptionLogger.LogException(new CRMException(String.Format("LeadController GeLatestActivityCount  Error {0} {1} {2}", IdAgent ?? "", IdAccount, IdAccountGroup), ex));
+
+           }
+
+           return leadcounts;
+
+       }
        public static List<KeyValuePair<string, int>> GetLeadStatus(int IdAccountGroup, int IdAccount)
        {
            List<KeyValuePair<string, int>> result = new List<KeyValuePair<string, int>>();

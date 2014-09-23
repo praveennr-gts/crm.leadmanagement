@@ -27,6 +27,24 @@ namespace LeadManagement.Includes.ajax
                         returnValue = LeadManagementHelper.Serialize(latestLeadCount.ToArray());
                         break;
                     }
+                    case PageAction.GetActivityCount:
+                    {
+                        string [] idActivities = ActionParameters.GetString("IdActivityType").Split(',');
+                        List<KeyValuePair<string, int>> lookup = curLoginUser.GetActivityType();
+                        Dictionary<string, List<KeyValuePair<string, int>>> latestActivityCount =
+                            new Dictionary<string, List<KeyValuePair<string, int>>>();
+                        foreach (string id in idActivities)
+                        {
+                            KeyValuePair<string, int> activity =
+                                lookup.FirstOrDefault(A => A.Value == Convert.ToInt32(id));
+
+                            List<KeyValuePair<string, int>> activityCount = curLoginUser.GetLatestActivityCount(ActionParameters.GetInt("mode"), activity.Value, ActionParameters.GetString("IdAgent"));
+                            latestActivityCount.Add(activity.Key, activityCount);
+                        }
+                        
+                        returnValue = LeadManagementHelper.Serialize(latestActivityCount);
+                        break;
+                    }
                 case PageAction.GetLeadStatusCount:
                     {
                         List<KeyValuePair<string, int>> leadStatusCount = curLoginUser.GetLeadStatusCount(ActionParameters.GetString("IdAgent"));

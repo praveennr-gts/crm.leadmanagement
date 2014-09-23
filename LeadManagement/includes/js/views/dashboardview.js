@@ -5,6 +5,7 @@ define(["uimanager", "api", "config", "backbone"], function (UIManager, api, con
         initialize: function (options) {
             this.render(options);
             api.setViewCache("selectedAgent", null);
+            api.setViewCache("selectedActivities", [ActivityTypeEnum.CALLED, ActivityTypeEnum.EMAILSENT]);
         },
         render: function (options) {
             var showAgents = config.enableGTS && api.getUserType() == "Broker";
@@ -67,6 +68,7 @@ define(["uimanager", "api", "config", "backbone"], function (UIManager, api, con
                 this.getLeadStatusCount();
                 this.getChart();
             } else { //activitysummary
+                console.log("here");
                 this.getActivityChart();
             }
 
@@ -95,25 +97,59 @@ define(["uimanager", "api", "config", "backbone"], function (UIManager, api, con
         },
         getActivityChart: function () {
             var mode = parseInt($("[name='activitymode']:checked").val() || 0);
-            var data = { "mode": mode};
+            var data = { "mode": mode, IdActivityType: api.getViewCache("selectedActivities").join(",") };
+
             if (api.getViewCache("selectedAgent")) {
                 data = $.extend({}, data, { IdAgent: api.getViewCache("selectedAgent") });
             }
-            api.getLeadCount(data, function (result) {
-                var oData1 = [];
+            var oDataArr = [];
+            api.getActivityCount(data, function (result) {
+                console.log(result);
+
+                $.each(api.getViewCache("selectedActivities"), function (ind, ele) {
+                    var arrActivity = api.getActivityType().filter(function (activity) {
+                        return activity.Value == ele;
+                    });
+                    var classname = ".main.l" + (ind + 1);
+                    var oData = [];
+                    $.each(result[arrActivity[0].Key], function (i, obj) {
+                        var o = { "x": obj.Key, "y": obj.Value };
+                        oData.push(o);
+                    });
+                    oDataArr.push({ className: classname, data: oData });
+
+                });
+                console.log(oDataArr);
+                var tt = document.createElement('div'),
+                leftOffset = -($('html').css('padding-left').replace('px', '') + $('body').css('margin-left').replace('px', '')),
+                topOffset = -32;
+                tt.className = 'ex-tooltip';
+                document.body.appendChild(tt);
+
+                var chartdata = {
+                    "xScale": "time",
+                    "yScale": "linear",
+                    "main": oDataArr
+                };
+
+
+
+
+
+                /*var oData1 = [];
                 var oData2 = [];
                 var oData3 = [];
                 $.each(result, function (ind, ele) {
-                    var o = { "x": ele.Key, "y": ele.Value };
-                    oData1.push(o);
+                var o = { "x": ele.Key, "y": ele.Value };
+                oData1.push(o);
                 });
                 $.each(result, function (ind, ele) {
-                    var o = { "x": ele.Key, "y": ele.Value + Math.random() * 9 + 1 };
-                    oData2.push(o);
+                var o = { "x": ele.Key, "y": ele.Value + Math.random() * 9 + 1 };
+                oData2.push(o);
                 });
                 $.each(result, function (ind, ele) {
-                    var o = { "x": ele.Key, "y": ele.Value + Math.random() * 7 + 4 };
-                    oData3.push(o);
+                var o = { "x": ele.Key, "y": ele.Value + Math.random() * 7 + 4 };
+                oData3.push(o);
                 });
 
                 var tt = document.createElement('div'),
@@ -123,23 +159,23 @@ define(["uimanager", "api", "config", "backbone"], function (UIManager, api, con
                 document.body.appendChild(tt);
 
                 var data = {
-                    "xScale": "time",
-                    "yScale": "linear",
-                    "main": [
-                    {
-                        "className": ".main.l1",
-                        "data": oData1
-                    },
-                    {
-                        "className": ".main.l2",
-                        "data": oData2
-                    },
-                    {
-                        "className": ".main.l3",
-                        "data": oData3
-                    }
+                "xScale": "time",
+                "yScale": "linear",
+                "main": [
+                {
+                "className": ".main.l1",
+                "data": oData1
+                },
+                {
+                "className": ".main.l2",
+                "data": oData2
+                },
+                {
+                "className": ".main.l3",
+                "data": oData3
+                }
                 ]
-                };
+                };*/
                 var opts = {
                     paddingLeft: 35,
                     paddingRight: 0,
@@ -148,7 +184,6 @@ define(["uimanager", "api", "config", "backbone"], function (UIManager, api, con
                     dataFormatX: function (x) {
                         return d3.time.format('%Y-%m-%d').parse(x);
                     },
-                    //tickFormatX: function (x) { return d3.time.format('%m/%d')(x) + ", " + d3.time.format('%a')(x); },
                     tickFormatX: function (x) {
                         //we might want to format 
                         switch (mode) {
@@ -174,7 +209,7 @@ define(["uimanager", "api", "config", "backbone"], function (UIManager, api, con
                 };
 
                 if ($("#activity-xchart-sine").length > 0) {
-                    new xChart('line-dotted', data, '#activity-xchart-sine', opts);
+                    new xChart('line-dotted', chartdata, '#activity-xchart-sine', opts);
                 }
             });
 
