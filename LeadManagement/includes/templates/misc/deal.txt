@@ -1,0 +1,34 @@
+﻿<!--Deal Detail Info -->
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="box">
+            <div class="box-header">
+                <span class="title">Deal Details</span>
+            </div>
+
+            <div class="box-content">
+                <div id="detailDeal" class="row">
+                    <div class="col-md-12">
+                        <dl class="info">
+                            <dt>Lead:</dt>
+                            <dd>{{LeadName}}</dd>
+                            <dt>Listing:</dt>
+                            <dd>{{DisplayAddress}}</dd>
+                            <dt>Side:</dt>
+                            <dd>{{DealSide}}</dd>
+                            <dt>Agents:</dt>
+                            <dd>{{Agents}}</dd>
+                            <dt>Closing Date:</dt>
+                            <dd>{{ClosingDate}}</dd>
+                            <dt>Contract:</dt>
+                            <dd>{{ContractPriceFormatted}}</dd>
+                        </dl>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6" id="Docs"></div>
+</div>

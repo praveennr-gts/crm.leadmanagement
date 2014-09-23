@@ -31,6 +31,10 @@ define(['config'], function (config) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/dealmanager.aspx", "ViewAll", params, callback);
     };
+    api.getDeal = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/dealmanager.aspx", "Detail", params, callback);
+    };
     //end deals --------------------------------------
 
     //reports
@@ -448,7 +452,7 @@ define(['config'], function (config) {
         apiRequest("/ajax/stats.aspx", "GetLeadMessage", params, callback);
     };
     api.getLeadStatusCount = function (formData, callback) {
-        var params = $.extend({ }, formData);
+        var params = $.extend({}, formData);
         apiRequest("/ajax/stats.aspx", "GetLeadStatusCount", params, callback);
     };
 
@@ -476,7 +480,7 @@ define(['config'], function (config) {
         }
         return cache.LeadTypeLookup;
     };
-    
+
     api.getActivityType = function () {
         if (!cache.ActivityTypeLookup) {
             apiRequest("/ajax/stats.aspx", "GetActivityType", {}, function (result) {
@@ -485,7 +489,7 @@ define(['config'], function (config) {
         }
         return cache.ActivityTypeLookup;
     };
-    
+
     api.getLeadCount = function (formData, callback) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/stats.aspx", "GetLeadCount", params, callback);

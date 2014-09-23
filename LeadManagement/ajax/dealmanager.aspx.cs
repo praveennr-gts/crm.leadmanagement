@@ -45,6 +45,36 @@ namespace LeadManagement.ajax
                         returnValue = LeadManagementHelper.Serialize(deals);
                         break;
                     }
+                case PageAction.Detail:
+                {
+                    List<Deal> deals = curLoginUser.GetDeals();
+                    Deal d = deals.FirstOrDefault(D => D.IdDeal == ActionParameters.GetInt("idDeal"));
+                    if(!object.Equals(d, default(Deal)))
+                    {
+                        d.NameAgentBuy = "";
+                        if (!String.IsNullOrEmpty(d.IdAgentBuy))
+                        {
+                            AgentInfo agentInfo =
+                               LeadManagementHelper.AgentLookupById(curLoginUser.Agents, d.IdAgentBuy);
+                            d.NameAgentBuy = agentInfo.AgentName;
+                        }
+                        d.NameAgentList = "";
+                        if (!String.IsNullOrEmpty(d.IdAgentList))
+                        {
+                            AgentInfo agentInfo =
+                               LeadManagementHelper.AgentLookupById(curLoginUser.Agents, d.IdAgentList);
+                            d.NameAgentList = agentInfo.AgentName;
+                        }
+                        Lead lead = curLoginUser.GetLead(d.IdLead);
+                        d.LeadName = lead.Name;
+                    }
+                    else
+                    {
+                        d = null;
+                    }
+                    returnValue = LeadManagementHelper.Serialize(d);
+                    break;
+                }
                 case PageAction.AddDeal:
                 case PageAction.UpdateDeal:
                     {

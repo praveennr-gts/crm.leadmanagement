@@ -43,7 +43,8 @@ $.fn.deserializeJSON = function (json) {
 
 var FileTypeEnum = {
     LISTING:1,
-    LEAD:2,
+    LEAD: 2,
+    DEAL:3,
     MEDIA:10,
     DOCUMENT:11
 };

@@ -1,0 +1,75 @@
+﻿<div class="container">
+    <div class="row">
+        <div class="area-top clearfix">
+            <div class="pull-left header">
+                <h3 class="title"><i class="icon-briefcase"></i>Deal Detail</h3>
+            </div>
+        </div>
+    </div>
+</div>
+
+{{^isMobile}}
+<div class="container padded">
+    <div class="row">
+
+        <!-- Breadcrumb line -->
+        <div id="breadcrumbs">         
+            <div class="breadcrumb-button blue">
+                <span class="breadcrumb-label"><i class="icon-inbox"></i> Home</span>
+                <span class="breadcrumb-arrow"><span></span></span>
+            </div>
+      
+            <div class="breadcrumb-button">
+                <a class="nav-link" data-ref="dealmanager"><span class="breadcrumb-label"><i class="icon-home"></i> Deals</span></a>
+                <span class="breadcrumb-arrow"><span></span></span>
+            </div>
+
+            <div class="breadcrumb-button">
+                <span class="breadcrumb-label">
+                <i class="icon-briefcase"></i> Deal Detail
+                </span>
+                <span class="breadcrumb-arrow"><span></span></span>
+            </div>
+        </div>
+    </div>
+</div>
+{{/isMobile}}
+
+<div class="container">
+    <div class="row">
+        <div id="toolBar" class="col-md-9 action-nav-normal action-nav-line">
+            <div class="row action-nav-row">
+                {{#showEdit}}
+                <div class="col-sm-3 action-nav-button">
+                    <a href="javascript:void(0);" id="btn_editDeal">                      
+                        <span>Edit Deal</span>
+                    </a>
+                    <span class="triangle-button blue"><i class="icon-edit"></i></span>
+                </div>
+                {{/showEdit}}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="dataDeal" class="container"></div><!--end container-->
+
+{{=<% %>=}}
+<script type="text/mustache-template" id="tpl_doc">
+    <li class="col-md-4 {{Hide}}">
+        <a class="thumbnail doc" href="{{Link}}" download="{{Link}}">
+            <div class="thumb">
+                <div class="clearfix">
+                    <i class="icon-{{Type}} icon"></i>
+                    <ul class="fileinfo">
+                        <li class="filename">{{FileName}}</li>
+                        <li class="filesize">{{FileSize}}</li>
+                        <li class="download"><i class="icon-download-alt"></i></li>
+                    </ul>
+                </div>
+            </div>
+        </a>
+    </li>
+</script>
+<%={{ }}=%>
+

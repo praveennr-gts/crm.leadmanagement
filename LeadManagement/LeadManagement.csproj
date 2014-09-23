@@ -379,6 +379,7 @@
     <Content Include="Includes\js\views\campaignmanagerview.js" />
     <Content Include="Includes\js\views\contactdetailview.js" />
     <Content Include="Includes\js\views\contactmanagerview.js" />
+    <Content Include="Includes\js\views\dealdetailview.js" />
     <Content Include="Includes\js\views\massemaildetailview.js" />
     <Content Include="Includes\js\views\dealmanagerview.js" />
     <Content Include="Includes\js\views\massemailmanagerview.js" />
@@ -423,6 +424,7 @@
     <Content Include="Includes\templates\campaigndetail.txt" />
     <Content Include="Includes\templates\contactdetail.txt" />
     <Content Include="Includes\templates\campaignmanager.txt" />
+    <Content Include="Includes\templates\dealdetail.txt" />
     <Content Include="Includes\templates\massemaildetail.txt" />
     <Content Include="Includes\templates\dealmanager.txt" />
     <Content Include="Includes\templates\massemailmanager.txt" />
@@ -434,6 +436,7 @@
     <Content Include="Includes\templates\master_ios.txt" />
     <Content Include="Includes\templates\misc\campaign.txt" />
     <Content Include="Includes\templates\misc\contact.txt" />
+    <Content Include="Includes\templates\misc\deal.txt" />
     <Content Include="Includes\templates\misc\docs.txt" />
     <Content Include="Includes\templates\misc\extrainfo.txt" />
     <Content Include="Includes\templates\misc\instructions.txt" />

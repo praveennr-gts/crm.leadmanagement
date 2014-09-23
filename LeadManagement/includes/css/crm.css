@@ -361,6 +361,10 @@
 #dataListing .thumbnail img { width: 100%; height: auto; }
 #dataListing .info dt { float: left; width: 100px; }
 
+#detailDeal{ padding-left: 15px }
+#dataDeal .info dt { padding-bottom: 0px; }
+#dataDeal .info dt { float: left; width: 100px; }
+
 #Docs .thumbnails .thumbnail { margin-bottom: 10px; }
 #Docs .thumbnails .thumbnail .thumb { width: 100%; height: 60px; background-color: #E0E0E0; color: #979797; position: relative; }
 #Docs .thumbnails .thumbnail .thumb > div { padding: 5px; }

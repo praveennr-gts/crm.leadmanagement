@@ -148,10 +148,37 @@ namespace Gabriels.CRM.LeadManagement
             catch (Exception ex)
             {
                 ExceptionLogger.LogException(
-                    new CRMException(String.Format("CRM Agent Retrieving contacts for {0} Error ", IdUser), ex));
+                    new CRMException(String.Format("CRM Agent Retrieving deals for {0} Error ", IdUser), ex));
 
             }
             return deals;
+        }
+        public static Deal GetDeal(int IdDeal, int IdAccount, int IdAccountGroup, string IdUser)
+        {
+            Deal deal = null;
+            SqlParameter[] parameters = new SqlParameter[]
+                                            {
+                                                new SqlParameter("@IdDeal", IdDeal),
+                                                new SqlParameter("@IdAgent", IdUser),
+                                                new SqlParameter("@IdAccountGroup", IdAccountGroup),
+                                                new SqlParameter("@IdAccount", IdAccount)
+                                            };
+            try
+            {
+                DataSet dealSet = DbHelperSQL.RunProcedure("usp_CRM_GetDeal", parameters, "deal");
+                if (dealSet != null)
+                {
+                    deal = new Deal(dealSet.Tables[0].Rows[0]);
+                }
+
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(
+                    new CRMException(String.Format("CRM Agent Retrieving deal IdDeal {0} Error ", IdDeal), ex));
+
+            }
+            return deal;
         }
         #endregion
     }
