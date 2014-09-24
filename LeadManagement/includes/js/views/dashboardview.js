@@ -129,7 +129,7 @@ define(["uimanager", "api", "config", "backbone"], function (UIManager, api, con
                     "xScale": "time",
                     "yScale": "linear",
                     "main": oDataArr,
-                    yMin: 0
+                    "yMin": 0
                 };
                 
                 var opts = {
@@ -199,7 +199,7 @@ define(["uimanager", "api", "config", "backbone"], function (UIManager, api, con
                             "data": oData
                         }
                     ],
-                    yMin : 0
+                    "yMin": 0
                 };
                 var opts = {
                     paddingLeft: 35,
