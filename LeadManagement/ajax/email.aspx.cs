@@ -70,6 +70,7 @@ namespace LeadManagement.Includes.ajax
                         renderData.Add("OfficePhone", curLoginUser.OfficePhone);
                         renderData.Add("PhotoUrl", curLoginUser.PhotoUrl);
                         renderData.Add("AgentUrl", (curLoginUser.UserType == UserType.Agent) ?  "/associate/" + curLoginUser.IdUser:"");
+                        renderData.Add("AgentWebsite", curLoginUser.AgentWebsite);
 
                         string message = String.IsNullOrEmpty(ActionParameters.GetString("body"))
                                              ? ""

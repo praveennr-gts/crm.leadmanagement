@@ -34,14 +34,19 @@
         },
         renderBrowser: function (options) {
             this.$el.html(UIManager.getTemplate({ template: "templatedetail", data: options }));
+            api.getTemplate({ IdEmailTemplate: options.id }, function (result) {
 
-            var myEditor = $("#myEditor").ckeditor().editor;
-            myEditor.config.allowedContent = true; /* disable Advanced Content Filter so that input data will not be filtered. */
-            myEditor.config.enterMode = CKEDITOR.ENTER_BR; /* Set the behavior of the Enter key, lines are broken with <br> elements. */
-            myEditor.config.removePlugins = "image";
-            /* Add additional plugin. */
-            myEditor.config.extraPlugins = "addmedia";
-            myEditor.config.toolbar = [
+                $("#templateDetails").deserializeJSON(result);
+                $("#templateDetails").find(".btn-group .btn input[type='radio']:checked").closest('.btn').addClass("active");
+                $("#myEditor").val(result.Body);
+                
+                var myEditor = $("#myEditor").ckeditor().editor;
+                myEditor.config.allowedContent = true; /* disable Advanced Content Filter so that input data will not be filtered. */
+                myEditor.config.enterMode = CKEDITOR.ENTER_BR; /* Set the behavior of the Enter key, lines are broken with <br> elements. */
+                myEditor.config.removePlugins = "image";
+                /* Add additional plugin. */
+                myEditor.config.extraPlugins = "addmedia";
+                myEditor.config.toolbar = [
 	            { name: 'clipboard', groups: ['clipboard', 'undo'], items: ['Cut', 'Copy', 'Paste', 'PasteText', 'PasteFromWord', '-', 'Undo', 'Redo'] },
 	            { name: 'editing', groups: ['find', 'selection', 'spellchecker'], items: ['Find', 'Replace', '-', 'SelectAll', '-', 'Scayt'] },
 	            { name: 'forms', items: ['Form', 'Checkbox', 'Radio', 'TextField', 'Textarea', 'Select', 'Button', 'ImageButton', 'HiddenField'] },
@@ -58,14 +63,11 @@
 	            { name: 'about', items: ['About'] }
             ];
 
-
-            api.getTemplate({ IdEmailTemplate: options.id }, function (result) {
-                $("#templateDetails").deserializeJSON(result);
-                $("#templateDetails").find(".btn-group .btn input[type='radio']:checked").closest('.btn').addClass("active");
-                $("#myEditor").val(result.Body);
-
+                
+               
             });
 
+            return this;
         },
 
         renderMobile: function (options) {

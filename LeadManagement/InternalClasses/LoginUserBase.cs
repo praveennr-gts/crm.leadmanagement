@@ -67,6 +67,11 @@ namespace Gabriels.CRM.LeadManagement
             get { return !_EneRecord.ContainsKey("AdvertiserName") ? "" : Convert.ToString(_EneRecord["AdvertiserName"]); }
            
         }
+        public string AgentWebsite
+        {
+            get { return !_EneRecord.ContainsKey("Agent1SubDomain") ? "" : Convert.ToString(_EneRecord["Agent1SubDomain"]); }
+
+        }
         public string Fax
         {
             get { return !_EneRecord.ContainsKey("AgentFax") ? "" : Convert.ToString(_EneRecord["AgentFax"]); }
@@ -160,6 +165,9 @@ namespace Gabriels.CRM.LeadManagement
         #region Virtual Members - Must be overriden in inherited class
         public virtual string Name { get; set; }
         public virtual UserType UserType { get; set; }
+
+        
+
         public virtual string Phone { get; set; }
         public virtual string OfficePhone { get; set; }
         protected virtual List<AgentInfo> GetAgents()
