@@ -307,7 +307,10 @@
                 default:
                     context = { title: 'Add Activity', 
                             commentsLabel: "Comments", 
-                            showActivityTypeDropdown: true
+                            showActivityTypeDropdown : { ActivityTypeList: api.getActivityType().filter(function (activity) {
+                                return (activity.Value != ActivityTypeEnum.REASSIGNLEAD && activity.Value != ActivityTypeEnum.ADDNOTE);
+                                })
+                            }
                     };
                     break;
             }
