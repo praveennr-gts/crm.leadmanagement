@@ -9,7 +9,7 @@
 
             <div class="box-content">
                 <div id="detailDeal" class="row padded">
-                    <div class="col-md-4">
+                    <div class="col-md-3">
                         
                     {{#PropertyThumbnail}}
 						<div class="thumbnail">
@@ -20,13 +20,13 @@
 						<div class="no-image"><i class="icon-picture icon-4x"></i></div>
                     {{/PropertyThumbnail}}	
                     </div>
-                    <div class="col-md-8">
+                    <div class="col-md-9">
                         <dl class="info">
                             <dt>Lead:</dt>
                             <dd>{{LeadName}}</dd>
                             <dt>Listing:</dt>
                             <dd>
-                                {{#SeoURL}}<a href="{{SeoURL}}" style="color:#1c66c7; font-weight:600" target="_blank">{{DisplayAddress}}</a>{{/SeoURL}}
+                                {{#SeoURL}}<a href="{{SeoURL}}" target="_blank">{{DisplayAddress}}</a>{{/SeoURL}}
                                 {{^SeoURL}}{{DisplayAddress}}{{/SeoURL}}
                             </dd>
                             <dt>Side:</dt>

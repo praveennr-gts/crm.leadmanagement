@@ -183,6 +183,7 @@ $backgroundcolor: #002c61;
         line-height: 58px; 
         color: #FAFAFA;
     }
+    #detailDeal & { text-align: center; }
 }
 
 /* overwrite the default transition duration for better performance on mobile device */
@@ -698,15 +699,20 @@ $backgroundcolor: #002c61;
 .chart-mode.btn-group .btn-default.active { @include active-button; }
 
 /* Listing Detail */
-#dataListing .thumbnail {
-    img { width: 100%; height: auto; }
-    .col-md-4 {
-        @include respond-to(max-width, 991px) {
-            display: inline-block; width: 49.999%; float: left;
+#dataListing {
+    .thumbnail {
+        img { width: 100%; height: auto; }
+        .col-md-4 {
+            @include respond-to(max-width, 991px) {
+                display: inline-block; width: 49.999%; float: left;
+            }
         }
-    }
-} 
-#dataListing .info dt { float: left; width: 100px; }
+    } 
+    .info {
+        dt { float: left; width: 100px; }
+        dd { margin-left: 100px; }
+    } 
+}
 
 #Docs .thumbnails .thumbnail { 
     margin-bottom: 10px; 
@@ -925,9 +931,12 @@ $status-colors : (1: #E8EEF1, 2: #C6DBEF, 3: #9ECAE1, 4: #6BAED6, 5: #3182BD, 6:
 }
 
 /* Deal Detail */
-#dataDeal {
-    .info dt { padding-bottom: 0px; float: left; width: 100px; }
-    #detailDeal{ padding-left: 15px }
+#detailDeal .info {
+    dt { float: left; width: 100px; }
+    dd { 
+        margin-left: 100px;
+        > a { color: #3a87ad; font-weight: 600; }
+    } 
 }
 
 #commissionDetails {

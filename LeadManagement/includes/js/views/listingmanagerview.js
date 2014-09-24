@@ -83,7 +83,8 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
                     { "data": null, "width": "70px" }
                 ],
                 "columnDefs": [
-                    { "orderable": false, "targets": [7] }
+                    { "orderable": false, "targets": [7] },
+                    { "className": "center", "targets": [7] }
                 ],
                 "rowCallback": function (nRow, aData) {
                     loadRowData(nRow, aData, options.isMobile);

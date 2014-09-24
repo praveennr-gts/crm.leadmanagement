@@ -318,6 +318,7 @@
 
             if (commission > 0) {
                 this.updateCommissionInput("CommissionRateList", dealInfo.CommissionRateList);
+                $(".overlay").removeClass("oncover");
             } else {
                 $(".overlay").addClass("oncover");
             }
