@@ -104,7 +104,7 @@ define(["uimanager", "api", "config", "backbone"], function (UIManager, api, con
             }
             var oDataArr = [];
             api.getActivityCount(data, function (result) {
-                
+
                 $.each(api.getViewCache("selectedActivities"), function (ind, ele) {
                     var arrActivity = api.getActivityType().filter(function (activity) {
                         return activity.Value == ele;
@@ -118,11 +118,12 @@ define(["uimanager", "api", "config", "backbone"], function (UIManager, api, con
                     oDataArr.push({ className: classname, data: oData });
 
                 });
-                
+
                 var tt = document.createElement('div'),
                 leftOffset = -($('html').css('padding-left').replace('px', '') + $('body').css('margin-left').replace('px', '')),
                 topOffset = -32;
                 tt.className = 'ex-tooltip';
+                
                 document.body.appendChild(tt);
 
                 var chartdata = {
@@ -131,7 +132,7 @@ define(["uimanager", "api", "config", "backbone"], function (UIManager, api, con
                     "main": oDataArr,
                     "yMin": 0
                 };
-                
+
                 var opts = {
                     paddingLeft: 35,
                     paddingRight: 0,
@@ -154,14 +155,16 @@ define(["uimanager", "api", "config", "backbone"], function (UIManager, api, con
                         if (y == parseInt(y)) { return y; }
                         return "";
                     },
-                    mouseover: function (d,i) {
+                    mouseover: function (d) {
                         var tt_text = (mode != 2) ? d3.time.format('%m/%d')(d.x) + ' : ' + d.y : d3.time.format('%b %y')(d.x) + ' : ' + d.y;
                         var pos = $(this).offset();
                         $(tt).text(tt_text)
                         .css({ top: topOffset + pos.top, left: pos.left + leftOffset })
                         .show();
+                        
                     },
-                    "mouseout": function (x,i) { $(tt).hide(); }
+                    "mouseout": function (x) {
+                         $(tt).hide(); }
                 };
 
                 if ($("#activity-xchart-sine").length > 0) {

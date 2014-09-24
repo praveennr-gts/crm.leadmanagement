@@ -53,7 +53,8 @@ var ActivityTypeEnum = {
     REASSIGNLEAD: 1,
     EMAILSENT: 10,
     CALLED: 20,
-    ADDNOTE: 30
+    ADDNOTE: 30,
+    STATUSCHANGED: 40
 };
 
 var CampaignTypeEnum = {

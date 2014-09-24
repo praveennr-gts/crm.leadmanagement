@@ -758,7 +758,7 @@ define(["mustache", "uimanager", "api", "config", "backbone"], function (Mustach
                     context = { title: 'Add Activity',
                         commentsLabel: "Comments",
                         showActivityTypeDropdown: { ActivityTypeList: api.getActivityType().filter(function (activity) {
-                            return (activity.Value != ActivityTypeEnum.REASSIGNLEAD && activity.Value != ActivityTypeEnum.ADDNOTE);
+                            return (activity.Value != ActivityTypeEnum.REASSIGNLEAD && activity.Value != ActivityTypeEnum.ADDNOTE && activity.Value != ActivityTypeEnum.STATUSCHANGED);
                             })
                         }
                     };
