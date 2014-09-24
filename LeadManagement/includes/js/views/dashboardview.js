@@ -154,14 +154,14 @@ define(["uimanager", "api", "config", "backbone"], function (UIManager, api, con
                         if (y == parseInt(y)) { return y; }
                         return "";
                     },
-                    mouseover: function (d) {
+                    mouseover: function (d,i) {
                         var tt_text = (mode != 2) ? d3.time.format('%m/%d')(d.x) + ' : ' + d.y : d3.time.format('%b %y')(d.x) + ' : ' + d.y;
                         var pos = $(this).offset();
                         $(tt).text(tt_text)
                         .css({ top: topOffset + pos.top, left: pos.left + leftOffset })
                         .show();
                     },
-                    "mouseout": function (x) { $(tt).hide(); }
+                    "mouseout": function (x,i) { $(tt).hide(); }
                 };
 
                 if ($("#activity-xchart-sine").length > 0) {
