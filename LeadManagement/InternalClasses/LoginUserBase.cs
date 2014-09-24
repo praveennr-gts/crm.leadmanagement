@@ -937,10 +937,11 @@ namespace Gabriels.CRM.LeadManagement
                                 config.StoredProcedureParams.Where(S => (S != "IdAccount" || S != "IdAccountGroup" || S != "IdUser")).
                                     ToArray();
                             sqlParams.AddRange(from param in prm
-                                               select new SqlParameter(param, Parameters.GetObject(param)));
+                                               select new SqlParameter(param, Parameters.GetObjectOrNull(param)));
                             sqlParams.Add(new SqlParameter("IdAccount", this.IdAccount));
                             sqlParams.Add(new SqlParameter("IdAccountGroup", this.IdAccountGroup));
                             sqlParams.Add(new SqlParameter("IdUser", (this.UserType == UserType.Agent)?this.IdUser:null));
+                            
                             ReportData rd = ReportController.RunReport(procedure, sqlParams);
                             if(rd.DataRows.Count>0)
                             {

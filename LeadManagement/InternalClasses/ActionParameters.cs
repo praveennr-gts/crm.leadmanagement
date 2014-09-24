@@ -68,6 +68,12 @@ namespace Gabriels.CRM.LeadManagement
         {
             return parameters[Key.ToLower()];
         }
+        public object GetObjectOrNull(string Key)
+        {
+            if (parameters.ContainsKey(Key.ToLower()) && GetString(Key) == "")
+                return null;
+            return parameters[Key.ToLower()];
+        }
 
         public decimal GetDecimal(string Key)
         {

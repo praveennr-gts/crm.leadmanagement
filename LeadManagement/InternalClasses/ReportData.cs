@@ -108,12 +108,20 @@ namespace Gabriels.CRM.LeadManagement
                         }
                 }
             }
-            
+            else
+            {
+                foreach (DataRow dr in DataTable.Rows)
+                {
+                    var record = new Dictionary<string, string>();
 
-            
-            
-
-
+                    foreach (DataColumn c in (from DataColumn column in DataTable.Columns where (!column.ColumnName.Contains("_PRIVATE")) select column))
+                    {
+                        record.Add(c.ColumnName, dr[c.ColumnName].ToString());
+                    }
+                    DataRows.Add(record);
+                }              
+                
+            }
 
         }
 
