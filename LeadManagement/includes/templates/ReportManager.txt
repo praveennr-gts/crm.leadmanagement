@@ -80,39 +80,37 @@
 {{=<% %>=}}
 <script type="text/mustache-template" id="tpl_config">
     <form>
-	<div class="row">	
-	    {{#StartDate}}
-		<div class="col-sm-4">
-		    <label>Start Date: </label><input type="text" value="" name="StartDate" class="form_datetime"/>
-	    </div>
-		{{/StartDate}}
-	    {{#EndDate}}
-		<div class="col-sm-4">
-		    <label>End Date: </label><input type="text" value="" name="EndDate" class="form_datetime"/>
-	    </div>
-		{{/EndDate}}
+	    <div class="row">
+            <div class="col-sm-4">	
+	        {{#StartDate}}		
+                <div class="date">
+		            <label>Start Date: </label><input type="text" value="" name="StartDate" class="form_datetime"/>
+                </div>           
+		    {{/StartDate}}
+	        {{#EndDate}}
+		        <div class="date">
+		            <label>End Date: </label><input type="text" value="" name="EndDate" class="form_datetime"/>
+	            </div>
+		    {{/EndDate}}
+		    </div>
+
+		    <div class="col-sm-4">		
+			    <label >Agent:</label>			
+			    <select class="uniform" name="IdAgent"  >
+			        <option value="">All Agents</option>
+				    {{#agents}}
+				    <option value="{{Key}}">
+					    {{Value}}
+				    </option>
+				    {{/agents}}
+			    </select>					
+		    </div>
 		
-		<div class="col-sm-4">		
-			<label >Agent:</label>			
-				<select class="uniform" name="IdAgent"  >
-				<option value="">All Agents</option>
-					{{#agents}}
-					<option value="{{Key}}">
-						{{Value}}
-					</option>
-					{{/agents}}
-				</select>					
-		</div>
-		
-	</div>  
-	<div class="row padded" >
-		<div class="col-sm-4" >		
-			<button class="btn btn-blue btn-report">Run Report</button> 
-			<button class="btn btn-blue btn-print">Print</button>
-		</div>			       
-		</div>  
-       
-	</div>
+		    <div class="col-sm-4" >		
+			    <button class="btn btn-blue btn-report">Run Report</button> 
+			    <button class="btn btn-blue btn-print">Print</button>
+		    </div>			       
+	    </div>  
 	</form>		
 </script>
 <%={{ }}=%>

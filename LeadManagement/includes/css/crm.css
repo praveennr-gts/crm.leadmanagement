@@ -1654,14 +1654,18 @@
 }
 
 /* line 896, ../sass/input.scss */
-#reportConfig form > * {
-  margin-right: 10px;
+#reportConfig form label {
+  width: 72px;
 }
 /* line 897, ../sass/input.scss */
-#reportConfig form label > input {
-  margin-left: 7px;
+#reportConfig form .date {
+  margin-bottom: 10px;
 }
-/* line 899, ../sass/input.scss */
+/* line 898, ../sass/input.scss */
+#reportConfig form .col-sm-4:last-child {
+  margin-top: 20px;
+}
+/* line 900, ../sass/input.scss */
 #reportConfig .btn-print {
   display: none;
 }
@@ -1688,12 +1692,12 @@
     line-height: normal;
   }
 }
-/* line 908, ../sass/input.scss */
+/* line 909, ../sass/input.scss */
 #myDeals .commission {
   padding: 4px 7px;
 }
 
-/* line 912, ../sass/input.scss */
+/* line 913, ../sass/input.scss */
 #dealDetails .search-listing, #dealDetails .add-listing {
   display: none;
   background-color: white;
@@ -1701,7 +1705,7 @@
   margin-bottom: 10px;
   position: relative;
 }
-/* line 914, ../sass/input.scss */
+/* line 915, ../sass/input.scss */
 #dealDetails .search-listing:before, #dealDetails .add-listing:before {
   position: absolute;
   display: block;
@@ -1716,67 +1720,67 @@
   border-top-width: 0;
   border-bottom-color: #FFF;
 }
-/* line 919, ../sass/input.scss */
+/* line 920, ../sass/input.scss */
 #dealDetails .search-listing ul {
   list-style-type: none;
 }
-/* line 921, ../sass/input.scss */
+/* line 922, ../sass/input.scss */
 #dealDetails .search-listing ul li a {
   color: #599cc7;
   font-weight: 600;
   text-transform: capitalize;
 }
-/* line 923, ../sass/input.scss */
+/* line 924, ../sass/input.scss */
 #dealDetails .search-listing ul li a:hover {
   color: #78808a;
 }
-/* line 926, ../sass/input.scss */
+/* line 927, ../sass/input.scss */
 #dealDetails .add-listing.for-listing {
   background: transparent;
   padding-top: 0;
 }
-/* line 929, ../sass/input.scss */
+/* line 930, ../sass/input.scss */
 #dealDetails .add-listing.for-listing:before {
   display: none;
 }
 
 /* Deal Detail */
-/* line 935, ../sass/input.scss */
+/* line 936, ../sass/input.scss */
 #detailDeal .info dt {
   float: left;
   width: 100px;
 }
-/* line 936, ../sass/input.scss */
+/* line 937, ../sass/input.scss */
 #detailDeal .info dd {
   margin-left: 100px;
 }
-/* line 938, ../sass/input.scss */
+/* line 939, ../sass/input.scss */
 #detailDeal .info dd > a {
   color: #3a87ad;
   font-weight: 600;
 }
 
-/* line 943, ../sass/input.scss */
+/* line 944, ../sass/input.scss */
 #commissionDetails .agents {
   display: none;
 }
-/* line 945, ../sass/input.scss */
+/* line 946, ../sass/input.scss */
 #commissionDetails .list-side .form-group label, #commissionDetails .buy-side .form-group label {
   width: 48%;
 }
-/* line 947, ../sass/input.scss */
+/* line 948, ../sass/input.scss */
 #commissionDetails .list-side .form-group label:first-child, #commissionDetails .buy-side .form-group label:first-child {
   margin-right: 2px;
 }
-/* line 949, ../sass/input.scss */
+/* line 950, ../sass/input.scss */
 #commissionDetails .list-side .form-group input, #commissionDetails .buy-side .form-group input {
   width: 91%;
 }
-/* line 953, ../sass/input.scss */
+/* line 954, ../sass/input.scss */
 #commissionDetails .overlay {
   position: relative;
 }
-/* line 955, ../sass/input.scss */
+/* line 956, ../sass/input.scss */
 #commissionDetails .overlay.oncover::after {
   content: "";
   display: block;
@@ -1811,45 +1815,45 @@
     line-height: normal;
   }
 }
-/* line 964, ../sass/input.scss */
+/* line 965, ../sass/input.scss */
 #myTemplates .btn-blue {
   padding: 4px 7px;
 }
 
 /* Template Detail */
-/* line 969, ../sass/input.scss */
+/* line 970, ../sass/input.scss */
 #templateDetails input, #templateDetails textarea, #templateDetails select {
   width: 100%;
 }
 
 /*---- CKeditor Add Media Dialog ----*/
-/* line 973, ../sass/input.scss */
+/* line 974, ../sass/input.scss */
 .cke_dialog_ui_html {
   /* .media-upload */
   /* .media-lib */
   /* .media-selection */
   /* .media-detail */
 }
-/* line 974, ../sass/input.scss */
+/* line 975, ../sass/input.scss */
 .cke_dialog_ui_html i {
   font-family: FontAwesome;
   font-size: 15px;
 }
-/* line 976, ../sass/input.scss */
+/* line 977, ../sass/input.scss */
 .cke_dialog_ui_html .media-upload {
   height: 680px;
   border-top: 1px solid #ddd;
   border-bottom: 1px solid #ddd;
   position: relative;
 }
-/* line 978, ../sass/input.scss */
+/* line 979, ../sass/input.scss */
 .cke_dialog_ui_html .media-upload .upload-ui {
   position: absolute;
   top: 25%;
   left: 0;
   right: 0;
 }
-/* line 980, ../sass/input.scss */
+/* line 981, ../sass/input.scss */
 .cke_dialog_ui_html .media-upload .upload-ui > h3 {
   font-size: 20px;
   line-height: 28px;
@@ -1859,7 +1863,7 @@
   margin-bottom: 1em;
   text-align: center;
 }
-/* line 981, ../sass/input.scss */
+/* line 982, ../sass/input.scss */
 .cke_dialog_ui_html .media-upload .upload-ui > p {
   font-size: 12px;
   color: #222;
@@ -1867,25 +1871,25 @@
   margin-bottom: 4em;
   text-align: center;
 }
-/* line 982, ../sass/input.scss */
+/* line 983, ../sass/input.scss */
 .cke_dialog_ui_html .media-upload .upload-ui > div {
   width: 200px;
   margin: 0 auto;
 }
-/* line 983, ../sass/input.scss */
+/* line 984, ../sass/input.scss */
 .cke_dialog_ui_html .media-upload .upload-ui .error {
   color: #B81306;
   display: block;
   padding-top: 5px;
 }
-/* line 985, ../sass/input.scss */
+/* line 986, ../sass/input.scss */
 .cke_dialog_ui_html .media-upload .upload-bar {
   width: 100%;
   height: 48px;
   position: relative;
   overflow: hidden;
 }
-/* line 987, ../sass/input.scss */
+/* line 988, ../sass/input.scss */
 .cke_dialog_ui_html .media-upload .upload-bar > input {
   position: absolute;
   top: -100px;
@@ -1894,7 +1898,7 @@
   filter: progid:DXImageTransform.Microsoft.Alpha(Opacity=0);
   opacity: 0;
 }
-/* line 988, ../sass/input.scss */
+/* line 989, ../sass/input.scss */
 .cke_dialog_ui_html .media-upload .upload-bar .btn-upload {
   width: 99%;
   height: 46px;
@@ -1905,33 +1909,33 @@
   font-size: 14px;
   font-weight: 600;
 }
-/* line 992, ../sass/input.scss */
+/* line 993, ../sass/input.scss */
 .cke_dialog_ui_html .media-library {
   border: 1px solid #ddd;
 }
-/* line 993, ../sass/input.scss */
+/* line 994, ../sass/input.scss */
 .cke_dialog_ui_html .media-lib {
   float: left;
   width: 72%;
   height: 680px;
   background-color: #fff;
 }
-/* line 995, ../sass/input.scss */
+/* line 996, ../sass/input.scss */
 .cke_dialog_ui_html .media-lib > div {
   border-right: 1px solid #ddd;
   text-align: center;
 }
-/* line 997, ../sass/input.scss */
+/* line 998, ../sass/input.scss */
 .cke_dialog_ui_html .media-lib > div > i {
   color: #666;
   font-size: 20px;
 }
-/* line 1000, ../sass/input.scss */
+/* line 1001, ../sass/input.scss */
 .cke_dialog_ui_html .attachments {
   height: 680px;
   overflow-y: auto;
 }
-/* line 1001, ../sass/input.scss */
+/* line 1002, ../sass/input.scss */
 .cke_dialog_ui_html .attachment-preview {
   width: 120px;
   height: 120px;
@@ -1941,7 +1945,7 @@
   background-color: #eee;
   cursor: pointer;
 }
-/* line 1002, ../sass/input.scss */
+/* line 1003, ../sass/input.scss */
 .cke_dialog_ui_html .attachment {
   position: relative;
   float: left;
@@ -1951,7 +1955,7 @@
   list-style: none;
   text-align: center;
 }
-/* line 1004, ../sass/input.scss */
+/* line 1005, ../sass/input.scss */
 .cke_dialog_ui_html .attachment .thumbnail {
   width: 120px;
   height: 120px;
@@ -1963,7 +1967,7 @@
   max-width: 100%;
   max-height: 100%;
 }
-/* line 1006, ../sass/input.scss */
+/* line 1007, ../sass/input.scss */
 .cke_dialog_ui_html .attachment .thumbnail .centered {
   width: 100%;
   height: 100%;
@@ -1972,7 +1976,7 @@
   -webkit-transform: translate(50%, 50%);
   transform: translate(50%, 50%);
 }
-/* line 1007, ../sass/input.scss */
+/* line 1008, ../sass/input.scss */
 .cke_dialog_ui_html .attachment .thumbnail img {
   width: auto;
   height: 120px;
@@ -1981,7 +1985,7 @@
   -webkit-transform: translate(-50%, -50%);
   transform: translate(-50%, -50%);
 }
-/* line 1009, ../sass/input.scss */
+/* line 1010, ../sass/input.scss */
 .cke_dialog_ui_html .attachment .check {
   position: absolute;
   width: 24px;
@@ -1994,7 +1998,7 @@
   box-shadow: 0 0 0 1px #fff, 0 0 0 2px #1e8cbe;
   display: none;
 }
-/* line 1011, ../sass/input.scss */
+/* line 1012, ../sass/input.scss */
 .cke_dialog_ui_html .attachment .check i {
   width: 100%;
   height: 100%;
@@ -2002,34 +2006,34 @@
   padding-top: 3px;
   cursor: pointer;
 }
-/* line 1013, ../sass/input.scss */
+/* line 1014, ../sass/input.scss */
 .cke_dialog_ui_html .attachment.selected {
   -moz-box-shadow: 0 0 0 1px #fff, 0 0 0 5px #1e8cbe;
   -webkit-box-shadow: 0 0 0 1px #fff, 0 0 0 5px #1e8cbe;
   box-shadow: 0 0 0 1px #fff, 0 0 0 5px #1e8cbe;
 }
-/* line 1015, ../sass/input.scss */
+/* line 1016, ../sass/input.scss */
 .cke_dialog_ui_html .attachment.selected .check {
   display: block;
 }
-/* line 1019, ../sass/input.scss */
+/* line 1020, ../sass/input.scss */
 .cke_dialog_ui_html .media-selection {
   padding-left: 6px;
 }
-/* line 1021, ../sass/input.scss */
+/* line 1022, ../sass/input.scss */
 .cke_dialog_ui_html .media-selection.empty {
   display: none;
 }
-/* line 1022, ../sass/input.scss */
+/* line 1023, ../sass/input.scss */
 .cke_dialog_ui_html .media-selection > div {
   display: inline-block;
   float: left;
 }
-/* line 1023, ../sass/input.scss */
+/* line 1024, ../sass/input.scss */
 .cke_dialog_ui_html .media-selection .selection-info {
   margin-right: 10px;
 }
-/* line 1024, ../sass/input.scss */
+/* line 1025, ../sass/input.scss */
 .cke_dialog_ui_html .media-selection .count {
   display: block;
   padding-top: 12px;
@@ -2038,7 +2042,7 @@
   font-weight: 700;
   padding-left: 9px;
 }
-/* line 1025, ../sass/input.scss */
+/* line 1026, ../sass/input.scss */
 .cke_dialog_ui_html .media-selection .clear-selection {
   display: block;
   width: 31px;
@@ -2046,12 +2050,12 @@
   padding: 1px 8px;
   color: Red;
 }
-/* line 1027, ../sass/input.scss */
+/* line 1028, ../sass/input.scss */
 .cke_dialog_ui_html .media-selection .clear-selection:hover {
   color: #fff;
   background-color: Red;
 }
-/* line 1032, ../sass/input.scss */
+/* line 1033, ../sass/input.scss */
 .cke_dialog_ui_html .selections {
   display: inline-block;
   height: 48px;
@@ -2059,33 +2063,33 @@
   overflow: hidden;
   vertical-align: top;
 }
-/* line 1034, ../sass/input.scss */
+/* line 1035, ../sass/input.scss */
 .cke_dialog_ui_html .selections .attachment {
   width: 40px;
   margin: 5px;
 }
-/* line 1036, ../sass/input.scss */
+/* line 1037, ../sass/input.scss */
 .cke_dialog_ui_html .selections .attachment.selected {
   -moz-box-shadow: 0 0 0 1px #fff, 0 0 0 3px #1e8cbe;
   -webkit-box-shadow: 0 0 0 1px #fff, 0 0 0 3px #1e8cbe;
   box-shadow: 0 0 0 1px #fff, 0 0 0 3px #1e8cbe;
 }
-/* line 1038, ../sass/input.scss */
+/* line 1039, ../sass/input.scss */
 .cke_dialog_ui_html .selections .attachment-preview {
   width: 40px;
   height: 40px;
 }
-/* line 1040, ../sass/input.scss */
+/* line 1041, ../sass/input.scss */
 .cke_dialog_ui_html .selections .attachment-preview .thumbnail {
   width: 40px;
   height: 40px;
 }
-/* line 1042, ../sass/input.scss */
+/* line 1043, ../sass/input.scss */
 .cke_dialog_ui_html .selections .attachment-preview .thumbnail img {
   width: auto;
   height: 40px;
 }
-/* line 1047, ../sass/input.scss */
+/* line 1048, ../sass/input.scss */
 .cke_dialog_ui_html .media-detail {
   float: left;
   width: 28%;
@@ -2093,12 +2097,12 @@
   overflow-y: auto;
   background-color: #f3f3f3;
 }
-/* line 1049, ../sass/input.scss */
+/* line 1050, ../sass/input.scss */
 .cke_dialog_ui_html .media-detail > div {
   padding: 20px 15px;
   display: none;
 }
-/* line 1050, ../sass/input.scss */
+/* line 1051, ../sass/input.scss */
 .cke_dialog_ui_html .media-detail h3 {
   font-weight: 700;
   text-transform: uppercase;
@@ -2106,7 +2110,7 @@
   margin: 8px 0 8px;
   font-size: 13px;
 }
-/* line 1051, ../sass/input.scss */
+/* line 1052, ../sass/input.scss */
 .cke_dialog_ui_html .media-detail .attachment-info {
   overflow: hidden;
   margin-bottom: 16px;
@@ -2114,11 +2118,11 @@
   border-bottom: 1px solid #ddd;
   color: #666;
 }
-/* line 1053, ../sass/input.scss */
+/* line 1054, ../sass/input.scss */
 .cke_dialog_ui_html .media-detail .attachment-info * {
   color: #666;
 }
-/* line 1054, ../sass/input.scss */
+/* line 1055, ../sass/input.scss */
 .cke_dialog_ui_html .media-detail .attachment-info .thumbnail {
   float: left;
   max-width: 120px;
@@ -2127,19 +2131,19 @@
   margin-bottom: 5px;
   margin-right: 10px;
 }
-/* line 1056, ../sass/input.scss */
+/* line 1057, ../sass/input.scss */
 .cke_dialog_ui_html .media-detail .attachment-info .thumbnail img {
   display: block;
   max-width: 120px;
   max-height: 120px;
   margin: 0 auto;
 }
-/* line 1058, ../sass/input.scss */
+/* line 1059, ../sass/input.scss */
 .cke_dialog_ui_html .media-detail .attachment-info .details {
   float: left;
   max-width: 100%;
 }
-/* line 1059, ../sass/input.scss */
+/* line 1060, ../sass/input.scss */
 .cke_dialog_ui_html .media-detail .attachment-info .filename {
   font-weight: 700;
   color: #464646;
@@ -2148,14 +2152,14 @@
   margin-top: 3px;
   margin-bottom: 3px;
 }
-/* line 1061, ../sass/input.scss */
+/* line 1062, ../sass/input.scss */
 .cke_dialog_ui_html .media-detail label {
   display: block;
   margin: 1px 0;
   float: left;
   width: 100%;
 }
-/* line 1063, ../sass/input.scss */
+/* line 1064, ../sass/input.scss */
 .cke_dialog_ui_html .media-detail label span {
   float: left;
   min-width: 26%;
@@ -2167,7 +2171,7 @@
   font-weight: 400;
   color: #666;
 }
-/* line 1064, ../sass/input.scss */
+/* line 1065, ../sass/input.scss */
 .cke_dialog_ui_html .media-detail label input {
   float: left;
   width: 63%;
@@ -2176,7 +2180,7 @@
   line-height: 16px;
 }
 
-/* line 1070, ../sass/input.scss */
+/* line 1071, ../sass/input.scss */
 .cke_dialog .dropover {
   width: 100%;
   height: 100%;
@@ -2186,7 +2190,7 @@
   z-index: 10011;
   background-color: rgba(30, 140, 190, 0.95);
 }
-/* line 1072, ../sass/input.scss */
+/* line 1073, ../sass/input.scss */
 .cke_dialog .dropover > p {
   position: relative;
   top: 42%;
@@ -2218,16 +2222,16 @@
     line-height: normal;
   }
 }
-/* line 1079, ../sass/input.scss */
+/* line 1080, ../sass/input.scss */
 #myMassEmail .btn-blue {
   padding: 4px 7px;
 }
-/* line 1080, ../sass/input.scss */
+/* line 1081, ../sass/input.scss */
 #myMassEmail .progress {
   position: relative;
   margin-bottom: 0;
 }
-/* line 1082, ../sass/input.scss */
+/* line 1083, ../sass/input.scss */
 #myMassEmail .progress > div {
   position: absolute;
   z-index: 1;
@@ -2236,33 +2240,33 @@
 }
 
 /* Mass Email Detail */
-/* line 1088, ../sass/input.scss */
+/* line 1089, ../sass/input.scss */
 #massEmailInfo .action-nav-normal .action-nav-button a {
   color: #4C9ECD;
   font-size: 2em;
 }
-/* line 1090, ../sass/input.scss */
+/* line 1091, ../sass/input.scss */
 #massEmailInfo .action-nav-normal .action-nav-button a.email-sent {
   padding: 40px 0;
   font-size: 4em;
 }
-/* line 1091, ../sass/input.scss */
+/* line 1092, ../sass/input.scss */
 #massEmailInfo .action-nav-normal .action-nav-button a > span {
   text-transform: uppercase;
   font-size: 12px;
   font-weight: 400;
   color: #626262;
 }
-/* line 1093, ../sass/input.scss */
+/* line 1094, ../sass/input.scss */
 #massEmailInfo .action-nav-normal .action-nav-button > span {
   display: none;
 }
-/* line 1095, ../sass/input.scss */
+/* line 1096, ../sass/input.scss */
 #massEmailInfo .action-nav-normal .action-nav-button > span i {
   font-size: 10px;
 }
 @media (max-width: 991px) {
-  /* line 1087, ../sass/input.scss */
+  /* line 1088, ../sass/input.scss */
   #massEmailInfo .action-nav-normal .action-nav-button {
     display: block;
     width: auto;
@@ -2270,179 +2274,179 @@
   }
 }
 
-/* line 1103, ../sass/input.scss */
+/* line 1104, ../sass/input.scss */
 #emailDetail .chat-box {
   display: none;
 }
-/* line 1105, ../sass/input.scss */
+/* line 1106, ../sass/input.scss */
 #emailDetail .chat-box .content .row {
   display: none;
 }
-/* line 1106, ../sass/input.scss */
+/* line 1107, ../sass/input.scss */
 #emailDetail .chat-box .arrow-box-left {
   margin-left: 140px;
 }
-/* line 1108, ../sass/input.scss */
+/* line 1109, ../sass/input.scss */
 #emailDetail .chat-box .arrow-box-left .avatar {
   top: -1px;
   left: -141px;
 }
-/* line 1110, ../sass/input.scss */
+/* line 1111, ../sass/input.scss */
 #emailDetail .chat-box .arrow-box-left .avatar .label {
   position: static;
 }
-/* line 1113, ../sass/input.scss */
+/* line 1114, ../sass/input.scss */
 #emailDetail .chat-box.timeline .content {
   padding: 10px;
 }
-/* line 1115, ../sass/input.scss */
+/* line 1116, ../sass/input.scss */
 #emailDetail .btn-lead-detail {
   font-size: 12px;
 }
 
 /* Wizard Modal Overwrite */
-/* line 1120, ../sass/input.scss */
+/* line 1121, ../sass/input.scss */
 .wizard-modal .wizard-steps {
   width: 100%;
   height: inherit !important;
   float: none !important;
 }
-/* line 1121, ../sass/input.scss */
+/* line 1122, ../sass/input.scss */
 .wizard-modal .wizard-modal-header.modal-header {
   /* fix the click delay issue on mobile */
 }
-/* line 1122, ../sass/input.scss */
+/* line 1123, ../sass/input.scss */
 .wizard-modal .wizard-modal-header.modal-header h3 {
   font-size: 14px;
   line-height: 14px;
 }
-/* line 1124, ../sass/input.scss */
+/* line 1125, ../sass/input.scss */
 .wizard-modal .wizard-modal-header.modal-header .wizard-close {
   display: inline-block;
 }
-/* line 1126, ../sass/input.scss */
+/* line 1127, ../sass/input.scss */
 .wizard-modal .wizard-nav-container {
   height: 100% !important;
 }
-/* line 1128, ../sass/input.scss */
+/* line 1129, ../sass/input.scss */
 .wizard-modal .wizard-nav-container .nav {
   padding-bottom: 0px !important;
 }
-/* line 1129, ../sass/input.scss */
+/* line 1130, ../sass/input.scss */
 .wizard-modal .wizard-nav-container .wizard-nav-item {
   display: inline-block;
   width: 33%;
   line-height: inherit;
 }
-/* line 1131, ../sass/input.scss */
+/* line 1132, ../sass/input.scss */
 .wizard-modal .wizard-nav-container .wizard-nav-item.active .wizard-nav-link {
   background-color: #eaeaea;
 }
-/* line 1133, ../sass/input.scss */
+/* line 1134, ../sass/input.scss */
 .wizard-modal .wizard-nav-container .wizard-nav-link {
   text-align: center;
 }
-/* line 1135, ../sass/input.scss */
+/* line 1136, ../sass/input.scss */
 .wizard-modal .wizard-nav-link .icon-chevron-right {
   margin-top: 3px;
 }
-/* line 1136, ../sass/input.scss */
+/* line 1137, ../sass/input.scss */
 .wizard-modal .wizard-progress-container {
   display: none;
 }
-/* line 1137, ../sass/input.scss */
+/* line 1138, ../sass/input.scss */
 .wizard-modal .wizard-card-container {
   background: #f5f5f5;
 }
-/* line 1139, ../sass/input.scss */
+/* line 1140, ../sass/input.scss */
 .wizard-modal .wizard-card-container .wizard-card {
   height: 415px !important;
   padding-bottom: 0;
 }
-/* line 1141, ../sass/input.scss */
+/* line 1142, ../sass/input.scss */
 .wizard-modal .wizard-card-container .wizard-card h3 {
   font-size: 14px;
   margin-top: 0;
   margin-bottom: 15px;
 }
-/* line 1143, ../sass/input.scss */
+/* line 1144, ../sass/input.scss */
 .wizard-modal .wizard-card-container .wizard-card .recipient .box {
   border: 1px solid #d7d7d7;
 }
-/* line 1145, ../sass/input.scss */
+/* line 1146, ../sass/input.scss */
 .wizard-modal .wizard-card-container .wizard-card .recipient .box .box-header {
   border-bottom: 1px solid #d7d7d7;
 }
-/* line 1147, ../sass/input.scss */
+/* line 1148, ../sass/input.scss */
 .wizard-modal .wizard-card-container .wizard-card .recipient .box .box-header .nav-tabs > .active > a {
   border-right-color: #d7d7d7;
 }
-/* line 1151, ../sass/input.scss */
+/* line 1152, ../sass/input.scss */
 .wizard-modal .wizard-card-container .wizard-card .recipient .select2-default {
   color: #858585 !important;
 }
-/* line 1153, ../sass/input.scss */
+/* line 1154, ../sass/input.scss */
 .wizard-modal .wizard-card-container .wizard-card .source {
   height: 240px;
   overflow-y: auto;
   margin-top: 10px;
 }
-/* line 1155, ../sass/input.scss */
+/* line 1156, ../sass/input.scss */
 .wizard-modal .wizard-card-container .wizard-card .source .tag > span {
   margin-right: 10px;
 }
-/* line 1157, ../sass/input.scss */
+/* line 1158, ../sass/input.scss */
 .wizard-modal .wizard-card-container .wizard-card .contacts {
   height: 310px;
   overflow-y: auto;
 }
-/* line 1158, ../sass/input.scss */
+/* line 1159, ../sass/input.scss */
 .wizard-modal .wizard-card-container .wizard-card .groupsource {
   height: 259px;
   overflow-y: auto;
   border: none;
   padding: 0;
 }
-/* line 1160, ../sass/input.scss */
+/* line 1161, ../sass/input.scss */
 .wizard-modal .wizard-card-container .wizard-card .groupsource .tag {
   display: inline-block;
 }
-/* line 1162, ../sass/input.scss */
+/* line 1163, ../sass/input.scss */
 .wizard-modal .wizard-card-container .wizard-card .groupsource .tag > span {
   padding-right: 3px;
 }
-/* line 1163, ../sass/input.scss */
+/* line 1164, ../sass/input.scss */
 .wizard-modal .wizard-card-container .wizard-card .groupsource .tag a {
   float: none;
 }
-/* line 1166, ../sass/input.scss */
+/* line 1167, ../sass/input.scss */
 .wizard-modal .wizard-card-container .wizard-card .reci-type {
   width: 150px;
   float: left;
 }
-/* line 1168, ../sass/input.scss */
+/* line 1169, ../sass/input.scss */
 .wizard-modal .wizard-card-container .wizard-card .reci-type label {
   cursor: pointer;
   text-transform: uppercase;
 }
-/* line 1170, ../sass/input.scss */
+/* line 1171, ../sass/input.scss */
 .wizard-modal .wizard-card-container .wizard-card a.cke_button {
   height: inherit;
 }
-/* line 1171, ../sass/input.scss */
+/* line 1172, ../sass/input.scss */
 .wizard-modal .wizard-card-container .wizard-card #confirm {
   border-top: none;
 }
-/* line 1173, ../sass/input.scss */
+/* line 1174, ../sass/input.scss */
 .wizard-modal .wizard-card-container .wizard-card #confirm ul li {
   list-style-position: inside;
 }
-/* line 1177, ../sass/input.scss */
+/* line 1178, ../sass/input.scss */
 .wizard-modal .wizard-steps {
   width: 30%;
 }
 @media (min-width: 768px) {
-  /* line 1177, ../sass/input.scss */
+  /* line 1178, ../sass/input.scss */
   .wizard-modal .wizard-steps {
     float: none !important;
     width: 100%;
@@ -2450,21 +2454,21 @@
   }
 }
 
-/* line 1186, ../sass/input.scss */
+/* line 1187, ../sass/input.scss */
 .dripemail span.tag {
   float: none;
   display: block;
 }
-/* line 1188, ../sass/input.scss */
+/* line 1189, ../sass/input.scss */
 .dripemail span.tag a {
   float: right;
 }
-/* line 1190, ../sass/input.scss */
+/* line 1191, ../sass/input.scss */
 .dripemail .message {
   display: none;
 }
 @media (min-width: 768px) {
-  /* line 1185, ../sass/input.scss */
+  /* line 1186, ../sass/input.scss */
   .dripemail {
     width: 800px;
   }
@@ -2472,7 +2476,7 @@
 
 /* End of Wizard Modal Overwrite */
 @media (min-width: 768px) {
-  /* line 1197, ../sass/input.scss */
+  /* line 1198, ../sass/input.scss */
   .modal[data-title="Convert to Lead"] .modal-dialog {
     width: 700px;
   }
