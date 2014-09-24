@@ -340,11 +340,11 @@ namespace Gabriels.CRM.LeadManagement
 
         public List<Deal> GetDeals()
         {
-            return DealController.GetDeals(IdAccount, IdAccountGroup, (this.UserType == UserType.Agent ? IdUser : null));
+            return DealController.GetDeals(IdAccount, IdAccountGroup, (this.UserType == UserType.Agent ? IdUser : null), this.Website);
         }
         public Deal GetDeal(int IdDeal)
         {
-            return DealController.GetDeal(IdDeal);
+            return DealController.GetDeal(IdDeal, this.Website);
         }
 
 
@@ -964,7 +964,8 @@ namespace Gabriels.CRM.LeadManagement
                         status = DealController.AddDeal(IdAccount, IdAccountGroup, 
                             Parameters.GetInt("IdLead"),
                             Parameters.GetString("IdListing"),
-                            Parameters.GetString("DisplayAddress"), 
+                            Parameters.GetString("DisplayAddress"),
+                            Parameters.GetString("PropertyThumbnail"), 
                             Parameters.GetDouble("ListingPrice"),
                             Parameters.GetString("MLSID"),
                             Parameters.GetDouble("ContractPrice"),

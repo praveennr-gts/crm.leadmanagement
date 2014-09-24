@@ -17,6 +17,7 @@ namespace Gabriels.CRM.LeadManagement
                             int IdLead, 
                             string IdListing, 
                             string AddressDisplay,
+                            string PropertyThumbnail,
                             double ListingPrice,
                             string MLSId,
                             double ContractPrice,
@@ -31,27 +32,36 @@ namespace Gabriels.CRM.LeadManagement
         {
             
             List<KeyValuePair<string, int>> leadcounts = new List<KeyValuePair<string, int>>();
-            SqlParameter[] parameters = new SqlParameter[]
-                                           {
-                                               new SqlParameter("@IdLead", IdLead),
-                                               new SqlParameter("@IdAccount", IdAccount),
-                                               new SqlParameter("@IdAccountGroup", IdAccountGroup),
-                                               new SqlParameter("@AddressDisplay", AddressDisplay),
-                                               new SqlParameter("@IdListing", IdListing),
-                                               new SqlParameter("@ListingPrice", ListingPrice),
-                                               new SqlParameter("@MLSId", MLSId),
-                                               new SqlParameter("@ContractPrice", ContractPrice),
-                                               new SqlParameter("@ClosingDate", ClosingDate),
-                                               new SqlParameter("@IdDealSide", IdDealSide),
-                                               new SqlParameter("@IdAgentBuy ", IdAgentBuy),
-                                               new SqlParameter("@IdAgentList", IdAgentList),
-                                               new SqlParameter("@CommissionRateBuy", CommissionRateBuy),
-                                               new SqlParameter("@CommissionRateList ", CommissionRateList),
-                                               new SqlParameter( "@CreatedBy", IdUser)
-                                           };
             try
             {
+                SqlParameter[] parameters = new SqlParameter[]
+                                                {
+                                                    new SqlParameter("@IdRecord", IdListing),
+                                                    new SqlParameter("@PropertyThumbnail", PropertyThumbnail),
+                                                    new SqlParameter("@Title", AddressDisplay )
+                                                };
                 int rowsAffected = 0;
+                DbHelperSQL.RunProcedure("usp_Utility_AppendRecordLookup", parameters, out rowsAffected);
+                parameters = new SqlParameter[]
+                                               {
+                                                   new SqlParameter("@IdLead", IdLead),
+                                                   new SqlParameter("@IdAccount", IdAccount),
+                                                   new SqlParameter("@IdAccountGroup", IdAccountGroup),
+                                                   new SqlParameter("@AddressDisplay", AddressDisplay),
+                                                   new SqlParameter("@IdListing", IdListing),
+                                                   new SqlParameter("@ListingPrice", ListingPrice),
+                                                   new SqlParameter("@MLSId", MLSId),
+                                                   new SqlParameter("@ContractPrice", ContractPrice),
+                                                   new SqlParameter("@ClosingDate", ClosingDate),
+                                                   new SqlParameter("@IdDealSide", IdDealSide),
+                                                   new SqlParameter("@IdAgentBuy ", IdAgentBuy),
+                                                   new SqlParameter("@IdAgentList", IdAgentList),
+                                                   new SqlParameter("@CommissionRateBuy", CommissionRateBuy),
+                                                   new SqlParameter("@CommissionRateList ", CommissionRateList),
+                                                   new SqlParameter( "@CreatedBy", IdUser)
+                                               };
+            
+                rowsAffected = 0;
                 DbHelperSQL.RunProcedure("usp_CRM_CreateDeal", parameters, out rowsAffected);
                 return (rowsAffected > 0);
 
@@ -127,7 +137,7 @@ namespace Gabriels.CRM.LeadManagement
         }
         #endregion
         #region GetDeals
-        public static List<Deal> GetDeals(int IdAccount, int IdAccountGroup, string IdUser)
+        public static List<Deal> GetDeals(int IdAccount, int IdAccountGroup, string IdUser, Website Website)
         {
             List<Deal> deals = new List<Deal>();
             SqlParameter[] parameters = new SqlParameter[]
@@ -141,7 +151,7 @@ namespace Gabriels.CRM.LeadManagement
                 DataSet dealsSet = DbHelperSQL.RunProcedure("usp_CRM_GetDeals", parameters, "deals");
                 if (dealsSet != null)
                 {
-                    deals.AddRange(from DataRow record in dealsSet.Tables[0].Rows select new Deal(record));
+                    deals.AddRange(from DataRow record in dealsSet.Tables[0].Rows select new Deal(record, Website.WebsiteUrl));
                 }
 
             }
@@ -153,7 +163,7 @@ namespace Gabriels.CRM.LeadManagement
             }
             return deals;
         }
-        public static Deal GetDeal(int IdDeal)
+        public static Deal GetDeal(int IdDeal, Website Website)
         {
             Deal deal = null;
             SqlParameter[] parameters = new SqlParameter[]
@@ -165,7 +175,7 @@ namespace Gabriels.CRM.LeadManagement
                 DataSet dealSet = DbHelperSQL.RunProcedure("usp_CRM_GetDealById", parameters, "deal");
                 if (dealSet != null)
                 {
-                    deal = new Deal(dealSet.Tables[0].Rows[0]);
+                    deal = new Deal(dealSet.Tables[0].Rows[0], Website.WebsiteUrl);
                 }
 
             }

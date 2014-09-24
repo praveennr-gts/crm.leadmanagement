@@ -8,13 +8,27 @@
             </div>
 
             <div class="box-content">
-                <div id="detailDeal" class="row">
-                    <div class="col-md-12">
+                <div id="detailDeal" class="row padded">
+                    <div class="col-md-4">
+                        
+                    {{#PropertyThumbnail}}
+						<div class="thumbnail">
+							<img src="{{{PropertyThumbnail}}}" />
+						</div>
+                    {{/PropertyThumbnail}}
+					{{^PropertyThumbnail}}
+						<div class="no-image"><i class="icon-picture icon-4x"></i></div>
+                    {{/PropertyThumbnail}}	
+                    </div>
+                    <div class="col-md-8">
                         <dl class="info">
                             <dt>Lead:</dt>
                             <dd>{{LeadName}}</dd>
                             <dt>Listing:</dt>
-                            <dd>{{DisplayAddress}}</dd>
+                            <dd>
+                                {{#SeoURL}}<a href="{{SeoURL}}" style="color:#1c66c7; font-weight:600" target="_blank">{{DisplayAddress}}</a>{{/SeoURL}}
+                                {{^SeoURL}}{{DisplayAddress}}{{/SeoURL}}
+                            </dd>
                             <dt>Side:</dt>
                             <dd>{{DealSide}}</dd>
                             <dt>Agents:</dt>

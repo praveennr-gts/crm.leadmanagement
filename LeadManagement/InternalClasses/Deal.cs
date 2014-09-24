@@ -29,22 +29,23 @@ namespace Gabriels.CRM.LeadManagement
        public double CommissionRateList { get; set; }
        public string DateCreated { get; set; }
        public string CreatedBy { get; set; }
-   
+       public string PropertyThumbnail { get; set; }
+       public string SeoURL { get; set; }
         #endregion
        #region constructor
-           public Deal( DataRow Record)
+           public Deal( DataRow Record, string WebsiteUrl)
            {
                IdDeal = (Record.Table.Columns.Contains("IdDeal")) ? Convert.ToInt32(Record["IdDeal"]) : 0;
                IdLead = (Record.Table.Columns.Contains("IdLead")) ? Convert.ToInt32(Record["IdLead"]) : 0;
                IdAccount = (Record.Table.Columns.Contains("IdAccount")) ? Convert.ToInt32(Record["IdAccount"]) : 0;
                IdAccountGroup = (Record.Table.Columns.Contains("IdAccountGroup")) ? Convert.ToInt32(Record["IdAccountGroup"]) : 0;
-
                ListingPrice = (Record.Table.Columns.Contains("ListingPrice")) ? Convert.ToDouble(Record["ListingPrice"]) : 0;
                ContractPrice = (Record.Table.Columns.Contains("ContractPrice")) ? Convert.ToDouble(Record["ContractPrice"]) : 0;
                DisplayAddress = (Record.Table.Columns.Contains("AddressDisplay")) ? Convert.ToString(Record["AddressDisplay"]) : "";
                IdListing = (Record.Table.Columns.Contains("IdListing")) ? Convert.ToString(Record["IdListing"]) :"";
+               SeoURL = (IdListing=="")? "": String.Format("http://{0}/id/{1}", WebsiteUrl, IdListing);
                MLSId = (Record.Table.Columns.Contains("MLSId")) ? Convert.ToString(Record["MLSId"]) : "";
-               
+               PropertyThumbnail = (Record.Table.Columns.Contains("PropertyThumbnail")) ? Convert.ToString(Record["PropertyThumbnail"]) : "";
                IdDealSide = (Record.Table.Columns.Contains("IdDealSide")) ? Convert.ToInt32(Record["IdDealSide"]) : 0;
                switch (IdDealSide)
                { 

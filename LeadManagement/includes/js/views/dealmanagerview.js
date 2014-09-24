@@ -119,7 +119,7 @@
                         else {
                             var listingdata = "";
                             $.each(listings, function (ind, listing) {
-                                listingdata += ("<li class='listing' data-idlisting='" + listing.IdListing + "' data-mlsid='" + listing.IdMLS + "' data-listingprice='" + listing.PriceUnformatted + "'><a>" + listing.AddressDisplay + "</a></li>");
+                                listingdata += ("<li class='listing' data-idlisting='" + listing.IdListing + "' data-mlsid='" + listing.IdMLS + "' data-listingprice='" + listing.PriceUnformatted + "'  data-thumb='" + listing.PropertyThumbnail + "' ><a>" + listing.AddressDisplay + "</a></li>");
                             });
                             if (listingdata.length > 0) {
                                 $(".add-listing").find("input").val("").end().hide();
@@ -136,6 +136,7 @@
 
                 $("input[name=IdListing]").val($(this).data("idlisting"));
                 $("input[name=DisplayAddress]").val($(this).text());
+                $("input[name=PropertyThumbnail]").val($(this).data("thumb"));
                 $("input[name=ListingPrice]").val($(this).data("listingprice"));
                 $("input[name=MLSId]").val($(this).data("mlsid"));
             });
@@ -143,6 +144,7 @@
             $("body").on("click", ".btn-new", function () {
                 $(".address").val("");
                 $("input[name=IdListing]").val("");
+                $("input[name=PropertyThumbnail]").val("");
                 $("input[name=DisplayAddress]").val("");
                 $("input[name=ListingPrice]").val("");
                 $("input[name=MLSId]").val("");
@@ -155,9 +157,8 @@
        addDeal: function () {
             var modal = UIManager.getModal(
                 'modal-add-deal',
-                { DisplayAddress: "", address: "", IdListing: "", ListingPrice: "", MLSId: "", idlead: "", ContractPrice: "", datecreated: "" },
+                { DisplayAddress: "", address: "", IdListing: "", PropertyThumbnail:"", ListingPrice: "", MLSId: "", idlead: "", ContractPrice: "", datecreated: "" },
                 function (formData, modalComplete) {
-                    //console.log(formData);
                     api.addDeal(formData, function (data) {
                         modalComplete(data);
                         if (data.Status) {

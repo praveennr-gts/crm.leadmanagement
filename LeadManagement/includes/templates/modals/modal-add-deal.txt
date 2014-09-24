@@ -16,6 +16,7 @@
                                     <div class="form-group">
                                         <input type="text" name="address" class="address addrgroup validate[groupRequired[addrgroup]]" data-prompt-position="topLeft" />
                                         <input type="hidden" name="IdListing" />
+										<input type="hidden" name="PropertyThumbnail" />
                                     </div>
                                 </div>
                                 <div class="col-sm-4">
