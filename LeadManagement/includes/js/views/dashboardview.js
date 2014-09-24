@@ -104,8 +104,7 @@ define(["uimanager", "api", "config", "backbone"], function (UIManager, api, con
             }
             var oDataArr = [];
             api.getActivityCount(data, function (result) {
-                console.log(result);
-
+                
                 $.each(api.getViewCache("selectedActivities"), function (ind, ele) {
                     var arrActivity = api.getActivityType().filter(function (activity) {
                         return activity.Value == ele;
@@ -119,7 +118,7 @@ define(["uimanager", "api", "config", "backbone"], function (UIManager, api, con
                     oDataArr.push({ className: classname, data: oData });
 
                 });
-                console.log(oDataArr);
+                
                 var tt = document.createElement('div'),
                 leftOffset = -($('html').css('padding-left').replace('px', '') + $('body').css('margin-left').replace('px', '')),
                 topOffset = -32;
@@ -129,53 +128,10 @@ define(["uimanager", "api", "config", "backbone"], function (UIManager, api, con
                 var chartdata = {
                     "xScale": "time",
                     "yScale": "linear",
-                    "main": oDataArr
+                    "main": oDataArr,
+                    yMin: 0
                 };
-
-
-
-
-
-                /*var oData1 = [];
-                var oData2 = [];
-                var oData3 = [];
-                $.each(result, function (ind, ele) {
-                var o = { "x": ele.Key, "y": ele.Value };
-                oData1.push(o);
-                });
-                $.each(result, function (ind, ele) {
-                var o = { "x": ele.Key, "y": ele.Value + Math.random() * 9 + 1 };
-                oData2.push(o);
-                });
-                $.each(result, function (ind, ele) {
-                var o = { "x": ele.Key, "y": ele.Value + Math.random() * 7 + 4 };
-                oData3.push(o);
-                });
-
-                var tt = document.createElement('div'),
-                leftOffset = -($('html').css('padding-left').replace('px', '') + $('body').css('margin-left').replace('px', '')),
-                topOffset = -32;
-                tt.className = 'ex-tooltip';
-                document.body.appendChild(tt);
-
-                var data = {
-                "xScale": "time",
-                "yScale": "linear",
-                "main": [
-                {
-                "className": ".main.l1",
-                "data": oData1
-                },
-                {
-                "className": ".main.l2",
-                "data": oData2
-                },
-                {
-                "className": ".main.l3",
-                "data": oData3
-                }
-                ]
-                };*/
+                
                 var opts = {
                     paddingLeft: 35,
                     paddingRight: 0,
@@ -238,11 +194,12 @@ define(["uimanager", "api", "config", "backbone"], function (UIManager, api, con
                     "xScale": "time",
                     "yScale": "linear",
                     "main": [
-                    {
-                        "className": ".pizza",
-                        "data": oData
-                    }
-                ]
+                        {
+                            "className": ".pizza",
+                            "data": oData
+                        }
+                    ],
+                    yMin : 0
                 };
                 var opts = {
                     paddingLeft: 35,
