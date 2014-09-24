@@ -121,6 +121,7 @@
     <Content Include="Billing\js\vendor\modernizr.js" />
     <Content Include="Billing\js\vendor\placeholder.js" />
     <Content Include="Includes\css\application.css" />
+    <Content Include="Includes\css\crm-old.css" />
     <Content Include="Includes\css\crm.css" />
     <Content Include="Includes\css\mobile.css" />
     <Content Include="Includes\icon\72x72.png" />
@@ -742,6 +743,7 @@
     <None Include="Billing\fonts\Avenir\AvenirLT-Roman.eot" />
     <None Include="Billing\fonts\Avenir\AvenirLT-Roman.ttf" />
     <None Include="Billing\fonts\Avenir\AvenirLT-Roman.woff" />
+    <None Include="Includes\css\crm.scss" />
     <None Include="Includes\download\contact_template.csv" />
     <None Include="Includes\js\libs\ckeditor\plugins\scayt\LICENSE.md" />
     <None Include="Includes\js\libs\ckeditor\plugins\scayt\README.md" />
