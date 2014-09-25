@@ -490,47 +490,6 @@
     <Content Include="Includes\templates\templatemanager.txt" />
     <Content Include="InternalTemplates\ReassingNotificationTemplate.nustatche" />
     <Content Include="NotificationConfirmations.aspx" />
-    <Content Include="openhouse\config.xml" />
-    <Content Include="openhouse\css\application.css" />
-    <Content Include="openhouse\css\crm.css" />
-    <Content Include="openhouse\css\mobile.css" />
-    <Content Include="openhouse\fonts\fontawesome-webfont.svg" />
-    <Content Include="openhouse\icon\72x72.png" />
-    <Content Include="openhouse\images\bg.png" />
-    <Content Include="openhouse\images\blue%402x.png" />
-    <Content Include="openhouse\images\blue.png" />
-    <Content Include="openhouse\images\clear.png" />
-    <Content Include="openhouse\images\crm-logo.png" />
-    <Content Include="openhouse\images\ie-spacer.gif" />
-    <Content Include="openhouse\images\loading.gif" />
-    <Content Include="openhouse\images\select2-spinner.gif" />
-    <Content Include="openhouse\images\select2.png" />
-    <Content Include="openhouse\images\select2x2.png" />
-    <Content Include="openhouse\index.html" />
-    <Content Include="openhouse\js\custom\extension.js" />
-    <Content Include="openhouse\js\custom\uimanager.js" />
-    <Content Include="openhouse\js\libs\application-min.js" />
-    <Content Include="openhouse\js\libs\backbone.js" />
-    <Content Include="openhouse\js\libs\mustache.js" />
-    <Content Include="openhouse\js\libs\require.js" />
-    <Content Include="openhouse\js\remote\api.js" />
-    <Content Include="openhouse\js\remote\browser.js" />
-    <Content Include="openhouse\js\remote\config.js" />
-    <Content Include="openhouse\js\remote\mobile.js" />
-    <Content Include="openhouse\js\views\checkinview.js" />
-    <Content Include="openhouse\js\views\openhousedetailview.js" />
-    <Content Include="openhouse\js\views\masterview.js" />
-    <Content Include="openhouse\js\views\openhouseview.js" />
-    <Content Include="openhouse\templates\checkin.txt" />
-    <Content Include="openhouse\templates\home.txt" />
-    <Content Include="openhouse\js\views\homeview.js" />
-    <Content Include="openhouse\templates\misc\listingdetail.txt" />
-    <Content Include="openhouse\templates\openhousedetail.txt" />
-    <Content Include="openhouse\templates\master.txt" />
-    <Content Include="openhouse\templates\master_android.txt" />
-    <Content Include="openhouse\templates\master_ios.txt" />
-    <Content Include="openhouse\templates\misc\listing.txt" />
-    <Content Include="openhouse\templates\openhouse.txt" />
     <Content Include="test\emailCampaign.aspx" />
     <Content Include="test\tracking.aspx" />
     <Content Include="test\Transparent.gif" />
@@ -691,7 +650,6 @@
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />
-    <Folder Include="openhouse\css\custom\" />
     <Folder Include="Uploads\" />
   </ItemGroup>
   <ItemGroup>
@@ -745,7 +703,9 @@
     <None Include="Billing\fonts\Avenir\AvenirLT-Roman.eot" />
     <None Include="Billing\fonts\Avenir\AvenirLT-Roman.ttf" />
     <None Include="Billing\fonts\Avenir\AvenirLT-Roman.woff" />
-    <None Include="Includes\download\contact_template.csv" />
+    <None Include="Includes\download\contact_template.csv">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
     <None Include="Includes\js\libs\ckeditor\plugins\scayt\LICENSE.md" />
     <None Include="Includes\js\libs\ckeditor\plugins\scayt\README.md" />
     <None Include="Includes\js\libs\ckeditor\plugins\wsc\LICENSE.md" />
@@ -758,10 +718,6 @@
       <DependentUpon>Web.config</DependentUpon>
       <SubType>Designer</SubType>
     </Content>
-    <Content Include="openhouse\fonts\fontawesome-webfont.eot" />
-    <Content Include="openhouse\fonts\fontawesome-webfont.ttf" />
-    <Content Include="openhouse\fonts\fontawesome-webfont.woff" />
-    <Content Include="openhouse\fonts\FontAwesome.otf" />
     <None Include="Includes\sass\crm.scss" />
     <None Include="Includes\sass\ie.scss" />
     <None Include="Includes\sass\print.scss" />

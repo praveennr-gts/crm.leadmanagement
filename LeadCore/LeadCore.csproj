@@ -38,6 +38,17 @@
     <PlatformTarget>AnyCPU</PlatformTarget>
     <ErrorReport>prompt</ErrorReport>
   </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'GTS_Releaese|AnyCPU'">
+    <OutputPath>bin\GTS_Releaese\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+    <Optimize>true</Optimize>
+    <DebugType>pdbonly</DebugType>
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <ErrorReport>prompt</ErrorReport>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'GTS_Release|AnyCPU'">
+    <OutputPath>bin\GTS_Release\</OutputPath>
+  </PropertyGroup>
   <ItemGroup>
     <Reference Include="Endeca.Navigation">
       <HintPath>lib\Endeca.Navigation.dll</HintPath>
