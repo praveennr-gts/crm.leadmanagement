@@ -29,8 +29,8 @@ define(["uimanager", "api", "config", "backbone"], function (UIManager, api, con
             UIManager.formatView(this);
 
             $("body").on('change', "select[name='IdAgent']", function (e) {
-                if (e.val !== "") {
-                    api.setViewCache("selectedAgent", e.val);
+                if (this.value !== "") {
+                    api.setViewCache("selectedAgent", this.value);
                 } else {
                     api.setViewCache("selectedAgent", null);
                 }
