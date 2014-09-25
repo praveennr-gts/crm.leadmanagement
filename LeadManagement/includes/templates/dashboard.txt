@@ -52,8 +52,20 @@
                            </a>
                        </li>
                    </ul>
-				   {{#showAgents}}<div id="Agents" style="float:right; margin-top:5px;"><label style="margin-right:3px;">Agent:</label><input type="hidden"/></div>{{/showAgents}}
-                  </div>
+				   {{#showAgents}}
+                   <div class="title">
+                        <label>Agent:</label>
+                        <select class="uniform" name="IdAgent">
+	                        <option value="">All Agents</option>
+	                        {{#agents}}
+	                        <option value="{{Key}}">
+		                        {{Value}}
+	                        </option>
+	                        {{/agents}}
+                        </select>
+                   </div>
+                   {{/showAgents}}
+               </div>
 
                <div class="box-content padded">
                    <div class="tab-content">

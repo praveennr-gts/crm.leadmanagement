@@ -383,6 +383,10 @@ $backgroundcolor: #002c61;
 #btnMore { display: block; padding: 10px 0; text-align: center; background-color: #EFEFEF; color: #A2A2A2; text-shadow: 0 1px white; font-weight: 600; }
 
 .sine-chart .xchart .axis text { fill: #999999; stroke: none; font-weight: bold; }
+#mainContentView .title {
+    padding: 5px;
+    .selector { width: auto; }
+} 
 
 /* Leads */
 #myLeads .dropdown-menu { right: 0; left: auto; text-align: left; }

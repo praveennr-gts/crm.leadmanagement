@@ -9,47 +9,47 @@ define(["uimanager", "api", "config", "backbone"], function (UIManager, api, con
         },
         render: function (options) {
             var showAgents = config.enableGTS && api.getUserType() == "Broker";
-            this.$el.html(UIManager.getTemplate({ template: "dashboard", data: $.extend({}, options, { showAgents: showAgents }) }));
-            UIManager.formatView(this);
-
-            this.getUpcomingEvents();
-            this.getLeadMessage();
-
+            var getUpcomingEvents = $.proxy(this.getUpcomingEvents, this);
+            var getLeadMessage = $.proxy(this.getLeadMessage, this);
             var getChart = $.proxy(this.getChart, this);
             var getActivityChart = $.proxy(this.getActivityChart, this);
             var getLeadStatusCount = $.proxy(this.getLeadStatusCount, this);
+            var $el = this.$el;
 
-            if (showAgents) {
-                this.loadAgentSelect();
+            api.getAgents(function (agents) {
+                options = $.extend({}, options, { showAgents: showAgents, agents: agents });
+                $el.html(UIManager.getTemplate({ template: "dashboard", data: options }));
+                $("select[name='IdAgent']").uniform();
 
-                $("#Agents").on('change', 'input', function (e) {
+                getUpcomingEvents();
+                getLeadMessage();
+                getLeadStatusCount();
+                getChart();
+            });
+            UIManager.formatView(this);
 
-                    if (e.val !== "") {
-                        api.setViewCache("selectedAgent", e.val);
-                    } else {
-                        api.setViewCache("selectedAgent", null);
-                    }
+            $("body").on('change', "select[name='IdAgent']", function (e) {
+                if (e.val !== "") {
+                    api.setViewCache("selectedAgent", e.val);
+                } else {
+                    api.setViewCache("selectedAgent", null);
+                }
 
-                    if ($("#leadsummary").hasClass("active")) {
-                        getLeadStatusCount();
-                        getChart();
-                    } else {
-                        getActivityChart();
-                    }
+                if ($("#leadsummary").hasClass("active")) {
+                    getLeadStatusCount();
+                    getChart();
+                } else {
+                    getActivityChart();
+                }
+            });
 
-                });
-            }
-
-            $("body").on("change", "input[name = 'mode']", function () {
+            $("body").on("change", "input[name='mode']", function () {
                 getChart();
             });
 
-            $("body").on("change", "input[name = 'activitymode']", function () {
+            $("body").on("change", "input[name='activitymode']", function () {
                 getActivityChart();
             });
-
-            this.getLeadStatusCount();
-            this.getChart();
 
             return this;
         },
@@ -62,6 +62,7 @@ define(["uimanager", "api", "config", "backbone"], function (UIManager, api, con
             "click #btnViewCalendar": "navigateToCalendar",
             "click .tab": "loadTab"
         },
+
         loadTab: function (e) {
             var tab = $(e.currentTarget).attr("href");
             if (tab.indexOf("leadsummary") > -1) {
@@ -123,7 +124,7 @@ define(["uimanager", "api", "config", "backbone"], function (UIManager, api, con
                 leftOffset = -($('html').css('padding-left').replace('px', '') + $('body').css('margin-left').replace('px', '')),
                 topOffset = -32;
                 tt.className = 'ex-tooltip';
-                
+
                 document.body.appendChild(tt);
 
                 var chartdata = {
@@ -161,10 +162,11 @@ define(["uimanager", "api", "config", "backbone"], function (UIManager, api, con
                         $(tt).text(tt_text)
                         .css({ top: topOffset + pos.top, left: pos.left + leftOffset })
                         .show();
-                        
+
                     },
                     "mouseout": function (x) {
-                         $(tt).hide(); }
+                        $(tt).hide();
+                    }
                 };
 
                 if ($("#activity-xchart-sine").length > 0) {
