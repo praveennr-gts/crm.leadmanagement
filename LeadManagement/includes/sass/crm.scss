@@ -898,9 +898,9 @@ $status-colors : (1: #E8EEF1, 2: #C6DBEF, 3: #9ECAE1, 4: #6BAED6, 5: #3182BD, 6:
 
 #reportConfig {
     form {
-        label { width: 72px; }
-        .date { margin-bottom: 10px; }
-        .col-sm-4:last-child { margin-top: 20px; }
+        label { margin-right: 3px; }
+        .selector { width: auto; }
+        .col-sm-11 { margin-top: 10px; }
     } 
     .btn-print { display: none; }
 } 

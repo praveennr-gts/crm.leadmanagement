@@ -81,18 +81,16 @@
 <script type="text/mustache-template" id="tpl_config">
     <form>
 	    <div class="row">
-            <div class="col-sm-4">	
-	        {{#StartDate}}		
-                <div class="date">
-		            <label>Start Date: </label><input type="text" value="" name="StartDate" class="form_datetime"/>
-                </div>           
+	        {{#StartDate}}
+            <div class="col-sm-4">			
+		        <label>Start Date: </label><input type="text" value="" name="StartDate" class="form_datetime"/>
+            </div>           
 		    {{/StartDate}}
 	        {{#EndDate}}
-		        <div class="date">
-		            <label>End Date: </label><input type="text" value="" name="EndDate" class="form_datetime"/>
-	            </div>
+            <div class="col-sm-4">	
+		        <label>End Date: </label><input type="text" value="" name="EndDate" class="form_datetime"/>
+            </div>
 		    {{/EndDate}}
-		    </div>
 			{{#IdAgent}}
 		    <div class="col-sm-4">		
 			    <label>Agent:</label>			
@@ -106,7 +104,7 @@
 			    </select>					
 		    </div>
 		    {{/IdAgent}}
-		    <div class="col-sm-4" >		
+		    <div class="col-sm-11">		
 			    <button class="btn btn-blue btn-report">Run Report</button> 
 			    <button class="btn btn-blue btn-print">Print</button>
 		    </div>			       

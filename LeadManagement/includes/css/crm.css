@@ -1676,15 +1676,15 @@
 
 /* line 901, ../sass/crm.scss */
 #reportConfig form label {
-  width: 72px;
+  margin-right: 3px;
 }
 /* line 902, ../sass/crm.scss */
-#reportConfig form .date {
-  margin-bottom: 10px;
+#reportConfig form .selector {
+  width: auto;
 }
 /* line 903, ../sass/crm.scss */
-#reportConfig form .col-sm-4:last-child {
-  margin-top: 20px;
+#reportConfig form .col-sm-11 {
+  margin-top: 10px;
 }
 /* line 905, ../sass/crm.scss */
 #reportConfig .btn-print {
