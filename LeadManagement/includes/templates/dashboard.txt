@@ -83,7 +83,7 @@
                        </div>
                        <div class="tab-pane" id="activitysummary">
                            <div class="row">
-                              <div class="col-md-9">   			        
+                              <div class="col-md-10">   			        
                                    <label>Recent Activities Count By </label>
                                    <div class="btn-group chart-mode" data-toggle="buttons" style="display:inline-block">
                                        <label class="btn btn-default active">
@@ -98,7 +98,7 @@
                                    </div>
                                    <div id="activity-xchart-sine" class="sine-chart" style="margin-top:10px;"></div>    			  
                                </div>
-                               <div class="col-md-3">
+                               <div class="col-md-2">
                                     <ul id="colorLegend">
                                         <li><span class="palette pal-7"></span>Called</li>
                                         <li><span class="palette pal-8"></span>Email Sent</li>
