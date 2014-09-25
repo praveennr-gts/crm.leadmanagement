@@ -1,4 +1,4 @@
-﻿define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart", "modals/drip-email", "modals/upload-protected-manager", "backbone"], function (Mustache, UIManager, api, mobile, config, leadchart, dripEmail, protectedUpload) {
+﻿define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart", "modals/drip-email-new", "modals/upload-protected-manager", "backbone"], function (Mustache, UIManager, api, mobile, config, leadchart, dripEmail, protectedUpload) {
     return Backbone.View.extend({
         el: "#mainContentView",
 
@@ -177,13 +177,22 @@
             modal.modal("show");
 
         },
+
         dripEmailWizzard: function () {
+            if (!this.wizardDripEmail)
+                this.wizardDripEmail = new dripEmail(
+                                            { recipientType: "contact",
+                                                childcontacts: (config.allowChildContactsPerAccount) ? api.getViewCache("leadContext").ChildContacts : [],
+                                                recipient: api.getViewCache("leadContext").IdContact,
+                                                type: EmailTemplateTypeEnum.CUSTOMIZED,
+                                                comments: ""
+                                            });
 
-            if (!this.wizardDripEmail) this.wizardDripEmail = new dripEmail({ IdLead: api.getViewCache("idLead") });
-            //do we need to pass callback?
-            this.wizardDripEmail.showWizard();
+
+            this.wizardDripEmail.showWizard({ callback: this.loadLeadData });
+
         },
-
+       
         initContactGroups: function () {
             if (!config.allowChildContactsPerAccount) return;
             api.getContactGroups({}, function (data) {

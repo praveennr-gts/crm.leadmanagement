@@ -249,7 +249,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
         dripEmailWizzard: function () {
             if (!this.wizardDripEmail)
                 this.wizardDripEmail = new dripEmail(
-                                            { recipientType: "contact",
+                                            {   recipientType: "contact",
                                                 childcontacts: (config.allowChildContactsPerAccount) ? api.getViewCache("leadContext").ChildContacts : [],
                                                 recipient: api.getViewCache("leadContext").IdContact,
                                                 type: EmailTemplateTypeEnum.CUSTOMIZED,

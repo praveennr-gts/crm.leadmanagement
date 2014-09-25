@@ -74,27 +74,34 @@ define(["mustache", "uimanager", "api", "config", "backbone"], function (Mustach
             });
 
             modal.find(".btn-import").on("click", function () {
-                var url = "http://gtscrm.gabriels.net:15100/crawl?city=" + modal.find("input[name='city']").val();
-                modal.find("#importedLeads").html("<i class='icon-spinner icon-spin'></i>");
+                
+                //var url = "http://gtscrm.gabriels.net:15100/crawl?city=" + modal.find("input[name='city']").val();
+                
+                api.getFileManagerContext({}, function (result) {  
+                    var url = result.ServiceUrl  + "/crawl?city=" + modal.find("input[name='city']").val();
+                    modal.find("#importedLeads").html("<i class='icon-spinner icon-spin'></i>");
 
-                $.ajax({
-                    url: url,
-                    dataType: 'jsonp'
-                }).success(function (result) {
-                    $.each(result, function (i, obj) {
-                        var found = $.grep(api.getViewCache("leads"), function (ele) {
-                            return ele.Name == obj.name;
-                        });
-                        if (found.length) {
-                            obj.IdLead = found[0].IdLead;
-                        }
-                        else
-                            obj.IdLead = null;
+                    $.ajax({
+                        url: url,
+                        dataType: 'jsonp'
+                    }).success(function (result) {
+                        /*$.each(result, function (i, obj) {
+                            var found = $.grep(api.getViewCache("leads"), function (ele) {
+                                return ele.Name == obj.name;
+                            });
+                            if (found.length) {
+                                obj.IdLead = found[0].IdLead;
+                            }
+                            else
+                                obj.IdLead = null;
+                        });*/
+                        api.setViewCache("imported", result);
+                        var template = "#tpl_imported";
+                        var html = Mustache.render($(template).html(), { "Imported": result });
+                        modal.find("#importedLeads").html(html).find(".tip").tooltip();
                     });
-                    api.setViewCache("imported", result);
-                    var html = Mustache.render($("#tpl_imported").html(), { "Imported": result });
-                    modal.find("#importedLeads").html(html).find(".tip").tooltip();
                 });
+
             });
 
             modal.on("click", ".btn_lookupSource", function () {

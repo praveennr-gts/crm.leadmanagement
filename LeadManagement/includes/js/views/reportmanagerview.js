@@ -30,7 +30,7 @@
 
             api.getReports({}, function (reports) {
                 api.setViewCache("reports", reports);
-                var data = $.extend({}, options, { reports: reports });
+                var data = $.extend({}, options, { reports: reports, showAll: (api.getUserType() == "Broker") });
                 $el.html(UIManager.getTemplate({ template: "reportmanager", data: data }));
 
             });

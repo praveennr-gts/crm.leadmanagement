@@ -95,7 +95,9 @@
 		    <div class="col-sm-4">		
 			    <label>Agent:</label>			
 			    <select class="uniform" name="IdAgent">
-			        <option value="">All Agents</option>
+			        {{#showAll}}
+					<option value="">All Agents</option>
+					{{/showAll}}
 				    {{#agents}}
 				    <option value="{{Key}}">
 					    {{Value}}

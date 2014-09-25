@@ -121,11 +121,9 @@
     <Content Include="Billing\js\vendor\modernizr.js" />
     <Content Include="Billing\js\vendor\placeholder.js" />
     <Content Include="Includes\css\application.css" />
+    <Content Include="Includes\css\crm-old.css" />
     <Content Include="Includes\css\crm.css" />
-    <Content Include="Includes\css\ie.css" />
     <Content Include="Includes\css\mobile.css" />
-    <Content Include="Includes\css\print.css" />
-    <Content Include="Includes\css\screen.css" />
     <Content Include="Includes\icon\72x72.png" />
     <Content Include="Includes\images\crm-logo.png" />
     <Content Include="Includes\index.html" />
@@ -368,7 +366,6 @@
     <Content Include="Includes\js\modals\contact-editor.js" />
     <Content Include="Includes\js\modals\showing-manager.js" />
     <Content Include="Includes\js\modals\drip-email-new.js" />
-    <Content Include="Includes\js\modals\drip-email.js" />
     <Content Include="Includes\js\modals\filter-listings.js" />
     <Content Include="Includes\js\modals\lead-chart.js" />
     <Content Include="Includes\js\modals\upload-manager.js" />
@@ -481,18 +478,13 @@
     <Content Include="Includes\templates\modals\modal-upload.txt" />
     <Content Include="Includes\templates\modals\modal-verify-password.txt" />
     <Content Include="Includes\templates\modals\wizard-drip-email-new.txt" />
-    <Content Include="Includes\templates\modals\wizard-drip-email.txt" />
     <Content Include="Includes\templates\modals\wizard-filter-listings.txt" />
     <Content Include="Includes\templates\modals\wizard-listing-picker.txt" />
     <Content Include="Includes\templates\reportmanager.txt" />
     <Content Include="Includes\templates\signup.txt" />
     <Content Include="Includes\templates\templatedetail.txt" />
     <Content Include="Includes\templates\templatemanager.txt" />
-    <Content Include="InternalTemplates\ReassingNotificationTemplate.nustatche" />
     <Content Include="NotificationConfirmations.aspx" />
-    <Content Include="test\emailCampaign.aspx" />
-    <Content Include="test\tracking.aspx" />
-    <Content Include="test\Transparent.gif" />
     <Content Include="Web.config">
       <SubType>Designer</SubType>
     </Content>
@@ -637,14 +629,6 @@
     <Compile Include="RequestHandler.ashx.cs">
       <DependentUpon>RequestHandler.ashx</DependentUpon>
     </Compile>
-    <Compile Include="test\emailCampaign.aspx.cs">
-      <DependentUpon>emailCampaign.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="test\tracking.aspx.cs">
-      <DependentUpon>tracking.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
     <Compile Include="Utilities\AuthenticationManager.cs" />
     <Compile Include="Utilities\LeadManagementHelper.cs" />
   </ItemGroup>
@@ -703,25 +687,18 @@
     <None Include="Billing\fonts\Avenir\AvenirLT-Roman.eot" />
     <None Include="Billing\fonts\Avenir\AvenirLT-Roman.ttf" />
     <None Include="Billing\fonts\Avenir\AvenirLT-Roman.woff" />
-    <None Include="Includes\download\contact_template.csv">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </None>
+    <None Include="Includes\css\crm.scss" />
+    <None Include="Includes\download\contact_template.csv" />
     <None Include="Includes\js\libs\ckeditor\plugins\scayt\LICENSE.md" />
     <None Include="Includes\js\libs\ckeditor\plugins\scayt\README.md" />
     <None Include="Includes\js\libs\ckeditor\plugins\wsc\LICENSE.md" />
     <None Include="Includes\js\libs\ckeditor\plugins\wsc\README.md" />
     <None Include="Includes\js\libs\ckeditor\skins\moono\readme.md" />
     <Content Include="InternalTemplates\PreviewEmailTemplateHeader.nustache" />
-    <Content Include="InternalTemplates\SignUpConfirmation.nustache" />
-    <Content Include="InternalTemplates\SupportTemplate.nustache" />
     <Content Include="Web.GTS_Release.config">
       <DependentUpon>Web.config</DependentUpon>
       <SubType>Designer</SubType>
     </Content>
-    <None Include="Includes\sass\crm.scss" />
-    <None Include="Includes\sass\ie.scss" />
-    <None Include="Includes\sass\print.scss" />
-    <None Include="Includes\sass\screen.scss" />
   </ItemGroup>
   <Import Project="$(MSBuildBinPath)\Microsoft.CSharp.targets" />
   <Import Project="$(MSBuildExtensionsPath32)\Microsoft\VisualStudio\v10.0\WebApplications\Microsoft.WebApplication.targets" />

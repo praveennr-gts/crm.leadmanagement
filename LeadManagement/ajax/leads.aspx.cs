@@ -198,6 +198,12 @@ namespace LeadManagement.Includes.ajax
                                 lead.SavedSearchesCount = 0;
                             }
 
+
+                            List<KeyValuePair<string, int>> activityLookup =
+                                LeadController.GetActivityType(curLoginUser.IdAccountGroup, curLoginUser.IdAccount);
+                            
+                            List<Activity> activities = LeadController.GetLeadActivities(lead.IdLead, curLoginUser.Configuration.GetBool("enableGTS"));
+
                             lead.Activities = LeadController.GetLeadActivities(lead.IdLead, curLoginUser.Configuration.GetBool("enableGTS")).ToArray();
                             
 
@@ -205,7 +211,7 @@ namespace LeadManagement.Includes.ajax
                             //TODO - refactor to create some global lookup
                             foreach (Activity act in lead.Activities)
                             {
-                                if (act.Type == ActivityType.Reassigned)
+                                if (act.Type == (int)ActivityType.Reassigned)
                                 {
                                     AgentInfo agentInfo =
                                     LeadManagementHelper.AgentLookupById(curLoginUser.Agents, act.IdAgent);
