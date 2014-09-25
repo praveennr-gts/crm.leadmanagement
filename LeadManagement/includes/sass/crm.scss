@@ -96,7 +96,7 @@ $backgroundcolor: #002c61;
                 a {
                     color: $linkcolor;
                     text-shadow: none;
-                    background: transparent;
+                    @include transparent;
                     &:hover {
                         @include transparent;
                         color: #FFF;

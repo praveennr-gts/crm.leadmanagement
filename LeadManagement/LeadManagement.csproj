@@ -122,7 +122,10 @@
     <Content Include="Billing\js\vendor\placeholder.js" />
     <Content Include="Includes\css\application.css" />
     <Content Include="Includes\css\crm.css" />
+    <Content Include="Includes\css\ie.css" />
     <Content Include="Includes\css\mobile.css" />
+    <Content Include="Includes\css\print.css" />
+    <Content Include="Includes\css\screen.css" />
     <Content Include="Includes\icon\72x72.png" />
     <Content Include="Includes\images\crm-logo.png" />
     <Content Include="Includes\index.html" />
@@ -759,6 +762,10 @@
     <Content Include="openhouse\fonts\fontawesome-webfont.ttf" />
     <Content Include="openhouse\fonts\fontawesome-webfont.woff" />
     <Content Include="openhouse\fonts\FontAwesome.otf" />
+    <None Include="Includes\sass\crm.scss" />
+    <None Include="Includes\sass\ie.scss" />
+    <None Include="Includes\sass\print.scss" />
+    <None Include="Includes\sass\screen.scss" />
   </ItemGroup>
   <Import Project="$(MSBuildBinPath)\Microsoft.CSharp.targets" />
   <Import Project="$(MSBuildExtensionsPath32)\Microsoft\VisualStudio\v10.0\WebApplications\Microsoft.WebApplication.targets" />
