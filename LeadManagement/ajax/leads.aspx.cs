@@ -327,13 +327,11 @@ namespace LeadManagement.Includes.ajax
                             }
 
                         }
-
-
                     }
                     ProcessActionResult actionResult = curLoginUser.ProcessAction(Action, ActionParameters);
-                        returnValue = LeadManagementHelper.Serialize(actionResult);
-                        break;
-                    }
+                    returnValue = LeadManagementHelper.Serialize(actionResult);
+                    break;
+                }
                 
 
                 #endregion
@@ -462,8 +460,15 @@ namespace LeadManagement.Includes.ajax
             try
             {
                     SmtpClient smtpClient = MailUtility.GetSmtpClient(BaseConfiguration.SmtpPort, BaseConfiguration.SmtpHost);
-                    MailMessage mailMessage = MailUtility.GetMailMessage("leadmanagement@gabriels.net", Agent.Email, BaseConfiguration.SmtpSenderEmail, dbtemplate.Subject, message,
-                        Agent.AgentName, LocalTestEmail: BaseConfiguration.LocalTestEmail);
+                    MailMessage mailMessage = MailUtility.GetMailMessage("leadmanagement@gabriels.net", 
+                        Agent.Email, 
+                        BaseConfiguration.SmtpSenderEmail, 
+                        dbtemplate.Subject, 
+                        message,
+                        Agent.AgentName,
+                        LocalTestEmail: BaseConfiguration.LocalTestEmail, 
+                        BCC: dbtemplate.DefaultBCC, 
+                        CC: dbtemplate.DefaultCC);
                     smtpClient.Send(mailMessage);
                
             }

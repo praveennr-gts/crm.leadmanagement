@@ -22,15 +22,6 @@ define(["mustache", "uimanager", "api", "config", "backbone"], function (Mustach
         }
     }
 
-    function getLatestLeadCounts() {
-        //Disabled by Brian - 02/07/2013
-        /*
-        api.getLeadCount(function (result) {
-        $(".area-top .sparkline-box div.sparkline").sparkline(result, { type: 'bar', height: '29px', barColor: '#6e97aa', barWidth: '5' });
-        });
-        */
-    }
-
     return Backbone.View.extend({
         el: "#mainContentView",
 
@@ -56,7 +47,7 @@ define(["mustache", "uimanager", "api", "config", "backbone"], function (Mustach
             "click #myLeads .activity": "processActivity",
             "click .btn-lead-detail": "navigateToDetail",
             "click .btn-call-mobile": "makeCall",
-            "click  #btnToCSV": "leadsToCSV",
+            "click #btnToCSV": "leadsToCSV",
             "click #toolBar #btnShowPortfolioUsers": "showMyPortfolioUsers",
             "click #btnLeadRouting": "setLeadRouting",
             "click #btnImportLeads": "importLeads"
@@ -101,8 +92,7 @@ define(["mustache", "uimanager", "api", "config", "backbone"], function (Mustach
                             obj.IdLead = null;
                     });
                     api.setViewCache("imported", result);
-                    var template = "#tpl_imported";
-                    var html = Mustache.render($(template).html(), { "Imported": result });
+                    var html = Mustache.render($("#tpl_imported").html(), { "Imported": result });
                     modal.find("#importedLeads").html(html).find(".tip").tooltip();
                 });
             });
@@ -115,20 +105,17 @@ define(["mustache", "uimanager", "api", "config", "backbone"], function (Mustach
 
             modal.on("click", ".btn_convertToLead", function (e) {
                 var ele = $(this);
-                var index = parseInt(ele.closest("tr").data("index"));
+                var index = parseInt(ele.closest("tr").data("index"));                
                 var lead = api.getViewCache("imported")[index];
-                console.log(lead);
 
                 ele.closest(".tip").tooltip("destroy");
                 api.importLead(lead, function (result) {
                     if (result.Status) {
                         var idlead = result.Data.IdLead;
-                        console.log(idlead);
                         ele.remove();
                         $("#id_" + index).addClass("btn-lead-detail").data("id", idlead);
                         $("<i class='icon-star'></i>").insertAfter("#id_" + index).hide().fadeIn(600);
-                    } else {
-                        //ERROR - must handle properly
+                    } else {                        
                         ele.parent().html("Error!");
                     }
                 });
@@ -151,7 +138,6 @@ define(["mustache", "uimanager", "api", "config", "backbone"], function (Mustach
             if (config.enableGTS) {
                 this.initImportAndConvertToLead();
             }
-            getLatestLeadCounts();
             var data = $.extend({}, options, { showAllPortfolioUsers: showAllPortfolioUsers, showLeadRouting: showLeadRouting });
             this.$el.html(UIManager.getTemplate({ template: "leadmanager", data: data }));
             UIManager.formatView(this);
@@ -318,8 +304,6 @@ define(["mustache", "uimanager", "api", "config", "backbone"], function (Mustach
         },
 
         renderMobile: function (options) {
-
-            getLatestLeadCounts();
             var data = $.extend({}, options, { showAllPortfolioUsers: false, showLeadRouting: (api.getUserType() == "Broker") });
 
 
@@ -797,7 +781,6 @@ define(["mustache", "uimanager", "api", "config", "backbone"], function (Mustach
                             var aData = result.Data;
                             myTable.row.add(aData).draw();
                             $(".box-header .box-toolbar .label-green").html(parseInt($(".box-header .box-toolbar .label-green").html()) + 1);
-                            getLatestLeadCounts();
                         });
                     });
 

@@ -642,7 +642,7 @@ namespace Gabriels.CRM.LeadManagement
                     
                     #region ImportLead
                     case PageAction.ImportLead:
-                        int idImportedLead = LeadController.ImportLead(Parameters.GetString("name"), Parameters.GetString("location"), Parameters.GetString("officephone"), Parameters.GetString("url"));
+                        int idImportedLead = LeadController.ImportLead(Parameters.GetString("name"), Parameters.GetString("location"), Parameters.GetString("office"), Parameters.GetString("url"));
                         if (idImportedLead > 0)
                         {
                             status = true;
