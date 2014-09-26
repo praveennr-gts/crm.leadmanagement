@@ -30,9 +30,10 @@
 
             api.getReports({}, function (reports) {
                 api.setViewCache("reports", reports);
-                var data = $.extend({}, options, { reports: reports, showAll: (api.getUserType() == "Broker") });
+                
+                var data = $.extend({}, options, { reports: reports});
                 $el.html(UIManager.getTemplate({ template: "reportmanager", data: data }));
-
+                
             });
 
             //TODO: question to BRIAN - no overhead for getting agents as they are in cache more likely ...
@@ -62,7 +63,7 @@
                             $.each(reportConfig[0].StoredProcedureParams, function (ind, ele) {
                                 data[ele] = true;
                             });
-                            data = $.extend({}, data, { agents: api.getViewCache("agents") });
+                            data = $.extend({}, data, { agents: api.getViewCache("agents"), showAll: (api.getUserType() == "Broker") });
                             var template = $("#tpl_config").text();
                             var html = Mustache.render(template, data);
 
