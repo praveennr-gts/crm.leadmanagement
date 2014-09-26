@@ -26,12 +26,8 @@ namespace Gabriels.CRM.LeadManagement
                                ? null
                                : ContactController.GetContact(Convert.ToInt32(Record["IdContact"]));
             }
-            string name = (Contact != null && !String.IsNullOrEmpty(Contact.Name)) ? Contact.Name : "";
-            ContactName = name;
-
+            ContactName = (Contact != null && !String.IsNullOrEmpty(Contact.Name)) ? Contact.Name : "";
             DisplayType = "";
-            
-            
             this.IdRecord = Convert.ToString(Record["IdRecord"]);
             this.IdAgent = Convert.ToString(Record["IdAgent"]);
             this.AgentName = ""; //we will lookup the agent name from the currLoginUserAgents session lookup

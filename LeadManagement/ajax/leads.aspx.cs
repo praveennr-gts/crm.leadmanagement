@@ -199,30 +199,36 @@ namespace LeadManagement.Includes.ajax
                             }
 
 
-                            List<KeyValuePair<string, int>> activityLookup =
+                            List<KeyValuePair<string, int>> lookup =
                                 LeadController.GetActivityType(curLoginUser.IdAccountGroup, curLoginUser.IdAccount);
                             
                             List<Activity> activities = LeadController.GetLeadActivities(lead.IdLead, curLoginUser.Configuration.GetBool("enableGTS"));
 
-                            lead.Activities = LeadController.GetLeadActivities(lead.IdLead, curLoginUser.Configuration.GetBool("enableGTS")).ToArray();
+                            foreach (Activity act in activities)
+                            {
+                                KeyValuePair<string, int> activity =
+                                  lookup.FirstOrDefault(A => A.Value == Convert.ToInt32(act.Type));
+                                  //assume there will be valid activity 
+                                act.DisplayType = activity.Key + ((act.ContactName != "") ? " - " + act.ContactName : "");
+                            }
+                            lead.Activities = activities.ToArray();
                             
-
                             //here we need to look up the IdAgent -> AgentName 
                             //TODO - refactor to create some global lookup
-                            foreach (Activity act in lead.Activities)
-                            {
-                                if (act.Type == (int)ActivityType.Reassigned)
-                                {
-                                    AgentInfo agentInfo =
-                                    LeadManagementHelper.AgentLookupById(curLoginUser.Agents, act.IdAgent);
-                                    act.AgentName = agentInfo.AgentName;
+                            //foreach (Activity act in lead.Activities)
+                            //{
+                            //    if (act.Type == (int)ActivityType.Reassigned)
+                            //    {
+                            //        AgentInfo agentInfo =
+                            //        LeadManagementHelper.AgentLookupById(curLoginUser.Agents, act.IdAgent);
+                            //        act.AgentName = agentInfo.AgentName;
 
-                                    act.DisplayType = (!String.IsNullOrEmpty(act.AgentName))
-                                                           ? "ReAssigned to " + act.AgentName
-                                                           : act.DisplayType;
+                            //        act.DisplayType = (!String.IsNullOrEmpty(act.AgentName))
+                            //                               ? "ReAssigned to " + act.AgentName
+                            //                               : act.DisplayType;
 
-                                }
-                            }
+                            //    }
+                            //}
 
                             //add calendar events associated with the lead - only for GTS
 

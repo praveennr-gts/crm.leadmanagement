@@ -29,7 +29,7 @@
                 "Closed": "#BDBDBD"
             },
 
-            titles: [{ "title": "Phone" }, { "title": "Email" }, { "title": "Note"}]
+            titles: [{ "title": "Phone" }, { "title": "Email" }, { "title": "Others"}]
         };
 
         var timeline, axisTimeline, thStatus, xStatus, axisStatus, xAct, svg, g1, g2, g3, g4, container, width, height, pathSpan;
@@ -124,10 +124,30 @@
 
             data.end = newDate.toLocaleDateString() + " " + newDate.toLocaleTimeString();
             data.start = activityArr[activityArr.length - 1].DateCreated;
-            data.status = [];
             data.phone = [];
+            data.status = [];
             data.email = [];
-            data.note = [];
+            data.others = [];
+
+            /* for (var i = activityArr.length - 1; i >= 0; i--) {
+            var activity = activityArr[i];
+            switch (activity.Type) {
+            case 10:
+            data.email.push({ date: activity.DateCreated, comment: "Emailed" });
+            break;
+            case 20:
+            data.phone.push({ date: activity.DateCreated, comment: "Called" });
+            break;
+            case 30:
+            data.note.push({ date: activity.DateCreated, comment: "Added Note" });
+            break;
+            case 40:
+            data.status.push({ date: activity.DateCreated, status: activity.Comments });
+            break;
+            default:
+            break;
+            }
+            }*/
 
             for (var i = activityArr.length - 1; i >= 0; i--) {
                 var activity = activityArr[i];
@@ -138,20 +158,21 @@
                     case 20:
                         data.phone.push({ date: activity.DateCreated, comment: "Called" });
                         break;
-                    case 30:
-                        data.note.push({ date: activity.DateCreated, comment: "Added Note" });
-                        break;
                     case 40:
                         data.status.push({ date: activity.DateCreated, status: activity.Comments });
                         break;
                     default:
+                        data.others.push({ date: activity.DateCreated, comment: activity.DisplayType });
                         break;
                 }
             }
             //end of parse data
 
             //build bottom date axis
+
             var startDate = defaults.dateFormat(data.start);
+
+
             var startTime = startDate.getTime();
             var endDate = defaults.dateFormat(data.end);
             var endTime = endDate.getTime();
@@ -201,7 +222,7 @@
             //end of build status threshold
 
             //build circles
-            var circleGroups = [data.phone, data.email, data.note];
+            var circleGroups = [data.phone, data.email, data.others];
 
             for (var i = 0; i < circleGroups.length; i++) {
                 circleGroups[i].forEach(function (d) {
@@ -234,7 +255,7 @@
             if (svg) { svg.remove(); }
             drawSvg();
             draw();
-            setData(data);            
+            setData(data);
         }
 
     };
