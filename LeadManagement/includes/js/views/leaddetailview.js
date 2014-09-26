@@ -359,7 +359,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
                 result.ActivityCount = result.Activities.length;
                 console.log(result.Activities);
                 result.ActivitiesFiltered = result.Activities.filter(function (item) {
-                    return item.Type != 40;
+                    return item.Type != ActivityTypeEnum.STATUSCHANGED;
                 });
                 result.ContactsCount = result.ChildContacts.length;
                 result.ChildContacts.map(function (i, el) {

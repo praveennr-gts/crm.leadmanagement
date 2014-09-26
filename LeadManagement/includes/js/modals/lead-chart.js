@@ -152,13 +152,13 @@
             for (var i = activityArr.length - 1; i >= 0; i--) {
                 var activity = activityArr[i];
                 switch (activity.Type) {
-                    case 10:
+                    case ActivityTypeEnum.EMAILSENT:
                         data.email.push({ date: activity.DateCreated, comment: "Emailed" });
                         break;
-                    case 20:
+                    case ActivityTypeEnum.CALLED:
                         data.phone.push({ date: activity.DateCreated, comment: "Called" });
                         break;
-                    case 40:
+                    case ActivityTypeEnum.STATUSCHANGED:
                         data.status.push({ date: activity.DateCreated, status: activity.Comments });
                         break;
                     default:
