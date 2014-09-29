@@ -1,4 +1,4 @@
-﻿define(["uimanager", "api", "mobile", "config", "backbone"], function (UIManager, api, mobile, config) {
+﻿define(["uimanager", "api", "mobile", "config", "modals/deal-manager", "backbone"], function (UIManager, api, mobile, config, dealManager) {
     return Backbone.View.extend({
         el: "#mainContentView",
 
@@ -28,7 +28,7 @@
             UIManager.navigateTo("DealDetail", { id: id });
         },
         renderBrowser: function (options) {
-            
+
             var startDate = getTodayDate("yyyy-mm-dd");
 
             this.$el.html(UIManager.getTemplate({ template: "dealmanager", data: options }));
@@ -81,21 +81,6 @@
 
             $("#myDeals .table-header").addClass("clearfix").append('<div id="tableFilter" class="clearfix"><label>Search:</label><input type="text" /></div>');
 
-            api.getLeads({ "mode": 0 }, function (result) {
-                var modal = UIManager.loadModal('modal-add-deal', { leads: result });
-
-                modal.find(".form_datetime").datetimepicker({
-                    format: "m/d/yyyy",
-                    autoclose: true,
-                    startView: "month",
-                    minView: "month",
-                    maxView: "month",
-                    todayBtn: true,
-                    minuteStep: 15,
-                    startDate: startDate,
-                    pickerPosition: "bottom-left"
-                });
-            });
 
             $("#tableFilter").on('keyup change', 'input', function () {
                 oTable.column(1).search(this.value).draw();
@@ -107,7 +92,7 @@
             $("body").on("focusout", ".formatMoney", function () {
                 $(this).val(formatMoney($(this).val(), 0, ""));
             });
-            
+
             //Add Deal Modal UI
             $("body").on("click", ".btn-search", function () {
                 var value = $(".address").val();
@@ -154,26 +139,10 @@
             //End of Add Deal Modal UI
         },
 
-       addDeal: function () {
-            var modal = UIManager.getModal(
-                'modal-add-deal',
-                { DisplayAddress: "", address: "", IdListing: "", PropertyThumbnail:"", ListingPrice: "", MLSId: "", idlead: "", ContractPrice: "", datecreated: "" },
-                function (formData, modalComplete) {
-                    api.addDeal(formData, function (data) {
-                        modalComplete(data);
-                        if (data.Status) {
-                            var oTable = $("#myDeals table").DataTable();
-                            oTable.ajax.reload();
-                        }
-
-                    });
-                }
-            );
-
-            modal.find(".search-listing").find(".form-group").empty().end().hide();
-            modal.find(".add-listing").find("input").val("").end().hide();
-            modal.modal("show");
+        addDeal: function () {
+            dealManager.addDeal();
         }
+
 
     });
 });

@@ -61,7 +61,9 @@
                     var openedratio = ((aData.EmailOpened / aData.EmailSent) * 100).toFixed();
                     var clickedratio = ((aData.EmailClicked / aData.EmailSent) * 100).toFixed();
                     $('td:eq(2)', nRow).html('<div class="progress tip" title="' + aData.EmailOpened + ' Opened, ' + aData.EmailClicked + ' Clicked"><div class="progress-bar progress-blue" data-percent="' + openedratio + '" style="width: ' + openedratio + '%"></div><div class="progress-bar progress-orange" data-percent="' + clickedratio + '" style="width: ' + clickedratio + '%"></div></div><div class="stats-label">' + aData.EmailSent + ' Sent</div>');
-
+                    console.log(openedratio);
+                    console.log(clickedratio);
+                    
                     var status = aData.Active == "Y" ? "Active" : "Inactive";
                     $('td:eq(3)', nRow).html(status);
 
@@ -160,7 +162,7 @@
                             data["EmailSent"] = 0;
                             data["EmailOpened"] = 0;
                             listingTable.row(ele.closest("tr")).data(data).draw();
-                           
+
                         }
                     });
                 });

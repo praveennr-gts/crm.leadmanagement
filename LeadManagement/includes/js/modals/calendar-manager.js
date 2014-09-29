@@ -1,5 +1,6 @@
 ﻿define(["uimanager", "api", "config"], function (UIManager, api, config) {
     var calendarManager = {};
+    var loaded = false;
     var timeArr = ["12:00 AM", "12:30 AM", "1:00 AM", "1:30 AM", "2:00 AM", "2:30 AM", "3:00 AM", "3:30 AM", "4:00 AM", "4:30 AM", "5:00 AM", "5:30 AM", "6:00 AM", "6:30 AM", "7:00 AM", "7:30 AM", "8:00 AM", "8:30 AM", "9:00 AM", "9:30 AM", "10:00 AM", "10:30 AM", "11:00 AM", "11:30 AM", "12:00 PM", "12:30 PM", "1:00 PM", "1:30 PM", "2:00 PM", "2:30 PM", "3:00 PM", "3:30 PM", "4:00 PM", "4:30 PM", "5:00 PM", "5:30 PM", "6:00 PM", "6:30 PM", "7:00 PM", "7:30 PM", "8:00 PM", "8:30 PM", "9:00 PM", "9:30 PM", "10:00 PM", "10:30 PM", "11:00 PM", "11:30 PM"];
 
     calendarManager.addEvent = function (callback, options) {
@@ -16,44 +17,81 @@
             "endTime": "10:00 AM"
         }, options);
 
+
+        var modalCallback = function (formData, modalComplete) {
+            if (!formData.isAllDay) formData.isAllDay = "N";
+            formData = $.extend({}, formData, { "title": formData.eventTitle, "startDate": formData.date + " " + formData.startTime, "endDate": formData.date + " " + formData.endTime });
+            //console.log(formData);
+            api.addCalendarEvent(formData, function (result) {
+                modalComplete(result);
+                if (result.Status) {
+                    var source = [];
+                    var event = {};
+                    event.title = formData.title;
+                    event.start = formData.startDate;
+                    event.end = formData.endDate;
+                    event.allDay = setAllDay[formData.isAllDay];
+                    event.description = formData.description;
+                    event.idlead = formData.idLead;
+                    event.isprivate = formData.isPrivate;
+                    event.idevent = result.Data.IdCalendarEvent;
+                    event.eventstatus = 10; //default status - Scheduled
+                    source.push(event);
+
+                    if (callback) callback(source);
+                }
+            });
+        };
+
+        var loadModal = function (leads) {
+            var modal = UIManager.loadModal('modal-add-event', { "leads": leads }, modalOptions, modalCallback);
+            modal.find(".modal-footer .btn").show().end().find("[data-submittype='delete']").hide();
+
+            $(".form_datetime").datetimepicker({
+                format: "m/d/yyyy",
+                autoclose: true,
+                startView: "month",
+                minView: "month",
+                maxView: "month",
+                todayBtn: true,
+                minuteStep: 15,
+                startDate: getTodayDate("yyyy-mm-dd"),
+                pickerPosition: "bottom-left"
+            });
+
+            modal.find(".modal-footer .btn").show().end().find(".btn[data-submittype='delete'], .btn[data-submittype='completed']").hide();
+            modal.find(".icheck").iCheck("uncheck");
+            modal.find(".ev-time").show();
+            loaded = true;
+            calendarManager.validateTime(modalOptions.startTime);
+            modal.modal("show");
+            return modal;
+        };
+
         //console.log(modalOptions);
+        var modal;
+        if (!loaded) {
+            if (api.getViewCache("leads")) {
+                modal = loadModal(api.getViewCache("leads"));
+            } else {
 
-        var modal = UIManager.getModal(
-                    'modal-add-event',
-        //{ "title": "Add Event", "eventTitle": "", "description": "", "date": "", "idLead": "", "isPrivate": "N", "startTime": "", "endTime": "11:30 PM" },
-                    modalOptions,
-                    function (formData, modalComplete) {
-                        if (!formData.isAllDay) formData.isAllDay = "N";
-                        formData = $.extend({}, formData, { "title": formData.eventTitle, "startDate": formData.date + " " + formData.startTime, "endDate": formData.date + " " + formData.endTime });
-                        //console.log(formData);
-                        api.addCalendarEvent(formData, function (result) {
-                            modalComplete(result);
-                            if (result.Status) {
-                                var source = [];
-                                var event = {};
-                                event.title = formData.title;
-                                event.start = formData.startDate;
-                                event.end = formData.endDate;
-                                event.allDay = setAllDay[formData.isAllDay];
-                                event.description = formData.description;
-                                event.idlead = formData.idLead;
-                                event.isprivate = formData.isPrivate;
-                                event.idevent = result.Data.IdCalendarEvent;
-                                event.eventstatus = 10; //default status - Scheduled
-                                source.push(event);
+                api.getLeads({ "mode": 0 }, function (result) {
+                    api.setViewCache("leads", result);
+                    modal = loadModal(result);
+                    
+                });
+            }
+        } else {
+            modal = UIManager.getModal('modal-add-event', modalOptions, modalCallback);
 
-                                if (callback) callback(source);
-                            }
-                        });
-                    }
-            );
+            modal.find(".modal-footer .btn").show().end().find(".btn[data-submittype='delete'], .btn[data-submittype='completed']").hide();
+            modal.find(".icheck").iCheck("uncheck");
+            modal.find(".ev-time").show();
 
-        modal.find(".modal-footer .btn").show().end().find(".btn[data-submittype='delete'], .btn[data-submittype='completed']").hide();
-        modal.find(".icheck").iCheck("uncheck");
-        modal.find(".ev-time").show();
+            calendarManager.validateTime(modalOptions.startTime);
+            modal.modal("show");
+        }
 
-        calendarManager.validateTime(modalOptions.startTime);
-        modal.modal("show");
     };
 
     calendarManager.validateTime = function (value) {

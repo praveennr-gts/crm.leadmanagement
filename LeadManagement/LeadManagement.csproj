@@ -363,6 +363,7 @@
     <Content Include="Includes\js\libs\require.js" />
     <Content Include="Includes\js\modals\calendar-manager.js" />
     <Content Include="Includes\js\modals\contact-editor.js" />
+    <Content Include="Includes\js\modals\deal-manager.js" />
     <Content Include="Includes\js\modals\showing-manager.js" />
     <Content Include="Includes\js\modals\drip-email-new.js" />
     <Content Include="Includes\js\modals\filter-listings.js" />

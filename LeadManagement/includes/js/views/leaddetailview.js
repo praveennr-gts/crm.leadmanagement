@@ -1,4 +1,4 @@
-define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart", "modals/drip-email-new", "modals/calendar-manager", "modals/contact-editor", "backbone", "ckeditor-jquery"], function (Mustache, UIManager, api, mobile, config, leadchart, dripEmail, calendarManager, contactEditor) {
+define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart", "modals/drip-email-new", "modals/calendar-manager", "modals/deal-manager", "modals/contact-editor", "backbone", "ckeditor-jquery"], function (Mustache, UIManager, api, mobile, config, leadchart, dripEmail, calendarManager, dealManager, contactEditor) {
     return Backbone.View.extend({
         el: "#mainContentView",
 
@@ -8,6 +8,8 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
             api.setViewCache("CustomerStatusLookup", {});
             api.setViewCache("idLead", options.id);
             this.initLeadAction();
+            //TODO: move to dealmanager 
+            api.setViewCache("loaded", false);
             //this.initContactGroups(); - the contact editor initializes the groups when new instance is created
             this.contactEditor = new contactEditor();
             this.render(options);
@@ -19,43 +21,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
             UIManager.formatView(this);
             this.loadLeadData();
 
-            //init Add Event Modal
-            //@Yan, TODO: Move this init function into module init, refactor this page and calendarmanager page.
-            var startDate = getTodayDate("yyyy-mm-dd");
 
-            api.getLeads({ "mode": 0 }, function (result) {
-                var modal = UIManager.loadModal('modal-add-event', { "leads": result });
-                modal.find(".modal-footer .btn").show().end().find("[data-submittype='delete']").hide();
-
-                $(".form_datetime").datetimepicker({
-                    format: "m/d/yyyy",
-                    autoclose: true,
-                    startView: "month",
-                    minView: "month",
-                    maxView: "month",
-                    todayBtn: true,
-                    minuteStep: 15,
-                    startDate: startDate,
-                    pickerPosition: "bottom-left"
-                });
-
-            });
-
-            api.getLeads({ "mode": 0 }, function (result) {
-                var modal = UIManager.loadModal('modal-add-deal', { leads: result });
-
-                modal.find(".form_datetime").datetimepicker({
-                    format: "m/d/yyyy",
-                    autoclose: true,
-                    startView: "month",
-                    minView: "month",
-                    maxView: "month",
-                    todayBtn: true,
-                    minuteStep: 15,
-                    startDate: startDate,
-                    pickerPosition: "bottom-left"
-                });
-            });
 
             $("body").on("click.addMode", ".btn-add", function () {
                 var form = $(this).closest(".form-group");
@@ -130,7 +96,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
             });
 
             //Add Deal Modal UI
-            $("body").on("click", ".btn-search", function () {
+            /*$("body").on("click", ".btn-search", function () {
                 var value = $(".address").val();
 
                 if (value) {
@@ -176,7 +142,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
             });
             $("body").on("focusout", "input[name='ContractPrice']", function () {
                 $(this).val(formatMoney($(this).val(), 0, ""));
-            });
+            });*/
             //End of Add Deal Modal UI
 
             return this;
@@ -247,9 +213,10 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
         },
 
         dripEmailWizzard: function () {
+
             if (!this.wizardDripEmail)
                 this.wizardDripEmail = new dripEmail(
-                                            {   recipientType: "contact",
+                                            { recipientType: "contact",
                                                 childcontacts: (config.allowChildContactsPerAccount) ? api.getViewCache("leadContext").ChildContacts : [],
                                                 recipient: api.getViewCache("leadContext").IdContact,
                                                 type: EmailTemplateTypeEnum.CUSTOMIZED,
@@ -608,7 +575,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
             var modal = null;
             var activitytype = $(e.currentTarget).closest(".activity").data("type");
             /*console.log(api.getActivityType().filter(function(activity) {
-                return (activity.Value != ActivityTypeEnum.REASSIGNLEAD && activity.Value != ActivityTypeEnum.ADDNOTE);
+            return (activity.Value != ActivityTypeEnum.REASSIGNLEAD && activity.Value != ActivityTypeEnum.ADDNOTE);
             }));*/
             var idLead = api.getViewCache("idLead");
             var idAgent = api.getViewCache("leadContext").IdAgent;
@@ -633,7 +600,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
                         commentsLabel: "Comments",
                         showActivityTypeDropdown: { ActivityTypeList: api.getActivityType().filter(function (activity) {
                             return (activity.Value != ActivityTypeEnum.REASSIGNLEAD &&
-                                    activity.Value != ActivityTypeEnum.ADDNOTE && 
+                                    activity.Value != ActivityTypeEnum.ADDNOTE &&
                                     activity.Value != ActivityTypeEnum.STATUSCHANGED &&
                                     activity.Value < 1000);
                         })
@@ -730,20 +697,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
         },
 
         addDeal: function () {
-            var modal = UIManager.getModal(
-                'modal-add-deal',
-                { DisplayAddress: "", idlead: api.getViewCache("idLead"), ContractPrice: "", datecreated: "", address: "" },
-                function (formData, modalComplete) {
-                    //console.log(formData);
-                    api.addDeal(formData, function (data) {
-                        modalComplete(data);
-                    });
-                }
-            );
-
-            modal.find(".search-listing").find(".form-group").empty().end().hide();
-            modal.find(".add-listing").find("input").val("").end().hide();
-            modal.modal("show");
+            dealManager.addDeal({ idlead: api.getViewCache("idLead") });
         }
 
     });

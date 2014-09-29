@@ -18,6 +18,7 @@
    
     */
     return function (defaults) {
+        var isOpen = false;
         var wizardContext = null; //contains ajax filters to load initialy into dropdowns
         var initContacts = []; //array of contacts showed in the search result list.
 
@@ -38,6 +39,11 @@
             }, defaults);
 
         this.showWizard = function (options) {
+            if (isOpen)
+                return;
+            else
+                isOpen = true;
+
             var wizard;
             if (wizardContext) {
 
@@ -248,6 +254,7 @@
                     UIManager.promptResult(oResult, "drip email");
                     wizard.reset();
                     wizard.hide();
+                    isOpen = false;
                     if (callback) callback();
                 });
             });
@@ -312,7 +319,7 @@
                 $(".reci-type .icheck").on("ifClicked", function () {
                     $(this).closest(".reci-type").trigger("click");
                 });
-                
+
                 var txtFilter = card.el.find("#filter");
                 txtFilter.keydown(function (e) {
 
@@ -488,6 +495,7 @@
             });
 
             wizardModal.on("reset", function (wizard) {
+                isOpen = false; //closing the wizard - set isOpen to false;
                 $(".wizard-modal-footer").find(".wizard-next").removeClass("disabled");
                 $("#confirm").html("");
 

@@ -1,4 +1,4 @@
-define(["mustache", "uimanager", "api", "mobile", "config", "modals/showing-manager", "modals/upload-protected-manager", "backbone"], function (Mustache, UIManager, api, mobile, config, showingManager, protectedUpload) {
+define(["mustache", "uimanager", "api", "mobile", "config", "modals/showing-manager", "modals/upload-protected-manager", "modals/deal-manager", "backbone"], function (Mustache, UIManager, api, mobile, config, showingManager, protectedUpload, dealManager) {
     return Backbone.View.extend({
         el: "#mainContentView",
 
@@ -20,6 +20,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/showing-mana
 
             api.getListing({ "idlisting": api.getViewCache("idListing") }, function (listingResult) {
                 var listinghtml = UIManager.getTemplate({ path: "misc/", template: "listing", data: listingResult });
+                
                 $("#dataListing").html(listinghtml);
                 var file = new protectedUpload({ IdSource: api.getViewCache("idListing"), IdFileType: FileTypeEnum.LISTING, "displayFilesEle": $("#dataListing").find("#Docs") });
                 api.setViewCache("file", file);
@@ -27,28 +28,10 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/showing-mana
                 var listingData = { IdListing: api.getViewCache("idListing"), Thumbnail: listingResult.PropertyThumbnail, Title: listingResult.AddressDisplay, IdAgents: listingResult.IdAgents, ListingAgentEmail: listingResult.AgentDirectoryEmails };
                 showingManager.render($("#dataListing"), listingData);
                 api.setViewCache("addressDisplay", listingResult.AddressDisplay);
+                api.setViewCache("propertyThumbnail", listingResult.PropertyThumbnail);
+                api.setViewCache("listingPrice", listingResult.PriceUnformatted);
             });
 
-            api.getLeads({ "mode": 0 }, function (result) {
-                var modal = UIManager.loadModal('modal-add-deal', { leads: result });
-
-                modal.find(".form_datetime").datetimepicker({
-                    format: "m/d/yyyy",
-                    autoclose: true,
-                    startView: "month",
-                    minView: "month",
-                    maxView: "month",
-                    todayBtn: true,
-                    minuteStep: 15,
-                    startDate: startDate,
-                    pickerPosition: "bottom-left"
-                });
-
-                if (api.getViewCache("view") == "listingdetailview") {
-                    modal.find(".current-listing").hide();
-                    modal.find(".add-listing").addClass("for-listing").show().find(".col-lg-6").hide();
-                }
-            });
 
             $("body").on("change", "#Start", function () {
                 var value = $(this).val();
@@ -114,19 +97,11 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/showing-mana
         },
 
         addDeal: function () {
-            var modal = UIManager.getModal(
-                'modal-add-deal',
-                { DisplayAddress: api.getViewCache("addressDisplay"), idlead: "", ContractPrice: "", datecreated: "", address: "" },
-                function (formData, modalComplete) {
-                    //console.log(formData);
-                    api.addDeal(formData, function (data) {
-                        modalComplete(data);
-                    });
-                }
-            );
-
-            modal.find(".search-listing").find(".form-group").empty().end().hide();
-            modal.modal("show");
+            dealManager.addDeal({ DisplayAddress: api.getViewCache("addressDisplay"),
+                IdListing: api.getViewCache("idListing"), 
+                PropertyThumbnail: api.getViewCache("propertyThumbnail"),
+                ListingPrice: api.getViewCache("listingPrice")
+            });
         }
 
     });
