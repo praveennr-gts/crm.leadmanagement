@@ -7,7 +7,7 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
             api.setViewCache("leads", null);
             api.setViewCache("listingsLookup", []);
             api.setViewCache("filter", null);
-            
+
             this.filter = null;
             this.wizardDripEmail = null;
             this.render(options);
@@ -37,7 +37,7 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
             "click .filter": "removeFilter",
             "click #btn_showAgentList": "showFilteredAgents",
             "click .btn-listing-detail": "navigateToDetail",
-            "click .listingDetail" : "navigateToDetail"
+            "click .listingDetail": "navigateToDetail"
         },
 
         renderBrowser: function (options) {
@@ -137,7 +137,8 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
                 },
                 "columns": [
                     { "data": null, "width": "40px" },
-                    { "data": "AddressDisplay" }
+                    { "data": "AddressDisplay" },
+                    { "data": null, "width": "70px" }
                 ],
                 "rowCallback": function (nRow, aData) {
                     loadRowData(nRow, aData, options.isMobile);
@@ -163,6 +164,9 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
             if (isMobile) {
                 $(nRow).addClass("checkRow");
                 $('td:eq(1)', nRow).html(aData.AddressDisplay);
+                var actionhtml = "<button class='tip btn btn-blue btn-listing-detail' title='Details' data-id='" + aData.IdListing + "'><i class='icon-book'></i></button>";
+                $('td:eq(2)', nRow).html(actionhtml);
+                $(nRow).find(".tip").tooltip("destroy").tooltip();
             } else {
 
                 if ($('td', nRow).length == 2) {

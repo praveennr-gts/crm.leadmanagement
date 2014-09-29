@@ -308,12 +308,11 @@
                 "columns": [
                     { "data": "Name" },
                     { "data": "ContactGroupName" },
-                    { "data": "ContactType", "width": "172px" },
-                    { "data": "Tag" }
+                    { "data": null, "width": "70px" }
                 ],
                 "columnDefs": [
                     { "orderable": false, "targets": [2] },
-                    { "className": "center", "targets": [1, 2] }
+                    { "className": "center", "targets": [2] }
                 ],
                 "rowCallback": function (nRow, aData) {
                     $('td:eq(0)', nRow).html('<a href="javascript:void(0);" data-id="' + aData.IdContact + '" class="btn-contact-detail">' + aData.Name + '</a>');
@@ -326,14 +325,10 @@
                 }
             });
 
-            //            $("#myContacts .table-header").append('<div id="tableTagFilter" class="clearfix"><label>Tag:</label><input type="text" /></div>');
-            //            $("#myContacts .table-header").append('<div id="tableFilter" class="clearfix"><label>Search:</label><input type="text" /></div>');
+            $("#myContacts .table-header").append('<div id="tableFilter" class="clearfix"><label>Search:</label><input type="text" /></div>');
             $("#myContacts .table-header").append('<div id="contactGroups" class="clearfix"><label>Group:</label></div>');
 
             oTable.column(4).visible(false);
-            //            $("#tableTagFilter").on('keyup change', 'input', function () {
-            //                oTable.column(4).search(this.value).draw();
-            //            });
 
             if (config.allowChildContactsPerAccount) {
                 $("#myContacts .table-header").append('<div id="contactType" class="clearfix"><label>Type:</label></div>');

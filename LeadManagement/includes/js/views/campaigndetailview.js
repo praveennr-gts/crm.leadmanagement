@@ -19,6 +19,17 @@
         },
 
         render: function (options) {
+            if (options.isMobile) {
+                this.renderMobile(options);
+            }
+            else {
+                this.renderBrowser(options);
+            }
+
+            return this;
+        },
+
+        renderBrowser: function (options) {
             this.$el.html(UIManager.getTemplate({ template: "campaigndetail", data: options }));
             UIManager.formatView(this);
             this.loadCampaignData();
@@ -45,8 +56,7 @@
                     { "data": "DateValidated" }
                 ],
                 "columnsDefs": [
-                    { "orderable": false, "aTargets": [0, 1, 2, 3] },
-                    { "sClass": "center", "aTargets": [] }
+                    { "orderable": false, "targets": [0, 1, 2, 3] }
                 ],
                 "rowCallback": function (nRow, aData) {
                     $(nRow).data("ValidationGuid", aData.ValidationGuid);
@@ -61,8 +71,43 @@
                     $("#lbl_count").html(aiDisplay.length);
                 }
             });
+        },
 
-            return this;
+        renderMobile: function (options) {
+            this.$el.html(UIManager.getTemplate({ template: "campaigndetail", data: options }));
+            UIManager.formatView(this);
+            this.loadCampaignData();
+            this.initTools();
+
+            $("#campaignEmails table").dataTable({
+                "autoWidth": false,
+                "lengthChange": false,
+                "language": {
+                    "loadingRecords": "<i class='icon-spinner icon-spin'></i><span> Loading...</span>",
+                    "emptyTable": "<span> No records found ...</span>"
+                },
+                "pagingType": "full_numbers",
+                "dom": "t<\"table-footer\"ip>",
+                "ajax": function (data, callback, settings) {
+                    api.getCampaignEmails({ "idcampaign": api.getViewCache("idCampaign") }, function (result) {
+                        callback({ "data": result });
+                    });
+                },
+                "columns": [
+                    { "data": "DateCreated" },
+                    { "data": "Status" },
+                    { "data": "DateValidated" }
+                ],
+                "columnsDefs": [
+                    { "orderable": false, "targets": [0, 1, 2] }
+                ],
+                "rowCallback": function (nRow, aData) {
+                    $(nRow).data("ValidationGuid", aData.ValidationGuid);
+                },
+                "footerCallback": function (nFoot, aData, iStart, iEnd, aiDisplay) {
+                    $("#lbl_count").html(aiDisplay.length);
+                }
+            });
         },
 
         loadCampaignData: function () {

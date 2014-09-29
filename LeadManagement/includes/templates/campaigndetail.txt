@@ -73,23 +73,40 @@
 				</ul>
 			</div>
 			<div id="campaignEmails">
-				<table cellpadding="0" cellspacing="0" border="0" >				
-					<thead class="show-browser">
-						<tr>
-							<th>
-								<div>Date Sent</div>
-							</th>
-							<th>
-								<div>Listings Included</div>
-							</th>
-							<th>
-								<div>Status</div>
-							</th>
-							<th>
-								<div>Date Status Validated</div>
-							</th>
-						</tr>
-					</thead>
+				<table cellpadding="0" cellspacing="0" border="0" >
+                    {{#isMobile}}
+                        <thead class="show-mobile">
+                            <tr>
+                                <th>
+                                    <div>Date Sent</div>
+                                </th>
+                                <th>
+                                    <div>Status</div>
+                                </th>
+                                <th>
+                                    <div>Date Status Validated</div>
+                                </th>
+                            </tr>
+                        </thead>
+                    {{/isMobile}}
+                    {{^isMobile}}				
+					    <thead class="show-browser">
+						    <tr>
+							    <th>
+								    <div>Date Sent</div>
+							    </th>
+							    <th>
+								    <div>Listings Included</div>
+							    </th>
+							    <th>
+								    <div>Status</div>
+							    </th>
+							    <th>
+								    <div>Date Status Validated</div>
+							    </th>
+						    </tr>
+					    </thead>
+                    {{/isMobile}}
 					<tbody></tbody>
 				</table>
 			</div>

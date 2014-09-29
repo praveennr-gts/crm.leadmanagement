@@ -4,13 +4,6 @@
             <div class="pull-left header">
                 <h3 class="title"><i class="icon-user"></i>Leads</h3>                
             </div>
-
-            <ul class="list-inline pull-right sparkline-box show-browser">
-                <li class="sparkline-row">
-                    <h4 class="blue"></h4>
-                    <div class="sparkline"></div>
-                </li>
-            </ul>
         </div>
     </div>
 </div>

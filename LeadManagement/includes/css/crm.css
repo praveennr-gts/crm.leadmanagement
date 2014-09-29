@@ -29,74 +29,78 @@
 .navbar-inverse .navbar-nav > li > a:hover, .navbar-inverse .navbar-nav > li > a:focus {
   color: #fff;
 }
-/* line 81, ../sass/crm.scss */
+/* line 79, ../sass/crm.scss */
+.navbar-inverse .navbar-nav > li.calendars, .navbar-inverse .navbar-nav > li.leads {
+  float: left;
+}
+/* line 82, ../sass/crm.scss */
 .navbar-inverse .navbar-nav .open > a {
   background: transparent;
 }
-/* line 83, ../sass/crm.scss */
+/* line 84, ../sass/crm.scss */
 .navbar-inverse .navbar-nav .open > a:hover, .navbar-inverse .navbar-nav .open > a:focus {
   background: transparent;
 }
-/* line 88, ../sass/crm.scss */
+/* line 89, ../sass/crm.scss */
 .navbar-inverse .navbar-nav .dropdown-menu {
   background: #0B3B76;
   font-size: 12px;
 }
-/* line 92, ../sass/crm.scss */
+/* line 93, ../sass/crm.scss */
 .navbar-inverse .navbar-nav .dropdown-menu li.divider {
   background: #2E5374;
   margin: 5px 0;
 }
-/* line 96, ../sass/crm.scss */
+/* line 97, ../sass/crm.scss */
 .navbar-inverse .navbar-nav .dropdown-menu li a {
   color: #C8C8C8;
   text-shadow: none;
   background: transparent;
 }
-/* line 100, ../sass/crm.scss */
+/* line 101, ../sass/crm.scss */
 .navbar-inverse .navbar-nav .dropdown-menu li a:hover {
   background: transparent;
   color: #FFF;
 }
-/* line 108, ../sass/crm.scss */
+/* line 109, ../sass/crm.scss */
 .navbar-inverse .navbar-toggle {
   border-color: #085093;
   background-color: rgba(7, 82, 152, 0.25);
 }
-/* line 111, ../sass/crm.scss */
+/* line 112, ../sass/crm.scss */
 .navbar-inverse .navbar-toggle:hover {
   border-color: #004482;
   background-color: rgba(51, 51, 51, 0.55);
 }
 
-/* line 119, ../sass/crm.scss */
+/* line 120, ../sass/crm.scss */
 .sidebar-background {
   background: #002c61;
 }
-/* line 121, ../sass/crm.scss */
+/* line 122, ../sass/crm.scss */
 .sidebar-background .primary-sidebar-background {
   background: #002c61;
 }
 
-/* line 126, ../sass/crm.scss */
+/* line 127, ../sass/crm.scss */
 .primary-sidebar {
   background: #002c61;
 }
-/* line 129, ../sass/crm.scss */
+/* line 130, ../sass/crm.scss */
 .primary-sidebar .nav > li {
   border-bottom: medium none;
 }
-/* line 131, ../sass/crm.scss */
+/* line 132, ../sass/crm.scss */
 .primary-sidebar .nav > li a {
   color: #C8C8C8;
   padding-left: 30px;
 }
-/* line 134, ../sass/crm.scss */
+/* line 135, ../sass/crm.scss */
 .primary-sidebar .nav > li a:hover {
   background: transparent;
   color: #fff;
 }
-/* line 138, ../sass/crm.scss */
+/* line 139, ../sass/crm.scss */
 .primary-sidebar .nav > li a:before {
   background: url('data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0idXRmLTgiPz4gPHN2ZyB2ZXJzaW9uPSIxLjEiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJncmFkIiBncmFkaWVudFVuaXRzPSJvYmplY3RCb3VuZGluZ0JveCIgeDE9IjAuMCIgeTE9IjAuNSIgeDI9IjEuMCIgeTI9IjAuNSI+PHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzAwMDAwMCIgc3RvcC1vcGFjaXR5PSIwLjAiLz48c3RvcCBvZmZzZXQ9IjM1JSIgc3RvcC1jb2xvcj0iIzQwNTM2MCIgc3RvcC1vcGFjaXR5PSIwLjgiLz48c3RvcCBvZmZzZXQ9IjUwJSIgc3RvcC1jb2xvcj0iIzZmN2I4NCIvPjxzdG9wIG9mZnNldD0iNjUlIiBzdG9wLWNvbG9yPSIjNDA1MzYwIiBzdG9wLW9wYWNpdHk9IjAuOCIvPjxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzAwMDAwMCIgc3RvcC1vcGFjaXR5PSIwLjAiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48cmVjdCB4PSIwIiB5PSIwIiB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSJ1cmwoI2dyYWQpIiAvPjwvc3ZnPiA=');
   background: -webkit-gradient(linear, 0% 50%, 100% 50%, color-stop(0%, rgba(0, 0, 0, 0)), color-stop(35%, rgba(64, 83, 96, 0.8)), color-stop(50%, #6f7b84), color-stop(65%, rgba(64, 83, 96, 0.8)), color-stop(100%, rgba(0, 0, 0, 0)));
@@ -104,7 +108,7 @@
   background: -webkit-linear-gradient(left, rgba(0, 0, 0, 0) 0%, rgba(64, 83, 96, 0.8) 35%, #6f7b84 50%, rgba(64, 83, 96, 0.8) 65%, rgba(0, 0, 0, 0) 100%);
   background: linear-gradient(to right, rgba(0, 0, 0, 0) 0%, rgba(64, 83, 96, 0.8) 35%, #6f7b84 50%, rgba(64, 83, 96, 0.8) 65%, rgba(0, 0, 0, 0) 100%);
 }
-/* line 141, ../sass/crm.scss */
+/* line 142, ../sass/crm.scss */
 .primary-sidebar .nav > li a:after {
   background: url('data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0idXRmLTgiPz4gPHN2ZyB2ZXJzaW9uPSIxLjEiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJncmFkIiBncmFkaWVudFVuaXRzPSJvYmplY3RCb3VuZGluZ0JveCIgeDE9IjAuMCIgeTE9IjAuNSIgeDI9IjEuMCIgeTI9IjAuNSI+PHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzAwMDAwMCIgc3RvcC1vcGFjaXR5PSIwLjAiLz48c3RvcCBvZmZzZXQ9IjMwJSIgc3RvcC1jb2xvcj0iIzQ0NWI2YSIgc3RvcC1vcGFjaXR5PSIwLjgiLz48c3RvcCBvZmZzZXQ9IjUwJSIgc3RvcC1jb2xvcj0iIzJiM2M0ZCIvPjxzdG9wIG9mZnNldD0iNzAlIiBzdG9wLWNvbG9yPSIjNDQ1YjZhIiBzdG9wLW9wYWNpdHk9IjAuOCIvPjxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzAwMDAwMCIgc3RvcC1vcGFjaXR5PSIwLjAiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48cmVjdCB4PSIwIiB5PSIwIiB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSJ1cmwoI2dyYWQpIiAvPjwvc3ZnPiA=');
   background: -webkit-gradient(linear, 0% 50%, 100% 50%, color-stop(0%, rgba(0, 0, 0, 0)), color-stop(30%, rgba(68, 91, 106, 0.8)), color-stop(50%, #2b3c4d), color-stop(70%, rgba(68, 91, 106, 0.8)), color-stop(100%, rgba(0, 0, 0, 0)));
@@ -112,15 +116,15 @@
   background: -webkit-linear-gradient(left, rgba(0, 0, 0, 0) 0%, rgba(68, 91, 106, 0.8) 30%, #2b3c4d 50%, rgba(68, 91, 106, 0.8) 70%, rgba(0, 0, 0, 0) 100%);
   background: linear-gradient(to right, rgba(0, 0, 0, 0) 0%, rgba(68, 91, 106, 0.8) 30%, #2b3c4d 50%, rgba(68, 91, 106, 0.8) 70%, rgba(0, 0, 0, 0) 100%);
 }
-/* line 144, ../sass/crm.scss */
+/* line 145, ../sass/crm.scss */
 .primary-sidebar .nav > li a i + span {
   padding-left: 5px;
 }
-/* line 149, ../sass/crm.scss */
+/* line 150, ../sass/crm.scss */
 .primary-sidebar .nav > li.active > a {
   color: #FFF;
 }
-/* line 154, ../sass/crm.scss */
+/* line 155, ../sass/crm.scss */
 .primary-sidebar .nav:after {
   background: url('data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0idXRmLTgiPz4gPHN2ZyB2ZXJzaW9uPSIxLjEiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJncmFkIiBncmFkaWVudFVuaXRzPSJvYmplY3RCb3VuZGluZ0JveCIgeDE9IjAuMCIgeTE9IjAuNSIgeDI9IjEuMCIgeTI9IjAuNSI+PHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzAwMDAwMCIgc3RvcC1vcGFjaXR5PSIwLjAiLz48c3RvcCBvZmZzZXQ9IjM1JSIgc3RvcC1jb2xvcj0iIzQ5NWQ2OSIgc3RvcC1vcGFjaXR5PSIwLjgiLz48c3RvcCBvZmZzZXQ9IjUwJSIgc3RvcC1jb2xvcj0iIzQzNjI3NyIvPjxzdG9wIG9mZnNldD0iNjUlIiBzdG9wLWNvbG9yPSIjNDk1ZDY5IiBzdG9wLW9wYWNpdHk9IjAuOCIvPjxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzAwMDAwMCIgc3RvcC1vcGFjaXR5PSIwLjAiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48cmVjdCB4PSIwIiB5PSIwIiB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSJ1cmwoI2dyYWQpIiAvPjwvc3ZnPiA=');
   background: -webkit-gradient(linear, 0% 50%, 100% 50%, color-stop(0%, rgba(0, 0, 0, 0)), color-stop(35%, rgba(73, 93, 105, 0.8)), color-stop(50%, #436277), color-stop(65%, rgba(73, 93, 105, 0.8)), color-stop(100%, rgba(0, 0, 0, 0)));
@@ -128,93 +132,89 @@
   background: -webkit-linear-gradient(left, rgba(0, 0, 0, 0) 0%, rgba(73, 93, 105, 0.8) 35%, #436277 50%, rgba(73, 93, 105, 0.8) 65%, rgba(0, 0, 0, 0) 100%);
   background: linear-gradient(to right, rgba(0, 0, 0, 0) 0%, rgba(73, 93, 105, 0.8) 35%, #436277 50%, rgba(73, 93, 105, 0.8) 65%, rgba(0, 0, 0, 0) 100%);
 }
-/* line 158, ../sass/crm.scss */
+/* line 159, ../sass/crm.scss */
 .primary-sidebar .dark-nav > ul {
   background: transparent;
   -moz-box-shadow: 0 0 4px 1px rgba(0, 0, 0, 0.1) inset;
   -webkit-box-shadow: 0 0 4px 1px rgba(0, 0, 0, 0.1) inset;
   box-shadow: 0 0 4px 1px rgba(0, 0, 0, 0.1) inset;
 }
-/* line 162, ../sass/crm.scss */
+/* line 163, ../sass/crm.scss */
 .primary-sidebar .dark-nav > ul li a {
   border-top: 1px solid #134366;
   border-bottom: none;
   color: #C8C8C8;
   padding: 6px 5px 6px 62px;
 }
-/* line 167, ../sass/crm.scss */
+/* line 168, ../sass/crm.scss */
 .primary-sidebar .dark-nav > ul li a:hover {
   color: #fff;
 }
-/* line 173, ../sass/crm.scss */
+/* line 174, ../sass/crm.scss */
 .primary-sidebar .icon-2x {
   font-size: 1.6em;
 }
 
-/* line 176, ../sass/crm.scss */
+/* line 177, ../sass/crm.scss */
 .thumb {
   width: 78px;
   height: 58px;
 }
 
-/* line 178, ../sass/crm.scss */
+/* line 179, ../sass/crm.scss */
 .no-image {
   width: 78px;
   height: 58px;
   background-color: #EAEAEA;
 }
-/* line 182, ../sass/crm.scss */
+/* line 183, ../sass/crm.scss */
 .no-image .icon-picture {
   line-height: 58px;
   color: #FAFAFA;
 }
-/* line 186, ../sass/crm.scss */
+/* line 187, ../sass/crm.scss */
 #detailDeal .no-image {
   text-align: center;
 }
 
 /* overwrite the default transition duration for better performance on mobile device */
-/* line 190, ../sass/crm.scss */
+/* line 191, ../sass/crm.scss */
 .collapsing {
   -webkit-transition: height 0s ease;
   transition: height 0s ease;
 }
 
-/* line 192, ../sass/crm.scss */
+/* line 193, ../sass/crm.scss */
 .btn-group {
   display: block;
 }
 
-/* line 193, ../sass/crm.scss */
+/* line 194, ../sass/crm.scss */
 .table-header {
   height: 100%;
   padding: 10px 16px;
 }
 
-/* line 195, ../sass/crm.scss */
+/* line 196, ../sass/crm.scss */
 .dataTables_filter {
   margin-right: 20px;
 }
-/* line 197, ../sass/crm.scss */
+/* line 198, ../sass/crm.scss */
 .dataTables_filter label {
   height: 31px;
   line-height: 31px;
 }
 
-/* line 203, ../sass/crm.scss */
+/* line 204, ../sass/crm.scss */
 #pageContent .tools a {
   padding-left: 8px;
   padding-right: 8px;
 }
-/* line 206, ../sass/crm.scss */
+/* line 207, ../sass/crm.scss */
 #pageContent .tools a i {
   font-size: 15px;
 }
 
-/* line 209, ../sass/crm.scss */
-#pageContent .nav li {
-  position: relative;
-}
 /* line 212, ../sass/crm.scss */
 #pageContent .nav li a i {
   cursor: default;
@@ -1298,7 +1298,13 @@
   margin-right: 0;
 }
 
-/*#campaignFilters > span { display: inline-block; margin-right: 3px; margin-bottom: 3px; }*/
+/* line 758, ../sass/crm.scss */
+#campaignFilters > span {
+  display: inline-block;
+  margin-right: 3px;
+  margin-bottom: 3px;
+}
+
 /* Contacts */
 /* line 17, ../sass/crm.scss */
 #myContacts .table-header > div {
@@ -1683,8 +1689,8 @@
   width: auto;
 }
 /* line 903, ../sass/crm.scss */
-#reportConfig form .col-sm-11 {
-  margin-top: 10px;
+#reportConfig form .col-sm-4 {
+  margin-bottom: 10px;
 }
 /* line 905, ../sass/crm.scss */
 #reportConfig .btn-print {

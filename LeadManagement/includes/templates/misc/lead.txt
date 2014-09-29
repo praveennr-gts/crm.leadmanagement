@@ -319,13 +319,13 @@
                 <table class="dataTable table-normal" style="table-layout:fixed;">
                     <thead>
                         <tr>
-                            <th colspan="3"><div>Contacted Listings</div></th>
+                            <th><div>Contacted Listings</div></th>
                         </tr>
                     </thead>
                     <tbody>
                     {{#ContactListings}}
                         <tr>
-                            <td colspan="3" style="padding:10px;">
+                            <td>
                                 {{#Title}}
                                 <div style="color:#5F7D8F; height:19px;">
                                     <a href="{{SEOUrl}}" target="_blank" style="color:#5F7D8F; font-weight:600">{{Title}}</a>                                                  </div>
@@ -353,6 +353,7 @@
 
       <div class="tab-pane" id="savedlistings">
         <div id="savedListings">
+            {{^isMobile}}
             <table class="dataTable table-normal">
                 <thead>
                     <tr>
@@ -379,11 +380,41 @@
                       {{/SavedListings}}
                     </tbody>
             </table>    
+            {{/isMobile}}
+            {{#isMobile}}
+            <table class="dataTable table-normal">
+                <thead>
+                    <tr>
+                        <th><div>Saved Listings</div></th>                          
+                    </tr>
+                    </thead>
+                    <tbody>
+                    {{#SavedListings}}
+                        <tr>
+                            <td>
+                                <div><span class="label label-{{Channel}}">{{Channel}}</span></div>
+                                {{#SeoURL}}
+                                <div><a href="{{SeoURL}}">{{DisplayTitle}}</a></div>
+                                {{/SeoURL}}
+                                {{^SeoURL}}
+                                <div>{{DisplayTitle}}</div>
+                                {{/SeoURL}}                                
+                                <div>{{DateCreated}}</div>   
+                           </td>                            
+                        </tr>
+                    {{/SavedListings}}
+                    {{^SavedListings}}
+                    <tr><td>No record.</td></tr>
+                    {{/SavedListings}}
+                    </tbody>
+            </table>    
+            {{/isMobile}}
         </div>
       </div>
 
       <div class="tab-pane" id="savedsearches">
         <div id="savedSearches">
+            {{^isMobile}}
             <table class="dataTable table-normal">
                 <thead>
                     <tr>
@@ -409,7 +440,36 @@
                     <tr><td>No record.</td></tr>
                     {{/SavedSearches}}
                 </tbody>
-            </table>   
+            </table>  
+            {{/isMobile}}
+            {{#isMobile}}
+            <table class="dataTable table-normal">
+                <thead>
+                    <tr>
+                        <th><div>Saved Searches</div></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{#SavedSearches}}
+                    <tr>
+                        <td>
+                            <div><span class="label label-{{Channel}}">{{Channel}}</span></div>
+                            {{#SeoURL}}
+                            <div><a href="{{SeoURL}}">{{DisplayTitle}}</a></div>
+                            {{/SeoURL}}
+                            {{^SeoURL}}
+                            <div>{{DisplayTitle}}</div>
+                            {{/SeoURL}}                                
+                            <div>{{DateCreated}}</div>
+                        </td>                                
+                    </tr>
+                    {{/SavedSearches}}
+                    {{^SavedSearches}}
+                    <tr><td>No record.</td></tr>
+                    {{/SavedSearches}}
+                </tbody>
+            </table>  
+            {{/isMobile}}
         </div>
       </div>
       {{/enableGTS}}
