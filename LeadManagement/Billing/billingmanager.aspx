@@ -1067,16 +1067,16 @@
                 //Empty the global array each time we calculate total
                 params = [];
                 switch ($(this).data("type")) {
-                case "unit":
-                    var unit = parseFloat($(this).val());
-                    if(unit!=NaN) {
-                        var unitPrice = parseFloat($(this).data("unit-price"));
-                        $(this).data("unit", unit);
-                        $(this).data("price-setup", unit * unitPrice);
-                    }
-                    break;
-                default:
-                    break;
+                    case "unit":
+                        var unit = parseFloat($(this).val());
+                        if(unit!=NaN) {
+                            var unitPrice = parseFloat($(this).data("unit-price"));
+                            $(this).data("unit", unit);
+                            $(this).data("price-setup", unit * unitPrice);
+                        }
+                        break;
+                    default:
+                        break;
                 }
 
                 $("input[data-type='unit']").each(function () {
@@ -1147,7 +1147,7 @@
             //serializing form
             
             var initialized = <%=JSBillingItems %>;
-          console.log(initialized);
+            console.log(initialized);
             $.each(initialized, function(ind, ele) {
                 var type = ele.FieldName.split('_')[0];
                 switch(type) {

@@ -49,7 +49,7 @@ label { cursor: default; color: #606266; }
 
 /* Side Bar */
 .order-block { padding: 30px 25px 20px; }
-.order-block .order-num { color: #2dbc9c; font-size: 2.4rem; line-height: 3rem; }
+.order-block .order-num-total, .order-block .order-num-monthly { color: #2dbc9c; font-size: 2rem; line-height: 3rem; }
 .order-block .order-label { font-size: 0.75rem; margin-top: 5px; text-transform: uppercase; }
 
 #sideBar .side-bar { letter-spacing: 1px; list-style-type: none; width: 100%; }
