@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using Gabriels.CRM.LeadCore;
 using Gabriels.CRM.LeadCore.Exceptions;
@@ -243,7 +244,7 @@ namespace Gabriels.CRM.LeadService
 
             try
             {
-                r += String.Format(" {0:C} ", Convert.ToString(Rec["Price"]));
+                r += String.Format(new CultureInfo("en-US"), " {0:C} ", Convert.ToString(Rec["Price"]));
                 r += String.Format(" {0} BD / {1} BA", Convert.ToString(Rec["Bedroom"]), Convert.ToString(Rec["BathsFull"]));
             }
             catch (Exception ex)
