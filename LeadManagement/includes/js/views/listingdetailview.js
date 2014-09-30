@@ -66,13 +66,6 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/showing-mana
                 api.getViewCache("file").getFiles();
             });
 
-            $("body").on("focusin", "input[name='ContractPrice']", function () {
-                $(this).val($(this).val().replace(/\D/g, ''));
-            });
-            $("body").on("focusout", "input[name='ContractPrice']", function () {
-                $(this).val(formatMoney($(this).val(), 0, ""));
-            });
-
             return this;
         },
 

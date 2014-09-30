@@ -1,62 +1,12 @@
 ﻿define(["uimanager", "api", "config"], function (UIManager, api, config) {
     var dealManager = {};
     var loaded = false;
-
-
-    $("body").on("click", ".btn-search", function () {
-        var value = $(".address").val();
-
-        if (value) {
-
-            api.getListings({ keyword: value }, function (listings) {
-                if (listings.length == 0) $(".search-listing").find(".form-group").html("<p>No matching listings found.</p>").end().show();
-                else {
-                    var listingdata = "";
-                    $.each(listings, function (ind, listing) {
-                        listingdata += ("<li class='listing' data-idlisting='" + listing.IdListing + "' data-mlsid='" + listing.IdMLS + "' data-listingprice='" + listing.PriceUnformatted + "'><a>" + listing.AddressDisplay + "</a></li>");
-                    });
-                    if (listingdata.length > 0) {
-                        $(".add-listing").find("input").val("").end().hide();
-                        $(".search-listing").find(".form-group").html("<ul>" + listingdata + "</ul>").end().show();
-                    }
-                }
-            });
-        }
-    });
-
-    $("body").on("click", ".listing", function () {
-        $(".address").val($(this).text());
-        $(".search-listing").find(".form-group").empty().end().hide();
-
-        $("input[name=IdListing]").val($(this).data("idlisting"));
-        $("input[name=DisplayAddress]").val($(this).text());
-        $("input[name=ListingPrice]").val($(this).data("listingprice"));
-        $("input[name=MLSId]").val($(this).data("mlsid"));
-    });
-
-    $("body").on("click", ".btn-new", function () {
-        $(".address").val("");
-        $("input[name=IdListing]").val("");
-        $("input[name=DisplayAddress]").val("");
-        $("input[name=ListingPrice]").val("");
-        $("input[name=MLSId]").val("");
-        $(".search-listing").find(".form-group").empty().end().hide();
-        $(".add-listing").show();
-    });
-
-    $("body").on("focusin", "input[name='ContractPrice']", function () {
-        $(this).val($(this).val().replace(/\D/g, ''));
-    });
-    $("body").on("focusout", "input[name='ContractPrice']", function () {
-        $(this).val(formatMoney($(this).val(), 0, ""));
-    });
-
-
-    dealManager.addDeal = function (settings) {
+    dealManager.addDeal = function (settings, callback) {
 
         var modalCallback = function (formData, modalComplete) {
             api.addDeal(formData, function (data) {
                 modalComplete(data);
+                if (callback) callback(data);
             });
         };
         var modalDefaults = {
@@ -71,7 +21,7 @@
             datecreated: ""
         };
         modalDefaults = $.extend({}, modalDefaults, settings);
-        
+        console.log("modal defaults");
         console.log(modalDefaults);
         var loadModal = function (leads) {
             var modal = UIManager.loadModal('modal-add-deal', { leads: leads }, modalDefaults, modalCallback);
@@ -96,7 +46,7 @@
                 modal.find(".add-listing").find("input").val("").end().hide();
             }
 
-            
+
             loaded = true;
             modal.modal("show");
 
@@ -141,15 +91,13 @@
                 $(".add-listing").show();
             });
 
-            modal.on("focusin", "input[name='ContractPrice']", function () {
+            modal.on("focusin", ".formatMoney", function () {
                 $(this).val($(this).val().replace(/\D/g, ''));
             });
 
-            modal.on("focusout", "input[name='ContractPrice']", function () {
+            modal.on("focusout", ".formatMoney", function () {
                 $(this).val(formatMoney($(this).val(), 0, ""));
             });
-
-
             return modal;
         };
 
