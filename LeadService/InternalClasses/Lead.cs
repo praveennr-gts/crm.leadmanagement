@@ -46,6 +46,11 @@ namespace Gabriels.CRM.LeadService
         /// </summary>
         public string PropertyThumbnail { get; set; }
 
+       
+        /// <summary>
+        /// The Channel of the contacted listing
+        /// </summary>
+        public string Channel { get; set; }
 
         /// <summary>
         /// Agent, Listing, Broker
@@ -145,7 +150,7 @@ namespace Gabriels.CRM.LeadService
                 Dictionary<string, string> eneRecord = EndecaUtility.GetRecord(data[RequestKeys.IdRecord]);
                 Title = GetTitle(eneRecord);
                 PropertyThumbnail = GetPropertyThumbnail(eneRecord);
-
+                Channel = GetChannel(eneRecord);
                 EneContactId = ContactIdAgent = (data[RequestKeys.ContactAgentId].Contains("^")) ? data[RequestKeys.ContactAgentId].Split('^')[0] : data[RequestKeys.ContactAgentId];
                 ContactIdAgent = RemoveSiteAndRecordTypePrefix(ContactIdAgent);
 
@@ -231,14 +236,43 @@ namespace Gabriels.CRM.LeadService
                                                   : "",
                                               Rec.ContainsKey("AddrZip") ? Convert.ToString(Rec["AddrZip"]) : ""
                                           };
-
+            
             titleParts.RemoveAll(String.IsNullOrEmpty);
 
-            return string.Join(", ", titleParts);
+            var r = string.Join(", ", titleParts);
+
+            try
+            {
+                r += String.Format(" {0:C} ", Convert.ToString(Rec["Price"]));
+                r += String.Format(" {0} BD / {1} BA", Convert.ToString(Rec["Bedroom"]), Convert.ToString(Rec["BathsFull"]));
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(ex));
+            }
+
+
+            return r;
         }
         private string GetPropertyThumbnail(Dictionary<string, string> Rec)
         {
             return Rec.ContainsKey("PropertyThumbnail") ? Convert.ToString(Rec["PropertyThumbnail"]) : "";
+        }
+        private string GetChannel(Dictionary<string, string> Rec)
+        {
+            string channel = Rec.ContainsKey("CodeListingType") ? Convert.ToString(Rec["CodeListingType"]) : "";
+            switch (channel.ToLower())
+            {
+                case "a":
+                    return "Rental Apartments";
+                case "c":
+                    return "Sales Communities";
+                case "s":
+                    return "Sales";
+                case "r":
+                    return "Rentals";
+            }
+            return "";
         }
         private string SetContactDateTime(System.Collections.Specialized.NameValueCollection Data, string TimeDilimeter, string DateTimeDilimeter)
         {

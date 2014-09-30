@@ -12,6 +12,7 @@ namespace Gabriels.CRM.LeadManagement
         public string ReferrerUrl { get; set; }
         public string Message { get; set; }
         public string SEOUrl { get; set; }
+        public string Channel { get; set; }
         public string PropertyThumbnail { get; set; }
 
         public ContactListing(DataRow Record, string WebsiteUrl )
@@ -21,7 +22,8 @@ namespace Gabriels.CRM.LeadManagement
             RecordType = (RecordType) Convert.ToInt32(Record["RecordType"]);
             ReferrerUrl = Convert.ToString(Record["ReferrerUrl"]);
             Message = Convert.ToString(Record["Message"]);
-            PropertyThumbnail = Convert.ToString(Record["PropertyThumbnail"]); ;
+            PropertyThumbnail = Convert.ToString(Record["PropertyThumbnail"]);
+            Channel = Convert.ToString(Record["Channel"]);
             switch (RecordType)
             {
                 case RecordType.Listing:

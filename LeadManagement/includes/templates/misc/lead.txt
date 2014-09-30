@@ -289,23 +289,21 @@
                     <thead>
                         <tr>
                             <th><div>Contacted Listings</div></th>
-                            <th><div>Address</div></th>
+                            <th><div>Listing Info</div></th>
                             <th><div>Message</div></th>
                         </tr>
                     </thead>
                     <tbody>
                         {{#ContactListings}}
                             <tr>
-                                <td style="text-align:center;">
-                                  {{#PropertyThumbnail}}
-                                    <img src="http://gimagesr.gabriels.net/RENO/ImageReader.aspx?IDListing=CRM&Option=O&ImageUrl={{PropertyThumbnail}}" class="thumb" />
-                                  {{/PropertyThumbnail}}
-                                  {{^PropertyThumbnail}}
-                                  <div class="no-image"><i class="icon-picture icon-4x"></i></div>
-                                  {{/PropertyThumbnail}}
-                                </td>
-                                <td><div><a href="{{SEOUrl}}" target="_blank" style="color:#1c66c7; text-decoration:underline;">{{Title}}</a></div></td>
-                                <td><div style="word-wrap:break-word;">{{{Message}}}</div></td>
+                                <td><div><span class="label label-{{Channel}}">{{Channel}}</span></div></td>
+								{{#SEOUrl}}
+								<td><div><a href="{{SEOUrl}}">{{Title}}</a></div></td>
+								{{/SEOUrl}}
+								{{^SEOUrl}}
+								 <td><div>{{Title}}</div></td>
+                                {{/SEOUrl}} 
+								<td><div style="word-wrap:break-word;">{{{Message}}}</div></td>                               
                             </tr>
                       {{/ContactListings}}
                       {{^ContactListings}}
@@ -326,20 +324,15 @@
                     {{#ContactListings}}
                         <tr>
                             <td>
-                                {{#Title}}
-                                <div style="color:#5F7D8F; height:19px;">
-                                    <a href="{{SEOUrl}}" target="_blank" style="color:#5F7D8F; font-weight:600">{{Title}}</a>                                                  </div>
-                                {{/Title}}
-                                <div style="width:78px; text-align:center; margin-top:5px; float:left; margin-right:8px;">
-                                    {{#PropertyThumbnail}}
-                                        <img src="http://gimagesr.gabriels.net/RENO/ImageReader.aspx?IDListing=CRM&Option=O&ImageUrl={{PropertyThumbnail}}" class="thumb" />
-                                    {{/PropertyThumbnail}}
-                                    {{^PropertyThumbnail}}
-                                        <div class="no-image"><i class="icon-picture icon-4x"></i></div>
-                                    {{/PropertyThumbnail}}
-                                </div>
+                                <div><span class="label label-{{Channel}}">{{Channel}}</span></div>
+                                {{#SEOUrl}}
+                                <div><a href="{{SEOUrl}}">{{Title}}</a></div>
+                                {{/SEOUrl}}
+                                {{^SEOUrl}}
+                                <div>{{Title}}</div>
+                                {{/SEOUrl}}                                
                                 <div style="word-wrap:break-word; margin-top:5px;">{{Message}}</div>
-                            </td>
+                            </td>   
                         </tr>
                     {{/ContactListings}}
                     {{^ContactListings}}
