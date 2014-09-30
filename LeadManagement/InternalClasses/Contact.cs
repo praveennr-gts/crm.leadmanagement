@@ -12,6 +12,8 @@ namespace Gabriels.CRM.LeadManagement
         /// </summary>
         public int IdContact { get; set; }
 
+        public int IdLead { get; set; }
+
         /// <summary>
         /// IdParentContact
         /// </summary>
@@ -101,6 +103,7 @@ namespace Gabriels.CRM.LeadManagement
             try
             {
                 IdContact = (Record.Table.Columns.Contains("IdContact")) ? Convert.ToInt32(Record["IdContact"]) : 0;
+                IdLead = (Record.Table.Columns.Contains("IdLead")) ? Convert.ToInt32(Record["IdLead"]) : -1;
                 IdParentContact = (Record.Table.Columns.Contains("IdParentContact")) ? Convert.ToInt32(Record["IdParentContact"]) : -1;
                 ContactType = (IdParentContact != -1) ? (IdParentContact > 0 ? "Contact" : "Company") : "";
                 ParentContactName = (Record.Table.Columns.Contains("ParentContactName")) ? Convert.ToString(Record["ParentContactName"]) : "";

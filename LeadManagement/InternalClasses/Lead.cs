@@ -12,7 +12,7 @@ namespace Gabriels.CRM.LeadManagement
         /// <summary>
         /// IdLead generated for the lead in db
         /// </summary>
-        public int IdLead { get; set; }
+        //public int  IdLead { get; set; }
 
         /// <summary>
         /// IdLead generated for the lead in db

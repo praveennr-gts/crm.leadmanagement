@@ -1,4 +1,4 @@
-﻿define(["mustache", "uimanager", "api", "mobile", "config","modals/contact-editor", "backbone"], function (Mustache, UIManager, api, mobile,  config, contactEditor) {
+﻿define(["mustache", "uimanager", "api", "mobile", "config", "modals/contact-editor", "backbone"], function (Mustache, UIManager, api, mobile, config, contactEditor) {
     return Backbone.View.extend({
         el: "#mainContentView",
 
@@ -73,7 +73,8 @@
                     { "data": "Email" },
                     { "data": "ContactType", "width": "170px" },
                     { "data": "DateCreated", "width": "120px" },
-                    { "data": "Tag", "width": "120px" }
+                    { "data": "Tag", "width": "120px" },
+                    { "data": "IdLead", "width": "120px" }
                 ],
                 "columnDefs": [
                     { "orderable": false, "targets": [0, 5, 6] },
@@ -87,13 +88,14 @@
                 }
             });
             oTable.column(7).visible(false);
-
+            oTable.column(8).visible(false);
             $("#myContacts .table-header").append('<div id="tableFilter" class="clearfix"><label>Search:</label><input type="text" /></div>');
             $("#myContacts .table-header").append('<div id="contactGroups" class="clearfix"><label>Group:</label></div>' +
                '<div id="moveGroup" class="clearfix"><label class="disabled">Move to:</label></div>');
             $("#myContacts .table-header").append('<div id="Advanced"><button class="btn btn-sm btn-blue">Advanced</button></div><div id="Reset"><button class="btn btn-sm btn-blue">Reset</button></div>');
-            $("#myContacts .table-header").append('<div id="advancedSearch" class="clearfix"><div id="tableTagFilter" class="clearfix"><label>Tag:</label><input type="hidden" style="width:200px;" /></div></div>');
-
+            $("#myContacts .table-header").append('<div id="advancedSearch" class="clearfix"><div id="tableTagFilter" class="clearfix"><label>Tag:</label><input type="hidden" style="width:200px;" /></div>' +
+                '<div id="tableLeadFilter" class="clearfix"><input type="checkbox"  /> <label> Lead Contact</label></div>' +
+                '</div>');
             $("#tableFilter").on('keyup change', 'input', function () {
                 oTable.column(1).search(this.value).draw();
             });
@@ -114,6 +116,16 @@
                 } else {
                     oTable.column(7).search("").draw();
                 }
+            });
+
+            $("#tableLeadFilter").on('click', 'input', function (e) {
+                console.log(this.checked);
+                if (this.checked) {
+                    oTable.column(8).search("[^-1]", true).draw();
+                } else {
+                    oTable.column(8).search("").draw();
+                }
+
             });
 
             if (config.allowChildContactsPerAccount) {
@@ -545,7 +557,7 @@
                         if (!data.Status) {
                             if (data.Message == "ValidationError") {
                                 var errorlog = "* There were problems converting following lines";
-                                modal.find(".status").html(errorlog).css("color","red").show();
+                                modal.find(".status").html(errorlog).css("color", "red").show();
                                 $.each(data.Data, function (ind, kvp) {
                                     $("<div/>").html("Line:[" + kvp.Key + "] Data:" + kvp.Value).appendTo(modal.find(".status"));
                                 });
@@ -557,7 +569,7 @@
                             console.log(data);
                             $("<div/>").html(data.Data.count + " new contac(s) has been created").appendTo(modal.find(".status"));
                             $("<div/>").html(data.Data.duplicates + " duplicates found.").appendTo(modal.find(".status"));
-                            modal.find(".status").css("color","green").show();
+                            modal.find(".status").css("color", "green").show();
                             myTable.ajax.reload();
                         }
 
@@ -592,11 +604,11 @@
         },
         editContact: function (e) {
             var populateTags = $.proxy(this.populateTags, this);
-            var callback = function (formData,response) {
+            var callback = function (formData, response) {
                 var aData = response.Data;
                 //i need to find the row by id cause that is what im passing
-                var nRow = $(e.currentTarget).closest("tr")[0];                
-                
+                var nRow = $(e.currentTarget).closest("tr")[0];
+
                 var newTagList = formData.Tag.split(",");
                 $.each(newTagList, function (i, e) {
                     if ($.inArray(e, api.getViewCache("tags")) == -1)
@@ -605,7 +617,7 @@
                 populateTags();
                 $("#myContacts table").DataTable().row(nRow).data(aData).draw();
             };
-            this.contactEditor.showEditContactEditor({ IdContact: $(e.currentTarget).data("id"), callback: callback});
+            this.contactEditor.showEditContactEditor({ IdContact: $(e.currentTarget).data("id"), callback: callback });
 
         },
 
