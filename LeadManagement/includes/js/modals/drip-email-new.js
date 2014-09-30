@@ -21,6 +21,7 @@
         var isOpen = false;
         var wizardContext = null; //contains ajax filters to load initialy into dropdowns
         var initContacts = []; //array of contacts showed in the search result list.
+        var myEditor = null; //ckeditor instance
 
         var wizardDefaults = $.extend({},
             {
@@ -445,18 +446,42 @@
 
             wizardModal.cards["templates"].on("loaded", function (card) {
                 var objTemplate = card.el.find("select[name='idtemplate']");
+                
+                myEditor = card.el.find("textarea[name='body']").ckeditor().editor;
+                myEditor.config.allowedContent = true; /* disable Advanced Content Filter so that input data will not be filtered. */
+                myEditor.config.enterMode = CKEDITOR.ENTER_BR; /* Set the behavior of the Enter key, lines are broken with <br> elements. */
+                myEditor.config.removePlugins = "image";
+                /* Add additional plugin. */
+                myEditor.config.extraPlugins = "addmedia";
+                myEditor.config.toolbar = [
+                    { name: 'clipboard', groups: ['clipboard', 'undo'], items: ['Cut', 'Copy', 'Paste', 'PasteText', 'PasteFromWord', '-', 'Undo', 'Redo'] },
+                    { name: 'editing', groups: ['find', 'selection', 'spellchecker'], items: ['Find', 'Replace', '-', 'SelectAll', '-', 'Scayt'] },
+                    { name: 'forms', items: ['Form', 'Checkbox', 'Radio', 'TextField', 'Textarea', 'Select', 'Button', 'ImageButton', 'HiddenField'] },
+                    { name: 'links', items: ['Link', 'Unlink', 'Anchor'] },
+                    { name: 'insert', items: ['AddMedia', 'Table', 'HorizontalRule', 'Smiley', 'SpecialChar', 'PageBreak', 'Iframe'] },
+                    { name: 'tools', items: ['Maximize', 'ShowBlocks'] },
+                    { name: 'document', groups: ['mode', 'document', 'doctools'], items: ['Source', '-', 'Save', 'NewPage', 'Preview', 'Print', '-', 'Templates'] },
+                    '/',
+                    { name: 'basicstyles', groups: ['basicstyles', 'cleanup'], items: ['Bold', 'Italic', 'Underline', 'Strike', 'Subscript', 'Superscript', '-', 'RemoveFormat'] },
+                    { name: 'paragraph', groups: ['list', 'indent', 'blocks', 'align', 'bidi'], items: ['NumberedList', 'BulletedList', '-', 'Outdent', 'Indent', '-', 'Blockquote', 'CreateDiv', '-', 'JustifyLeft', 'JustifyCenter', 'JustifyRight', 'JustifyBlock', '-', 'BidiLtr', 'BidiRtl', 'Language'] },
+                    { name: 'styles', items: ['Styles', 'Format', 'Font', 'FontSize'] },
+                    { name: 'colors', items: ['TextColor', 'BGColor'] },
+                    { name: 'others', items: ['-'] },
+                    { name: 'about', items: ['About'] }
+                ];
 
                 objTemplate.on("change", function () {
-
                     if ($(this).val() == 0) {
-                        card.el.find("textarea[name='body']").val("");
+                        //card.el.find("textarea[name='body']").val("");
+                        myEditor.setData("");
                         card.el.find("input[name='Subject']").val("");
                         card.el.find("input[name='DefaultCC']").val("");
                         card.el.find("input[name='DefaultBCC']").val("");
+
                     } else {
                         api.getTemplate({ IdEmailTemplate: $(this).val() }, function (result) {
-
-                            card.el.find("textarea[name='body']").val(result.Body);
+                            //card.el.find("textarea[name='body']").val(result.Body);
+                            myEditor.setData(result.Body);
                             card.el.find("input[name='Subject']").val(result.Subject);
                             card.el.find("input[name='DefaultCC']").val(result.DefaultCC);
                             card.el.find("input[name='DefaultBCC']").val(result.DefaultBCC);
@@ -466,13 +491,14 @@
 
                 });
 
-                var myEditor = $("#body").ckeditor().editor;
-                myEditor.config.allowedContent = true; /* disable Advanced Content Filter so that input data will not be filtered. */
-                myEditor.config.enterMode = CKEDITOR.ENTER_BR;
+                //                var myEditor = $("#body").ckeditor().editor;
+                //                myEditor.config.allowedContent = true; /* disable Advanced Content Filter so that input data will not be filtered. */
+                //                myEditor.config.enterMode = CKEDITOR.ENTER_BR;
 
                 objTemplate.val(wizardContext.template || "");
                 objTemplate.uniform.update();
-                card.el.find("textarea[name='body']").val(wizardContext.body || "");
+                //card.el.find("textarea[name='body']").val(wizardContext.body || "");
+                myEditor.setData(wizardContext.body || "");
 
                 card.el.find("#preview").click(function () {
                     var data = wizardModal.getWizardFormData();
@@ -516,8 +542,11 @@
                 });
 
                 $.uniform.update();
-                $("textarea[name='body']").val(wizardContext.body || "");
+                //$("textarea[name='body']").val(wizardContext.body || "");
+                myEditor.setData(wizardContext.body || "");
+
             });
+
             wizardModal.cards["confirm"].on("loaded", function (card) {
                 card.el.find("input[name='campaignname']").val("");
                 card.el.find("input[name='campaignname']").hide();
@@ -533,6 +562,7 @@
                 });
 
             });
+
             wizardModal.cards["confirm"].on("selected", function () {
                 //TODO: discuss if we need to make sure we are looking for controls in context of card.wizard
                 //TODO: removed card from event params as it is not used.

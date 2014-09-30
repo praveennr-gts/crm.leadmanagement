@@ -40,7 +40,6 @@
             api.getTemplate({ IdEmailTemplate: options.id }, function (result) {
                 $("#templateDetails").deserializeJSON(result);
                 $("#templateDetails").find(".btn-group .btn input[type='radio']:checked").closest('.btn').addClass("active");
-                //$("#myEditor").val(result.Body);
                
                 var myEditor = $("#myEditor").ckeditor().editor;                
                 myEditor.config.allowedContent = true; /* disable Advanced Content Filter so that input data will not be filtered. */
