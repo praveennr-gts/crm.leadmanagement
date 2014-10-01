@@ -47,7 +47,7 @@
             }
 
 
-            loaded = true;
+
             modal.modal("show");
 
             modal.on("click", ".btn-search", function () {
@@ -98,25 +98,35 @@
             modal.on("focusout", ".formatMoney", function () {
                 $(this).val(formatMoney($(this).val(), 0, ""));
             });
+
+
+            loaded = true;
             return modal;
         };
 
         var modal;
-        if (!api.getViewCache("loaded")) {
-            if (api.getViewCache("leads")) {
-                modal = loadModal(api.getViewCache("leads"));
-            } else {
-                api.getLeads({ "mode": 0 }, function (result) {
-                    api.setViewCache("leads", result);
-                    modal = loadModal(result);
-                });
-            }
 
+        if (modalDefaults.idlead && modalDefaults.leadName) {
+            console.log("loading only one lead");
+            modal = loadModal([{ IdLead: modalDefaults.idlead, Name: modalDefaults.leadName}]);
+            return modal;
         } else {
-            modal = UIManager.getModal('modal-add-deal', modalDefaults, modalCallback);
-            modal.find(".search-listing").find(".form-group").empty().end().hide();
-            modal.find(".add-listing").find("input").val("").end().hide();
-            modal.modal("show");
+
+            if (!loaded) {
+                //if (api.getViewCache("leads")) {
+                //    modal = loadModal(api.getViewCache("leads"));
+                //} else {
+                    api.getLeads({ "mode": 0 }, function (result) {
+                        api.setViewCache("leads", result);
+                        modal = loadModal(result);
+                    });
+                //}
+            } else {
+                modal = UIManager.getModal('modal-add-deal', modalDefaults, modalCallback);
+                modal.find(".search-listing").find(".form-group").empty().end().hide();
+                modal.find(".add-listing").find("input").val("").end().hide();
+                modal.modal("show");
+            }
         }
     };
 

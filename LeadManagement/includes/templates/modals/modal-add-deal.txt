@@ -63,7 +63,7 @@
                             <div class="form-group">
                                 <label>Lead:</label>
                                 <select class="uniform validate[required]" name="idlead" data-prompt-position="topLeft">
-                                    <option value=""></option>
+                                    <option value="">--Select Lead--</option>
                                     {{#leads}}
 									<option value="{{IdLead}}">
 										{{Name}}

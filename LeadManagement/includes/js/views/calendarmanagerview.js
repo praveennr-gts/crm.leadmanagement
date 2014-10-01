@@ -4,7 +4,7 @@
 
         initialize: function (options) {
             this.render(options);
-            this.initTools();
+            //this.initTools();
         },
 
         initTools: function () {
@@ -41,7 +41,17 @@
                 var sourceArr = [];
 
                 $.each(data, function (i, l) {
-                    sourceArr.push({ title: l.Title, start: l.StartDate, end: l.EndDate, allDay: setAllDay[l.IsAllDay], description: l.Description, idlead: l.IdLead, isprivate: l.IsPrivate, idevent: l.IdCalendarEvent, eventstatus: l.IdEventStatus });
+                    sourceArr.push({ title: l.Title,
+                        start: l.StartDate,
+                        end: l.EndDate,
+                        allDay: setAllDay[l.IsAllDay],
+                        description: l.Description,
+                        idlead: l.IdLead,
+                        leadname: l.LeadName,
+                        isprivate: l.IsPrivate,
+                        idevent: l.IdCalendarEvent,
+                        eventstatus: l.IdEventStatus
+                    });
                 });
 
                 $("#myCalendar").fullCalendar({
@@ -93,37 +103,6 @@
                 }
             });
 
-            var show = true;
-            $("body").on("click.setAllDay", ".all-day", function () {
-                if (show) {
-                    $(this).find(".icheck").iCheck("check");
-                    $("#frm_activity").find(".ev-time").hide().find("#Start").val("12:00 AM").end().find("#End").val("11:30 PM");
-                    $.uniform.update(".uniform");
-                    show = false;
-                } else {
-                    $(this).find(".icheck").iCheck("uncheck");
-                    $("#frm_activity").find(".ev-time").show();
-                    show = true;
-                }
-            });
-            $("body").on("ifChanged.setAllDay", ".icheck", function () {
-                if (show) {
-                    $(this).iCheck("check");
-                    $("#frm_activity").find(".ev-time").hide().find("#Start").val("12:00 AM").end().find("#End").val("11:30 PM");
-                    $.uniform.update(".uniform");
-                    show = false;
-                } else {
-                    $(this).iCheck("uncheck");
-                    $("#frm_activity").find(".ev-time").show();
-                    show = true;
-                }
-            });
-
-            $("body").on("change", "#Start", function () {
-                var value = $(this).val();
-                calendarManager.validateTime(value);
-            });
-
             return this;
         },
 
@@ -155,53 +134,46 @@
             if (!enddate) endtime = date + " 11:30:00 PM";
             else endtime = calendarManager.formatTime(enddate);
 
-            var modal = UIManager.getModal(
-                            'modal-add-event',
-                            { "title": "Edit/Delete Event", "eventTitle": title, "description": description, "date": date, "idLead": idlead, "isPrivate": isprivate, "startTime": starttime, "endTime": endtime },
-                            function (formData, modalComplete) {
-                                if (!formData.isAllDay) formData.isAllDay = "N";
-                                formData = $.extend({}, formData, { "title": formData.eventTitle, "startDate": formData.date + " " + formData.startTime, "endDate": formData.date + " " + formData.endTime, "idevent": idevent, "IdEventStatus": status });
-                                //console.log(formData);
 
-                                if (formData.submittype == "delete") {
-                                    api.deleteCalendarEvent({ "idevent": idevent }, function (result) {
-                                        //TODO: should we change the title to Edit/Delete - this way the prompt will say success Edit/Delete...?
-                                        modalComplete(result);
-                                        $("#myCalendar").fullCalendar('removeEvents', event._id);
-                                    });
+            var modalOptions = {
+                "title": "Edit/Delete Event",
+                "eventTitle": title,
+                "description": description,
+                "date": date,
+                "idLead": idlead,
+                "isPrivate": isprivate,
+                "startTime": starttime,
+                "endTime": endtime,
+                "idevent": idevent,
+                "status": status,
+                "isallday": (isallday) ? "Y" : "N"
+            };
 
-                                } else if (formData.submittype == "completed") {
-                                    api.markCalendarEventAsCompleted({ "idevent": idevent }, function (result) {
-                                        modalComplete(result);
-                                        $("#myCalendar").fullCalendar('removeEvents', event._id);
-                                    });
-                                } else {
-                                    api.editCalendarEvent(formData, function (result) {
-                                        modalComplete(result);
-                                        if (result.Status) {
-                                            event.title = formData.title;
-                                            event.start = formData.startDate;
-                                            event.end = formData.endDate;
-                                            event.allDay = setAllDay[formData.isAllDay];
-                                            event.description = formData.description;
-                                            event.idlead = formData.idLead;
-                                            event.isprivate = formData.isPrivate;
-                                            event.idevent = formData.idevent;
-                                            $('#myCalendar').fullCalendar('updateEvent', event);
-                                        }
-                                    });
-                                }
-                            });
+            var callback = function(formData, event) {
+                switch (formData.submittype) {
+                    case "delete":
+                        $("#myCalendar").fullCalendar('removeEvents', event._id);
+                        break;
+                    case "completed":
+                        $("#myCalendar").fullCalendar('removeEvents', event._id);
+                        break;
+                    default:    
+                    //edit itself
+                    event.title = formData.title;
+                    event.start = formData.startDate;
+                    event.end = formData.endDate;
+                    event.allDay = setAllDay[formData.isAllDay];
+                    event.description = formData.description;
+                    event.idlead = formData.idLead;
+                    event.isprivate = formData.isPrivate;
+                    event.idevent = formData.idevent;
+                    $('#myCalendar').fullCalendar('updateEvent', event);
+                    break;
+                }
+        };
 
-            if (status == 10) modal.find(".btn").show();
-            if (status == 100) modal.find(".btn").hide().end().find(".btn[data-submittype='delete'], .btn[data-dismiss='modal']").show();
+        calendarManager.editEvent(event, modalOptions, callback);
 
-            if (isallday) {
-                modal.find(".icheck").iCheck("check");
-                $("#frm_activity").find(".ev-time").hide();
-            }
-
-            modal.modal("show");
         },
 
         updateEvent: function (event) {

@@ -64,84 +64,84 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
                 }
             });
 
-            var show = true;
+            /*var show = true;
             $("body").on("click.setAllDay", ".all-day", function () {
-                if (show) {
-                    $(this).find(".icheck").iCheck("check");
-                    $("#frm_activity").find(".ev-time").hide().find("#Start").val("12:00 AM").end().find("#End").val("11:30 PM");
-                    $.uniform.update(".uniform");
-                    show = false;
-                } else {
-                    $(this).find(".icheck").iCheck("uncheck");
-                    $("#frm_activity").find(".ev-time").show();
-                    show = true;
-                }
+            if (show) {
+            $(this).find(".icheck").iCheck("check");
+            $("#frm_activity").find(".ev-time").hide().find("#Start").val("12:00 AM").end().find("#End").val("11:30 PM");
+            $.uniform.update(".uniform");
+            show = false;
+            } else {
+            $(this).find(".icheck").iCheck("uncheck");
+            $("#frm_activity").find(".ev-time").show();
+            show = true;
+            }
             });
             $("body").on("ifChanged.setAllDay", ".icheck", function () {
-                if (show) {
-                    $(this).iCheck("check");
-                    $("#frm_activity").find(".ev-time").hide().find("#Start").val("12:00 AM").end().find("#End").val("11:30 PM");
-                    $.uniform.update(".uniform");
-                    show = false;
-                } else {
-                    $(this).iCheck("uncheck");
-                    $("#frm_activity").find(".ev-time").show();
-                    show = true;
-                }
+            if (show) {
+            $(this).iCheck("check");
+            $("#frm_activity").find(".ev-time").hide().find("#Start").val("12:00 AM").end().find("#End").val("11:30 PM");
+            $.uniform.update(".uniform");
+            show = false;
+            } else {
+            $(this).iCheck("uncheck");
+            $("#frm_activity").find(".ev-time").show();
+            show = true;
+            }
             });
 
             $("body").on("change", "#Start", function () {
-                var value = $(this).val();
-                calendarManager.validateTime(value);
+            var value = $(this).val();
+            calendarManager.validateTime(value);
             });
 
             //Add Deal Modal UI
-            /*$("body").on("click", ".btn-search", function () {
-                var value = $(".address").val();
+            $("body").on("click", ".btn-search", function () {
+            var value = $(".address").val();
 
-                if (value) {
+            if (value) {
 
-                    api.getListings({ keyword: value }, function (listings) {
-                        if (listings.length == 0) $(".search-listing").find(".form-group").html("<p>No matching listings found.</p>").end().show();
-                        else {
-                            var listingdata = "";
-                            $.each(listings, function (ind, listing) {
-                                listingdata += ("<li class='listing' data-idlisting='" + listing.IdListing + "' data-mlsid='" + listing.IdMLS + "' data-listingprice='" + listing.PriceUnformatted + "'><a>" + listing.AddressDisplay + "</a></li>");
-                            });
-                            if (listingdata.length > 0) {
-                                $(".add-listing").find("input").val("").end().hide();
-                                $(".search-listing").find(".form-group").html("<ul>" + listingdata + "</ul>").end().show();
-                            }
-                        }
-                    });
-                }
+            api.getListings({ keyword: value }, function (listings) {
+            if (listings.length == 0) $(".search-listing").find(".form-group").html("<p>No matching listings found.</p>").end().show();
+            else {
+            var listingdata = "";
+            $.each(listings, function (ind, listing) {
+            listingdata += ("<li class='listing' data-idlisting='" + listing.IdListing + "' data-mlsid='" + listing.IdMLS + "' data-listingprice='" + listing.PriceUnformatted + "'><a>" + listing.AddressDisplay + "</a></li>");
+            });
+            if (listingdata.length > 0) {
+            $(".add-listing").find("input").val("").end().hide();
+            $(".search-listing").find(".form-group").html("<ul>" + listingdata + "</ul>").end().show();
+            }
+            }
+            });
+            }
             });
 
             $("body").on("click", ".listing", function () {
-                $(".address").val($(this).text());
-                $(".search-listing").find(".form-group").empty().end().hide();
+            $(".address").val($(this).text());
+            $(".search-listing").find(".form-group").empty().end().hide();
 
-                $("input[name=IdListing]").val($(this).data("idlisting"));
-                $("input[name=DisplayAddress]").val($(this).text());
-                $("input[name=ListingPrice]").val($(this).data("listingprice"));
-                $("input[name=MLSId]").val($(this).data("mlsid"));
+            $("input[name=IdListing]").val($(this).data("idlisting"));
+            $("input[name=DisplayAddress]").val($(this).text());
+            $("input[name=ListingPrice]").val($(this).data("listingprice"));
+            $("input[name=MLSId]").val($(this).data("mlsid"));
             });
 
             $("body").on("click", ".btn-new", function () {
-                $(".address").val("");
-                $("input[name=IdListing]").val("");
-                $("input[name=DisplayAddress]").val("");
-                $("input[name=ListingPrice]").val("");
-                $("input[name=MLSId]").val("");
-                $(".search-listing").find(".form-group").empty().end().hide();
-                $(".add-listing").show();
+            $(".address").val("");
+            $("input[name=IdListing]").val("");
+            $("input[name=DisplayAddress]").val("");
+            $("input[name=ListingPrice]").val("");
+            $("input[name=MLSId]").val("");
+            $(".search-listing").find(".form-group").empty().end().hide();
+            $(".add-listing").show();
             });
 
             $("body").on("focusin", "input[name='ContractPrice']", function () {
-                $(this).val($(this).val().replace(/\D/g, ''));
+            $(this).val($(this).val().replace(/\D/g, ''));
             });
             $("body").on("focusout", "input[name='ContractPrice']", function () {
-                $(this).val(formatMoney($(this).val(), 0, ""));
+            $(this).val(formatMoney($(this).val(), 0, ""));
             });*/
             //End of Add Deal Modal UI
 
@@ -635,7 +635,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
         addEvent: function () {
             calendarManager.addEvent(
                 $.proxy(this.loadLeadData, this),
-                { idLead: api.getViewCache("idLead") }
+                { idLead: api.getViewCache("idLead"), "leadName": api.getViewCache("leadContext").Name }
             );
 
         },
@@ -654,50 +654,30 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
             var starttime = calendarManager.formatTime(event[0].StartDate);
             var endtime = calendarManager.formatTime(event[0].EndDate);
             //console.log(date + ", " + starttime + ", " + endtime);
+            
             var loadLeadData = $.proxy(this.loadLeadData, this);
 
-            var modal = UIManager.getModal(
-                            'modal-add-event',
-                            { "title": "Edit/Delete Event", "eventTitle": title, "description": description, "date": date, "idLead": idlead, "isPrivate": isprivate, "startTime": starttime, "endTime": endtime },
-                            function (formData, modalComplete) {
-                                if (!formData.isAllDay) formData.isAllDay = "N";
-                                formData = $.extend({}, formData, { "title": formData.eventTitle, "startDate": formData.date + " " + formData.startTime, "endDate": formData.date + " " + formData.endTime, "idevent": idevent, "IdEventStatus": status });
-                                //console.log(formData);
-
-                                if (formData.submittype == "delete") {
-                                    api.deleteCalendarEvent({ "idevent": idevent }, function (result) {
-                                        //TODO: should we change the title to Edit/Delete - this way the prompt will say success Edit/Delete...?
-                                        modalComplete(result);
-                                        if (result.Status) loadLeadData();
-                                    });
-
-                                } else if (formData.submittype == "completed") {
-                                    api.markCalendarEventAsCompleted({ "idevent": idevent }, function (result) {
-                                        modalComplete(result);
-                                        if (result.Status) loadLeadData();
-                                    });
-                                } else {
-                                    api.editCalendarEvent(formData, function (result) {
-                                        modalComplete(result);
-                                        if (result.Status) loadLeadData();
-                                    });
-                                }
-                            });
-
-            if (status == 10) modal.find(".modal-footer .btn").show();
-            if (status == 100) modal.find(".modal-footer .btn").hide().end().find(".btn[data-submittype='delete'], .btn[data-dismiss='modal']").show();
-
-            if (isallday == "Y") {
-                modal.find(".icheck").iCheck("check");
-                $("#frm_activity").find(".ev-time").hide();
-            }
-
-            modal.modal("show");
-
+            var modalOptions = { 
+                "title": "Edit/Delete Event",
+                "eventTitle": title,
+                "description": description,
+                "date": date, "idLead": idlead,
+                "isPrivate": isprivate,
+                "startTime": starttime,
+                "endTime": endtime,
+                "status":status,
+                "isallday":isallday,
+                "idevent": idevent,
+                "leadName" : api.getViewCache("leadContext").Name,
+                "idLead" : idlead
+            };
+           
+            var modal = calendarManager.editEvent(event, modalOptions, loadLeadData);
         },
 
         addDeal: function () {
-            dealManager.addDeal({ idlead: api.getViewCache("idLead") });
+            //let's add lead - no need to load all the leads
+            dealManager.addDeal({ idlead: api.getViewCache("idLead"), leadName: api.getViewCache("leadContext").Name });
         }
 
     });
