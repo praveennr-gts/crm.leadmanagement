@@ -2,8 +2,6 @@
     return function(defaults) {
         //defaults?
         
-        
-        
         api.getContactGroups({ }, function(data) {
             $(".modal[data-type='contact']").remove();
             var modal = UIManager.loadModal('modal-contact', { "title": "Add Contact", "contactgroup": data });
@@ -100,41 +98,7 @@
             
             return info;
         };
-       function   configContactModal (modal, extraInfo) {
-            // Reset Logic
-            modal.find(".btn-green").removeClass("btn-green").addClass("btn-red").find("i").removeClass("icon-ok").addClass("icon-pencil");
-            modal.find(".deleting").removeClass("deleting").end().find(".btn-delete").hide();
-            modal.find(".extra").remove();
-            try {
-                $.each(extraInfo, function (ind, ele) {
-                    ele.ptSelected = function () {
-                        return function (val) {
-                            return (ele.phonetype == val) ? "selected" : "";
-                        };
-                    };
-                    var template = $("#tpl_" + ele.control).text();
-                    var html = Mustache.render(template, ele);
-                    modal.find(".btn-add[data-field='" + ele.control + "']").closest(".form-group").append(html).find(".uniform").uniform().end().find(".btn-delete").show();
-
-                });
-
-            }
-            catch (err) {
-                console.log(err);
-            }
-            // Apply Values
-
-            // PlaceHolder Logic
-            if (modal.find(".address").length === 0) {
-                modal.find(".btn-add[data-field='address']").trigger("click");
-                modal.find(".btn-add[data-field='address']").closest(".form-group").find(".btn-delete").hide().end().find(".icon-remove-sign").hide().end().find(".edit").css("width", "100%");
-            }
-
-            if (modal.find(".other").length === 0) {
-                modal.find(".btn-add[data-field='other']").trigger("click");
-                modal.find(".btn-add[data-field='other']").closest(".form-group").find(".btn-delete").hide().end().find(".icon-remove-sign").hide().end().find(".edit").css("width", "100%");
-            }
-        };
+       
 
     };
 });

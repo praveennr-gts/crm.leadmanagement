@@ -93,7 +93,8 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/showing-mana
             dealManager.addDeal({ DisplayAddress: api.getViewCache("addressDisplay"),
                 IdListing: api.getViewCache("idListing"), 
                 PropertyThumbnail: api.getViewCache("propertyThumbnail"),
-                ListingPrice: api.getViewCache("listingPrice")
+                ListingPrice: api.getViewCache("listingPrice"),
+                source: "listingdetailview"
             });
         }
 

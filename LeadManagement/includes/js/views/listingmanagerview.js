@@ -44,7 +44,6 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
 
             this.$el.html(UIManager.getTemplate({ template: "listingmanager", data: options }));
 
-            this.initFilteredAgents();
             UIManager.formatView(this);
             $('#myListings tr').click(function () {
                 $(this).toggleClass('row_selected');
@@ -99,7 +98,6 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
             var onResize = function () { UIManager.resizeTables(myListings, [1, 3, 4, 5, 6]); };
             $(window).bind("resize", onResize);
 
-            //this.initTools();
             UIManager.formatView(this);
         },
 
@@ -265,33 +263,24 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
             var filterkey = $(e.currentTarget).closest(".filter").data("filter");
             this.filter.remove(filterkey, this.filterCallback);
         },
-
-        initTools: function () {
-            api.getLeads({ "mode": 0 }, $.proxy(function (result) {
-                this.initSaveCampaignModal({ "leads": result, "title": "Save Campaign", showFilters: true });
-            }, this));
-
-        },
-        //FUNCTIONS RELATED TO SAVE CAMPAIGN
-
-        initSaveCampaignModal: function (context) {
-            UIManager.loadModal('modal-save-campaign', context);
-        },
-        initFilteredAgents: function () {
-            var modal = UIManager.loadModal('modal-generate-agents', {});
-        },
         showFilteredAgents: function () {
-            var modal = UIManager.getModal(
-                        "modal-generate-agents",
-                        {},
-                        function (formData, modalComplete) {
-                            modal.modal("hide");
-                        }).modal("show");
-            var downloadAgents = $.proxy(this.downloadAgents, this);
-            modal.on("click", "#btn_download", function () {
-                downloadAgents();
-                //what do we do with modal?
-            });
+            var modal = UIManager.loadModal(
+                "modal-generate-agents",
+                {},
+                {},
+                function (formData, modalComplete) {
+                    //TODO: what happens with the savecontactgroup button...
+                    modal.modal("hide");
+                });
+
+            if (!modal.loaded) {
+                var downloadAgents = $.proxy(this.downloadAgents, this);
+                modal.on("click", "#btn_download", function () {
+                    downloadAgents();
+                });
+                modal.modal("show");
+            }
+
             this.getFilteredAgents(modal);
         },
         getFilteredAgents: function (modal) {
@@ -330,26 +319,9 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
             if (displayFilters.datasourcetype !== "")
                 arrCampaignNameParts.push(displayFilters.datasourcetype);
 
-            if (api.getViewCache("leads")) {
-                var modal = UIManager.getModal(
-                    'modal-save-campaign',
-                    { "idlead": "", "mode": "" },
-                    function (formData, modalComplete) {
-                        api.addLeadCampaign($.extend({}, formData, params, { "filters": JSON.stringify(filters) }), function (result) {
-                            modalComplete(result);
-                        });
-                    });
-                modal.modal("show");
-                $.each(display, function (ele) {
-                    $("#saveCampaignFilters").append($('<span>' + ele + '</span>').addClass("filter label label-blue"));
-                });
-                $("#frm_saveCampaign input[name='name']").attr("value", arrCampaignNameParts.join(" / "));
-
-            } else {
-                api.getLeads({ "mode": 0 }, function (result) {
-                    api.setViewCache("leads", result);
-                    var context = { "leads": result, "title": "Save Campaign", showFilters: true };
-                    var modal = UIManager.loadModal(
+            api.getLeads({ "mode": 0 }, function (result) {
+                var context = { "leads": result, "title": "Save Campaign", showFilters: true };
+                var modal = UIManager.loadModal(
                         'modal-save-campaign',
                         context,
                         { "idlead": "", "mode": "" },
@@ -359,15 +331,12 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
                             });
                         }
                     );
-                    modal.modal("show");
-                    $.each(display, function (ind, ele) {
-                        $("#saveCampaignFilters").append($('<span>' + ele + '</span>').addClass("filter label label-blue"));
-                    });
-                    $("#frm_saveCampaign input[name='name']").attr("value", arrCampaignNameParts.join(" / "));
+                modal.modal("show");
+                $.each(display, function (ind, ele) {
+                    $("#saveCampaignFilters").append($('<span>' + ele + '</span>').addClass("filter label label-blue"));
                 });
-            }
-
-
+                $("#frm_saveCampaign input[name='name']").attr("value", arrCampaignNameParts.join(" / "));
+            });
         },
 
 

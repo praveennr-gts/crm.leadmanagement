@@ -22,7 +22,7 @@
                         </div>
                         <div class="col-lg-6">
                             <div class="form-group">
-                                <label>Date:</label><input type="text" class="form_datetime" name="date" />
+                                <label>Date:</label><input type="text" class="form_datetime" name="date" id="dt"/>
                             </div>
                         </div>
                     </div>                    	

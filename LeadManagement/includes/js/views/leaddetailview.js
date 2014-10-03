@@ -1,18 +1,16 @@
-define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart", "modals/drip-email-new", "modals/calendar-manager", "modals/deal-manager", "modals/contact-editor", "backbone", "ckeditor-jquery"], function (Mustache, UIManager, api, mobile, config, leadchart, dripEmail, calendarManager, dealManager, contactEditor) {
+define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart", "modals/drip-email-new", "modals/calendar-manager", "modals/deal-manager", "modals/contact-manager", "backbone", "ckeditor-jquery"], function (Mustache, UIManager, api, mobile, config, leadchart, dripEmail, calendarManager, dealManager, contactManager) {
     return Backbone.View.extend({
         el: "#mainContentView",
 
         initialize: function (options) {
             api.setViewCache("contactContext", null);
             api.setViewCache("leadContext", null);
-            api.setViewCache("CustomerStatusLookup", {});
             api.setViewCache("idLead", options.id);
-            this.initLeadAction();
+            //this.initLeadAction();
             //TODO: move to dealmanager 
             api.setViewCache("loaded", false);
-            //this.initContactGroups(); - the contact editor initializes the groups when new instance is created
-            this.contactEditor = new contactEditor();
             this.render(options);
+
         },
 
         render: function (options) {
@@ -20,39 +18,6 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
             if (options.UserDetail.UserType == "Agent") $(".activity[data-type='1']").hide();
             UIManager.formatView(this);
             this.loadLeadData();
-
-
-
-            $("body").on("click.addMode", ".btn-add", function () {
-                var form = $(this).closest(".form-group");
-                var template = "#tpl_" + $(this).data("field");
-                form.append(Mustache.render($(template).html(), {})).find(".uniform").uniform();
-                if (form.find(".extra").length > 0) form.find(".btn-delete").show();
-                if (form.hasClass("deleting")) {
-                    form.find(".icon-remove-sign").show().end().find(".edit").css("width", "90%");
-                }
-            });
-
-            $("body").on("click.deleteMode", ".btn-delete", function () {
-                var form = $(this).closest(".form-group");
-                if (!form.hasClass("deleting")) {
-                    $(this).removeClass("btn-red").addClass("btn-green").find("i").removeClass("icon-pencil").addClass("icon-ok");
-                    form.addClass("deleting").find(".icon-remove-sign").show().end().find(".edit").css("width", "90%");
-                } else {
-                    $(this).removeClass("btn-green").addClass("btn-red").find("i").removeClass("icon-ok").addClass("icon-pencil");
-                    form.removeClass("deleting").find(".icon-remove-sign").hide().end().find(".edit").css("width", "100%");
-                }
-            });
-
-            $("body").on("click.deleteCell", ".icon-remove-sign", function () {
-                var form = $(this).closest(".form-group");
-                if (form.find(".extra").length == 1)
-                    form.removeClass("deleting").find(".btn-delete").hide().removeClass("btn-green").addClass("btn-red").find("i").removeClass("icon-ok").addClass("icon-pencil");
-
-                $(this).closest(".extra").remove();
-            });
-
-            //var extraShow = false;
 
             $("body").on("click", ".arrow", function () {
                 if ($(this).hasClass("arrow-down")) {
@@ -63,88 +28,6 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
                     $("#extraInfo").hide();
                 }
             });
-
-            /*var show = true;
-            $("body").on("click.setAllDay", ".all-day", function () {
-            if (show) {
-            $(this).find(".icheck").iCheck("check");
-            $("#frm_activity").find(".ev-time").hide().find("#Start").val("12:00 AM").end().find("#End").val("11:30 PM");
-            $.uniform.update(".uniform");
-            show = false;
-            } else {
-            $(this).find(".icheck").iCheck("uncheck");
-            $("#frm_activity").find(".ev-time").show();
-            show = true;
-            }
-            });
-            $("body").on("ifChanged.setAllDay", ".icheck", function () {
-            if (show) {
-            $(this).iCheck("check");
-            $("#frm_activity").find(".ev-time").hide().find("#Start").val("12:00 AM").end().find("#End").val("11:30 PM");
-            $.uniform.update(".uniform");
-            show = false;
-            } else {
-            $(this).iCheck("uncheck");
-            $("#frm_activity").find(".ev-time").show();
-            show = true;
-            }
-            });
-
-            $("body").on("change", "#Start", function () {
-            var value = $(this).val();
-            calendarManager.validateTime(value);
-            });
-
-            //Add Deal Modal UI
-            $("body").on("click", ".btn-search", function () {
-            var value = $(".address").val();
-
-            if (value) {
-
-            api.getListings({ keyword: value }, function (listings) {
-            if (listings.length == 0) $(".search-listing").find(".form-group").html("<p>No matching listings found.</p>").end().show();
-            else {
-            var listingdata = "";
-            $.each(listings, function (ind, listing) {
-            listingdata += ("<li class='listing' data-idlisting='" + listing.IdListing + "' data-mlsid='" + listing.IdMLS + "' data-listingprice='" + listing.PriceUnformatted + "'><a>" + listing.AddressDisplay + "</a></li>");
-            });
-            if (listingdata.length > 0) {
-            $(".add-listing").find("input").val("").end().hide();
-            $(".search-listing").find(".form-group").html("<ul>" + listingdata + "</ul>").end().show();
-            }
-            }
-            });
-            }
-            });
-
-            $("body").on("click", ".listing", function () {
-            $(".address").val($(this).text());
-            $(".search-listing").find(".form-group").empty().end().hide();
-
-            $("input[name=IdListing]").val($(this).data("idlisting"));
-            $("input[name=DisplayAddress]").val($(this).text());
-            $("input[name=ListingPrice]").val($(this).data("listingprice"));
-            $("input[name=MLSId]").val($(this).data("mlsid"));
-            });
-
-            $("body").on("click", ".btn-new", function () {
-            $(".address").val("");
-            $("input[name=IdListing]").val("");
-            $("input[name=DisplayAddress]").val("");
-            $("input[name=ListingPrice]").val("");
-            $("input[name=MLSId]").val("");
-            $(".search-listing").find(".form-group").empty().end().hide();
-            $(".add-listing").show();
-            });
-
-            $("body").on("focusin", "input[name='ContractPrice']", function () {
-            $(this).val($(this).val().replace(/\D/g, ''));
-            });
-            $("body").on("focusout", "input[name='ContractPrice']", function () {
-            $(this).val(formatMoney($(this).val(), 0, ""));
-            });*/
-            //End of Add Deal Modal UI
-
             return this;
         },
 
@@ -170,7 +53,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
         },
         addContact: function (e) {
             var loadLeadData = this.loadLeadData;
-            this.contactEditor.showAddContactEditor({ idParentContact: $(e.currentTarget).data("id"), callback: loadLeadData });
+            contactManager.showAddContactEditor({ idParentContact: $(e.currentTarget).data("id") }, loadLeadData);
         },
 
         editContact: function (e) {
@@ -180,7 +63,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
                 $("#extraInfo").hide();
                 loadLeadData();
             };
-            this.contactEditor.showEditContactEditor({ IdContact: $(e.currentTarget).data("id"), callback: callback });
+            contactManager.showEditContactEditor($(e.currentTarget).data("id"), callback);
 
         },
 
@@ -188,7 +71,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
             //we will update the lead status to convert to customer
             //and redirect to customer detail page
             var idLead = api.getViewCache("idLead");
-            var status = getValueByKey(api.getViewCache("CustomerStatusLookup"), "Active Customer");
+            var status = getValueByKey(api.getLeadStatus(2), "Active Customer");
             var name = api.getViewCache("leadContext").Name;
             var email = api.getViewCache("leadContext").Email;
             var phone = api.getViewCache("leadContext").Phone;
@@ -279,17 +162,6 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
             modal.modal("show");
         },
 
-        initLeadAction: function () {
-            api.getAgents(function (result) {
-                UIManager.loadModal('modal-reassign', { "title": "Reassign Leads", "agents": result });
-            });
-
-            //save in cache and return - one sync call will be made to get leadstatus
-            api.setViewCache("CustomerStatusLookup", api.getLeadStatus(2));
-            UIManager.loadModal('modal-lead', { "title": "Edit Details", "leadstatus": api.getLeadStatus(), "leadtype": api.getLeadType() });
-
-        },
-
         loadLeadData: function () {
             var idLead = api.getViewCache("idLead");
             api.getLeadDetail(idLead, function (result) {
@@ -324,7 +196,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
                 result.Campaigns = camp;
                 result.LeadCampaignCount = camp.length;
                 result.ActivityCount = result.Activities.length;
-                console.log(result.Activities);
+                
                 result.ActivitiesFiltered = result.Activities.filter(function (item) {
                     return item.Type != ActivityTypeEnum.STATUSCHANGED;
                 });
@@ -366,17 +238,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
                                         if (status == 100) return "Completed";
                                     };
                                 }
-                                //                            ,
-                                //                            showMarkAsCompleted: function () {
-                                //                                return function (text, render) {
-                                //                                    var status = render(text);
-                                //                                    if (status == 10) {
-                                //                                        return "<button class='btn btn-gray completed'>Mark As Completed</button>";
-                                //                                    } else {
-                                //                                        return "";
-                                //                                    }
-                                //                                };
-                                //                            }
+                
                             });
 
 
@@ -467,9 +329,9 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
                                     }
                             }
                         });
-                        console.log(result.URL);
-                        console.log(result.Location);
-                        console.log(result.ExtraInfoOther);
+                        //console.log(result.URL);
+                        //console.log(result.Location);
+                        //console.log(result.ExtraInfoOther);
                     } catch (e) {
                         console.log(e);
                         console.log(extraInfo);
@@ -480,26 +342,10 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
                     var leadhtml = UIManager.getTemplate({ path: "misc/", template: "lead", data: $.extend(result, { enableGTS: config.enableGTS }) });
                     $("#dataLead").html(leadhtml).find(".tip").tooltip();
 
-                    UIManager.loadModal('modal-add-contact', { "title": "Add To PhoneBook", "name": api.getViewCache("leadContext").Name, "phone": api.getViewCache("leadContext").Phone, "email": api.getViewCache("leadContext").Email });
 
                     /* draw lead activity chart */
                     var leadChart = new leadchart(result, "#leadChart");
                     leadChart.drawChart();
-
-                    //                    $("#dataLead").on("click", ".completed", function () {
-                    //                        var ele = $(this).closest("tr");
-                    //                        var idCalendarEvent = ele.data("id");
-
-                    //                        var butContainer = ele.find("td:last");
-                    //                        var statusDisplay = ele.find("td:nth-last-child(2)");
-
-                    //                        api.markCalendarEventAsCompleted({ idevent: idCalendarEvent }, function (result) {
-                    //                            UIManager.promptResult(result, "Mark calendar event as completed", function () {
-                    //                                butContainer.html(""); //remove button from the td
-                    //                                statusDisplay.html("Completed");
-                    //                            });
-                    //                        });
-                    //                    });
 
                     $(".iButton-icons").iButton({
                         labelOn: "<i class='icon-table'></i>",
@@ -545,52 +391,62 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
             var lastActive = api.getViewCache("leadContext").LastActive;
             var leadStatus = getValueByKey(api.getLeadStatus(), api.getViewCache("leadContext").LeadStatus);
             var leadType = getValueByKey(api.getLeadType(), api.getViewCache("leadContext").LeadType);
-            //console.log("leadstatus : " + leadStatus);
+
             loadLeadData = $.proxy(this.loadLeadData, this);
-            var modal = UIManager.getModal(
+            var modal = UIManager.loadModal(
                     'modal-lead',
+                    { "title": "Edit Details", "leadstatus": api.getLeadStatus(), "leadtype": api.getLeadType() },
                     { "Name": name, "Email": email, "Phone": phone, "Comments": "", "LastActive": lastActive, "LeadStatus": leadStatus, "LeadType": leadType },
                     function (formData, modalComplete) {
                         api.updateLead(api.getViewCache("idLead"), formData, function (result) {
                             modalComplete(result);
                             loadLeadData();
                         });
-                    }
+                    },
+                    true
             );
             modal.modal("show");
         },
 
         addToContacts: function () {
-            var params = { "name": api.getViewCache("leadContext").Name, "phone": api.getViewCache("leadContext").Phone, "email": api.getViewCache("leadContext").Email };
-            modal = UIManager.getModal("modal-add-contact");
-            modal.modal("show");
+
+            //TODO:Ask Brian about btn-submit and modal.load
+            var modal = UIManager.loadModal('modal-add-contact', { "title": "Add To PhoneBook",
+                "name": api.getViewCache("leadContext").Name,
+                "phone": api.getViewCache("leadContext").Phone,
+                "email": api.getViewCache("leadContext").Email
+            }, {}, null);
+            //if (!modal.loaded) {
             modal.on("click.modalManager", ".btn-submit", function () {
                 modal.modal('hide');
                 mobile.addToContact(params);
             });
+            //}
+            modal.modal("show");
+
         },
 
         processActivity: function (e) {
             var context = {};
             var modal = null;
             var activitytype = $(e.currentTarget).closest(".activity").data("type");
-            /*console.log(api.getActivityType().filter(function(activity) {
-            return (activity.Value != ActivityTypeEnum.REASSIGNLEAD && activity.Value != ActivityTypeEnum.ADDNOTE);
-            }));*/
             var idLead = api.getViewCache("idLead");
             var idAgent = api.getViewCache("leadContext").IdAgent;
             loadLeadData = $.proxy(this.loadLeadData, this);
+           
             switch (activitytype) {
                 case ActivityTypeEnum.REASSIGNLEAD:
-                    modal = UIManager.getModal(
-                        "modal-reassign",
-                        { "idagent": idAgent, Comments: "" },
-                        function (formData, modalComplete) {
-                            api.reassignLead(idLead, formData, function (result) {
-                                modalComplete(result);
-                                loadLeadData();
+                    api.getAgents(function (result) {
+                        modal = UIManager.loadModal('modal-reassign',
+                            { "title": "Reassign Leads", "agents": result },
+                            { "idagent": idAgent, Comments: "" }, function (formData, modalComplete) {
+                                api.reassignLead(idLead, formData, function (result) {
+                                    modalComplete(result);
+                                    loadLeadData();
+                                });
                             });
-                        });
+                        modal.modal("show");
+                    });
                     break;
                 case ActivityTypeEnum.ADDNOTE:
                     context = { title: 'Add Notes', commentsLabel: "Notes", showActivityTypeDropdown: false };
@@ -612,7 +468,10 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
                     }
                     break;
             }
-            modal = modal || UIManager.loadModal(
+            
+            if (activitytype != ActivityTypeEnum.REASSIGNLEAD) {
+                
+                modal = UIManager.loadModal(
                     'modal-activity',
                     context,
                     { "activitytype": activitytype },
@@ -621,9 +480,11 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
                             modalComplete(result);
                             loadLeadData();
                         });
-                    });
+                    }, true);
 
-            modal.modal("show");
+                modal.modal("show");
+            }
+
 
         },
 
@@ -643,7 +504,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
         editEvent: function (e) {
             var idevent = $(e.currentTarget).closest(".datarow").data("id");
             var event = api.getViewCache("leadContext").CalendarEvents.filter(function (ele) { return ele.IdCalendarEvent == idevent });
-            console.log(event[0]);
+            //console.log(event[0]);
             var title = event[0].Title;
             var status = event[0].IdEventStatus;
             var description = event[0].Description;
@@ -654,10 +515,10 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
             var starttime = calendarManager.formatTime(event[0].StartDate);
             var endtime = calendarManager.formatTime(event[0].EndDate);
             //console.log(date + ", " + starttime + ", " + endtime);
-            
+
             var loadLeadData = $.proxy(this.loadLeadData, this);
 
-            var modalOptions = { 
+            var modalOptions = {
                 "title": "Edit/Delete Event",
                 "eventTitle": title,
                 "description": description,
@@ -665,13 +526,13 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
                 "isPrivate": isprivate,
                 "startTime": starttime,
                 "endTime": endtime,
-                "status":status,
-                "isallday":isallday,
+                "status": status,
+                "isallday": isallday,
                 "idevent": idevent,
-                "leadName" : api.getViewCache("leadContext").Name,
-                "idLead" : idlead
+                "leadName": api.getViewCache("leadContext").Name,
+                "idLead": idlead
             };
-           
+
             var modal = calendarManager.editEvent(event, modalOptions, loadLeadData);
         },
 

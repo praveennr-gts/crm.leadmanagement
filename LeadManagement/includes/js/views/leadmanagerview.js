@@ -1,27 +1,4 @@
 define(["mustache", "uimanager", "api", "config", "backbone"], function (Mustache, UIManager, api, config) {
-    function loadRowData(nRow, aData) {
-        //TODO: Refactor Into NavigateManager
-        $('td:eq(0)', nRow).html('<a class="btn-lead-detail" data-id="' + aData.IdLead + '">' + aData.Name + '</a>' + (aData.IsRegistered ? ' <icon class="icon-star"></icon>' : ''));
-        $('td:eq(1)', nRow).html(displayPhoneFormatter(aData.Phone));
-
-
-        if (!config.enableGTS) {
-            var infoContext = { ContactListingsCount: aData.ContactListingsCount, SavedListingsCount: aData.SavedListingsCount, SavedSearchesCount: aData.SavedSearchesCount };
-
-            var infohtml = UIManager.getTemplate({ path: "misc/", template: "portfolio", data: infoContext });
-            $('td:eq(5)', nRow).html(infohtml).find('.tip').tooltip();
-        }
-
-        var actionContext = { row: [{ idlead: aData.IdLead, idagent: aData.IdAgent, isMobile: false}] };
-        var actionhtml = UIManager.getTemplate({ path: "misc/", template: "action", data: actionContext });
-        if (!config.enableGTS) {
-            $('td:eq(6)', nRow).html(actionhtml);
-        } else {
-            $('td:eq(5)', nRow).html(actionhtml);
-            $('td:eq(6)', nRow).remove();
-        }
-    }
-
     return Backbone.View.extend({
         el: "#mainContentView",
 
@@ -55,96 +32,68 @@ define(["mustache", "uimanager", "api", "config", "backbone"], function (Mustach
 
         importLeads: function () {
             var oTable = this.$("#myLeads table").DataTable();
-            var modal = UIManager.getModal(
-                        "modal-import-leads",
-                        {},
-                        function (formData, modalComplete) {
-                            modal.modal("hide");
-                            oTable.ajax.reload();
-                        }).modal("show");
+            var modal = UIManager.loadModal('modal-import-leads', {}, {},
+                function (formData, modalComplete) {
+                    modal.modal("hide");
+                    oTable.ajax.reload();
+                });
 
+            if (!modal.loaded) {
+                modal.find(".btn-import").on("click", function () {
 
-        },
+                    //var url = "http://gtscrm.gabriels.net:15100/crawl?city=" + modal.find("input[name='city']").val();
 
-        initImportAndConvertToLead: function () {
-            var oTable = this.$("#myLeads table").DataTable();
-            var modal = UIManager.loadModal('modal-import-leads', {}, {}, function (formData, modalComplete) {
-                modal.modal("hide");
-                oTable.ajax.reload();
-            });
+                    api.getFileManagerContext({}, function (result) {
+                        var url = result.ServiceUrl + "/crawl?city=" + modal.find("input[name='city']").val();
+                        modal.find("#importedLeads").html("<i class='icon-spinner icon-spin'></i>");
 
-            modal.find(".btn-import").on("click", function () {
-                
-                //var url = "http://gtscrm.gabriels.net:15100/crawl?city=" + modal.find("input[name='city']").val();
-                
-                api.getFileManagerContext({}, function (result) {  
-                    var url = result.ServiceUrl  + "/crawl?city=" + modal.find("input[name='city']").val();
-                    modal.find("#importedLeads").html("<i class='icon-spinner icon-spin'></i>");
-
-                    $.ajax({
-                        url: url,
-                        dataType: 'jsonp'
-                    }).success(function (result) {
-                        /*$.each(result, function (i, obj) {
-                            var found = $.grep(api.getViewCache("leads"), function (ele) {
-                                return ele.Name == obj.name;
-                            });
-                            if (found.length) {
-                                obj.IdLead = found[0].IdLead;
-                            }
-                            else
-                                obj.IdLead = null;
-                        });*/
-                        api.setViewCache("imported", result);
-                        var template = "#tpl_imported";
-                        var html = Mustache.render($(template).html(), { "Imported": result });
-                        modal.find("#importedLeads").html(html).find(".tip").tooltip();
+                        $.ajax({
+                            url: url,
+                            dataType: 'jsonp'
+                        }).success(function (result) {
+                            api.setViewCache("imported", result);
+                            var template = "#tpl_imported";
+                            var html = Mustache.render($(template).html(), { "Imported": result });
+                            modal.find("#importedLeads").html(html).find(".tip").tooltip();
+                        });
                     });
+
                 });
 
-            });
-
-            modal.on("click", ".btn_lookupSource", function () {
-                window.open($(this).data("href"), "_blank");
-            });
-
-            modal.on("click", ".btn_lookupLead, .btn-lead-detail", this.navigateToDetail);
-
-            modal.on("click", ".btn_convertToLead", function (e) {
-                var ele = $(this);
-                var index = parseInt(ele.closest("tr").data("index"));                
-                var lead = api.getViewCache("imported")[index];
-
-                ele.closest(".tip").tooltip("destroy");
-                api.importLead(lead, function (result) {
-                    if (result.Status) {
-                        var idlead = result.Data.IdLead;
-                        ele.remove();
-                        $("#id_" + index).addClass("btn-lead-detail").data("id", idlead);
-                        $("<i class='icon-star'></i>").insertAfter("#id_" + index).hide().fadeIn(600);
-                    } else {                        
-                        ele.parent().html("Error!");
-                    }
+                modal.on("click", ".btn_lookupSource", function () {
+                    window.open($(this).data("href"), "_blank");
                 });
 
-            });
+                modal.on("click", ".btn_lookupLead, .btn-lead-detail", this.navigateToDetail);
+
+                modal.on("click", ".btn_convertToLead", function (e) {
+                    var ele = $(this);
+                    var index = parseInt(ele.closest("tr").data("index"));
+                    var lead = api.getViewCache("imported")[index];
+
+                    ele.closest(".tip").tooltip("destroy");
+                    api.importLead(lead, function (result) {
+                        if (result.Status) {
+                            var idlead = result.Data.IdLead;
+                            ele.remove();
+                            $("#id_" + index).addClass("btn-lead-detail").data("id", idlead);
+                            $("<i class='icon-star'></i>").insertAfter("#id_" + index).hide().fadeIn(600);
+                        } else {
+                            ele.parent().html("Error!");
+                        }
+                    });
+
+                });
+            }
+            modal.modal("show");
 
         },
 
         renderBrowser: function (options) {
 
-            this.initLeadAction();
             var showLeadRouting = !config.enableGTS && api.getUserType() == "Broker";
-            if (showLeadRouting) {
-                this.initLeadRouting();
-            }
             var showAllPortfolioUsers = !config.enableGTS && api.getUserType() == "Broker";
-            if (showAllPortfolioUsers) {
-                this.initMyPortfolio();
-            }
-            if (config.enableGTS) {
-                this.initImportAndConvertToLead();
-            }
+
             var data = $.extend({}, options, { showAllPortfolioUsers: showAllPortfolioUsers, showLeadRouting: showLeadRouting });
             this.$el.html(UIManager.getTemplate({ template: "leadmanager", data: data }));
             UIManager.formatView(this);
@@ -159,11 +108,8 @@ define(["mustache", "uimanager", "api", "config", "backbone"], function (Mustach
                 "pagingType": "full_numbers",
                 "dom": "<\"table-header\">t<\"table-footer\"ip>",
                 "ajax": function (data, callback) {
-                    api.getLeads({}, function (result) {
-                        api.setViewCache("leads", result);
-                        //console.log("reloading table");
+                    api.getLeads({ forcerefresh: true }, function (result) {
                         callback({ "data": result });
-
                     });
                 },
                 "columns": [
@@ -180,9 +126,6 @@ define(["mustache", "uimanager", "api", "config", "backbone"], function (Mustach
                     { "className": "center", "targets": [2, 5, 6] }
                 ],
                 "rowCallback": function (nRow, aData) {
-                    //We are referencing module not a view function here as we are reusing it when the row is updated
-                    //for browser only
-                    //loadRowData(nRow, aData);
                     $('td:eq(0)', nRow).html('<a class="btn-lead-detail" data-id="' + aData.IdLead + '">' + aData.Name + '</a>' + (aData.IsRegistered ? ' <icon class="icon-star"></icon>' : ''));
                     $('td:eq(1)', nRow).html(displayPhoneFormatter(aData.Phone));
 
@@ -327,8 +270,7 @@ define(["mustache", "uimanager", "api", "config", "backbone"], function (Mustach
                 "pagingType": "full_numbers",
                 "dom": "<\"table-header\">t<\"table-footer\"ip>",
                 "ajax": function (data, callback) {
-                    api.getLeads({}, function (result) {
-                        api.setViewCache("leads", result);
+                    api.getLeads({ forcerefresh: true }, function (result) {
                         callback({ "data": result });
                     });
                 },
@@ -349,7 +291,6 @@ define(["mustache", "uimanager", "api", "config", "backbone"], function (Mustach
                     $("#lbl_count").html(display.length);
                 }
             });
-            UIManager.loadModal('modal-lead', { "title": "Add Lead", "leadstatus": api.getLeadStatus(), "leadtype": api.getLeadType() });
 
             $("#myLeads .table-header").append('<div id="tableFilter" class="clearfix"><label>Search:</label><input type="text" /></div>');
             $("#myLeads .table-header").append('<div id="leadStatus" class="clearfix"><label>Status:</label></div>').addClass("clearfix");
@@ -392,125 +333,128 @@ define(["mustache", "uimanager", "api", "config", "backbone"], function (Mustach
         },
 
         setLeadRouting: function () {
-            api.getLeadRouting(function (data) {
-                var modal = UIManager.getModal(
-                    "modal-lead-routing",
-                    { "RoutingMode": 0 },
-                    function (formData, modalComplete) {
-                        var arrAgentNames = $('#routingAgents > span').map(function (i, el) {
-                            return $(el).data("id");
-                        }).get();
-                        var params = $.extend({}, { "RoutingAgentList": arrAgentNames.join(",") }, formData);
-                        api.updateLeadRouting(params, function (result) {
-                            modalComplete(result);
+            api.getLeadRouting({ forcerefresh: true }, function (data) {
+                api.getAgents(function (agents) {
+
+                    var modal = UIManager.loadModal(
+                        "modal-lead-routing",
+                        { "RoutingMode": 0 },
+                        { Agents: agents },
+                        function (formData, modalComplete) {
+                            var arrAgentNames = $('#routingAgents > span').map(function (i, el) {
+                                return $(el).data("id");
+                            }).get();
+                            var params = $.extend({}, { "RoutingAgentList": arrAgentNames.join(",") }, formData);
+                            api.updateLeadRouting(params, function (result) {
+                                modalComplete(result);
+                            });
                         });
-                    });
-                var sourceListItems = modal.find("div.source");
-                var routingList = modal.find("#routingAgents");
-                var agents = this.agents;
-                sourceListItems.hide();
-                routingList.empty();
-                modal.find("#filter").val("");
 
-                var sourceContent = "";
-                var routingContent = "";
-                var agentList = [];
+                    if (!modal.loaded) {
+                        //all the event handlers are only bound once
 
-                for (var i = 0; i < data.Agents.length; i++) {
-                    var agent = data.Agents[i];
-                    agentList.push(agent.AgentId);
-                    routingContent += "<span data-id='" + agent.AgentId + "' class='tag'><span>" + agent.AgentName + "</span><a class='remove' title='Removing tag'><i class='icon-remove-sign'></i></a></span>";
-                }
-                routingList.html(routingContent);
-
-                for (var i = 0; i < agents.length; i++) {
-                    var agent = agents[i];
-
-                    if (agentList.indexOf(agent.Key) < 0) {
-                        sourceContent += "<span data-id='" + agent.Key + "' class='tag'><span>" + agent.Value + "</span><a class='add' title='Adding tag'><i class='icon-circle-arrow-right'></i></a></span>";
-                    }
-                }
-                sourceListItems.html(sourceContent);
-
-                if (data.Agents.length == 0) {
-                    modal.find(".btn-submit").prop("disabled", true);
-                }
-                modal.modal("show");
-            });
-        },
-
-        initLeadRouting: function () {
-            api.getAgents(function (agents) {
-                var modal = UIManager.loadModal('modal-lead-routing', { Agents: agents });
-                this.agents = agents;
-
-                modal.find(".iButton-icons").iButton({
-                    change: function ($input) {
-                        $input.val($input.is(":checked") ? true : false);
-                    }
-                });
-
-                $("#filter").keyup(function () {
-                    var valThis = $(this).val();
-                    var source = $(".source");
-
-                    if (valThis.length >= 3) {
-                        var tags = source.children(".tag").filter(function () {
-                            var text = $(this).text().toLowerCase();
-                            return text.indexOf(valThis.toLowerCase()) > -1;
+                        modal.find(".iButton-icons").iButton({
+                            change: function ($input) {
+                                $input.val($input.is(":checked") ? true : false);
+                            }
                         });
-                        if (tags.length > 0) {
-                            tags.css("display", "block");
-                            source.show();
-                        } else { source.hide().children(".tag").hide(); }
-                    } else { source.hide().children(".tag").hide(); }
-                });
 
-                $("#filter").keypress(function (e) {
-                    if (e.which == 13) {
-                        var tags = $(".source > span:visible");
-                        if (tags.length > 0) {
-                            tags.eq(0).find("a").removeClass("add").addClass("remove").find("i").removeClass("icon-circle-arrow-right").addClass("icon-remove-sign").end().parent(".tag").appendTo("#routingAgents");
+                        $("#filter").keyup(function () {
+                            var valThis = $(this).val();
+                            var source = $(".source");
+
+                            if (valThis.length >= 3) {
+                                var tags = source.children(".tag").filter(function () {
+                                    var text = $(this).text().toLowerCase();
+                                    return text.indexOf(valThis.toLowerCase()) > -1;
+                                });
+                                if (tags.length > 0) {
+                                    tags.css("display", "block");
+                                    source.show();
+                                } else { source.hide().children(".tag").hide(); }
+                            } else { source.hide().children(".tag").hide(); }
+                        });
+
+                        $("#filter").keypress(function (e) {
+                            if (e.which == 13) {
+                                var tags = $(".source > span:visible");
+                                if (tags.length > 0) {
+                                    tags.eq(0).find("a").removeClass("add").addClass("remove").find("i").removeClass("icon-circle-arrow-right").addClass("icon-remove-sign").end().parent(".tag").appendTo("#routingAgents");
+                                    if ($(".source > span:visible").length == 0) {
+                                        $(".source").hide();
+                                        $("#filter").val("");
+                                    }
+                                    modal.find(".btn-submit").prop("disabled", false);
+                                }
+                            }
+                        });
+
+                        modal.find(".source").sortable({
+                            connectWith: ".routing",
+                            dropOnEmpty: true,
+                            update: function (event, ui) {
+                                ui.item.find("a").replaceWith("<a class='remove' title='Removing tag'><i class='icon-remove-sign'></i></a>");
+                                if ($(".source > span:visible").length == 0) {
+                                    $(".source").hide();
+                                    $("#filter").val("");
+                                }
+                                modal.find(".btn-submit").prop("disabled", false);
+                            }
+                        });
+
+                        modal.find(".routing").droppable({ accept: ".source" }).sortable({ items: "> span" });
+                        modal.find(".tagsinput, .tag").disableSelection();
+
+
+                        $(document).on('click', ".add", function () {
+                            $(this).removeClass("add").addClass("remove").find("i").removeClass("icon-circle-arrow-right").addClass("icon-remove-sign").end().parent(".tag").appendTo("#routingAgents");
                             if ($(".source > span:visible").length == 0) {
                                 $(".source").hide();
                                 $("#filter").val("");
                             }
-                            modal.find(".btn-submit").prop("disabled", false);
+                            $(".modal[data-title='Lead Routing']").find(".btn-submit").prop("disabled", false);
+                        });
+
+                        $(document).on('click', ".remove", function () {
+                            $(this).removeClass("remove").addClass("add").find("i").removeClass("icon-remove-sign").addClass("icon-circle-arrow-right").end().parent(".tag").appendTo(".source").hide();
+                            if ($(".routing > span").length == 0) {
+                                $(".modal[data-title='Lead Routing']").find(".btn-submit").prop("disabled", true);
+                            }
+                        });
+
+                    } //end event bindings
+
+                    var sourceListItems = modal.find("div.source");
+                    var routingList = modal.find("#routingAgents");
+                    sourceListItems.hide();
+                    routingList.empty();
+                    modal.find("#filter").val("");
+
+                    var sourceContent = "";
+                    var routingContent = "";
+                    var agentList = [];
+
+                    for (var i = 0; i < data.Agents.length; i++) {
+                        var agent = data.Agents[i];
+                        agentList.push(agent.AgentId);
+                        routingContent += "<span data-id='" + agent.AgentId + "' class='tag'><span>" + agent.AgentName + "</span><a class='remove' title='Removing tag'><i class='icon-remove-sign'></i></a></span>";
+                    }
+                    routingList.html(routingContent);
+
+                    for (var i = 0; i < agents.length; i++) {
+                        var agent = agents[i];
+
+                        if (agentList.indexOf(agent.Key) < 0) {
+                            sourceContent += "<span data-id='" + agent.Key + "' class='tag'><span>" + agent.Value + "</span><a class='add' title='Adding tag'><i class='icon-circle-arrow-right'></i></a></span>";
                         }
                     }
-                });
+                    sourceListItems.html(sourceContent);
 
-                modal.find(".source").sortable({
-                    connectWith: ".routing",
-                    dropOnEmpty: true,
-                    update: function (event, ui) {
-                        ui.item.find("a").replaceWith("<a class='remove' title='Removing tag'><i class='icon-remove-sign'></i></a>");
-                        if ($(".source > span:visible").length == 0) {
-                            $(".source").hide();
-                            $("#filter").val("");
-                        }
-                        modal.find(".btn-submit").prop("disabled", false);
+                    if (data.Agents.length == 0) {
+                        modal.find(".btn-submit").prop("disabled", true);
                     }
+                    modal.modal("show");
                 });
-
-                modal.find(".routing").droppable({ accept: ".source" }).sortable({ items: "> span" });
-                modal.find(".tagsinput, .tag").disableSelection();
-            });
-
-            $(document).on('click', ".add", function () {
-                $(this).removeClass("add").addClass("remove").find("i").removeClass("icon-circle-arrow-right").addClass("icon-remove-sign").end().parent(".tag").appendTo("#routingAgents");
-                if ($(".source > span:visible").length == 0) {
-                    $(".source").hide();
-                    $("#filter").val("");
-                }
-                $(".modal[data-title='Lead Routing']").find(".btn-submit").prop("disabled", false);
-            });
-
-            $(document).on('click', ".remove", function () {
-                $(this).removeClass("remove").addClass("add").find("i").removeClass("icon-remove-sign").addClass("icon-circle-arrow-right").end().parent(".tag").appendTo(".source").hide();
-                if ($(".routing > span").length == 0) {
-                    $(".modal[data-title='Lead Routing']").find(".btn-submit").prop("disabled", true);
-                }
             });
         },
 
@@ -539,85 +483,85 @@ define(["mustache", "uimanager", "api", "config", "backbone"], function (Mustach
                 }
             });
         },
-
-        initMyPortfolio: function () {
-            var modal = UIManager.loadModal('modal-portfolio-users', {});
-
-            var pagination = function () {
-                var pageoffset = 0;
-                function nextPage() {
-                    pageoffset += 10;
-                    return pageoffset;
-                }
-
-                function prevPage() {
-                    pageoffset -= 10;
-                    return pageoffset;
-                }
-
-                function reset() {
-                    pageoffset = 0;
-                    return pageoffset;
-                }
-
-                return {
-                    nextPage: nextPage,
-                    prevPage: prevPage,
-                    reset: reset
-                };
-            } ();
-
-            modal.pagination = pagination;
-
-            modal.on("click", ".btn-lead-detail", this.navigateToDetail);
-            modal.on("click", ".btn_convertToLead", function (e) {
-                var targetEle = $(this);
-                var iduser = targetEle.data("user");
-                targetEle.closest(".tip").tooltip("destroy");
-                api.convertToLead({ iduser: iduser }, function (result) {
-                    if (result.Status) {
-                        var idlead = result.Data.IdLead;
-                        //console.log(idlead);
-                        //we need to disable button,
-                        targetEle.parent().remove();
-                        $("#id_" + iduser).addClass("btn-lead-detail").data("id", idlead);
-                        $("<i class='icon-star'></i>").insertAfter("#id_" + iduser).hide().fadeIn(600);
-                    } else {
-                        //ERROR - must handle properly
-                        targetEle.parent().html("Error!");
-                    }
-                });
-            });
-
-            var fnLoadPortfolioUsers = $.proxy(this.loadPortfolioUsers, this);
-
-            modal.on("click", ".pagination-prev", function () {
-                fnLoadPortfolioUsers(modal, pagination.prevPage());
-                if (modal.pagination.firstPage) {
-                    //disable the button
-                    $(this).attr("disabled", true);
-                }
-            });
-
-            modal.on("click", ".pagination-next", function () {
-                fnLoadPortfolioUsers(modal, pagination.nextPage());
-                if (modal.pagination.lastPage) {
-                    //disable the button
-                    $(this).attr("disabled", true);
-                }
-            });
-        },
-
         showMyPortfolioUsers: function () {
             var oTable = this.$("#myLeads table").DataTable();
-            var modal = UIManager.getModal(
+            var modal = UIManager.loadModal(
                         "modal-portfolio-users",
+                        {},
                         {},
                         function (formData, modalComplete) {
                             modal.modal("hide");
                             oTable.ajax.reload();
-                        }).modal("show");
+                        });
+            //binding events for the first time
+            if (!modal.loaded) {
 
+                var pagination = function () {
+                    var pageoffset = 0;
+                    function nextPage() {
+                        pageoffset += 10;
+                        return pageoffset;
+                    }
+
+                    function prevPage() {
+                        pageoffset -= 10;
+                        return pageoffset;
+                    }
+
+                    function reset() {
+                        pageoffset = 0;
+                        return pageoffset;
+                    }
+
+                    return {
+                        nextPage: nextPage,
+                        prevPage: prevPage,
+                        reset: reset
+                    };
+                } ();
+
+                modal.pagination = pagination;
+
+                modal.on("click", ".btn-lead-detail", this.navigateToDetail);
+                modal.on("click", ".btn_convertToLead", function (e) {
+                    var targetEle = $(this);
+                    var iduser = targetEle.data("user");
+                    targetEle.closest(".tip").tooltip("destroy");
+                    api.convertToLead({ iduser: iduser }, function (result) {
+                        if (result.Status) {
+                            var idlead = result.Data.IdLead;
+                            //console.log(idlead);
+                            //we need to disable button,
+                            targetEle.parent().remove();
+                            $("#id_" + iduser).addClass("btn-lead-detail").data("id", idlead);
+                            $("<i class='icon-star'></i>").insertAfter("#id_" + iduser).hide().fadeIn(600);
+                        } else {
+                            //ERROR - must handle properly
+                            targetEle.parent().html("Error!");
+                        }
+                    });
+                });
+
+                var fnLoadPortfolioUsers = $.proxy(this.loadPortfolioUsers, this);
+
+                modal.on("click", ".pagination-prev", function () {
+                    fnLoadPortfolioUsers(modal, pagination.prevPage());
+                    if (modal.pagination.firstPage) {
+                        //disable the button
+                        $(this).attr("disabled", true);
+                    }
+                });
+
+                modal.on("click", ".pagination-next", function () {
+                    fnLoadPortfolioUsers(modal, pagination.nextPage());
+                    if (modal.pagination.lastPage) {
+                        //disable the button
+                        $(this).attr("disabled", true);
+                    }
+                });
+
+            } //end binding events
+            modal.modal("show");
             this.loadPortfolioUsers(modal, modal.pagination.reset());
         },
 
@@ -695,12 +639,6 @@ define(["mustache", "uimanager", "api", "config", "backbone"], function (Mustach
             UIManager.navigateTo("LeadDetail", { id: id }, config.enableGTS);
         },
 
-        initLeadAction: function () {
-            api.getAgents(function (agents) {
-                UIManager.loadModal('modal-reassign', { "title": "Reassign Leads", "agents": agents });
-            });
-            UIManager.loadModal('modal-lead', { "title": "Add Lead", "leadstatus": api.getLeadStatus(), "leadtype": api.getLeadType() });
-        },
 
         makeCall: function (e) {
             var phone = $(e.currentTarget).data("phone");
@@ -730,17 +668,19 @@ define(["mustache", "uimanager", "api", "config", "backbone"], function (Mustach
             switch (activitytype) {
 
                 case ActivityTypeEnum.REASSIGNLEAD:
-                    modal = UIManager.getModal(
-                        "modal-reassign",
-                        { "idagent": idagent, Comments: "" },
-                        function (formData, modalComplete) {
-                            api.reassignLead(idlead, formData, function (result) {
-                                modalComplete(result);
-
-                                var aData = result.Data;
-                                myTable.row(nRow).data(aData).draw();
-                            });
-                        }).modal("show");
+                    api.getAgents(function (agents) {
+                        modal = UIManager.loadModal(
+                            "modal-reassign",
+                            { "title": "Reassign Leads", "agents": agents },
+                            { "idagent": idagent, Comments: "" },
+                            function (formData, modalComplete) {
+                                api.reassignLead(idlead, formData, function (result) {
+                                    modalComplete(result);
+                                    var aData = result.Data;
+                                    myTable.row(nRow).data(aData).draw();
+                                });
+                            }).modal("show");
+                    });
                     break;
                 case ActivityTypeEnum.ADDNOTE:
                     context = { title: 'Add Notes', commentsLabel: "Notes", showActivityTypeDropdown: false };
@@ -753,19 +693,19 @@ define(["mustache", "uimanager", "api", "config", "backbone"], function (Mustach
                                     activity.Value != ActivityTypeEnum.ADDNOTE &&
                                     activity.Value != ActivityTypeEnum.STATUSCHANGED &&
                                     activity.Value < 1000);
-                            })
+                        })
                         }
                     };
                     break;
             }
-            api.getLeadChildContacts({ idlead: idlead }, function (data) {
-                var showChildContacts = false;
-                if (data || data.Data) {
-                    showChildContacts = (data.Data.length > 0) && (activitytype == ActivityTypeEnum.EMAILSENT || activitytype == ActivityTypeEnum.CALLED) && config.enableGTS;
-                }
-                context = $.extend(context, { childContacts: data.Data, showChildContacts: showChildContacts });
-                //console.log(context);
-                modal = modal || UIManager.loadModal(
+            if (activitytype != ActivityTypeEnum.REASSIGNLEAD) {
+                api.getLeadChildContacts({ idlead: idlead }, function (data) {
+                    var showChildContacts = false;
+                    if (data || data.Data) {
+                        showChildContacts = (data.Data.length > 0) && (activitytype == ActivityTypeEnum.EMAILSENT || activitytype == ActivityTypeEnum.CALLED) && config.enableGTS;
+                    }
+                    context = $.extend(context, { childContacts: data.Data, showChildContacts: showChildContacts });
+                    modal = UIManager.loadModal(
                         'modal-activity',
                         context,
                         { "activitytype": activitytype },
@@ -775,16 +715,25 @@ define(["mustache", "uimanager", "api", "config", "backbone"], function (Mustach
                                 var aData = result.Data;
                                 myTable.row(nRow).data(aData).draw();
                             });
-                        }).modal("show");
-            });
+                        }, true).modal("show");
+                });
+            }
 
         },
 
         processLead: function () {
             var myTable = $("#myLeads table").DataTable();
-            var modal = UIManager.getModal(
+            var modal = UIManager.loadModal(
                     'modal-lead',
-                    { "Name": "", "Email": "", "Phone": "", "Comments": "", "LastActive": getTodayDate(), "LeadStatus": api.getLeadStatus()[0].Value, "LeadType": api.getLeadType()[0].Value },
+                    { "title": "Add Lead", "leadstatus": api.getLeadStatus(), "leadtype": api.getLeadType() },
+                    { "Name": "",
+                        "Email": "",
+                        "Phone": "",
+                        "Comments": "",
+                        "LastActive": getTodayDate(),
+                        "LeadStatus": api.getLeadStatus()[0].Value,
+                        "LeadType": api.getLeadType()[0].Value
+                    },
                     function (formData, modalComplete) {
                         api.createLead(formData, function (result) {
                             modalComplete(result);

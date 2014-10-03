@@ -66,7 +66,7 @@
                     $('td:eq(2)', nRow).html('<div class="progress tip" title="' + aData.EmailOpened + ' Opened, ' + aData.EmailClicked + ' Clicked"><div class="progress-bar progress-blue" data-percent="' + openedratio + '" style="width: ' + openedratio + '%"></div><div class="progress-bar progress-orange" data-percent="' + clickedratio + '" style="width: ' + clickedratio + '%"></div></div><div class="stats-label">' + aData.EmailSent + ' Sent</div>');
                     console.log(openedratio);
                     console.log(clickedratio);
-                    
+
                     var status = aData.Active == "Y" ? "Active" : "Inactive";
                     $('td:eq(3)', nRow).html(status);
 
@@ -89,7 +89,7 @@
             var listingTable = $("#myListingSearch table").DataTable(listTableConfig);
             $("#myListingSearch .table-header").append('<div id="tableFilter" class="clearfix"><label>Search:</label><input type="text" /></div>');
             $(".campaign .table-header").append("<div id='activeStatus' class='clearfix'><label>Show Active Only:</label><input class='iButton-icons' type='checkbox' /></div>").addClass("clearfix");
-            this.initTools();
+            
             UIManager.formatView(this);
 
             //            var setupEditable = this.setupEditable;
@@ -221,7 +221,7 @@
             var listingTable = $("#myListingSearch table").DataTable(listTableConfig);
             $("#myListingSearch .table-header").append('<div id="tableFilter" class="clearfix"><label>Search:</label><input type="text" /></div>');
             $(".campaign .table-header").append("<div id='activeStatus' class='clearfix'><label>Show Active Only:</label><input class='iButton-icons' type='checkbox' /></div>").addClass("clearfix");
-            this.initTools();
+            
             UIManager.formatView(this);
 
             //            var setupEditable = this.setupEditable;
@@ -441,7 +441,7 @@
             var id = nRow.data("id");
             var defaults = nRow.data("filters");
             //console.log($("#spinner_" + id));
-            console.log(defaults);
+            
             (new filter("Campaign Filters", defaults, $("#spinner_" + id), $("<i class='icon-spinner icon-spin'></i>"))).showModal(function (selectedFilters) {
 
                 var formDataFilters = {};
@@ -486,23 +486,21 @@
         },
 
         addCampaign: function () {
-            var modal = UIManager.getModal(
+            api.getLeads({ "mode": 0 }, function(leads) {
+                var modal = UIManager.loadModal(
                     'modal-save-campaign',
+                     { "leads": leads, "title": "Add Campaign", showFilters: false },
                     { "idlead": "", "mode": "", "name": "" },
-                    function (formData, modalComplete) {
-                        api.addLeadCampaign($.extend({}, formData), function (result) {
+                    function(formData, modalComplete) {
+                        api.addLeadCampaign($.extend({ }, formData), function(result) {
                             modalComplete(result);
+                            
                             this.$("#myListingSearch table").DataTable().ajax.reload();
 
                         });
                     }
-            );
-            modal.modal("show");
-        },
-
-        initTools: function () {
-            api.getLeads({ "mode": 0 }, function (result) {
-                UIManager.loadModal('modal-save-campaign', { "leads": result, "title": "Add Campaign", showFilters: false });
+                );
+                modal.modal("show");
             });
         }
     });

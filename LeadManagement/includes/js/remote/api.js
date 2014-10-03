@@ -28,6 +28,7 @@ define(['config'], function (config) {
         apiRequest("/ajax/dealmanager.aspx", "UpdateDeal", params, callback);
     };
     api.getDeals = function (formData, callback) {
+
         var params = $.extend({}, formData);
         apiRequest("/ajax/dealmanager.aspx", "ViewAll", params, callback);
     };
@@ -286,11 +287,34 @@ define(['config'], function (config) {
     };
     api.getContacts = function (formData, callback) {
         var params = $.extend({}, formData);
-        apiRequest("/ajax/contacts.aspx", "ViewAll", params, callback);
+        var refresh = (typeof params.forcerefresh === "undefined") ? false : params.forcerefresh;
+        if (api.getViewCache("contacts") && !refresh) {
+            callback(api.getViewCache("contacts"));
+        }
+        else {
+            apiRequest("/ajax/contacts.aspx", "ViewAll", params, function (result) {
+                api.setViewCache("contacts", result);
+                callback(result);
+            });
+        }
     };
     api.getContactGroups = function (formData, callback) {
         var params = $.extend({}, formData);
-        apiRequest("/ajax/contacts.aspx", "ViewAllGroups", params, callback);
+        var refresh = (typeof params.forcerefresh === "undefined") ? false : params.forcerefresh;
+
+        if (api.getViewCache("contactGroups") && !refresh) {
+            console.log("getting from cache");
+            callback(api.getViewCache("contactGroups"));
+        }
+        else {
+            apiRequest("/ajax/contacts.aspx", "ViewAllGroups", params, function (result) {
+                console.log("setting result");
+                console.log(result);
+                api.setViewCache("contactGroups", result);
+                console.log("getting from server");
+                callback(result);
+            });
+        }
     };
     api.moveContactGroup = function (formData, callback) {
         var params = $.extend({}, formData);
@@ -353,7 +377,16 @@ define(['config'], function (config) {
     };
     api.getLeads = function (formData, callback) {
         var params = $.extend({ "mode": 1 }, formData);
-        apiRequest("/ajax/leads.aspx", "ViewAll", params, callback);
+        var refresh = (typeof params.forcerefresh === "undefined") ? false : params.forcerefresh;
+        if (api.getViewCache("leads" + params.mode) && !refresh) {
+            callback(api.getViewCache("leads" + params.mode));
+        }
+        else {
+            apiRequest("/ajax/leads.aspx", "ViewAll", params, function (result) {
+                api.setViewCache("leads" + params.mode, result);
+                callback(result);
+            });
+        }
     };
     api.getTags = function (callback) {
         apiRequest("/ajax/contacts.aspx", "GetTags", {}, callback);
@@ -440,8 +473,18 @@ define(['config'], function (config) {
             callback(cache.Agents);
         }
     };
-    api.getLeadRouting = function (callback) {
-        apiRequest("/ajax/leads.aspx", "GetLeadRouting", {}, callback);
+    api.getLeadRouting = function (formData, callback) {
+        var params = $.extend({}, formData);
+        var refresh = (typeof params.forcerefresh === "undefined") ? false : params.forcerefresh;
+        if (api.getViewCache("leadRouting") && !refresh) {
+            callback(api.getViewCache("leadRouting"));
+        }
+        else {
+            apiRequest("/ajax/leads.aspx", "GetLeadRouting", params, function (result) {
+                api.setViewCache("leadRouting", result);
+                callback(result);
+            });
+        }        
     };
     api.updateLeadRouting = function (formData, callback) {
         var params = $.extend({}, formData);
@@ -494,15 +537,24 @@ define(['config'], function (config) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/stats.aspx", "GetLeadCount", params, callback);
     };
-    
+
     api.getActivityCount = function (formData, callback) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/stats.aspx", "GetActivityCount", params, callback);
     };
-    
+
     //gts users only 
     api.getLaunchAllStatus = function (callback) {
-        apiRequest("/ajax/stats.aspx", "GetLaunchAllStatus", {}, callback);
+
+        if (api.getViewCache("launchAllStatus")) {
+            callback(api.getViewCache("launchAllStatus"));
+        }
+        else {
+            apiRequest("/ajax/stats.aspx", "GetLaunchAllStatus", {}, function (result) {
+                api.setViewCache("launchAllStatus", result);
+                callback(result);
+            });
+        }
     };
     api.getLaunchStatusById = function (formData, callback) {
         var params = $.extend({}, formData);

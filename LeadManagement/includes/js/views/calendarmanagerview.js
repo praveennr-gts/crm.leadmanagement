@@ -4,31 +4,8 @@
 
         initialize: function (options) {
             this.render(options);
-            //this.initTools();
+            
         },
-
-        initTools: function () {
-            var startDate = getTodayDate("yyyy-mm-dd");
-
-            api.getLeads({ "mode": 0 }, function (result) {
-                var modal = UIManager.loadModal('modal-add-event', { "leads": result });
-                modal.find(".btn[data-submittype='delete'], .btn[data-submittype='completed']").hide();
-
-                $(".form_datetime").datetimepicker({
-                    format: "m/d/yyyy",
-                    autoclose: true,
-                    startView: "month",
-                    minView: "month",
-                    maxView: "month",
-                    todayBtn: true,
-                    minuteStep: 15,
-                    startDate: startDate,
-                    pickerPosition: "bottom-left"
-                });
-            });
-
-        },
-
         render: function (options) {
             var editEvent = $.proxy(this.editEvent, this);
             var updateEvent = $.proxy(this.updateEvent, this);

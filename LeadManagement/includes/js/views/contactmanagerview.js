@@ -1,21 +1,18 @@
-﻿define(["mustache", "uimanager", "api", "mobile", "config", "modals/contact-editor", "backbone"], function (Mustache, UIManager, api, mobile, config, contactEditor) {
+﻿define(["mustache", "uimanager", "api", "mobile", "config", "modals/contact-manager", "backbone"], function (Mustache, UIManager, api, mobile, config, contactManager) {
     return Backbone.View.extend({
         el: "#mainContentView",
 
         initialize: function (options) {
             api.setViewCache("selectedContacts", []);
-            this.contactEditor = new contactEditor();
             this.render(options);
         },
 
         render: function (options) {
-
             if (options.isMobile) {
                 this.renderMobile(options);
             } else {
                 this.renderBrowser(options);
             }
-
             return this;
         },
 
@@ -42,8 +39,8 @@
             var initGroups = $.proxy(this.initGroups, this);
             var populateTags = $.proxy(this.populateTags, this);
 
-            UIManager.loadModal('modal-contactgroup', { "title": "Edit Groups" });
-            initGroups();
+            //UIManager.loadModal('modal-contactgroup', { "title": "Edit Groups" });
+            //initGroups();
 
             var oTable = this.$("#myContacts table").DataTable({
                 "autoWidth": false,
@@ -55,14 +52,13 @@
                 "pagingType": "full_numbers",
                 "dom": "<\"table-header\">t<\"table-footer\"ip>",
                 "ajax": function (data, callback) {
-                    api.getContacts({}, function (result) {
+                    api.getContacts({ forcerefresh: true }, function (result) {
                         if (result.Status) {
                             var tags = $.grep(result.Data.tags, function (s) { return $.trim(s).length != 0; });
                             api.setViewCache("tags", tags);
                             populateTags();
                             callback({ "data": result.Data.contacts });
                         }
-
                     });
                 },
                 "columns": [
@@ -222,76 +218,7 @@
             $("#myContacts").on("page", "table", function (eve, obj) {
                 clearContact(eve, obj);
             });
-            /* End of Filter & Move Groups */
 
-            /* Add & Delete Contact Fields */
-            $("body").on("click.addMode", ".btn-add", function () {
-                var form = $(this).closest(".form-group");
-                var template = "#tpl_" + $(this).data("field");
-                form.append(Mustache.render($(template).html(), {})).find(".uniform").uniform();
-                if (form.find(".extra").length > 0) form.find(".btn-delete").show();
-                if (form.hasClass("deleting")) {
-                    form.find(".icon-remove-sign").show().end().find(".edit").css("width", "90%");
-                }
-            });
-
-            $("body").on("click.deleteMode", ".btn-delete", function () {
-                var form = $(this).closest(".form-group");
-                if (!form.hasClass("deleting")) {
-                    $(this).removeClass("btn-red").addClass("btn-green").find("i").removeClass("icon-pencil").addClass("icon-ok");
-                    form.addClass("deleting").find(".icon-remove-sign").show().end().find(".edit").css("width", "90%");
-                } else {
-                    $(this).removeClass("btn-green").addClass("btn-red").find("i").removeClass("icon-ok").addClass("icon-pencil");
-                    form.removeClass("deleting").find(".icon-remove-sign").hide().end().find(".edit").css("width", "100%");
-                }
-            });
-
-            $("body").on("click.deleteCell", ".icon-remove-sign", function () {
-                var form = $(this).closest(".form-group");
-                if (form.find(".extra").length == 1)
-                    form.removeClass("deleting").find(".btn-delete").hide().removeClass("btn-green").addClass("btn-red").find("i").removeClass("icon-ok").addClass("icon-pencil");
-
-                $(this).closest(".extra").remove();
-            });
-            /* End of Add & Delete Contact Fields */
-
-            /* Add & Delete Group */
-            $("body").on("click.addGroup", "#addNewGroup", function () {
-                var group = $("#userDetails .name");
-                if (group.val() !== '') {
-                    var formData = $("#userDetails").serializeObject();
-                    api.addContactGroup(formData, function () {
-                        initGroups();
-                        group.val('');
-                    });
-                }
-            });
-
-            var deleted = false;
-            var reloadTable = function () {
-                if (deleted) {
-                    oTable.ajax.reload();
-                    deleted = false;
-                }
-            };
-
-            $("body").on("click.removeGroup", "#userDetails .icon-remove-sign", function () {
-                var id = $(this).closest(".btn").data("id");
-                var formData = { "IdContactGroup": id };
-                api.deleteContactGroup(formData, function () {
-                    initGroups();
-                    deleted = true;
-                });
-            });
-
-            $("body").on("click.refreshTable", "#closeGroup", function () {
-                reloadTable();
-            });
-
-            $("body").on("hide.bs.modal", ".modal[data-title='Edit Groups']", function () {
-                reloadTable();
-            });
-            /* End of Add & Delete Group */
         },
 
         renderMobile: function (options) {
@@ -299,8 +226,6 @@
             var data = $.extend({}, options, { showEditGroupButton: api.getUserType() == "Agent" ? false : true });
             this.$el.html(UIManager.getTemplate({ template: "contactmanager", data: data }));
             UIManager.formatView(this);
-
-            var initGroups = $.proxy(this.initGroups, this);
 
             var oTable = this.$("#myContacts table").DataTable({
                 "autoWidth": false,
@@ -313,7 +238,7 @@
                 "dom": "<\"table-header\">t<\"table-footer\"ip>",
                 "sAjaxSource": "",
                 "ajax": function (data, callback) {
-                    api.getContacts({}, function (result) {
+                    api.getContacts({ forcerefresh: true }, function (result) {
                         callback({ "data": result });
                     });
                 },
@@ -367,10 +292,7 @@
 
             $("#myContacts .table-header").addClass("clearfix");
 
-            UIManager.loadModal('modal-contactgroup', { "title": "Edit Groups" });
-            initGroups();
-
-
+            
             $("#tableFilter").on('keyup change', 'input', function () {
                 oTable.column(0).search(this.value).draw();
             });
@@ -396,80 +318,6 @@
                 }
             });
 
-            /* End of Filter Groups */
-
-            /* Add & Delete Contact Fields */
-            $("body").on("click.addMode", ".btn-add", function () {
-                var form = $(this).closest(".form-group");
-                var template = "#tpl_" + $(this).data("field");
-                form.append(Mustache.render($(template).html(), {})).find(".uniform").uniform();
-                if (form.find(".extra").length > 0) form.find(".btn-delete").show();
-                if (form.hasClass("deleting")) {
-                    form.find(".icon-remove-sign").show().end().find(".edit").css("width", "90%");
-                }
-                return false;
-            });
-
-            $("body").on("click.deleteMode", ".btn-delete", function () {
-                var form = $(this).closest(".form-group");
-                if (!form.hasClass("deleting")) {
-                    $(this).removeClass("btn-red").addClass("btn-green").find("i").removeClass("icon-pencil").addClass("icon-ok");
-                    form.addClass("deleting").find(".icon-remove-sign").show().end().find(".edit").css("width", "90%");
-                } else {
-                    $(this).removeClass("btn-green").addClass("btn-red").find("i").removeClass("icon-ok").addClass("icon-pencil");
-                    form.removeClass("deleting").find(".icon-remove-sign").hide().end().find(".edit").css("width", "100%");
-                }
-                return false;
-            });
-
-            $("body").on("click.deleteCell", ".icon-remove-sign", function () {
-                var form = $(this).closest(".form-group");
-                if (form.find(".extra").length == 1)
-                    form.removeClass("deleting").find(".btn-delete").hide().removeClass("btn-green").addClass("btn-red").find("i").removeClass("icon-ok").addClass("icon-pencil");
-
-                $(this).closest(".extra").remove();
-                return false;
-            });
-            /* End of Add & Delete Contact Fields */
-
-            /* Add & Delete Group */
-            $("body").on("click.addGroup", "#addNewGroup", function () {
-                var group = $("#userDetails .name");
-                if (group.val() !== '') {
-                    var formData = $("#userDetails").serializeObject();
-                    api.addContactGroup(formData, function (result) {
-                        initGroups();
-                        group.val('');
-                    });
-                }
-            });
-
-            var deleted = false;
-            var reloadTable = function () {
-                if (deleted) {
-                    oTable.ajax.reload();
-                    deleted = false;
-                }
-            };
-
-            $("body").on("click.removeGroup", "#userDetails .icon-remove-sign", function () {
-                var id = $(this).closest(".btn").data("id");
-                var formData = { "IdContactGroup": id };
-                api.deleteContactGroup(formData, function () {
-                    initGroups();
-                    deleted = true;
-                });
-                return false;
-            });
-
-            $("body").on("click.refreshTable", "#closeGroup", function () {
-                reloadTable();
-            });
-
-            $("body").on("hide.bs.modal", ".modal[data-title='Edit Groups']", function () {
-                reloadTable();
-            });
-            /* End of Add & Delete Group */
         },
 
         populateTags: function () {
@@ -486,8 +334,8 @@
         },
 
         navigateToDetail: function (e) {
-            var id = $(e.currentTarget).data("id");
 
+            var id = $(e.currentTarget).data("id");
             UIManager.navigateTo("ContactDetail", { id: id });
         },
 
@@ -543,67 +391,72 @@
         },
         convertContacts: function () {
             var myTable = $("#myContacts table").DataTable();
-            var modal = UIManager.getModal(
-                'modal-upload-contacts',
-                { IdContactGroup: 0, filename: "" },
-                function (formData, modalComplete) {
-                    var filedata = new FormData();
+            api.getContactGroups({}, function(data) {
+                
+                var modal = UIManager.loadModal('modal-upload-contacts',
+                    { "contactgroup": data },
+                    { IdContactGroup: 0, filename: "" },
+                    function(formData, modalComplete) {
+                        var filedata = new FormData();
 
-                    var files = $('input[type=file]')[0].files;
-                    $.each(files, function (key, value) {
-                        filedata.append(key, value);
-                    });
-                    api.uploadCSVContact(formData, filedata, function (data) {
-                        if (!data.Status) {
-                            if (data.Message == "ValidationError") {
-                                var errorlog = "* There were problems converting following lines";
-                                modal.find(".status").html(errorlog).css("color", "red").show();
-                                $.each(data.Data, function (ind, kvp) {
-                                    $("<div/>").html("Line:[" + kvp.Key + "] Data:" + kvp.Value).appendTo(modal.find(".status"));
-                                });
+                        var files = $('input[type=file]')[0].files;
+                        $.each(files, function(key, value) {
+                            filedata.append(key, value);
+                        });
+                        api.uploadCSVContact(formData, filedata, function(data) {
+                            if (!data.Status) {
+                                if (data.Message == "ValidationError") {
+                                    var errorlog = "* There were problems converting following lines";
+                                    modal.find(".status").html(errorlog).css("color", "red").show();
+                                    $.each(data.Data, function(ind, kvp) {
+                                        $("<div/>").html("Line:[" + kvp.Key + "] Data:" + kvp.Value).appendTo(modal.find(".status"));
+                                    });
+                                } else {
+                                    modalComplete(data);
+                                }
                             } else {
-                                modalComplete(data);
+                                
+                                $("<div/>").html(data.Data.count + " new contac(s) has been created").appendTo(modal.find(".status"));
+                                $("<div/>").html(data.Data.duplicates + " duplicates found.").appendTo(modal.find(".status"));
+                                modal.find(".status").css("color", "green").show();
+                                myTable.ajax.reload();
                             }
-                        } else {
-                            //modalComplete(data);
-                            console.log(data);
-                            $("<div/>").html(data.Data.count + " new contac(s) has been created").appendTo(modal.find(".status"));
-                            $("<div/>").html(data.Data.duplicates + " duplicates found.").appendTo(modal.find(".status"));
-                            modal.find(".status").css("color", "green").show();
-                            myTable.ajax.reload();
-                        }
 
-                    });
-                });
-            modal.find(".status").hide();
-            modal.modal("show");
+                        });
+                    },true);
 
-            modal.off(".contactUpload");
+                    if (!modal.loaded) {
+                        modal.on("change.contactUpload", "input[type='file']", function (e) {
 
-            modal.on("change.contactUpload", "input[type='file']", function (e) {
-
-                var types = ['application/vnd.ms-excel', 'text/csv'];
-                $.each(e.target.files, function (key, value) {
-                    console.log(value.type);
-                    if ($.inArray(value.type, types) == -1) {
-                        modal.find(".error").html("* Only text/csv files are allowed").show();
-                        $("input[type = 'file']").val("");
-                        $.uniform.update();
-                    } else {
-                        modal.find(".error").hide();
+                            var types = ['application/vnd.ms-excel', 'text/csv'];
+                            $.each(e.target.files, function (key, value) {
+                                console.log(value.type);
+                                if ($.inArray(value.type, types) == -1) {
+                                    modal.find(".error").html("* Only text/csv files are allowed").show();
+                                    $("input[type = 'file']").val("");
+                                    $.uniform.update();
+                                } else {
+                                    modal.find(".error").hide();
+                                }
+                            });
+                        });
                     }
-                });
+
+                modal.find(".status").hide();
+                modal.modal("show");
+
             });
 
         },
         addContact: function () {
             var callback = function () {
                 $("#myContacts table").DataTable().ajax.reload();
-            }
-            this.contactEditor.showAddContactEditor({ idParentContact: 0, callback: callback });
+            };
+            contactManager.showAddContactEditor({ idParentContact: 0 }, callback);
         },
         editContact: function (e) {
             var populateTags = $.proxy(this.populateTags, this);
+
             var callback = function (formData, response) {
                 var aData = response.Data;
                 //i need to find the row by id cause that is what im passing
@@ -617,7 +470,8 @@
                 populateTags();
                 $("#myContacts table").DataTable().row(nRow).data(aData).draw();
             };
-            this.contactEditor.showEditContactEditor({ IdContact: $(e.currentTarget).data("id"), callback: callback });
+
+            contactManager.showEditContactEditor($(e.currentTarget).data("id"), callback);
 
         },
 
@@ -630,12 +484,9 @@
             $("#contactType").append(r).find(".title").hide();
         },
 
-        initGroups: function () {
-            api.getContactGroups({}, function (data) {
-                $(".modal[data-type='contact']").remove();
-                console.log(data);
-                UIManager.loadModal('modal-contact', { "title": "Add Contact", "contactgroup": data });
-                UIManager.loadModal('modal-upload-contacts', { "contactgroup": data });
+        initGroups: function (forcerefresh) {
+            forcerefresh = (typeof forcerefresh === "undefined") ? false : forcerefresh;
+            api.getContactGroups({ forcerefresh: forcerefresh }, function (data) {
                 $("#contactGroups").find(".btn-group").empty();
                 $("#moveGroup").find(".btn-group").empty();
                 $("#userDetails").find(".groups").empty();
@@ -657,14 +508,56 @@
                     t += '<div class="btn btn-default" data-id="' + ele.Key + '">' + ele.Value + removeicon + '</div>';
                 });
 
-                $("#contactGroups").append(r).find(".title").hide();
-                $("#moveGroup").append(s);
-                $("#userDetails").find(".groups").append(t);
+                $("#contactGroups").append(r).find(".title").hide(); //group dropdown
+                $("#moveGroup").append(s); //move group drop down
+                $("#userDetails").find(".groups").append(t); //modal
             });
         },
 
         processContactGroup: function () {
-            var modal = UIManager.getModal('modal-contactgroup', { "Name": "" });
+            var deleted = false;
+            var oTable = this.$("#myContacts table").DataTable();
+
+            var reloadTable = function () {
+                if (deleted) {
+                    oTable.ajax.reload();
+                    deleted = false;
+                }
+            };
+            var initGroups = $.proxy(this.initGroups, this);
+
+            var modal = UIManager.loadModal('modal-contactgroup', { "title": "Edit Groups" }, { "Name": "" });
+            this.initGroups(false);
+
+            if (!modal.loaded) {
+
+                modal.on("click.addGroup", "#addNewGroup", function () {
+                    var group = $("#userDetails .name");
+                    if (group.val() !== '') {
+                        var formData = $("#userDetails").serializeObject();
+                        api.addContactGroup(formData, function () {
+                            initGroups(true);
+                            group.val('');
+                        });
+                    }
+                });
+                $("body").on("click.removeGroup", "#userDetails .icon-remove-sign", function () {
+                    var id = $(this).closest(".btn").data("id");
+                    var formData = { "IdContactGroup": id };
+                    api.deleteContactGroup(formData, function () {
+                        initGroups(true);
+                        deleted = true;
+                    });
+                });
+
+                $("body").on("click.refreshTable", "#closeGroup", function () {
+                    reloadTable();
+                });
+
+                $("body").on("hide.bs.modal", ".modal[data-title='Edit Groups']", function () {
+                    reloadTable();
+                });
+            }
             modal.modal("show");
         },
 

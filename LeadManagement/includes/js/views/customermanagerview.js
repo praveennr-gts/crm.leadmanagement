@@ -1,4 +1,4 @@
-﻿define([ "uimanager", "api", "mobile", "backbone"], function (UIManager, api, mobile) {
+﻿define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mobile) {
 
     function loadRowData(nRow, aData) {
         //TODO: Refactor Into NavigateManager
@@ -40,8 +40,6 @@
 
         renderBrowser: function (options) {
 
-            this.initLeadAction();
-
             this.$el.html(UIManager.getTemplate({ template: "customermanager", data: options }));
             UIManager.formatView(this);
 
@@ -55,7 +53,7 @@
                 "pagingType": "full_numbers",
                 "dom": "<\"table-header\">t<\"table-footer\"ip>",
                 "ajax": function (data, callback) {
-                    api.getLeads({mode:2}, function (result) {
+                    api.getLeads({ mode: 2, forcerefresh: true }, function (result) {
                         callback({ "data": result });
                     });
                 },
@@ -130,7 +128,7 @@
 
             var onResize = function () { UIManager.resizeTables(oTable, [3, 4, 5]); };
             $(window).bind("resize", onResize);
-            
+
 
         },
 
@@ -149,7 +147,7 @@
                 "pagingType": "full_numbers",
                 "dom": "<\"table-header\">t<\"table-footer\"ip>",
                 "ajax": function (data, callback, settings) {
-                    api.getLeads({mode:2}, function (result) {
+                    api.getLeads({ mode: 2, forcerefresh: true }, function (result) {
                         callback({ "data": result });
                     });
                 },
@@ -170,8 +168,7 @@
                     $("#lbl_count").html(display.length);
                 }
             });
-            UIManager.loadModal('modal-lead', { "title": "Add Customer", "leadstatus": api.getLeadStatus(2), "leadtype":api.getLeadType() });
-
+           
             $("#myLeads .table-header").append('<div id="tableFilter" class="clearfix"><label>Search:</label><input type="text" /></div>');
             $("#myLeads .table-header").append('<div id="leadStatus" class="clearfix"><label>Status:</label></div>').addClass("clearfix");
             $("#leadStatus").append(this.loadSelect()).find(".title").hide();
@@ -253,12 +250,6 @@
             var id = $(e.currentTarget).data("id");
             UIManager.navigateTo("CustomerDetail", { id: id });
         },
-        initLeadAction: function () {
-            api.getAgents(function (agents) {
-                UIManager.loadModal('modal-reassign', { "title": "Reassign Leads", "agents": agents });
-            });
-            UIManager.loadModal('modal-lead', { "title": "Add Customer", "leadstatus": api.getLeadStatus(2), "leadtype": api.getLeadType() });
-        },
 
         makeCall: function (e) {
             var phone = $(e.currentTarget).data("phone");
@@ -288,62 +279,68 @@
             switch (activitytype) {
 
                 case ActivityTypeEnum.REASSIGNLEAD:
-                    modal = UIManager.getModal(
-                        "modal-reassign",
-                        { "idagent": idagent, Comments: "" },
-                        function (formData, modalComplete) {
-                            api.reassignLead(idlead, formData, function (result) {
-                                modalComplete(result);
+                    api.getAgents(function (agents) {
+                        modal = UIManager.loadModal(
+                            "modal-reassign",
+                            { "title": "Reassign Leads", "agents": agents },
+                            { "idagent": idagent, Comments: "" },
+                            function (formData, modalComplete) {
+                                api.reassignLead(idlead, formData, function (result) {
+                                    modalComplete(result);
 
-                                var aData = result.Data;
-                                myTable.row(nRow).data(aData).draw();
-                                //loadRowData(nRow, aData);
-                            });
-                        }).modal("show");
+                                    var aData = result.Data;
+                                    myTable.row(nRow).data(aData).draw();
+                                    //loadRowData(nRow, aData);
+                                });
+                            }).modal("show");
+                    });
                     break;
                 case ActivityTypeEnum.ADDNOTE:
                     context = { title: 'Add Notes', commentsLabel: "Notes", showActivityTypeDropdown: false };
                     break;
                 default:
-                    context = { title: 'Add Activity', 
-                            commentsLabel: "Comments", 
-                            showActivityTypeDropdown : { ActivityTypeList: api.getActivityType().filter(function (activity) {
-                                return (activity.Value != ActivityTypeEnum.REASSIGNLEAD &&
+                    context = { title: 'Add Activity',
+                        commentsLabel: "Comments",
+                        showActivityTypeDropdown: { ActivityTypeList: api.getActivityType().filter(function (activity) {
+                            return (activity.Value != ActivityTypeEnum.REASSIGNLEAD &&
                                     activity.Value != ActivityTypeEnum.ADDNOTE &&
                                     activity.Value != ActivityTypeEnum.STATUSCHANGED &&
                                     activity.Value < 1000);
-                                })
-                            }
+                        })
+                        }
                     };
                     break;
             }
-            api.getLeadChildContacts({ idlead: idlead }, function (data) {
-                var showChildContacts = false;
-                if (data || data.Data) {
-                    showChildContacts = (data.Data.length > 0) && (activitytype == ActivityTypeEnum.EMAILSENT && activitytype == ActivityTypeEnum.CALLED) && config.enableGTS;
-                }
-                context = $.extend(context, { childContacts: data.Data, showChildContacts: showChildContacts });
-                //console.log(context);
-                modal = modal || UIManager.loadModal(
+            if (activitytype != ActivityTypeEnum.REASSIGNLEAD) {
+                api.getLeadChildContacts({ idlead: idlead }, function(data) {
+                    var showChildContacts = false;
+                    if (data || data.Data) {
+                        showChildContacts = (data.Data.length > 0) && (activitytype == ActivityTypeEnum.EMAILSENT && activitytype == ActivityTypeEnum.CALLED) && config.enableGTS;
+                    }
+                    context = $.extend(context, { childContacts: data.Data, showChildContacts: showChildContacts });
+                    //console.log(context);
+                    modal = UIManager.loadModal(
                         'modal-activity',
                         context,
                         { "activitytype": activitytype },
-                        function (formData, modalComplete) {
-                            api.addLeadActivity(idlead, idagent, formData, function (result) {
+                        function(formData, modalComplete) {
+                            api.addLeadActivity(idlead, idagent, formData, function(result) {
                                 modalComplete(result);
                                 var aData = result.Data;
                                 myTable.row(nRow).data(aData).draw();
                                 //loadRowData(nRow, aData);
                             });
                         }).modal("show");
-            });
+                });
+            }
 
         },
 
         processLead: function () {
             var myTable = $("#myLeads table").dataTable();
-            var modal = UIManager.getModal(
+            var modal = UIManager.loadModal(
                     'modal-lead',
+                    { "title": "Add Customer", "leadstatus": api.getLeadStatus(2), "leadtype": api.getLeadType() },
                     { "Name": "", "Email": "", "Phone": "", "Comments": "", "LastActive": getTodayDate(), "LeadStatus": api.getLeadStatus(2)[0].Value, "LeadType": api.getLeadType()[0].Value },
                     function (formData, modalComplete) {
                         api.createLead(formData, function (result) {
@@ -351,7 +348,6 @@
                             var aData = result.Data;
                             myTable.fnAddData(aData);
                             $(".box-header .box-toolbar .label-green").html(parseInt($(".box-header .box-toolbar .label-green").html()) + 1);
-                            getLatestLeadCounts();
                         });
                     });
 

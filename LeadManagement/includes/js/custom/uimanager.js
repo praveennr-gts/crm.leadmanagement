@@ -44,7 +44,7 @@
                 {},
                 { comments: "" },
                 function (formData, modalComplete) {
-                    var filedata = new FormData(); 
+                    var filedata = new FormData();
 
                     var files = $('input[type=file]')[0].files;
                     $.each(files, function (key, value) {
@@ -180,7 +180,7 @@
             var url = "/" + view;
 
             if ("id" in params)
-                url = "/" + view + "/" + params.id;                
+                url = "/" + view + "/" + params.id;
             else if ("status" in params)
                 url = "/" + view + "#" + params.status;
 
@@ -226,6 +226,7 @@
         //TODO: should we remove validation once we reopen ?
 
         var modal = modals[name];
+       
         if (modal) {
             modal.find(".btn-once").off();
             setupModal(modal, defaults, callback);
@@ -235,12 +236,21 @@
     };
 
     // Load modal from template
-    UIManager.loadModal = function (name, context, defaults, callback) {
+    var counter = 1;
+    UIManager.loadModal = function (name, context, defaults, callback, reload) {
+
+        reload = (typeof reload === "undefined") ? false : reload;
+        if (name in modals)
+            if (reload)
+                modals[name].remove();
+            else {
+                var tmp = UIManager.getModal(name, defaults, callback);
+                tmp.loaded = true;
+                return tmp;
+            }
+
         var modalHtml = getTemplateAjax({ template: name, data: context, path: "modals/" });
         var modal = $(modalHtml);
-
-        if (name in modals)
-            modals[name].remove();
 
         modals[name] = modal;
         $("body").append(modal);
@@ -252,11 +262,23 @@
             radioClass: 'iradio_flat-aero'
         });
         modal.find(".tagsInput").tagsInput();
-        
+
+        modal.find(".form_datetime").datetimepicker({
+            format: "m/d/yyyy",
+            autoclose: true,
+            startView: "month",
+            minView: "month",
+            maxView: "month",
+            todayBtn: true,
+            minuteStep: 15,
+            startDate: getTodayDate("yyyy-mm-dd"),
+            pickerPosition: "bottom-left"
+        });
+
         modal.find("form").on("submit", function () {
             return false;
         });
-
+        
         setupModal(modal, defaults, callback);
 
         return modal;
@@ -275,14 +297,14 @@
         modal.find(".btn-group .btn input[type='radio']").prop("checked", false);
         modal.find(".icheck").iCheck('uncheck');
         modal.find(".btn-group .btn.active").removeClass("active");
-        
+
         if (defaults) {
             modal.deserializeJSON(defaults);
             //hide validation on the form
             modal.find(".chzn-select").trigger("change");
             modal.find(".icheck").iCheck('update');
             modal.find(".btn-group .btn input[type='radio']:checked").closest('.btn').addClass("active");
-            
+
             modal.find(".tagsInput").each(function (index, value) {
                 $(this).importTags(defaults[value.name]);
             });
@@ -304,9 +326,7 @@
             });
 
             modal.on("click.modalManager", ".btn-submit", function () {
-                if (form.validationEngine("validate")) {
-                    //TODO: Brian if data-submittype attribute is not defined the value is undefined
-                    //should we add something else - empty string maybe?
+               if (form.validationEngine("validate")) {
                     var submittype = $(this).data("submittype");
                     var data = $.extend({}, { submittype: submittype }, form.serializeObject());
                     callback(data, function (result, showPrompt) {

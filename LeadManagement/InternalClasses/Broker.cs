@@ -66,8 +66,8 @@ namespace Gabriels.CRM.LeadManagement
         {
             Lead lead = LeadController.GetBrokerLead(IdLead, this.IdAccount);
             AgentInfo agentInfo = LeadManagementHelper.AgentLookupById(this.Agents, lead.IdAgent);
-
-            lead.AgentName = agentInfo.AgentName;
+            
+            lead.AgentName = String.IsNullOrEmpty(agentInfo.AgentName) ? "[unassigned]" : agentInfo.AgentName;
             return lead;
         }
         protected override List<AgentInfo> GetAgents()
