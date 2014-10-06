@@ -20,7 +20,7 @@
             </div>
       
             <div class="breadcrumb-button">
-                <a class="nav-link" data-ref="leadmanager"><span class="breadcrumb-label"><i class="icon-globe"></i> Customers</span></a>
+                <a class="nav-link" data-ref="leadmanager"><span class="breadcrumb-label"><i class="icon-user"></i> Leads</span></a>
                 <span class="breadcrumb-arrow"><span></span></span>
             </div>
 
@@ -37,7 +37,7 @@
 
 <div class="container">
     <div class="row">
-        <div id="toolBar" class="col-md-11 action-nav-normal action-nav-line">
+        <div id="toolBar" class="col-md-12 action-nav-normal action-nav-line">
             <div class="row action-nav-row">
                 <div class="col-sm-2 action-nav-button show-mobile">
                     <a href="javascript:void(0);" id="btn_call" data-type='30'>
@@ -65,23 +65,9 @@
                         <span>Log Activity</span>
                     </a>
                     <span class="triangle-button orange"><i class="icon-table"></i></span>
-                </div>
-          
-                <div class="col-sm-2 action-nav-button show-browser">
-                    <a href="javascript:void(0);" class="activity" data-type='1'>
-                        <span>Reassign</span>
-                    </a>
-                    <span class="triangle-button blue"><i class="icon-hand-right"></i></span>
-                </div>
-          
-                <div class="col-sm-2 action-nav-button">
-                    <a href="javascript:void(0);" class="activity" data-type='30'>
-                        <span>Add Note</span>
-                    </a>
-                    <span class="triangle-button green"><i class="icon-plus-sign"></i></span>
-                </div>
-				
-				<div class="col-sm-2 action-nav-button ">
+                </div>          
+                
+                <div class="col-sm-2 action-nav-button ">
                     <a href="javascript:void(0);" id="btn_drip">                      
                         <span>Drip Email</span>
                     </a>
@@ -89,7 +75,29 @@
                 </div>
 
                 <div class="col-sm-2 action-nav-button">
-                    <a href="javascript:void(0);" id="btn_delete" data-type='40'>
+                    <a href="javascript:void(0);" id="btn_addEvent">
+                        <span>Add Event</span>
+                    </a>
+                    <span class="triangle-button green"><i class="icon-plus-sign"></i></span>
+                </div>
+                <div class="col-sm-2 action-nav-button">
+                    <div class="dropdown-toggle" data-toggle="dropdown">
+                        <a href="javascript:void(0);">
+                            <span>More</span>
+                        </a>
+                        <span class="triangle-button grey"><i class="icon-link"></i></span>
+                    </div>
+                    <div class="dropdown-menu"> 
+                        <div class="arrow"></div>
+                        <ul>
+                            <li class="show-browser"><a href="javascript:void(0);" class="activity" data-type='1'><i class="icon-hand-right"></i>Reassgin</a></li>
+                            <li><a href="javascript:void(0);" class="activity" data-type='30'><i class="icon-plus-sign"></i>Add Note</a></li>
+                            <li><a href="javascript:void(0);" id="btn_delete" data-type='40'><i class="icon-remove-sign"></i>Delete Lead</a></li>
+                        </ul>
+                    </div>
+                </div>
+                 <div class="col-sm-2 action-nav-button">
+                    <a href="javascript:void(0);" id="A1" data-type='40'>
                         <span>Delete </span>
                     </a>
                     <span class="triangle-button grey"><i class="icon-remove-sign"></i></span>
@@ -101,8 +109,6 @@
                     </a>
                     <span class="triangle-button green"><i class="icon-money"></i></span>
                 </div>
-                
-            </div>
         </div>
     </div>
 </div>
@@ -116,8 +122,10 @@
                     <ul class="box-toolbar">
                         <li><button class="tip btn btn-blue btn-status" title="Edit"><i class="icon-pencil"></i></button></li>
                     </ul>                   
-			    </div>                
-				<div class="box-content padded clearfix">
+                </div>
+                <div id="countDown"></div> 
+                <div id="status"></div>              
+                <div class="box-content padded clearfix">
                     <ul id="colorLegend">
                         <li><span class="palette pal-1"></span>Contract Signed</li>
                         <li><span class="palette pal-2"></span>Questionnaire Receipt</li>
@@ -133,8 +141,9 @@
         <div class="col-md-7" id="Docs"></div>
     </div>
 </div>
+    <div id="dataLead"></div><!--end container-->
+</div>
 
-<div class="container" id="dataLead"></div><!--end container-->
 
 
 {{=<% %>=}}
@@ -186,3 +195,5 @@
     </div>
 </script>
 <%={{ }}=%>
+
+

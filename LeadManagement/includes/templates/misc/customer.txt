@@ -4,37 +4,61 @@
         <span class="title">Customer Details</span>
     </div>
     <div class="box-content">
-       
         <div id="detailLead">
-           
             <table cellpadding="0" cellspacing="0" border="0" class="dataTable">
+                <thead><div class="arrow arrow-down"></div></thead>
                 <tbody>
                     <tr>
-                        <td><div>Name</div></td>
+                        <td class="blue"><div>Name</div></td>
                         <td><div>{{Name}}</div></td>
-                    </tr>
-                    <tr>
-                        <td><div>Email</div></td>
+                        <td class="blue"><div>Email</div></td>
                         <td><div>{{Email}}</div></td>
                     </tr>
                     <tr>
-                        <td><div>Phone</div></td>
+                        <td class="blue"><div>Phone</div></td>
                         <td><div>{{PhoneDisplay}}</div></td>
-                    </tr>
-                    <tr>
-                        <td><div>Last Active</div></td>
+                        <td class="blue"><div>Last Active</div></td>
                         <td><div>{{LastActive}}</div></td>
                     </tr>
                     <tr>
-                        <td><div>Status</div></td>
+                        <td class="blue"><div>Status</div></td>
                         <td><div>{{LeadStatus}}</div></td>
-                    </tr>
-                    <tr>
-                        <td><div>Type</div></td>
+                        <td class="blue"><div class="bold">Lead Type</div></td>
                         <td><div>{{LeadType}}</div></td>
+                    </tr>
+
+					{{#enableGTS}}
+                    <tr>
+                        <td class="blue"><div>URL</div></td>
+                        <td><div><a href="{{URL}}" target="_blank"><i class="icon-link"></i></a></div></td>                         
+                        <td class="blue"><div class="bold">Location</div></td>
+                        <td><div>{{Location}}</div></td>
+                    </tr>
+					{{/enableGTS}}
+
+                    <tr>
+                        <td class="blue"><div>Agent Assigned</div></td>
+                        <td><div>{{#AgentName}}{{AgentName}}{{/AgentName}}{{^AgentName}}[unassigned]{{/AgentName}}</div></td>                        
                     </tr>
                 </tbody>
             </table>
+            <div id="extraInfo" class="clearfix">
+                {{#ExtraInfoOther}}
+                    <p><span class="other">{{othername}}:</span>{{othervalue}}</p>
+                {{/ExtraInfoOther}}
+				{{#ExtraInfoAddresses}}
+                <p><span class="other">Address:</span>{{address1}}, {{#address2}}{{address2}},{{/address2}}{{city}}, {{state}}, {{zip}}
+                </p>
+                {{/ExtraInfoAddresses}}
+                {{#ExtraInfoPhones}}
+					<p><span class="other">{{#ptDisplay}}{{phonetype}}{{/ptDisplay}}:</span>{{phonenumber}}</p>
+                {{/ExtraInfoPhones}}
+				{{#ExtraInfoEmails}}
+								<p><span class="other">Email:</span>{{email}}</p>
+                {{/ExtraInfoEmails}}
+				<button class="btn btn-sm btn-blue" id="btn_edit_contact" data-id="{{IdContact}}">Edit Contact</button> 
+                <button class="btn btn-sm btn-blue extra-info " data-id="{{IdContact}}">Contact Detail</button>
+            </div>
         </div>
     </div>
 </div>
@@ -64,7 +88,7 @@
 					<tbody>
 						{{#ChildContacts}}
 						<tr class="datarow">
-							<td><div>{{Name}}</div></td>                                           
+							<td><div><a href="javascript:void(0);" class="toContactDetail" data-id="{{IdContact}}">{{Name}}</a></div></td>                                           
 							<td><div>{{Email}}</div></td>
 							<td><div>{{Phone}}</div></td>
 						</tr>
@@ -76,13 +100,52 @@
 	</div>
 {{/allowChildContactsPerAccount}}  
 
+{{#showCalendarEvents}}
+<div class="box">
+    <div class="box-header">
+        <span class="title">Calendar Events</span>
+		<ul class="box-toolbar clearfix">
+           <li><span class="label label-green">{{CalendarEventsCount}}</span></li>
+		</ul>
+    </div>
+    <div class="box-content">
+       <div id="calendarEvents">
+            <table class="dataTable table-normal">
+                <thead>
+                    <tr>
+                        <th><div>Date</div></th>                                           
+                        <th><div>Title</div></th>
+                        <th><div>Description</div></th>
+                        <th><div>Status</div></th>
+						<th width="50"><div>Action</div></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{#CalendarEvents}}
+                    <tr class="datarow" data-id="{{IdCalendarEvent}}">
+                        <td><div>{{StartDate}}</div></td>                                           
+                        <td><div>{{Title}}</div></td>
+						<td><div>{{Description}}</div></td>
+                        <td><div>{{#displayEventStatus}}{{IdEventStatus}}{{/displayEventStatus}}</div></td>
+						<td><div><button class="tip btn btn-blue edit-event" data-original-title="Edit Event"><i class="icon-edit"></i></button></div></td>
+                    </tr>
+                    {{/CalendarEvents}}
+                </tbody>
+            </table>    
+        </div>
+    </div>  
+</div>
+{{/showCalendarEvents}}
+
+
 <!--Activity History -->
 <div class="box">
     <div class="box-header">
         <span class="title">Activity History</span>
 		<ul class="box-toolbar clearfix">
-            <li><input class='iButton-icons' type='checkbox' /></li>
 		    <li><span class="label label-green">{{ActivityCount}}</span></li>
+            <li style="width:1px; background-color: #cecece;padding: 0;">&nbsp;</li>
+            <li class="toolbar-link"><input class='iButton-icons' type='checkbox' /></li>
 		</ul>
     </div>
     <div class="box-content">
@@ -108,7 +171,7 @@
                     {{#ActivitiesFiltered}}
                     <tr class="datarow">
                         <td><div>{{DisplayType}}</div></td>                                           
-                        <td><div>{{DateCreated}}</div></td>
+                        <td><div class="status">{{DateCreated}}{{#ValidationStatus}}<span class="label label-blue">{{ValidationStatus}}</span>{{/ValidationStatus}}</div></td>
                         <td><div>{{#wrapped}}{{Comments}}{{/wrapped}}</div></td>
                     </tr>
                     {{/ActivitiesFiltered}}
@@ -226,23 +289,21 @@
                     <thead>
                         <tr>
                             <th><div>Contacted Listings</div></th>
-                            <th><div>Address</div></th>
+                            <th><div>Listing Info</div></th>
                             <th><div>Message</div></th>
                         </tr>
                     </thead>
                     <tbody>
                         {{#ContactListings}}
                             <tr>
-                                <td style="text-align:center;">
-                                  {{#PropertyThumbnail}}
-                                    <img src="http://gimagesr.gabriels.net/RENO/ImageReader.aspx?IDListing=CRM&Option=O&ImageUrl={{PropertyThumbnail}}" class="thumb" />
-                                  {{/PropertyThumbnail}}
-                                  {{^PropertyThumbnail}}
-                                  <div class="no-image"><i class="icon-picture icon-4x"></i></div>
-                                  {{/PropertyThumbnail}}
-                                </td>
-                                <td><div><a href="{{SEOUrl}}" target="_blank" style="color:#1c66c7; text-decoration:underline;">{{Title}}</a></div></td>
-                                <td><div style="word-wrap:break-word;">{{{Message}}}</div></td>
+                                <td><div><span class="label label-{{Channel}}">{{Channel}}</span></div></td>
+								{{#SEOUrl}}
+								<td><div><a href="{{SEOUrl}}">{{Title}}</a></div></td>
+								{{/SEOUrl}}
+								{{^SEOUrl}}
+								 <td><div>{{Title}}</div></td>
+                                {{/SEOUrl}} 
+								<td><div style="word-wrap:break-word;">{{{Message}}}</div></td>                               
                             </tr>
                       {{/ContactListings}}
                       {{^ContactListings}}
@@ -256,27 +317,22 @@
                 <table class="dataTable table-normal" style="table-layout:fixed;">
                     <thead>
                         <tr>
-                            <th colspan="3"><div>Contacted Listings</div></th>
+                            <th><div>Contacted Listings</div></th>
                         </tr>
                     </thead>
                     <tbody>
                     {{#ContactListings}}
                         <tr>
-                            <td colspan="3" style="padding:10px;">
-                                {{#Title}}
-                                <div style="color:#5F7D8F; height:19px;">
-                                    <a href="{{SEOUrl}}" target="_blank" style="color:#5F7D8F; font-weight:600">{{Title}}</a>                                                  </div>
-                                {{/Title}}
-                                <div style="width:78px; text-align:center; margin-top:5px; float:left; margin-right:8px;">
-                                    {{#PropertyThumbnail}}
-                                        <img src="http://gimagesr.gabriels.net/RENO/ImageReader.aspx?IDListing=CRM&Option=O&ImageUrl={{PropertyThumbnail}}" class="thumb" />
-                                    {{/PropertyThumbnail}}
-                                    {{^PropertyThumbnail}}
-                                        <div class="no-image"><i class="icon-picture icon-4x"></i></div>
-                                    {{/PropertyThumbnail}}
-                                </div>
+                            <td>
+                                <div><span class="label label-{{Channel}}">{{Channel}}</span></div>
+                                {{#SEOUrl}}
+                                <div><a href="{{SEOUrl}}">{{Title}}</a></div>
+                                {{/SEOUrl}}
+                                {{^SEOUrl}}
+                                <div>{{Title}}</div>
+                                {{/SEOUrl}}                                
                                 <div style="word-wrap:break-word; margin-top:5px;">{{Message}}</div>
-                            </td>
+                            </td>   
                         </tr>
                     {{/ContactListings}}
                     {{^ContactListings}}
@@ -316,7 +372,7 @@
                       <tr><td>No record.</td></tr>
                       {{/SavedListings}}
                     </tbody>
-            </table> 
+            </table>    
             {{/isMobile}}
             {{#isMobile}}
             <table class="dataTable table-normal">
@@ -345,7 +401,7 @@
                     {{/SavedListings}}
                     </tbody>
             </table>    
-            {{/isMobile}}   
+            {{/isMobile}}
         </div>
       </div>
 
@@ -406,7 +462,7 @@
                     {{/SavedSearches}}
                 </tbody>
             </table>  
-            {{/isMobile}} 
+            {{/isMobile}}
         </div>
       </div>
       {{/enableGTS}}
