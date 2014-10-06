@@ -278,7 +278,7 @@ namespace LeadManagement.Includes.ajax
                            AgentInfo agentInfo =
                                      LeadManagementHelper.AgentLookupById(curLoginUser.Agents, ActionParameters.GetString("idagent"));
 
-                           SendNotificationEmail(lead, agentInfo, comments);
+                           SendNotificationEmail(lead, agentInfo, comments, curLoginUser.Name);
 
                         }
                         returnValue = LeadManagementHelper.Serialize(actionResult);
@@ -452,7 +452,7 @@ namespace LeadManagement.Includes.ajax
             Response.Write(returnValue);
         }
 
-        private void SendNotificationEmail(Lead Lead, AgentInfo Agent, string Comments)
+        private void SendNotificationEmail(Lead Lead, AgentInfo Agent, string Comments, string NameFrom)
         {
             Dictionary<string, object> renderData = new Dictionary<string, object>
                                                         {
@@ -472,12 +472,14 @@ namespace LeadManagement.Includes.ajax
             try
             {
                     SmtpClient smtpClient = MailUtility.GetSmtpClient(BaseConfiguration.SmtpPort, BaseConfiguration.SmtpHost);
-                    MailMessage mailMessage = MailUtility.GetMailMessage("leadmanagement@gabriels.net", 
+
+            MailMessage mailMessage = MailUtility.GetMailMessage("leadmanagement@gabriels.net", 
                         Agent.Email, 
                         BaseConfiguration.SmtpSenderEmail, 
                         dbtemplate.Subject, 
                         message,
                         Agent.AgentName,
+                        DisplayNameFrom: NameFrom,
                         LocalTestEmail: BaseConfiguration.LocalTestEmail, 
                         BCC: dbtemplate.DefaultBCC, 
                         CC: dbtemplate.DefaultCC);
