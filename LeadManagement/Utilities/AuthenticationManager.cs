@@ -179,7 +179,7 @@ namespace Gabriels.CRM.LeadManagement
             List<Dictionary<string, string>> foundAgents = EndecaUtility.GetRecordsBySearchTerm(username ,"SI_AgentName", RecordType.Agent,
                                                     new List<string>
                                                      {
-                                                         "IdClient, IdListing, Aget1Email, Agent1Email2, Agent1Name, Agent1NameLast"
+                                                         "IdClient, IdListing, Agent1Email, Agent1Email2, Agent1Name, Agent1NameLast"
                                                      });
             //IF NOT FOUND IN ENDECA
             if(foundAgents.Count == 0) return new KeyValuePair<bool, string>(false, "User not found");
