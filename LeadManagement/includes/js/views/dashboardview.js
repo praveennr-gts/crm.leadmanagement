@@ -1,4 +1,4 @@
-define(["uimanager", "api", "config", "backbone"], function (UIManager, api, config) {
+define(["uimanager", "api", "config", "backbone", "goog!visualization,1,packages:[corechart]"], function (UIManager, api, config) {
     return Backbone.View.extend({
         el: "#mainContentView",
 
@@ -7,14 +7,46 @@ define(["uimanager", "api", "config", "backbone"], function (UIManager, api, con
             api.setViewCache("selectedAgent", null);
             api.setViewCache("selectedActivities", [ActivityTypeEnum.CALLED, ActivityTypeEnum.EMAILSENT]);
         },
+
         render: function (options) {
             var showAgents = config.enableGTS && api.getUserType() == "Broker";
             var getUpcomingEvents = $.proxy(this.getUpcomingEvents, this);
             var getLeadMessage = $.proxy(this.getLeadMessage, this);
             var getChart = $.proxy(this.getChart, this);
-            var getActivityChart = $.proxy(this.getActivityChart, this);
+            //var getActivityChart = $.proxy(this.getActivityChart, this);
             var getLeadStatusCount = $.proxy(this.getLeadStatusCount, this);
             var $el = this.$el;
+
+            var drawChart = function () {
+                var x = $("#chartArea").width();
+
+                var data = google.visualization.arrayToDataTable([
+                    ['Agents', 'Called', 'Email Sent', 'Email Clicked', 'Signed Deal', 'Open Contract', 'Closed Deal', { role: 'style'}],
+                    ['Doug', 10, 24, 20, 32, 18, 5, ''],
+                    ['Mitch', 16, 22, 23, 30, 16, 9, ''],
+                    ['Niraj', 28, 19, 29, 30, 12, 13, ''],
+                    ['Nicole', 10, 24, 20, 32, 18, 5, ''],
+                    ['John', 16, 22, 23, 30, 16, 9, '']
+                ]);
+
+                var options = {
+                    width: x,
+                    height: 200,
+                    title: '7 Days Activity History',
+                    titleTextStyle: { color: '#707070' },
+                    legend: { position: 'top', maxLines: 3, textStyle: { color: '#707070', fontSize: 11} },
+                    bar: { groupWidth: '40%' },
+                    colors: ['#C6DBEF', '#9ECAE1', '#6BAED6', '#3182BD', '#A1D99B', '#4da944'],
+                    vAxis: { textStyle: { color: '#707070', fontSize: 12 }, titleTextStyle: { color: '#707070'} },
+                    hAxis: { baselineColor: '#707070', textStyle: { color: '#707070', fontSize: 11} },
+                    chartArea: { width: '85%', height: '60%', left: 50, top: 50 },
+                    isStacked: true
+                };
+
+                var chart = new google.visualization.BarChart(document.getElementById('chartArea'));
+
+                chart.draw(data, options);
+            };
 
             api.getAgents(function (agents) {
                 options = $.extend({}, options, { showAgents: showAgents, agents: agents });
@@ -25,7 +57,13 @@ define(["uimanager", "api", "config", "backbone"], function (UIManager, api, con
                 getLeadMessage();
                 getLeadStatusCount();
                 getChart();
+
+                // google chart can't be drawn on hidden container, so we attach the event after the tab is shown
+                $('a[data-toggle="tab"]').on('shown.bs.tab', function (e) {
+                    drawChart();
+                });
             });
+
             UIManager.formatView(this);
 
             $("body").on('change', "select[name='IdAgent']", function (e) {
@@ -39,7 +77,7 @@ define(["uimanager", "api", "config", "backbone"], function (UIManager, api, con
                     getLeadStatusCount();
                     getChart();
                 } else {
-                    getActivityChart();
+                    //getActivityChart();
                 }
             });
 
@@ -47,9 +85,16 @@ define(["uimanager", "api", "config", "backbone"], function (UIManager, api, con
                 getChart();
             });
 
-            $("body").on("change", "input[name='activitymode']", function () {
-                getActivityChart();
-            });
+            //            $("body").on("change", "input[name='activitymode']", function () {
+            //                getActivityChart();
+            //            });
+
+            window.onresize = function () {
+                if ($("#chartArea").is(":visible")) {
+                    console.log("show chart");
+                    drawChart();
+                }
+            };
 
             return this;
         },
@@ -70,10 +115,10 @@ define(["uimanager", "api", "config", "backbone"], function (UIManager, api, con
                 this.getChart();
             } else { //activitysummary
                 console.log("here");
-                this.getActivityChart();
+                //this.getActivityChart();
             }
-
         },
+
         getLeadStatusCount: function () {
             var data = {};
             if (api.getViewCache("selectedAgent")) {
@@ -84,6 +129,7 @@ define(["uimanager", "api", "config", "backbone"], function (UIManager, api, con
                 $("#leadStatusCount").html(UIManager.getTemplate({ path: "misc/", template: "leadstatuscount", data: context }));
             });
         },
+
         loadAgentSelect: function () {
             api.getAgents(function (agents) {
                 agents.unshift({ "Key": "", "Value": "" });
@@ -96,85 +142,87 @@ define(["uimanager", "api", "config", "backbone"], function (UIManager, api, con
 
             });
         },
-        getActivityChart: function () {
-            var mode = parseInt($("[name='activitymode']:checked").val() || 0);
-            var data = { "mode": mode, IdActivityType: api.getViewCache("selectedActivities").join(",") };
 
-            if (api.getViewCache("selectedAgent")) {
-                data = $.extend({}, data, { IdAgent: api.getViewCache("selectedAgent") });
-            }
-            var oDataArr = [];
-            api.getActivityCount(data, function (result) {
+        //        getActivityChart: function () {
+        //            var mode = parseInt($("[name='activitymode']:checked").val() || 0);
+        //            var data = { "mode": mode, IdActivityType: api.getViewCache("selectedActivities").join(",") };
 
-                $.each(api.getViewCache("selectedActivities"), function (ind, ele) {
-                    var arrActivity = api.getActivityType().filter(function (activity) {
-                        return activity.Value == ele;
-                    });
-                    var classname = ".main.l" + (ind + 1);
-                    var oData = [];
-                    $.each(result[arrActivity[0].Key], function (i, obj) {
-                        var o = { "x": obj.Key, "y": obj.Value };
-                        oData.push(o);
-                    });
-                    oDataArr.push({ className: classname, data: oData });
+        //            if (api.getViewCache("selectedAgent")) {
+        //                data = $.extend({}, data, { IdAgent: api.getViewCache("selectedAgent") });
+        //            }
+        //            var oDataArr = [];
+        //            api.getActivityCount(data, function (result) {
 
-                });
+        //                $.each(api.getViewCache("selectedActivities"), function (ind, ele) {
+        //                    var arrActivity = api.getActivityType().filter(function (activity) {
+        //                        return activity.Value == ele;
+        //                    });
+        //                    var classname = ".main.l" + (ind + 1);
+        //                    var oData = [];
+        //                    $.each(result[arrActivity[0].Key], function (i, obj) {
+        //                        var o = { "x": obj.Key, "y": obj.Value };
+        //                        oData.push(o);
+        //                    });
+        //                    oDataArr.push({ className: classname, data: oData });
 
-                var tt = document.createElement('div'),
-                leftOffset = -($('html').css('padding-left').replace('px', '') + $('body').css('margin-left').replace('px', '')),
-                topOffset = -32;
-                tt.className = 'ex-tooltip';
+        //                });
 
-                document.body.appendChild(tt);
+        //                var tt = document.createElement('div'),
+        //                leftOffset = -($('html').css('padding-left').replace('px', '') + $('body').css('margin-left').replace('px', '')),
+        //                topOffset = -32;
+        //                tt.className = 'ex-tooltip';
 
-                var chartdata = {
-                    "xScale": "time",
-                    "yScale": "linear",
-                    "main": oDataArr,
-                    "yMin": 0
-                };
+        //                document.body.appendChild(tt);
 
-                var opts = {
-                    paddingLeft: 35,
-                    paddingRight: 0,
-                    axisPaddingTop: 5,
-                    axisPaddingLeft: 5,
-                    dataFormatX: function (x) {
-                        return d3.time.format('%Y-%m-%d').parse(x);
-                    },
-                    tickFormatX: function (x) {
-                        //we might want to format 
-                        switch (mode) {
-                            case 0: //day
-                            case 1: //week
-                                return d3.time.format('%m/%d')(x);
-                            case 2:
-                                return d3.time.format('%b %y')(x);
-                        }
-                    },
-                    tickFormatY: function (y) {
-                        if (y == parseInt(y)) { return y; }
-                        return "";
-                    },
-                    mouseover: function (d) {
-                        var tt_text = (mode != 2) ? d3.time.format('%m/%d')(d.x) + ' : ' + d.y : d3.time.format('%b %y')(d.x) + ' : ' + d.y;
-                        var pos = $(this).offset();
-                        $(tt).text(tt_text)
-                        .css({ top: topOffset + pos.top, left: pos.left + leftOffset })
-                        .show();
+        //                var chartdata = {
+        //                    "xScale": "time",
+        //                    "yScale": "linear",
+        //                    "main": oDataArr,
+        //                    "yMin": 0
+        //                };
 
-                    },
-                    "mouseout": function (x) {
-                        $(tt).hide();
-                    }
-                };
+        //                var opts = {
+        //                    paddingLeft: 35,
+        //                    paddingRight: 0,
+        //                    axisPaddingTop: 5,
+        //                    axisPaddingLeft: 5,
+        //                    dataFormatX: function (x) {
+        //                        return d3.time.format('%Y-%m-%d').parse(x);
+        //                    },
+        //                    tickFormatX: function (x) {
+        //                        //we might want to format 
+        //                        switch (mode) {
+        //                            case 0: //day
+        //                            case 1: //week
+        //                                return d3.time.format('%m/%d')(x);
+        //                            case 2:
+        //                                return d3.time.format('%b %y')(x);
+        //                        }
+        //                    },
+        //                    tickFormatY: function (y) {
+        //                        if (y == parseInt(y)) { return y; }
+        //                        return "";
+        //                    },
+        //                    mouseover: function (d) {
+        //                        var tt_text = (mode != 2) ? d3.time.format('%m/%d')(d.x) + ' : ' + d.y : d3.time.format('%b %y')(d.x) + ' : ' + d.y;
+        //                        var pos = $(this).offset();
+        //                        $(tt).text(tt_text)
+        //                        .css({ top: topOffset + pos.top, left: pos.left + leftOffset })
+        //                        .show();
 
-                if ($("#activity-xchart-sine").length > 0) {
-                    new xChart('line-dotted', chartdata, '#activity-xchart-sine', opts);
-                }
-            });
+        //                    },
+        //                    "mouseout": function (x) {
+        //                        $(tt).hide();
+        //                    }
+        //                };
 
-        },
+        //                if ($("#activity-xchart-sine").length > 0) {
+        //                    new xChart('line-dotted', chartdata, '#activity-xchart-sine', opts);
+        //                }
+        //            });
+
+        //        },
+
         getChart: function () {
 
             var mode = parseInt($("[name='mode']:checked").val() || 0);
