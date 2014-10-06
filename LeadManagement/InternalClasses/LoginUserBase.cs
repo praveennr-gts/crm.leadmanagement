@@ -609,7 +609,7 @@ namespace Gabriels.CRM.LeadManagement
                     #endregion
                     #region Case CreateLead - No IdUser is passed for Broker
                     case PageAction.CreateLead:
-                        int idLead = LeadController.CreateLead(IdAccount, IdAccountGroup, Parameters.GetString("name"), Parameters.GetString("email"), Parameters.GetString("phone"), (UserType == UserType.Agent) ? IdUser : "", Parameters.GetString("comments"), Parameters.GetInt("leadstatus"), Parameters.GetInt("leadtype"));
+                        int idLead = LeadController.CreateLead(IdAccount, IdAccountGroup, Parameters.GetString("name"), Parameters.GetString("email"), Parameters.GetString("phone"), (UserType == UserType.Agent) ? IdUser : Parameters.GetString("idagent"), Parameters.GetString("comments"), Parameters.GetInt("leadstatus"), Parameters.GetInt("leadtype"));
                         if (idLead > 0)
                         {
                             status = true;

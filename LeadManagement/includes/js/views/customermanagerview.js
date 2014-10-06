@@ -168,7 +168,7 @@
                     $("#lbl_count").html(display.length);
                 }
             });
-           
+
             $("#myLeads .table-header").append('<div id="tableFilter" class="clearfix"><label>Search:</label><input type="text" /></div>');
             $("#myLeads .table-header").append('<div id="leadStatus" class="clearfix"><label>Status:</label></div>').addClass("clearfix");
             $("#leadStatus").append(this.loadSelect()).find(".title").hide();
@@ -312,7 +312,7 @@
                     break;
             }
             if (activitytype != ActivityTypeEnum.REASSIGNLEAD) {
-                api.getLeadChildContacts({ idlead: idlead }, function(data) {
+                api.getLeadChildContacts({ idlead: idlead }, function (data) {
                     var showChildContacts = false;
                     if (data || data.Data) {
                         showChildContacts = (data.Data.length > 0) && (activitytype == ActivityTypeEnum.EMAILSENT && activitytype == ActivityTypeEnum.CALLED) && config.enableGTS;
@@ -323,8 +323,8 @@
                         'modal-activity',
                         context,
                         { "activitytype": activitytype },
-                        function(formData, modalComplete) {
-                            api.addLeadActivity(idlead, idagent, formData, function(result) {
+                        function (formData, modalComplete) {
+                            api.addLeadActivity(idlead, idagent, formData, function (result) {
                                 modalComplete(result);
                                 var aData = result.Data;
                                 myTable.row(nRow).data(aData).draw();
@@ -338,10 +338,11 @@
 
         processLead: function () {
             var myTable = $("#myLeads table").dataTable();
-            var modal = UIManager.loadModal(
+            api.getAgents(function (results) {
+                var modal = UIManager.loadModal(
                     'modal-lead',
-                    { "title": "Add Customer", "leadstatus": api.getLeadStatus(2), "leadtype": api.getLeadType() },
-                    { "Name": "", "Email": "", "Phone": "", "Comments": "", "LastActive": getTodayDate(), "LeadStatus": api.getLeadStatus(2)[0].Value, "LeadType": api.getLeadType()[0].Value },
+                    { "title": "Add Customer", "leadstatus": api.getLeadStatus(2), "leadtype": api.getLeadType(), agents: result },
+                    {idagent:"", "Name": "", "Email": "", "Phone": "", "Comments": "", "LastActive": getTodayDate(), "LeadStatus": api.getLeadStatus(2)[0].Value, "LeadType": api.getLeadType()[0].Value },
                     function (formData, modalComplete) {
                         api.createLead(formData, function (result) {
                             modalComplete(result);
@@ -351,7 +352,10 @@
                         });
                     });
 
-            modal.modal("show");
+                modal.modal("show");
+                
+            });
+            
         }
 
 

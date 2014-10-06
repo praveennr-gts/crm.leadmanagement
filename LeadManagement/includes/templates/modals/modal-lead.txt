@@ -66,10 +66,24 @@
                             </div>          
                         </div>
                     </div>
-                  
+                    <div class="row">
+                        <div class="col-lg-6">
+                            <div class="form-group">
+                                <label>Agent:</label>
+                                    <select class="uniform" name="idagent" >
+                                    {{#agents}}
+                                        <option value="{{Key}}">
+                                    {{Value}}
+                                        </option>
+                                    {{/agents}}
+                                    </select>
+                            </div>
+                        </div>
+                    </div>
                   <div class ="row">
                       <div class="col-lg-12">
                           <div class="form-group">
+
                               <label>Comments:</label>
                               <textarea name="Comments">&nbsp;</textarea>
                           </div>

@@ -590,9 +590,12 @@ define(["mustache", "uimanager", "api", "config", "backbone"], function (Mustach
         },
 
         loadAgentSelect: function () {
-            api.getAgents(function (agents) {
-                agents.push({ "Key": "unassigned", "Value": "[unassigned]" });
+            api.getAgents(function (result) {
+                result.push({ "Key": "unassigned", "Value": "[unassigned]" });
+                
+                var agents = $.extend(true, [], result);
                 agents.unshift({ "Key": "", "Value": "" });
+                
                 var data = [];
 
                 for (var i = 0; i < agents.length; i++) {
@@ -723,16 +726,18 @@ define(["mustache", "uimanager", "api", "config", "backbone"], function (Mustach
 
         processLead: function () {
             var myTable = $("#myLeads table").DataTable();
-            var modal = UIManager.loadModal(
+            api.getAgents(function (result) {
+                var modal = UIManager.loadModal(
                     'modal-lead',
-                    { "title": "Add Lead", "leadstatus": api.getLeadStatus(), "leadtype": api.getLeadType() },
+                    { "title": "Add Lead", "leadstatus": api.getLeadStatus(), "leadtype": api.getLeadType(), agents: result },
                     { "Name": "",
                         "Email": "",
                         "Phone": "",
                         "Comments": "",
                         "LastActive": getTodayDate(),
                         "LeadStatus": api.getLeadStatus()[0].Value,
-                        "LeadType": api.getLeadType()[0].Value
+                        "LeadType": api.getLeadType()[0].Value,
+                        "idagent": ""
                     },
                     function (formData, modalComplete) {
                         api.createLead(formData, function (result) {
@@ -743,7 +748,9 @@ define(["mustache", "uimanager", "api", "config", "backbone"], function (Mustach
                         });
                     });
 
-            modal.modal("show");
+                modal.modal("show");
+            });
+
         }
 
 
