@@ -133,6 +133,20 @@
                                     result.ExtraInfoAddresses = $.grep(extraInfo, function (o) {
                                         return o.control == "address";
                                     });
+                                    $.each(result.ExtraInfoAddresses, function (i, ele) {
+                                        ele.displayAddress = "";
+                                        var temp = [];
+                                        temp.push(ele.address1);
+                                        temp.push(ele.address2);
+                                        temp.push(ele.city);
+                                        temp.push(ele.state + " " + ele.zip);
+                                        temp.push(ele.country);
+                                        //remove empty or undefined
+                                        temp = temp.filter(function (e) {
+                                            return e.trim();
+                                        });
+                                        ele.displayAddress = temp.join(", ");
+                                    });
 
                                     break;
                                 }

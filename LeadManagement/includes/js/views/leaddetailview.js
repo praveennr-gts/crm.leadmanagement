@@ -196,7 +196,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
                 result.Campaigns = camp;
                 result.LeadCampaignCount = camp.length;
                 result.ActivityCount = result.Activities.length;
-                
+
                 result.ActivitiesFiltered = result.Activities.filter(function (item) {
                     return item.Type != ActivityTypeEnum.STATUSCHANGED;
                 });
@@ -238,7 +238,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
                                         if (status == 100) return "Completed";
                                     };
                                 }
-                
+
                             });
 
 
@@ -293,6 +293,20 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
                                             return o.control == "address";
                                         });
 
+                                        $.each(result.ExtraInfoAddresses, function (i, ele) {
+                                            ele.displayAddress = "";
+                                            var temp = [];
+                                            temp.push(ele.address1);
+                                            temp.push(ele.address2);
+                                            temp.push(ele.city);
+                                            temp.push((ele.state + " " + ele.zip).trim());
+                                            temp.push(ele.country);
+                                            //remove empty or undefined
+                                            temp = temp.filter(function(e) {
+                                                return e;
+                                            });
+                                            ele.displayAddress = temp.join(", ");
+                                        });
                                         break;
                                     }
                                 case "email":
@@ -433,7 +447,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
             var idLead = api.getViewCache("idLead");
             var idAgent = api.getViewCache("leadContext").IdAgent;
             loadLeadData = $.proxy(this.loadLeadData, this);
-           
+
             switch (activitytype) {
                 case ActivityTypeEnum.REASSIGNLEAD:
                     api.getAgents(function (result) {
@@ -468,9 +482,9 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
                     }
                     break;
             }
-            
+
             if (activitytype != ActivityTypeEnum.REASSIGNLEAD) {
-                
+
                 modal = UIManager.loadModal(
                     'modal-activity',
                     context,

@@ -51,6 +51,7 @@
                                     {{#address1}}<p>{{address1}}</p>{{/address1}}
                                     {{#address2}}<p>{{address2}}</p>{{/address2}}
                                     <p>{{#city}}<span>{{city}},</span>{{/city}}{{#state}}<span>{{state}}</span>{{/state}}{{#zip}}{{zip}}{{/zip}}</p>
+                                    {{#country}}<p>{{country}}</p>{{/country}}
                                 </div>
                             {{/ExtraInfoAddresses}}
 							</td>     

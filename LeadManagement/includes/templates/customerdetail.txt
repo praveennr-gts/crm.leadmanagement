@@ -181,6 +181,7 @@
                 <input type="text" value="{{state}}" placeholder="State" data-sid="state"/>
                 <input type="text" value="{{zip}}" placeholder="Zip" data-sid="zip"/>
             </div>
+            <input type="text" value="{{country}}" placeholder="Country" data-sid="country"/>
         </div>
     </div>
 </script>

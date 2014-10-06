@@ -172,9 +172,15 @@
 
         newContact.find(".address").each(function () {
             var address = $.extend($(this).serializeObjectById(), { "control": "address" });
+
             //Save address only if there is at least one address field set
-            if (address.address1 || address.address2 || address.city || address.state || address.zip) {
+            if (address.address1 || address.address2 || address.city || address.state || address.zip || address.country) {
+
                 info.push(address);
+                info.filter(function (a) {
+                    return a;
+                });
+
             }
         });
 

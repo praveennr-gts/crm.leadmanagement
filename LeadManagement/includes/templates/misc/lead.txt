@@ -47,7 +47,7 @@
                     <p><span class="other">{{othername}}:</span>{{othervalue}}</p>
                 {{/ExtraInfoOther}}
 				{{#ExtraInfoAddresses}}
-                <p><span class="other">Address:</span>{{address1}}, {{#address2}}{{address2}},{{/address2}}{{city}}, {{state}}, {{zip}}
+                <p><span class="other">Address:</span>{{displayAddress}}
                 </p>
                 {{/ExtraInfoAddresses}}
                 {{#ExtraInfoPhones}}
