@@ -339,9 +339,7 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
             });
         },
 
-
         dripEmailWizard: function () {
-
             if (api.getViewCache("selectedListingIds").length === 0) return;
 
             var listingsLookup = api.getViewCache("listingsLookup");
@@ -355,14 +353,16 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
             //we will add more options maybe cards configuration title and so on 
             if (!this.wizardDripEmail) this.wizardDripEmail = new dripEmail(defaults);
             //do we need to pass callback?
-            this.wizardDripEmail.showWizard({ selectedListings: selectedListings });
+            this.wizardDripEmail.showWizard({ selectedListings: selectedListings }, $("#btn_drip > span"), $("<span/>").append("<i class='icon-spinner icon-spin'></i>"));
         },
+
         clearListingSelections: function () {
             $(".icheck").prop('checked', false);
             $(".icheck").iCheck('update');
             api.setViewCache("selectedListingIds", []);
             this.updateCount();
         },
+
         toggleCheckAll: function (e) {
             var eleCheck = e.currentTarget;
             api.setViewCache("selectedListingIds", []);

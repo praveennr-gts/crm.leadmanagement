@@ -399,9 +399,9 @@ define(['config'], function (config) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/leads.aspx", "ConvertPortfolioUserToLead", params, callback);
     };
-    api.getWizardContext = function (formData, callback) {
+    api.getWizardContext = function (formData, callback, spinnerTarget, spinnerEle) {
         var params = $.extend({ "mode": 0 }, formData);
-        apiRequest("/ajax/leads.aspx", "GetWizardContext", params, callback);
+        apiRequest("/ajax/leads.aspx", "GetWizardContext", params, callback, false, spinnerTarget, spinnerEle);
     };
     api.getLeadChildContacts = function (formData, callback) {
         var params = $.extend({}, formData);

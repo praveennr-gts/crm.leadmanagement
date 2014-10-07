@@ -39,7 +39,7 @@
                 type: 0
             }, defaults);
 
-        this.showWizard = function (options) {
+        this.showWizard = function (options, spinnerTarget, spinnerEle) {
             if (isOpen)
                 return;
             else
@@ -80,7 +80,7 @@
                         wizard.show();
                         wizard.setCard(getActiveCardIndex(wizard));
                     }
-                });
+                }, spinnerTarget, spinnerEle);
             }
         };
 

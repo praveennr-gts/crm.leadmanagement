@@ -211,7 +211,7 @@
                                             });
 
 
-            this.wizardDripEmail.showWizard({ callback: this.loadLeadData });
+            this.wizardDripEmail.showWizard({ callback: this.loadLeadData }, $("#btn_drip > span"), $("<span/>").append("<i class='icon-spinner icon-spin'></i>"));
 
         },
 

@@ -114,7 +114,7 @@
                                                 comments: ""
                                             });
             }
-            this.wizardDripEmail.showWizard();
+            this.wizardDripEmail.showWizard( null, $("#btn_drip > span"), $("<span/>").append("<i class='icon-spinner icon-spin'></i>"));
         },
 
         initTools: function () {
