@@ -46,11 +46,13 @@
                                <div>Lead Summary</div>
                            </a>
                        </li>
+                       {{#enableGTS}}
                        <li>
                            <a href="#activitysummary" data-toggle="tab" class="tab" >
                                <div>Activity History</div>
                            </a>
                        </li>
+                       {{/enableGTS}}
                    </ul>
 				   {{#showAgents}}
                    <div class="title">
@@ -93,34 +95,36 @@
                                </div>
                            </div>
                        </div>
+                       {{#enableGTS}}
                        <div class="tab-pane" id="activitysummary">
                            <div class="row">
-                              <!--<div class="col-md-10">   			        
-                                   <label>Recent Activities Count By </label>
-                                   <div class="btn-group chart-mode" data-toggle="buttons" style="display:inline-block">
-                                       <label class="btn btn-default active">
-                                           <input type="radio" name="activitymode"  value="0" checked="checked"> DAY
-                                       </label>
-                                       <label class="btn btn-default">
-                                           <input type="radio" name="activitymode"  value="1"> WEEK
-                                       </label>
-                                       <label class="btn btn-default">
-                                           <input type="radio" name="activitymode"  value="2"> MONTH
-                                       </label>
+                               <!--<div class="col-md-10">   			        
+                                       <label>Recent Activities Count By </label>
+                                       <div class="btn-group chart-mode" data-toggle="buttons" style="display:inline-block">
+                                           <label class="btn btn-default active">
+                                               <input type="radio" name="activitymode"  value="0" checked="checked"> DAY
+                                           </label>
+                                           <label class="btn btn-default">
+                                               <input type="radio" name="activitymode"  value="1"> WEEK
+                                           </label>
+                                           <label class="btn btn-default">
+                                               <input type="radio" name="activitymode"  value="2"> MONTH
+                                           </label>
+                                       </div>
+                                       <div id="activity-xchart-sine" class="sine-chart" style="margin-top:10px;"></div>    			  
                                    </div>
-                                   <div id="activity-xchart-sine" class="sine-chart" style="margin-top:10px;"></div>    			  
-                               </div>
-                               <div class="col-md-2">
-                                    <ul id="colorLegend">
-                                        <li><span class="palette pal-7"></span>Called</li>
-                                        <li><span class="palette pal-8"></span>Email Sent</li>
-                                    </ul>
-                               </div>-->
+                                   <div class="col-md-2">
+                                       <ul id="colorLegend">
+                                           <li><span class="palette pal-7"></span>Called</li>
+                                           <li><span class="palette pal-8"></span>Email Sent</li>
+                                       </ul>
+                                   </div>-->
                                <div class="col-md-12">
-                                    <div id="chartArea"></div>
+                                   <div id="chartArea"></div>
                                </div>
                            </div>
                        </div>
+                    {{/enableGTS}}
 					</div>
                </div>
            </div>

@@ -49,7 +49,7 @@ define(["uimanager", "api", "config", "backbone", "goog!visualization,1,packages
             };
 
             api.getAgents(function (agents) {
-                options = $.extend({}, options, { showAgents: showAgents, agents: agents });
+                options = $.extend({}, config, options, { showAgents: showAgents, agents: agents });
                 $el.html(UIManager.getTemplate({ template: "dashboard", data: options }));
                 $("select[name='IdAgent']").uniform();
 
