@@ -288,9 +288,9 @@
                 <table class="dataTable table-normal" style="table-layout:fixed;">
                     <thead>
                         <tr>
-                            <th><div>Contacted Listings</div></th>
-                            <th><div>Listing Info</div></th>
-                            <th><div>Message</div></th>
+                            <th width="15%"><div>Contacted Listings</div></th>
+                            <th width="45%"><div>Listing Info</div></th>
+                            <th width="40%"><div>Message</div></th>
                         </tr>
                     </thead>
                     <tbody>
@@ -350,9 +350,9 @@
             <table class="dataTable table-normal">
                 <thead>
                     <tr>
-                        <th><div>Saved Listings</div></th>
-                        <th><div>Listing Info</div></th>
-                        <th width="160"><div>Date Saved</div></th>                            
+                        <th width="15%"><div>Saved Listings</div></th>
+                        <th width="65%"><div>Listing Info</div></th>
+                        <th width="20%""><div>Date Saved</div></th>                            
                     </tr>
                     </thead>
                     <tbody>
@@ -411,9 +411,9 @@
             <table class="dataTable table-normal">
                 <thead>
                     <tr>
-                        <th><div>Saved Searches</div></th>
-                        <th><div>Search Title</div></th>                            
-                        <th width="160"><div>Date Saved</div></th>                            
+                        <th width="15%"><div>Saved Searches</div></th>
+                        <th width="65%"><div>Search Title</div></th>                            
+                        <th width="20%"><div>Date Saved</div></th>                            
                     </tr>
                 </thead>
                 <tbody>

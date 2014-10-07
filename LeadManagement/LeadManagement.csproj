@@ -122,7 +122,10 @@
     <Content Include="Billing\js\vendor\placeholder.js" />
     <Content Include="Includes\css\application.css" />
     <Content Include="Includes\css\crm.css" />
+    <Content Include="Includes\css\ie.css" />
     <Content Include="Includes\css\mobile.css" />
+    <Content Include="Includes\css\print.css" />
+    <Content Include="Includes\css\screen.css" />
     <Content Include="Includes\icon\72x72.png" />
     <Content Include="Includes\images\crm-logo.png" />
     <Content Include="Includes\index.html" />
