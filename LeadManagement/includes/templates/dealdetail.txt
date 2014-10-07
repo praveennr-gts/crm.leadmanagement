@@ -46,6 +46,12 @@
                     </a>
                     <span class="triangle-button blue"><i class="icon-edit"></i></span>
                 </div>
+                <div class="col-sm-3 action-nav-button">
+                    <a href="javascript:void(0);" id="btn_deleteDeal">                      
+                        <span>Delete Deal</span>
+                    </a>
+                    <span class="triangle-button red"><i class="icon-remove"></i></span>
+                </div>
                 {{/showEdit}}
             </div>
         </div>

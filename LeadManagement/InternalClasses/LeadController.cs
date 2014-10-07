@@ -388,24 +388,37 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
        #region GetUserLead
-       public static Lead GetBrokerLead(int LeadId, int IdAccount)
-        {
-            Lead lead = GetLead(LeadId);
-            if (lead.IdAccount == IdAccount)
-            {
-                return lead;
-            }
-            return new Lead();
-        }
-       public static Lead GetAgentLead (int LeadId, string IdAgent)
-        {
-          Lead lead = GetLead(LeadId);
-          if (lead.IdAgent == IdAgent)
-          {
-              return lead;
-          }
-          return new Lead();
-        }
+       public static Lead GetLead(int LeadId, string AuthenticationToken)
+       {
+           //get the lead by idlead
+           //set it and call get savedentries for searches and listings
+
+           SqlParameter[] parameters = new SqlParameter[]
+                                        {
+                                            new SqlParameter("@IdLead", LeadId),
+                                            new SqlParameter("@AuthenticationToken", AuthenticationToken)
+                                        };
+           try
+           {
+               DataSet leadset = DbHelperSQL.RunProcedure("usp_CRM_GetSavedLeadById", parameters, "Lead");
+               if (leadset.Tables.Count > 0)
+               {
+                   DataRowCollection rows = leadset.Tables[0].Rows;
+                   //the id is unique identifier we should have one lead
+                   if (rows.Count > 0)
+                   {
+                       DataRow record = rows[0];
+                       return new Lead(record);
+
+                   }
+               }
+           }
+           catch (Exception ex)
+           {
+               ExceptionLogger.LogException(new CRMException(String.Format("CRM Lead {0}", LeadId), ex));
+           }
+           return new Lead();
+       }
        #endregion
 
 
@@ -660,7 +673,7 @@ namespace Gabriels.CRM.LeadManagement
             }
             return entries;
         }
-       public static List<Activity> GetLeadActivities(int IdLead, bool EnableGTS)
+       public static List<Activity> GetLeadActivities(int IdLead, bool EnableGTS, string Token)
         {
             List<Activity> activities = new List<Activity>();
             SqlParameter[] parameters = new SqlParameter[]
@@ -672,7 +685,7 @@ namespace Gabriels.CRM.LeadManagement
                 DataSet activitiesData = DbHelperSQL.RunProcedure("usp_CRM_GetLeadActivities", parameters, "Activities");
                 if (activitiesData != null)
                 {
-                    activities.AddRange(from DataRow record in activitiesData.Tables[0].Rows select new Activity(record, EnableGTS));
+                    activities.AddRange(from DataRow record in activitiesData.Tables[0].Rows select new Activity(record, EnableGTS, Token));
                    
                 }
             }
@@ -682,36 +695,7 @@ namespace Gabriels.CRM.LeadManagement
             }
             return activities;
         }
-       private static Lead GetLead(int LeadId)
-        {
-            //get the lead by idlead
-            //set it and call get savedentries for searches and listings
-           
-           SqlParameter[] parameters = new SqlParameter[]
-                                        {
-                                            new SqlParameter("@IdLead", LeadId)
-                                        };
-            try
-            {
-                DataSet leadset = DbHelperSQL.RunProcedure("usp_CRM_GetSavedLeadById", parameters,"Lead");
-                if(leadset.Tables.Count>0)
-                {
-                    DataRowCollection rows = leadset.Tables[0].Rows;
-                    //the id is unique identifier we should have one lead
-                    if(rows.Count > 0)
-                    {
-                        DataRow record = rows[0];
-                        return new Lead(record);
-                        
-                    }
-                }
-            }
-            catch(Exception ex)
-            {
-                ExceptionLogger.LogException(new CRMException(String.Format("CRM Lead {0}", LeadId), ex));
-            }
-            return new Lead();
-        }
+       
        public static List<ContactListing> GetContactListings(int IdLead, Website Website)
        {
             List<ContactListing> contactListings = new List<ContactListing>();

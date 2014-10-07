@@ -163,12 +163,13 @@ namespace Gabriels.CRM.LeadManagement
             }
             return deals;
         }
-        public static Deal GetDeal(int IdDeal, Website Website)
+        public static Deal GetDeal(int IdDeal, Website Website, string AuthenticationToken)
         {
             Deal deal = null;
             SqlParameter[] parameters = new SqlParameter[]
                                             {
-                                                new SqlParameter("@IdDeal", IdDeal)
+                                                new SqlParameter("@IdDeal", IdDeal),
+                                                new SqlParameter("@AuthenticationToken", AuthenticationToken),
                                             };
             try
             {
@@ -186,6 +187,28 @@ namespace Gabriels.CRM.LeadManagement
 
             }
             return deal;
+        }
+        #endregion
+        #region DeleteDeal
+        public static bool DeleteDeal(int IdDeal)
+        {
+            SqlParameter[] parameters = new SqlParameter[]
+                                            {
+                                                new SqlParameter("@IdDeal", IdDeal)
+                                            };
+            try
+            {
+                int rowsAffected = 0;
+                DbHelperSQL.RunProcedure("usp_CRM_DeleteDeal", parameters, out rowsAffected);
+                return (rowsAffected > 0);
+
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("DealController DeleteDeal  Error - IdDeal [{0}]", IdDeal), ex));
+
+            }
+            return false;
         }
         #endregion
     }

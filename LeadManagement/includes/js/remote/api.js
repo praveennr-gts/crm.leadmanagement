@@ -36,6 +36,10 @@ define(['config'], function (config) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/dealmanager.aspx", "Detail", params, callback);
     };
+    api.deleteDeal = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/dealmanager.aspx", "DeleteDeal", params, callback);
+    };
     //end deals --------------------------------------
 
     //reports
@@ -484,7 +488,7 @@ define(['config'], function (config) {
                 api.setViewCache("leadRouting", result);
                 callback(result);
             });
-        }        
+        }
     };
     api.updateLeadRouting = function (formData, callback) {
         var params = $.extend({}, formData);

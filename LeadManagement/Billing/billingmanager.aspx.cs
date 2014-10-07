@@ -15,7 +15,7 @@ namespace LeadManagement.Billing
         {
             IdLead = Convert.ToInt32(Request.QueryString["id"]);
             Lead lead = curLoginUser.GetLead(IdLead);
-            if(lead.Valid)
+            if(lead!=null)
             {
                 CustomerName = lead.Name;
                 List<BillingItem> billingTerms = BillingController.GetBillingTerms(IdLead);

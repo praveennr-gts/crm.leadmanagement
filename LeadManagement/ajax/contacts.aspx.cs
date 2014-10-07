@@ -60,7 +60,7 @@ namespace LeadManagement.Includes.ajax{
                     case PageAction.Detail:
                         {
                             Contact contact = curLoginUser.GetContact(ActionParameters.GetInt("idcontact"));
-                            if (!contact.Valid)
+                            if (contact==null)
                             {
                                 HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized lead");
                             }
@@ -96,7 +96,7 @@ namespace LeadManagement.Includes.ajax{
                             if(ActionParameters.GetInt("idcontact") > 0)
                             {
                                 Contact contact = curLoginUser.GetContact(ActionParameters.GetInt("idcontact"));
-                                if (!contact.Valid)
+                                if (contact==null)
                                 {
                                     HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized lead");
                                 }

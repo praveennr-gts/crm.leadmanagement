@@ -17,14 +17,14 @@ namespace Gabriels.CRM.LeadManagement
         private Contact Contact { get; set; }
         
 
-        public Activity(DataRow Record, bool EnableGTS)
+        public Activity(DataRow Record, bool EnableGTS, string Token)
         {
             this.Type = Convert.ToInt32(Record["ActivityType"]);
             if(EnableGTS)
             {
                 this.Contact = (Record["IdContact"] is DBNull)
                                ? null
-                               : ContactController.GetContact(Convert.ToInt32(Record["IdContact"]));
+                               : ContactController.GetContact(Convert.ToInt32(Record["IdContact"]), Token);
             }
             ContactName = (Contact != null && !String.IsNullOrEmpty(Contact.Name)) ? Contact.Name : "";
             DisplayType = "";

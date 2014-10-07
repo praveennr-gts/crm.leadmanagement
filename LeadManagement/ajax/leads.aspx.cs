@@ -75,13 +75,18 @@ namespace LeadManagement.Includes.ajax
                         if (ActionParameters.GetInt("idlead") > 0)
                         {
                             Lead lead = curLoginUser.GetLead(ActionParameters.GetInt("idlead"));
-                            if (!lead.Valid)
+                            if (lead==null)
                             {
                                 //set error 500
                                 HandleError((int) HttpStatusCode.InternalServerError, "Unauthorized lead");
                             }
-                            lead.ChildContacts = ContactController.GetChildContacs(lead.IdContact).ToArray();
-                            returnValue = LeadManagementHelper.Serialize(new ProcessActionResult { Message = "", Status = true, Data = lead.ChildContacts});
+                            else
+                            {
+                                lead.ChildContacts = ContactController.GetChildContacs(lead.IdContact).ToArray();
+                                returnValue = LeadManagementHelper.Serialize(new ProcessActionResult { Message = "", Status = true, Data = lead.ChildContacts });
+                            }
+                            
+                            
                         }
 
                         break;
@@ -142,18 +147,18 @@ namespace LeadManagement.Includes.ajax
                     {
 
                         Lead lead = curLoginUser.GetLead(ActionParameters.GetInt("idlead"));
-                        //we no longer checking the idagent for the lead..
-                        
-                       
-                           if (!lead.Valid || ActionParameters.GetInt("activitytype") == (int)ActivityType.Undefined)
-                            {
-                                //set error 500
-                                HandleError((int)HttpStatusCode.InternalServerError, "Invalid parameters");
-                            }
-
+                        if (lead==null || ActionParameters.GetInt("activitytype") == (int)ActivityType.Undefined)
+                        {
+                            //set error 500
+                            HandleError((int)HttpStatusCode.InternalServerError, "Invalid parameters");
+                        }
+                        else
+                        {
                             ProcessActionResult actionResult = curLoginUser.ProcessAction(PageAction.AddLeadActivity, ActionParameters);
                             returnValue = LeadManagementHelper.Serialize(actionResult);
                        
+                        }
+                        
                         
                     }
                     catch (Exception ex)
@@ -169,84 +174,72 @@ namespace LeadManagement.Includes.ajax
                         {
                             Lead lead = curLoginUser.GetLead(ActionParameters.GetInt("idlead"));
                             
-                            if (!lead.Valid)
+                            if (lead==null)
                             {
                                 //set error 500
                                 HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized lead");
                             }
-                            Contact c = curLoginUser.GetContact(lead.IdContact);
-                            lead.ExtraInfo = c.ExtraInfo;
-                            lead.ContactListings = LeadController.GetContactListings(lead.IdLead, curLoginUser.Website).ToArray();
-                            lead.ChildContacts = ContactController.GetChildContacs(lead.IdContact).ToArray();
-                            lead.Campaigns = CampaignController.GetCampaignsByIdLead(lead.IdLead).ToArray();
-                            lead.ContactListingsCount = lead.ContactListings.Length;
-                            if (lead.IsRegistered)
-                            {
-                                lead.SavedListings =
-                                LeadController.GetSavedEntries(EntryType.Listing, lead.IdUser, curLoginUser.Website)
-                                    .ToArray();
-                                lead.SavedListingsCount = lead.SavedListings.Length;
-
-                                lead.SavedSearches =
-                                LeadController.GetSavedEntries(EntryType.Search, lead.IdUser, curLoginUser.Website)
-                                    .ToArray();
-                                lead.SavedSearchesCount = lead.SavedSearches.Length;
-                            }
                             else
                             {
-                                lead.SavedListingsCount = 0;
-                                lead.SavedSearchesCount = 0;
+                                Contact c = curLoginUser.GetContact(lead.IdContact);
+                                if(c!=null)
+                                {
+                                    lead.ExtraInfo = c.ExtraInfo;
+                                }
+                                lead.ContactListings = LeadController.GetContactListings(lead.IdLead, curLoginUser.Website).ToArray();
+                                lead.ChildContacts = ContactController.GetChildContacs(lead.IdContact).ToArray();
+                                lead.Campaigns = CampaignController.GetCampaignsByIdLead(lead.IdLead, curLoginUser.Token).ToArray();
+                                lead.ContactListingsCount = lead.ContactListings.Length;
+                                if (lead.IsRegistered)
+                                {
+                                    lead.SavedListings =
+                                    LeadController.GetSavedEntries(EntryType.Listing, lead.IdUser, curLoginUser.Website)
+                                        .ToArray();
+                                    lead.SavedListingsCount = lead.SavedListings.Length;
+
+                                    lead.SavedSearches =
+                                    LeadController.GetSavedEntries(EntryType.Search, lead.IdUser, curLoginUser.Website)
+                                        .ToArray();
+                                    lead.SavedSearchesCount = lead.SavedSearches.Length;
+                                }
+                                else
+                                {
+                                    lead.SavedListingsCount = 0;
+                                    lead.SavedSearchesCount = 0;
+                                }
+
+
+                                List<KeyValuePair<string, int>> lookup =
+                                    LeadController.GetActivityType(curLoginUser.IdAccountGroup, curLoginUser.IdAccount);
+
+                                List<Activity> activities = LeadController.GetLeadActivities(lead.IdLead, curLoginUser.Configuration.GetBool("enableGTS"), curLoginUser.Token);
+
+                                foreach (Activity act in activities)
+                                {
+                                    KeyValuePair<string, int> activity =
+                                      lookup.FirstOrDefault(A => A.Value == Convert.ToInt32(act.Type));
+                                    //assume there will be valid activity 
+                                    act.DisplayType = activity.Key + ((act.ContactName != "") ? " - " + act.ContactName : "");
+                                }
+                                lead.Activities = activities.ToArray();
+
+                                if (curLoginUser.Configuration.GetBool("enableGTS"))
+                                {
+                                    var list = curLoginUser.GetCalendarEvents().Where(C => C.IdLead == lead.IdLead).ToList();
+                                    list.Sort(
+                                        new Comparison<CalendarEvent>(
+                                            (X, Y) =>
+                                            DateTime.Compare(Convert.ToDateTime(Y.StartDate), Convert.ToDateTime(X.StartDate))));
+                                    lead.CalendarEvents = list.ToArray();
+                                }
+                                else
+                                {
+                                    lead.CalendarEvents = new CalendarEvent[0];
+                                }
+
+                                returnValue = LeadManagementHelper.Serialize(lead);
                             }
-
-
-                            List<KeyValuePair<string, int>> lookup =
-                                LeadController.GetActivityType(curLoginUser.IdAccountGroup, curLoginUser.IdAccount);
                             
-                            List<Activity> activities = LeadController.GetLeadActivities(lead.IdLead, curLoginUser.Configuration.GetBool("enableGTS"));
-
-                            foreach (Activity act in activities)
-                            {
-                                KeyValuePair<string, int> activity =
-                                  lookup.FirstOrDefault(A => A.Value == Convert.ToInt32(act.Type));
-                                  //assume there will be valid activity 
-                                act.DisplayType = activity.Key + ((act.ContactName != "") ? " - " + act.ContactName : "");
-                            }
-                            lead.Activities = activities.ToArray();
-                            
-                            //here we need to look up the IdAgent -> AgentName 
-                            //TODO - refactor to create some global lookup
-                            //foreach (Activity act in lead.Activities)
-                            //{
-                            //    if (act.Type == (int)ActivityType.Reassigned)
-                            //    {
-                            //        AgentInfo agentInfo =
-                            //        LeadManagementHelper.AgentLookupById(curLoginUser.Agents, act.IdAgent);
-                            //        act.AgentName = agentInfo.AgentName;
-
-                            //        act.DisplayType = (!String.IsNullOrEmpty(act.AgentName))
-                            //                               ? "ReAssigned to " + act.AgentName
-                            //                               : act.DisplayType;
-
-                            //    }
-                            //}
-
-                            //add calendar events associated with the lead - only for GTS
-
-                            if (curLoginUser.Configuration.GetBool("enableGTS"))
-                            {
-                                var list = curLoginUser.GetCalendarEvents().Where(C => C.IdLead == lead.IdLead).ToList();
-                                list.Sort(
-                                    new Comparison<CalendarEvent>(
-                                        (X, Y) =>
-                                        DateTime.Compare(Convert.ToDateTime(Y.StartDate), Convert.ToDateTime(X.StartDate))));
-                                lead.CalendarEvents = list.ToArray();
-                            }
-                            else
-                            {
-                                lead.CalendarEvents = new CalendarEvent[0];
-                            }                            
-
-                            returnValue = LeadManagementHelper.Serialize(lead);
                         }
                         else
                         {
@@ -261,27 +254,31 @@ namespace LeadManagement.Includes.ajax
                 case PageAction.DeleteLead:
                     {
                         Lead lead = curLoginUser.GetLead(ActionParameters.GetInt("idlead"));
-                        if (!lead.Valid)
+                        if (lead == null)
                         {
                             //set error 500
                             HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized lead");
                         }
-                        ProcessActionResult actionResult = curLoginUser.ProcessAction(Action, ActionParameters);
-                        if(Action == PageAction.ReassignLead)
+                        else
                         {
-                            sendNotification =
-                                (curLoginUser.Configuration.Exists("ShouldSendNotificationUponReassign") && curLoginUser.Configuration.GetBool("ShouldSendNotificationUponReassign"));
-                        }
-                        if(sendNotification && actionResult.Status)
-                        {
-                            string comments = ActionParameters.GetString("comments");
-                           AgentInfo agentInfo =
-                                     LeadManagementHelper.AgentLookupById(curLoginUser.Agents, ActionParameters.GetString("idagent"));
+                            ProcessActionResult actionResult = curLoginUser.ProcessAction(Action, ActionParameters);
+                            if (Action == PageAction.ReassignLead)
+                            {
+                                sendNotification =
+                                    (curLoginUser.Configuration.Exists("ShouldSendNotificationUponReassign") && curLoginUser.Configuration.GetBool("ShouldSendNotificationUponReassign"));
+                            }
+                            if (sendNotification && actionResult.Status)
+                            {
+                                string comments = ActionParameters.GetString("comments");
+                                AgentInfo agentInfo =
+                                          LeadManagementHelper.AgentLookupById(curLoginUser.Agents, ActionParameters.GetString("idagent"));
 
-                           SendNotificationEmail(lead, agentInfo, comments, curLoginUser.Name);
+                                SendNotificationEmail(lead, agentInfo, comments, curLoginUser.Name);
 
+                            }
+                            returnValue = LeadManagementHelper.Serialize(actionResult);
+                        
                         }
-                        returnValue = LeadManagementHelper.Serialize(actionResult);
                         break;
                     }
                 case PageAction.CreateLead:

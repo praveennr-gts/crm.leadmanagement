@@ -138,11 +138,12 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region Get Contact
-            public static Contact GetContact(int IdContact)
+            public static Contact GetContact(int IdContact, string AuthenticationToken)
             {
                 SqlParameter[] parameters = new SqlParameter[]
                                         {
-                                            new SqlParameter("@IdContact", IdContact)
+                                            new SqlParameter("@IdContact", IdContact),
+                                            new SqlParameter( "@AuthenticationToken", AuthenticationToken)
                                         };
                 try
                 {
@@ -162,7 +163,7 @@ namespace Gabriels.CRM.LeadManagement
                 {
                     ExceptionLogger.LogException(new CRMException(String.Format("CRM GetContact {0}", IdContact), ex));
                 }
-                return new Contact();
+                return null;
             }
         #endregion
 

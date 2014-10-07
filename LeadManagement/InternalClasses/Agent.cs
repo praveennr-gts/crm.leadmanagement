@@ -62,8 +62,11 @@ namespace Gabriels.CRM.LeadManagement
         }
         public override Lead GetLead(int IdLead)
         {
-            Lead lead = LeadController.GetAgentLead(IdLead, this.IdUser);
-            lead.AgentName = this.Name;
+            Lead lead = LeadController.GetLead(IdLead, this.Token );
+            if(lead!=null)
+            {
+                lead.AgentName = this.Name;
+            }
             return lead;
         }
         #endregion

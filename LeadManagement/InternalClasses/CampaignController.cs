@@ -237,12 +237,13 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region Get Campaigns By IdLead
-        public static List<Campaign> GetCampaignsByIdLead(int IdLead)
+        public static List<Campaign> GetCampaignsByIdLead(int IdLead, string AuthenticationToken)
         {
             List<Campaign> lstCampaigns = new List<Campaign>();
             SqlParameter[] parameters = new SqlParameter[]
                                            {
-                                               new SqlParameter("@IdLead", IdLead)
+                                               new SqlParameter("@IdLead", IdLead),
+                                               new SqlParameter("@AuthenticationToken", AuthenticationToken)
                                            };
 
             try
@@ -266,11 +267,12 @@ namespace Gabriels.CRM.LeadManagement
 
         #region Get Campaign / CampaignEmails By Id Campaign
 
-        public static Campaign GetCampaignById(int IdCampaign, int IdAccount, string IdAgent = null)
+        public static Campaign GetCampaignById(int IdCampaign, string AuthenticationToken)
         {
             SqlParameter[] parameters = new SqlParameter[]
                                            {
-                                               new SqlParameter("@IdCampaign", IdCampaign)
+                                               new SqlParameter("@IdCampaign", IdCampaign),
+                                               new SqlParameter("@AuthenticationToken", IdCampaign)
                                            };
 
             try
@@ -279,16 +281,6 @@ namespace Gabriels.CRM.LeadManagement
                 if (result != null)
                 {
                     Campaign campaign = new Campaign(result.Tables[0].Rows[0]);
-                    //Lead lead = (IdAgent == null) ? LeadController.GetBrokerLead(campaign.IdLead, IdAccount) :
-                    //            LeadController.GetAgentLead(campaign.IdLead, IdAgent);
-                    //if (lead.Valid)
-                    //{
-                    //    campaign.Valid = lead.Valid;
-                    //}
-                    //else
-                    //{
-                    //    campaign = new Campaign();
-                    //}
                     return campaign;
                 }
 
@@ -301,12 +293,13 @@ namespace Gabriels.CRM.LeadManagement
             return null;
 
         }
-        public static ListingSearch GetListingSearchById(int Id, int IdAccount, string IdAgent = null)
+        public static ListingSearch GetListingSearchById(int Id, string AuthenticationToken)
         {
             
             SqlParameter[] parameters = new SqlParameter[]
                                            {
-                                               new SqlParameter("@IdCampaign", Id)
+                                               new SqlParameter("@IdCampaign", Id),
+                                               new SqlParameter("@AuthenticationToken", AuthenticationToken)
                                            };
 
             try
@@ -315,23 +308,17 @@ namespace Gabriels.CRM.LeadManagement
                 if (result != null)
                 {
                     ListingSearch campaign = new ListingSearch(result.Tables[0].Rows[0]);
-                    Lead lead = (IdAgent == null) ? LeadController.GetBrokerLead(campaign.IdLead, IdAccount) :
-                                LeadController.GetAgentLead(campaign.IdLead, IdAgent);
-                    if (lead.Valid)
-                    {
-                        campaign.Valid = lead.Valid;
-                    }
-                    else
-                    {
-                        campaign = new ListingSearch();
-                    }
                     return campaign;
+                }
+                else
+                {
+                    return null;
                 }
 
             }
             catch (Exception ex)
             {
-                return new ListingSearch();
+                return null;
             }
 
             return null;
@@ -527,12 +514,13 @@ namespace Gabriels.CRM.LeadManagement
 
         #region Mass Email Campaign
 
-        public static List<CampaignStats> GetMassEmailUserStatusDetail(int IdCampaign)
+        public static List<CampaignStats> GetMassEmailUserStatusDetail(int IdCampaign, string AuthenticationToken)
         {
             List<CampaignStats> userGroups = new List<CampaignStats>();
             SqlParameter[] parameters = new SqlParameter[]
                                             {
-                                                new SqlParameter("@IdCampaign", IdCampaign )
+                                                new SqlParameter("@IdCampaign", IdCampaign ),
+                                                new SqlParameter("@AuthenticationToken", AuthenticationToken), 
                                             };
             try
             {

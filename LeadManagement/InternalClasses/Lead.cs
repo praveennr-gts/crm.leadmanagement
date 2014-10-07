@@ -40,7 +40,7 @@ namespace Gabriels.CRM.LeadManagement
         public ContactListing[] ContactListings { get; set; }
         public Campaign[] Campaigns { get; set; }
         public CalendarEvent[] CalendarEvents { get; set; }
-        
+
         public new bool Valid
         {
             get { return IdLead > 0; }

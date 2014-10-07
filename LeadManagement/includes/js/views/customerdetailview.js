@@ -316,7 +316,7 @@
 
                 result.CalendarEventsCount = result.CalendarEvents.length;
                 result.showCalendarEvents = config.enableGTS;
-                if (result.Valid) {
+                if (result) {
 
                     result = $.extend({}, result, config,
                             { wrapped: function () {

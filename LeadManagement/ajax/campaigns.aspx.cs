@@ -53,7 +53,7 @@ namespace LeadManagement.Includes.ajax
                         //Campaign campaign = curLoginUser.GetCampaign(ActionParameters.GetInt("idcampaign"));
                         //check for type 
                         ListingSearch lSearch = curLoginUser.GetListingSearch(ActionParameters.GetInt("idcampaign"));
-                        if (lSearch != null && lSearch.Valid)
+                        if (lSearch != null)
                         {
                             returnValue = LeadManagementHelper.Serialize(lSearch);
                         }
@@ -74,7 +74,7 @@ namespace LeadManagement.Includes.ajax
                     {
                         int id = ActionParameters.GetInt("idcampaign");
                         ListingSearch campaign = curLoginUser.GetListingSearch(ActionParameters.GetInt("idcampaign"));
-                        if (campaign.Valid)
+                        if (campaign != null)
                         {
                             DataRowCollection data = CampaignController.GetCampaignEmails(id);
                             List<Object> campaignEmails = new List<object>();

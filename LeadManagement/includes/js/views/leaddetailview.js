@@ -212,7 +212,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
 
                 result.CalendarEventsCount = result.CalendarEvents.length;
                 result.showCalendarEvents = config.enableGTS;
-                if (result.Valid) {
+                if (result) {
 
                     result = $.extend({}, result, config,
                             { wrapped: function () {

@@ -326,9 +326,17 @@
             modal.find("input[name=ContractPrice]").val(formatMoney(modal.find("input[name=ContractPrice]").val(), 0, ""));
             modal.modal("show");
         },
+        deleteDeal: function () {
+            api.deleteDeal({ iddeal: api.getViewCache("idDeal") }, function (result) {
+                UIManager.promptResult(result, "Delete Deal", function () {
+                    window.setTimeout(function() { UIManager.navigateTo("DealManager"); }, 2000);
+                });
 
+            });
+        },
         events: {
-            "click #btn_editDeal": "addCommission"
+            "click #btn_editDeal": "addCommission",
+            "click #btn_deleteDeal": "deleteDeal"
         }
     });
 });

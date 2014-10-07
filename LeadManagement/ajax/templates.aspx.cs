@@ -32,7 +32,16 @@ namespace LeadManagement.Includes.ajax
                 case PageAction.Detail:
                     {
                         Template template = curLoginUser.GetTemplate(ActionParameters.GetInt("IdEmailTemplate"));
-                        returnValue = LeadManagementHelper.Serialize(template);
+                        if(template==null)
+                        {
+                            //should we add here 
+                            HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized");
+                        }
+                        else
+                        {
+                            returnValue = LeadManagementHelper.Serialize(template);
+                        }
+                        
                         break;
                     }
 

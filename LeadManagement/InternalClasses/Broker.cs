@@ -65,10 +65,12 @@ namespace Gabriels.CRM.LeadManagement
 
         public override Lead GetLead(int IdLead)
         {
-            Lead lead = LeadController.GetBrokerLead(IdLead, this.IdAccount);
-            AgentInfo agentInfo = LeadManagementHelper.AgentLookupById(this.Agents, lead.IdAgent);
-
-            lead.AgentName = String.IsNullOrEmpty(agentInfo.AgentName) ? "[unassigned]" : agentInfo.AgentName;
+            Lead lead = LeadController.GetLead(IdLead, Token);
+            if(lead!=null)
+            {
+                AgentInfo agentInfo = LeadManagementHelper.AgentLookupById(this.Agents, lead.IdAgent);
+                lead.AgentName = String.IsNullOrEmpty(agentInfo.AgentName) ? "[unassigned]" : agentInfo.AgentName;
+            }
             return lead;
         }
         protected override List<AgentInfo> GetAgents()

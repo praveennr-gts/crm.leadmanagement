@@ -48,7 +48,8 @@ namespace LeadManagement.ajax
                 case PageAction.Detail:
                 {
                     Deal d = curLoginUser.GetDeal(ActionParameters.GetInt("idDeal"));
-                   
+                    if(d!=null)
+                    {
                         d.NameAgentBuy = "";
                         if (!String.IsNullOrEmpty(d.IdAgentBuy))
                         {
@@ -65,12 +66,15 @@ namespace LeadManagement.ajax
                         }
                         Lead lead = curLoginUser.GetLead(d.IdLead);
                         d.LeadName = lead.Name;
+                    }
+                        
                    
                     returnValue = LeadManagementHelper.Serialize(d);
                     break;
                 }
                 case PageAction.AddDeal:
                 case PageAction.UpdateDeal:
+                case PageAction.DeleteDeal:
                     {
                         ProcessActionResult actionResult = curLoginUser.ProcessAction(Action, ActionParameters);
                         returnValue = LeadManagementHelper.Serialize(actionResult);

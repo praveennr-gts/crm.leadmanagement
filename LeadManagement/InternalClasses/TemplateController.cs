@@ -78,11 +78,12 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region Get Template by ID, Get Notification Template by IdNotificationType (for reassing, support, sign up notifications), ListingSearchType
-        public static Template GetTemplate(int ID)
+        public static Template GetTemplate(int ID, string AuthenticationToken)
         {
             SqlParameter[] parameters = new SqlParameter[]
                                         {
-                                            new SqlParameter("@IdEmailTemplate", ID)
+                                            new SqlParameter("@IdEmailTemplate", ID),
+                                            new SqlParameter("@AuthenticationToken", AuthenticationToken)
                                         };
             try
             {

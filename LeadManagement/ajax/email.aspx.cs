@@ -126,6 +126,7 @@ namespace LeadManagement.Includes.ajax
                             foreach (var item in renderData.Where(X => !recipientData.ContainsKey(X.Key)))
                                 recipientData.Add(item.Key, item.Value);
 
+                            string jsonTest = LeadManagementHelper.Serialize(recipientData);
                             message = Nustache.Core.Render.StringToString(message, recipientData);
 
 
