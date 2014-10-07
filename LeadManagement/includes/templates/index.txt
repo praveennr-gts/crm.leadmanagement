@@ -50,7 +50,7 @@
         } 
         },
 
-		//urlArgs: "v=" + APP_VERSION,
+		urlArgs: "version=" + APP_VERSION,
 
         callback: function () {
         $(document).ready(function () {
