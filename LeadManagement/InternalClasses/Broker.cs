@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Data;
 using System.Linq;
 using Gabriels.CRM.LeadCore;
+using Gabriels.CRM.LeadCore.Exceptions;
 using Gabriels.CRM.LeadCore.Utilities;
 
 
@@ -66,7 +67,7 @@ namespace Gabriels.CRM.LeadManagement
         {
             Lead lead = LeadController.GetBrokerLead(IdLead, this.IdAccount);
             AgentInfo agentInfo = LeadManagementHelper.AgentLookupById(this.Agents, lead.IdAgent);
-            
+
             lead.AgentName = String.IsNullOrEmpty(agentInfo.AgentName) ? "[unassigned]" : agentInfo.AgentName;
             return lead;
         }
@@ -81,6 +82,7 @@ namespace Gabriels.CRM.LeadManagement
                                                      //"AdvertiserListingURL", -- Not available on 172.20.55.38:10980
                                                      "AdvertiserName",
                                                      "Agent1Email",
+                                                     "Agent1Email2",
                                                      "Agent1Name",
                                                      "Agent1Phone1",
                                                      "Agent1Phone2",
@@ -99,20 +101,33 @@ namespace Gabriels.CRM.LeadManagement
                     EndecaUtility.GetBrokerAgents(this.LoginUserEndecaId, eneProperties);
 
                 foreach (Dictionary<string, string> record in eneResult)
-                {
-                    string idAgent = Convert.ToString(record["IdListing"]);
-                    if (!String.IsNullOrEmpty(idAgent))
+                {   
+                    try
                     {
-                        string[] parts = idAgent.Split('-');
-                        idAgent = (parts.Length > 3) ? String.Format("{0}-{1}", parts[2], parts[3]) : idAgent;
+                        string idAgent = Convert.ToString(record["IdListing"]);
+                        if (!String.IsNullOrEmpty(idAgent))
+                        {
+                            string[] parts = idAgent.Split('-');
+                            idAgent = (parts.Length > 3) ? String.Format("{0}-{1}", parts[2], parts[3]) : idAgent;
+                        }
+                        string emailkey = "Agent1Email";
+                        if(!record.ContainsKey( emailkey))
+                        {
+                            emailkey = "Agent1Email2";
+                        }
+                        //agents.Add(new KeyValuePair<string, string>(idAgent, Convert.ToString(record["Agent1Name"])));
+                        agents.Add(new AgentInfo
+                        {
+                            AgentName = Convert.ToString(record["Agent1Name"]),
+                            Email = Convert.ToString(record[emailkey]),
+                            AgentId = idAgent
+                        });
                     }
-                    //agents.Add(new KeyValuePair<string, string>(idAgent, Convert.ToString(record["Agent1Name"])));
-                    agents.Add(new AgentInfo
-                                   {
-                                       AgentName = Convert.ToString(record["Agent1Name"]),
-                                       Email = Convert.ToString(record["Agent1Email"]),
-                                       AgentId = idAgent
-                                   });
+                    catch(Exception ex)
+                    {
+                        ExceptionLogger.LogException(new CRMException("GetAgents " + LeadManagementHelper.Serialize(record), ex));
+                    }
+
                 }
                 agents = agents.OrderBy(A => A.AgentName).ToList();
             }
