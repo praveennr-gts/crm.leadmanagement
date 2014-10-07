@@ -65,6 +65,10 @@
             $("#tableFilter").on('keyup change', 'input', function () {
                 oTable.column(1).search(this.value).draw();
             });
+            if (api.getUserType() == "Agent") {
+                //hide action column
+                oTable.column(2).visible(false);
+            }
         },
         navigateToDetail: function (e) {
             var id = $(e.currentTarget).data("id");
@@ -128,6 +132,13 @@
             $("#tableFilter").on('keyup change', 'input', function () {
                 oTable.column(1).search(this.value).draw();
             });
+
+            console.log(api.getUserType());
+            if (api.getUserType() == "Agent") {
+
+                //hide action column
+                oTable.column(6).visible(false);
+            }
         },
         addDeal: function () {
             dealManager.addDeal({}, function (data) {
