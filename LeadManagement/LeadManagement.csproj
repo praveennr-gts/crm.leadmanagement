@@ -129,6 +129,7 @@
     <Content Include="Includes\js\custom\extension.js" />
     <Content Include="Includes\js\custom\uimanager.js" />
     <Content Include="Includes\js\libs\application-min.js" />
+    <Content Include="Includes\js\libs\async.js" />
     <Content Include="Includes\js\libs\backbone.js" />
     <Content Include="Includes\js\libs\ckeditor\adapters\jquery.js" />
     <Content Include="Includes\js\libs\ckeditor\build-config.js" />
@@ -359,7 +360,9 @@
     <Content Include="Includes\js\libs\ckeditor\skins\moono\images\lock.png" />
     <Content Include="Includes\js\libs\ckeditor\skins\moono\images\refresh.png" />
     <Content Include="Includes\js\libs\ckeditor\styles.js" />
+    <Content Include="Includes\js\libs\goog.js" />
     <Content Include="Includes\js\libs\mustache.js" />
+    <Content Include="Includes\js\libs\propertyParser.js" />
     <Content Include="Includes\js\libs\require.js" />
     <Content Include="Includes\js\modals\calendar-manager.js" />
     <Content Include="Includes\js\modals\contact-editor.js" />
