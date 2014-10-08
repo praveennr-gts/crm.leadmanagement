@@ -502,7 +502,27 @@ namespace Gabriels.CRM.LeadManagement
            }
            return false;
        }
-       public static bool DeleteLead(int IdLead, int IdContact)
+       public static bool ConvertToCustomer(int IdLead, string Comments)
+       {
+           SqlParameter[] parameters = new SqlParameter[]
+                                        {
+                                            new SqlParameter("@IdLead", IdLead),
+                                            new SqlParameter("@Comments", Comments)
+                                        };
+           try
+           {
+               int rowsAffected = 0;
+               DbHelperSQL.RunProcedure("usp_GTS_ConvertToCustomer", parameters, out rowsAffected);
+               return (rowsAffected > 0);
+           }
+           catch (Exception ex)
+           {
+               ExceptionLogger.LogException(new CRMException(String.Format("Convert Lead {0}", IdLead), ex));
+           }
+           return false;
+       }
+
+        public static bool DeleteLead(int IdLead, int IdContact)
        {
            SqlParameter[] parameters = new SqlParameter[]
                                         {

@@ -252,6 +252,7 @@ namespace LeadManagement.Includes.ajax
                 case PageAction.ReassignLead:
                 case PageAction.Update:
                 case PageAction.DeleteLead:
+                case PageAction.ConvertToCustomer:
                     {
                         Lead lead = curLoginUser.GetLead(ActionParameters.GetInt("idlead"));
                         if (lead == null)

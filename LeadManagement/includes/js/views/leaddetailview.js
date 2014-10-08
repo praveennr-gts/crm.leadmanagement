@@ -77,20 +77,12 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
             var phone = api.getViewCache("leadContext").Phone;
 
             modal = UIManager.loadModal('modal-convert-customer', { "title": "Convert To Customer" }, {}, function (formData, modalComplete) {
-                api.updateLead(idLead,
-                    $.extend({
-                        "LeadStatus": status,
-                        "LeadType": "10",
-                        "Name": name,
-                        "Email": email,
-                        "Phone": phone
-                    }, formData),
-                    function (result) {
+                api.convertToCustomer(idLead, formData, function (result) {
                         modalComplete(result);
                         if (result.Status) {
                             setTimeout(function () { UIManager.navigateTo("customerdetail", { id: idLead }); }, 500);
                         }
-                    });
+                });
             });
             modal.modal("show");
         },

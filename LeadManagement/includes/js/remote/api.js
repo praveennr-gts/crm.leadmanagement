@@ -578,9 +578,14 @@ define(['config'], function (config) {
     };
     api.updateLead = function (idLead, formData, callback) {
         var params = $.extend({}, { "idlead": idLead }, formData);
-        console.log(params);
         apiRequest("/ajax/leads.aspx", "Update", params, callback);
     };
+
+    api.convertToCustomer = function (idLead, formData, callback) {
+        var params = $.extend({}, { "idlead": idLead }, formData);
+        apiRequest("/ajax/leads.aspx", "ConvertToCustomer", params, callback);
+    };
+
     api.emailLeads = function (formData, callback) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/email.aspx", "Email", params, callback);

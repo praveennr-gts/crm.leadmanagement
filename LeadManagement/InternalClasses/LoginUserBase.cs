@@ -804,7 +804,15 @@ namespace Gabriels.CRM.LeadManagement
 
                         #endregion
 
-                        #region Case ReassignLead - agent is not authorized
+                    #region Case Convert Lead To Customer
+                    case PageAction.ConvertToCustomer:
+                        status = LeadController.ConvertToCustomer(Parameters.GetInt("idlead"),
+                                                                  Parameters.GetString("comments"));
+                        message = (status) ? "" : "Error Converting Lead";
+                        return new ProcessActionResult{Status = status, Message = message};
+                    #endregion
+
+                    #region Case ReassignLead - agent is not authorized
 
                     case PageAction.ReassignLead:
                         if (UserType == UserType.Agent)
