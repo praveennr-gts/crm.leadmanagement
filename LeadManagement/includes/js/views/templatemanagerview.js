@@ -154,7 +154,7 @@
             //get the template data from the template lookup
             api.getTemplate({ IdEmailTemplate: id }, function (data) {
                 //console.log(data);
-                data.Name = data.Name + "__clone";
+                data.Name = data.Name + " - CLONE";
                 delete data.IdEmailTemplate;
                 delete data.DateModified;
 

@@ -64,7 +64,7 @@
             var templateDetails = $("#templateDetails");
             if (templateDetails.validationEngine("validate")) {
                 var params = templateDetails.serializeObject();
-                var cloneName = params.Name + "__clone";
+                var cloneName = params.Name + " - CLONE";
                 params = $.extend({}, params, { Body: api.getViewCache("ckeditor").getData(), Name: cloneName });
 
                 api.addTemplate(params, function (response) {
