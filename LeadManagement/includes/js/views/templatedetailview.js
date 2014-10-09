@@ -5,6 +5,7 @@
         initialize: function (options) {
             this.render(options);
             this.id = options.id;
+            api.setViewCache("ckeditor", null);
         },
 
         render: function (options) {
@@ -41,12 +42,10 @@
                 $("#templateDetails").deserializeJSON(result);
                 $("#templateDetails").find(".btn-group .btn input[type='radio']:checked").closest('.btn').addClass("active");
 
-                var myEditor = $("#myEditor").ckeditor().editor;
-                myEditor.config.allowedContent = true; /* disable Advanced Content Filter so that input data will not be filtered. */
-                myEditor.config.enterMode = CKEDITOR.ENTER_BR; /* Set the behavior of the Enter key, lines are broken with <br> elements. */
-                myEditor.config.removePlugins = "image, flash";
-                myEditor.config.extraPlugins = "addmedia"; /* Add additional plugin. */
-                myEditor.setData(result.Body);
+                api.setViewCache("ckeditor", CKEDITOR.replace("myEditor", {
+                    customConfig: '../ckeditor/config_full.js'
+                }));
+                api.getViewCache("ckeditor").setData(result.Body);
 
             });
 
@@ -60,7 +59,7 @@
         updateTemplate: function () {
             var templateDetails = $("#templateDetails");
             if (templateDetails.validationEngine("validate")) {
-                var params = $.extend({}, templateDetails.serializeObject(), { IdEmailTemplate: this.id, Body: $("#myEditor").val() });
+                var params = $.extend({}, templateDetails.serializeObject(), { IdEmailTemplate: this.id, Body: api.getViewCache("ckeditor").getData() });
                 api.updateTemplate(params, function (response) {
                     if (response.Status) {
                         UIManager.promptResult({ Status: true }, "Success updating template");
@@ -72,7 +71,7 @@
         },
 
         previewTemplate: function () {
-            window.open('', 'myEditor').document.body.innerHTML = $("#myEditor").val();
+            window.open('', 'myEditor').document.body.innerHTML = api.getViewCache("ckeditor").getData();
         }
 
     });

@@ -447,11 +447,10 @@
             wizardModal.cards["templates"].on("loaded", function (card) {
                 var objTemplate = card.el.find("select[name='idtemplate']");
                 
-                myEditor = card.el.find("textarea[name='body']").ckeditor().editor;
-                myEditor.config.allowedContent = true; /* disable Advanced Content Filter so that input data will not be filtered. */
-                myEditor.config.enterMode = CKEDITOR.ENTER_BR; /* Set the behavior of the Enter key, lines are broken with <br> elements. */
-                myEditor.config.removePlugins = "image, flash";
-                myEditor.config.extraPlugins = "addmedia"; /* Add additional plugin. */
+                //myEditor = card.el.find("textarea[name='body']").ckeditor().editor;
+                myEditor = CKEDITOR.replace("body", {
+                    customConfig: '../ckeditor/config_simple.js'
+                });
 
                 objTemplate.on("change", function () {
                     if ($(this).val() == 0) {
@@ -473,10 +472,6 @@
                     }
 
                 });
-
-                //                var myEditor = $("#body").ckeditor().editor;
-                //                myEditor.config.allowedContent = true; /* disable Advanced Content Filter so that input data will not be filtered. */
-                //                myEditor.config.enterMode = CKEDITOR.ENTER_BR;
 
                 objTemplate.val(wizardContext.template || "");
                 objTemplate.uniform.update();

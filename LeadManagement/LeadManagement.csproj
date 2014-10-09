@@ -139,6 +139,8 @@
     <Content Include="Includes\js\libs\ckeditor\ckeditor.js" />
     <Content Include="Includes\js\libs\ckeditor\config.js" />
     <Content Include="Includes\js\libs\ckeditor\contents.css" />
+    <Content Include="Includes\js\libs\ckeditor\config_simple.js" />
+    <Content Include="Includes\js\libs\ckeditor\config_full.js" />
     <Content Include="Includes\js\libs\ckeditor\lang\af.js" />
     <Content Include="Includes\js\libs\ckeditor\lang\ar.js" />
     <Content Include="Includes\js\libs\ckeditor\lang\bg.js" />
@@ -272,6 +274,7 @@
     <Content Include="Includes\js\libs\ckeditor\plugins\clipboard\dialogs\paste.js" />
     <Content Include="Includes\js\libs\ckeditor\plugins\colordialog\dialogs\colordialog.js" />
     <Content Include="Includes\js\libs\ckeditor\plugins\dialog\dialogDefinition.js" />
+    <Content Include="Includes\js\libs\ckeditor\plugins\divarea\plugin.js" />
     <Content Include="Includes\js\libs\ckeditor\plugins\div\dialogs\div.js" />
     <Content Include="Includes\js\libs\ckeditor\plugins\find\dialogs\find.js" />
     <Content Include="Includes\js\libs\ckeditor\plugins\flash\dialogs\flash.js" />
