@@ -12,10 +12,12 @@ CKEDITOR.editorConfig = function( config ) {
         { name: 'document', groups: ['mode'] },
         { name: 'clipboard', groups: ['clipboard', 'undo'] },
         { name: 'basicstyles', groups: ['basicstyles', 'cleanup'] },
+        '/',	
         { name: 'paragraph', groups: ['list', 'indent', 'blocks', 'align'] },
         //{ name: 'forms' },
         { name: 'links' },
         { name: 'insert' },
+        '/',	
         { name: 'styles' },
         { name: 'tools' }
     ],
