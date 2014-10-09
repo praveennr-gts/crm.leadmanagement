@@ -91,7 +91,8 @@
                         <div class="form-group">
                             <button type="button" class="btn btn-default btn-preview">Preview</button>
                             <button type="button" class="btn btn-blue btn-submit btn-update">Update</button>
-							<button type="button" class="btn btn-red btn-submit btn-delete"  >Delete</button>
+                            <button type="button" class="btn btn-gold btn-submit btn-clone">Clone</button>
+							<button type="button" class="btn btn-red btn-submit btn-delete">Delete</button>
                         </div>
                     </div>
                 </div>

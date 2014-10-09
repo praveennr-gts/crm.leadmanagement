@@ -18,7 +18,9 @@
         },
 
         events: {
-            "click #toolBar #btnAdd": "processTemplate",
+            "click #toolBar #btnAdd": "addTemplate",
+            "click .btn-edit-template": "editTemplate",
+            "click .btn-clone-template": "cloneTemplate",
             "click .btn-template-detail": "navigateToDetail",
             "click #btn_drip": "dripEmailWizard"
         },
@@ -48,7 +50,7 @@
                 "columns": [
                     { "data": "Name" },
                     { "data": "DateModified", "width": "220px" },
-                    { "data": null, "width": "90px" }
+                    { "data": null, "width": "120px" }
                 ],
                 "columnDefs": [
                     { "orderable": false, "targets": [2] },
@@ -57,7 +59,7 @@
                 "rowCallback": function (nRow, aData) {
                     $(nRow).data("id", aData.IdEmailTemplate);
                     $('td:eq(0)', nRow).html('<a class="btn-template-detail" data-id="' + aData.IdEmailTemplate + '">' + aData.Name + '</a>');
-                    var actionhtml = "<button class='tip btn-edit-template btn btn-blue' title='Edit'><i class='icon-pencil'></i></button>";
+                    var actionhtml = "<button class='tip btn-edit-template btn btn-blue' title='Edit'><i class='icon-pencil'></i></button><button class='tip btn-clone-template btn btn-gold' title='Clone'><i class='icon-copy'></i></button>";
                     $('td:eq(2)', nRow).html(actionhtml);
                     $(nRow).find(".tip").tooltip("destroy").tooltip();
                 },
@@ -69,30 +71,6 @@
             $("#myTemplates .table-header").append('<div id="tableFilter" class="clearfix"><label>Search:</label><input type="text" /></div>').addClass("clearfix");
             $("#tableFilter").on('keyup change', 'input', function () {
                 oTable.column(0).search(this.value).draw();
-            });
-
-            oTable.on("click.editTemplate", ".btn-edit-template", function () {
-                var ele = $(this);
-                var id = ele.closest("tr").data("id");
-                //console.log(id);
-                //get the template data from the template lookup
-                var editTemplate = $.grep(api.getViewCache("tempatesLookup"), function (template) {
-                    return template.IdEmailTemplate == id;
-                });
-                //console.log($.extend({ title: "Edit Template", IdEmailTemplate: id }, editTemplate[0]));
-                var myTable = $("#myTemplates table").DataTable();
-                var modal = UIManager.getModal(
-                'modal-template',
-                $.extend({ title: "Edit Template" }, editTemplate[0]),
-                function (formData, modalComplete) {
-                    var params = $.extend({ IdEmailTemplate: id }, formData);
-                    console.log(params);
-                    api.updateTemplate(params, function (result) {
-                        modalComplete(result);
-                        myTable.ajax.reload();
-                    });
-                });
-                modal.modal("show");
             });
 
             $("body").on("refresh.publicUpload", function (e) {
@@ -114,7 +92,7 @@
                                                 comments: ""
                                             });
             }
-            this.wizardDripEmail.showWizard( null, $("#btn_drip > span"), $("<span/>").append("<i class='icon-spinner icon-spin'></i>"));
+            this.wizardDripEmail.showWizard(null, $("#btn_drip > span"), $("<span/>").append("<i class='icon-spinner icon-spin'></i>"));
         },
 
         initTools: function () {
@@ -130,23 +108,66 @@
             UIManager.navigateTo("TemplateDetail", { id: id });
         },
 
-        processTemplate: function () {
+        addTemplate: function () {
             var myTable = $("#myTemplates table").DataTable();
             var modal = UIManager.getModal(
                 'modal-template',
                 { "title": "Add Template", "Name": "", "DefaultCC": "", "DefaultBCC": "", "Subject": "" },
                 function (formData, modalComplete) {
                     var params = $.extend({ "Body": "" }, formData);
-                    console.log(params);
+                    //console.log(params);
                     api.addTemplate(params, function (result) {
                         modalComplete(result);
                         if (result.Status) {
                             setTimeout(function () { UIManager.navigateTo("TemplateDetail", { id: result.Data.IdEmailTemplate }); }, 500);
                         }
-                        //myTable.ajax.reload();
                     });
                 });
             modal.modal("show");
+        },
+
+        editTemplate: function (e) {
+            var id = $(e.currentTarget).closest("tr").data("id");
+            //get the template data from the template lookup
+            var editTemplate = $.grep(api.getViewCache("tempatesLookup"), function (template) {
+                return template.IdEmailTemplate == id;
+            });
+            var myTable = $("#myTemplates table").DataTable();
+            var modal = UIManager.getModal(
+                'modal-template',
+                $.extend({ title: "Edit Template" }, editTemplate[0]),
+                function (formData, modalComplete) {
+                    var params = $.extend({ IdEmailTemplate: id }, formData);
+                    //console.log(params);
+                    api.updateTemplate(params, function (result) {
+                        modalComplete(result);
+                        myTable.ajax.reload();
+                    });
+                });
+            modal.modal("show");
+        },
+
+        cloneTemplate: function (e) {
+            var id = $(e.currentTarget).closest("tr").data("id");
+            var myTable = $("#myTemplates table").DataTable();
+
+            //get the template data from the template lookup
+            api.getTemplate({ IdEmailTemplate: id }, function (data) {
+                //console.log(data);
+                data.Name = data.Name + "__clone";
+                delete data.IdEmailTemplate;
+                delete data.DateModified;
+
+                api.addTemplate(data, function (result) {
+                    if (result.Status) {
+                        UIManager.promptResult({ Status: true }, "Cloning template");
+                        myTable.ajax.reload();
+                    } else {
+                        UIManager.promptResult({ Status: false }, "Cloning Template");
+                    }
+                });
+            });
         }
+
     });
 });

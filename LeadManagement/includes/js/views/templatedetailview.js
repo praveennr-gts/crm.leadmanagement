@@ -20,19 +20,8 @@
         events: {
             "click .btn-update": "updateTemplate",
             "click .btn-preview": "previewTemplate",
+            "click .btn-clone": "cloneTemplate",
             "click .btn-delete": "deleteTemplate"
-        },
-
-        deleteTemplate: function () {
-            api.deleteTemplate({ IdEmailTemplate: this.id }, function (result) {
-                //redirect to template manager if success
-                console.log(result);
-                if (result.Status) {
-                    console.log("redirecting");
-                    setTimeout(function () { UIManager.navigateTo("templatemanager"); }, 500);
-                }
-            });
-
         },
 
         renderBrowser: function (options) {
@@ -60,6 +49,7 @@
             var templateDetails = $("#templateDetails");
             if (templateDetails.validationEngine("validate")) {
                 var params = $.extend({}, templateDetails.serializeObject(), { IdEmailTemplate: this.id, Body: api.getViewCache("ckeditor").getData() });
+
                 api.updateTemplate(params, function (response) {
                     if (response.Status) {
                         UIManager.promptResult({ Status: true }, "Success updating template");
@@ -70,8 +60,36 @@
             }
         },
 
+        cloneTemplate: function () {
+            var templateDetails = $("#templateDetails");
+            if (templateDetails.validationEngine("validate")) {
+                var params = templateDetails.serializeObject();
+                var cloneName = params.Name + "__clone";
+                params = $.extend({}, params, { Body: api.getViewCache("ckeditor").getData(), Name: cloneName });
+
+                api.addTemplate(params, function (response) {
+                    if (response.Status) {
+                        UIManager.promptResult({ Status: true }, "Cloning template");
+                    } else {
+                        UIManager.promptResult({ Status: false }, "Cloning Template");
+                    }
+                });
+            }
+        },
+
         previewTemplate: function () {
             window.open('', 'myEditor').document.body.innerHTML = api.getViewCache("ckeditor").getData();
+        },
+
+        deleteTemplate: function () {
+            api.deleteTemplate({ IdEmailTemplate: this.id }, function (result) {
+                //redirect to template manager if success
+                //console.log(result);
+                if (result.Status) {
+                    console.log("redirecting");
+                    setTimeout(function () { UIManager.navigateTo("templatemanager"); }, 500);
+                }
+            });
         }
 
     });

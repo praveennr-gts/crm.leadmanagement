@@ -1850,8 +1850,9 @@
   }
 }
 /* line 970, ../sass/crm.scss */
-#myTemplates .btn-blue {
+#myTemplates .btn-blue, #myTemplates .btn-gold {
   padding: 4px 7px;
+  margin-right: 5px;
 }
 
 /* Template Detail */
