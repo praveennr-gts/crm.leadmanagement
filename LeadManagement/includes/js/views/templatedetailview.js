@@ -40,11 +40,11 @@
             api.getTemplate({ IdEmailTemplate: options.id }, function (result) {
                 $("#templateDetails").deserializeJSON(result);
                 $("#templateDetails").find(".btn-group .btn input[type='radio']:checked").closest('.btn').addClass("active");
-               
-                var myEditor = $("#myEditor").ckeditor().editor;                
+
+                var myEditor = $("#myEditor").ckeditor().editor;
                 myEditor.config.allowedContent = true; /* disable Advanced Content Filter so that input data will not be filtered. */
                 myEditor.config.enterMode = CKEDITOR.ENTER_BR; /* Set the behavior of the Enter key, lines are broken with <br> elements. */
-                myEditor.config.removePlugins = "image";
+                myEditor.config.removePlugins = "image, flash";
                 myEditor.config.extraPlugins = "addmedia"; /* Add additional plugin. */
                 myEditor.setData(result.Body);
 
