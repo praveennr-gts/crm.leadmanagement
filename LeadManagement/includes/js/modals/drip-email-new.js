@@ -446,15 +446,13 @@
 
             wizardModal.cards["templates"].on("loaded", function (card) {
                 var objTemplate = card.el.find("select[name='idtemplate']");
-                
-                //myEditor = card.el.find("textarea[name='body']").ckeditor().editor;
+
                 myEditor = CKEDITOR.replace("body", {
                     customConfig: '../ckeditor/config_simple.js'
                 });
 
                 objTemplate.on("change", function () {
                     if ($(this).val() == 0) {
-                        //card.el.find("textarea[name='body']").val("");
                         myEditor.setData("");
                         card.el.find("input[name='Subject']").val("");
                         card.el.find("input[name='DefaultCC']").val("");
@@ -462,7 +460,6 @@
 
                     } else {
                         api.getTemplate({ IdEmailTemplate: $(this).val() }, function (result) {
-                            //card.el.find("textarea[name='body']").val(result.Body);
                             myEditor.setData(result.Body);
                             card.el.find("input[name='Subject']").val(result.Subject);
                             card.el.find("input[name='DefaultCC']").val(result.DefaultCC);
@@ -475,12 +472,11 @@
 
                 objTemplate.val(wizardContext.template || "");
                 objTemplate.uniform.update();
-                //card.el.find("textarea[name='body']").val(wizardContext.body || "");
                 myEditor.setData(wizardContext.body || "");
 
                 card.el.find("#preview").click(function () {
                     var data = wizardModal.getWizardFormData();
-                    api.previewTemplate($.extend({ "type": wizardDefaults.type }, data), function (result) {
+                    api.previewTemplate($.extend({ "type": wizardDefaults.type }, data, { "body": myEditor.getData() }), function (result) {
                         window.open('', 'Previwer', "width=800, height=900, scrollbars=yes").document.body.innerHTML = result;
                     });
 
@@ -520,7 +516,6 @@
                 });
 
                 $.uniform.update();
-                //$("textarea[name='body']").val(wizardContext.body || "");
                 myEditor.setData(wizardContext.body || "");
 
             });
