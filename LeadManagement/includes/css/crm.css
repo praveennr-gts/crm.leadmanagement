@@ -1237,25 +1237,32 @@
 
 /* Campaigns - Listing Search */
 /* line 737, ../sass/crm.scss */
-#myCampaigns .btn-campaign-toggle, #myCampaigns .btn-campaign-filters, #myCampaigns .btn-campaign-detail {
+#myCampaigns .btn-campaign-toggle, #myCampaigns .btn-campaign-filters, #myCampaigns .btn-campaign-detail, #myCampaigns .btn-campaign-reset-toggle {
   padding: 4px 7px;
   margin-right: 5px;
 }
 /* line 738, ../sass/crm.scss */
 #myCampaigns .btn-default {
   color: #C5C5C5;
+  position: relative;
 }
-/* line 739, ../sass/crm.scss */
+/* line 740, ../sass/crm.scss */
+#myCampaigns .btn-default .icon-warning-sign {
+  position: absolute;
+  right: -3px;
+  top: -3px;
+  font-size: 10px;
+  color: #C9922F;
+}
+/* line 742, ../sass/crm.scss */
 #myCampaigns .progress {
   margin-bottom: 0;
 }
-/* line 740, ../sass/crm.scss */
+/* line 743, ../sass/crm.scss */
 #myCampaigns .stats-label {
   text-align: center;
 }
 
-/*#myCampaigns .btn-campaign-reset-toggle { position: relative; @include btn-padding(4px, 7px); }
-#myCampaigns .btn-campaign-reset-toggle .icon-warning-sign { position: absolute; right: -3px; top: -3px; font-size: 10px; color: #C9922F; }*/
 /* line 17, ../sass/crm.scss */
 #myListingSearch .table-header > div {
   float: left;

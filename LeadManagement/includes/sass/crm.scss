@@ -734,14 +734,14 @@ $backgroundcolor: #002c61;
 
 /* Campaigns - Listing Search */
 #myCampaigns {
-    .btn-campaign-toggle, .btn-campaign-filters, .btn-campaign-detail { @include btn-padding(4px, 7px); margin-right: 5px; }
-    .btn-default { color: #C5C5C5; }
+    .btn-campaign-toggle, .btn-campaign-filters, .btn-campaign-detail, .btn-campaign-reset-toggle { @include btn-padding(4px, 7px); margin-right: 5px; }
+    .btn-default { 
+        color: #C5C5C5; position: relative; 
+        .icon-warning-sign { position: absolute; right: -3px; top: -3px; font-size: 10px; color: #C9922F; }
+    }
     .progress { margin-bottom: 0; }
     .stats-label { text-align: center; }
 }  
-
-/*#myCampaigns .btn-campaign-reset-toggle { position: relative; @include btn-padding(4px, 7px); }
-#myCampaigns .btn-campaign-reset-toggle .icon-warning-sign { position: absolute; right: -3px; top: -3px; font-size: 10px; color: #C9922F; }*/
 
 #myListingSearch {
     .table-header { @include table-header-div; }
