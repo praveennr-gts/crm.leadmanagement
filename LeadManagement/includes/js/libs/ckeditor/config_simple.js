@@ -10,17 +10,10 @@ CKEDITOR.editorConfig = function( config ) {
     config.enterMode = CKEDITOR.ENTER_BR; /* Set the behavior of the Enter key, lines are broken with <br> elements. */
     config.toolbarGroups = [
         { name: 'document', groups: ['mode'] },
-        { name: 'clipboard', groups: ['clipboard', 'undo'] },
         { name: 'basicstyles', groups: ['basicstyles', 'cleanup'] },
-        '/',	
         { name: 'paragraph', groups: ['list', 'indent', 'blocks', 'align'] },
-        //{ name: 'forms' },
-        { name: 'links' },
-        { name: 'insert' },
-        '/',	
-        { name: 'styles' },
-        { name: 'tools' }
+        "/",
+        { name: 'links' }
     ],
-    config.removePlugins = "image, flash, pagebreak, smiley, pastefromword";
-    config.extraPlugins = "addmedia"; /* Add additional plugin. */
+    config.removePlugins = "save, newpage, preview, print";
 };
