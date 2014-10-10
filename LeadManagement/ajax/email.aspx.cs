@@ -124,16 +124,12 @@ namespace LeadManagement.Includes.ajax
                     }
                 case PageAction.PreviewEmailTemplate:
                     {
+                        bool useUserContext = (String.IsNullOrEmpty(ActionParameters.GetString("idcontacts")) &&
+                                               String.IsNullOrEmpty(ActionParameters.GetString("idstatusgroups")) &&
+                                               String.IsNullOrEmpty(ActionParameters.GetString("idtaggroups")) &&
+                                               String.IsNullOrEmpty(ActionParameters.GetString("idgroups")));
 
-                        if ((String.IsNullOrEmpty(ActionParameters.GetString("idcontacts")) &&
-                               String.IsNullOrEmpty(ActionParameters.GetString("idstatusgroups")) &&
-                               String.IsNullOrEmpty(ActionParameters.GetString("idtaggroups")) &&
-                               String.IsNullOrEmpty(ActionParameters.GetString("idgroups"))))
-                        {
-                            HandleError((int)HttpStatusCode.InternalServerError, "Invalid call");
-                            return;
-                        }
-                       
+
                         Dictionary<string, object> renderData = new Dictionary<string, object>();
                         List<Listing> listings = null;
                         if (!String.IsNullOrEmpty(ActionParameters.GetString("idlistings")))
@@ -148,49 +144,42 @@ namespace LeadManagement.Includes.ajax
                                              ? ""
                                              : ActionParameters.GetString("body");
 
-                       
-                        
                         string subject = ActionParameters.GetString("Subject");
                         string cc = ActionParameters.GetString("DefaultCC");
                         string bcc = ActionParameters.GetString("DefaultBCC");
-                       
-                        List<Recipient> recipients = GetRecipients();
-                        //can we assume we have at least one receipient
-                        List<Dictionary<string, object>> recipientData = curLoginUser.GetContactsContext(recipients[0].Id.ToString());
                         Dictionary<string, object> contactContext = new Dictionary<string, object>();
-                        if(recipientData.Count>0)
+                        string header = "";
+                        if(useUserContext)
                         {
-                            contactContext = recipientData[0];
+                            contactContext = curLoginUser.RenderContext;
                         }
                         else
                         {
-                            List<string> tokens = TemplateController.GetEmailTemplateTokens(curLoginUser.IdAccount, curLoginUser.IdAccountGroup);
-                            foreach (string token in tokens)
+                            List<Recipient> recipients = GetRecipients();
+                            //can we assume we have at least one receipient
+                            List<Dictionary<string, object>> recipientData = curLoginUser.GetContactsContext(recipients[0].Id.ToString());
+                           
+                            if (recipientData.Count > 0)
                             {
-                                contactContext.Add(token, token);
+                                contactContext = recipientData[0];
                             }
+                            Dictionary<string, object> headerPreview = new Dictionary<string, object>();
+                            headerPreview.Add("CC", cc);
+                            headerPreview.Add("BCC", bcc);
+                            headerPreview.Add("Subject", subject);
+
+                            //add contact context for header processing
+                            foreach (var item in contactContext.Where(X => !headerPreview.ContainsKey(X.Key)))
+                                headerPreview.Add(item.Key, item.Value);
+                            header = Nustache.Core.Render.FileToString(
+                                   System.Web.HttpContext.Current.Server.MapPath("~/InternalTemplates/PreviewEmailTemplateHeader.nustache"),
+                                   headerPreview);
                         }
-                        
-
-                        Dictionary<string, object> headerPreview = new Dictionary<string, object>();
-                        headerPreview.Add("CC", cc);
-                        headerPreview.Add("BCC", bcc);
-                        headerPreview.Add("Subject", subject);
-                        
-                        //add contact context for header processing
-                        foreach (var item in contactContext.Where(X => !headerPreview.ContainsKey(X.Key)))
-                            headerPreview.Add(item.Key, item.Value);
-                        string header = Nustache.Core.Render.FileToString(
-                               System.Web.HttpContext.Current.Server.MapPath("~/InternalTemplates/PreviewEmailTemplateHeader.nustache"),
-                               headerPreview);
-
                         //contact context for body processing
                         foreach (var item in contactContext.Where(X => !renderData.ContainsKey(X.Key)))
                             renderData.Add(item.Key, item.Value);
                         message = Nustache.Core.Render.StringToString(message, renderData);
                             Response.Write(LeadManagementHelper.Serialize(header + message));
-                        
-                       
                         break;
                     }
                 #endregion

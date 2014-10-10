@@ -88,7 +88,11 @@ namespace Gabriels.CRM.LeadManagement
             get { return !_EneRecord.ContainsKey("Agent1Photo") ? "http://npgimages.gabriels.net/CRM/emails/profile.png" : Convert.ToString(_EneRecord["Agent1Photo"]); }
         }
 
-        
+        private Dictionary<string, object> _renderContext = new Dictionary<string, object>();
+        public Dictionary<string, object> RenderContext
+        {
+            get { return _renderContext; }
+        }
         public string Email{ get; set; }
         public string FacebookUrl { get; set; }
         public string TwitterUrl { get; set; }
@@ -159,6 +163,7 @@ namespace Gabriels.CRM.LeadManagement
             TwitterUrl = UserTwitterUrl;
             LinkedInUrl = UserLinkedInUrl;
             _Configuration = new Configuration(Configuration);
+            _renderContext = GetRenderContext();
         }
         #endregion
 
@@ -199,8 +204,41 @@ namespace Gabriels.CRM.LeadManagement
 
         
         #endregion
-        
+
+        #region HelperMethods
+        private Dictionary<string, object>  GetRenderContext()
+        {
+            Dictionary<string, object> renderContext = new Dictionary<string, object>();
+            SqlParameter[] parameters = new SqlParameter[]
+                                           {
+                                               new SqlParameter("@AuthenticationToken", this.Token)
+                                           };
+
+            try
+            {
+                DataSet result = DbHelperSQL.RunProcedure("usp_Utility_GetAgentByAuthenticationToken", parameters, "record");
+
+
+                if (result != null)
+                {
+                    renderContext = (result.Tables[0].Rows[0].Table.Columns.Cast<DataColumn>().ToDictionary<DataColumn, string, object>(Column => Column.ColumnName, Column => result.Tables[0].Rows[0][Column.ColumnName]));
+                }
+
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(
+                    new CRMException(String.Format("CRM Get render context for logged in user {0} Error ", IdUser), ex));
+
+            }
+            return renderContext;
+
+
+        }
+
+        #endregion
         #region Methods
+
         public List<KeyValuePair<string, string>> GetConfigurationServiceUrls()
         {
             List<KeyValuePair<string, string>> urls = new List<KeyValuePair<string, string>>();
@@ -253,6 +291,7 @@ namespace Gabriels.CRM.LeadManagement
            return ListingController.GetOpenHouseListings(Website);
         }
 
+        
         public List<Showing> GetShowings(string IdListing)
         {
             return ListingController.GetShowings(IdListing);

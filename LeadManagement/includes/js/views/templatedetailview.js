@@ -78,7 +78,10 @@
         },
 
         previewTemplate: function () {
-            window.open('', 'myEditor').document.body.innerHTML = api.getViewCache("ckeditor").getData();
+            //JUST ADDED FOR TESTING (FOR YAN)
+            api.previewTemplate({ "body": api.getViewCache("ckeditor").getData() }, function (result) {
+                window.open('', 'Previwer', "width=800, height=900, scrollbars=yes").document.body.innerHTML = result;
+            });
         },
 
         deleteTemplate: function () {

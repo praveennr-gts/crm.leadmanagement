@@ -29,6 +29,7 @@ namespace Gabriels.CRM.LeadManagement
 
         bool Exists();
         Configuration Configuration { get; }
+        Dictionary<string, object> RenderContext { get; }
         List<AgentInfo> Agents { get; }
         List<CSVAgentInfo> GetFitleredAgents(string Filters);
         List<MyPortfolioUser> GetPortfolioUsers();
@@ -95,6 +96,8 @@ namespace Gabriels.CRM.LeadManagement
         List<CampaignStats> GetMassEmailUserStatusDetail(int IdCampaign);
 
         List<Listing> GetOpenHouseListings();
+
+       
     }
 
     
