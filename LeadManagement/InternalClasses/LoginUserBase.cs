@@ -1126,7 +1126,7 @@ namespace Gabriels.CRM.LeadManagement
                     case PageAction.AddTemplate:
                         int idEmailTemlate = TemplateController.AddTemplate(this.IdAccount,
                                                                             this.IdAccountGroup,
-                                                                            IdUser, 
+                                                                            UserType==UserType.Agent?IdUser:"", 
                                                                             Parameters.GetString("Name"),
                                                                             (Parameters.Exists("DefaultCC")
                                                                                  ? Parameters.GetString("DefaultCC")
