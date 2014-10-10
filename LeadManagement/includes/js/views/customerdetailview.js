@@ -20,7 +20,7 @@
             this.showLaunchStatus();
 
 
-            var file = new protectedUpload({ IdSource: api.getViewCache("idLead"), IdFileType: FileTypeEnum.LEAD, displayFilesEle: $("#Docs"), colNum: 3 });
+            var file = new protectedUpload({ IdSource: api.getViewCache("idLead"), IdFileType: FileTypeEnum.LEAD, displayFilesEle: $("#Docs"), colNum: 4 });
             api.setViewCache("file", file);
             api.getViewCache("file").getFiles();
 

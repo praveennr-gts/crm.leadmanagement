@@ -418,6 +418,13 @@ $backgroundcolor: #002c61;
 
 #myLeads .table-header {
     @include table-header-div;
+    .dataTables_length { 
+        float: right; margin-right: 0;
+        label { height: 33px; line-height: 33px; margin-right: 0; }
+        @include respond-to(max-width, 991px) {
+            float: none;
+        }
+    }
 }
 
 #tableFilter > input { padding: 1px 20px 0px 7px; height: auto; margin-top: 4px; }

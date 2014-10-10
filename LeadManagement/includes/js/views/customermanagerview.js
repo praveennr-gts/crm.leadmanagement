@@ -45,13 +45,14 @@
 
             var oTable = this.$("#myLeads table").DataTable({
                 "autoWidth": false,
-                "lengthChange": false,
+                "lengthChange": true,
+                "lengthMenu": [[10, 20, 50, -1], [10, 20, 50, "All"]],
                 "language": {
                     "loadingRecords": "<i class='icon-spinner icon-spin'></i><span> Loading...</span>",
                     "emptyTable": "<span> No records found ...</span>"
                 },
                 "pagingType": "full_numbers",
-                "dom": "<\"table-header\">t<\"table-footer\"ip>",
+                "dom": "<\"table-header\"l>t<\"table-footer\"ip>",
                 "ajax": function (data, callback) {
                     api.getLeads({ mode: 2, forcerefresh: true }, function (result) {
                         callback({ "data": result });
@@ -78,11 +79,13 @@
                     $("#lbl_count").html(display.length);
                 }
             });
+            $(".dataTables_length select").uniform();
 
-            $("#myLeads .table-header").append('<div id="tableFilter" class="clearfix"><label>Search:</label><input type="text" /></div>');
-            $("#myLeads .table-header").append('<div id="leadStatus" class="clearfix"><label>Status:</label></div>').addClass("clearfix");
+            $("#myLeads .table-header").addClass("clearfix");
+            $("#myLeads .dataTables_length").before('<div id="tableFilter" class="clearfix"><label>Search:</label><input type="text" /></div>');
+            $("#myLeads .dataTables_length").before('<div id="leadStatus" class="clearfix"><label>Status:</label></div>').addClass("clearfix");
             $("#leadStatus").append(this.loadSelect()).find(".title").hide();
-            $("#myLeads .table-header").append('<div id="Agents" class="clearfix"><label>Agent:</label></div>');
+            $("#myLeads .dataTables_length").before('<div id="Agents" class="clearfix"><label>Agent:</label></div>');
             this.loadAgentSelect();
 
             var status = window.location.hash.substr(1);
@@ -342,7 +345,7 @@
                 var modal = UIManager.loadModal(
                     'modal-lead',
                     { "title": "Add Customer", "leadstatus": api.getLeadStatus(2), "leadtype": api.getLeadType(), agents: result },
-                    {idagent:"", "Name": "", "Email": "", "Phone": "", "Comments": "", "LastActive": getTodayDate(), "LeadStatus": api.getLeadStatus(2)[0].Value, "LeadType": api.getLeadType()[0].Value },
+                    { idagent: "", "Name": "", "Email": "", "Phone": "", "Comments": "", "LastActive": getTodayDate(), "LeadStatus": api.getLeadStatus(2)[0].Value, "LeadType": api.getLeadType()[0].Value },
                     function (formData, modalComplete) {
                         api.createLead(formData, function (result) {
                             modalComplete(result);
@@ -353,9 +356,9 @@
                     });
 
                 modal.modal("show");
-                
+
             });
-            
+
         }
 
 
