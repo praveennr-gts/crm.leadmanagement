@@ -483,6 +483,7 @@ define(["mustache", "uimanager", "api", "config", "backbone"], function (Mustach
                 }
             });
         },
+
         showMyPortfolioUsers: function () {
             var oTable = this.$("#myLeads table").DataTable();
             var modal = UIManager.loadModal(
@@ -592,10 +593,10 @@ define(["mustache", "uimanager", "api", "config", "backbone"], function (Mustach
         loadAgentSelect: function () {
             api.getAgents(function (result) {
                 result.push({ "Key": "unassigned", "Value": "[unassigned]" });
-                
+
                 var agents = $.extend(true, [], result);
                 agents.unshift({ "Key": "", "Value": "" });
-                
+
                 var data = [];
 
                 for (var i = 0; i < agents.length; i++) {
@@ -641,7 +642,6 @@ define(["mustache", "uimanager", "api", "config", "backbone"], function (Mustach
             var id = $(e.currentTarget).data("id");
             UIManager.navigateTo("LeadDetail", { id: id }, config.enableGTS);
         },
-
 
         makeCall: function (e) {
             var phone = $(e.currentTarget).data("phone");
@@ -742,9 +742,9 @@ define(["mustache", "uimanager", "api", "config", "backbone"], function (Mustach
                     function (formData, modalComplete) {
                         api.createLead(formData, function (result) {
                             modalComplete(result);
-                            var aData = result.Data;
-                            myTable.row.add(aData).draw();
-                            $(".box-header .box-toolbar .label-green").html(parseInt($(".box-header .box-toolbar .label-green").html()) + 1);
+                            if (result.Status) {
+                                setTimeout(function () { UIManager.navigateTo("LeadDetail", { id: result.Data.IdLead }); }, 500);
+                            }
                         });
                     });
 
@@ -752,8 +752,6 @@ define(["mustache", "uimanager", "api", "config", "backbone"], function (Mustach
             });
 
         }
-
-
 
     });
 
