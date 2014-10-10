@@ -290,7 +290,7 @@ namespace Gabriels.CRM.LeadManagement
         }
         public List<Template> GetTemplates(int IdType = 20)
         {
-            return TemplateController.GetTemplates(this.IdAccount, this.IdAccountGroup, IdType);
+            return TemplateController.GetTemplates(this.IdAccount, this.IdAccountGroup, IdType, this.UserType == UserType.Agent? this.IdUser:null);
         }
         public Template GetTemplate(int ID)
         {
@@ -387,9 +387,13 @@ namespace Gabriels.CRM.LeadManagement
         {
             return CampaignController.GetWorkflows(IdAccount, IdAccountGroup, (UserType == UserType.Agent) ? IdUser : null);
         }
-        public List<Contact> GetContacts()
+        public List<Contact> GetContacts(int Mode = 1, string IdContacts = null)
         {
-            return ContactController.GetContacts(this.UserType, this.IdUser, this.IdAccount, this.IdAccountGroup);
+            return ContactController.GetContacts(this.UserType, this.IdUser, this.IdAccount, this.IdAccountGroup, Mode, IdContacts);
+        }
+        public List<Dictionary<string, object>> GetContactsContext(string IdContacts)
+        {
+            return ContactController.GetContactsContext(this.UserType, this.IdUser, this.IdAccount, this.IdAccountGroup, IdContacts);
         }
         public Contact GetContact(int IdContact)
         {
@@ -1083,6 +1087,7 @@ namespace Gabriels.CRM.LeadManagement
                     case PageAction.AddTemplate:
                         int idEmailTemlate = TemplateController.AddTemplate(this.IdAccount,
                                                                             this.IdAccountGroup,
+                                                                            IdUser, 
                                                                             Parameters.GetString("Name"),
                                                                             (Parameters.Exists("DefaultCC")
                                                                                  ? Parameters.GetString("DefaultCC")

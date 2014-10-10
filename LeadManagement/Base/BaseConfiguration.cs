@@ -39,18 +39,6 @@ namespace Gabriels.CRM.LeadManagement
             get { return ConfigurationManager.AppSettings["Version"]; }
         }
 
-        public static bool SQLMailQueueEnabled
-        {
-            get { 
-                try
-                {
-                    return Convert.ToBoolean(ConfigurationManager.AppSettings["SQLMailQueueEnabled"]);
-                } catch(Exception ex)
-                {
-                    return false;
-                }
-
-            }
-        }
+       
     }
 }

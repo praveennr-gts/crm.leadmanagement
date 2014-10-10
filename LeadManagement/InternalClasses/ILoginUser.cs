@@ -34,7 +34,9 @@ namespace Gabriels.CRM.LeadManagement
         List<MyPortfolioUser> GetPortfolioUsers();
         int ConvertPortfolioUserToLead(int IdUser);
         List<Lead> GetLeads(int Mode = 1, string IdLeads = null);
-        List<Contact> GetContacts();
+        List<Contact> GetContacts(int Mode = 1, string IdContacts = null);
+
+        List<Dictionary<string, object>> GetContactsContext(string IdContacts);
         Contact GetContact(int IdContact);
         List<KeyValuePair<int, string>> GetContactGroups();
         List<Workflow> GetWorkflows();

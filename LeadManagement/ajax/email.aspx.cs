@@ -36,67 +36,57 @@ namespace LeadManagement.Includes.ajax
                         break;
                     }
                 case PageAction.Email:
-                case PageAction.PreviewEmailTemplate:
-                    {
-
+                {
                         if ((String.IsNullOrEmpty(ActionParameters.GetString("idcontacts")) &&
-                            String.IsNullOrEmpty(ActionParameters.GetString("idstatusgroups")) &&
-                            String.IsNullOrEmpty(ActionParameters.GetString("idtaggroups")) &&
-                            String.IsNullOrEmpty(ActionParameters.GetString("idgroups"))))
+                               String.IsNullOrEmpty(ActionParameters.GetString("idstatusgroups")) &&
+                               String.IsNullOrEmpty(ActionParameters.GetString("idtaggroups")) &&
+                               String.IsNullOrEmpty(ActionParameters.GetString("idgroups"))))
                         {
                             HandleError((int)HttpStatusCode.InternalServerError, "Invalid call");
                             return;
                         }
-
-                        //validation on the template...
-
-                        List<Recipient> recipients = GetRecipients();
-
-                        // TODO: check recipients.count
-                        // recipients could be zero if no one is in the selected group.
-
-                        Dictionary<string, object> renderData = new Dictionary<string, object>();
+                        //get processing context
+                        List<string> tokens = TemplateController.GetEmailTemplateTokens(curLoginUser.IdAccount, curLoginUser.IdAccountGroup);
+                        
+                        Dictionary<string, object> renderPushData = new Dictionary<string, object>();
                         List<Listing> listings = null;
-                        if(!String.IsNullOrEmpty(ActionParameters.GetString("idlistings")))
+                        if (!String.IsNullOrEmpty(ActionParameters.GetString("idlistings")))
                         {
                             listings = curLoginUser.GetListingsByIds(ActionParameters.GetString("idlistings"));
                         }
-                        
-                        renderData.Add("Listings", listings);
-                        renderData.Add("IdRecords", (listings!=null)? String.Join(",",listings.Select(L => L.IdListing).ToArray()):"");
-                        renderData.Add("Name", curLoginUser.Name);
-                        renderData.Add("Phone", curLoginUser.Phone);
-                        renderData.Add("Fax", curLoginUser.Fax);
-                        renderData.Add("OfficePhone", curLoginUser.OfficePhone);
-                        renderData.Add("PhotoUrl", curLoginUser.PhotoUrl);
-                        renderData.Add("AgentUrl", (curLoginUser.UserType == UserType.Agent) ?  "/associate/" + curLoginUser.IdUser:"");
-                        renderData.Add("AgentWebsite", curLoginUser.AgentWebsite);
 
+                        renderPushData.Add("Listings", listings);
+                        renderPushData.Add("IdRecords", (listings != null) ? String.Join(",", listings.Select(L => L.IdListing).ToArray()) : "");
+                        
+                        foreach (string token in tokens)
+                        {
+                            renderPushData.Add(token,  "{{" + token +"}}");
+                        }
+                        
                         string message = String.IsNullOrEmpty(ActionParameters.GetString("body"))
                                              ? ""
                                              : ActionParameters.GetString("body");
-                        string templateName = "[Blank]";
+
+
+                        string body = Nustache.Core.Render.StringToString(message, renderPushData);
+
                         string subject = ActionParameters.GetString("Subject");
                         string cc = ActionParameters.GetString("DefaultCC");
                         string bcc = ActionParameters.GetString("DefaultBCC");
+
                         string from = String.IsNullOrEmpty(curLoginUser.Email) ||
                                       curLoginUser.UserType == UserType.Broker
                                           ? BaseConfiguration.SmtpSenderEmail
                                           : curLoginUser.Email;
 
-                        Template dbtemplate = curLoginUser.GetTemplate(ActionParameters.GetInt("idtemplate"));
                         
+                        string templateName = "[Blank]";
+                        Template dbtemplate = curLoginUser.GetTemplate(ActionParameters.GetInt("idtemplate"));
+
                         if (dbtemplate != null)
                         {
                             templateName = dbtemplate.Name;
-                            message = String.IsNullOrEmpty(message) ? dbtemplate.Body : message;
-                            subject = String.IsNullOrEmpty(subject)
-                                      ? dbtemplate.Subject
-                                      : subject;
-                            cc = String.IsNullOrEmpty(cc) ? dbtemplate.DefaultCC: cc;
-                            bcc = String.IsNullOrEmpty(bcc) ? dbtemplate.DefaultBCC : bcc;
                         }
-
 
                         string activityComments = String.Format("Template: [{0}]{1}",
                                                                 templateName,
@@ -106,69 +96,108 @@ namespace LeadManagement.Includes.ajax
                                                                     : String.Format(" --- Listings: [{0}]",
                                                                                     ActionParameters.GetString(
                                                                                         "idlistings")));
-                       
-                        if(Action == PageAction.PreviewEmailTemplate)
+
+                        int campaignId = 0;
+                        if (!String.IsNullOrEmpty(ActionParameters.GetString("campaignname")))
                         {
-                            // Assume only these tokens are available
-                            string name = (recipients.Count == 0) ? "John Smith" : recipients[0].Name;
+                            campaignId =
+                            curLoginUser.AddMassEmailCampaign(ActionParameters.GetString("campaignname"));
+                        }
+                       
+                        
+                            PushDripCampaignQueue(
+                                ActionParameters.GetString("idcontacts"),
+                                ActionParameters.GetString("idstatusgroups"),
+                                ActionParameters.GetString("idgroups"),
+                                ActionParameters.GetString("idtaggroups"),
+                                curLoginUser.Token,
+                                campaignId,
+                                activityComments,
+                                body,
+                                subject,
+                                cc, 
+                                bcc,
+                                renderPushData["IdRecords"].ToString(), 
+                                "");
+                       
+                        break;
+                    }
+                case PageAction.PreviewEmailTemplate:
+                    {
 
-                            Dictionary<string, object> recipientData = new Dictionary<string, object>
-                                                               {
-                                                                   {"ContactName", name},
-                                                                   {
-                                                                       "ContactFirstName",
-                                                                       name.Contains(" ")
-                                                                           ? name.Split(' ')[0]
-                                                                           : name
-                                                                       }
-                                                               };
+                        if ((String.IsNullOrEmpty(ActionParameters.GetString("idcontacts")) &&
+                               String.IsNullOrEmpty(ActionParameters.GetString("idstatusgroups")) &&
+                               String.IsNullOrEmpty(ActionParameters.GetString("idtaggroups")) &&
+                               String.IsNullOrEmpty(ActionParameters.GetString("idgroups"))))
+                        {
+                            HandleError((int)HttpStatusCode.InternalServerError, "Invalid call");
+                            return;
+                        }
+                       
+                        Dictionary<string, object> renderData = new Dictionary<string, object>();
+                        List<Listing> listings = null;
+                        if (!String.IsNullOrEmpty(ActionParameters.GetString("idlistings")))
+                        {
+                            listings = curLoginUser.GetListingsByIds(ActionParameters.GetString("idlistings"));
+                        }
 
-                            foreach (var item in renderData.Where(X => !recipientData.ContainsKey(X.Key)))
-                                recipientData.Add(item.Key, item.Value);
+                        renderData.Add("Listings", listings);
+                        renderData.Add("IdRecords", (listings != null) ? String.Join(",", listings.Select(L => L.IdListing).ToArray()) : "");
 
-                            string jsonTest = LeadManagementHelper.Serialize(recipientData);
-                            message = Nustache.Core.Render.StringToString(message, recipientData);
+                        string message = String.IsNullOrEmpty(ActionParameters.GetString("body"))
+                                             ? ""
+                                             : ActionParameters.GetString("body");
 
+                       
+                        
+                        string subject = ActionParameters.GetString("Subject");
+                        string cc = ActionParameters.GetString("DefaultCC");
+                        string bcc = ActionParameters.GetString("DefaultBCC");
+                       
+                        List<Recipient> recipients = GetRecipients();
+                        //can we assume we have at least one receipient
+                        List<Dictionary<string, object>> recipientData = curLoginUser.GetContactsContext(recipients[0].Id.ToString());
+                        Dictionary<string, object> contactContext = new Dictionary<string, object>();
+                        if(recipientData.Count>0)
+                        {
+                            contactContext = recipientData[0];
+                        }
+                        else
+                        {
+                            List<string> tokens = TemplateController.GetEmailTemplateTokens(curLoginUser.IdAccount, curLoginUser.IdAccountGroup);
+                            foreach (string token in tokens)
+                            {
+                                contactContext.Add(token, token);
+                            }
+                        }
+                        
 
-                            Dictionary<string, object> headerPreview = new Dictionary<string, object>();
-                            headerPreview.Add("To", (recipients.Count == 0) ? "someone@somewhere.com" : recipients[0].Email);
-                            headerPreview.Add("ToName", name);
-                            headerPreview.Add("From", from);
-                            headerPreview.Add("DisplayNameFrom", curLoginUser.Name);
-                            headerPreview.Add("CC", cc);
-                            headerPreview.Add("BCC", bcc);
-                            headerPreview.Add("Subject", subject);
-                            string header = Nustache.Core.Render.FileToString(
+                        Dictionary<string, object> headerPreview = new Dictionary<string, object>();
+                        headerPreview.Add("CC", cc);
+                        headerPreview.Add("BCC", bcc);
+                        headerPreview.Add("Subject", subject);
+                        
+                        //add contact context for header processing
+                        foreach (var item in contactContext.Where(X => !headerPreview.ContainsKey(X.Key)))
+                            headerPreview.Add(item.Key, item.Value);
+                        string header = Nustache.Core.Render.FileToString(
                                System.Web.HttpContext.Current.Server.MapPath("~/InternalTemplates/PreviewEmailTemplateHeader.nustache"),
                                headerPreview);
+
+                        //contact context for body processing
+                        foreach (var item in contactContext.Where(X => !renderData.ContainsKey(X.Key)))
+                            renderData.Add(item.Key, item.Value);
+                        message = Nustache.Core.Render.StringToString(message, renderData);
                             Response.Write(LeadManagementHelper.Serialize(header + message));
-                        }
-                        else if(Action==PageAction.Email )
-                        {
-                             int campaignId = 0;                                           
-                             if (!String.IsNullOrEmpty(ActionParameters.GetString("campaignname")))
-                             {
-                                campaignId =
-                                curLoginUser.AddMassEmailCampaign(ActionParameters.GetString("campaignname"));
-                             }
-                            if (BaseConfiguration.SQLMailQueueEnabled)
-                            {
-                                PushEmailQueue(message, renderData, recipients, from, subject, cc, bcc, activityComments, campaignId);
-                            }
-                            else
-                            {
-                                SendEmail(message, renderData, recipients, from, subject, cc, bcc, activityComments);
-                            }
-                        }
                         
-                           
-                        
+                       
                         break;
                     }
                 #endregion
             }
             
         }
+        
         private List<Recipient> GetRecipients()
         {
 
@@ -218,6 +247,54 @@ namespace LeadManagement.Includes.ajax
 
             recipients = recipients.GroupBy(p => p.Id).Select(g => g.First()).ToList();
             return recipients;
+        }
+        private void PushDripCampaignQueue( string IdContacts,
+                                            string IdStatusGroups,
+                                            string IdContactGroups,
+                                            string IdTagGroups,
+                                            string AuthenticationToken,
+                                            int IdCampaign,
+                                            string ActivityComments,
+                                            string Body,
+                                            string Subject,
+                                            string CC,
+                                            string BCC,
+                                            string IdRecords,
+                                            string ReplyTo)
+        {
+            SqlParameter[] parameters = new SqlParameter[]
+                                            {
+                                                new SqlParameter("@IdContacts", IdContacts),
+                                                new SqlParameter("@IdStatusGroups", IdStatusGroups),
+                                                new SqlParameter("@IdContactGroups", IdContactGroups),
+                                                new SqlParameter("@IdTagGroups", IdTagGroups),
+                                                new SqlParameter("@AuthenticationToken", AuthenticationToken),
+                                                new SqlParameter("@IdCampaign", Convert.ToInt32(IdCampaign)),
+                                                new SqlParameter("@ActivityComments", ActivityComments),
+                                                new SqlParameter("@Body", Body),
+                                                new SqlParameter("@BCCAddress", BCC),
+                                                new SqlParameter("@Subject", Subject),
+                                                new SqlParameter("@ReplyToAddress", (curLoginUser.UserType == UserType.Agent)? curLoginUser.Email: "leadmanagement@gabriels.net"),
+                                                new SqlParameter("@CCAddress", CC ),
+                                                new SqlParameter("@IdRecords", IdRecords)
+                                            };
+
+            string parametersValues = String.Join(",",parameters.Select(P => String.Format("{0}='{1}',", P.ParameterName, P.Value.ToString())).ToArray());
+            try
+            {
+                int rowsAffected = 0;
+                DbHelperSQL.RunProcedure("usp_Utility_PushDripCampaignQueue", parameters, out rowsAffected);
+
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("QueueDripCampaignQueue [{0}] ", parametersValues), ex));
+            }
+
+            ProcessActionResult result = new ProcessActionResult() { Status = true };
+            Response.Write(LeadManagementHelper.Serialize(result));
+
+
         }
 
         private void PushEmailQueue(string Message, Dictionary<string, object> RenderData, IEnumerable<Recipient> Recipients, String From, string Subject, string CC, string BCC, string activityComments, int idCampaign)

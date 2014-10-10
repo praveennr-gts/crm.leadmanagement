@@ -12,7 +12,7 @@ namespace Gabriels.CRM.LeadManagement
     {
         #region Get Templates
 
-        public static List<Template> GetTemplates(int IdAccount, int IdAccountGroup, int IdType = 20)
+        public static List<Template> GetTemplates(int IdAccount, int IdAccountGroup, int IdType = 20, string IdAgent = null)
         {
 
             List<Template> templates = new List<Template>();
@@ -20,6 +20,7 @@ namespace Gabriels.CRM.LeadManagement
                                             {
                                                 new SqlParameter("@IdAccountGroup", IdAccountGroup),
                                                 new SqlParameter("@IdAccount", IdAccount),
+                                                new SqlParameter("@IdAgent", IdAgent),
                                                 new SqlParameter("@IdEmailTemplateType", IdType)
                                             };
             try
@@ -44,13 +45,14 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region AddTemplate
-        public static int AddTemplate(int IdAccount, int IdAccountGroup, string Name, string DefaultCC,
+        public static int AddTemplate(int IdAccount, int IdAccountGroup, string IdAgent, string Name, string DefaultCC,
             string DefaultBCC, string Subject, string Body)
         {
             SqlParameter[] parameters = new SqlParameter[]
                                             {
                                                 new SqlParameter("@IdAccount", IdAccount),
                                                 new SqlParameter("@IdAccountGroup", IdAccountGroup),
+                                                new SqlParameter("@IdAgent", IdAgent),
                                                 new SqlParameter("@Name", Name),
                                                 new SqlParameter("@DefaultCC", DefaultCC),
                                                 new SqlParameter("@DefaultBCC", DefaultBCC),
@@ -218,5 +220,36 @@ namespace Gabriels.CRM.LeadManagement
             
         }
         #endregion
+
+        public static List<string> GetEmailTemplateTokens(int IdAccount, int IdAccountGroup)
+        {
+            List<string> tokens = new List<string>();
+            SqlParameter[] parameters = new SqlParameter[]
+                                            {
+                                                new SqlParameter("@IdAccount", IdAccount),
+                                                new SqlParameter("@IdAccountGroup", IdAccountGroup),
+                                               
+                                            };
+            try
+            {
+                DataSet templatetokens = DbHelperSQL.RunProcedure("usp_CRM_GetEmailTemplateToken", parameters, "TemplateTokens");
+                if (templatetokens.Tables.Count > 0)
+                {
+                    DataRowCollection rows = templatetokens.Tables[0].Rows;
+                    //the id is unique identifier we should have one contact
+                    if (rows.Count > 0)
+                    {
+                       tokens.AddRange(from DataRow record in rows select record["Token"].ToString());
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(
+                    new CRMException(String.Format("CRM User Retrieving tokens for {0} Error ", IdAccount), ex));
+
+            }
+            return tokens;
+        }
     }
 }
