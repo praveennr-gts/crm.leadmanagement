@@ -120,10 +120,6 @@
             if (activityArr.length === 0) return;
 
             var data = {};
-            var newDate = new Date();
-
-            data.end = newDate.toLocaleDateString() + " " + newDate.toLocaleTimeString();
-            data.start = activityArr[activityArr.length - 1].DateCreated;
             data.phone = [];
             data.status = [];
             data.email = [];
@@ -169,18 +165,14 @@
             //end of parse data
 
             //build bottom date axis
+            var startTime = (defaults.dateFormat(activityArr[activityArr.length - 1].DateCreated)).getTime();
+            var endTime = (new Date()).getTime();
 
-            var startDate = defaults.dateFormat(data.start);
-
-
-            var startTime = startDate.getTime();
-            var endDate = defaults.dateFormat(data.end);
-            var endTime = endDate.getTime();
             var StatusDate = [];
             var Color = [];
             var StatusValue = [];
 
-            timeline.domain([startDate, endDate]);
+            timeline.domain([startTime, endTime]);
             xStatus.domain([startTime, endTime]);
             xAct.domain([startTime, endTime]);
 
