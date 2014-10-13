@@ -170,7 +170,8 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
        
         #region Update Template
-        public static bool UpdateTemplate(int ID, 
+        public static bool UpdateTemplate(string AuthenticationToken,
+                                            int ID, 
                                             string Name, 
                                             string DefaultCC, 
                                             string DefaultBCC, 
@@ -179,6 +180,7 @@ namespace Gabriels.CRM.LeadManagement
         {
             SqlParameter[] parameters = new SqlParameter[]
                                             {
+                                                new SqlParameter("@AuthenticationToken", AuthenticationToken),
                                                 new SqlParameter("@IdEmailTemplate", ID),
                                                 new SqlParameter("@Name", Name),
                                                 new SqlParameter("@DefaultCC", DefaultCC),

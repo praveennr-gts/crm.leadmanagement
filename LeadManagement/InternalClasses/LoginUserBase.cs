@@ -1148,7 +1148,7 @@ namespace Gabriels.CRM.LeadManagement
                         #region Case UpdateTemplate
 
                     case PageAction.UpdateTemplate:
-                        status = TemplateController.UpdateTemplate(Parameters.GetInt("IdEmailTemplate"),
+                        status = TemplateController.UpdateTemplate(this.Token, Parameters.GetInt("IdEmailTemplate"),
                                                                    (Parameters.Exists("Name")
                                                                         ? Parameters.GetString("Name")
                                                                         : null),
