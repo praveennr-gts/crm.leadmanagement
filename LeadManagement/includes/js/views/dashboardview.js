@@ -19,7 +19,12 @@ define(["uimanager", "api", "config", "backbone", "goog!visualization,1,packages
 
             var drawChart = function () {
                 var x = $("#chartArea").width();
-
+                // 0 for DAY, 1 for Week, 2 for Month
+                api.getAgentActivitySummary({ TimeUnit: 2 }, function (result) {
+                    console.log("FOR YAN - PLEASE LET ME KNOW IF YOU NEED HELP CONVERTING THE RETURNED RESULT");
+                    console.log(result);
+                });
+                
                 var data = google.visualization.arrayToDataTable([
                     ['Agents', 'Called', 'Email Sent', 'Email Clicked', 'Signed Deal', 'Open Contract', 'Closed Deal', { role: 'style'}],
                     ['Doug', 10, 24, 20, 32, 18, 5, ''],
@@ -46,6 +51,8 @@ define(["uimanager", "api", "config", "backbone", "goog!visualization,1,packages
                 var chart = new google.visualization.BarChart(document.getElementById('chartArea'));
 
                 chart.draw(data, options);
+
+
             };
 
             api.getAgents(function (agents) {

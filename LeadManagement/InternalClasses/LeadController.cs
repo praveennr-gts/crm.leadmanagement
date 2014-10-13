@@ -165,6 +165,34 @@ namespace Gabriels.CRM.LeadManagement
            return leadcounts;
 
        }
+       public static List<ActivitySummary> GetAgentActivitySummary(int TimeUnit)
+       {
+           List<ActivitySummary> summary = new List<ActivitySummary>();
+           SqlParameter[] parameters;
+           parameters = new SqlParameter[]
+                                           {
+                                               new SqlParameter("@TimeUnit", TimeUnit) 
+                                              
+                                           };
+
+           try
+           {
+               DataSet activitySummary = DbHelperSQL.RunProcedure("usp_Report_GetAgentActivitySummary", parameters, "ActivitySummary");
+               if (activitySummary != null)
+               {
+                   summary.AddRange(from DataRow record in activitySummary.Tables[0].Rows select new ActivitySummary( record));
+               }
+
+           }
+           catch (Exception ex)
+           {
+               ExceptionLogger.LogException(new CRMException(String.Format("LeadController GetAgentActivitySummary Error"), ex));
+
+           }
+
+           return summary;
+
+       }
        public static List<KeyValuePair<string, int>> GetLatestActivityCount(int IdAccount, int IdAccountGroup, int Mode, int IdActivityType, string IdAgent = null)
        {
            List<KeyValuePair<string, int>> leadcounts = new List<KeyValuePair<string, int>>();

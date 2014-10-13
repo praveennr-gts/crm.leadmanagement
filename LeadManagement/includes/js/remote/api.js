@@ -547,6 +547,12 @@ define(['config'], function (config) {
         apiRequest("/ajax/stats.aspx", "GetActivityCount", params, callback);
     };
 
+    api.getAgentActivitySummary = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/stats.aspx", "GetAgentActivitySummary", params, callback);
+    };
+
+
     //gts users only 
     api.getLaunchAllStatus = function (callback) {
 

@@ -45,6 +45,14 @@ namespace LeadManagement.Includes.ajax
                         returnValue = LeadManagementHelper.Serialize(latestActivityCount);
                         break;
                     }
+                    case PageAction.GetAgentActivitySummary:
+                    {
+                        int timeUnit = ActionParameters.GetInt("TimeUnit");
+                        List<ActivitySummary> summary = curLoginUser.GetAgentActivitySummary(timeUnit);
+
+                        returnValue = LeadManagementHelper.Serialize(summary);
+                        break;
+                    }
                 case PageAction.GetLeadStatusCount:
                     {
                         List<KeyValuePair<string, int>> leadStatusCount = curLoginUser.GetLeadStatusCount(ActionParameters.GetString("IdAgent"));

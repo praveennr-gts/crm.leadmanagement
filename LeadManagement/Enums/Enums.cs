@@ -145,7 +145,8 @@
         GetActivityType,
         GetActivityCount,
         DeleteDeal,
-        ConvertToCustomer
+        ConvertToCustomer,
+        GetAgentActivitySummary
     }
 
     public enum ActivityType

@@ -38,4 +38,19 @@ namespace Gabriels.CRM.LeadManagement
 
         }
     }
+
+    public class ActivitySummary
+    {
+        public string Name { get; set; }
+        public string Activity { get; set; }
+        public int Count { get; set; }
+        public ActivitySummary(DataRow Record)
+        {
+            Name = Convert.ToString(Record["AgentNameFirst"]);
+            Activity = Convert.ToString(Record["Description"]);
+           Count = Convert.ToInt32(Record["ActivityCount"]);
+        }
+
+
+    }
 }
