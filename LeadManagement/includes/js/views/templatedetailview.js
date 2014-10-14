@@ -78,15 +78,16 @@
         },
 
         previewTemplate: function () {
+            // Initialize new window before ajax in order to fix the bug "window.open(...) is null" in firefox
+            var previewWindow = window.open('', 'Previwer', "width=800, height=900, scrollbars=yes");
             api.previewTemplate({ "body": api.getViewCache("ckeditor").getData() }, function (result) {
-                window.open('', 'Previwer', "width=800, height=900, scrollbars=yes").document.body.innerHTML = result;
+                previewWindow.document.body.innerHTML = result;
             });
         },
 
         deleteTemplate: function () {
             api.deleteTemplate({ IdEmailTemplate: this.id }, function (result) {
                 //redirect to template manager if success
-                //console.log(result);
                 if (result.Status) {
                     console.log("redirecting");
                     setTimeout(function () { UIManager.navigateTo("templatemanager"); }, 500);

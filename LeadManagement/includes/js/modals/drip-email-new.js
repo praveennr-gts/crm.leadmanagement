@@ -476,8 +476,9 @@
 
                 card.el.find("#preview").click(function () {
                     var data = wizardModal.getWizardFormData();
+                    var previewWindow =  window.open('', 'Previwer', "width=800, height=900, scrollbars=yes");
                     api.previewTemplate($.extend({ "type": wizardDefaults.type }, data, { "body": myEditor.getData() }), function (result) {
-                        window.open('', 'Previwer', "width=800, height=900, scrollbars=yes").document.body.innerHTML = result;
+                        previewWindow.document.body.innerHTML = result;
                     });
 
                 });
