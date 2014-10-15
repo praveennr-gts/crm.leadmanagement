@@ -12,48 +12,10 @@ define(["uimanager", "api", "config", "backbone", "goog!visualization,1,packages
             var showAgents = config.enableGTS && api.getUserType() == "Broker";
             var getUpcomingEvents = $.proxy(this.getUpcomingEvents, this);
             var getLeadMessage = $.proxy(this.getLeadMessage, this);
-            var getChart = $.proxy(this.getChart, this);
-            //var getActivityChart = $.proxy(this.getActivityChart, this);
+            var getCountChart = $.proxy(this.getCountChart, this);
+            var getActivityChart = $.proxy(this.getActivityChart, this);
             var getLeadStatusCount = $.proxy(this.getLeadStatusCount, this);
             var $el = this.$el;
-
-            var drawChart = function () {
-                var x = $("#chartArea").width();
-                // 0 for DAY, 1 for Week, 2 for Month
-                api.getAgentActivitySummary({ TimeUnit: 2 }, function (result) {
-                    console.log("FOR YAN - PLEASE LET ME KNOW IF YOU NEED HELP CONVERTING THE RETURNED RESULT");
-                    console.log(result);
-                });
-                
-                var data = google.visualization.arrayToDataTable([
-                    ['Agents', 'Called', 'Email Sent', 'Email Clicked', 'Signed Deal', 'Open Contract', 'Closed Deal', { role: 'style'}],
-                    ['Doug', 10, 24, 20, 32, 18, 5, ''],
-                    ['Mitch', 16, 22, 23, 30, 16, 9, ''],
-                    ['Niraj', 28, 19, 29, 30, 12, 13, ''],
-                    ['Nicole', 10, 24, 20, 32, 18, 5, ''],
-                    ['John', 16, 22, 23, 30, 16, 9, '']
-                ]);
-
-                var options = {
-                    width: x,
-                    height: 200,
-                    title: '7 Days Activity History',
-                    titleTextStyle: { color: '#707070' },
-                    legend: { position: 'top', maxLines: 3, textStyle: { color: '#707070', fontSize: 11} },
-                    bar: { groupWidth: '40%' },
-                    colors: ['#C6DBEF', '#9ECAE1', '#6BAED6', '#3182BD', '#A1D99B', '#4da944'],
-                    vAxis: { textStyle: { color: '#707070', fontSize: 12 }, titleTextStyle: { color: '#707070'} },
-                    hAxis: { baselineColor: '#707070', textStyle: { color: '#707070', fontSize: 11} },
-                    chartArea: { width: '85%', height: '60%', left: 50, top: 50 },
-                    isStacked: true
-                };
-
-                var chart = new google.visualization.BarChart(document.getElementById('chartArea'));
-
-                chart.draw(data, options);
-
-
-            };
 
             api.getAgents(function (agents) {
                 options = $.extend({}, config, options, { showAgents: showAgents, agents: agents });
@@ -63,11 +25,11 @@ define(["uimanager", "api", "config", "backbone", "goog!visualization,1,packages
                 getUpcomingEvents();
                 getLeadMessage();
                 getLeadStatusCount();
-                getChart();
+                getCountChart();
 
                 // google chart can't be drawn on hidden container, so we attach the event after the tab is shown
                 $('a[data-toggle="tab"]').on('shown.bs.tab', function (e) {
-                    drawChart();
+                    getActivityChart();
                 });
             });
 
@@ -82,24 +44,19 @@ define(["uimanager", "api", "config", "backbone", "goog!visualization,1,packages
 
                 if ($("#leadsummary").hasClass("active")) {
                     getLeadStatusCount();
-                    getChart();
+                    getCountChart();
                 } else {
                     //getActivityChart();
                 }
             });
 
             $("body").on("change", "input[name='mode']", function () {
-                getChart();
+                getCountChart();
             });
-
-            //            $("body").on("change", "input[name='activitymode']", function () {
-            //                getActivityChart();
-            //            });
 
             window.onresize = function () {
                 if ($("#chartArea").is(":visible")) {
-                    console.log("show chart");
-                    drawChart();
+                    getActivityChart();
                 }
             };
 
@@ -115,11 +72,41 @@ define(["uimanager", "api", "config", "backbone", "goog!visualization,1,packages
             "click .tab": "loadTab"
         },
 
+        formatActivityData: function (data) {
+            var agentObj = null, agentArr = [], activityArr = ['Email Sent', 'Called - Conversation', 'Called - Conversation with Decision Maker', 'Called - Left Message', 'Note Added', 'Presentation Scheduled', 'Presentation Delivered', 'Call - Presentation Follow Up', 'Email - Presentation Follow Up', 'Proposal Delivered', 'Documentation Delivered'];
+            var splitByName = function (data) {
+                return data.reduce(function (a, b) {
+                    if (!a[b.Name]) { a[b.Name] = []; }
+                    a[b.Name].push(b);
+                    return a;
+                }, {});
+            };
+
+            agentObj = splitByName(data);
+
+            for (var name in agentObj) {
+                var agent = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+
+                agentObj[name].forEach(function (val, ind) {
+                    var activity = val.Activity;
+                    var count = val.Count;
+                    for (var i = 0; i < activityArr.length; i++) {
+                        if (activity == activityArr[i]) agent[i] = count;
+                    }
+                });
+                agent.unshift(name);
+                agent.push('');
+                agentArr.push(agent);
+            }
+            //console.log(agentArr);
+            return agentArr;
+        },
+
         loadTab: function (e) {
             var tab = $(e.currentTarget).attr("href");
             if (tab.indexOf("leadsummary") > -1) {
                 this.getLeadStatusCount();
-                this.getChart();
+                this.getCountChart();
             } else { //activitysummary
                 console.log("here");
                 //this.getActivityChart();
@@ -146,6 +133,36 @@ define(["uimanager", "api", "config", "backbone", "goog!visualization,1,packages
                     data.push({ id: agents[i].Key, text: agents[i].Value });
                 }
                 $("#Agents > input").select2({ data: data });
+
+            });
+        },
+
+        getActivityChart: function () {
+            var x = $("#chartArea").width();
+            var formatActivityData = $.proxy(this.formatActivityData, this);
+
+            // 0 for DAY, 1 for Week, 2 for Month
+            api.getAgentActivitySummary({ TimeUnit: 2 }, function (result) {
+                var agentArr = formatActivityData(result);
+                agentArr.unshift(['Agents', 'Email Sent', 'Called - Conversation', 'Called - Conversation with Decision Maker', 'Called - Left Message', 'Note Added', 'Presentation Scheduled', 'Presentation Delivered', 'Call - Presentation Follow Up', 'Email - Presentation Follow Up', 'Proposal Delivered', 'Documentation Delivered', { role: 'style'}]);
+
+                var data = google.visualization.arrayToDataTable(agentArr);
+                var options = {
+                    width: x,
+                    height: 280,
+                    title: '7 Days Activity History',
+                    titleTextStyle: { color: '#707070' },
+                    legend: { position: 'top', maxLines: 4, textStyle: { color: '#707070', fontSize: 11} },
+                    bar: { groupWidth: '40%' },
+                    colors: ['#C6DBEF', '#9ECAE1', '#6BAED6', '#3182BD', '#A1D99B', '#4da944'],
+                    vAxis: { textStyle: { color: '#707070', fontSize: 12 }, titleTextStyle: { color: '#707070'} },
+                    hAxis: { baselineColor: '#707070', textStyle: { color: '#707070', fontSize: 11} },
+                    chartArea: { width: '85%', height: '60%', left: 50, top: 90 },
+                    isStacked: true
+                };
+
+                var chart = new google.visualization.BarChart(document.getElementById('chartArea'));
+                chart.draw(data, options);
 
             });
         },
@@ -230,8 +247,7 @@ define(["uimanager", "api", "config", "backbone", "goog!visualization,1,packages
 
         //        },
 
-        getChart: function () {
-
+        getCountChart: function () {
             var mode = parseInt($("[name='mode']:checked").val() || 0);
             var data = { "mode": mode };
             if (api.getViewCache("selectedAgent")) {
