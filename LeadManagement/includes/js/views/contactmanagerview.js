@@ -36,11 +36,11 @@
             var loadRowData = $.proxy(this.loadRowData, this);
             var clearContact = $.proxy(this.clearContact, this);
             var moveGroup = $.proxy(this.moveGroup, this);
-            var initGroups = $.proxy(this.initGroups, this);
+
             var populateTags = $.proxy(this.populateTags, this);
 
             //UIManager.loadModal('modal-contactgroup', { "title": "Edit Groups" });
-            //initGroups();
+            this.initGroups();
 
             var oTable = this.$("#myContacts table").DataTable({
                 "autoWidth": false,
@@ -225,6 +225,7 @@
 
             var data = $.extend({}, options, { showEditGroupButton: api.getUserType() == "Agent" ? false : true });
             this.$el.html(UIManager.getTemplate({ template: "contactmanager", data: data }));
+            this.initGroups();
             UIManager.formatView(this);
 
             var oTable = this.$("#myContacts table").DataTable({
@@ -292,7 +293,7 @@
 
             $("#myContacts .table-header").addClass("clearfix");
 
-            
+
             $("#tableFilter").on('keyup change', 'input', function () {
                 oTable.column(0).search(this.value).draw();
             });
@@ -391,31 +392,31 @@
         },
         convertContacts: function () {
             var myTable = $("#myContacts table").DataTable();
-            api.getContactGroups({}, function(data) {
-                
+            api.getContactGroups({}, function (data) {
+
                 var modal = UIManager.loadModal('modal-upload-contacts',
                     { "contactgroup": data },
                     { IdContactGroup: 0, filename: "" },
-                    function(formData, modalComplete) {
+                    function (formData, modalComplete) {
                         var filedata = new FormData();
 
                         var files = $('input[type=file]')[0].files;
-                        $.each(files, function(key, value) {
+                        $.each(files, function (key, value) {
                             filedata.append(key, value);
                         });
-                        api.uploadCSVContact(formData, filedata, function(data) {
+                        api.uploadCSVContact(formData, filedata, function (data) {
                             if (!data.Status) {
                                 if (data.Message == "ValidationError") {
                                     var errorlog = "* There were problems converting following lines";
                                     modal.find(".status").html(errorlog).css("color", "red").show();
-                                    $.each(data.Data, function(ind, kvp) {
+                                    $.each(data.Data, function (ind, kvp) {
                                         $("<div/>").html("Line:[" + kvp.Key + "] Data:" + kvp.Value).appendTo(modal.find(".status"));
                                     });
                                 } else {
                                     modalComplete(data);
                                 }
                             } else {
-                                
+
                                 $("<div/>").html(data.Data.count + " new contac(s) has been created").appendTo(modal.find(".status"));
                                 $("<div/>").html(data.Data.duplicates + " duplicates found.").appendTo(modal.find(".status"));
                                 modal.find(".status").css("color", "green").show();
@@ -423,24 +424,24 @@
                             }
 
                         });
-                    },true);
+                    }, true);
 
-                    if (!modal.loaded) {
-                        modal.on("change.contactUpload", "input[type='file']", function (e) {
+                if (!modal.loaded) {
+                    modal.on("change.contactUpload", "input[type='file']", function (e) {
 
-                            var types = ['application/vnd.ms-excel', 'text/csv'];
-                            $.each(e.target.files, function (key, value) {
-                                console.log(value.type);
-                                if ($.inArray(value.type, types) == -1) {
-                                    modal.find(".error").html("* Only text/csv files are allowed").show();
-                                    $("input[type = 'file']").val("");
-                                    $.uniform.update();
-                                } else {
-                                    modal.find(".error").hide();
-                                }
-                            });
+                        var types = ['application/vnd.ms-excel', 'text/csv'];
+                        $.each(e.target.files, function (key, value) {
+                            console.log(value.type);
+                            if ($.inArray(value.type, types) == -1) {
+                                modal.find(".error").html("* Only text/csv files are allowed").show();
+                                $("input[type = 'file']").val("");
+                                $.uniform.update();
+                            } else {
+                                modal.find(".error").hide();
+                            }
                         });
-                    }
+                    });
+                }
 
                 modal.find(".status").hide();
                 modal.modal("show");
