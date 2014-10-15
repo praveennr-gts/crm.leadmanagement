@@ -128,6 +128,13 @@
             if (view) UIManager.navigateTo(view);
         });
 
+        if (!isMobile) {
+            $("body").on("click", "#breadcrumbs .breadcrumb-button a.nav-link", function () {
+                var view = $(this).data("ref");
+                if (view) UIManager.navigateTo(view);
+            });
+        }
+        
         if (isMobile)
             view.$(".show-browser").remove();
         else

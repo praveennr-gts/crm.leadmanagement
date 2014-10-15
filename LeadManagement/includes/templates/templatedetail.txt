@@ -15,12 +15,18 @@
         <!-- Breadcrumb line -->
         <div id="breadcrumbs">         
             <div class="breadcrumb-button blue">
-                <span class="breadcrumb-label"><i class="icon-inbox"></i> Home</span>
-                <span class="breadcrumb-arrow"><span></span></span>
+                <a class="nav-link" data-ref="dashboard">
+                    <span class="breadcrumb-label">
+                        <i class="icon-inbox"></i> Home
+                    </span>
+                </a>
+                <span class="breadcrumb-arrow">
+                    <span></span>
+                </span>
             </div>
       
             <div class="breadcrumb-button">
-                <a class="nav-link" data-ref="campaignmanager"><span class="breadcrumb-label"><i class="icon-file-alt"></i> Templates</span></a>
+                <a class="nav-link" data-ref="templatemanager"><span class="breadcrumb-label"><i class="icon-file-alt"></i> Templates</span></a>
                 <span class="breadcrumb-arrow"><span></span></span>
             </div>
 
@@ -90,9 +96,7 @@
                     <div class="col-lg-12">
                         <div class="form-group">
                             <button type="button" class="btn btn-default btn-preview">Preview</button>
-                            {{#update}}
                             <button type="button" class="btn btn-blue btn-submit btn-update">Update</button>
-                            {{/update}}
                             <button type="button" class="btn btn-gold btn-submit btn-clone">Clone</button>
 							<button type="button" class="btn btn-red btn-submit btn-delete">Delete</button>
                         </div>

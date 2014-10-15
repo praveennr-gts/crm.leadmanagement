@@ -15,13 +15,18 @@
         <!-- Breadcrumb line -->
         <div id="breadcrumbs">         
             <div class="breadcrumb-button blue">
-                <span class="breadcrumb-label"><i class="icon-inbox"></i> Home</span>
+                <a class="nav-link" data-ref="dashboard">
+                    <span class="breadcrumb-label"><i class="icon-inbox"></i> Home</span>
+                </a>
                 <span class="breadcrumb-arrow"><span></span></span>
             </div>
       
             <div class="breadcrumb-button">
-                <a class="nav-link" data-ref="leadmanager"><span class="breadcrumb-label"><i class="icon-user"></i> Leads</span></a>
+                <a class="nav-link" data-ref="customer">
+                    <span class="breadcrumb-label"><i class="icon-user"></i> Customers</span>
+                </a>
                 <span class="breadcrumb-arrow"><span></span></span>
+                
             </div>
 
             <div class="breadcrumb-button">

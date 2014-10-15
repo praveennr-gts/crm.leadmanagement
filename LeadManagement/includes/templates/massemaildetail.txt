@@ -15,12 +15,16 @@
         <!-- Breadcrumb line -->
         <div id="breadcrumbs">         
             <div class="breadcrumb-button blue">
-                <span class="breadcrumb-label"><i class="icon-inbox"></i> Home</span>
+                <a class="nav-link" data-ref="dashboard">
+                    <span class="breadcrumb-label"><i class="icon-inbox"></i> Home</span>
+                </a>
                 <span class="breadcrumb-arrow"><span></span></span>
             </div>
-      
+
             <div class="breadcrumb-button">
-                <a class="nav-link" data-ref="campaignmanager"><span class="breadcrumb-label"><i class="icon-bullhorn"></i> Mass Email</span></a>
+                <a class="nav-link" data-ref="massemailmanager">
+                    <span class="breadcrumb-label"><i class="icon-bullhorn"></i> Mass Email</span>
+                </a>
                 <span class="breadcrumb-arrow"><span></span></span>
             </div>
 
