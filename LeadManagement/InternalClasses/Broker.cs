@@ -113,7 +113,7 @@ namespace Gabriels.CRM.LeadManagement
                             idAgent = (parts.Length > 3) ? String.Format("{0}-{1}", parts[2], parts[3]) : idAgent;
                         }
                         string emailkey = "Agent1Email";
-                        if(!record.ContainsKey( emailkey))
+                        if(!record.ContainsKey(emailkey))
                         {
                             emailkey = "Agent1Email2";
                         }

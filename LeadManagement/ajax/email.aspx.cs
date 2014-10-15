@@ -152,6 +152,9 @@ namespace LeadManagement.Includes.ajax
                         if(useUserContext)
                         {
                             contactContext = curLoginUser.RenderContext;
+                            // Placeholder value for preview purpose -- Added by Brian - 10/15/2014
+                            contactContext.Add("ContactName", "John Smith");
+                            contactContext.Add("ContactFirstName", "John");
                         }
                         else
                         {

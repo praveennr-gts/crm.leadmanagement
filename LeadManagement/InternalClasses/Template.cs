@@ -12,6 +12,7 @@ namespace Gabriels.CRM.LeadManagement
         public string Subject { get; set; }
         public string Body { get; set; }
         public string DateModified { get; set; }
+        public string IsShared { get; set; }
       
         public Template(DataRow Record)
         {
@@ -22,7 +23,7 @@ namespace Gabriels.CRM.LeadManagement
             Body = Convert.ToString(Record["Body"]);
             Subject = Convert.ToString(Record["Subject"]);
             DateModified = Convert.ToString(Record["DateModified"]);
-            
+            IsShared = Convert.ToString(Record["IsShared"]);
         }
       
     }

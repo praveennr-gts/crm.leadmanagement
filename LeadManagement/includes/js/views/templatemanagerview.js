@@ -58,7 +58,7 @@
                 ],
                 "rowCallback": function (nRow, aData) {
                     $(nRow).data("id", aData.IdEmailTemplate);
-                    $('td:eq(0)', nRow).html('<a class="btn-template-detail" data-id="' + aData.IdEmailTemplate + '">' + aData.Name + '</a>');
+                    $('td:eq(0)', nRow).html('<a class="btn-template-detail" data-id="' + aData.IdEmailTemplate + '">' + aData.Name + ((aData.IsShared == "Y") ? '<span style="margin-left:10px;" class="label label-blue">SHARED</span>' : "") + '</a>');
                     var actionhtml = "<button class='tip btn-edit-template btn btn-blue' title='Edit'><i class='icon-pencil'></i></button><button class='tip btn-clone-template btn btn-gold' title='Clone'><i class='icon-copy'></i></button>";
                     $('td:eq(2)', nRow).html(actionhtml);
                     $(nRow).find(".tip").tooltip("destroy").tooltip();
