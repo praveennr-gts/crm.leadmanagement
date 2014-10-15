@@ -157,7 +157,7 @@ define(["uimanager", "api", "config", "backbone", "goog!visualization,1,packages
                     titleTextStyle: { color: '#707070' },
                     legend: { position: 'right', maxLines: 4, textStyle: { color: '#707070', fontSize: 11} },
                     bar: { groupWidth: '40%' },
-                    colors: ['#C6DBEF', '#9ECAE1', '#94C5E2', '#82B6D5', '#67A4C8', '#5A97BB', '#85A9BE', '#7C9EB2', '#7291A5', '#5F7C8E', '#577283'],
+                    colors: ['#51D5D5', '#42DCDC', '#1FC4C4', '#00A4A4', '#008989', '#83F05B', '#5AE925', '#2DA600', '#447B16', '#D70022', '#930017', ],
                     vAxis: { textStyle: { color: '#707070', fontSize: 12 }, titleTextStyle: { color: '#707070'} },
                     hAxis: { baselineColor: '#707070', textStyle: { color: '#707070', fontSize: 11} },
                     chartArea: { width: '65%', height: '80%', left: 100, top: 30, right: 200 },
