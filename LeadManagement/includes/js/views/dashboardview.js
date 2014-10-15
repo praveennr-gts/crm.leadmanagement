@@ -73,7 +73,7 @@ define(["uimanager", "api", "config", "backbone", "goog!visualization,1,packages
         },
 
         formatActivityData: function (data) {
-            var agentObj = null, agentArr = [], activityArr = ['Email Sent', 'Called - Conversation', 'Called - Conversation with Decision Maker', 'Called - Left Message', 'Note Added', 'Presentation Scheduled', 'Presentation Delivered', 'Call - Presentation Follow Up', 'Email - Presentation Follow Up', 'Proposal Delivered', 'Documentation Delivered'];
+            var agentArr = [], activityArr = ['Email Sent', 'Called - Conversation', 'Called - Conversation with Decision Maker', 'Called - Left Message', 'Note Added', 'Presentation Scheduled', 'Presentation Delivered', 'Call - Presentation Follow Up', 'Email - Presentation Follow Up', 'Proposal Delivered', 'Documentation Delivered'];
             var splitByName = function (data) {
                 return data.reduce(function (a, b) {
                     if (!a[b.Name]) { a[b.Name] = []; }
@@ -82,11 +82,11 @@ define(["uimanager", "api", "config", "backbone", "goog!visualization,1,packages
                 }, {});
             };
 
-            agentObj = splitByName(data);
+            var agentObj = splitByName(data);
 
             for (var name in agentObj) {
                 var agent = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
-
+                
                 agentObj[name].forEach(function (val, ind) {
                     var activity = val.Activity;
                     var count = val.Count;
@@ -94,7 +94,10 @@ define(["uimanager", "api", "config", "backbone", "goog!visualization,1,packages
                         if (activity == activityArr[i]) agent[i] = count;
                     }
                 });
-                agent.unshift(name);
+                
+                var activityTotal = agent.reduce(function(a,b){return a+b});
+
+                agent.unshift(name + " (" + activityTotal + ")" );
                 agent.push('');
                 agentArr.push(agent);
             }
@@ -142,7 +145,7 @@ define(["uimanager", "api", "config", "backbone", "goog!visualization,1,packages
             var formatActivityData = $.proxy(this.formatActivityData, this);
 
             // 0 for DAY, 1 for Week, 2 for Month
-            api.getAgentActivitySummary({ TimeUnit: 2 }, function (result) {
+            api.getAgentActivitySummary({ TimeUnit: 1 }, function (result) {
                 var agentArr = formatActivityData(result);
                 agentArr.unshift(['Agents', 'Email Sent', 'Called - Conversation', 'Called - Conversation with Decision Maker', 'Called - Left Message', 'Note Added', 'Presentation Scheduled', 'Presentation Delivered', 'Call - Presentation Follow Up', 'Email - Presentation Follow Up', 'Proposal Delivered', 'Documentation Delivered', { role: 'style'}]);
 
@@ -152,12 +155,13 @@ define(["uimanager", "api", "config", "backbone", "goog!visualization,1,packages
                     height: 280,
                     title: '7 Days Activity History',
                     titleTextStyle: { color: '#707070' },
-                    legend: { position: 'top', maxLines: 4, textStyle: { color: '#707070', fontSize: 11} },
+                    legend: { position: 'right', maxLines: 4, textStyle: { color: '#707070', fontSize: 11} },
                     bar: { groupWidth: '40%' },
-                    colors: ['#C6DBEF', '#9ECAE1', '#6BAED6', '#3182BD', '#A1D99B', '#4da944'],
+                    colors: ['#C6DBEF', '#9ECAE1', '#94C5E2', '#82B6D5', '#67A4C8', '#5A97BB', '#85A9BE', '#7C9EB2', '#7291A5', '#5F7C8E', '#577283'],
                     vAxis: { textStyle: { color: '#707070', fontSize: 12 }, titleTextStyle: { color: '#707070'} },
                     hAxis: { baselineColor: '#707070', textStyle: { color: '#707070', fontSize: 11} },
-                    chartArea: { width: '85%', height: '60%', left: 50, top: 90 },
+                    chartArea: { width: '65%', height: '80%', left: 100, top: 30, right: 200 },
+                    annotations: { alwaysOutside: true },
                     isStacked: true
                 };
 
