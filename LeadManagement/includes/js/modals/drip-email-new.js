@@ -230,7 +230,8 @@
                 });
                 data = $.extend(data, { "idtaggroups": taggroups.join(",") });
 
-                console.log(data);
+                data = $.extend(data, { "body": myEditor.getData() });
+                
                 return data;
             };
             // end getWizardFormData --
