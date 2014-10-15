@@ -13,7 +13,8 @@ namespace Gabriels.CRM.LeadManagement
         public string Body { get; set; }
         public string DateModified { get; set; }
         public string IsShared { get; set; }
-      
+        public string AllowUpdate { get; set; }
+
         public Template(DataRow Record)
         {
             IdEmailTemplate = Convert.ToInt32(Record["IdEmailTemplate"]);
@@ -23,7 +24,8 @@ namespace Gabriels.CRM.LeadManagement
             Body = Convert.ToString(Record["Body"]);
             Subject = Convert.ToString(Record["Subject"]);
             DateModified = Convert.ToString(Record["DateModified"]);
-            IsShared = Convert.ToString(Record["IsShared"]);
+            IsShared = (Record.Table.Columns.Contains("IsShared")) ? Convert.ToString(Record["IsShared"]) : null;
+            AllowUpdate = (Record.Table.Columns.Contains("AllowUpdate")) ? Convert.ToString(Record["AllowUpdate"]) : null;
         }
       
     }

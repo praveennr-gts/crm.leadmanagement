@@ -25,20 +25,23 @@
         },
 
         renderBrowser: function (options) {
-            this.$el.html(UIManager.getTemplate({ template: "templatedetail", data: options }));
+            var loadTemplateDetail = $.proxy(function(result) {
+                options = $.extend(options, { "update": (result.AllowUpdate != "N") });
 
-            api.getTemplate({ IdEmailTemplate: options.id }, function (result) {
+                this.$el.html(UIManager.getTemplate({ template: "templatedetail", data: options }));
                 $("#templateDetails").deserializeJSON(result);
                 $("#templateDetails").find(".btn-group .btn input[type='radio']:checked").closest('.btn').addClass("active");
 
                 api.setViewCache("ckeditor", CKEDITOR.replace("myEditor", {
                     customConfig: '../ckeditor/config_full.js'
                 }));
+
                 api.getViewCache("ckeditor").setData(result.Body);
-
-            });
-
-            return this;
+                return this;
+            }, this);
+            
+            api.getTemplate({ IdEmailTemplate: options.id }, loadTemplateDetail );
+           
         },
 
         renderMobile: function (options) {
