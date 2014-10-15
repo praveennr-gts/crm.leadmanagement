@@ -912,6 +912,11 @@ $status-colors : (1: #E8EEF1, 2: #C6DBEF, 3: #9ECAE1, 4: #6BAED6, 5: #3182BD, 6:
     .btn-print { display: none; }
 } 
 
+/* Reports Detail */
+#reportData table {
+    table-layout: fixed;
+    td { word-wrap: break-word; }
+    } 
 
 /* Deals */
 #myDeals {

@@ -30,10 +30,10 @@
 
             api.getReports({}, function (reports) {
                 api.setViewCache("reports", reports);
-                
-                var data = $.extend({}, options, { reports: reports});
+
+                var data = $.extend({}, options, { reports: reports });
                 $el.html(UIManager.getTemplate({ template: "reportmanager", data: data }));
-                
+
             });
 
             //TODO: question to BRIAN - no overhead for getting agents as they are in cache more likely ...
@@ -95,6 +95,7 @@
         },
 
         runReport: function (e) {
+            $("#reportConfig").find(".col-sm-11").append('<i class="icon-spinner icon-spin"></i>');
             var data = $.extend({}, { IdReport: api.getViewCache("IdReport") }, $("#reportConfig > form").serializeObject());
             console.log(data);
             api.runReport(data, function (result) {
@@ -115,18 +116,17 @@
 
                     datarows.forEach(function (ele, ind) {
                         rows += "<tr>";
-
                         for (var i = 0; i < datacolumns.length; i++) {
-                            if (ele[datacolumns[i]] == null) rows += "<td></td>";
-                            else {
-                                if (datacolumns[i] == "ListingPropertyThumbnail") rows += "<td><img src='" + ele[datacolumns[i]] + "' class='thumb'/></td>";
-                                else rows += "<td>" + ele[datacolumns[i]] + "</td>";
-                            }
+                            if (ele[datacolumns[i]] == null) {
+                                rows += "<td></td>"; 
+                            } else if (datacolumns[i] == "ListingPropertyThumbnail") { 
+                                rows += "<td><img src='" + ele[datacolumns[i]] + "' class='thumb'/></td>";                               
+                            } else { rows += "<td>" + ele[datacolumns[i]] + "</td>"; }
                         }
-
                         rows += "</tr>";
                     });
 
+                    $("#reportConfig").find('.icon-spin').remove();
                     $("#reportData").html(html).find("tbody").append(rows);
                     if (!$(".btn-print").is(":visible")) $(".btn-print").show();
                 }
