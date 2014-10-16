@@ -61,36 +61,53 @@
 </div>
 
 <div class="container">
-<div class="box">
-    <div class="box-header">
-        <span class="title">Templates</span>
-        <ul class="box-toolbar">
-            <li><span id="lbl_count" class="label label-green">-</span></li>
-        </ul>
-    </div>
-
-    <div class="box-content">
-        <div id="myTemplates">
-            <!-- Table for browser display only -->
-            <table cellpadding="0" cellspacing="0" border="0" >
-                {{^isMobile}}			
-                <thead class="show-browser">
-                    <tr>
-                        <th>
-                            <div>Name</div>
-                        </th>
-                        <th>
-                            <div>Date Modified</div>
-                        </th>
-                        <th>
-                            <div>Action</div>
-                        </th>
-                     </tr>
-                </thead>
-                {{/isMobile}}
-                <tbody></tbody>
-            </table>
+    <div id="myTemplates" class="row">
+        {{#templates}}
+        <div class="col-md-3">
+            <div class="template" data-id="{{IdEmailTemplate}}">
+                <div class="template-screenshot">
+                    <img src="http://crm-dev.gabriels.net/includes/images/templatescreen-sample.png" alt="{{Name}}"/>
+                    <div class="cover"></div>
+                </div>
+                <a class="btn-template-detail">Template Details</a>
+                <h5 class="template-name">
+                    {{Name}}
+                    <span class="template-date">
+                        {{#checked}}{{IsShared}}{{/checked}}
+                        Modified on {{#wrapped}}{{DateModified}}{{/wrapped}}
+                    </span>
+                </h5>
+                <div class="template-actions" >
+                    <button class="btn-edit-template btn btn-blue">Edit</button>
+                    <button class="btn-clone-template btn btn-gold">Clone</button>
+                </div>
+            </div>
         </div>
+        {{/templates}}
     </div>
 </div>
-</div>
+
+{{=<% %>=}}
+<script type="text/mustache-template" id="tpl_template">
+    <div class="col-md-3">
+        <div class="template" data-id="{{IdEmailTemplate}}">
+            <div class="template-screenshot">
+                <img src="http://crm-dev.gabriels.net/includes/images/templatescreen-sample.png" alt="{{Name}}"/>
+                <div class="cover"></div>
+            </div>
+            <a class="btn-template-detail">Template Details</a>
+            <h5 class="template-name">
+                {{Name}}
+                <span class="template-date">
+                    {{#checked}}{{IsShared}}{{/checked}}
+                    Modified on {{#wrapped}}{{DateModified}}{{/wrapped}}
+                </span>
+            </h5>
+            <div class="template-actions" >
+                <button class="btn-edit-template btn btn-blue">Edit</button>
+                <button class="btn-clone-template btn btn-gold">Clone</button>
+            </div>
+        </div>
+    </div>   
+</script>
+<%={{ }}=%>
