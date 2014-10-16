@@ -17,6 +17,8 @@ define(["uimanager", "api", "config", "backbone", "goog!visualization,1,packages
             var getLeadStatusCount = $.proxy(this.getLeadStatusCount, this);
             var $el = this.$el;
 
+            getActivityChart();
+
             api.getAgents(function (agents) {
                 options = $.extend({}, config, options, { showAgents: showAgents, agents: agents });
                 $el.html(UIManager.getTemplate({ template: "dashboard", data: options }));
@@ -54,6 +56,10 @@ define(["uimanager", "api", "config", "backbone", "goog!visualization,1,packages
                 getCountChart();
             });
 
+            $("body").on("change", "input[name='activitymode']", function () {
+                getActivityChart();
+            });
+
             window.onresize = function () {
                 if ($("#chartArea").is(":visible")) {
                     getActivityChart();
@@ -86,7 +92,7 @@ define(["uimanager", "api", "config", "backbone", "goog!visualization,1,packages
 
             for (var name in agentObj) {
                 var agent = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
-                
+
                 agentObj[name].forEach(function (val, ind) {
                     var activity = val.Activity;
                     var count = val.Count;
@@ -94,10 +100,10 @@ define(["uimanager", "api", "config", "backbone", "goog!visualization,1,packages
                         if (activity == activityArr[i]) agent[i] = count;
                     }
                 });
-                
-                var activityTotal = agent.reduce(function(a,b){return a+b});
 
-                agent.unshift(name + " (" + activityTotal + ")" );
+                var activityTotal = agent.reduce(function (a, b) { return a + b });
+
+                agent.unshift(name + " (" + activityTotal + ")");
                 agent.push('');
                 agentArr.push(agent);
             }
@@ -143,9 +149,10 @@ define(["uimanager", "api", "config", "backbone", "goog!visualization,1,packages
         getActivityChart: function () {
             var x = $("#chartArea").width();
             var formatActivityData = $.proxy(this.formatActivityData, this);
+            var mode = parseInt($("[name='activitymode']:checked").val() || 0);
 
             // 0 for DAY, 1 for Week, 2 for Month
-            api.getAgentActivitySummary({ TimeUnit: 1 }, function (result) {
+            api.getAgentActivitySummary({ TimeUnit: mode }, function (result) {
                 var agentArr = formatActivityData(result);
                 agentArr.unshift(['Agents', 'Email Sent', 'Called - Conversation', 'Called - Conversation with Decision Maker', 'Called - Left Message', 'Note Added', 'Presentation Scheduled', 'Presentation Delivered', 'Call - Presentation Follow Up', 'Email - Presentation Follow Up', 'Proposal Delivered', 'Documentation Delivered', { role: 'style'}]);
 
@@ -153,8 +160,6 @@ define(["uimanager", "api", "config", "backbone", "goog!visualization,1,packages
                 var options = {
                     width: x,
                     height: 280,
-                    title: '7 Days Activity History',
-                    titleTextStyle: { color: '#707070' },
                     legend: { position: 'right', maxLines: 4, textStyle: { color: '#707070', fontSize: 11} },
                     bar: { groupWidth: '40%' },
                     colors: ['#9ECAE1', '#82B6D5', '#67A4C8', '#85A9BE', '#76A2BE', '#D4EE9F', '#B7D876', '#A5C663', '#89BA28', '#FFB7AA', '#DB735F'],
