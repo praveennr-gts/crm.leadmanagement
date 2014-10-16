@@ -128,6 +128,7 @@
     <Content Include="Includes\css\screen.css" />
     <Content Include="Includes\icon\72x72.png" />
     <Content Include="Includes\images\crm-logo.png" />
+    <Content Include="Includes\images\templatescreen-sample.png" />
     <Content Include="Includes\index.html" />
     <Content Include="Includes\js\custom\extension.js" />
     <Content Include="Includes\js\custom\uimanager.js" />
