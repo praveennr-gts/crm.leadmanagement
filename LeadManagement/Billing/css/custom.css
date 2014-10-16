@@ -49,7 +49,7 @@ label { cursor: default; color: #606266; }
 
 /* Side Bar */
 .order-block { padding: 30px 25px 20px; }
-.order-block .order-num-total, .order-block .order-num-monthly { color: #2dbc9c; font-size: 2rem; line-height: 3rem; }
+.order-block .order-num { color: #2dbc9c; font-size: 3.3rem; line-height: 3rem; }
 .order-block .order-label { font-size: 0.75rem; margin-top: 5px; text-transform: uppercase; }
 
 #sideBar .side-bar { letter-spacing: 1px; list-style-type: none; width: 100%; }
@@ -68,7 +68,7 @@ label { cursor: default; color: #606266; }
 											   border-top: 5px solid transparent; border-bottom: 5px solid transparent; border-left: 7px solid #007ac9; }
 
 
-/* Main Content */
+/* Main Content - Price */
 .main-content { padding: 15px; }
 .main-content h2 { font-family: "Avenir roman",Helvetica,Arial,san-serif; font-size: 1.2rem; }
 .main-content .inner-content { padding: 0 20px 20px; }
@@ -84,12 +84,56 @@ label { cursor: default; color: #606266; }
 .form-actions { margin: 30px 0; padding: 10px; border-top: 1px solid #ececec; }
 
 
+/* Main Content - Invoice */
+.main-header { margin-top: 30px; margin-bottom: 20px; }
+.main-header h2 { font-size: 1.75rem; font-weight: 400; }
+
+.invoice { margin-bottom: 30px; }
+.invoice-header { border-bottom: 1px solid #ddd; margin-bottom: 50px; }
+.invoice-header h3 { font-size: 1.35rem; color: #007ac9; font-weight: 700; }
+
+.invoice-header .inline-list { margin-top: 7px; margin-bottom: 7px; font-size: 0.85rem; text-align: right; }
+.invoice-header .inline-list > li { float: none; display: inline-block; }
+.invoice-header .inline-list li:not(:first-child) { border-left: 1px solid #ddd; padding-left: 1.375rem; }
+.invoice-header .inline-list > li > strong { display: inline; color: #222; }
+
+.invoice-from-to { margin-bottom: 50px; }
+.invoice-from-to .info { font-size: 1rem; font-weight: 800; margin-bottom: 0.8rem; }
+.invoice-from-to .contact { margin-bottom: 20px; }
+.invoice-from-to .contact p { margin-bottom: 0; font-size: 0.85rem; }
+.invoice-from-to .contact p span { font-weight: 800; padding-right: 7px; }
+
+.invoice-table { border: none; }
+.invoice-table tr td { border-top: 1px solid #ddd; }
+.invoice-table thead tr th { border-top: 0 none; }
+.invoice-table thead tr th:last-child, .invoice-table tbody tr td:last-child { text-align: right; }
+
+.invoice-footer .right-col { position: absolute; right: 15px; }
+.invoice-footer blockquote { border-left-width: 2px; }
+.invoice-footer blockquote p { font-size: 0.85rem; }
+
+.invoice-total { padding-right: 10px; }
+.invoice-total .row > div { padding: 0; }
+.invoice-total .row > div:first-child p { padding-left: 10px; }
+.invoice-total p { margin-bottom: 10px; font-size: 0.875rem; }
+.invoice-total p:last-child { border-top: 1px solid #ddd; border-bottom: 1px solid #ddd; font-size: 1rem; font-weight: 600; padding-top: 10px; padding-bottom: 10px; color: #222; }
+
+.invoice-buttons { margin-top: 50px; text-align: right; }
+
+
+/* Overwrite Default X-editable */
+.editable-clear-x { background-image: url('../images/clear.png'); }
+.editableform-loading { background-image: url('../images/loading.gif'); }
+.editable-input input { margin-bottom: 0; height: 1.45rem; }
+.editable-buttons button.ui-button-icon-only { margin-bottom: 0; }
+.editable-unsaved { font-weight: normal; }
+.editable-error-block.ui-state-error { font-size: 0.75rem; }
+
+
 /* Footer */
 footer { color: #909090; text-align: center; }
 footer .links { font-size: 0.75rem; line-height: 1.6rem; margin: 0 auto; padding-top: 40px; width: 300px; }
 footer .links a { color: #33b8f3; }
-
-
 
 
 
@@ -111,3 +155,10 @@ footer .links a { color: #33b8f3; }
 .main-content { padding: 55px 5px 55px 40px; }
 
 }
+
+@media only screen and (max-width: 1024px) {
+    .invoice-header .inline-list { text-align: left; }
+    .invoice-footer .right-col { position: relative; right: 17px; }
+}
+
+
