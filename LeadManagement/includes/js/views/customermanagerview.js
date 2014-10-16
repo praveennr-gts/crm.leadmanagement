@@ -341,10 +341,10 @@
 
         processLead: function () {
             var myTable = $("#myLeads table").dataTable();
-            api.getAgents(function (results) {
+            api.getAgents(function (data) {
                 var modal = UIManager.loadModal(
                     'modal-lead',
-                    { "title": "Add Customer", "leadstatus": api.getLeadStatus(2), "leadtype": api.getLeadType(), agents: result },
+                    { "title": "Add Customer", "leadstatus": api.getLeadStatus(2), "leadtype": api.getLeadType(), showAgents: { agents: data} },
                     { idagent: "", "Name": "", "Email": "", "Phone": "", "Comments": "", "LastActive": getTodayDate(), "LeadStatus": api.getLeadStatus(2)[0].Value, "LeadType": api.getLeadType()[0].Value },
                     function (formData, modalComplete) {
                         api.createLead(formData, function (result) {

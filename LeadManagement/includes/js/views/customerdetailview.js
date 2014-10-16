@@ -512,10 +512,10 @@
             var leadType = getValueByKey(api.getLeadType(), api.getViewCache("leadContext").LeadType);
 
             loadLeadData = $.proxy(this.loadLeadData, this);
-            api.getAgents(function(result) {
+           
                 var modal = UIManager.loadModal(
                     'modal-lead',
-                    { "title": "Edit Details", "leadstatus": api.getLeadStatus(), "leadtype": api.getLeadType(),agents:result },
+                    { "title": "Edit Details", "leadstatus": api.getLeadStatus(), "leadtype": api.getLeadType(), showAgents:null },
                     { idagent:"", "Name": name, "Email": email, "Phone": phone, "Comments": "", "LastActive": lastActive, "LeadStatus": leadStatus, "LeadType": leadType },
                     function(formData, modalComplete) {
                         api.updateLead(api.getViewCache("idLead"), formData, function(result) {
@@ -526,7 +526,7 @@
                     true
                 );
                  modal.modal("show"); 
-            });
+           
           
         },
 

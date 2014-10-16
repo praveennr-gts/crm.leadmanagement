@@ -729,7 +729,7 @@ define(["mustache", "uimanager", "api", "config", "backbone"], function (Mustach
             api.getAgents(function (result) {
                 var modal = UIManager.loadModal(
                     'modal-lead',
-                    { "title": "Add Lead", "leadstatus": api.getLeadStatus(), "leadtype": api.getLeadType(), agents: result },
+                    { "title": "Add Lead", "leadstatus": api.getLeadStatus(), "leadtype": api.getLeadType(), showAgents: { agents: result} },
                     { "Name": "",
                         "Email": "",
                         "Phone": "",
