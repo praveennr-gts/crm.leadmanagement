@@ -147,11 +147,11 @@ namespace LeadManagement.Includes.ajax
                         string subject = ActionParameters.GetString("Subject");
                         string cc = ActionParameters.GetString("DefaultCC");
                         string bcc = ActionParameters.GetString("DefaultBCC");
-                        Dictionary<string, object> contactContext = new Dictionary<string, object>();
+                        Dictionary<string, object> contactContext; 
                         string header = "";
                         if(useUserContext)
                         {
-                            contactContext = curLoginUser.RenderContext;
+                            contactContext = new Dictionary<string, object>(curLoginUser.RenderContext);
                             // Placeholder value for preview purpose -- Added by Brian - 10/15/2014
                             contactContext.Add("ContactName", "John Smith");
                             contactContext.Add("ContactFirstName", "John");
@@ -164,7 +164,11 @@ namespace LeadManagement.Includes.ajax
                            
                             if (recipientData.Count > 0)
                             {
-                                contactContext = recipientData[0];
+                                contactContext = new Dictionary<string, object>(recipientData[0]);
+                            }
+                            else
+                            {
+                                contactContext = new Dictionary<string, object>();
                             }
                             Dictionary<string, object> headerPreview = new Dictionary<string, object>();
                             headerPreview.Add("CC", cc);
