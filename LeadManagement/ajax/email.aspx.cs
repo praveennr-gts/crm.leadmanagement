@@ -185,8 +185,14 @@ namespace LeadManagement.Includes.ajax
                         //contact context for body processing
                         foreach (var item in contactContext.Where(X => !renderData.ContainsKey(X.Key)))
                             renderData.Add(item.Key, item.Value);
-                        message = Nustache.Core.Render.StringToString(message, renderData);
-                            Response.Write(LeadManagementHelper.Serialize(header + message));
+                        try
+                        {
+                            message = Nustache.Core.Render.StringToString(message, renderData);
+                        }catch(Exception ex)
+                        {
+                            ExceptionLogger.LogException(new CRMException("Nustache processing template", ex));
+                        }
+                        Response.Write(LeadManagementHelper.Serialize(header + message));
                         break;
                     }
                 #endregion
