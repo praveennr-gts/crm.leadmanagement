@@ -409,17 +409,24 @@
                                 if (data.Message == "ValidationError") {
                                     var errorlog = "* There were problems converting following lines";
                                     modal.find(".status").html(errorlog).css("color", "red").show();
-                                    $.each(data.Data, function (ind, kvp) {
-                                        $("<div/>").html("Line:[" + kvp.Key + "] Data:" + kvp.Value).appendTo(modal.find(".status"));
+                                    $.each(data.Data, function (ind, contact) {
+                                        $("<div/>").html("Line:[" + contact.Index + "] Data:[" + contact.Name + " " + contact.Phone + " " + contact.Email + "...]").appendTo(modal.find(".status"));
                                     });
                                 } else {
                                     modalComplete(data);
                                 }
                             } else {
-
+                                modal.find(".status").html("");
                                 $("<div/>").html(data.Data.count + " new contac(s) has been created").appendTo(modal.find(".status"));
                                 $("<div/>").html(data.Data.duplicates + " duplicates found.").appendTo(modal.find(".status"));
                                 modal.find(".status").css("color", "green").show();
+                                if (data.Data.invalid.length) {
+                                    $("<div/>").html("* There were problems converting following lines").css("color", "red").appendTo(modal.find(".status"));
+                                    $.each(data.Data.invalid, function (ind, contact) {
+                                        $("<div/>").html("Line:[" + contact.Index + "] Data:[" +  contact.Name + " " + contact.Phone + " " + contact.Email + "...]").css("color", "red").appendTo(modal.find(".status"));
+                                    });
+                                }
+
                                 myTable.ajax.reload();
                             }
 

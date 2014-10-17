@@ -1,11 +1,13 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Net;
 using System.Net.Mail;
 using System.Runtime.Remoting.Contexts;
 using System.Web;
 using System.Web.Services.Description;
+using CsvHelper;
 using Gabriels.CRM.LeadCore.Exceptions;
 using Gabriels.CRM.LeadCore.Utilities;
 using Gabriels.CRM.LeadManagement;
@@ -51,80 +53,98 @@ namespace LeadManagement
             context.Response.Write(returnValue);
        
         }
-
         private ProcessActionResult ConvertToContact(HttpContext Context, ILoginUser CurLoginUser)
         {
-            string uploadedFileUrl = "";
+              int idcontactgroup = !String.IsNullOrEmpty(Context.Request["IdContactGroup"])
+                                         ? Convert.ToInt32(Context.Request["IdContactGroup"])
+                                         : 0;
+                int successCount = 0;
+                int duplicatesCount = 0;
             List<KeyValuePair<int, string>> errorLines = new List<KeyValuePair<int, string>>();
-            int idcontactgroup = !String.IsNullOrEmpty(Context.Request["IdContactGroup"])
-                                     ? Convert.ToInt32(Context.Request["IdContactGroup"])
-                                     : 0;
-            int successCount = 0;
-            int duplicatesCount = 0;
-            try
-            {
-                HttpPostedFile uploadedfile = Context.Request.Files[0];
-                System.IO.Stream inStream = uploadedfile.InputStream;
-                StreamReader sr = new StreamReader(uploadedfile.InputStream);
-                string csvData = sr.ReadToEnd();
-                errorLines = Validate(csvData);
-                //TODO: for testing uncomment line 69 and comment line 70
-                //errorLines.Add(new KeyValuePair<int, string>(3, "irina, marina, balerina"));
-                if(errorLines.Count>0)
-                    return new ProcessActionResult() { Status = false, Message = "ValidationError", Data = errorLines };
+            List<CSVContactInfo> invalidData = new List<CSVContactInfo>();
+                try
+                {
 
-                string[] lines = csvData.Split(new string[] { System.Environment.NewLine }, System.StringSplitOptions.RemoveEmptyEntries);
-                
-                List<CSVContactInfo> contacts = new List<CSVContactInfo>();
-                contacts.AddRange(from string line in lines select new CSVContactInfo(line));
-                duplicatesCount = contacts.Count; //save original count
 
+                    HttpPostedFile uploadedfile = Context.Request.Files[0];
+                    System.IO.Stream inStream = uploadedfile.InputStream;
+                    
+                    System.IO.TextReader textReader = new StreamReader(inStream);
+                    var csv = new CsvReader(textReader);
+
+                    csv.Configuration.Delimiter = ",";
+                    csv.Configuration.CultureInfo = CultureInfo.CurrentCulture;
+                    csv.Configuration.DetectColumnCountChanges = false;
+                    csv.Configuration.IgnoreBlankLines = true;
+                    csv.Configuration.IgnoreQuotes = false;
+                    csv.Configuration.Quote = '"';
+
+                    //var myMap = csv.Configuration.Maps[typeof (CSVContactInfoMap)];
+                    csv.Configuration.RegisterClassMap<CSVContactInfoMap>();
+                    csv.Configuration.TrimFields = true;
+                    csv.Configuration.WillThrowOnMissingField = true;
+
+                    List<CSVContactInfo> contacts = csv.GetRecords<CSVContactInfo>().ToList();
+                    for (int index = 0; index < contacts.Count; index++)
+                    {
+                        CSVContactInfo c = contacts[index];
+                        c.Index = index + 1;
+                    }
+
+                    invalidData =
+                        contacts.FindAll(
+                            X => X.Name == String.Empty || X.Email == String.Empty || X.Phone == string.Empty);
+
+                    contacts.RemoveAll(X => X.Name == String.Empty || X.Email == String.Empty || X.Phone == string.Empty);
+                    /*if (invalidData.Count > 0)
+                    {
+                        return new ProcessActionResult() { Status = false, Message = "ValidationError", Data = invalidData };
+                    }*/
+
+                    duplicatesCount = contacts.Count;
                 List<Contact> existingContacts = CurLoginUser.GetContacts();
-                contacts.RemoveAll(Contact => existingContacts.Any(C => C.Name.ToLower() == Contact.Name.ToLower() && C.Email.ToLower() == Contact.Email.ToLower()));
+                contacts.RemoveAll(
+                    Contact =>
+                    existingContacts.Any(
+                        C => C.Name.ToLower() == Contact.Name.ToLower() && C.Email.ToLower() == Contact.Email.ToLower()));
                 duplicatesCount = duplicatesCount - contacts.Count;
-                for(int counter = 1; counter<contacts.Count; counter++)
+
+                for (int counter = 0; counter < contacts.Count; counter++)
                 {
                     CSVContactInfo contact = contacts[counter];
                     bool status = ContactController.AddContact(idcontactgroup,
-                                                                CurLoginUser.IdAccount,
-                                                                CurLoginUser.IdAccountGroup,
-                                                                contact.Name,
-                                                                contact.Email,
-                                                                contact.Phone,
-                                                                   "",
-                                                                   "",
-                                                                   0,
-                                                                  CurLoginUser.UserType == UserType.Agent ? CurLoginUser.IdUser : null) > -1;
+                                                               CurLoginUser.IdAccount,
+                                                               CurLoginUser.IdAccountGroup,
+                                                               contact.Name,
+                                                               contact.Email,
+                                                               contact.Phone,
+                                                               "",
+                                                               "",
+                                                               0,
+                                                               CurLoginUser.UserType == UserType.Agent
+                                                                   ? CurLoginUser.IdUser
+                                                                   : null) > -1;
                     if (!status)
                     {
-                        errorLines.Add(new KeyValuePair<int, string>(counter, contact.Source));
+                        invalidData.Add(contact);
                     }
                     else
                     {
                         successCount++;
                     }
                 }
-            }
-            catch (Exception ex)
-            {
-                ExceptionLogger.LogException(new CRMException("ConvertToContact", ex));
-                new ProcessActionResult() { Status = false, Message = "Error converting file. Please contact tech support.", Data = ex };
-            }
-            return new ProcessActionResult() { Status = true, Message = "CSV data has been converted to contacts" , Data = new {count=successCount, duplicates=duplicatesCount}};
-        }
-        private List<KeyValuePair<int, string>> Validate(string CSVData)
-        {
-            string[] lines = CSVData.Split(new string[] { System.Environment.NewLine },System.StringSplitOptions.RemoveEmptyEntries);
-            List<KeyValuePair<int, string>> errorLines = new List<KeyValuePair<int, string>>();
-            int count = 0;
-            foreach(string line in lines)
-            {
-                if (line.Split(',').Length < 3) errorLines.Add(new KeyValuePair<int, string>(count, line));
-                count++;
-            }
-            return errorLines;
-        }
 
+
+            }
+            catch(Exception ex)
+            {
+               ExceptionLogger.LogException(new CRMException("ConvertToContact", ex));
+               new ProcessActionResult() { Status = false, Message = "Error converting file. Please contact tech support.", Data = ex };
+              
+            }
+
+                return new ProcessActionResult() { Status = true, Message = "CSV data has been converted to contacts", Data = new { count = successCount, duplicates = duplicatesCount, invalid = invalidData.ToArray() } };
+        }
         private ProcessActionResult SaveFeedback(HttpContext Context, ILoginUser CurLoginUser)
         {
             string uploadedFileUrl = "";
@@ -185,7 +205,6 @@ namespace LeadManagement
             return new ProcessActionResult() {Status = true, Message="Your feedback has been sent." };
 
     }
-
         public bool IsReusable
         {
             get { return false; }

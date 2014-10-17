@@ -47,7 +47,7 @@
                   <ul class="inline-list">
                     <li>Invoice #: <strong>15240776</strong></li>
                     <li>Invoice Date: <strong>Nov 22, 2013</strong></li>
-                    <li>Total Amount: <strong>$12,221</strong></li>
+                    <li>Total Amount: <strong><span class="sum-total">$12,221</span></strong></li>
                   </ul>
                 </div>
               </div>
@@ -186,6 +186,7 @@
 
         $(".sub-sum").html(formatPrice(subtotal));
         $(".sum").html(formatPrice(total));
+        $(".sum-total").html(formatPrice(total));
       }
 
       $(document).foundation();

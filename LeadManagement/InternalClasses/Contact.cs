@@ -1,5 +1,7 @@
 ﻿using System;
 using System.Data;
+using System.Linq;
+using CsvHelper.Configuration;
 using Gabriels.CRM.LeadCore.Exceptions;
 
 namespace Gabriels.CRM.LeadManagement
@@ -145,27 +147,27 @@ namespace Gabriels.CRM.LeadManagement
         }
     }
 
+  
     public class CSVContactInfo
     {
         public String Name { get; set; }
         public String Email { get; set; }
         public String Phone { get; set; }
-        public String Source { get; set; }
+        public int Index { get; set; }
 
-        public CSVContactInfo(string Line, char Delimiter = ',')
-        {
-            Source = Line;
-            string[] data = Line.Split(Delimiter); //or we can use LeadManager to split only values not in quotes...
-            
-                Name = data[0];
-                Email = data[1];
-                Phone = data[2];
-               
-            
-        }
         public CSVContactInfo()
         {
             
+        }
+    }
+
+    public sealed class CSVContactInfoMap : CsvClassMap<CSVContactInfo>
+    {
+        public CSVContactInfoMap()
+        {
+            Map(M => M.Name).Name("Name").Default("");
+            Map(M => M.Email).Name("Email").Default("");
+            Map(M => M.Phone).Name("Phone").Default("");
         }
     }
 }

@@ -251,7 +251,7 @@ namespace Gabriels.CRM.LeadManagement
             return sb.ToString();
         }
 
-        private static IEnumerable<string> SplitWhilePreservingQuotedValues(string Value, char Delimiter)
+        public  static IEnumerable<string> SplitWhilePreservingQuotedValues(string Value, char Delimiter)
         {
             Regex csvPreservingQuotedStrings = new Regex(string.Format("(\"[^\"]*\"|[^{0}])+", Delimiter));
             var values =
