@@ -165,12 +165,16 @@ namespace Gabriels.CRM.LeadManagement
            return leadcounts;
 
        }
-       public static List<ActivitySummary> GetAgentActivitySummary(int TimeUnit)
+       public static List<ActivitySummary> GetAgentActivitySummary(int IdAccountGroup, int IdAccount, string IdAgent, int TimeUnit)
        {
            List<ActivitySummary> summary = new List<ActivitySummary>();
            SqlParameter[] parameters;
            parameters = new SqlParameter[]
                                            {
+                                              new SqlParameter("@IdAccountGroup", IdAccountGroup ) ,
+                                              new SqlParameter("@IdAccount", IdAccount ) ,
+                                              new SqlParameter("@IdAgent", IdAgent) ,
+
                                                new SqlParameter("@TimeUnit", TimeUnit) 
                                               
                                            };
