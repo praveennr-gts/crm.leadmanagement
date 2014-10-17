@@ -360,7 +360,7 @@ namespace Gabriels.CRM.LeadManagement
         }
         public List<ActivitySummary> GetAgentActivitySummary(int TimeUnit)
         {
-            return LeadController.GetAgentActivitySummary(TimeUnit);
+            return LeadController.GetAgentActivitySummary(IdAccountGroup, IdAccount,(UserType==UserType.Broker)?null:IdUser, TimeUnit);
         }
 
         public List<KeyValuePair<string, int>> GetLeadStatusCount(string IdAgent = null)
@@ -1361,7 +1361,7 @@ namespace Gabriels.CRM.LeadManagement
                             sqlParams.Add(new SqlParameter("IdUser", null));
                                 //TODO: create another property IdAppUser (IdUser ref. to login id of the user) assuming the application user 
 
-                            ReportData rd = ReportController.RunReport(procedure, sqlParams);
+                            ReportData rd = ReportController.RunReport(procedure, sqlParams, Website);
                             if (rd.DataRows.Count > 0)
                             {
                                 return new ProcessActionResult {Data = rd, Message = "", Status = true};

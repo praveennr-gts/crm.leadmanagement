@@ -93,9 +93,9 @@ namespace LeadManagement
 
                     invalidData =
                         contacts.FindAll(
-                            X => X.Name == String.Empty || X.Email == String.Empty || X.Phone == string.Empty);
+                            X => X.Name == String.Empty || X.Email == String.Empty );
 
-                    contacts.RemoveAll(X => X.Name == String.Empty || X.Email == String.Empty || X.Phone == string.Empty);
+                    contacts.RemoveAll(X => X.Name == String.Empty || X.Email == String.Empty );
                     /*if (invalidData.Count > 0)
                     {
                         return new ProcessActionResult() { Status = false, Message = "ValidationError", Data = invalidData };
