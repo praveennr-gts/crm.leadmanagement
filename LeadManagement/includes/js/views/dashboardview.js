@@ -153,26 +153,29 @@ define(["uimanager", "api", "config", "backbone", "goog!visualization,1,packages
 
             // 0 for DAY, 1 for Week, 2 for Month
             api.getAgentActivitySummary({ TimeUnit: mode }, function (result) {
-                var agentArr = formatActivityData(result);
-                agentArr.unshift(['Agents', 'Email Sent', 'Called - Conversation', 'Called - Conversation with Decision Maker', 'Called - Left Message', 'Note Added', 'Presentation Scheduled', 'Presentation Delivered', 'Call - Presentation Follow Up', 'Email - Presentation Follow Up', 'Proposal Delivered', 'Documentation Delivered', { role: 'style'}]);
+                if (result.length) {
+                    var agentArr = formatActivityData(result);
+                    agentArr.unshift(['Agents', 'Email Sent', 'Called - Conversation', 'Called - Conversation with Decision Maker', 'Called - Left Message', 'Note Added', 'Presentation Scheduled', 'Presentation Delivered', 'Call - Presentation Follow Up', 'Email - Presentation Follow Up', 'Proposal Delivered', 'Documentation Delivered', { role: 'style'}]);
 
-                var data = google.visualization.arrayToDataTable(agentArr);
-                var options = {
-                    width: x,
-                    height: 280,
-                    legend: { position: 'right', maxLines: 4, textStyle: { color: '#707070', fontSize: 11} },
-                    bar: { groupWidth: '40%' },
-                    colors: ['#9ECAE1', '#82B6D5', '#67A4C8', '#85A9BE', '#76A2BE', '#D4EE9F', '#B7D876', '#A5C663', '#89BA28', '#FFB7AA', '#DB735F'],
-                    vAxis: { textStyle: { color: '#707070', fontSize: 12 }, titleTextStyle: { color: '#707070'} },
-                    hAxis: { baselineColor: '#707070', textStyle: { color: '#707070', fontSize: 11} },
-                    chartArea: { width: '65%', height: '80%', left: 100, top: 30, right: 200 },
-                    annotations: { alwaysOutside: true },
-                    isStacked: true
-                };
+                    var data = google.visualization.arrayToDataTable(agentArr);
+                    var options = {
+                        width: x,
+                        height: 280,
+                        legend: { position: 'right', maxLines: 4, textStyle: { color: '#707070', fontSize: 11} },
+                        bar: { groupWidth: '40%' },
+                        colors: ['#9ECAE1', '#82B6D5', '#67A4C8', '#85A9BE', '#76A2BE', '#D4EE9F', '#B7D876', '#A5C663', '#89BA28', '#FFB7AA', '#DB735F'],
+                        vAxis: { textStyle: { color: '#707070', fontSize: 12 }, titleTextStyle: { color: '#707070'} },
+                        hAxis: { baselineColor: '#707070', textStyle: { color: '#707070', fontSize: 11} },
+                        chartArea: { width: '65%', height: '80%', left: 100, top: 30, right: 200 },
+                        annotations: { alwaysOutside: true },
+                        isStacked: true
+                    };
 
-                var chart = new google.visualization.BarChart(document.getElementById('chartArea'));
-                chart.draw(data, options);
-
+                    var chart = new google.visualization.BarChart(document.getElementById('chartArea'));
+                    chart.draw(data, options);
+                } else {
+                    $('#chartArea').empty();
+                }
             });
         },
 
