@@ -1361,7 +1361,7 @@ namespace Gabriels.CRM.LeadManagement
                             sqlParams.Add(new SqlParameter("IdUser", null));
                                 //TODO: create another property IdAppUser (IdUser ref. to login id of the user) assuming the application user 
 
-                            ReportData rd = ReportController.RunReport(procedure, sqlParams, Website);
+                            ReportData rd = ReportController.RunReport(procedure, sqlParams);
                             if (rd.DataRows.Count > 0)
                             {
                                 return new ProcessActionResult {Data = rd, Message = "", Status = true};
