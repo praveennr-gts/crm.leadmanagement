@@ -13,13 +13,14 @@ namespace Gabriels.CRM.LeadManagement
     {
 
        #region GetLeadsById
-       public static List<Lead> GetLeadsByAgentId(string IdAgent, int IdAccountGroup, int Mode, string IdLeads)
+       public static List<Lead> GetLeads(string IdAgent, int IdAccount, int IdAccountGroup, int Mode, string IdLeads)
        {
 
            List<Lead> leads = new List<Lead>();
            SqlParameter[] parameters = new SqlParameter[]
                                            {
                                                new SqlParameter("@IdAgent", IdAgent),
+                                               new SqlParameter("@IdAccount", IdAccount),
                                                new SqlParameter("@IdAccountGroup", IdAccountGroup),
                                                new SqlParameter("@Mode", Mode), 
                                                new SqlParameter("@IdLeads", IdLeads )
@@ -39,41 +40,7 @@ namespace Gabriels.CRM.LeadManagement
 
            }
 
-           return leads;
-          
-       }
-       public static List<Lead> GetLeadsByBrokerId(int IdAccount, int IdAccountGroup, int Mode, string IdLeads)
-       {
-
-           //we will need different procedure here to get all leads for broker
-           //or maybe one more flag to existing to tell them apart
-
-           List<Lead> leads = new List<Lead>();
-           SqlParameter[] parameters = new SqlParameter[]
-                                           {
-                                               new  SqlParameter("@IdAccount", IdAccount),
-                                               new SqlParameter("@IdAccountGroup", IdAccountGroup),
-                                               new SqlParameter("@Mode", Mode), 
-                                               new SqlParameter("@IdLeads", IdLeads )
-                                           };
-           try
-           {
-               DataSet agentLeads = DbHelperSQL.RunProcedure("usp_CRM_GetSavedLeads", parameters, "Leads");
-               if (agentLeads != null)
-               {
-                   foreach (DataRow row in agentLeads.Tables[0].Rows) leads.Add(new Lead(row));
-               }
-               // Limits added by Brian for GTS account
-               // leads = leads.Take(1000).ToList();
-           }
-           catch (Exception ex)
-           {
-               ExceptionLogger.LogException(new CRMException(String.Format("CRM Agent Retrieving Leads for {0} Error ", IdAccount), ex));
-
-           }
-
-           return leads;
-
+           return leads;          
        }
        #endregion
 

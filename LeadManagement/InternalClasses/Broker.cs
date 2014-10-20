@@ -42,7 +42,7 @@ namespace Gabriels.CRM.LeadManagement
 
         public override List<Lead> GetLeads(int Mode, string IdLeads)
         {
-            return LeadController.GetLeadsByBrokerId(this.IdAccount, this.IdAccountGroup, Mode, IdLeads);
+            return LeadController.GetLeads(null, this.IdAccount, this.IdAccountGroup, Mode, IdLeads);
         }
 
         public override List<MyPortfolioUser> GetPortfolioUsers()

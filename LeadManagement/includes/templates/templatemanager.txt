@@ -92,7 +92,7 @@
     <div class="col-md-3">
         <div class="template" data-id="{{IdEmailTemplate}}">
             <div class="template-screenshot">
-                <img src="http://crm-dev.gabriels.net/includes/images/templatescreen-sample.png" alt="{{Name}}"/>
+                <img src="/includes/images/templatescreen-sample.png" alt="{{Name}}"/>
                 <div class="cover"></div>
             </div>
             <a class="btn-template-detail">Template Details</a>
