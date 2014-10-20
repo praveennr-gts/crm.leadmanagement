@@ -283,7 +283,7 @@ namespace LeadManagement.Includes.ajax
                         break;
                     }
                 case PageAction.CreateLead:
-                case PageAction.ImportLead:
+                case PageAction.ImportLead:  //TODO - to be removed the functionality is being moved to utility
                 case PageAction.CreateOpenHouseLead:
                 {
 

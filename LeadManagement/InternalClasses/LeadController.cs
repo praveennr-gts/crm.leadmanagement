@@ -573,6 +573,7 @@ namespace Gabriels.CRM.LeadManagement
            }
            return false;
        }
+       //TODO: to be removed - moved to node
        public static int ImportLead(string Name, string Location, string OfficePhone, string Url)
        {
           int idLead = -1;
@@ -597,7 +598,7 @@ namespace Gabriels.CRM.LeadManagement
            }
            return idLead;
 
-       }
+       }//TODO: end 
 
        public static int CreateLead(int IdAccount, int IdAccountGroup, string Name, string Email, string Phone, string IdAgent, string Comments, int LStatus, int LType)
        {

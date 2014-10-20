@@ -67,9 +67,30 @@ define(["mustache", "uimanager", "api", "config", "backbone"], function (Mustach
                 modal.on("click", ".btn_lookupLead, .btn-lead-detail", this.navigateToDetail);
 
                 modal.on("click", ".btn_convertToLead", function (e) {
+                    
+                    //TODO: @Yan - I changed the url from crawlDetail to importlead - ...
+                    //create url to node service 
+                    //var ulr = result.ServiceUrl + "/importlead?url=...name=...office=..." ;
+                    
+                    //with ONLY  hese parameters 
+                    //{"name":"Lynn Arends Realty Group",
+                    //"office":"(206) 282-4848",
+                    //"url":"http://www.realtor.com/realestateagency/Lynn-Arends-Realty-Group_Seattle_WA__445539031"}
+
+                    /*$.ajax({
+                    url: url,
+                    dataType: 'jsonp'
+                    }).success(function (result) {
+                        //TODO - handle the result (this function is a callback in node...
+                    });*/
+
                     var ele = $(this);
                     var index = parseInt(ele.closest("tr").data("index"));
                     var lead = api.getViewCache("imported")[index];
+                    console.log(lead);
+                    //take a look at the properties of the lead object - maybe serialize them into key value pairs 
+                    //node will expect these properties...
+                  
 
                     ele.closest(".tip").tooltip("destroy");
                     api.importLead(lead, function (result) {
