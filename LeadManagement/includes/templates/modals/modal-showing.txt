@@ -16,7 +16,7 @@
                                     <option value="">--Select Agent--</option>
 									 <option value="-1">[New]</option>
                                     {{#contacts}}
-                                    <option value="{{IdContact}}">{{Name}}</option>
+										<option value="{{IdContact}}">{{Name}}{{#Company}} - {{Company}}{{/Company}}</option>
                                     {{/contacts}}
                                 </select>
                             </div>         

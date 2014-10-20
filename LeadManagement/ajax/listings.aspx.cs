@@ -13,14 +13,16 @@ namespace LeadManagement.Includes.ajax
             String returnValue = "";
             switch (Action)
             {
-               case PageAction.GetOpenHouseListings:
+                #region GetOpenHouseListings
+                case PageAction.GetOpenHouseListings:
                     {
                         returnValue = LeadManagementHelper.Serialize(curLoginUser.GetOpenHouseListings());
                         break;
                     }
-                    //ajax/listings.aspx?action=ToCSV&filters=location=&pricemin=0&pricemax=500000&keyword=&beds=2&baths=3&channel=119604&openhouse=&datasourcetype=119212
+                #endregion
+                //ajax/listings.aspx?action=ToCSV&filters=location=&pricemin=0&pricemax=500000&keyword=&beds=2&baths=3&channel=119604&openhouse=&datasourcetype=119212
                 //The list of agents for filtered listings - if listings are to be downloaded as CSV then we will need more spec. page action definitions
-                
+                #region FilteredAgents and FilteredAgentsToCSV
                 case PageAction.FilteredAgentsToCSV :
                 case PageAction.FilteredAgents:
                     {
@@ -42,6 +44,8 @@ namespace LeadManagement.Includes.ajax
                        
                         break;
                     }
+                #endregion
+                #region ViewAll
                 case PageAction.ViewAll:
                     {
                         List<Listing> mylistings = curLoginUser.GetFilteredListings(ActionParameters);
@@ -57,30 +61,40 @@ namespace LeadManagement.Includes.ajax
                         returnValue = LeadManagementHelper.Serialize(mylistings.ToArray());
                         break;
                     }
+                #endregion
+                #region Detail
                 case PageAction.Detail:
                     {
                         Listing listing = curLoginUser.GetListing(ActionParameters.GetString("idlisting"));
                         returnValue = LeadManagementHelper.Serialize(listing);
                         break;
                     }
+                #endregion
+                #region GetSearchFilters
                 case PageAction.GetSearchFilters:
                     {
                         ProcessActionResult filters = curLoginUser.ProcessAction(PageAction.GetSearchFilters, null);
                         returnValue = LeadManagementHelper.Serialize(filters);
                         break;
                     }
+                #endregion
+                #region GetInstructions
                 case PageAction.GetInstructions:
                     {
                         Instructions instruct = curLoginUser.GetInstructions(ActionParameters.GetString("idlisting"));
                         returnValue = LeadManagementHelper.Serialize(instruct);
                         break;
                     }
+                #endregion
+                #region GetShowings
                 case PageAction.GetShowings:
                     {
                         List<Showing> listingShowings = curLoginUser.GetShowings(ActionParameters.GetString("idlisting"));
                         returnValue = LeadManagementHelper.Serialize(listingShowings);
                         break;
                     }
+                #endregion
+                #region UpdateInstructions,UpdateShowing,AddShowing,DeleteShowing
                 case PageAction.UpdateInstructions:
                 case PageAction.UpdateShowing:
                 case PageAction.AddShowing:
@@ -91,7 +105,19 @@ namespace LeadManagement.Includes.ajax
                         returnValue = LeadManagementHelper.Serialize(result);
                         break;
                     }
+                #endregion
+                #region GetShowingAgents
+                case PageAction.GetShowingAgents:
+                    {
+                        List<Contact> showingAgents = curLoginUser.GetShowingAgents();
+                        returnValue =
+                            LeadManagementHelper.Serialize(new ProcessActionResult
+                                                               {Data = new {contacts=showingAgents}, Message = "", Status = true});
+                        break;
+                    }
+                    
 
+                    #endregion
 
             }
             if (!Response.IsClientConnected) return;

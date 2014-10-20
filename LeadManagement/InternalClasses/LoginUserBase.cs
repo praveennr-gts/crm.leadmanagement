@@ -291,7 +291,12 @@ namespace Gabriels.CRM.LeadManagement
            return ListingController.GetOpenHouseListings(Website);
         }
 
-        
+        public List<Contact> GetShowingAgents()
+        {
+            return ContactController.GetShowingAgents(IdAccount, IdAccountGroup);
+        }
+
+
         public List<Showing> GetShowings(string IdListing)
         {
             return ListingController.GetShowings(IdListing);
@@ -1313,11 +1318,11 @@ namespace Gabriels.CRM.LeadManagement
                         if (idContact == -1)
                         {
                             //create a new contact first and pass the id of a new contact 
-                            idContact = ContactController.AddContact(0, IdAccount, IdAccountGroup,
+                            idContact = ContactController.AddShowingAgent(IdAccount, IdAccountGroup,
                                                                      Parameters.GetString("Name"),
                                                                      Parameters.GetString("Email"),
                                                                      Parameters.GetString("Phone"),
-                                                                     Parameters.GetString("extrainfo"), "Showing Agent");
+                                                                     Parameters.GetString("extrainfo"));
 
                         }
                         if (idContact > -1)

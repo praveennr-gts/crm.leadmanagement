@@ -98,7 +98,8 @@ namespace Gabriels.CRM.LeadManagement
 
         List<Listing> GetOpenHouseListings();
 
-       
+
+        List<Contact> GetShowingAgents();
     }
 
     

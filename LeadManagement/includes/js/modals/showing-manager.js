@@ -50,11 +50,31 @@
 
     showingManager.showAddEditShowing = function (defaults, callback) {
         var modal;
-        if (api.getViewCache("contacts")) {
-            modal = UIManager.getModal(
-                    'modal-showing',
-                    defaults,
-                    callback);
+        var startDate = getTodayDate("yyyy-mm-dd");
+        api.getShowingAgents({ "forcerefresh": true }, function (result) {
+            console.log(result.Data.contacts);
+            $.each(result.Data.contacts, function (ind, agent) {
+                console.log(agent);
+                var extraInfo = [];
+                try {
+                    if (agent.ExtraInfo)
+                        extraInfo = JSON.parse(agent.ExtraInfo);
+                    console.log(extraInfo);
+                    var company = $.grep(extraInfo, function (o) {
+                        return o.control == "other" && o.othername.toLowerCase() == "company" && o.othervalue != "";
+                    });
+                    if(company.length) {
+                        agent["Company"] = company[0].othervalue;
+                    }
+                } catch (err) {
+                    console.log(err);
+                }
+            });
+
+            modal = UIManager.loadModal('modal-showing',
+                { "title": defaults.title, "contacts": result.Data.contacts, status: showingManager.DisplayShowingStatus },
+                defaults,
+                callback);
 
             modal.find(".new-agent").hide();
 
@@ -63,17 +83,8 @@
             else
                 modal.find(".btn-delete").hide();
 
-            modal.modal("show");
-        } else {
-            var startDate = getTodayDate("yyyy-mm-dd");
-            api.getContacts({}, function (result) {
-                //TODO: @Brian - instead of returning all the things we may want to return only contactid and name?
-                api.setViewCache("contacts", result.Data.contacts);
-                modal = UIManager.loadModal('modal-showing',
-                    { "title": defaults.title, "contacts": result.Data.contacts, status: showingManager.DisplayShowingStatus },
-                    defaults,
-                    callback);
 
+            if (!modal.loaded) {
                 UIManager.formatView(this);
 
                 $(".form_datetime").datetimepicker({
@@ -103,15 +114,15 @@
                     }
                 });
 
-                if (defaults.title == "Edit Showing")
-                    modal.find(".btn-delete").show();
-                else
-                    modal.find(".btn-delete").hide();
+            }
 
-                modal.modal("show");
-            });
-        }
+
+            modal.modal("show");
+
+        });
     };
+
+
     showingManager.showAddShowing = function () {
         var defaults = { "title": "Add Showing", "agentName": "", "Name": "", "Phone": "", "Email": "", "Company": "", "date": "", "startTime": "12:00 AM", "endTime": "12:00 AM", "status": "", "note": "" };
 
@@ -137,7 +148,6 @@
         var data = $.grep(api.getViewCache("showingContext"), function (ele) {
             return ele.IdShowing == id;
         });
-        console.log(data);
         var defaults = { "title": "Edit Showing", "agentName": data[0].IdContactShowingAgent, Name: "", Phone: "", Email: "", Company: "", "date": getShortDateString(new Date(data[0].StartDate)), "startTime": getShortTimeString(new Date(data[0].StartDate)), "endTime": getShortTimeString(new Date(data[0].EndDate)), "status": data[0].IdShowingStatusOption, "note": data[0].Note };
         var callback = function (formData, modalComplete) {
             if (formData.submittype == "delete") {

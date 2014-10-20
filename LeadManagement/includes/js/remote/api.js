@@ -289,6 +289,19 @@ define(['config'], function (config) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/calendar.aspx", "ViewScheduled", params, callback);
     };
+    api.getShowingAgents = function (formData, callback) {
+        var params = $.extend({}, formData);
+        var refresh = (typeof params.forcerefresh === "undefined") ? false : params.forcerefresh;
+        if (api.getViewCache("showingAgents") && !refresh) {
+            callback(api.getViewCache("showingAgents"));
+        }
+        else {
+            apiRequest("/ajax/listings.aspx", "GetShowingAgents", params, function (result) {
+                api.setViewCache("contacts", result);
+                callback(result);
+            });
+        }
+    };
     api.getContacts = function (formData, callback) {
         var params = $.extend({}, formData);
         var refresh = (typeof params.forcerefresh === "undefined") ? false : params.forcerefresh;

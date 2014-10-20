@@ -164,7 +164,35 @@ namespace Gabriels.CRM.LeadManagement
             }
             return -1;
         }
-    
+
+        public static int AddShowingAgent(int IdAccount,
+                                         int IdAccountGroup,
+                                         string Name,
+                                         string Email,
+                                         string Phone,
+                                         string ExtraInfo)
+       {
+           SqlParameter[] parameters = new SqlParameter[]
+                                            {
+                                               new SqlParameter("@IdAccount", IdAccount),
+                                                new SqlParameter("@IdAccountGroup", IdAccountGroup),
+                                                new SqlParameter("@Email", Email),
+                                                new SqlParameter("@Phone", Phone),
+                                                new SqlParameter("@Name", Name),
+                                                new SqlParameter("@ExtraInfo", String.IsNullOrEmpty(ExtraInfo)?"{}":ExtraInfo)
+                                            };
+           try
+           {
+               DataSet ds = DbHelperSQL.RunProcedure("usp_Listing_CreateShowingAgent", parameters, "IdContact");
+               return Convert.ToInt32(ds.Tables[0].Rows[0]["IdContact"]);
+           }
+           catch (Exception ex)
+           {
+               ExceptionLogger.LogException(new CRMException(String.Format("Add Showing Agent IdAccount {0}-{1}", IdAccount), ex));
+           }
+           return -1;
+       }
+
         #endregion
 
         #region Get Contact
@@ -320,6 +348,32 @@ namespace Gabriels.CRM.LeadManagement
             return childContacts;
         }
 
-       
+
+        public static List<Contact> GetShowingAgents(int IdAccount, int IdAccountGroup)
+        {
+            List<Contact> contacts = new List<Contact>();
+            SqlParameter[] parameters = new SqlParameter[]
+                                            {
+                                                new SqlParameter("@IdAccountGroup", IdAccountGroup),
+                                                new SqlParameter("@IdAccount", IdAccount),
+                                            
+                                            };
+            try
+            {
+                DataSet agentContacts = DbHelperSQL.RunProcedure("usp_Listing_GetShowingAgents", parameters, "Contacts");
+                if (agentContacts != null)
+                {
+                    contacts.AddRange(from DataRow record in agentContacts.Tables[0].Rows select new Contact(record));
+                }
+
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(
+                    new CRMException(String.Format("CRM GetShowingAgents for {0} Error ", IdAccount), ex));
+
+            }
+            return contacts;
+        }
     }
 }
