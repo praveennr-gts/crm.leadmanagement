@@ -75,7 +75,7 @@
             "idLead": "",
             "isPrivate": "N",
             "startTime": "9:00 AM",
-            "endTime": "10:00 AM"
+            "endTime": "9:30 AM"
         }, options);
 
 
@@ -119,6 +119,8 @@
         for (var i = 0; i < index + 1; i++) {
             $("#End option").eq(i).attr("disabled", "disabled");
         }
+        $("#End").val(timeArr[index + 1]);
+        $.uniform.update(".uniform");
     };
 
     calendarManager.formatTime = function (date) {
@@ -152,7 +154,7 @@
                 modal.on("ifChanged", ".icheck", function () {
                     if (show) {
                         $(this).iCheck("check");
-                        $("#frm_activity").find(".ev-time").hide().find("#Start").val("12:00 AM").end().find("#End").val("11:30 PM");
+                        $("#frm_activity").find(".ev-time").hide().find("#Start").val("12:00 AM").end().find("#End").val("12:30 AM");
                         $.uniform.update(".uniform");
                         show = false;
                     } else {
@@ -167,10 +169,10 @@
                     calendarManager.validateTime(value);
                 });
             }
-            
+
             modal.find(".modal-footer .btn").show().end().find("[data-submittype='delete']").hide();
             calendarManager.validateTime(modalOptions.startTime);
-            modalInit(modal);            
+            modalInit(modal);
 
             modal.modal("show");
         };
