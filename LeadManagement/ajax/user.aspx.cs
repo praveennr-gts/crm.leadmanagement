@@ -71,7 +71,8 @@ namespace LeadManagement.Includes.ajax
                             new
                             {
                                 Token = curLoginUser.Token,
-                                ServiceUrl = "http://localhost:9411" //fileServiceUrl //
+                                //ServiceUrl = "http://localhost:9411"
+                                ServiceUrl = fileServiceUrl
                             };
                         returnValue = LeadManagementHelper.Serialize(uploadsettings);
                         break;

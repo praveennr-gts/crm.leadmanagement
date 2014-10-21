@@ -143,17 +143,15 @@
 			    <thead>
 				    <tr>
 					    <td>Name</td>                                           
-					    <td>Location</td>
 					    <td width="110">Office</td>
 					    <td width="110">Mobile</td>
-					    <td width="100">Action</td>
+					    <td width="110">Action</td>
 				    </tr>
 			    </thead>
 			    <tbody>
 			    {{#Imported}}
 			         <tr class="datarow" data-index='{{index}}'>
 				        <td><a id="id_{{index}}">{{name}}</a></td>                                           
-				        <td>{{location}}</td>
 				        <td>{{office}}</td>
 				        <td>{{mobile}}</td>
 				        <td style="text-align:center">
