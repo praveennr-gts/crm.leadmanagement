@@ -31,6 +31,7 @@ define(["mustache", "uimanager", "api", "config", "backbone"], function (Mustach
         },
 
         importLeads: function () {
+            var service = {};
             var oTable = this.$("#myLeads table").DataTable();
             var modal = UIManager.loadModal('modal-import-leads', {}, {},
                 function (formData, modalComplete) {
@@ -40,12 +41,12 @@ define(["mustache", "uimanager", "api", "config", "backbone"], function (Mustach
 
             if (!modal.loaded) {
                 modal.find(".btn-import").on("click", function () {
-
                     //var url = "http://gtscrm.gabriels.net:15100/crawl?city=" + modal.find("input[name='city']").val();
 
                     api.getFileManagerContext({}, function (result) {
                         var url = result.ServiceUrl + "/crawl?city=" + modal.find("input[name='city']").val();
                         modal.find("#importedLeads").html("<i class='icon-spinner icon-spin'></i>");
+                        service = result;
 
                         $.ajax({
                             url: url,
@@ -67,41 +68,26 @@ define(["mustache", "uimanager", "api", "config", "backbone"], function (Mustach
                 modal.on("click", ".btn_lookupLead, .btn-lead-detail", this.navigateToDetail);
 
                 modal.on("click", ".btn_convertToLead", function (e) {
-                    
-                    //TODO: @Yan - I changed the url from crawlDetail to importlead - ...
-                    //create url to node service 
-                    //var ulr = result.ServiceUrl + "/importlead?url=...name=...office=..." ;
-                    
-                    //with ONLY  hese parameters 
-                    //{"name":"Lynn Arends Realty Group",
-                    //"office":"(206) 282-4848",
-                    //"url":"http://www.realtor.com/realestateagency/Lynn-Arends-Realty-Group_Seattle_WA__445539031"}
-
-                    /*$.ajax({
-                    url: url,
-                    dataType: 'jsonp'
-                    }).success(function (result) {
-                        //TODO - handle the result (this function is a callback in node...
-                    });*/
-
                     var ele = $(this);
                     var index = parseInt(ele.closest("tr").data("index"));
                     var lead = api.getViewCache("imported")[index];
-                    console.log(lead);
-                    //take a look at the properties of the lead object - maybe serialize them into key value pairs 
-                    //node will expect these properties...
-                  
+                    //console.log(lead);
+                    var url = service.ServiceUrl + "/importlead?name=" + lead.name + "&office=" + lead.office + "&url=" + encodeURIComponent(lead.url);
 
-                    ele.closest(".tip").tooltip("destroy");
-                    api.importLead(lead, function (result) {
+                    $.ajax({
+                        url: url,
+                        dataType: 'jsonp'
+                    }).success(function (result) {
                         if (result.Status) {
-                            var idlead = result.Data.IdLead;
-                            ele.remove();
+                            var idlead = result.IdLead;
                             $("#id_" + index).addClass("btn-lead-detail").data("id", idlead);
                             $("<i class='icon-star'></i>").insertAfter("#id_" + index).hide().fadeIn(600);
+                            ele.closest(".tooltip").tooltip("destroy");
+                            ele.remove();
                         } else {
                             ele.parent().html("Error!");
                         }
+
                     });
 
                 });
