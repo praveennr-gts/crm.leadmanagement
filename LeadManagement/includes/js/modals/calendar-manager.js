@@ -150,6 +150,8 @@
             var modal = UIManager.loadModal('modal-add-event', { "leads": leads }, modalOptions, modalCallback);
 
             if (!modal.loaded) {
+                $('.form_datetime').datetimepicker('setStartDate', null);
+
                 var show = true;
                 modal.on("ifChanged", ".icheck", function () {
                     if (show) {
