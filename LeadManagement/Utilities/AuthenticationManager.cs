@@ -10,6 +10,7 @@ using System.Web;
 using Gabriels.CRM.LeadCore;
 using Gabriels.CRM.LeadCore.Exceptions;
 using Gabriels.CRM.LeadCore.Utilities;
+using LeadManagement.Includes.ajax;
 
 namespace Gabriels.CRM.LeadManagement
 {
@@ -23,20 +24,32 @@ namespace Gabriels.CRM.LeadManagement
             return _loginUsers.FirstOrDefault(User => User.Token == Token);                 
         }
 
-        public static ILoginUser SetLoginUser(ActionParams ActionParameters)
+        public static ILoginUser SetLoginUser(ActionParams ActionParameters, string AuthenticationToken = null)
         {
             ILoginUser user = null;
 
-            int idAccountGroup = ActionParameters.GetInt("account");
-            string email = ActionParameters.GetString("email").ToLower().Trim();
-            string password = ActionParameters.GetString("password").Trim();
-
-            SqlParameter[] parameters = new SqlParameter[]
+            SqlParameter[] parameters;
+            if(AuthenticationToken==null )
+            {
+                string email = ActionParameters.GetString("email").ToLower().Trim();
+                string password = ActionParameters.GetString("password") == null ? null : ActionParameters.GetString("password").Trim();
+                parameters = new SqlParameter[]
                                            {
                                                new SqlParameter("@Email", email),
-                                               new SqlParameter("@Password", GenerateMD5Hash(password))
-                  
+                                               new SqlParameter("@Password", GenerateMD5Hash(password)),
+                                               new SqlParameter("@AuthenticationToken", null),                   
                                            };
+            }
+            else
+            {
+               parameters = new SqlParameter[]
+                                           {
+                                               new SqlParameter("@Email", null),
+                                               new SqlParameter("@Password", null),
+                                               new SqlParameter("@AuthenticationToken", AuthenticationToken),                   
+                                           };
+            }
+            
             try
             {
 
@@ -47,7 +60,8 @@ namespace Gabriels.CRM.LeadManagement
                     {
        
                         //Email, FirstName, LastName, IdAccount, IdRecord, RecordType, FacebookUrl, TwitterUrl , LinkedInUrl
- 
+
+                        int idAccountGroup = Convert.ToInt32(record["idAccountGroup"]);                        
                         int idAccount = Convert.ToInt32(record["IdAccount"]);
                         string idRecord = Convert.ToString(record["idRecord"]);
                         string facebookUrl = Convert.ToString(record["FacebookUrl"]);
@@ -55,7 +69,7 @@ namespace Gabriels.CRM.LeadManagement
                         string linkedInUrl = Convert.ToString(record["LinkedInUrl"]);
                         string featureConfiguration = Convert.ToString(record["FeatureConfiguration"]);
                         string token = Convert.ToString(record["AuthenticationToken"]);
-
+                        string email = Convert.ToString(record["Email"]);
                         Website website = LeadManagementHelper.GetAccountWebsite(idAccountGroup, idAccount);
                         if (website != null)
                         {
