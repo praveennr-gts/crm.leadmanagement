@@ -37,13 +37,13 @@
                         "wrapped": function () {
                             return function (text, render) {
                                 return render(text).split(" ")[0];
-                            }
+                            };
                         },
                         "checked": function () {
-                            return function (text, render) {
+                            return function(text, render) {
                                 if (render(text) == "Y") return '<span class="label label-default">S</span>';
                                 else return "";
-                            }
+                            };
                         }
                     }
                 }));
@@ -186,7 +186,7 @@
                             "wrapped": function () {
                                 return function (text, render) {
                                     return render(text).split(" ")[0];
-                                }
+                                };
                             },
                             "checked": function () {
                                 return function (text, render) {
