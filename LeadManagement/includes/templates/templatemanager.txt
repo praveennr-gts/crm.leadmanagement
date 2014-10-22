@@ -66,7 +66,8 @@
         <div class="col-md-3">
             <div class="template" data-id="{{IdEmailTemplate}}">
                 <div class="template-screenshot">
-                    <img src="http://crm-dev.gabriels.net/includes/images/templatescreen-sample.png" alt="{{Name}}"/>
+                    {{#PreviewImageUrl}}<img src="{{{PreviewImageUrl}}}" alt="{{Name}}"/>{{/PreviewImageUrl}}
+                    {{^PreviewImageUrl}}<img src="/includes/images/templatescreen-sample.png" alt="{{Name}}"/>{{/PreviewImageUrl}}
                     <div class="cover"></div>
                 </div>
                 <a class="btn-template-detail">Template Details</a>
@@ -92,8 +93,9 @@
     <div class="col-md-3">
         <div class="template" data-id="{{IdEmailTemplate}}">
             <div class="template-screenshot">
-                <img src="/includes/images/templatescreen-sample.png" alt="{{Name}}"/>
-                <div class="cover"></div>
+			  {{#PreviewImageUrl}}<img src="{{{PreviewImageUrl}}}" alt="{{Name}}"/>{{/PreviewImageUrl}}
+              {{^PreviewImageUrl}}<img src="/includes/images/templatescreen-sample.png" alt="{{Name}}"/>{{/PreviewImageUrl}}
+             <div class="cover"></div>
             </div>
             <a class="btn-template-detail">Template Details</a>
             <h5 class="template-name">
