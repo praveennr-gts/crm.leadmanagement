@@ -373,7 +373,7 @@ namespace LeadManagement.Includes.ajax
                         int recordOffset = ActionParameters.GetInt("recordoffset");
                         bool lastPage = (users.Count - recordOffset <= 10);
                         int count = users.Count;
-                        int next = (!lastPage) ? 10 : users.Count - 10;
+                        int next = (!lastPage) ? 10 : users.Count - recordOffset;
                         //Stopwatch sl = Stopwatch.StartNew();
                         users = users.Skip(recordOffset).Take(next).ToList();
                         //sl.Stop();
@@ -403,10 +403,13 @@ namespace LeadManagement.Includes.ajax
                         {
                             idLead = curLoginUser.ConvertPortfolioUserToLead(ActionParameters.GetInt("IdUser"));
                         }
+
+                        if (idLead > 0)
+                            Session["PortfolioUsers"] = null; //force refresh cache to reflect new converted users.
+
                         returnValue = LeadManagementHelper.Serialize((idLead > 0) ? new ProcessActionResult { Status = true, Message = "", Data = new {IdLead=idLead} } : new ProcessActionResult { Status = false, Message = "Error", Data = null });
                         break;
                     }
-
                     #endregion
                 #region LeadRouting
                 case PageAction.GetLeadRouting:
