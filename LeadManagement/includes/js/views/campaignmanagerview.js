@@ -195,22 +195,28 @@
                 ],
                 "rowCallback": function (nRow, aData) {
                     //TODO: Refactor Into NavigateManager
-                    $(nRow).data("filters", JSON.parse(aData.SerializedFilters));
-                    $(nRow).data("id", aData.Id);
-                    $(nRow).data("idlead", aData.IdLead);
-                    $(nRow).data("active", aData.Active == "Y" ? true : false);
-                    $(nRow).data("dateunsubscribed", aData.DateUnsubscribed);
+                    try
+                    {
+                        $(nRow).data("filters", JSON.parse(aData.SerializedFilters));
+                        $(nRow).data("id", aData.Id);
+                        $(nRow).data("idlead", aData.IdLead);
+                        $(nRow).data("active", aData.Active == "Y" ? true : false);
+                        $(nRow).data("dateunsubscribed", aData.DateUnsubscribed);
 
-                    $('td:eq(0)', nRow).html('<a class="btn-campaign-detail" data-type="campaign">' + aData.Name + '</a>');
+                        $('td:eq(0)', nRow).html('<a class="btn-campaign-detail" data-type="campaign">' + aData.Name + '</a>');
 
-                    var color = aData.Active == "Y" ? "green" : "default";
-                    var actionhtml = (aData.DateUnsubscribed !== null) ?
-                        "<button class='" + "tip btn-campaign-reset-toggle btn btn-default' title='Reset'><i class='icon-off'></i><i class='icon-warning-sign'></i></button>" :
-                        "<button class='" + "tip btn-campaign-toggle btn btn-" + color + "' title='Change Status'><i class='icon-off'></i></button>";
+                        var color = aData.Active == "Y" ? "green" : "default";
+                        var actionhtml = (aData.DateUnsubscribed !== null) ?
+                            "<button class='" + "tip btn-campaign-reset-toggle btn btn-default' title='Reset'><i class='icon-off'></i><i class='icon-warning-sign'></i></button>" :
+                            "<button class='" + "tip btn-campaign-toggle btn btn-" + color + "' title='Change Status'><i class='icon-off'></i></button>";
 
-                    actionhtml += "<button class='tip btn-campaign-detail btn btn-blue' data-type='campaign' title='Details'><i class='icon-book'></i></button>";
-                    $('td:eq(2)', nRow).html(actionhtml);
-                    $(nRow).find(".tip").tooltip("destroy").tooltip();
+                        actionhtml += "<button class='tip btn-campaign-detail btn btn-blue' data-type='campaign' title='Details'><i class='icon-book'></i></button>";
+                        $('td:eq(2)', nRow).html(actionhtml);
+                        $(nRow).find(".tip").tooltip("destroy").tooltip();
+                    }catch(ex)
+                    {
+                        console.log("error parsing: " + aData.Id);
+                    }
                 },
 
                 "fnFooterCallback": function (nFoot, aData, iStart, iEnd, aiDisplay) {
