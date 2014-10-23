@@ -521,7 +521,7 @@ namespace Gabriels.CRM.LeadManagement
            return false;
        }
 
-        public static bool DeleteLead(int IdLead, int IdContact)
+       public static bool DeleteLead(int IdLead, int IdContact)
        {
            SqlParameter[] parameters = new SqlParameter[]
                                         {
@@ -642,7 +642,7 @@ namespace Gabriels.CRM.LeadManagement
             return false;
      }
 
-      public static bool AddLeadActivity(int IdLead, int ActivityType,string IdAgent,string IdRecord,string Comments, int IdContact)
+       public static bool AddLeadActivity(int IdLead, int ActivityType,string IdAgent,string IdRecord,string Comments, int IdContact)
       {
           string lineBreak = "(\\r\\n)+";
           Regex reg = new Regex(lineBreak);
@@ -815,10 +815,7 @@ namespace Gabriels.CRM.LeadManagement
             }
             return false;
         }
-
-
-
-        public static int CreateOpenHouseLead(Website Website, 
+       public static int CreateOpenHouseLead(Website Website, 
             int IdAccount, 
             int IdAccountGroup, 
             string Name, 
@@ -831,6 +828,65 @@ namespace Gabriels.CRM.LeadManagement
 
             return 1;
         }
+
+        #region CustomerInfo related calls
+        public static CustomerInfo GetCustomerInfo(int IdLead)
+        {
+            SqlParameter[] parameters = new SqlParameter[]
+                                        {
+                                            new SqlParameter("@IdLead", IdLead)
+                                        };
+            try
+            {
+                DataSet customerInfo = DbHelperSQL.RunProcedure("usp_GTS_GetCustomerInfo", parameters, "cInfo");
+                if (customerInfo.Tables.Count > 0)
+                {
+                    DataRowCollection rows = customerInfo.Tables[0].Rows;
+                    //the id is unique identifier we should have one lead
+                    if (rows.Count > 0)
+                    {
+                        DataRow record = rows[0];
+                        return new CustomerInfo(record);
+
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("GTS: Getting Customer Info for Lead {0}", IdLead), ex));
+            }
+            return new CustomerInfo();  
+        }
+
+        public static bool UpdateCustomerInfo(int IdLead, 
+                                            string IdAgentSales, 
+                                            string IdAgentSim, 
+                                            string IdAgentCsm, 
+                                            int IdContractTerm, 
+                                            int IdWebsite)
+        {
+            SqlParameter[] parameters = new SqlParameter[]
+                                        {
+                                            new SqlParameter("@IdLead", IdLead),
+                                            new SqlParameter("@IdAgent_Sales", IdAgentSales),
+                                            new SqlParameter("@IdAgent_SIM", IdAgentSim),
+                                            new SqlParameter("@IdAgent_CSM", IdAgentCsm),
+                                            new SqlParameter("@IdContractTerm", IdContractTerm),
+                                            new SqlParameter("@IdWebsite", IdWebsite)
+                                        };
+            try
+            {
+                int RowsAffected = 0;
+                DbHelperSQL.RunProcedure("usp_GTS_UpdateCustomerInfo", parameters, out RowsAffected);
+                return (RowsAffected > 0);
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("Update Customer Info Error {0}", IdLead), ex));
+            }
+            return false;
+        }
+        #endregion
     }
 
 }

@@ -100,6 +100,8 @@ namespace Gabriels.CRM.LeadManagement
 
 
         List<Contact> GetShowingAgents();
+
+        CustomerInfo GetCustomerInfo(int IdLead);
     }
 
     

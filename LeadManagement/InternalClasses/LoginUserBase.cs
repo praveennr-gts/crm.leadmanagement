@@ -296,6 +296,10 @@ namespace Gabriels.CRM.LeadManagement
             return ContactController.GetShowingAgents(IdAccount, IdAccountGroup);
         }
 
+        public CustomerInfo GetCustomerInfo(int IdLead)
+        {
+            return LeadController.GetCustomerInfo(IdLead);
+        }
 
         public List<Showing> GetShowings(string IdListing)
         {
@@ -1462,6 +1466,19 @@ namespace Gabriels.CRM.LeadManagement
                         status = DealController.DeleteDeal(Parameters.GetInt("IdDeal"));
                         return new ProcessActionResult { Status = status, Message = (status) ? "Deal has been deleted" : "Error deleting deal", Data = null };
                         #endregion
+
+                    #region SaveCustomerInfo
+                    case PageAction.UpdateCustomerInfo:
+
+                        status = LeadController.UpdateCustomerInfo(Parameters.GetInt("IdLead"), 
+                            Parameters.GetString("IdAgentSales"),
+                            Parameters.GetString("IdAgentSim"), 
+                            Parameters.GetString("IdAgentCsm"), 
+                            Parameters.GetInt("IdContractTerm"),
+                            Parameters.GetInt("IdWebsite"));
+                        return new ProcessActionResult { Status = status, Message = (status) ? "Success saving customer info " : "Error saving customer info", Data = null };
+                        #endregion
+                 
                 }
 
             }

@@ -568,6 +568,7 @@
     <Content Include="Includes\templates\contactmanager.txt" />
     <Content Include="Includes\templates\modals\modal-add-commission.txt" />
     <Content Include="Includes\templates\modals\modal-add-deal.txt" />
+    <Content Include="Includes\templates\modals\modal-customer-info.txt" />
     <Content Include="Includes\templates\modals\modal-filter-lead.txt" />
     <Content Include="Includes\templates\modals\modal-import-leads.txt" />
     <Content Include="Includes\templates\modals\modal-launch-status.txt" />
@@ -683,6 +684,7 @@
     <Compile Include="InternalClasses\CalendarController.cs" />
     <Compile Include="InternalClasses\CalendarEvent.cs" />
     <Compile Include="InternalClasses\Configuration.cs" />
+    <Compile Include="InternalClasses\CustomerInfo.cs" />
     <Compile Include="InternalClasses\Deal.cs" />
     <Compile Include="InternalClasses\DealController.cs" />
     <Compile Include="InternalClasses\FileController.cs" />

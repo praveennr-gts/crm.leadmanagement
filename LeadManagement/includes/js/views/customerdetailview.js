@@ -59,6 +59,7 @@
 
         events: {
             "click #toolBar #btn_edit": "processLead",
+            "click #toolBar #btn_info": "setCustomerInfo",
             "click #toolBar .activity": "processActivity",
             "click #toolBar #btn_managebilling": "manageBilling",
             "click .navLink": "onNavLink",
@@ -77,6 +78,28 @@
             "click #btn_add_contact": "addContact",
             "click .btn-status": "updateLaunchStatus"
 
+
+        },
+        setCustomerInfo: function () {
+            api.getCustomerInfo({ idlead: api.getViewCache("idLead"), forcerefresh: true }, function (info) {
+                var terms = [{ Value: 10, Key :"Standard 2 Yr Auto Renewal" }, { Value: 20, Key: "Standard 3 Yr Auto Renewal"}]; //api call later...
+                api.getAgents(function (result) {
+                    var modal = UIManager.loadModal('modal-customer-info',
+                            { "title": "Set Customer Info", "agents": result, terms: terms },
+                            { "idAgentSales": info["IdAgentSales"],
+                                "idAgentSim": info["IdAgentSim"],
+                                "idAgentCsm": info["IdAgentCsm"],
+                                "idContractTerm": info["IdContractTerm"], //question what is the values?
+                                "idWebsite": info["IdWebsite"]
+                            }, function (formData, modalComplete) {
+                                var params = $.extend(formData, { IdLead: api.getViewCache("idLead") });
+                                api.updateCustomerInfo(formData, function (data) {
+                                    modalComplete(data);
+                                });
+                            }, true);
+                    modal.modal("show");
+                });
+            });
         },
         manageBilling: function () {
             window.location.href = "/billing/billingmanager.aspx?id=" + api.getViewCache("idLead");
@@ -512,22 +535,22 @@
             var leadType = getValueByKey(api.getLeadType(), api.getViewCache("leadContext").LeadType);
 
             loadLeadData = $.proxy(this.loadLeadData, this);
-           
-                var modal = UIManager.loadModal(
+
+            var modal = UIManager.loadModal(
                     'modal-lead',
-                    { "title": "Edit Details", "leadstatus": api.getLeadStatus(), "leadtype": api.getLeadType(), showAgents:null },
-                    { idagent:"", "Name": name, "Email": email, "Phone": phone, "Comments": "", "LastActive": lastActive, "LeadStatus": leadStatus, "LeadType": leadType },
-                    function(formData, modalComplete) {
-                        api.updateLead(api.getViewCache("idLead"), formData, function(result) {
+                    { "title": "Edit Details", "leadstatus": api.getLeadStatus(), "leadtype": api.getLeadType(), showAgents: null },
+                    { idagent: "", "Name": name, "Email": email, "Phone": phone, "Comments": "", "LastActive": lastActive, "LeadStatus": leadStatus, "LeadType": leadType },
+                    function (formData, modalComplete) {
+                        api.updateLead(api.getViewCache("idLead"), formData, function (result) {
                             modalComplete(result);
                             loadLeadData();
                         });
                     },
                     true
                 );
-                 modal.modal("show"); 
-           
-          
+            modal.modal("show");
+
+
         },
 
         addToContacts: function () {

@@ -430,6 +430,17 @@ namespace LeadManagement.Includes.ajax
                     break;
 
                     #endregion
+                #region GetCustomerInfo
+                case PageAction.GetCustomerInfo:
+                    CustomerInfo info = curLoginUser.GetCustomerInfo(ActionParameters.GetInt("idlead"));
+                    returnValue = LeadManagementHelper.Serialize(info);
+                    break;
+                #endregion
+                #region UpdateCustomerInfo
+                case PageAction.UpdateCustomerInfo:
+                    returnValue = LeadManagementHelper.Serialize(curLoginUser.ProcessAction(Action, ActionParameters));
+                    break;
+                #endregion
 
             }
 

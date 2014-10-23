@@ -476,7 +476,23 @@ define(['config'], function (config) {
     api.getLeadDetail = function (idLead, callback) {
         apiRequest("/ajax/leads.aspx", "Detail", { "idlead": idLead }, callback);
     };
-
+    api.updateCustomerInfo = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/leads.aspx", "UpdateCustomerInfo", params, callback);
+    };
+    api.getCustomerInfo = function (formData,callback) {
+        var params = $.extend({}, formData);
+        var refresh = (typeof params.forcerefresh === "undefined") ? false : params.forcerefresh;
+        if (api.getViewCache("customerInfo") && !refresh) {
+            callback(api.getViewCache("customerInfo"));
+        }
+        else {
+            apiRequest("/ajax/leads.aspx", "GetCustomerInfo", params, function (result) {
+                api.setViewCache("customerInfo", result);
+                callback(result);
+            });
+        }
+    };
     api.getAgents = function (callback) {
         //apiRequest("/ajax/user.aspx", "ViewAll", { }, callback);
         if (!cache.Agents) {
