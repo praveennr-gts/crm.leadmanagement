@@ -17,7 +17,8 @@ define(["uimanager", "api", "config", "backbone", "goog!visualization,1,packages
             var getLeadStatusCount = $.proxy(this.getLeadStatusCount, this);
             var $el = this.$el;
 
-            getActivityChart();
+            //getActivityChart();
+            google.setOnLoadCallback(getActivityChart);
 
             api.getAgents(function (agents) {
                 options = $.extend({}, config, options, { showAgents: showAgents, agents: agents });
@@ -156,6 +157,7 @@ define(["uimanager", "api", "config", "backbone", "goog!visualization,1,packages
                 if (result.length) {
                     var agentArr = formatActivityData(result);
                     agentArr.unshift(['Agents', 'Email Sent', 'Called - Conversation', 'Called - Conversation with Decision Maker', 'Called - Left Message', 'Note Added', 'Presentation Scheduled', 'Presentation Delivered', 'Call - Presentation Follow Up', 'Email - Presentation Follow Up', 'Proposal Delivered', 'Documentation Delivered', { role: 'style'}]);
+                    //console.log(agentArr);
 
                     var data = google.visualization.arrayToDataTable(agentArr);
                     var options = {
@@ -165,16 +167,55 @@ define(["uimanager", "api", "config", "backbone", "goog!visualization,1,packages
                         bar: { groupWidth: '40%' },
                         colors: ['#9ECAE1', '#82B6D5', '#67A4C8', '#85A9BE', '#76A2BE', '#D4EE9F', '#B7D876', '#A5C663', '#89BA28', '#FFB7AA', '#DB735F'],
                         vAxis: { textStyle: { color: '#707070', fontSize: 12 }, titleTextStyle: { color: '#707070'} },
-                        hAxis: { baselineColor: '#707070', textStyle: { color: '#707070', fontSize: 11} },
+                        hAxis: { baselineColor: '#707070', textStyle: { color: '#707070', fontSize: 11 }, minValue: 10 },
                         chartArea: { width: '65%', height: '80%', left: 100, top: 30, right: 200 },
                         annotations: { alwaysOutside: true },
+                        animation: { duration: 1000, easing: 'out' },
                         isStacked: true
                     };
 
                     var chart = new google.visualization.BarChart(document.getElementById('chartArea'));
+                    var reset = document.getElementById("chartReset");
+
+                    function selectHandler() {
+                        var selectItem = chart.getSelection()[0];
+
+                        if (selectItem && selectItem.row == null) {
+                            var col = selectItem.column;
+
+                            var selectedData = agentArr.map(function (ele, ind) {
+                                if (ind == 0) return ele;
+                                else {
+                                    var newEle = [];
+                                    var newTot;
+                                    for (var i = 0; i < ele.length; i++) {
+                                        newEle[i] = (i == col || i == 0) ? ele[i] : 0;
+                                        if (i == 0 || i == col) {
+                                            newEle[i] = newTot = ele[i];
+                                        } else {
+                                            newEle[i] = 0;
+                                        }
+                                    }
+                                    newEle[0] = newEle[0].replace(/(\d+)/g, newTot);
+                                    return newEle;
+                                }
+                            });
+                            //console.log(selectedData);
+
+                            var newData = google.visualization.arrayToDataTable(selectedData);
+                            chart.draw(newData, options);
+                        }
+                    }
+
+                    google.visualization.events.addListener(chart, 'select', selectHandler);
                     chart.draw(data, options);
+
+                    reset.onclick = function () {
+                        chart.draw(data, options);
+                    }
+
                 } else {
-                    $('#chartArea').empty();
+                    $('#chartArea').html("No data returned.");
                 }
             });
         },
