@@ -1,0 +1,95 @@
+﻿<div class="modal fade" data-title="{{title}}">
+    <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header">
+            <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
+            <h6 class="modal-title">{{title}}</h6>
+          </div>
+
+            <div class="modal-body">
+                <form class="fill-up">
+                   <div class="row">
+                        <div class="col-lg-6">
+                            <div class="form-group">
+                                <label>Sales Agent :</label>
+                                <select class="uniform" name="idAgentSales" >
+                                    <option value="">
+                                        -- Select Sales Agent --
+                                    </option>
+                                    {{#agents}}
+                                    <option value="{{Key}}">
+                                        {{Value}}
+                                    </option>
+                                    {{/agents}}
+                                </select>
+                            </div>
+                        </div>
+						<div class="col-lg-6">
+                            <div class="form-group">
+                                <label>SIM Agent :</label>
+                                <select class="uniform" name="idAgentSim" >
+                                    <option value="">
+                                        -- Select SIM Agent --
+                                    </option>
+                                    {{#agents}}
+                                    <option value="{{Key}}">
+                                        {{Value}}
+                                    </option>
+                                    {{/agents}}
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="divider"><span></span></div>
+					<div class="row">
+                        <div class="col-lg-6">
+                            <div class="form-group">
+                                <label>CSM Agent :</label>
+                                <select class="uniform" name="idAgentCsm" >
+                                    <option value="">
+                                        -- Select CSM Agent --
+                                    </option>
+                                    {{#agents}}
+                                    <option value="{{Key}}">
+                                        {{Value}}
+                                    </option>
+                                    {{/agents}}
+                                </select>
+                            </div>
+                        </div>
+                    <div class="col-lg-6">
+                            <div class="form-group">
+                                <label>Contract Term :</label>
+                                <select class="uniform" name="idContractTerm" >
+                                    <option value="">
+                                        -- Select Contract Term --
+                                    </option>
+                                    {{#terms}}
+                                    <option value="{{Value}}">
+                                        {{Key}}
+                                    </option>
+                                    {{/terms}}
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="divider"><span></span></div>
+					<div class="row">
+                        <div class="col-lg-6">
+                            <div class="form-group">
+                                <label>Website Id:</label>
+                                <input type="text" name = "idWebsite" class="validate[required, custom[number]]" data-prompt-position="topLeft" />
+                            </div>
+                        </div>
+                    </div>
+                    <div class="divider"><span></span></div>
+                </form>
+            </div>
+          
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-blue btn-submit">Save changes</button>
+            </div>
+        </div>
+    </div>
+</div>
