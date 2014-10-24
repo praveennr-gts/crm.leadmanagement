@@ -19,9 +19,9 @@
 
         events: {
             "click #toolBar #btnAdd": "addTemplate",
-            "click .btn-edit-template": "editTemplate",
+            //"click .btn-edit-template": "editTemplate",
             "click .btn-clone-template": "cloneTemplate",
-            "click .btn-template-detail": "navigateToDetail",
+            "click .btn-template-detail, .btn-edit-template": "navigateToDetail",
             "click #btn_drip": "dripEmailWizard",
             "keyup .search-temp": "searchTemplate",
             "change .filter-temp": "searchTemplate"
@@ -110,27 +110,27 @@
             modal.modal("show");
         },
 
-        editTemplate: function (e) {
-            var id = $(e.currentTarget).closest(".template").data("id");
-            //get the template data from the template lookup
-            var editTemplate = $.grep(api.getViewCache("tempatesLookup"), function (template) {
-                return template.IdEmailTemplate == id;
-            });
-            var modal = UIManager.getModal(
-                'modal-template',
-                $.extend({ title: "Edit Template" }, editTemplate[0]),
-                function (formData, modalComplete) {
-                    var params = $.extend({ IdEmailTemplate: id }, formData);
-                    //console.log(params);
-                    api.updateTemplate(params, function (result) {
-                        modalComplete(result);
-                        if (result.Status) {
-                            setTimeout(function () { UIManager.navigateTo("TemplateDetail", { id: id }); }, 500);
-                        }
-                    });
-                });
-            modal.modal("show");
-        },
+//        editTemplate: function (e) {
+//            var id = $(e.currentTarget).closest(".template").data("id");
+//            //get the template data from the template lookup
+//            var editTemplate = $.grep(api.getViewCache("tempatesLookup"), function (template) {
+//                return template.IdEmailTemplate == id;
+//            });
+//            var modal = UIManager.getModal(
+//                'modal-template',
+//                $.extend({ title: "Edit Template" }, editTemplate[0]),
+//                function (formData, modalComplete) {
+//                    var params = $.extend({ IdEmailTemplate: id }, formData);
+//                    //console.log(params);
+//                    api.updateTemplate(params, function (result) {
+//                        modalComplete(result);
+//                        if (result.Status) {
+//                            setTimeout(function () { UIManager.navigateTo("TemplateDetail", { id: id }); }, 500);
+//                        }
+//                    });
+//                });
+//            modal.modal("show");
+//        },
 
         cloneTemplate: function (e) {
             var id = $(e.currentTarget).closest(".template").data("id");
