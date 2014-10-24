@@ -22,13 +22,17 @@
             "click .btn-edit-template": "editTemplate",
             "click .btn-clone-template": "cloneTemplate",
             "click .btn-template-detail": "navigateToDetail",
-            "click #btn_drip": "dripEmailWizard"
+            "click #btn_drip": "dripEmailWizard",
+            "keyup .search-temp": "searchTemplate",
+            "change .filter-temp": "searchTemplate"
         },
 
         renderBrowser: function (options) {
             var el = this.$el;
+
             api.getTemplates({}, function (result) {
                 api.setViewCache("tempatesLookup", result);
+                console.log(result);
 
                 el.html(UIManager.getTemplate({
                     template: "templatemanager",
@@ -40,59 +44,19 @@
                             };
                         },
                         "checked": function () {
-                            return function(text, render) {
+                            return function (text, render) {
                                 if (render(text) == "Y") return '<span class="label label-default">S</span>';
                                 else return "";
                             };
                         }
                     }
                 }));
+
+                $(".uniform").uniform();
             });
 
             this.initTools();
-
-            //            var oTable = this.$("#myTemplates table").DataTable({
-            //                "autoWidth": false,
-            //                "lengthChange": false,
-            //                "language": {
-            //                    "loadingRecords": "<i class='icon-spinner icon-spin'></i><span> Loading...</span>",
-            //                    "emptyTable": "<span> No records found ...</span>"
-            //                },
-            //                "pagingType": "full_numbers",
-            //                "dom": "<\"table-header\">t<\"table-footer\"ip>",
-            //                "sAjaxSource": "",
-            //                "ajax": function (data, callback) {
-            //                    //TODO: ask Brian if we will use the Body of each template here? if not we can send only what we need to display the templates
-            //                    api.getTemplates({}, function (result) {
-            //                        api.setViewCache("tempatesLookup", result);
-            //                        callback({ "data": result });
-            //                    });
-            //                },
-            //                "columns": [
-            //                    { "data": "Name" },
-            //                    { "data": "DateModified", "width": "220px" },
-            //                    { "data": null, "width": "120px" }
-            //                ],
-            //                "columnDefs": [
-            //                    { "orderable": false, "targets": [2] },
-            //                    { "className": "center", "targets": [2] }
-            //                ],
-            //                "rowCallback": function (nRow, aData) {
-            //                    $(nRow).data("id", aData.IdEmailTemplate);
-            //                    $('td:eq(0)', nRow).html('<a class="btn-template-detail" data-id="' + aData.IdEmailTemplate + '">' + aData.Name + ((aData.IsShared == "Y") ? '<span style="margin-left:10px;" class="label label-blue">SHARED</span>' : "") + '</a>');
-            //                    var actionhtml = "<button class='tip btn-edit-template btn btn-blue' title='Edit'><i class='icon-pencil'></i></button><button class='tip btn-clone-template btn btn-gold' title='Clone'><i class='icon-copy'></i></button>";
-            //                    $('td:eq(2)', nRow).html(actionhtml);
-            //                    $(nRow).find(".tip").tooltip("destroy").tooltip();
-            //                },
-            //                "footerCallback": function (thead, data, start, end, display) {
-            //                    $("#lbl_count").html(display.length);
-            //                }
-            //            });
-
-            //            $("#myTemplates .table-header").append('<div id="tableFilter" class="clearfix"><label>Search:</label><input type="text" /></div>').addClass("clearfix");
-            //            $("#tableFilter").on('keyup change', 'input', function () {
-            //                oTable.column(0).search(this.value).draw();
-            //            });
+            UIManager.formatView(this);
 
             $("body").on("refresh.publicUpload", function (e) {
                 api.getViewCache("upload").getFiles();
@@ -202,6 +166,26 @@
                     }
                 });
             });
+        },
+
+        searchTemplate: function () {
+            var Name = $(".search-temp").val().toLowerCase();
+            var IsShared = $(".filter-temp").val();
+            //console.log(Name + "," + IsShared);
+
+            api.getViewCache("tempatesLookup").forEach(function (ele, ind) {
+                var name = ele.Name.toLowerCase();
+                var isShared = (ele.IsShared == "Y") ? "Y" : "N";
+                var id = ele.IdEmailTemplate;
+
+                if (name.indexOf(Name) !== -1 && (isShared == IsShared || IsShared == "")) {
+                    $("#myTemplates").find(".template[data-id=" + id + "]").parent().css("display", "inline-block");
+                } else {
+                    $("#myTemplates").find(".template[data-id=" + id + "]").parent().css("display", "none");
+                }
+
+            });
+
         }
 
     });

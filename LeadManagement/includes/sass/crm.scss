@@ -979,6 +979,20 @@ $status-colors : (1: #E8EEF1, 2: #C6DBEF, 3: #9ECAE1, 4: #6BAED6, 5: #3182BD, 6:
 }
 
 /* Templates */
+#tempSearch { 
+    padding: 15px 15px 5px;
+    .col-md-4 {
+        margin-bottom: 10px;
+        input, .selector { width: 80%; margin-left: 7px; }
+        @include respond-to(max-width, 991px) {
+            display: inline-block; width: 48.88%;
+        };
+        @include respond-to(max-width, 768px) {
+            display: block; width: 100%;
+        };
+    }
+}
+
 #myTemplates {
     .table-header { @include table-header-div; }
     .col-md-3 {

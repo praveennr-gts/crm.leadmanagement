@@ -61,31 +61,64 @@
 </div>
 
 <div class="container">
-    <div id="myTemplates" class="row">
-        {{#templates}}
-        <div class="col-md-3">
-            <div class="template" data-id="{{IdEmailTemplate}}">
-                <div class="template-screenshot">
-                    {{#PreviewImageUrl}}<img src="{{{PreviewImageUrl}}}" alt="{{Name}}"/>{{/PreviewImageUrl}}
-                    {{^PreviewImageUrl}}<img src="/includes/images/templatescreen-sample.png" alt="{{Name}}"/>{{/PreviewImageUrl}}
-                    <div class="cover"></div>
-                </div>
-                <a class="btn-template-detail">Template Details</a>
-                <h5 class="template-name">
-                    {{Name}}
-                    <span class="template-date">
-                        {{#checked}}{{IsShared}}{{/checked}}
-                        Modified on {{#wrapped}}{{DateModified}}{{/wrapped}}
-                    </span>
-                </h5>
-                <div class="template-actions" >
-                    <button class="btn-edit-template btn btn-blue">Edit</button>
-                    <button class="btn-clone-template btn btn-gold">Clone</button>
-                </div>
-            </div>
-        </div>
-        {{/templates}}
-    </div>
+	<div class="row">
+		<div class="col-md-12">
+			<div class="box">
+				<div class="box-header">
+					<span class="title">Templates</span>
+				</div>
+
+				<div class="box-content">
+					<form id="tempSearch" class="fill-up">
+						<div class="row">
+							<div class="col-md-4">
+								<label>Search:</label>
+								<input type="text" class="search-temp">
+							</div>
+							<div class="col-md-4">
+								<label>Filter:</label>
+								<select class="uniform filter-temp">
+									<option value="">All</option>
+									<option value="Y">Shared</option>
+									<option value="N">Private</option>
+								</select>
+							</div>
+						</div>
+					</form>
+
+					<div id="myTemplates" class="row">
+						<div class="col-md-12">
+						{{#templates}}
+						<div class="col-md-3">
+							<div class="template" data-id="{{IdEmailTemplate}}">
+								<div class="template-screenshot">
+									{{#PreviewImageUrl}}<img src="{{{PreviewImageUrl}}}" alt="{{Name}}"/>{{/PreviewImageUrl}}
+									{{^PreviewImageUrl}}<img src="/includes/images/templatescreen-sample.png" alt="{{Name}}"/>{{/PreviewImageUrl}}
+									<div class="cover"></div>
+								</div>
+								<a class="btn-template-detail">Template Details</a>
+								<h5 class="template-name">
+									{{Name}}
+									<span class="template-date">
+										{{#checked}}{{IsShared}}{{/checked}}
+										Modified on {{#wrapped}}{{DateModified}}{{/wrapped}}
+									</span>
+								</h5>
+								<div class="template-actions" >
+									<button class="btn-edit-template btn btn-blue">Edit</button>
+									<button class="btn-clone-template btn btn-gold">Clone</button>
+								</div>
+							</div>
+						</div>
+						{{/templates}}
+						</div>
+					</div>
+
+				</div>
+			</div>
+		</div>
+	</div>
+
 </div>
 
 {{=<% %>=}}
