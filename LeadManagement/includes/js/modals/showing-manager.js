@@ -50,7 +50,7 @@
 
     showingManager.showAddEditShowing = function (defaults, callback) {
         var modal;
-        var startDate = getTodayDate("yyyy-mm-dd");
+        //var startDate = getTodayDate("yyyy-mm-dd");
         api.getShowingAgents({ "forcerefresh": true }, function (result) {
             console.log(result.Data.contacts);
             $.each(result.Data.contacts, function (ind, agent) {
@@ -87,17 +87,19 @@
             if (!modal.loaded) {
                 UIManager.formatView(this);
 
-                $(".form_datetime").datetimepicker({
-                    format: "m/d/yyyy",
-                    autoclose: true,
-                    startView: "month",
-                    minView: "month",
-                    maxView: "month",
-                    todayBtn: true,
-                    minuteStep: 15,
-                    startDate: startDate,
-                    pickerPosition: "bottom-left"
-                });
+                $('.form_datetime').datetimepicker('setStartDate', null);
+
+//                $(".form_datetime").datetimepicker({
+//                    format: "m/d/yyyy",
+//                    autoclose: true,
+//                    startView: "month",
+//                    minView: "month",
+//                    maxView: "month",
+//                    todayBtn: true,
+//                    minuteStep: 15,
+//                    startDate: startDate,
+//                    pickerPosition: "bottom-left"
+//                });
 
                 if (modal.find("#Start").val() == "12:00 AM") modal.find("#End").find("option").eq(0).attr('disabled', 'disabled').end().eq(1).attr('selected', 'selected');
 
