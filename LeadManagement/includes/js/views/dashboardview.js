@@ -170,7 +170,7 @@ define(["uimanager", "api", "config", "backbone", "goog!visualization,1,packages
                         hAxis: { baselineColor: '#707070', textStyle: { color: '#707070', fontSize: 11 }, minValue: 10 },
                         chartArea: { width: '65%', height: '80%', left: 100, top: 30, right: 200 },
                         annotations: { alwaysOutside: true },
-                        animation: { duration: 1000, easing: 'out' },
+                        //animation: { duration: 1000, easing: 'out' },
                         isStacked: true
                     };
 
