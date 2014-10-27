@@ -351,6 +351,7 @@
                     idlead: dealInfo.IdLead,
                     ContractPrice: formatMoney(dealInfo.ContractPrice, 0, ""),
                     datecreated: dealInfo.DateCreated,
+                    iddealstatus: dealInfo.IdDealStatus,
                     source:"dealdetailview"
                 };
                 dealManager.editDeal(api.getViewCache("idDeal"), settings, getDealData);

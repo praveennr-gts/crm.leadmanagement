@@ -31,6 +31,8 @@ namespace Gabriels.CRM.LeadManagement
        public string CreatedBy { get; set; }
        public string PropertyThumbnail { get; set; }
        public string SeoURL { get; set; }
+       public int IdDealStatus { get; set; }
+
         #endregion
        #region constructor
            public Deal( DataRow Record, string WebsiteUrl)
@@ -60,6 +62,7 @@ namespace Gabriels.CRM.LeadManagement
                        break;
 
                }
+               IdDealStatus = (Record.Table.Columns.Contains("IdDealStatus")) ? Convert.ToInt32(Record["IdDealStatus"]) : 0;
                ClosingDate = (Record.Table.Columns.Contains("ClosingDate")) ? Convert.ToString(Record["ClosingDate"]) : "";
 
                IdAgentBuy = (Record.Table.Columns.Contains("IdAgentBuy")) ? Convert.ToString(Record["IdAgentBuy"]) : "";

@@ -1,7 +1,7 @@
 ﻿define(["uimanager", "api", "config"], function (UIManager, api, config) {
     var dealManager = {};
     var loaded = false;
-
+    var dealStatus = [{ Value: 10, Key: "Under Contract" }, { Value: 20, Key: "Closed"}];
     dealManager.editDeal = function (IdDeal, settings, callback) {
 
         var modalCallback = function (formData, modalComplete) {
@@ -71,7 +71,7 @@
 
     };
     function loadModal(leads, settings, modalDefaults, modalCallback) {
-            var modal = UIManager.loadModal('modal-add-deal', { leads: leads }, modalDefaults, modalCallback);
+        var modal = UIManager.loadModal('modal-add-deal', { leads: leads, status: dealStatus }, modalDefaults, modalCallback);
 
             if (!modal.loaded) {
                 modal.on("click", ".btn-search", function () {

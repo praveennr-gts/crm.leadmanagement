@@ -59,16 +59,29 @@
                     </div>
 
                     <div class="row">
-                        <div class="col-lg-12">
+                        <div class="col-lg-6">
                             <div class="form-group">
                                 <label>Lead:</label>
                                 <select class="uniform validate[required]" name="idlead" data-prompt-position="topLeft">
                                     <option value="">--Select Lead--</option>
                                     {{#leads}}
-									<option value="{{IdLead}}">
-										{{Name}}
-									</option>
-									{{/leads}}
+                                    <option value="{{IdLead}}">
+                                        {{Name}}
+                                    </option>
+                                    {{/leads}}
+                                </select>
+                            </div>
+                        </div>
+						<div class="col-lg-6">
+                            <div class="form-group">
+                                <label>Deal Status:</label>
+                               <select class="uniform validate[required]" name="iddealstatus" data-prompt-position="topLeft">
+                                    <option value="">--Select Deal Status--</option>
+                                    {{#status}}
+                                    <option value="{{Value}}">
+                                        {{Key}}
+                                    </option>
+                                    {{/status}}
                                 </select>
                             </div>
                        </div>
