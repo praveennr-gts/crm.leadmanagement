@@ -34,7 +34,16 @@ define(['config'], function (config) {
     };
     api.getDeal = function (formData, callback) {
         var params = $.extend({}, formData);
-        apiRequest("/ajax/dealmanager.aspx", "Detail", params, callback);
+        var refresh = (typeof params.forcerefresh === "undefined") ? false : params.forcerefresh;
+        if (api.getViewCache("dealLookup") && !refresh) {
+            callback(api.getViewCache("dealLookup"));
+        }
+        else {
+            apiRequest("/ajax/dealmanager.aspx", "Detail", params, function (result) {
+                api.setViewCache("dealLookup", result);
+                callback(result);
+            });
+        }
     };
     api.deleteDeal = function (formData, callback) {
         var params = $.extend({}, formData);

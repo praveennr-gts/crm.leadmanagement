@@ -1,4 +1,4 @@
-﻿define(["mustache", "uimanager", "api", "mobile", "config", "modals/upload-protected-manager", "backbone"], function (Mustache, UIManager, api, mobile, config, protectedUpload) {
+﻿define(["mustache", "uimanager", "api", "mobile", "config", "modals/upload-protected-manager", "modals/deal-manager", "backbone"], function (Mustache, UIManager, api, mobile, config, protectedUpload, dealManager) {
     return Backbone.View.extend({
         el: "#mainContentView",
 
@@ -8,10 +8,6 @@
         },
 
         render: function (options) {
-            var updateSliderLabel = $.proxy(this.updateSliderLabel, this);
-            var updateCommissionInput = $.proxy(this.updateCommissionInput, this);
-            var checkType = $.proxy(this.checkType, this);
-
             var data = $.extend(options, { showEdit: api.getUserType() == "Broker" });
             this.$el.html(UIManager.getTemplate({ template: "dealdetail", data: data }));
             UIManager.formatView(this);
@@ -38,129 +34,14 @@
 
             //end docs
 
-            api.getAgents(function (result) {
-                //console.log(result);
-                var modal = UIManager.loadModal('modal-add-commission', { "agents": result });
 
-                modal.find(".ranged-slider-ui.commission-slide").slider({
-                    range: "min",
-                    min: 0,
-                    max: 100,
-                    step: 5,
-                    value: 50,
-                    slide: function (event, ui) {
-                        updateSliderLabel(ui.value);
-                    },
-                    stop: function (event, ui) {
-                        updateSliderLabel(ui.value);
-                    }
-                });
-
-            });
-            // Add Commission Modal UI
-            $("body").on("change", ".deal-type", function () {
-                checkType($(this).val());
-            });
-            $("body").on("keyup", "input[name='Commission']", function () {
-                if (!$(this).validationEngine("validate")) {
-                    var value = $(this).val();
-                    if (value) {
-                        $(".overlay").removeClass("oncover");
-                    } else {
-                        $(".overlay").addClass("oncover");
-                    }
-                }
-                else {
-                    $(".overlay").addClass("oncover");
-                    $(".list-side, .buy-side").find("input").val("");
-                    $(".ranged-slider-ui.commission-slide").slider("option", "value", 0);
-                }
-            });
-            $("body").on("change", ".deal-info", function () {
-                // validationEngine returns inversed for fields
-                if (!$(this).validationEngine("validate")) {
-                    var value = $(this).val();
-
-                    if (value) {
-                        value = parseFloat(value).toFixed(2);
-                        $(this).val(value);
-
-                        if ($(this).attr("name") == "Commission" && (parseFloat(value) < 0 || parseFloat(value) > 100)) {
-                            $(this).validationEngine("showPrompt", "Percentage must be between 0% - 100%", "load");
-                        }
-
-                        if ($(".deal-info").not(this).val()) {
-                            $(".overlay").removeClass("oncover");
-                            var sliderValue = $(".ranged-slider-ui.commission-slide").slider("option", "value");
-                            updateSliderLabel(sliderValue);
-                        }
-                    } else {
-                        $(".overlay").addClass("oncover");
-                        $(".list-side, .buy-side").find("input").val("");
-                        $(".ranged-slider-ui.commission-slide").slider("option", "value", 0);
-                    }
-                }
-            });
-
-            $("body").on("change", ".percent-info", function () {
-                if (!$(this).validationEngine("validate")) {
-                    var value = $(this).val();
-                    var commission = parseFloat($(".deal-info[name=Commission]").val());
-
-                    if (value) {
-                        if (value < 0 || value > commission) {
-                            $(this).validationEngine("showPrompt", "Percentage must be between 0% - " + commission + "%", "load");
-                        } else {
-                            value = parseFloat(value);
-                            var name = $(this).attr("name");
-                            //console.log(value);
-                            updateCommissionInput(name, value);
-                        }
-                    } else {
-                        $(".list-side, .buy-side").find("input").val("");
-                        $(".ranged-slider-ui.commission-slide").slider("option", "value", 0);
-                    }
-                }
-            });
-
-            $("body").on("focusin", ".formatMoney", function () {
-                $(this).val($(this).val().replace(/\D/g, ''));
-            });
-            $("body").on("focusout", ".formatMoney", function () {
-                $(this).val(formatMoney($(this).val(), 0, ""));
-            });
-
-            $("body").on("change", ".price-info", function () {
-                if (!$(this).validationEngine("validate")) {
-                    var value = $(this).val();
-                    var commission = parseFloat($(".deal-info[name=Commission]").val());
-                    var price = Number($(".deal-info[name=ContractPrice]").val().replace(/[^0-9\.]+/g, ""));
-                    //console.log(price);
-                    price = price * commission / 100;
-
-                    if (value) {
-                        if (value < 0 || value > price) {
-                            $(this).validationEngine("showPrompt", "Price must be between 0 - " + price, "load");
-                        } else {
-                            value = parseFloat(value);
-                            var name = $(this).attr("name");
-                            //console.log(value);
-                            updateCommissionInput(name, value);
-                        }
-                    } else {
-                        $(".list-side, .buy-side").find("input").val("");
-                        $(".ranged-slider-ui.commission-slide").slider("option", "value", 0);
-                    }
-                }
-            });
             //End of Add Deal Modal UI
 
 
             return this;
         },
         getDealData: function () {
-            api.getDeal({ "idDeal": api.getViewCache("idDeal") }, function (result) {
-                api.setViewCache("dealLookup", result);
+            api.getDeal({ "idDeal": api.getViewCache("idDeal"), "forcerefresh": true }, function (result) {
                 var agents = [];
                 if (result.NameAgentList !== "") agents.push(result.NameAgentList);
                 if (result.NameAgentBuy !== "") agents.push(result.NameAgentBuy);
@@ -291,51 +172,193 @@
             }
         },
         addCommission: function (e) {
-            var checkType = $.proxy(this.checkType, this);
-            var dealInfo = api.getViewCache("dealLookup");
             var getDealData = $.proxy(this.getDealData, this);
-            var commission = dealInfo.CommissionRateBuy + dealInfo.CommissionRateList;
-            if (commission > 0)
-                dealInfo.Commission = commission;
+            var updateSliderLabel = $.proxy(this.updateSliderLabel, this);
+            var updateCommissionInput = $.proxy(this.updateCommissionInput, this);
+            var checkType = $.proxy(this.checkType, this);
+            
+            api.getAgents(function (result) {
+                api.getDeal({ "idDeal": api.getViewCache("idDeal") }, function(dealInfo) {
+                    var commission = dealInfo.CommissionRateBuy + dealInfo.CommissionRateList;
+                    if (commission > 0)
+                        dealInfo.Commission = commission;
 
-            var modal = UIManager.getModal(
-                'modal-add-commission',
-                dealInfo,
-                function (formData, modalComplete) {
-                    formData["ContractPrice"] = formData["ContractPrice"].replace(/\D/g, '');
-                    var params = $.extend({ IdDeal: dealInfo.IdDeal }, formData);
-                    console.log(params);
-                    api.updateDeal(params, function (result) {
-                        modalComplete(result);
-                        if (result.Status) {
-                            getDealData();
+                    var modal = UIManager.loadModal('modal-add-commission', { "agents": result }, dealInfo,
+                        function(formData, modalComplete) {
+                            formData["ContractPrice"] = formData["ContractPrice"].replace( /\D/g , '');
+                            var params = $.extend({ IdDeal: dealInfo.IdDeal }, formData);
+                            //console.log(params);
+                            api.updateDeal(params, function(result) {
+                                modalComplete(result);
+                                if (result.Status) {
+                                    getDealData();
+                                }
+                            });
+                        }, true);
+
+                        if (!modal.loaded) {
+                            
+                            modal.find(".ranged-slider-ui.commission-slide").slider({
+                                range: "min",
+                                min: 0,
+                                max: 100,
+                                step: 5,
+                                value: 50,
+                                slide: function (event, ui) {
+                                    updateSliderLabel(ui.value);
+                                },
+                                stop: function (event, ui) {
+                                    updateSliderLabel(ui.value);
+                                }
+                            });
+
+
+                            modal.on("change", ".deal-type", function () {
+                                checkType($(this).val());
+                            });
+                            modal.on("keyup", "input[name='Commission']", function () {
+                                if (!$(this).validationEngine("validate")) {
+                                    var value = $(this).val();
+                                    if (value) {
+                                        $(".overlay").removeClass("oncover");
+                                    } else {
+                                        $(".overlay").addClass("oncover");
+                                    }
+                                }
+                                else {
+                                    $(".overlay").addClass("oncover");
+                                    $(".list-side, .buy-side").find("input").val("");
+                                    $(".ranged-slider-ui.commission-slide").slider("option", "value", 0);
+                                }
+                            });
+                            modal.on("change", ".deal-info", function () {
+                                // validationEngine returns inversed for fields
+                                if (!$(this).validationEngine("validate")) {
+                                    var value = $(this).val();
+
+                                    if (value) {
+                                        value = parseFloat(value).toFixed(2);
+                                        $(this).val(value);
+
+                                        if ($(this).attr("name") == "Commission" && (parseFloat(value) < 0 || parseFloat(value) > 100)) {
+                                            $(this).validationEngine("showPrompt", "Percentage must be between 0% - 100%", "load");
+                                        }
+
+                                        if ($(".deal-info").not(this).val()) {
+                                            $(".overlay").removeClass("oncover");
+                                            var sliderValue = $(".ranged-slider-ui.commission-slide").slider("option", "value");
+                                            updateSliderLabel(sliderValue);
+                                        }
+                                    } else {
+                                        $(".overlay").addClass("oncover");
+                                        $(".list-side, .buy-side").find("input").val("");
+                                        $(".ranged-slider-ui.commission-slide").slider("option", "value", 0);
+                                    }
+                                }
+                            });
+
+                            modal.on("change", ".percent-info", function () {
+                                if (!$(this).validationEngine("validate")) {
+                                    var value = $(this).val();
+                                    var commission = parseFloat($(".deal-info[name=Commission]").val());
+
+                                    if (value) {
+                                        if (value < 0 || value > commission) {
+                                            $(this).validationEngine("showPrompt", "Percentage must be between 0% - " + commission + "%", "load");
+                                        } else {
+                                            value = parseFloat(value);
+                                            var name = $(this).attr("name");
+                                            //console.log(value);
+                                            updateCommissionInput(name, value);
+                                        }
+                                    } else {
+                                        $(".list-side, .buy-side").find("input").val("");
+                                        $(".ranged-slider-ui.commission-slide").slider("option", "value", 0);
+                                    }
+                                }
+                            });
+
+                            modal.on("focusin", ".formatMoney", function () {
+                                $(this).val($(this).val().replace(/\D/g, ''));
+                            });
+                            modal.on("focusout", ".formatMoney", function () {
+                                $(this).val(formatMoney($(this).val(), 0, ""));
+                            });
+                            
+                            modal.on("change", ".price-info", function () {
+                                if (!$(this).validationEngine("validate")) {
+                                    var value = $(this).val();
+                                    var commission = parseFloat($(".deal-info[name=Commission]").val());
+                                    var price = Number($(".deal-info[name=ContractPrice]").val().replace(/[^0-9\.]+/g, ""));
+                                    //console.log(price);
+                                    price = price * commission / 100;
+
+                                    if (value) {
+                                        if (value < 0 || value > price) {
+                                            $(this).validationEngine("showPrompt", "Price must be between 0 - " + price, "load");
+                                        } else {
+                                            value = parseFloat(value);
+                                            var name = $(this).attr("name");
+                                            //console.log(value);
+                                            updateCommissionInput(name, value);
+                                        }
+                                    } else {
+                                        $(".list-side, .buy-side").find("input").val("");
+                                        $(".ranged-slider-ui.commission-slide").slider("option", "value", 0);
+                                    }
+                                }
+                            });
+
+
                         }
-                    });
+
+                        checkType(dealInfo.DealSide);
+
+                        if (commission > 0) {
+                            updateCommissionInput("CommissionRateList", dealInfo.CommissionRateList);
+                            $(".overlay").removeClass("oncover");
+                        } else {
+                            $(".overlay").addClass("oncover");
+                        }
+
+                        modal.find("input[name=ContractPrice]").val(formatMoney(modal.find("input[name=ContractPrice]").val(), 0, ""));
+                        modal.modal("show");
                 }
-            );
-
-            checkType(dealInfo.DealSide);
-
-            if (commission > 0) {
-                this.updateCommissionInput("CommissionRateList", dealInfo.CommissionRateList);
-                $(".overlay").removeClass("oncover");
-            } else {
-                $(".overlay").addClass("oncover");
-            }
-
-            modal.find("input[name=ContractPrice]").val(formatMoney(modal.find("input[name=ContractPrice]").val(), 0, ""));
-            modal.modal("show");
-        },
+                );
+                
+               
+            });
+            // Add Commission Modal UI
+            
+       },
         deleteDeal: function () {
             api.deleteDeal({ iddeal: api.getViewCache("idDeal") }, function (result) {
                 UIManager.promptResult(result, "Delete Deal", function () {
-                    window.setTimeout(function() { UIManager.navigateTo("DealManager"); }, 2000);
+                    window.setTimeout(function () { UIManager.navigateTo("DealManager"); }, 2000);
                 });
 
             });
         },
+        editDeal: function () {
+            var getDealData = $.proxy(this.getDealData, this);
+            api.getDeal({ "idDeal": api.getViewCache("idDeal")}, function (dealInfo) {
+                var settings = {
+                    DisplayAddress: dealInfo.DisplayAddress,
+                    IdListing: dealInfo.IdListing,
+                    PropertyThumbnail: dealInfo.PropertyThumbnail,
+                    ListingPrice: formatMoney(dealInfo.ListingPrice, 0, ""),
+                    MLSId: dealInfo.MLSId,
+                    idlead: dealInfo.IdLead,
+                    ContractPrice: formatMoney(dealInfo.ContractPrice, 0, ""),
+                    datecreated: dealInfo.DateCreated,
+                    source:"dealdetailview"
+                };
+                dealManager.editDeal(api.getViewCache("idDeal"), settings, getDealData);
+            });
+        },
         events: {
-            "click #btn_editDeal": "addCommission",
+            "click #btn_editCommission": "addCommission",
+            "click #btn_editDeal": "editDeal",
             "click #btn_deleteDeal": "deleteDeal"
         }
     });

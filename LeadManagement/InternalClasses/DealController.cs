@@ -16,7 +16,7 @@ namespace Gabriels.CRM.LeadManagement
                             int IdAccountGroup, 
                             int IdLead, 
                             string IdListing, 
-                            string AddressDisplay,
+                            string DisplayAddress,
                             string PropertyThumbnail,
                             double ListingPrice,
                             string MLSId,
@@ -38,7 +38,7 @@ namespace Gabriels.CRM.LeadManagement
                                                 {
                                                     new SqlParameter("@IdRecord", IdListing),
                                                     new SqlParameter("@PropertyThumbnail", PropertyThumbnail),
-                                                    new SqlParameter("@Title", AddressDisplay )
+                                                    new SqlParameter("@Title", DisplayAddress )
                                                 };
                 int rowsAffected = 0;
                 DbHelperSQL.RunProcedure("usp_Utility_AppendRecordLookup", parameters, out rowsAffected);
@@ -47,7 +47,7 @@ namespace Gabriels.CRM.LeadManagement
                                                    new SqlParameter("@IdLead", IdLead),
                                                    new SqlParameter("@IdAccount", IdAccount),
                                                    new SqlParameter("@IdAccountGroup", IdAccountGroup),
-                                                   new SqlParameter("@AddressDisplay", AddressDisplay),
+                                                   new SqlParameter("@AddressDisplay", DisplayAddress),
                                                    new SqlParameter("@IdListing", IdListing),
                                                    new SqlParameter("@ListingPrice", ListingPrice),
                                                    new SqlParameter("@MLSId", MLSId),
@@ -76,10 +76,11 @@ namespace Gabriels.CRM.LeadManagement
         }
         #endregion
         #region UpdateDeal
+
         public static bool UpdateDeal(int IdDeal,
                             int? IdLead,
                             string IdListing,
-                            string AddressDisplay,
+                            string DisplayAddress,
                             double? ListingPrice,
                             string MLSId,
                             double? ContractPrice,
@@ -92,24 +93,30 @@ namespace Gabriels.CRM.LeadManagement
                             )
         {
 
-            int idDealSide = 0;
-            switch (DealSide.ToLower()){
-                case "both":
-                    idDealSide = 3;
-                    break;
-                case "list":
-                    idDealSide = 2;
-                    break;
-                case "buy":
-                    idDealSide = 1;
-                    break;
+            int? idDealSide = null;
+            if (DealSide!=null)
+            {
+                switch (DealSide.ToLower())
+                {
+                    case "both":
+                        idDealSide = 3;
+                        break;
+                    case "list":
+                        idDealSide = 2;
+                        break;
+                    case "buy":
+                        idDealSide = 1;
+                        break;
+                }
             }
+            
             List<KeyValuePair<string, int>> leadcounts = new List<KeyValuePair<string, int>>();
             SqlParameter[] parameters = new SqlParameter[]
                                            {
                                                new SqlParameter("@IdDeal", IdDeal),
-                                               new SqlParameter("@AddressDisplay", AddressDisplay),
+                                               new SqlParameter("@AddressDisplay", DisplayAddress),
                                                new SqlParameter("@IdListing", IdListing),
+                                               new SqlParameter("@IdLead", IdLead),
                                                new SqlParameter("@ListingPrice", ListingPrice),
                                                new SqlParameter("@MLSId", MLSId),
                                                new SqlParameter("@ContractPrice", ContractPrice),

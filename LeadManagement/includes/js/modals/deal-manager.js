@@ -1,6 +1,43 @@
 ﻿define(["uimanager", "api", "config"], function (UIManager, api, config) {
     var dealManager = {};
     var loaded = false;
+
+    dealManager.editDeal = function (IdDeal, settings, callback) {
+
+        var modalCallback = function (formData, modalComplete) {
+            var params = $.extend({ IdDeal: IdDeal }, formData);
+            console.log(params);
+            api.updateDeal(params, function (data) {
+                modalComplete(data);
+                if (callback) callback(data);
+            });
+        };
+        var modalDefaults = {
+            DisplayAddress: "",
+            address: "",
+            IdListing: "",
+            PropertyThumbnail: "",
+            ListingPrice: "",
+            MLSId: "",
+            idlead: "",
+            ContractPrice: "",
+            datecreated: ""
+        };
+        modalDefaults = $.extend({ title: "Edit Deal" }, modalDefaults, settings);
+
+
+
+        if (modalDefaults.idlead && modalDefaults.leadName) {
+            loadModal([{ IdLead: modalDefaults.idlead, Name: modalDefaults.leadName}], settings, modalDefaults, modalCallback);
+        } else {
+            api.getLeads({ "mode": 0 }, function (result) {
+                loadModal(result, settings, modalDefaults, modalCallback);
+            });
+        }
+
+
+    };
+
     dealManager.addDeal = function (settings, callback) {
 
         var modalCallback = function (formData, modalComplete) {
@@ -20,13 +57,24 @@
             ContractPrice: "",
             datecreated: ""
         };
-        modalDefaults = $.extend({}, modalDefaults, settings);
+        modalDefaults = $.extend({ title: "Add Deal" }, modalDefaults, settings);
+
         
-        var loadModal = function (leads, settings) {
+        if (modalDefaults.idlead && modalDefaults.leadName) {
+            loadModal([{ IdLead: modalDefaults.idlead, Name: modalDefaults.leadName}], settings, modalDefaults, modalCallback);
+        } else {
+            api.getLeads({ "mode": 0 }, function (result) {
+                loadModal(result, settings, modalDefaults, modalCallback);
+            });
+        }
+
+
+    };
+    function loadModal(leads, settings, modalDefaults, modalCallback) {
             var modal = UIManager.loadModal('modal-add-deal', { leads: leads }, modalDefaults, modalCallback);
-            
-            if(!modal.loaded) {
-               modal.on("click", ".btn-search", function () {
+
+            if (!modal.loaded) {
+                modal.on("click", ".btn-search", function () {
                     var value = $(".address").val();
 
                     if (value) {
@@ -51,6 +99,12 @@
                     $(".address").val($(this).text());
                     $(".search-listing").find(".form-group").empty().end().hide();
 
+
+                    $("input[name=IdListing]").removeAttr('disabled');
+                    $("input[name=DisplayAddress]").removeAttr('disabled');
+                    $("input[name=ListingPrice]").removeAttr('disabled');
+                    $("input[name=MLSId]").removeAttr('disabled');
+
                     $("input[name=IdListing]").val($(this).data("idlisting"));
                     $("input[name=DisplayAddress]").val($(this).text());
                     $("input[name=ListingPrice]").val($(this).data("listingprice"));
@@ -59,6 +113,12 @@
 
                 modal.on("click", ".btn-new", function () {
                     $(".address").val("");
+
+                    $("input[name=IdListing]").removeAttr('disabled');
+                    $("input[name=DisplayAddress]").removeAttr('disabled');
+                    $("input[name=ListingPrice]").removeAttr('disabled');
+                    $("input[name=MLSId]").removeAttr('disabled');
+
                     $("input[name=IdListing]").val("");
                     $("input[name=DisplayAddress]").val("");
                     $("input[name=ListingPrice]").val("");
@@ -77,10 +137,20 @@
 
 
             }
-            
+
             if (settings.source == "listingdetailview") {
                 modal.find(".current-listing").hide();
                 modal.find(".add-listing").addClass("for-listing").show().find(".col-lg-6").hide();
+                
+            } else if (settings.source == "dealdetailview") {
+                
+                modal.find(".add-listing").show();
+
+                $("input[name=IdListing]").attr('disabled', 'disabled');
+                $("input[name=DisplayAddress]").attr('disabled', 'disabled');
+                $("input[name=ListingPrice]").attr('disabled', 'disabled');
+                $("input[name=MLSId]").attr('disabled', 'disabled');
+                
             } else {
                 modal.find(".search-listing").find(".form-group").empty().end().hide();
                 modal.find(".add-listing").find("input").val("").end().hide();
@@ -88,17 +158,6 @@
 
             modal.modal("show");
         };
-
-        if (modalDefaults.idlead && modalDefaults.leadName) {
-           loadModal([{ IdLead: modalDefaults.idlead, Name: modalDefaults.leadName}], settings);
-        } else {
-           api.getLeads({ "mode": 0 }, function (result) {
-            loadModal(result, settings);
-           }); 
-        }
-        
-      
-    };
 
     return dealManager;
 });
