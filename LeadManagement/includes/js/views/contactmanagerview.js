@@ -392,29 +392,23 @@
         },
         convertContacts: function () {
             var myTable = $("#myContacts table").DataTable();
-            api.getContactGroups({}, function (data) {
 
+            api.getContactGroups({}, function (data) {
                 var modal = UIManager.loadModal('modal-upload-contacts',
                     { "contactgroup": data },
                     { IdContactGroup: 0, filename: "" },
                     function (formData, modalComplete) {
                         var filedata = new FormData();
-
                         var files = $('input[type=file]')[0].files;
                         $.each(files, function (key, value) {
                             filedata.append(key, value);
                         });
+
+                        modal.find(".modal-footer").append('<i class="icon-spinner icon-spin"></i>');
+
                         api.uploadCSVContact(formData, filedata, function (data) {
                             if (!data.Status) {
-                                if (data.Message == "ValidationError") {
-                                    var errorlog = "* There were problems converting following lines";
-                                    modal.find(".status").html(errorlog).css("color", "red").show();
-                                    $.each(data.Data, function (ind, contact) {
-                                        $("<div/>").html("Line:[" + contact.Index + "] Data:[" + contact.Name + " " + contact.Phone + " " + contact.Email + "...]").appendTo(modal.find(".status"));
-                                    });
-                                } else {
-                                    modalComplete(data);
-                                }
+                                modal.find(".status").html("Error, uploading contact failed. Please retry.").css("color", "red").show();
                             } else {
                                 modal.find(".status").html("");
                                 $("<div/>").html(data.Data.count + " new contac(s) has been created").appendTo(modal.find(".status"));
@@ -423,12 +417,14 @@
                                 if (data.Data.invalid.length) {
                                     $("<div/>").html("* There were problems converting following lines").css("color", "red").appendTo(modal.find(".status"));
                                     $.each(data.Data.invalid, function (ind, contact) {
-                                        $("<div/>").html("Line:[" + contact.Index + "] Data:[" +  contact.Name + " " + contact.Phone + " " + contact.Email + "...]").css("color", "red").appendTo(modal.find(".status"));
+                                        $("<div/>").html("Line:[" + contact.Index + "] Data:[" + contact.Name + " " + contact.Phone + " " + contact.Email + "...]").css("color", "red").appendTo(modal.find(".status"));
                                     });
                                 }
 
                                 myTable.ajax.reload();
                             }
+
+                            modal.find(".icon-spinner").remove();
 
                         });
                     }, true);
@@ -450,7 +446,7 @@
                     });
                 }
 
-                modal.find(".status").hide();
+                modal.find(".status, .error").hide();
                 modal.modal("show");
 
             });
