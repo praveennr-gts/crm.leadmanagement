@@ -134,7 +134,7 @@
                 if (view) UIManager.navigateTo(view);
             });
         }
-        
+
         if (isMobile)
             view.$(".show-browser").remove();
         else
@@ -233,7 +233,7 @@
         //TODO: should we remove validation once we reopen ?
 
         var modal = modals[name];
-       
+
         if (modal) {
             modal.find(".btn-once").off();
             setupModal(modal, defaults, callback);
@@ -285,7 +285,7 @@
         modal.find("form").on("submit", function () {
             return false;
         });
-        
+
         setupModal(modal, defaults, callback);
 
         return modal;
@@ -333,7 +333,24 @@
             });
 
             modal.on("click.modalManager", ".btn-submit", function () {
-               if (form.validationEngine("validate")) {
+                if (form.validationEngine("validate")) {
+                    var radios = modal.find(".radio-required");
+
+                    if (radios.length > 0) {
+                        var radioValidated = false;
+                        radios.each(function (i, e) {
+                            if ($(e).prop("checked")) {
+                                radioValidated = true;
+                                return false;
+                            }
+                        });
+
+                        if (!radioValidated) {
+                            $("#requiredStatus").validationEngine('showPrompt', 'Lead Status is required!', 'load');
+                            return false;
+                        }
+                    }
+
                     var submittype = $(this).data("submittype");
                     var data = $.extend({}, { submittype: submittype }, form.serializeObject());
                     callback(data, function (result, showPrompt) {

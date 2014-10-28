@@ -45,11 +45,11 @@
                     <div class="row">
                         <div class="col-lg-6">
                             <div class="form-group">
-                                <label>Status:</label>
+                                <label id="requiredStatus">Status:</label>
                                 <div class="btn-group clearfix" data-toggle="buttons">
                                     {{#leadstatus}}
                                     <label class="btn btn-default">
-                                        <input type="radio" name="LeadStatus" value="{{Value}}"> {{Key}}
+                                        <input type="radio" name="LeadStatus" value="{{Value}}" class="radio-required"> {{Key}}
                                     </label>
                                     {{/leadstatus}}
                                 </div>

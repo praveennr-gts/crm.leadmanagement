@@ -78,10 +78,10 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
 
             modal = UIManager.loadModal('modal-convert-customer', { "title": "Convert To Customer" }, {}, function (formData, modalComplete) {
                 api.convertToCustomer(idLead, formData, function (result) {
-                        modalComplete(result);
-                        if (result.Status) {
-                            setTimeout(function () { UIManager.navigateTo("customerdetail", { id: idLead }); }, 500);
-                        }
+                    modalComplete(result);
+                    if (result.Status) {
+                        setTimeout(function () { UIManager.navigateTo("customerdetail", { id: idLead }); }, 500);
+                    }
                 });
             });
             modal.modal("show");
@@ -401,8 +401,8 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
             loadLeadData = $.proxy(this.loadLeadData, this);
             var modal = UIManager.loadModal(
                     'modal-lead',
-                    { "title": "Edit Details", "leadstatus": api.getLeadStatus(), "leadtype": api.getLeadType(), showAgents:null},
-                    { idagent:"","Name": name, "Email": email, "Phone": phone, "Comments": "", "LastActive": lastActive, "LeadStatus": leadStatus, "LeadType": leadType },
+                    { "title": "Edit Details", "leadstatus": api.getLeadStatus(), "leadtype": api.getLeadType(), showAgents: null },
+                    { idagent: "", "Name": name, "Email": email, "Phone": phone, "Comments": "", "LastActive": lastActive, "LeadStatus": leadStatus, "LeadType": leadType },
                     function (formData, modalComplete) {
                         api.updateLead(api.getViewCache("idLead"), formData, function (result) {
                             modalComplete(result);
@@ -412,8 +412,8 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
                     true
             );
             modal.modal("show");
-           
-            
+
+
         },
 
         addToContacts: function () {
