@@ -13,7 +13,7 @@
             "idLead": "",
             "isPrivate": "N",
             "startTime": "9:00 AM",
-            "endTime": "10:00 AM"
+            "endTime": "9:30 AM"
         }, modalOptions);
 
         var modalCallback = function (formData, modalComplete) {
@@ -142,7 +142,7 @@
             "idLead": "",
             "isPrivate": "N",
             "startTime": "9:00 AM",
-            "endTime": "10:00 AM"
+            "endTime": "9:30 AM"
         }, modalOptions);
 
 
@@ -156,7 +156,7 @@
                 modal.on("ifChanged", ".icheck", function () {
                     if (show) {
                         $(this).iCheck("check");
-                        $("#frm_activity").find(".ev-time").hide().find("#Start").val("12:00 AM").end().find("#End").val("12:30 AM");
+                        $("#frm_activity").find(".ev-time").hide().find("#Start").val("9:00 AM").end().find("#End").val("9:30 AM");
                         $.uniform.update(".uniform");
                         show = false;
                     } else {
