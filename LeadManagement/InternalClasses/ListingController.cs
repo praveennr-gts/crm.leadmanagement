@@ -411,6 +411,9 @@ namespace Gabriels.CRM.LeadManagement
                 int rowsAffected = 0;
                 DbHelperSQL.RunProcedure("usp_Utility_AppendRecordLookup", parameters, out rowsAffected);
                 IdListingAgent = IdListingAgent.Contains("^") ? IdListingAgent.Split('^')[0] : IdListingAgent; //first agent 
+                //remove the client-a- part from idagent
+                IdListingAgent = IdListingAgent.ToLower().Contains("-a-")
+                    ? IdListingAgent.Split(new string[] {"-a-"}, StringSplitOptions.None)[1]:IdListingAgent;
                 parameters = new SqlParameter[]
                                             {
                                                 new SqlParameter("@IdListing", IdListing),
