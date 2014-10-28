@@ -398,7 +398,7 @@ namespace Gabriels.CRM.LeadManagement
                                             string Note,
                                             string Thumbnail,
                                             string Title,
-                                            string ListingAgentEmail)
+                                            string IdListingAgent)
         {
             SqlParameter[] parameters = new SqlParameter[]
                                             {
@@ -410,7 +410,7 @@ namespace Gabriels.CRM.LeadManagement
             {
                 int rowsAffected = 0;
                 DbHelperSQL.RunProcedure("usp_Utility_AppendRecordLookup", parameters, out rowsAffected);
-                ListingAgentEmail = ListingAgentEmail.Contains("^") ? ListingAgentEmail.Replace("^", ",") : ListingAgentEmail;
+                IdListingAgent = IdListingAgent.Contains("^") ? IdListingAgent.Split('^')[0] : IdListingAgent; //first agent 
                 parameters = new SqlParameter[]
                                             {
                                                 new SqlParameter("@IdListing", IdListing),
@@ -419,7 +419,7 @@ namespace Gabriels.CRM.LeadManagement
                                                 new SqlParameter("@IdContactShowingAgent ", IdContactShowingAgent ),
                                                 new SqlParameter("@IdShowingStatusOption ", IdShowingStatusOption ),
                                                 new SqlParameter("@Note", Note),
-                                                new SqlParameter("@ListingAgentEmail", ListingAgentEmail) 
+                                                new SqlParameter("@IdListingAgent", IdListingAgent) 
                                             };
                 
                 rowsAffected = 0;

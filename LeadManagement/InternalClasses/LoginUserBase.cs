@@ -1339,7 +1339,7 @@ namespace Gabriels.CRM.LeadManagement
                                                                   Parameters.GetString("note"),
                                                                   Parameters.GetString("thumbnail"),
                                                                   Parameters.GetString("title"),
-                                                                  Parameters.GetString("listingAgentEmail"));
+                                                                  Parameters.GetString("IdListingAgent"));
                         }
                         else
                             status = false;
