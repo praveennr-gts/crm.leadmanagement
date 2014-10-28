@@ -2,6 +2,7 @@
     var dealManager = {};
     var loaded = false;
     var dealStatus = api.getDealStatus();
+
     dealManager.editDeal = function (IdDeal, settings, callback) {
 
         var modalCallback = function (formData, modalComplete) {
@@ -25,8 +26,6 @@
         };
         modalDefaults = $.extend({ title: "Edit Deal" }, modalDefaults, settings);
 
-
-
         if (modalDefaults.idlead && modalDefaults.leadName) {
             loadModal([{ IdLead: modalDefaults.idlead, Name: modalDefaults.leadName}], settings, modalDefaults, modalCallback);
         } else {
@@ -34,7 +33,6 @@
                 loadModal(result, settings, modalDefaults, modalCallback);
             });
         }
-
 
     };
 
@@ -59,7 +57,6 @@
         };
         modalDefaults = $.extend({ title: "Add Deal" }, modalDefaults, settings);
 
-
         if (modalDefaults.idlead && modalDefaults.leadName) {
             loadModal([{ IdLead: modalDefaults.idlead, Name: modalDefaults.leadName}], settings, modalDefaults, modalCallback);
         } else {
@@ -70,10 +67,13 @@
 
 
     };
+
     function loadModal(leads, settings, modalDefaults, modalCallback) {
         var modal = UIManager.loadModal('modal-add-deal', { leads: leads, status: dealStatus }, modalDefaults, modalCallback);
 
         if (!modal.loaded) {
+            $('.form_datetime').datetimepicker('setStartDate', null);
+
             modal.on("click", ".btn-search", function () {
                 var value = $(".address").val();
 
