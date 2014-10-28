@@ -574,7 +574,18 @@ define(['config'], function (config) {
         }
         return cache.ActivityTypeLookup;
     };
-
+    
+    //TODO: customize based on client - for now hardcoded values
+    api.getDealStatus = function () {
+        //        if (!cache.DealStatus) {
+        //            apiRequest("/ajax/stats.aspx", "GetDealStatus", {}, function (result) {
+        //                cache.DealStatus = result;
+        //            }, true);
+        //        }
+        //        return cache.DealStatus;
+        return [{ Value: 10, Key: "Under Contract" }, { Value: 20, Key: "Closed"}];
+    };
+   
     api.getLeadCount = function (formData, callback) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/stats.aspx", "GetLeadCount", params, callback);

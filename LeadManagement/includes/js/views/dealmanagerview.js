@@ -21,54 +21,7 @@
         },
 
         renderMobile: function (options) {
-            var startDate = getTodayDate("yyyy-mm-dd");
-
-            this.$el.html(UIManager.getTemplate({ template: "dealmanager", data: options }));
-            UIManager.formatView(this);
-
-            var oTable = this.$("#myDeals table").DataTable({
-                "autoWidth": false,
-                "lengthChange": false,
-                "language": {
-                    "loadingRecords": "<i class='icon-spinner icon-spin'></i><span> Loading...</span>",
-                    "emptyTable": "<span> No records found ...</span>"
-                },
-                "pagingType": "full_numbers",
-                "dom": "<\"table-header\">t<\"table-footer\"ip>",
-                "ajax": function (data, callback) {
-                    api.getDeals({}, function (result) {
-                        api.setViewCache("dealsLookup", result);
-                        callback({ "data": result });
-                    });
-                },
-                "columns": [
-                    { "data": "LeadName" },
-                    { "data": "DisplayAddress" },
-                    { "data": "IdDeal", "width": "80px" }
-                ],
-                "columnDefs": [
-                    { "orderable": false, "targets": [2] },
-                    { "className": "center", "targets": [2] }
-                ],
-                "rowCallback": function (nRow, aData) {
-                    var actionhtml = "<button class='tip btn btn-blue commission' title='Edit' data-id='" + aData.IdDeal + "'><i class='icon-edit'></i></button>";
-                    $('td:eq(2)', nRow).html(actionhtml);
-                    $(nRow).find(".tip").tooltip("destroy").tooltip();
-                },
-                "footerCallback": function (thead, data, start, end, display) {
-                    $("#lbl_count").html(display.length);
-                }
-            });
-
-            $("#myDeals .table-header").addClass("clearfix").append('<div id="tableFilter" class="clearfix"><label>Search:</label><input type="text" /></div>');
-
-            $("#tableFilter").on('keyup change', 'input', function () {
-                oTable.column(1).search(this.value).draw();
-            });
-            if (api.getUserType() == "Agent") {
-                //hide action column
-                oTable.column(2).visible(false);
-            }
+            //we will not have mobile section for deal manager 
         },
         navigateToDetail: function (e) {
             var id = $(e.currentTarget).data("id");
@@ -97,12 +50,12 @@
                     });
                 },
                 "columns": [
-                    { "data": "LeadName" },
                     { "data": "DisplayAddress" },
                     { "data": "DealSide", "width": "80px" },
                     { "data": null },
                     { "data": "DateCreated" },
                     { "data": "ContractPrice" },
+                    { "data": "IdDealStatus" },
                     { "data": "IdDeal", "width": "70px" }
                 ],
                 "columnDefs": [
@@ -115,8 +68,9 @@
                     if (aData.NameAgentBuy !== "") agents.push(aData.NameAgentBuy);
                     if (agents.length == 0) agents = "";
                     else agents = agents.join(", ");
-                    $('td:eq(3)', nRow).html(agents);
-                    $('td:eq(5)', nRow).html(formatMoney(aData.ContractPrice, 0, "", ",", "$")); //format with no decimal digits
+                    $('td:eq(2)', nRow).html(agents);
+                    $('td:eq(4)', nRow).html(formatMoney(aData.ContractPrice, 0, "", ",", "$")); //format with no decimal digits
+                    $('td:eq(5)', nRow).html(getKeyByValue(api.getDealStatus(), aData.IdDealStatus));
                     var actionhtml = "<button class='tip btn btn-blue commission' title='Edit' data-id='" + aData.IdDeal + "'><i class='icon-edit'></i></button>";
                     $('td:eq(6)', nRow).html(actionhtml);
                     $(nRow).find(".tip").tooltip("destroy").tooltip();
@@ -130,7 +84,7 @@
 
 
             $("#tableFilter").on('keyup change', 'input', function () {
-                oTable.column(1).search(this.value).draw();
+                oTable.column(0).search(this.value).draw();
             });
 
             console.log(api.getUserType());
