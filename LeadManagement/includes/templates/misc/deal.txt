@@ -22,21 +22,36 @@
                     </div>
                     <div class="col-md-9">
                         <dl class="info">
+							{{#LeadName}}
                             <dt>Lead:</dt>
-                            <dd>{{LeadName}}</dd>
+                            <dd>
+								{{#IdLead}}<a class="btn-lead-detail" data-id="{{IdLead}}">{{LeadName}}</a>{{/IdLead}}
+								{{^IdLead}}{{LeadName}}{{/IdLead}}
+							</dd>
+							{{/LeadName}}
+							{{#DisplayAddress}}
                             <dt>Listing:</dt>
                             <dd>
                                 {{#SeoURL}}<a href="{{SeoURL}}" target="_blank">{{DisplayAddress}}</a>{{/SeoURL}}
                                 {{^SeoURL}}{{DisplayAddress}}{{/SeoURL}}
                             </dd>
+							{{/DisplayAddress}}
+							{{#DealSide}}
                             <dt>Side:</dt>
                             <dd>{{DealSide}}</dd>
+							{{/DealSide}}
+							{{#Agents}}
                             <dt>Agents:</dt>
                             <dd>{{Agents}}</dd>
+							{{/Agents}}
+							{{#ClosingDate}}
                             <dt>Closing Date:</dt>
                             <dd>{{ClosingDate}}</dd>
+							{{/ClosingDate}}
+							{{#ContractPriceFormatted}}
                             <dt>Contract:</dt>
                             <dd>{{ContractPriceFormatted}}</dd>
+							{{/ContractPriceFormatted}}
                         </dl>
                     </div>
                 </div>

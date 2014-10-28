@@ -3,13 +3,18 @@
         <div class="modal-content">
             <div class="modal-header">
                 <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
-                <h6 id="modal-formLabel">Convert</h6>
+                <h6 id="modal-formLabel">Upload Contact</h6>
             </div>
 
             <div class="modal-body">
                 <form class="fill-up" enctype="multipart/form-data" >
                     <div class="row">
                         <div class="col-sm-12">
+							<div class="form-group">
+					            <label>Use a Template:</label>
+								<a href="/includes/download/contact_template.csv" class="label label-blue" style="margin-left:10px">CSV Template</a>
+                            </div>  
+
                             <div class="form-group">
                                 <label>Contact Group:</label>
                                 <select class="uniform" name="IdContactGroup">
@@ -18,13 +23,12 @@
                                     {{/contactgroup}}
                                 </select>
                             </div>
-                            <div class="form-group">
+
+                            <div>
                                 <input type="file" name="filename" accept="text/csv" class="uniform uploader"/>
-                                <span class="status" style="color:red;" />
-                            </div>
-                            <div class="form-group">
-					            <label><a href="/includes/download/contact_template.csv" class="label label-blue">CSV Template</a></label>
-                            </div>    
+                                <span class="status" style="color:red;"></span>
+								<span class="error" style="color:red;"></span>
+                            </div>  
                         </div>                                   
                     </div>
 				</form>
@@ -32,7 +36,7 @@
 
             <div class="modal-footer">
                 <button class="btn btn-default" data-dismiss="modal">Cancel</button>
-                <button class="btn btn-blue btn-submit">Convert</button>
+                <button class="btn btn-blue btn-submit">Upload</button>
             </div>
         </div>
     </div>

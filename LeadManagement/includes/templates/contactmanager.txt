@@ -51,7 +51,7 @@
                 </div>
 				<div class="col-sm-3 action-nav-button">
                     <a href="javascript:void(0);" id="btnConvertFromCSV">                      
-                        <span>Import CSV</span>
+                        <span>Upload Contact</span>
                     </a>
                     <span class="triangle-button green"><i class="icon-upload"></i></span>
                 </div>

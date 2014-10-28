@@ -40,6 +40,14 @@
 
             return this;
         },
+
+        events: {
+            "click #btn_editCommission": "addCommission",
+            "click #btn_editDeal": "editDeal",
+            "click #btn_deleteDeal": "deleteDeal",
+            "click .btn-lead-detail": "navigateToDetail"
+        },
+
         getDealData: function () {
             api.getDeal({ "idDeal": api.getViewCache("idDeal"), "forcerefresh": true }, function (result) {
                 var agents = [];
@@ -56,6 +64,7 @@
                 api.getViewCache("file").getFiles();
             });
         },
+
         updateSliderLabel: function (val) {
             var price = Number($(".deal-info[name=ContractPrice]").val().replace(/[^0-9\.]+/g, ""));
             var percentage = parseFloat($("#commissionDetails").find("input[name=Commission]").val());
@@ -71,6 +80,7 @@
                 $(".buy-side").find("input[name=buyPrice]").val(buyPrice.toFixed(2));
             }
         },
+
         updateCommissionInput: function (name, val) {
 
             var calculatePer = $.proxy(this.calculatePer, this);
@@ -99,6 +109,7 @@
                 $("input[name=" + key + "]").val(inputs[key]);
             }
         },
+
         calculatePer: function (name, val, price, percentage) {
             var inputs = {};
             var round = function (value) {
@@ -126,6 +137,7 @@
 
             return inputs;
         },
+
         calculatePrice: function (name, val, price, percentage) {
             var inputs = {};
             var round = function (value) {
@@ -153,6 +165,7 @@
 
             return inputs;
         },
+
         checkType: function (val) {
             switch (val) {
                 case "List":
@@ -171,6 +184,7 @@
                     break;
             }
         },
+
         addCommission: function (e) {
             var getDealData = $.proxy(this.getDealData, this);
             var updateSliderLabel = $.proxy(this.updateSliderLabel, this);
@@ -329,8 +343,9 @@
                
             });
             // Add Commission Modal UI
-            
-       },
+
+            },
+
         deleteDeal: function () {
             api.deleteDeal({ iddeal: api.getViewCache("idDeal") }, function (result) {
                 UIManager.promptResult(result, "Delete Deal", function () {
@@ -339,6 +354,7 @@
 
             });
         },
+
         editDeal: function () {
             var getDealData = $.proxy(this.getDealData, this);
             api.getDeal({ "idDeal": api.getViewCache("idDeal")}, function (dealInfo) {
@@ -357,10 +373,11 @@
                 dealManager.editDeal(api.getViewCache("idDeal"), settings, getDealData);
             });
         },
-        events: {
-            "click #btn_editCommission": "addCommission",
-            "click #btn_editDeal": "editDeal",
-            "click #btn_deleteDeal": "deleteDeal"
+
+        navigateToDetail: function (e) {
+            var id = $(e.currentTarget).data("id");
+            UIManager.navigateTo("LeadDetail", { id: id }, config.enableGTS);
         }
+
     });
 });
