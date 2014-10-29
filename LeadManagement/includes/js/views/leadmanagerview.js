@@ -32,7 +32,9 @@ define(["mustache", "uimanager", "api", "config", "backbone"], function (Mustach
 
         importLeads: function () {
             var service = {};
+            var imported = {};
             var oTable = this.$("#myLeads table").DataTable();
+            var navigateToDetail = $.proxy(this.navigateToDetail, this);
             var modal = UIManager.loadModal('modal-import-leads', {}, {},
                 function (formData, modalComplete) {
                     modal.modal("hide");
@@ -40,9 +42,8 @@ define(["mustache", "uimanager", "api", "config", "backbone"], function (Mustach
                 });
 
             if (!modal.loaded) {
-                modal.find(".btn-import").on("click", function () {
-                    //var url = "http://gtscrm.gabriels.net:15100/crawl?city=" + modal.find("input[name='city']").val();
 
+                modal.find(".btn-import").on("click", function () {
                     api.getFileManagerContext({}, function (result) {
                         var url = result.ServiceUrl + "/crawl?city=" + modal.find("input[name='city']").val();
                         modal.find("#importedLeads").html("<i class='icon-spinner icon-spin'></i>");
@@ -52,9 +53,9 @@ define(["mustache", "uimanager", "api", "config", "backbone"], function (Mustach
                             url: url,
                             dataType: 'jsonp'
                         }).success(function (result) {
-                            api.setViewCache("imported", result);
-                            var template = "#tpl_imported";
-                            var html = Mustache.render($(template).html(), { "Imported": result });
+                            //api.setViewCache("imported", result); 
+                            imported = result; // use local variable instead of api.setViewCache, so that the variable still exists after the view is changed.
+                            var html = Mustache.render($("#tpl_imported").html(), { "Imported": result });
                             modal.find("#importedLeads").html(html).find(".tip").tooltip();
                         });
                     });
@@ -63,15 +64,18 @@ define(["mustache", "uimanager", "api", "config", "backbone"], function (Mustach
 
                 modal.on("click", ".btn_lookupSource", function () {
                     window.open($(this).data("href"), "_blank");
+                    $(this).tooltip("destroy");
                 });
 
-                modal.on("click", ".btn_lookupLead, .btn-lead-detail", this.navigateToDetail);
+                modal.on("click", ".btn_lookupLead, .btn-lead-detail", function (e) {
+                    navigateToDetail(e);
+                    $(this).tooltip("destroy");
+                });
 
                 modal.on("click", ".btn_convertToLead", function (e) {
                     var ele = $(this);
                     var index = parseInt(ele.closest("tr").data("index"));
-                    var lead = api.getViewCache("imported")[index];
-                    //console.log(lead);
+                    var lead = imported[index];
                     var url = service.ServiceUrl + "/importlead?name=" + lead.name + "&office=" + lead.office + "&url=" + encodeURIComponent(lead.url);
 
                     $.ajax({
@@ -82,14 +86,13 @@ define(["mustache", "uimanager", "api", "config", "backbone"], function (Mustach
                             var idlead = result.IdLead;
                             $("#id_" + index).addClass("btn-lead-detail").data("id", idlead);
                             $("<i class='icon-star'></i>").insertAfter("#id_" + index).hide().fadeIn(600);
-                            ele.closest(".tooltip").tooltip("destroy");
+                            ele.tooltip("destroy");
                             ele.remove();
                         } else {
                             ele.parent().html("Error!");
                         }
 
                     });
-
                 });
             }
             modal.modal("show");
@@ -534,7 +537,7 @@ define(["mustache", "uimanager", "api", "config", "backbone"], function (Mustach
                 modal.on("click", ".btn_convertToLead", function (e) {
                     var targetEle = $(this);
                     var iduser = targetEle.data("user");
-                    targetEle.closest(".tip").tooltip("destroy");
+                    targetEle.tooltip("destroy");
                     api.convertToLead({ iduser: iduser }, function (result) {
                         if (result.Status) {
                             var idlead = result.Data.IdLead;
