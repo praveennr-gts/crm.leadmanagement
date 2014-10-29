@@ -51,7 +51,9 @@
 							{{#ContractPriceFormatted}}
                             <dt>Contract:</dt>
                             <dd>{{ContractPriceFormatted}}</dd>
-							{{/ContractPriceFormatted}}
+                            {{/ContractPriceFormatted}}
+							<dt>Deal Status:</dt>
+                            <dd>{{DisplayDealStatus}}</dd>
                         </dl>
                     </div>
                 </div>

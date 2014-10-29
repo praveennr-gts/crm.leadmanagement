@@ -53,6 +53,7 @@
                 var agents = [];
                 if (result.NameAgentList !== "") agents.push(result.NameAgentList);
                 if (result.NameAgentBuy !== "") agents.push(result.NameAgentBuy);
+                result.DisplayDealStatus = getKeyByValue(api.getDealStatus(), result.IdDealStatus);
                 if (agents.length == 0) agents = "";
                 else agents = agents.join(", ");
 
