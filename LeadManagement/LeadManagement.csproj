@@ -815,7 +815,9 @@
     <None Include="Billing\fonts\icons\foundation-icons.eot" />
     <None Include="Billing\fonts\icons\foundation-icons.ttf" />
     <None Include="Billing\fonts\icons\foundation-icons.woff" />
-    <None Include="Includes\download\contact_template.csv" />
+    <None Include="Includes\download\contact_template.csv">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
     <Content Include="InternalTemplates\PreviewEmailTemplateHeader.nustache" />
     <Content Include="Web.GTS_Release.config">
       <DependentUpon>Web.config</DependentUpon>

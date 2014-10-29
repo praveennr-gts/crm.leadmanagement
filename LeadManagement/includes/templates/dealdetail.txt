@@ -43,22 +43,22 @@
             <div class="row action-nav-row">
                 {{#showEdit}}
                 <div class="col-sm-3 action-nav-button">
+                    <a href="javascript:void(0);" id="btn_editDeal">                      
+                        <span>Edit Deal</span>
+                    </a>
+                    <span class="triangle-button blue"><i class="icon-edit"></i></span>
+                </div>                
+                <div class="col-sm-3 action-nav-button">
                     <a href="javascript:void(0);" id="btn_editCommission">                      
                         <span>Edit Commission</span>
                     </a>
-                    <span class="triangle-button blue"><i class="icon-edit"></i></span>
+                    <span class="triangle-button green"><i class="icon-money"></i></span>
                 </div>
                 <div class="col-sm-3 action-nav-button">
                     <a href="javascript:void(0);" id="btn_deleteDeal">                      
                         <span>Delete Deal</span>
                     </a>
                     <span class="triangle-button red"><i class="icon-remove"></i></span>
-                </div>
-				<div class="col-sm-3 action-nav-button">
-                    <a href="javascript:void(0);" id="btn_editDeal">                      
-                        <span>Edit Deal</span>
-                    </a>
-                    <span class="triangle-button blue"><i class="icon-edit"></i></span>
                 </div>
                 {{/showEdit}}
             </div>
