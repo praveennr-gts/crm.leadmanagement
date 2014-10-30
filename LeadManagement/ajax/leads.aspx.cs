@@ -468,6 +468,7 @@ namespace LeadManagement.Includes.ajax
         {
             Dictionary<string, object> renderData = new Dictionary<string, object>
                                                         {
+                                                            {"IdAgent", Agent.AgentId},
                                                             {"AgentName", Agent.AgentName},
                                                             {"Reassign", true},
                                                             {"LeadName", Lead.Name},
