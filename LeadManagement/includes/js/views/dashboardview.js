@@ -1,4 +1,4 @@
-define(["uimanager", "api", "config", "backbone", "goog!visualization,1,packages:[corechart]"], function (UIManager, api, config) {
+define(["uimanager", "api", "config", "backbone"], function (UIManager, api, config) {
     return Backbone.View.extend({
         el: "#mainContentView",
 
@@ -9,6 +9,18 @@ define(["uimanager", "api", "config", "backbone", "goog!visualization,1,packages
         },
 
         render: function (options) {
+            if (options.isMobile) {
+                console.log('in mobile');
+                this.renderMobile(options);
+            }
+            else {
+                this.renderBrowser(options);
+            }
+
+            return this;
+        },
+
+        renderBrowser: function (options) {
             var showAgents = config.enableGTS && api.getUserType() == "Broker";
             var getUpcomingEvents = $.proxy(this.getUpcomingEvents, this);
             var getLeadMessage = $.proxy(this.getLeadMessage, this);
@@ -17,8 +29,67 @@ define(["uimanager", "api", "config", "backbone", "goog!visualization,1,packages
             var getLeadStatusCount = $.proxy(this.getLeadStatusCount, this);
             var $el = this.$el;
 
-            //getActivityChart();
-            google.setOnLoadCallback(getActivityChart);
+            require(["goog!visualization,1,packages:[corechart]"], function () {
+                //getActivityChart();
+                google.setOnLoadCallback(getActivityChart);
+
+                api.getAgents(function (agents) {
+                    options = $.extend({}, config, options, { showAgents: showAgents, agents: agents });
+                    $el.html(UIManager.getTemplate({ template: "dashboard", data: options }));
+                    $("select[name='IdAgent']").uniform();
+
+                    getUpcomingEvents();
+                    getLeadMessage();
+                    getLeadStatusCount();
+                    getCountChart();
+
+                    // google chart can't be drawn on hidden container, so we attach the event after the tab is shown
+                    $('a[data-toggle="tab"]').on('shown.bs.tab', function (e) {
+                        getActivityChart();
+                    });
+                });
+
+                UIManager.formatView(this);
+
+                $("body").on('change', "select[name='IdAgent']", function (e) {
+                    if (this.value !== "") {
+                        api.setViewCache("selectedAgent", this.value);
+                    } else {
+                        api.setViewCache("selectedAgent", null);
+                    }
+
+                    if ($("#leadsummary").hasClass("active")) {
+                        getLeadStatusCount();
+                        getCountChart();
+                    } else {
+                        //getActivityChart();
+                    }
+                });
+
+                $("body").on("change", "input[name='mode']", function () {
+                    getCountChart();
+                });
+
+                $("body").on("change", "input[name='activitymode']", function () {
+                    getActivityChart();
+                });
+
+                window.onresize = function () {
+                    if ($("#chartArea").is(":visible")) {
+                        getActivityChart();
+                    }
+                };
+
+            });
+        },
+
+        renderMobile: function (options) {
+            var showAgents = config.enableGTS && api.getUserType() == "Broker";
+            var getUpcomingEvents = $.proxy(this.getUpcomingEvents, this);
+            var getLeadMessage = $.proxy(this.getLeadMessage, this);
+            var getCountChart = $.proxy(this.getCountChart, this);
+            var getLeadStatusCount = $.proxy(this.getLeadStatusCount, this);
+            var $el = this.$el;
 
             api.getAgents(function (agents) {
                 options = $.extend({}, config, options, { showAgents: showAgents, agents: agents });
@@ -30,10 +101,6 @@ define(["uimanager", "api", "config", "backbone", "goog!visualization,1,packages
                 getLeadStatusCount();
                 getCountChart();
 
-                // google chart can't be drawn on hidden container, so we attach the event after the tab is shown
-                $('a[data-toggle="tab"]').on('shown.bs.tab', function (e) {
-                    getActivityChart();
-                });
             });
 
             UIManager.formatView(this);
@@ -48,8 +115,6 @@ define(["uimanager", "api", "config", "backbone", "goog!visualization,1,packages
                 if ($("#leadsummary").hasClass("active")) {
                     getLeadStatusCount();
                     getCountChart();
-                } else {
-                    //getActivityChart();
                 }
             });
 
@@ -57,17 +122,6 @@ define(["uimanager", "api", "config", "backbone", "goog!visualization,1,packages
                 getCountChart();
             });
 
-            $("body").on("change", "input[name='activitymode']", function () {
-                getActivityChart();
-            });
-
-            window.onresize = function () {
-                if ($("#chartArea").is(":visible")) {
-                    getActivityChart();
-                }
-            };
-
-            return this;
         },
 
         events: {

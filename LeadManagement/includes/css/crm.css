@@ -466,7 +466,7 @@
 }
 @media (max-width: 991px) {
   /* line 379, ../sass/crm.scss */
-  #leadStatusCount .col-md-6 {
+  #leadStatusCount .col-md-4 {
     width: 33.33%;
     float: left;
   }

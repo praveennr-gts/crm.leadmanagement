@@ -376,7 +376,7 @@ $backgroundcolor: #002c61;
 #leadStatusCount {
     .glyph { cursor: pointer; }
     @include respond-to(max-width, 991px) {
-        .col-md-6 { width: 33.33%; float: left; }
+        .col-md-4 { width: 33.33%; float: left; }
     }
 } 
 

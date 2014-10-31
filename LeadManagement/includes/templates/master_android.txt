@@ -88,7 +88,7 @@
             </a>
         </li>
         {{/enableGTS}}
-		{{^enableGTS}}
+		<!--{{^enableGTS}}
         <li>
             <span class="glow"></span>
             <a data-ref="listingmanager">
@@ -96,7 +96,7 @@
                 <span>Listings</span>
             </a>
         </li>
-		{{/enableGTS}}
+		{{/enableGTS}}-->
         <li>
             <span class="glow"></span>
             <a data-ref="contactmanager">

@@ -49,11 +49,13 @@
                            </a>
                        </li>
                        {{#enableGTS}}
+                       {{^isMobile}}
                        <li>
                            <a href="#activitysummary" data-toggle="tab" class="tab" >
                                <div>Activity History</div>
                            </a>
                        </li>
+                       {{/isMobile}}
                        {{/enableGTS}}
                    </ul>
 				   {{#showAgents}}
@@ -98,6 +100,7 @@
                            </div>
                        </div>
                        {{#enableGTS}}
+                       {{^isMobile}}
                        <div class="tab-pane" id="activitysummary">
                            <div class="row">
                                <div class="col-md-12">
@@ -118,6 +121,7 @@
                                </div>
                            </div>
                        </div>
+                    {{/isMobile}}
                     {{/enableGTS}}
 					</div>
                </div>
