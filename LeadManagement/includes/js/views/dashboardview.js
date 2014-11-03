@@ -10,7 +10,6 @@ define(["uimanager", "api", "config", "backbone"], function (UIManager, api, con
 
         render: function (options) {
             if (options.isMobile) {
-                console.log('in mobile');
                 this.renderMobile(options);
             }
             else {

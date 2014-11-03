@@ -44,6 +44,8 @@
                     </a>
                     <span class="triangle-button orange"><i class="icon-plus"></i></span>
                 </div>
+                
+                {{^isMobile}}
                 <div class="col-sm-2 action-nav-button">
                     <a href="javascript:void(0);" id="btnToCSV">                      
                         <span>CSV</span>
@@ -74,6 +76,7 @@
                     <span class="triangle-button blue"><i class="icon-star"></i></span>
                 </div>
                 {{/enableGTS}}
+                {{/isMobile}}
             </div>
         </div>
     </div>

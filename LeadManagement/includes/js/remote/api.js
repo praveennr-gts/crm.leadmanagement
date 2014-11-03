@@ -335,7 +335,7 @@ define(['config'], function (config) {
         else {
             apiRequest("/ajax/contacts.aspx", "ViewAllGroups", params, function (result) {
                 console.log("setting result");
-                console.log(result);
+                //console.log(result);
                 api.setViewCache("contactGroups", result);
                 console.log("getting from server");
                 callback(result);

@@ -8,6 +8,50 @@
             <table cellpadding="0" cellspacing="0" border="0" class="dataTable">
                 <thead><div class="arrow arrow-down"></div></thead>
                 <tbody>
+                {{#isMobile}}
+                    <tr>
+                        <td class="blue"><div>Name</div></td>
+                        <td><div>{{Name}}</div></td>
+                    </tr>
+                    <tr>
+                        <td class="blue"><div>Email</div></td>
+                        <td><div>{{Email}}</div></td>
+                    </tr>
+                    <tr>
+                        <td class="blue"><div>Phone</div></td>
+                        <td><div>{{PhoneDisplay}}</div></td>
+                    </tr>
+                    <tr>
+                        <td class="blue"><div>Last Active</div></td>
+                        <td><div>{{LastActive}}</div></td>
+                    </tr>
+                    <tr>
+                        <td class="blue"><div>Status</div></td>
+                        <td><div>{{LeadStatus}}</div></td>
+                    </tr>
+                    <tr>
+                        <td class="blue"><div class="bold">Lead Type</div></td>
+                        <td><div>{{LeadType}}</div></td>
+                    </tr>
+
+                    {{#enableGTS}}
+                    <tr>
+                        <td class="blue"><div>URL</div></td>
+                        <td><div><a href="{{URL}}" target="_blank"><i class="icon-link"></i></a></div></td> 
+                    </tr>
+                    <tr>                        
+                        <td class="blue"><div class="bold">Location</div></td>
+                        <td><div>{{Location}}</div></td>
+                    </tr>
+                    {{/enableGTS}}
+
+                    <tr>
+                        <td class="blue"><div>Agent Assigned</div></td>
+                        <td><div>{{#AgentName}}{{AgentName}}{{/AgentName}}{{^AgentName}}[unassigned]{{/AgentName}}</div></td>                        
+                    </tr>    
+                {{/isMobile}}
+
+                {{^isMobile}}
                     <tr>
                         <td class="blue"><div>Name</div></td>
                         <td><div>{{Name}}</div></td>
@@ -27,35 +71,37 @@
                         <td><div>{{LeadType}}</div></td>
                     </tr>
 
-					{{#enableGTS}}
+    				{{#enableGTS}}
                     <tr>
                         <td class="blue"><div>URL</div></td>
                         <td><div><a href="{{URL}}" target="_blank"><i class="icon-link"></i></a></div></td>                         
                         <td class="blue"><div class="bold">Location</div></td>
                         <td><div>{{Location}}</div></td>
                     </tr>
-					{{/enableGTS}}
+    				{{/enableGTS}}
 
                     <tr>
                         <td class="blue"><div>Agent Assigned</div></td>
                         <td><div>{{#AgentName}}{{AgentName}}{{/AgentName}}{{^AgentName}}[unassigned]{{/AgentName}}</div></td>                        
                     </tr>
+                {{/isMobile}}
                 </tbody>
             </table>
+
             <div id="extraInfo" class="clearfix">
                 {{#ExtraInfoOther}}
                     <p><span class="other">{{othername}}:</span>{{othervalue}}</p>
                 {{/ExtraInfoOther}}
 				{{#ExtraInfoAddresses}}
-                <p><span class="other">Address:</span>{{displayAddress}}
-                </p>
+                    <p><span class="other">Address:</span>{{displayAddress}}</p>
                 {{/ExtraInfoAddresses}}
                 {{#ExtraInfoPhones}}
 					<p><span class="other">{{#ptDisplay}}{{phonetype}}{{/ptDisplay}}:</span>{{phonenumber}}</p>
                 {{/ExtraInfoPhones}}
 				{{#ExtraInfoEmails}}
-								<p><span class="other">Email:</span>{{email}}</p>
+					<p><span class="other">Email:</span>{{email}}</p>
                 {{/ExtraInfoEmails}}
+
 				<button class="btn btn-sm btn-blue" id="btn_edit_contact" data-id="{{IdContact}}">Edit Contact</button> 
                 <button class="btn btn-sm btn-blue extra-info " data-id="{{IdContact}}">Contact Detail</button>
             </div>
@@ -77,7 +123,7 @@
 		</div>
 		<div class="box-content">
 			<div id="childContacts" >
-				<table class="dataTable table-normal"  >
+				<table class="dataTable table-normal">
 					<thead>
 						<tr>
 							<th><div>Name</div></th>                                           
@@ -153,6 +199,34 @@
 
         <div id="activityHistory">
             <table class="dataTable table-normal">
+                {{#isMobile}}
+                <thead>
+                    <tr>
+                        <th><div>Activity</div></th>                                           
+                        <th><div>Comments</div></th>
+                    </tr>
+                </thead>
+                <tfoot>
+                    <tr>
+                        <td colspan="2" align="center">
+                        <button id="showall" class="btn btn-default" data-action="show">Show All <i class="icon-sort-down"></i></button>
+                        </td>
+                    </tr>
+                </tfoot>
+                <tbody>
+                    {{#ActivitiesFiltered}}
+                    <tr class="datarow">
+                        <td><div>{{DisplayType}}</div></td>                                           
+                        <td>
+                            <div class="status">{{DateCreated}}{{#ValidationStatus}}<span class="label label-blue">{{ValidationStatus}}</span>{{/ValidationStatus}}</div>
+                            <div>{{#wrapped}}{{Comments}}{{/wrapped}}</div>
+                        </td>
+                    </tr>
+                    {{/ActivitiesFiltered}}
+                </tbody>
+                {{/isMobile}}
+
+                {{^isMobile}}
                 <thead>
                     <tr>
                         <th><div>Activity Type</div></th>                                           
@@ -176,6 +250,7 @@
                     </tr>
                     {{/ActivitiesFiltered}}
                 </tbody>
+                {{/isMobile}}
             </table>    
         </div>
     </div>  
@@ -258,17 +333,17 @@
                 <thead>
                     <tr>
                         <th><div>Campaign Name</div></th>
-                        <th><div>Emails Sent</div></th>
                     </tr>
                 </thead>
                 <tbody>
                    {{#Campaigns}}
                     <tr class="datarow">
-                        <td><div><a href="javascript:void(0);" data-id="{{Id}}" class="btn_detailCampaign">{{Name}}</a></div></td>                                   
                         <td>
-                             <div class="progress tip" title="{{EmailSentValidated}} Checked">
-                                       <div class="progress-bar progress-blue" data-percent="{{Ratio}}" style="width: {{Ratio}}%"></div>
-                             </div><div class="stats-label">{{EmailsSent}} Total</div>
+                            <div><a href="javascript:void(0);" data-id="{{Id}}" class="btn_detailCampaign">{{Name}}</a></div>                                 
+                            <div class="progress tip" title="{{EmailSentValidated}} Checked">
+                                <div class="progress-bar progress-blue" data-percent="{{Ratio}}" style="width: {{Ratio}}%"></div>
+                            </div>
+                            <div class="stats-label">{{EmailsSent}} Total</div>
                         </td>
                     </tr>
                    {{/Campaigns}}
@@ -326,7 +401,7 @@
                             <td>
                                 <div><span class="label label-{{Channel}}">{{Channel}}</span></div>
                                 {{#SEOUrl}}
-                                <div><a href="{{SEOUrl}}">{{Title}}</a></div>
+                                <div><a href="{{SEOUrl}}" target="_blank" style="color:#5F7D8F">{{Title}}</a></div>
                                 {{/SEOUrl}}
                                 {{^SEOUrl}}
                                 <div>{{Title}}</div>

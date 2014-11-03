@@ -28,7 +28,6 @@
         },
 
         renderBrowser: function (options) {
-
             var data = $.extend({}, options, { showEditGroupButton: api.getUserType() == "Agent" ? false : true });
             this.$el.html(UIManager.getTemplate({ template: "contactmanager", data: data }));
             UIManager.formatView(this);
@@ -222,8 +221,7 @@
         },
 
         renderMobile: function (options) {
-
-            var data = $.extend({}, options, { showEditGroupButton: api.getUserType() == "Agent" ? false : true });
+            var data = $.extend({}, options, { showEditGroupButton: false });
             this.$el.html(UIManager.getTemplate({ template: "contactmanager", data: data }));
             this.initGroups();
             UIManager.formatView(this);
@@ -237,16 +235,17 @@
                 },
                 "pagingType": "full_numbers",
                 "dom": "<\"table-header\">t<\"table-footer\"ip>",
-                "sAjaxSource": "",
                 "ajax": function (data, callback) {
                     api.getContacts({ forcerefresh: true }, function (result) {
-                        callback({ "data": result });
+                        if (result.Status) {
+                            callback({ "data": result.Data.contacts });
+                        }
                     });
                 },
                 "columns": [
                     { "data": "Name" },
                     { "data": "ContactGroupName" },
-                    { "data": null, "width": "70px" }
+                    { "data": null, "width": "164px" }
                 ],
                 "columnDefs": [
                     { "orderable": false, "targets": [2] },
@@ -263,36 +262,9 @@
                 }
             });
 
+            $("#myContacts .table-header").addClass("clearfix");
             $("#myContacts .table-header").append('<div id="tableFilter" class="clearfix"><label>Search:</label><input type="text" /></div>');
             $("#myContacts .table-header").append('<div id="contactGroups" class="clearfix"><label>Group:</label></div>');
-
-            oTable.column(4).visible(false);
-
-            if (config.allowChildContactsPerAccount) {
-                $("#myContacts .table-header").append('<div id="contactType" class="clearfix"><label>Type:</label></div>');
-                this.initType();
-                $("#contactType").on('click.filterType', 'li', function () {
-                    var contactType = $("#contactType");
-                    var title = $.trim(contactType.find(".title").text());
-                    var type = $.trim($(this).find("a").text());
-                    if (type !== title) {
-                        contactType.find(".title").text(type).show();
-                        contactType.find(".icon-sitemap").hide();
-                        contactType.find(".icon-check").removeClass("icon-check").addClass("icon-check-empty");
-                        $(this).find("i").removeClass("icon-check-empty").addClass("icon-check");
-
-                        if (type == "All") {
-                            type = "";
-                            contactType.find(".icon-sitemap").show();
-                            contactType.find(".title").hide();
-                        }
-                        oTable.column(2).search(type).draw();
-                    }
-                });
-            }
-
-            $("#myContacts .table-header").addClass("clearfix");
-
 
             $("#tableFilter").on('keyup change', 'input', function () {
                 oTable.column(0).search(this.value).draw();
@@ -390,6 +362,7 @@
             }
             $(nRow).find(".tip").tooltip("destroy").tooltip();
         },
+
         convertContacts: function () {
             var myTable = $("#myContacts table").DataTable();
 
@@ -452,12 +425,14 @@
             });
 
         },
+
         addContact: function () {
             var callback = function () {
                 $("#myContacts table").DataTable().ajax.reload();
             };
             contactManager.showAddContactEditor({ idParentContact: 0 }, callback);
         },
+
         editContact: function (e) {
             var populateTags = $.proxy(this.populateTags, this);
 
@@ -490,10 +465,11 @@
 
         initGroups: function (forcerefresh) {
             forcerefresh = (typeof forcerefresh === "undefined") ? false : forcerefresh;
+
             api.getContactGroups({ forcerefresh: forcerefresh }, function (data) {
-                $("#contactGroups").find(".btn-group").empty();
-                $("#moveGroup").find(".btn-group").empty();
-                $("#userDetails").find(".groups").empty();
+                if ($("#contactGroups")) $("#contactGroups").find(".btn-group").empty();
+                if ($("#moveGroup")) $("#moveGroup").find(".btn-group").empty();
+                if ($("#userDetails")) $("#userDetails").find(".groups").empty();
 
                 var r = '<div class="btn-group"><button class="btn btn-default dropdown-toggle" data-toggle="dropdown"><span class="title">All</span><i class="icon-group"></i>  <span class="caret"></span></button><ul class="dropdown-menu">';
                 $.each(data, function (ind, ele) {
@@ -512,9 +488,9 @@
                     t += '<div class="btn btn-default" data-id="' + ele.Key + '">' + ele.Value + removeicon + '</div>';
                 });
 
-                $("#contactGroups").append(r).find(".title").hide(); //group dropdown
-                $("#moveGroup").append(s); //move group drop down
-                $("#userDetails").find(".groups").append(t); //modal
+                if ($("#contactGroups")) $("#contactGroups").append(r).find(".title").hide(); //group dropdown
+                if ($("#moveGroup")) $("#moveGroup").append(s); //move group drop down
+                if ($("#userDetails")) $("#userDetails").find(".groups").append(t); //modal
             });
         },
 

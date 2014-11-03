@@ -1,4 +1,4 @@
-﻿define(["uimanager", "api", "config"], function (UIManager, api, config) {
+﻿define(["uimanager", "api", "config", "ckeditor-jquery"], function (UIManager, api, config) {
     /* IRINA - short notes of usage
 
     Initializing Wizard options 
@@ -455,6 +455,7 @@
                 objTemplate.on("change", function () {
                     if ($(this).val() == 0) {
                         myEditor.setData("");
+                        myEditor.updateElement();
                         card.el.find("input[name='Subject']").val("");
                         card.el.find("input[name='DefaultCC']").val("");
                         card.el.find("input[name='DefaultBCC']").val("");
@@ -462,6 +463,7 @@
                     } else {
                         api.getTemplate({ IdEmailTemplate: $(this).val() }, function (result) {
                             myEditor.setData(result.Body);
+                            myEditor.updateElement();
                             card.el.find("input[name='Subject']").val(result.Subject);
                             card.el.find("input[name='DefaultCC']").val(result.DefaultCC);
                             card.el.find("input[name='DefaultBCC']").val(result.DefaultBCC);

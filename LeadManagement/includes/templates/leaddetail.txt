@@ -41,79 +41,129 @@
     <div class="row">
         <div id="toolBar" class="col-md-12 action-nav-normal action-nav-line">
             <div class="row action-nav-row">
-                <div class="col-sm-2 action-nav-button show-mobile">
-                    <a href="javascript:void(0);" id="btn_call" data-type='30'>
-                        <span>Call</span>
-                    </a>
-                    <span class="triangle-button green"><i class="icon-phone"></i></span>
-                </div>
-
-                <div class="col-sm-2 action-nav-button">
-                    <a href="javascript:void(0);" id="btn_edit">                      
-                        <span>Edit Details</span>
-                    </a>
-                    <span class="triangle-button red"><i class="icon-pencil"></i></span>
-                </div>
-
-                <div class="col-sm-2 action-nav-button show-mobile">
-                    <a href="javascript:void(0);" id="btn_addContact" data-type='30'>
-                        <span>Add To Phonebook</span>
-                    </a>
-                    <span class="triangle-button blue"><i class="icon-book"></i></span>
-                </div>                                
-
-                <div class="col-sm-2 action-nav-button">
-                    <a href="javascript:void(0);" class="activity" data-type='0'>
-                        <span>Log Activity</span>
-                    </a>
-                    <span class="triangle-button orange"><i class="icon-table"></i></span>
-                </div>          
-                
-                <div class="col-sm-2 action-nav-button ">
-                    <a href="javascript:void(0);" id="btn_drip">                      
-                        <span>Drip Email</span>
-                    </a>
-                    <span class="triangle-button gold"><i class="icon-envelope"></i></span>
-                </div>
-
-                <div class="col-sm-2 action-nav-button">
-                    <a href="javascript:void(0);" id="btn_addEvent">
-                        <span>Add Event</span>
-                    </a>
-                    <span class="triangle-button green"><i class="icon-plus-sign"></i></span>
-                </div>
-				{{^enableGTS}}
-                <div class="col-sm-2 action-nav-button">
-                    <a href="javascript:void(0);" id="btn_addDeal">                      
-                        <span>Add Deal</span>
-                    </a>
-                    <span class="triangle-button blue"><i class="icon-plus-sign"></i></span>
-                </div>
-				{{/enableGTS}}
-                <div class="col-sm-2 action-nav-button">
-                    <div class="dropdown-toggle" data-toggle="dropdown">
-                        <a href="javascript:void(0);">
-                            <span>More</span>
+                {{#isMobile}}
+                    <div class="col-sm-2 action-nav-button">
+                        <a href="javascript:void(0);" id="btn_call" data-type='30'>
+                            <span>Call</span>
                         </a>
-                        <span class="triangle-button grey"><i class="icon-link"></i></span>
+                        <span class="triangle-button green"><i class="icon-phone"></i></span>
                     </div>
-                    <div class="dropdown-menu"> 
-                    <div class="arrow"></div>
-                    <ul>
-                        <li class="show-browser"><a href="javascript:void(0);" class="activity" data-type='1'><i class="icon-hand-right"></i>Reassgin</a></li>
-                        <li><a href="javascript:void(0);" class="activity" data-type='30'><i class="icon-plus-sign"></i>Add Note</a></li>
-                        {{#enableGTS}}
-                        <li><a href="javascript:void(0);" id="btn_toCustomer"><i class="icon-globe"></i>Convert To Customer</a></li>
-                        {{/enableGTS}}
-                        <li><a href="javascript:void(0);" id="btn_delete" data-type='40'><i class="icon-remove-sign"></i>Delete Lead</a></li>
-                    </ul>
-                </div>
+
+                    <div class="col-sm-2 action-nav-button">
+                        <a href="javascript:void(0);" id="btn_addContact" data-type='30'>
+                            <span>Add To Phonebook</span>
+                        </a>
+                        <span class="triangle-button blue"><i class="icon-book"></i></span>
+                    </div> 
+
+                    <div class="col-sm-2 action-nav-button">
+                        <a href="javascript:void(0);" id="btn_edit">                      
+                            <span>Edit Details</span>
+                        </a>
+                        <span class="triangle-button red"><i class="icon-pencil"></i></span>
+                    </div>
+
+                    <div class="col-sm-2 action-nav-button">
+                        <a href="javascript:void(0);" class="activity" data-type='0'>
+                            <span>Log Activity</span>
+                        </a>
+                        <span class="triangle-button orange"><i class="icon-table"></i></span>
+                    </div> 
+
+                    <div class="col-sm-2 action-nav-button">
+                        <a href="javascript:void(0);" id="btn_addEvent">
+                            <span>Add Event</span>
+                        </a>
+                        <span class="triangle-button gold"><i class="icon-plus-sign"></i></span>
+                    </div>
+
+                    <div class="col-sm-2 action-nav-button">
+                        <a href="javascript:void(0);" class="activity" data-type='30'>
+                            <span>Add Note</span>
+                        </a>
+                        <span class="triangle-button grey"><i class="icon-plus-sign"></i></span>
+                    </div>
+
+                    <div class="col-sm-2 action-nav-button">
+                        <a href="javascript:void(0);" id="btn_delete" data-type='40'>
+                            <span>Delete Lead</span>
+                        </a>
+                        <span class="triangle-button red"><i class="icon-remove-sign"></i></span>
+                    </div>
+
+                {{/isMobile}}
+
+                {{^isMobile}}
+                    <div class="col-sm-2 action-nav-button">
+                        <a href="javascript:void(0);" id="btn_edit">                      
+                            <span>Edit Details</span>
+                        </a>
+                        <span class="triangle-button red"><i class="icon-pencil"></i></span>
+                    </div>
+
+                    <div class="col-sm-2 action-nav-button">
+                        <a href="javascript:void(0);" class="activity" data-type='0'>
+                            <span>Log Activity</span>
+                        </a>
+                        <span class="triangle-button orange"><i class="icon-table"></i></span>
+                    </div> 
+
+                    <div class="col-sm-2 action-nav-button">
+                        <a href="javascript:void(0);" id="btn_drip">                      
+                            <span>Drip Email</span>
+                        </a>
+                        <span class="triangle-button gold"><i class="icon-envelope"></i></span>
+                    </div>
+
+                    <div class="col-sm-2 action-nav-button">
+                        <a href="javascript:void(0);" id="btn_addEvent">
+                            <span>Add Event</span>
+                        </a>
+                        <span class="triangle-button green"><i class="icon-plus-sign"></i></span>
+                    </div>
+
+                    {{^enableGTS}}
+                    <div class="col-sm-2 action-nav-button">
+                        <a href="javascript:void(0);" id="btn_addDeal">                      
+                            <span>Add Deal</span>
+                        </a>
+                        <span class="triangle-button blue"><i class="icon-plus-sign"></i></span>
+                    </div>
+                    {{/enableGTS}}
+
+
+                    <div class="col-sm-2 action-nav-button">
+                        <div class="dropdown-toggle" data-toggle="dropdown">
+                            <a href="javascript:void(0);">
+                                <span>More</span>
+                            </a>
+                            <span class="triangle-button grey"><i class="icon-link"></i></span>
+                        </div>
+                        <div class="dropdown-menu"> 
+                        <div class="arrow"></div>
+                        <ul>
+                            <li><a href="javascript:void(0);" class="activity" data-type='1'><i class="icon-hand-right"></i>Reassgin</a></li>
+                            <li><a href="javascript:void(0);" class="activity" data-type='30'><i class="icon-plus-sign"></i>Add Note</a></li>
+
+                            {{#enableGTS}}
+                            <li><a href="javascript:void(0);" id="btn_toCustomer"><i class="icon-globe"></i>Convert To Customer</a></li>
+                            {{/enableGTS}}
+
+                            <li><a href="javascript:void(0);" id="btn_delete" data-type='40'><i class="icon-remove-sign"></i>Delete Lead</a></li>
+                        </ul>
+                    </div>
+
+                {{/isMobile}}
+
             </div>
         </div>
     </div>
 </div>
 
-<div id="dataLead"></div><!--end container-->
+<div class="container">
+    <div id="dataLead"></div><!--end container-->
+</div>
+
 </div>
 
 

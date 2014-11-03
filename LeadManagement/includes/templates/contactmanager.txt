@@ -49,6 +49,8 @@
                     </a>
                     <span class="triangle-button orange"><i class="icon-plus"></i></span>
                 </div>
+
+                {{^isMobile}}
 				<div class="col-sm-3 action-nav-button">
                     <a href="javascript:void(0);" id="btnConvertFromCSV">                      
                         <span>Upload Contact</span>
@@ -63,6 +65,7 @@
                     <span class="triangle-button blue"><i class="icon-edit"></i></span>
                 </div>
 				{{/showEditGroupButton}}
+                {{/isMobile}}
             </div>
         </div>
     </div>
@@ -81,7 +84,7 @@
             <div id="myContacts">
                 <table cellpadding="0" cellspacing="0" border="0" >
                    {{#isMobile}}
-					    <thead class="show-mobile">
+					    <thead>
                             <tr>
                                 <th>
                                     <div>Name</div>
@@ -95,8 +98,9 @@
                             </tr>
                         </thead>
                    {{/isMobile}} 
+
                    {{^isMobile}}			
-				       <thead class="show-browser">
+				       <thead>
                             <tr>
                                 <th><input type="checkbox" id="btn_checkAll" /></th>
                                 <th>
@@ -120,7 +124,8 @@
                             </tr>
                         </thead>
                     {{/isMobile}}
-                 <tbody></tbody>
+                    
+                    <tbody></tbody>
                 </table>
         </div>
     </div>

@@ -1,4 +1,4 @@
-define(["mustache", "uimanager", "api", "config", "backbone"], function (Mustache, UIManager, api, config) {
+define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], function (Mustache, UIManager, api, mobile, config) {
     return Backbone.View.extend({
         el: "#mainContentView",
 
@@ -264,8 +264,7 @@ define(["mustache", "uimanager", "api", "config", "backbone"], function (Mustach
         },
 
         renderMobile: function (options) {
-            var data = $.extend({}, options, { showAllPortfolioUsers: false, showLeadRouting: (api.getUserType() == "Broker") });
-
+            var data = $.extend({}, options, { showAllPortfolioUsers: false, showLeadRouting: false });
 
             this.$el.html(UIManager.getTemplate({ template: "leadmanager", data: data }));
             UIManager.formatView(this);
@@ -293,7 +292,8 @@ define(["mustache", "uimanager", "api", "config", "backbone"], function (Mustach
                 ],
                 "rowCallback": function (nRow, aData) {
                     $('td:eq(0)', nRow).html('<a class="btn-lead-detail" data-id="' + aData.IdLead + '">' + aData.Name + '</a>');
-                    var mobileActionContext = { row: [{ idlead: aData.IdLead, idagent: aData.IdAgent, phone: aData.Phone, isMobile: true}] };
+                    var phone = aData.Phone.replace(/[^\d]/gi, '');
+                    var mobileActionContext = { row: [{ idlead: aData.IdLead, idagent: aData.IdAgent, phone: phone, isMobile: true}] };
                     var mobileactionhtml = UIManager.getTemplate({ path: "misc/", template: "action", data: mobileActionContext });
                     $('td:eq(1)', nRow).html(mobileactionhtml);
                 },

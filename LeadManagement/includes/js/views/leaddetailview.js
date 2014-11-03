@@ -1,4 +1,4 @@
-define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart", "modals/drip-email-new", "modals/calendar-manager", "modals/deal-manager", "modals/contact-manager", "backbone", "ckeditor-jquery"], function (Mustache, UIManager, api, mobile, config, leadchart, dripEmail, calendarManager, dealManager, contactManager) {
+define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart", "modals/calendar-manager", "modals/deal-manager", "modals/contact-manager", "backbone"], function (Mustache, UIManager, api, mobile, config, leadchart, calendarManager, dealManager, contactManager) {
     return Backbone.View.extend({
         el: "#mainContentView",
 
@@ -14,6 +14,17 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
         },
 
         render: function (options) {
+            if (options.isMobile) {
+                this.renderMobile(options);
+            }
+            else {
+                this.renderBrowser(options);
+            }
+
+            return this;
+        },
+
+        renderBrowser: function (options) {
             this.$el.html(UIManager.getTemplate({ template: "leaddetail", data: options }));
             if (options.UserDetail.UserType == "Agent") $(".activity[data-type='1']").hide();
             UIManager.formatView(this);
@@ -28,8 +39,25 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
                     $("#extraInfo").hide();
                 }
             });
-            return this;
         },
+
+        renderMobile: function (options) {
+            this.$el.html(UIManager.getTemplate({ template: "leaddetail", data: options }));
+            //if (options.UserDetail.UserType == "Agent") $(".activity[data-type='1']").hide();
+            UIManager.formatView(this);
+            this.loadLeadData();
+
+            $("body").on("click", ".arrow", function () {
+                if ($(this).hasClass("arrow-down")) {
+                    $(this).removeClass("arrow-down").addClass("arrow-up");
+                    $("#extraInfo").show();
+                } else {
+                    $(this).removeClass("arrow-up").addClass("arrow-down");
+                    $("#extraInfo").hide();
+                }
+            });
+        },
+
 
         events: {
             "click #toolBar #btn_edit": "processLead",
@@ -51,6 +79,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
             "click #btn_addDeal": "addDeal"
 
         },
+
         addContact: function (e) {
             var loadLeadData = this.loadLeadData;
             contactManager.showAddContactEditor({ idParentContact: $(e.currentTarget).data("id") }, loadLeadData);
@@ -88,19 +117,19 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
         },
 
         dripEmailWizzard: function () {
+            require(["modals/drip-email-new"], function(dripEmail) {
+                if (!this.wizardDripEmail)
+                    this.wizardDripEmail = new dripEmail(
+                                                { recipientType: "contact",
+                                                    childcontacts: (config.allowChildContactsPerAccount) ? api.getViewCache("leadContext").ChildContacts : [],
+                                                    recipient: api.getViewCache("leadContext").IdContact,
+                                                    type: EmailTemplateTypeEnum.CUSTOMIZED,
+                                                    comments: ""
+                                                });
 
-            if (!this.wizardDripEmail)
-                this.wizardDripEmail = new dripEmail(
-                                            { recipientType: "contact",
-                                                childcontacts: (config.allowChildContactsPerAccount) ? api.getViewCache("leadContext").ChildContacts : [],
-                                                recipient: api.getViewCache("leadContext").IdContact,
-                                                type: EmailTemplateTypeEnum.CUSTOMIZED,
-                                                comments: ""
-                                            });
 
-
-            this.wizardDripEmail.showWizard({ callback: this.loadLeadData }, $("#btn_drip > span"), $("<span/>").append("<i class='icon-spinner icon-spin'></i>"));
-
+                this.wizardDripEmail.showWizard({ callback: this.loadLeadData }, $("#btn_drip > span"), $("<span/>").append("<i class='icon-spinner icon-spin'></i>"));
+            });
         },
 
         navigateToCampaignDetail: function (e) {
@@ -417,7 +446,6 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
         },
 
         addToContacts: function () {
-
             //TODO:Ask Brian about btn-submit and modal.load
             var modal = UIManager.loadModal('modal-add-contact', { "title": "Add To PhoneBook",
                 "name": api.getViewCache("leadContext").Name,
