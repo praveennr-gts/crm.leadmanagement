@@ -144,7 +144,8 @@
             if (name == ($(this).data("ref") + "view")) {
                 $(this).parents("li").addClass("active");
                 var sublist = $(this).closest("ul");
-                if (sublist.attr("id") == "Campaigns") sublist.removeClass("collapse").addClass("in");
+                var id = sublist.attr("id");
+                if (id == "Campaigns" || id == "BHS") sublist.removeClass("collapse").addClass("in");
             }
         });
 
@@ -381,7 +382,6 @@
 
     // Load wizard from template and set it up
     UIManager.loadWizard = function (name, context, options) {
-
         var wizardModalHtml = getTemplateAjax({ template: name, data: context, path: "modals/" });
         var wizardModal = $(wizardModalHtml);
         $("body").append(wizardModal);
@@ -410,7 +410,6 @@
 
     function getTemplateAjax(params) {
         var options = $.extend({}, defaults, params);
-
         var template = mustache_templates[options.template];
 
         if (!template) {

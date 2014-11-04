@@ -263,15 +263,18 @@ define(['config'], function (config) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/user.aspx", "GetFiles", params, callback);
     };
+
     api.sendFeedback = function (comments, filedata, callback) {
         apiUpload({ "comments": comments, type: "feedback" }, filedata, callback);
     };
+
     api.uploadCSVContact = function (formData, filedata, callback) {
         //for formData - expected parameter is IdContactGroup - must keep the same case as it is not 
         //processed in the standard ajax file!!
         var params = $.extend({ type: "contact" }, formData);
         apiUpload(params, filedata, callback);
     };
+
     //calendar
     api.addCalendarEvent = function (formData, callback) {
         var params = $.extend({}, formData);
@@ -311,6 +314,7 @@ define(['config'], function (config) {
             });
         }
     };
+
     api.getContacts = function (formData, callback) {
         var params = $.extend({}, formData);
         var refresh = (typeof params.forcerefresh === "undefined") ? false : params.forcerefresh;
@@ -370,6 +374,7 @@ define(['config'], function (config) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/contacts.aspx", "DeleteContact", params, callback);
     };
+
     //--templates--
     api.getTemplates = function (formData, callback) {
         var params = $.extend({}, formData);
@@ -406,14 +411,37 @@ define(['config'], function (config) {
         var refresh = (typeof params.forcerefresh === "undefined") ? false : params.forcerefresh;
         if (api.getViewCache("leads" + params.mode) && !refresh) {
             callback(api.getViewCache("leads" + params.mode));
-        }
-        else {
+        } else {
             apiRequest("/ajax/leads.aspx", "ViewAll", params, function (result) {
                 api.setViewCache("leads" + params.mode, result);
                 callback(result);
             });
         }
     };
+    //testing api for BHS customers page.
+    api.getBHSCustomers = function (formData, callback) {
+        var refresh = (typeof formData.forcerefresh === "underfined") ? false : formData.forcerefresh;
+        if (api.getViewCache("bhscustomers") && !refresh) {
+            callback(api.getViewCache("bhscustomers"));
+        } else {
+            $.ajax({
+                async: false,
+                url: host + "/Includes/templates/js/bhscustomers.js",
+                type: "GET",
+                dataType: "text",
+                cache: false
+            }).success(function (result) {
+                result = JSON.parse(result);
+                api.setViewCache("bhscustomers", result);
+                callback(result);
+            }).error(function (err, ajaxOptions, thrownError) {
+                if (err.status == 503 && action == "ViewAllNotifications") {
+                    clearInterval(cache["refreshId"]);
+                }
+            });
+        }
+    };
+
     api.getTags = function (callback) {
         apiRequest("/ajax/contacts.aspx", "GetTags", {}, callback);
     };
@@ -489,7 +517,7 @@ define(['config'], function (config) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/leads.aspx", "UpdateCustomerInfo", params, callback);
     };
-    api.getCustomerInfo = function (formData,callback) {
+    api.getCustomerInfo = function (formData, callback) {
         var params = $.extend({}, formData);
         var refresh = (typeof params.forcerefresh === "undefined") ? false : params.forcerefresh;
         if (api.getViewCache("customerInfo") && !refresh) {
@@ -574,7 +602,7 @@ define(['config'], function (config) {
         }
         return cache.ActivityTypeLookup;
     };
-    
+
     //TODO: customize based on client - for now hardcoded values
     api.getDealStatus = function () {
         //        if (!cache.DealStatus) {
@@ -585,7 +613,7 @@ define(['config'], function (config) {
         //        return cache.DealStatus;
         return [{ Value: 10, Key: "Under Contract" }, { Value: 20, Key: "Closed"}];
     };
-   
+
     api.getLeadCount = function (formData, callback) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/stats.aspx", "GetLeadCount", params, callback);
@@ -702,7 +730,7 @@ define(['config'], function (config) {
         $.ajax({
             async: (sync) ? false : true,
             url: host + url,
-            method: "POST",
+            type: "POST",
             dataType: "json",
             data: {
                 "token": accessToken,
@@ -730,8 +758,6 @@ define(['config'], function (config) {
             if (spinnerTarget && spinnerEl) {
                 spinnerTarget.find(spinnerEl).remove();
             }
-
-
         });
     }
 

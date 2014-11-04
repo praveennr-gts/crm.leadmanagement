@@ -83,7 +83,7 @@
 		{{#enableGTS}}
         <li>
             <span class="glow"></span>
-            <a data-ref="customer">
+            <a data-ref="customermanager">
                 <i class="icon-globe icon-2x"></i>
                 <span>Customers</span>
             </a>
@@ -159,6 +159,20 @@
             </a>
         </li>
 		{{/enableGTS}}
+		<li class="dark-nav">
+            <span class="glow"></span>
+            <a class="accordion-toggle collapsed" data-toggle="collapse" href="#BHS">
+                <i class="icon-suitcase icon-2x"></i>
+                <span>BHS<i class="icon-caret-down"></i></span>
+            </a>
+            <ul id="BHS" class="collapse">
+                <li>
+                    <a data-ref="bhsmanager">
+                        BHS Customers
+                    </a>
+                </li>
+            </ul>
+        </li>
     </ul>
 </div>
 
