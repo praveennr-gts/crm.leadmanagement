@@ -71,9 +71,14 @@
                 "rowCallback": function (nRow, aData) {
                     $(nRow).data("id", aData.IdFile);
                     $('td:eq(0)', nRow).html('<a href="' + aData.Url + '" target="_blank">' + aData.FileName + '</a>');
-                    var actionhtml = "<button class='tip btn btn-red delete' title='Delete' data-id='" + aData.IdFile + "'><i class='icon-remove'></i></button>";
-                    $('td:eq(2)', nRow).html(actionhtml);
-                    $(nRow).find(".tip").tooltip("destroy").tooltip();
+
+                    if (options.UserDetail.UserType !== "Agent") {
+                        var actionhtml = "<button class='tip btn btn-red delete' title='Delete' data-id='" + aData.IdFile + "'><i class='icon-remove'></i></button>";
+                        $('td:eq(2)', nRow).html(actionhtml);
+                        $(nRow).find(".tip").tooltip("destroy").tooltip();
+                    } else {
+                        $('td:eq(2)', nRow).html("");
+                    }
                 },
                 "footerCallback": function (thead, data, start, end, display) {
                     $("#lbl_count").html(display.length);
