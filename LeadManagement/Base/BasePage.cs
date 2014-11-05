@@ -83,16 +83,16 @@ namespace Gabriels.CRM.LeadManagement
         protected void HandleError(int StatusCode, string Message)
         {
             Response.ContentType = "application/json";
-            Context.Response.Clear();
-            Context.Response.ClearContent();
-            Context.Response.ClearHeaders();
+            Response.Clear();
+            Response.ClearContent();
+            Response.ClearHeaders();
 
-            Context.Response.StatusCode = StatusCode;
+            Response.StatusCode = StatusCode;
 
             //Context.Response.Write(Convert.ToString(String.Format("Error{0}:{1}", StatusCode,  Message)));
             ProcessActionResult actionResult = new ProcessActionResult(){Status = false, Message = Message};
-            Context.Response.Write(LeadManagementHelper.Serialize(actionResult));
-            Context.Response.End();
+            Response.Write(LeadManagementHelper.Serialize(actionResult));
+            Response.End();
         }
 
     }
