@@ -304,13 +304,13 @@ namespace Gabriels.CRM.LeadManagement
                                                                      "OpenHouse2Time",
                                                                      "OpenHouse3Time"
                                                                  });
-                if (!String.IsNullOrEmpty(Parameters.GetString("beds")))
+                if (!String.IsNullOrEmpty(Parameters.GetString("beds")) && Convert.ToInt32(Parameters.GetString("beds"))>0)
                 {
                     eneResult = eneResult.Where(
                         S => (S.ContainsKey("Bedroom") && Convert.ToInt32(S["Bedroom"]) >= Convert.ToInt32(Parameters.GetString("beds")))).ToList();
                 }
 
-                if (!String.IsNullOrEmpty(Parameters.GetString("baths")))
+                if (!String.IsNullOrEmpty(Parameters.GetString("baths")) && Convert.ToInt32(Parameters.GetString("baths")) > 0)
                 {
                     eneResult = eneResult.Where(
                         S => (S.ContainsKey("BathsFull") && Convert.ToInt32(S["BathsFull"]) >= Convert.ToInt32(Parameters.GetString("baths")))).ToList();
