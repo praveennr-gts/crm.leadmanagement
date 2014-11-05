@@ -418,26 +418,20 @@ define(['config'], function (config) {
             });
         }
     };
-    //testing api for BHS customers page.
-    api.getBHSCustomers = function (formData, callback) {
+    api.getBHSCustomer = function (formData, callback) {
         var refresh = (typeof formData.forcerefresh === "underfined") ? false : formData.forcerefresh;
-        if (api.getViewCache("bhscustomers") && !refresh) {
-            callback(api.getViewCache("bhscustomers"));
+        if (api.getViewCache("bhscustomers" + formData.userID) && !refresh) {
+            callback(api.getViewCache("bhscustomers") + formData.userID);
         } else {
             $.ajax({
                 async: false,
-                url: host + "/Includes/templates/js/bhscustomers.js",
+                url: "http://rpred1.airpear.net/RealPlusPro/listingActivity?userID=" + formData.userID,
                 type: "GET",
-                dataType: "text",
-                cache: false
+                dataType: "jsonp",
+                cache: false,
             }).success(function (result) {
-                result = JSON.parse(result);
-                api.setViewCache("bhscustomers", result);
+                api.setViewCache("bhscustomers" + formData.userID, result);
                 callback(result);
-            }).error(function (err, ajaxOptions, thrownError) {
-                if (err.status == 503 && action == "ViewAllNotifications") {
-                    clearInterval(cache["refreshId"]);
-                }
             });
         }
     };

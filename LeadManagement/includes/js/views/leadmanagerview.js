@@ -30,75 +30,6 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
             "click #btnImportLeads": "importLeads"
         },
 
-        importLeads: function () {
-            var service = {};
-            var imported = {};
-            var oTable = this.$("#myLeads table").DataTable();
-            var navigateToDetail = $.proxy(this.navigateToDetail, this);
-            var modal = UIManager.loadModal('modal-import-leads', {}, {},
-                function (formData, modalComplete) {
-                    modal.modal("hide");
-                    oTable.ajax.reload();
-                });
-
-            if (!modal.loaded) {
-
-                modal.find(".btn-import").on("click", function () {
-                    api.getFileManagerContext({}, function (result) {
-                        var url = result.ServiceUrl + "/crawl?city=" + modal.find("input[name='city']").val();
-                        modal.find("#importedLeads").html("<i class='icon-spinner icon-spin'></i>");
-                        service = result;
-
-                        $.ajax({
-                            url: url,
-                            dataType: 'jsonp'
-                        }).success(function (result) {
-                            //api.setViewCache("imported", result); 
-                            imported = result; // use local variable instead of api.setViewCache, so that the variable still exists after the view is changed.
-                            var html = Mustache.render($("#tpl_imported").html(), { "Imported": result });
-                            modal.find("#importedLeads").html(html).find(".tip").tooltip();
-                        });
-                    });
-
-                });
-
-                modal.on("click", ".btn_lookupSource", function () {
-                    window.open($(this).data("href"), "_blank");
-                    $(this).tooltip("destroy");
-                });
-
-                modal.on("click", ".btn_lookupLead, .btn-lead-detail", function (e) {
-                    navigateToDetail(e);
-                    $(this).tooltip("destroy");
-                });
-
-                modal.on("click", ".btn_convertToLead", function (e) {
-                    var ele = $(this);
-                    var index = parseInt(ele.closest("tr").data("index"));
-                    var lead = imported[index];
-                    var url = service.ServiceUrl + "/importlead?name=" + lead.name + "&office=" + lead.office + "&url=" + encodeURIComponent(lead.url);
-
-                    $.ajax({
-                        url: url,
-                        dataType: 'jsonp'
-                    }).success(function (result) {
-                        if (result.Status) {
-                            var idlead = result.IdLead;
-                            $("#id_" + index).addClass("btn-lead-detail").data("id", idlead);
-                            $("<i class='icon-star'></i>").insertAfter("#id_" + index).hide().fadeIn(600);
-                            ele.tooltip("destroy");
-                            ele.remove();
-                        } else {
-                            ele.parent().html("Error!");
-                        }
-
-                    });
-                });
-            }
-            modal.modal("show");
-
-        },
-
         renderBrowser: function (options) {
 
             var showLeadRouting = !config.enableGTS && api.getUserType() == "Broker";
@@ -124,12 +55,12 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
                 },
                 "columns": [
                     { "data": "Name" },
-                    { "data": "Tag", "width": "146px" }, //it needs to be changed to "Tag"
-                    {"data": "LeadStatusName", "width": "78px" },
+                    { "data": "Tag", "width": "146px" },
+                    { "data": "LeadStatusName", "width": "78px" },
                     { "data": "LastActive", "width": "103px" },
                     { "data": "AgentName" },
-                    { "data": "LeadType" }, //it needs to be changed into "leadType"
-                    {"data": null }
+                    { "data": "LeadType" },
+                    { "data": null }
                 ],
                 "columnDefs": [
                     { "orderable": false, "targets": [1, 5, 6] },
@@ -340,6 +271,75 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
                     oTable.column(1).search(status).draw();
                 }
             });
+        },
+
+        importLeads: function () {
+            var service = {};
+            var imported = {};
+            var oTable = this.$("#myLeads table").DataTable();
+            var navigateToDetail = $.proxy(this.navigateToDetail, this);
+            var modal = UIManager.loadModal('modal-import-leads', {}, {},
+                function (formData, modalComplete) {
+                    modal.modal("hide");
+                    oTable.ajax.reload();
+                });
+
+            if (!modal.loaded) {
+
+                modal.find(".btn-import").on("click", function () {
+                    api.getFileManagerContext({}, function (result) {
+                        var url = result.ServiceUrl + "/crawl?city=" + modal.find("input[name='city']").val();
+                        modal.find("#importedLeads").html("<i class='icon-spinner icon-spin'></i>");
+                        service = result;
+
+                        $.ajax({
+                            url: url,
+                            dataType: 'jsonp'
+                        }).success(function (result) {
+                            //api.setViewCache("imported", result); 
+                            imported = result; // use local variable instead of api.setViewCache, so that the variable still exists after the view is changed.
+                            var html = Mustache.render($("#tpl_imported").html(), { "Imported": result });
+                            modal.find("#importedLeads").html(html).find(".tip").tooltip();
+                        });
+                    });
+
+                });
+
+                modal.on("click", ".btn_lookupSource", function () {
+                    window.open($(this).data("href"), "_blank");
+                    $(this).tooltip("destroy");
+                });
+
+                modal.on("click", ".btn_lookupLead, .btn-lead-detail", function (e) {
+                    navigateToDetail(e);
+                    $(this).tooltip("destroy");
+                });
+
+                modal.on("click", ".btn_convertToLead", function (e) {
+                    var ele = $(this);
+                    var index = parseInt(ele.closest("tr").data("index"));
+                    var lead = imported[index];
+                    var url = service.ServiceUrl + "/importlead?name=" + lead.name + "&office=" + lead.office + "&url=" + encodeURIComponent(lead.url);
+
+                    $.ajax({
+                        url: url,
+                        dataType: 'jsonp'
+                    }).success(function (result) {
+                        if (result.Status) {
+                            var idlead = result.IdLead;
+                            $("#id_" + index).addClass("btn-lead-detail").data("id", idlead);
+                            $("<i class='icon-star'></i>").insertAfter("#id_" + index).hide().fadeIn(600);
+                            ele.tooltip("destroy");
+                            ele.remove();
+                        } else {
+                            ele.parent().html("Error!");
+                        }
+
+                    });
+                });
+            }
+            modal.modal("show");
+
         },
 
         setLeadRouting: function () {

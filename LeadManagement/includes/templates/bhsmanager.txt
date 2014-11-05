@@ -1,0 +1,259 @@
+﻿<div class="container">
+    <div class="row">
+        <div class="area-top clearfix">
+            <div class="pull-left header">
+                <h3 class="title"><i class="icon-suitcase"></i>BHS Customers</h3>                
+            </div>
+        </div>
+    </div>
+</div>
+
+{{^isMobile}}
+<div class="container padded">
+    <div class="row">
+
+        <!-- Breadcrumb line -->
+        <div id="breadcrumbs">
+           <div class="breadcrumb-button blue">
+                <a class="nav-link" data-ref="dashboard">
+                    <span class="breadcrumb-label"><i class="icon-inbox"></i> Home</span>
+                </a>
+                <span class="breadcrumb-arrow"><span></span></span>
+            </div>
+
+            <div class="breadcrumb-button">
+                <span class="breadcrumb-label">
+                    <i class="icon-suitcase"></i> BHS Customers
+                </span>
+                <span class="breadcrumb-arrow">
+                    <span></span>
+                </span>
+            </div>
+        </div>
+    </div>
+</div>
+{{/isMobile}}
+
+<div class="container">
+    <div class="row">
+        <div id="toolBar" class="col-md-12 action-nav-normal action-nav-line">
+            <div class="row action-nav-row">
+                <div class="col-sm-2 action-nav-button">
+                    <a href="javascript:void(0);" id="btnAdd">                      
+                        <span>Add Lead</span>
+                    </a>
+                    <span class="triangle-button orange"><i class="icon-plus"></i></span>
+                </div>
+                
+                {{^isMobile}}
+                <div class="col-sm-2 action-nav-button">
+                    <a href="javascript:void(0);" id="btnToCSV">                      
+                        <span>CSV</span>
+                    </a>
+                    <span class="triangle-button green"><i class="icon-download"></i></span>
+                </div>
+				{{#showAllPortfolioUsers}}
+                <div class="col-sm-2 action-nav-button">
+                    <a href="javascript:void(0);" id="btnShowPortfolioUsers">                      
+                        <span>My Portfolio Users</span>
+                    </a>
+                    <span class="triangle-button blue"><i class="icon-star"></i></span>
+                </div>
+                {{/showAllPortfolioUsers}}
+                {{#showLeadRouting}}
+				<div class="col-sm-2 action-nav-button">
+                    <a href="javascript:void(0);" id="btnLeadRouting">                      
+                        <span>Lead Routing</span>
+                    </a>
+                    <span class="triangle-button red"><i class="icon-retweet"></i></span>
+                </div>
+                {{/showLeadRouting}}
+                {{#enableGTS}}
+				<div class="col-sm-2 action-nav-button">
+                    <a href="javascript:void(0);" id="btnImportLeads">                      
+                        <span>Import Leads</span>
+                    </a>
+                    <span class="triangle-button blue"><i class="icon-star"></i></span>
+                </div>
+                {{/enableGTS}}
+                {{/isMobile}}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container">
+    <div class="box">
+        <div class="box-header">
+            <span class="title">Web Leads</span>
+            <ul class="box-toolbar">
+                <li><span id="lbl_count" class="label label-green">-</span></li>
+            </ul>
+        </div>
+
+        <div class="box-content">
+            <div id="myLeads">
+                <!-- Table for browser display only -->
+                <table cellpadding="0" cellspacing="0" border="0" >				
+                    {{#isMobile}}
+                    <thead class="show-mobile">
+                        <tr>
+                            <th>
+                                <div>Name</div>
+                            </th>
+                            <th><div>Action</div></th>
+                        </tr>
+                    </thead>
+                    {{/isMobile}}
+                    {{^isMobile}}
+                    <thead class="show-browser">
+                        <tr>
+                            <th>
+                                <div>Name</div>
+                            </th>
+                            <th>
+                                <div>Phone</div>
+                            </th>
+                            <th>
+                                <div>Status</div>
+                            </th>
+                            <th>
+                                <div>Last Active</div>
+                            </th>
+                            <th>
+                                <div>Agent Name</div>
+                            </th>
+                            {{^enableGTS}}
+                            <th>
+                                <div>My Portfolio</div>
+                            </th>
+                            {{/enableGTS}}
+                            <th><div>Action</div></th>
+                        </tr>
+                    </thead>
+                    {{/isMobile}}
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+{{=<% %>=}}
+<script type="text/mustache-template" id="tpl_imported">
+    <div class="box">
+	    <table class="table table-normal">
+			    <thead>
+				    <tr>
+					    <td>Name</td>                                           
+					    <td width="110">Office</td>
+					    <td width="110">Mobile</td>
+					    <td width="110">Action</td>
+				    </tr>
+			    </thead>
+			    <tbody>
+			    {{#Imported}}
+			         <tr class="datarow" data-index='{{index}}'>
+				        <td><a id="id_{{index}}">{{name}}</a></td>                                           
+				        <td>{{office}}</td>
+				        <td>{{mobile}}</td>
+				        <td style="text-align:center">
+					        <a data-href="{{url}}" class="tip btn_lookupSource" title="Realty.com">
+                                 <button class="btn btn-xs btn-default"><i class='icon-link'></i></button>
+                            </a>	
+				            <a class="tip btn_convertToLead" title="Convert to Lead">
+                                 <button class="btn btn-xs btn-green"><i class='icon-star'></i></button>
+                            </a>
+					        {{#IdLead}}
+					        <a data-id="{{IdLead}}" class="tip btn_lookupLead" title="Similar Lead">
+                                <button class="btn btn-xs btn-red"><i class='icon-user'></i></button>
+                            </a>	
+					        {{/IdLead}}			   	                         
+			            </td>
+			         </tr>
+			     {{/Imported}}
+			     </tbody>
+	    </table>
+    </div>
+</script>
+<%={{ }}=%>
+
+{{#showAllPortfolioUsers}}
+{{=<% %>=}}
+<script type="text/mustache-template" id="tpl_portfolio_users">
+{{#showUsers}}
+    <table class="table table-normal">
+	    <thead>
+		    <tr>
+			    <td>Name</td>                                           
+			    <td>Date Registered</td>
+			    <td>My Portfolio</td>
+			    <td width="65">Action</td>
+		    </tr>
+	    </thead>
+	    <tbody>
+		    {{#User}}
+		    <tr class="datarow">
+			    <td>
+				    {{#IdLead}}
+					    <a class="btn-lead-detail" data-id="{{IdLead}}" id="id_{{IdUser}}">{{Name}}</a><i class="icon-star"></i>
+				    {{/IdLead}}
+				    {{^IdLead}}
+					    <a id="id_{{IdUser}}">{{Name}}</a>
+				    {{/IdLead}}
+			    </td> 
+			    <td>{{DateRegistered}}</td>                                          
+			    <td style="text-align:center">
+				    <a href="#" class="tip" title="Saved Listings">
+				        <i class="icon-home blue"></i>{{SavedListingsCount}}
+				    </a>
+				    <a href="#" class="tip" title="Saved Searches" style="margin-left:5px;">
+				        <i class="icon-search blue"></i>{{SavedSearchesCount}}
+				    </a>										
+			    </td>
+			    <td style="text-align:center">
+				    {{^IdLead}}
+                        <a href="#" class="tip btn_convertToLead" data-user="{{IdUser}}" title="Convert to Lead">
+                            <i class="icon-star"></i>
+                        </a>
+				    {{/IdLead}}				                         
+			    </td>
+		    </tr>
+		    {{/User}}
+	    </tbody>
+    </table> 
+
+    <div class="box-footer">
+        <button class="btn btn-blue pagination-prev">Prev</button>
+        <button data-page="next" class="btn btn-blue pagination-next" style="margin-left: 10px">Next</button>
+    </div>
+	{{/showUsers}}
+
+	{{^showUsers}}
+	No Registered Users 
+	{{/showUsers}}
+
+</script>
+<%={{ }}=%>
+{{/showAllPortfolioUsers}}
+
+
+{{=<% %>=}}
+<script type="text/mustache-template" id="tpl_advanced">
+    <div id="advancedSearch" class="clearfix">
+        <div id="contactTags">
+            <label>Contact Tag: </label>
+            <input type="hidden"/>
+        </div>
+        <div id="leadType">
+            <label>Lead Type: </label>
+            <select class="uniform">
+                <option value="">All</option>
+                {{#leadtype}}
+                <option value="{{Value}}">{{Key}}</option>
+                {{/leadtype}}
+            </select>
+        </div>
+    </div>
+</script>
+<%={{ }}=%>

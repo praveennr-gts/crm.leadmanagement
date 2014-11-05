@@ -1,0 +1,572 @@
+define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart", "modals/calendar-manager", "modals/deal-manager", "modals/contact-manager", "backbone"], function (Mustache, UIManager, api, mobile, config, leadchart, calendarManager, dealManager, contactManager) {
+    return Backbone.View.extend({
+        el: "#mainContentView",
+
+        initialize: function (options) {
+            api.setViewCache("contactContext", null);
+            api.setViewCache("leadContext", null);
+            api.setViewCache("idLead", options.id);
+            //this.initLeadAction();
+            //TODO: move to dealmanager 
+            api.setViewCache("loaded", false);
+            this.render(options);
+
+        },
+
+        render: function (options) {
+            if (options.isMobile) {
+                this.renderMobile(options);
+            }
+            else {
+                this.renderBrowser(options);
+            }
+
+            return this;
+        },
+
+        renderBrowser: function (options) {
+            this.$el.html(UIManager.getTemplate({ template: "bhsdetail", data: options }));
+            if (options.UserDetail.UserType == "Agent") $(".activity[data-type='1']").hide();
+            UIManager.formatView(this);
+            this.loadLeadData();
+
+            $("body").on("click", ".arrow", function () {
+                if ($(this).hasClass("arrow-down")) {
+                    $(this).removeClass("arrow-down").addClass("arrow-up");
+                    $("#extraInfo").show();
+                } else {
+                    $(this).removeClass("arrow-up").addClass("arrow-down");
+                    $("#extraInfo").hide();
+                }
+            });
+        },
+
+        renderMobile: function (options) {
+        },
+
+
+        events: {
+            "click #toolBar #btn_edit": "processLead",
+            "click #toolBar .activity": "processActivity",
+            "click .navLink": "onNavLink",
+            "click #btn_addContact": "addToContacts",
+            "click #btn_call": "makeCall",
+            "click #btn_delete": "deleteLead",
+            "click .listing-picker": "showListingPicker",
+            "click #showall": "toggleShowAll",
+            "click .btn_detailCampaign": "navigateToCampaignDetail",
+            "click #btn_drip": "dripEmailWizzard",
+            "click #btn_toCustomer": "convertToCustomer",
+            "click .extra-info": "navigageToContactDetail",
+            "click #btn_addEvent": "addEvent",
+            "click .edit-event": "editEvent",
+            "click #btn_edit_contact, .toContactDetail": "editContact",
+            "click #btn_add_contact": "addContact",
+            "click #btn_addDeal": "addDeal"
+        },
+
+        addContact: function (e) {
+            var loadLeadData = this.loadLeadData;
+            contactManager.showAddContactEditor({ idParentContact: $(e.currentTarget).data("id") }, loadLeadData);
+        },
+
+        editContact: function (e) {
+            var loadLeadData = $.proxy(this.loadLeadData, this);
+            var callback = function () {
+                $(".arrow").removeClass("arrow-up").addClass("arrow-down");
+                $("#extraInfo").hide();
+                loadLeadData();
+            };
+            contactManager.showEditContactEditor($(e.currentTarget).data("id"), callback);
+
+        },
+
+        convertToCustomer: function () {
+            //we will update the lead status to convert to customer
+            //and redirect to customer detail page
+            var idLead = api.getViewCache("idLead");
+            var status = getValueByKey(api.getLeadStatus(2), "Active Customer");
+            var name = api.getViewCache("leadContext").Name;
+            var email = api.getViewCache("leadContext").Email;
+            var phone = api.getViewCache("leadContext").Phone;
+
+            modal = UIManager.loadModal('modal-convert-customer', { "title": "Convert To Customer" }, {}, function (formData, modalComplete) {
+                api.convertToCustomer(idLead, formData, function (result) {
+                    modalComplete(result);
+                    if (result.Status) {
+                        setTimeout(function () { UIManager.navigateTo("customerdetail", { id: idLead }); }, 500);
+                    }
+                });
+            });
+            modal.modal("show");
+        },
+
+        dripEmailWizzard: function () {
+            require(["modals/drip-email-new"], function (dripEmail) {
+                if (!this.wizardDripEmail)
+                    this.wizardDripEmail = new dripEmail(
+                                                { recipientType: "contact",
+                                                    childcontacts: (config.allowChildContactsPerAccount) ? api.getViewCache("leadContext").ChildContacts : [],
+                                                    recipient: api.getViewCache("leadContext").IdContact,
+                                                    type: EmailTemplateTypeEnum.CUSTOMIZED,
+                                                    comments: ""
+                                                });
+
+
+                this.wizardDripEmail.showWizard({ callback: this.loadLeadData }, $("#btn_drip > span"), $("<span/>").append("<i class='icon-spinner icon-spin'></i>"));
+            });
+        },
+
+        navigateToCampaignDetail: function (e) {
+            var idCampaign = $(e.currentTarget).data("id");
+            UIManager.navigateTo("CampaignDetail", { id: idCampaign });
+        },
+
+        navigageToContactDetail: function (e) {
+            var idContact = $(e.currentTarget).data("id");
+            UIManager.navigateTo("ContactDetail", { id: idContact });
+        },
+
+        toggleShowAll: function (e) {
+            var ele = $(e.currentTarget);
+            if (ele.data("action") == "show") {
+                //show all the records
+                $("#activityHistory table").find('tr.datarow').show();
+                ele.html("Hide <i class='icon-sort-up'></i>");
+                ele.data("action", "hide");
+            } else {
+                $("#activityHistory table").find('tr.datarow:gt(10)').hide();
+                ele.html("Show All <i class='icon-sort-down'></i>");
+                ele.data("action", "show");
+            }
+        },
+
+        makeCall: function () {
+            var phone = api.getViewCache("leadContext").Phone;
+            var idLead = api.getViewCache("idLead");
+            var idAgent = api.getViewCache("leadContext").IdAgent;
+            var me = this;
+
+            api.logCall(idLead, idAgent, function (result) {
+                UIManager.promptResult(result, "Add Acctivity", function (result) { me.loadLeadData(); });
+            });
+
+            mobile.makeCall(phone);
+        },
+
+        deleteLead: function () {
+            modal = UIManager.loadModal('modal-delete-lead', { "title": "Delete Lead", idcontact: api.getViewCache("leadContext").IdContact }, {},
+                function (formData, modalComplete) {
+                    api.deleteLead($.extend({}, formData, { idlead: api.getViewCache("idLead") }), function (result) {
+                        modalComplete(result);
+                        if (result.Status) {
+                            //TODO: is it ok to use setTimeout in the view?
+                            setTimeout(function () { UIManager.navigateTo("leadmanager"); }, 500);
+                        }
+                    });
+                });
+            modal.modal("show");
+        },
+
+        loadLeadData: function () {
+            var idLead = api.getViewCache("idLead");
+            var bhsactivities = {};
+
+            $("#dataLead").html('<i class="icon-spinner icon-spin"></i>');
+
+            api.getLeadDetail(idLead, function (result) {
+                api.getContact({ idcontact: result.IdContact }, function (data) {
+                    //we keep the original data for lookup
+                    api.setViewCache("contactContext", data);
+                });
+
+                api.getBHSCustomer({ userID: result.IdUser, forcerefresh: true }, function (bhsresult) {
+                    bhsresult.forEach(function (ele, ind) {
+                        var section = ele.section.replace(/\s+/g, "");
+                        bhsactivities[section] = ele.listings;
+                        bhsactivities[section + "Count"] = ele.listings.length;
+                    });
+                    result = $.extend(result, bhsactivities);
+                    api.setViewCache("leadContext", result);
+                    //console.log(result);
+
+                    if (result.LeadStatus) {
+                        result.LeadStatus = getKeyByValue(api.getLeadStatus(), result.LeadStatus);
+                    }
+                    if (result.LeadType) {
+                        result.LeadType = getKeyByValue(api.getLeadType(), result.LeadType);
+                    }
+                    var regexPhoneUsa = /^\(?([0-9]{3})\)?[-. ]?([0-9]{3})[-. ]?([0-9]{4})$/;
+                    if (result.Phone) {
+                        if (regexPhoneUsa.test(result.Phone)) {
+                            result.PhoneDisplay = result.Phone.replace(regexPhoneUsa, "($1) $2-$3");
+                        } else
+                            result.PhoneDisplay = result.Phone;
+                    }
+                    var camp = [];
+                    if (result.Campaigns.length > 0) {
+                        $.each(result.Campaigns, function (ind, ele) {
+                            ele.Active = (ele.Active) ? 'Active' : 'Inactive';
+                            ele.Ratio = ((ele.EmailSentValidated / (ele.EmailSentValidated + ele.EmailSentPending)) * 100).toFixed();
+                            ele.EmailsSent = ele.EmailSentValidated + ele.EmailSentPending;
+                            ele.Frequency = getValueByKey([{ Key: 0, Value: "Daily" }, { Key: 1, Value: "Weekly" }, { Key: 2, Value: "Monthly"}], ele.Frequency);
+                            camp.push(ele);
+                        });
+                    }
+                    result.Campaigns = camp;
+                    result.LeadCampaignCount = camp.length;
+                    result.ActivityCount = result.Activities.length;
+
+                    result.ActivitiesFiltered = result.Activities.filter(function (item) {
+                        return item.Type != ActivityTypeEnum.STATUSCHANGED;
+                    });
+                    result.ContactsCount = result.ChildContacts.length;
+                    result.ChildContacts.map(function (i, el) {
+                        if (el.Phone) {
+                            if (regexPhoneUsa.test(el.Phone)) {
+                                el.Phone = el.Phone.replace(regexPhoneUsa, "($1) $2-$3");
+                            }
+                        }
+                        return el;
+                    });
+
+                    result.CalendarEventsCount = result.CalendarEvents.length;
+                    result.showCalendarEvents = config.enableGTS;
+
+                    if (result) {
+                        result = $.extend({}, result, config, {
+                            wrapped: function () {
+                                return function (text, render) {
+                                    var text = render(text);
+                                    if (text === "") return text;
+                                    var comments = text.split("--");
+                                    if (comments.length > 1) {
+                                        var rendered = '';
+                                        comments.forEach(function (v, i, arr) {
+                                            v = v.split(":");
+                                            if (i == (arr.length - 1)) rendered += ($.trim(v[0]) + ":<span class='space'>" + $.trim(v[1]) + "</span>");
+                                            else rendered += ($.trim(v[0]) + ":<span class='space'>" + $.trim(v[1]) + "</span><br />");
+                                        });
+                                        return rendered;
+                                    } else return text;
+                                };
+                            },
+                            displayEventStatus: function () {
+                                return function (text, render) {
+                                    var status = render(text);
+                                    if (status == 10) return "Scheduled";
+                                    if (status == 100) return "Completed";
+                                };
+                            }
+                        });
+
+                        //console.log(result);
+                        //ExtraInfo for phone, address and email is having different structure - so, not all have the same structure...
+                        var extraInfo = [];
+                        try {
+                            if (result.ExtraInfo)
+                                extraInfo = JSON.parse(result.ExtraInfo);
+                        } catch (err) {
+                            // potential ExtraInfo serialization bug
+                            // ignore all Extrainfo.
+                        }
+                        try {
+                            $.each(extraInfo, function (ind, control) {
+                                switch (control.control) {
+                                    case "phone":
+                                        {
+                                            result.ExtraInfoPhones = $.grep(extraInfo, function (o) {
+                                                return o.control == "phone";
+                                            });
+                                            $.each(result.ExtraInfoPhones, function (i, ele) {
+                                                ele.ptDisplay = function () {
+                                                    return function (val, render) {
+                                                        switch (render(val)) {
+                                                            case "0":
+                                                                {
+                                                                    return "Mobile Phone";
+                                                                }
+                                                            case "1":
+                                                                {
+                                                                    return "Home Phone";
+                                                                }
+                                                            case "2":
+                                                                {
+                                                                    return "Work Phone";
+                                                                }
+
+                                                        }
+                                                    };
+                                                };
+                                            });
+                                        }
+                                    case "address":
+                                        {
+                                            //TODO: add function to render the address nicely 
+                                            //if some of the address values are missed 
+                                            result.ExtraInfoAddresses = $.grep(extraInfo, function (o) {
+                                                return o.control == "address";
+                                            });
+
+                                            $.each(result.ExtraInfoAddresses, function (i, ele) {
+                                                ele.displayAddress = "";
+                                                var temp = [];
+                                                temp.push(ele.address1);
+                                                temp.push(ele.address2);
+                                                temp.push(ele.city);
+                                                temp.push((ele.state + " " + ele.zip).trim());
+                                                temp.push(ele.country);
+                                                //remove empty or undefined
+                                                temp = temp.filter(function (e) {
+                                                    return e;
+                                                });
+                                                ele.displayAddress = temp.join(", ");
+                                            });
+                                            break;
+                                        }
+                                    case "email":
+                                        {
+                                            result.ExtraInfoEmails = $.grep(extraInfo, function (o) {
+                                                return o.control == "email";
+                                            });
+
+                                            break;
+                                        }
+                                    case "other":
+                                        {
+                                            if (config.enableGTS) {
+                                                if (control.othername.toLowerCase() == "url") {
+                                                    result.URL = control.othervalue;
+                                                } else if (control.othername.toLowerCase() == "location") {
+                                                    result.Location = control.othervalue;
+                                                } else {
+                                                    result.ExtraInfoOther = $.grep(extraInfo, function (o) {
+                                                        return o.control == "other";
+                                                    });
+                                                }
+                                            } else {
+                                                result.ExtraInfoOther = $.grep(extraInfo, function (o) {
+                                                    return o.control == "other";
+                                                });
+                                            }
+                                            break;
+                                        }
+                                    default:
+                                        {
+                                            //add here user created extra info
+                                            break;
+                                        }
+                                }
+                            });
+                            //console.log(result.URL);
+                            //console.log(result.Location);
+                            //console.log(result.ExtraInfoOther);
+                        } catch (e) {
+                            console.log(e);
+                            console.log(extraInfo);
+                        }
+
+                        var leadhtml = UIManager.getTemplate({ path: "misc/", template: "bhslead", data: $.extend(result, { enableGTS: config.enableGTS }) });
+                        $("#dataLead").html(leadhtml).find(".tip").tooltip();
+
+                        /* draw lead activity chart */
+                        var leadChart = new leadchart(result, "#leadChart");
+                        leadChart.drawChart();
+
+                        $(".iButton-icons").iButton({
+                            labelOn: "<i class='icon-table'></i>",
+                            labelOff: "<i class='icon-bar-chart'></i>",
+                            handleWidth: 30,
+                            change: function ($input) {
+                                var checked = $input.is(":checked") ? true : false;
+                                if (checked) {
+                                    $("#activityHistory").show();
+                                    $("#leadChart").hide();
+                                }
+                                else {
+                                    $("#activityHistory").hide();
+                                    $("#leadChart").show();
+                                    leadChart.drawChart();
+                                }
+                            }
+                        });
+
+                        if (result.Activities.length <= 10) {
+                            $("#showall").closest("tr").hide();
+                            $(".iButton-icons").iButton("toggle");
+                            $("#activityHistory").show();
+                            $("#leadChart").hide();
+                        }
+
+                        $("#activityHistory table").find('tr.datarow:gt(10)').hide();
+                        //$("#leadCampaigns table").find(".tip").tooltip("destroy").tooltip();
+
+                    }
+                    else {
+                        $("#dataLead").html("Invalid Lead");
+                    }
+
+                });
+            });
+        },
+
+        processLead: function () {
+            var name = api.getViewCache("leadContext").Name;
+            var email = api.getViewCache("leadContext").Email;
+            var phone = api.getViewCache("leadContext").Phone;
+            var lastActive = api.getViewCache("leadContext").LastActive;
+            var leadStatus = getValueByKey(api.getLeadStatus(), api.getViewCache("leadContext").LeadStatus);
+            var leadType = getValueByKey(api.getLeadType(), api.getViewCache("leadContext").LeadType);
+
+            loadLeadData = $.proxy(this.loadLeadData, this);
+            var modal = UIManager.loadModal(
+                    'modal-lead',
+                    { "title": "Edit Details", "leadstatus": api.getLeadStatus(), "leadtype": api.getLeadType(), showAgents: null },
+                    { idagent: "", "Name": name, "Email": email, "Phone": phone, "Comments": "", "LastActive": lastActive, "LeadStatus": leadStatus, "LeadType": leadType },
+                    function (formData, modalComplete) {
+                        api.updateLead(api.getViewCache("idLead"), formData, function (result) {
+                            modalComplete(result);
+                            loadLeadData();
+                        });
+                    },
+                    true
+            );
+            modal.modal("show");
+
+
+        },
+
+        addToContacts: function () {
+            //TODO:Ask Brian about btn-submit and modal.load
+            var modal = UIManager.loadModal('modal-add-contact', { "title": "Add To PhoneBook",
+                "name": api.getViewCache("leadContext").Name,
+                "phone": api.getViewCache("leadContext").Phone,
+                "email": api.getViewCache("leadContext").Email
+            }, {}, null);
+            //if (!modal.loaded) {
+            modal.on("click.modalManager", ".btn-submit", function () {
+                modal.modal('hide');
+                mobile.addToContact(params);
+            });
+            //}
+            modal.modal("show");
+
+        },
+
+        processActivity: function (e) {
+            var context = {};
+            var modal = null;
+            var activitytype = $(e.currentTarget).closest(".activity").data("type");
+            var idLead = api.getViewCache("idLead");
+            var idAgent = api.getViewCache("leadContext").IdAgent;
+            loadLeadData = $.proxy(this.loadLeadData, this);
+
+            switch (activitytype) {
+                case ActivityTypeEnum.REASSIGNLEAD:
+                    api.getAgents(function (result) {
+                        modal = UIManager.loadModal('modal-reassign',
+                            { "title": "Reassign Leads", "agents": result },
+                            { "idagent": idAgent, Comments: "" }, function (formData, modalComplete) {
+                                api.reassignLead(idLead, formData, function (result) {
+                                    modalComplete(result);
+                                    loadLeadData();
+                                });
+                            });
+                        modal.modal("show");
+                    });
+                    break;
+                case ActivityTypeEnum.ADDNOTE:
+                    context = { title: 'Add Notes', commentsLabel: "Notes", showActivityTypeDropdown: false };
+                    break;
+                default:
+                    context = { title: 'Add Activity',
+                        commentsLabel: "Comments",
+                        showActivityTypeDropdown: { ActivityTypeList: api.getActivityType().filter(function (activity) {
+                            return (activity.Value != ActivityTypeEnum.REASSIGNLEAD &&
+                                    activity.Value != ActivityTypeEnum.ADDNOTE &&
+                                    activity.Value != ActivityTypeEnum.STATUSCHANGED &&
+                                    activity.Value < 1000);
+                        })
+                        }
+                    };
+
+                    if (api.getViewCache("leadContext").ChildContacts.length > 0) {
+                        context = $.extend(context, { childContacts: api.getViewCache("leadContext").ChildContacts, showChildContacts: config.enableGTS });
+                    }
+                    break;
+            }
+
+            if (activitytype != ActivityTypeEnum.REASSIGNLEAD) {
+
+                modal = UIManager.loadModal(
+                    'modal-activity',
+                    context,
+                    { "activitytype": activitytype },
+                    function (formData, modalComplete) {
+                        api.addLeadActivity(idLead, idAgent, formData, function (result) {
+                            modalComplete(result);
+                            loadLeadData();
+                        });
+                    }, true);
+
+                modal.modal("show");
+            }
+
+
+        },
+
+        onNavLink: function (e) {
+            var view = $(e.currentTarget).data("ref");
+            UIManager.navigateTo(view);
+        },
+
+        addEvent: function () {
+            calendarManager.addEvent(
+                $.proxy(this.loadLeadData, this),
+                { idLead: api.getViewCache("idLead"), "leadName": api.getViewCache("leadContext").Name }
+            );
+
+        },
+
+        editEvent: function (e) {
+            var idevent = $(e.currentTarget).closest(".datarow").data("id");
+            var event = api.getViewCache("leadContext").CalendarEvents.filter(function (ele) { return ele.IdCalendarEvent == idevent });
+            //console.log(event[0]);
+            var title = event[0].Title;
+            var status = event[0].IdEventStatus;
+            var description = event[0].Description;
+            var idlead = event[0].IdLead;
+            var isprivate = event[0].IsPrivate;
+            var isallday = event[0].IsAllDay;
+            var date = event[0].StartDate.split(" ")[0];
+            var starttime = calendarManager.formatTime(event[0].StartDate);
+            var endtime = calendarManager.formatTime(event[0].EndDate);
+            //console.log(date + ", " + starttime + ", " + endtime);
+
+            var loadLeadData = $.proxy(this.loadLeadData, this);
+
+            var modalOptions = {
+                "title": "Edit/Delete Event",
+                "eventTitle": title,
+                "description": description,
+                "date": date, "idLead": idlead,
+                "isPrivate": isprivate,
+                "startTime": starttime,
+                "endTime": endtime,
+                "status": status,
+                "isallday": isallday,
+                "idevent": idevent,
+                "leadName": api.getViewCache("leadContext").Name,
+                "idLead": idlead
+            };
+
+            var modal = calendarManager.editEvent(event, modalOptions, loadLeadData);
+        },
+
+        addDeal: function () {
+            //let's add lead - no need to load all the leads
+            dealManager.addDeal({ idlead: api.getViewCache("idLead"), leadName: api.getViewCache("leadContext").Name });
+        }
+
+    });
+});
