@@ -87,12 +87,12 @@
                 oTable.column(0).search(this.value).draw();
             });
 
-            console.log(api.getUserType());
+            /*console.log(api.getUserType());
             if (api.getUserType() == "Agent") {
 
                 //hide action column
                 oTable.column(6).visible(false);
-            }
+            }*/
         },
         addDeal: function () {
             dealManager.addDeal({}, function (data) {

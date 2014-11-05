@@ -41,13 +41,13 @@
     <div class="row">
         <div id="toolBar" class="col-md-9 action-nav-normal action-nav-line">
             <div class="row action-nav-row">
-                {{#showEdit}}
                 <div class="col-sm-3 action-nav-button">
                     <a href="javascript:void(0);" id="btn_editDeal">                      
                         <span>Edit Deal</span>
                     </a>
                     <span class="triangle-button blue"><i class="icon-edit"></i></span>
-                </div>                
+                </div>  
+				{{#showEdit}}              
                 <div class="col-sm-3 action-nav-button">
                     <a href="javascript:void(0);" id="btn_editCommission">                      
                         <span>Edit Commission</span>
