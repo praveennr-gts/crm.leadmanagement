@@ -31,7 +31,6 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
         },
 
         renderBrowser: function (options) {
-
             var showLeadRouting = !config.enableGTS && api.getUserType() == "Broker";
             var showAllPortfolioUsers = !config.enableGTS && api.getUserType() == "Broker";
 

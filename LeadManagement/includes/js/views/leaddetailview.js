@@ -26,7 +26,10 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
 
         renderBrowser: function (options) {
             this.$el.html(UIManager.getTemplate({ template: "leaddetail", data: options }));
-            if (options.UserDetail.UserType == "Agent") $(".activity[data-type='1']").hide();
+            if (options.UserDetail.UserType == "Agent") {
+                $(".activity[data-type='1']").hide();
+                $("#btn_delete").hide();
+            }
             UIManager.formatView(this);
             this.loadLeadData();
 
@@ -43,7 +46,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
 
         renderMobile: function (options) {
             this.$el.html(UIManager.getTemplate({ template: "leaddetail", data: options }));
-            //if (options.UserDetail.UserType == "Agent") $(".activity[data-type='1']").hide();
+            if (options.UserDetail.UserType == "Agent") $("#btn_delete").hide();
             UIManager.formatView(this);
             this.loadLeadData();
 
@@ -117,7 +120,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
         },
 
         dripEmailWizzard: function () {
-            require(["modals/drip-email-new"], function(dripEmail) {
+            require(["modals/drip-email-new"], function (dripEmail) {
                 if (!this.wizardDripEmail)
                     this.wizardDripEmail = new dripEmail(
                                                 { recipientType: "contact",
