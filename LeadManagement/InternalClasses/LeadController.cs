@@ -433,7 +433,7 @@ namespace Gabriels.CRM.LeadManagement
            try
            {
                DataSet leadRouting = DbHelperSQL.RunProcedure("usp_CRM_GetLeadRoutingConfiguration", parameters, "LeadRouting");
-               if (leadRouting != null)
+               if (leadRouting != null && leadRouting.Tables[0].Rows.Count > 0)
                {
                   lrouting =  new LeadRouting(leadRouting.Tables[0].Rows[0]);
                }
