@@ -49,15 +49,17 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
                 "dom": "<\"table-header\">t<\"table-footer\"ip>",
                 "ajax": function (data, callback) {
                     api.getLeads({ forcerefresh: true }, function (result) {
-                        //                        var mergedResult = result.map(function (ele, ind) {
-                        //                            api.getBHSCustomer({ userID: ele.IdUser, forcerefresh: true }, function (bhsresult) {
-                        //                                ele.ListingAcitivity = bhsresult;
-                        //                            });
-                        //                            return ele;
-                        //                        });
-                        //console.log(mergedResult);
-                        //callback({ "data": mergedResult });
-                        callback({ "data": result });
+                        api.getBHSCustomerCounts({ forcerefresh: true }, function (bhsresult) {
+                            bhsresult.forEach(function (ele, ind) {
+                                for (var i = 0; i < result.length; i++) {
+                                    if (ele.customerId == result[i].IdUser) {
+                                        result[i] = $.extend({}, result[i], ele);
+                                    }
+                                }
+                            });
+                            //console.log(result);
+                            callback({ "data": result });
+                        });
                     });
                 },
                 "deferRender": true,
@@ -74,7 +76,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
                     { "orderable": false, "targets": [1, 5, 6] },
                     { "className": "center", "targets": [2, 5, 6] }
                 ],
-                "rowCallback": function (nRow, aData) {                   
+                "rowCallback": function (nRow, aData) {
                     $('td:eq(0)', nRow).html('<a class="btn-lead-detail" data-id="' + aData.IdLead + '">' + aData.Name + '</a>' + (aData.IsRegistered ? ' <icon class="icon-star"></icon>' : ''));
                     $('td:eq(1)', nRow).html(displayPhoneFormatter(aData.Phone));
 
@@ -82,20 +84,16 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
                     var actionhtml = UIManager.getTemplate({ path: "misc/", template: "action", data: actionContext });
 
                     if (!config.enableGTS) {
-                        $('td:eq(5)', nRow).html('<i class="icon-spinner icon-spin"></i>');
-                        $('td:eq(6)', nRow).html(actionhtml);
-
-                        api.getBHSCustomer({ userID: aData.IdUser, forcerefresh: true }, function (bhsresult) {
-                            var infoContext = {};
-                            bhsresult.forEach(function (ele, ind) {
-                                var section = ele.section.replace(/\s+/g, "");
-                                if (ele.listings.length > 0) infoContext[section] = ele.listings.length;
-                            });
-                            //console.log(infoContext);
-                            var infohtml = UIManager.getTemplate({ path: "misc/", template: "bhsportfolio", data: infoContext });
-
-                            $('td:eq(5)', nRow).html(infohtml).find('.tip').tooltip();
+                        var infoContext = {};
+                        ["newMatches", "agentPicks", "favorites", "rejected", "shown", "emailed"].forEach(function (ele, ind) {
+                            if (aData[ele] !== 0) {
+                                infoContext[ele] = aData[ele];
+                            }
                         });
+                        //console.log(infoContext);
+                        var infohtml = UIManager.getTemplate({ path: "misc/", template: "bhsportfolio", data: infoContext });
+                        $('td:eq(5)', nRow).html(infohtml).find('.tip').tooltip();
+                        $('td:eq(6)', nRow).html(actionhtml);
                     } else {
                         $('td:eq(5)', nRow).html(actionhtml);
                         $('td:eq(6)', nRow).remove();

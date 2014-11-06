@@ -418,10 +418,29 @@ define(['config'], function (config) {
             });
         }
     };
+
+    api.getBHSCustomerCounts = function (formData, callback) {
+        var refresh = (typeof formData.forcerefresh === "underfined") ? false : formData.forcerefresh;
+        if (api.getViewCache("bhscustomercounts") && !refresh) {
+            callback(api.getViewCache("bhscustomercounts"));
+        } else {
+            $.ajax({
+                async: false,
+                url: "http://rpred1.airpear.net/RealPlusPro/listingActivity/customerCounts?agentID=8121",
+                type: "GET",
+                dataType: "jsonp",
+                cache: false,
+            }).success(function (result) {
+                api.setViewCache("bhscustomercounts", result);
+                callback(result);
+            });
+        }
+    };
+
     api.getBHSCustomer = function (formData, callback) {
         var refresh = (typeof formData.forcerefresh === "underfined") ? false : formData.forcerefresh;
-        if (api.getViewCache("bhscustomers" + formData.userID) && !refresh) {
-            callback(api.getViewCache("bhscustomers") + formData.userID);
+        if (api.getViewCache("bhscustomer" + formData.userID) && !refresh) {
+            callback(api.getViewCache("bhscustomer" + formData.userID));
         } else {
             $.ajax({
                 async: false,
@@ -430,7 +449,7 @@ define(['config'], function (config) {
                 dataType: "jsonp",
                 cache: false,
             }).success(function (result) {
-                api.setViewCache("bhscustomers" + formData.userID, result);
+                api.setViewCache("bhscustomer" + formData.userID, result);
                 callback(result);
             });
         }

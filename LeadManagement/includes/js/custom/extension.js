@@ -113,7 +113,7 @@ function getShortTimeString(date) {
 function getTodayDate(format) {
     return getShortDateString(new Date(), format);
 };
-function getCurrentTime  () {
+function getCurrentTime() {
     return getShortTimeString(new Date());
 };
 
@@ -125,6 +125,7 @@ function nFormatter(num) {
     if (num >= 1000) return "$" + (num / 1000).toFixed(1) + 'K';
     return "$" + num;
 };
+
 function formatMoney(n, c, d, t, prefix) {
     //n - the number to format
     //c - number of decimal points

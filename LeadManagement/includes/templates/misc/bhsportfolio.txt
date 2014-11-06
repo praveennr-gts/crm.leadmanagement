@@ -1,51 +1,45 @@
 ﻿<ul class="action-nav-normal">
-	{{#NewMatchesforCustomer}}
+	{{#newMatches}}
     <li class="action-nav-button">
-        <a class="tip" title="{{NewMatchesforCustomer}} New Matches for Customer">
+        <a class="tip" title="{{newMatches}} New Matches for Customer">
             <i class="icon-flag blue"></i>
         </a>
-        <!--<span class="label">{{NewMatchesforCustomer}}</span>-->
     </li>
-	{{/NewMatchesforCustomer}}
-	{{#AgentPicks}}
+	{{/newMatches}}
+	{{#agentPicks}}
     <li class="action-nav-button">
-        <a class="tip" title="{{AgentPicks}} Agent Picks">
+        <a class="tip" title="{{agentPicks}} Agent Picks">
             <i class="icon-shopping-cart blue"></i>
         </a>
-        <!--<span class="label">{{AgentPicks}}</span>-->
     </li>
-	{{/AgentPicks}}
-	{{#CustomerFavorites}}
+	{{/agentPicks}}
+	{{#favorites}}
     <li class="action-nav-button">
-        <a class="tip" title="{{CustomerFavorites}} Customer Favorites">
+        <a class="tip" title="{{favorites}} Customer Favorites">
             <i class="icon-thumbs-up blue"></i>
         </a>
-        <!--<span class="label">{{CustomerFavorites}}</span>-->
     </li>
-	{{/CustomerFavorites}}
-	{{#RejectedbyCustomer}}
+	{{/favorites}}
+	{{#rejected}}
     <li class="action-nav-button">
-        <a class="tip" title="{{RejectedbyCustomer}} Rejected by Customer">
+        <a class="tip" title="{{rejected}} Rejected by Customer">
             <i class="icon-thumbs-down blue"></i>
         </a>
-        <!--<span class="label">{{RejectedbyCustomer}}</span>-->
     </li>
-	{{/RejectedbyCustomer}}
-	{{#ShowntoCustomer}}
+	{{/rejected}}
+	{{#shown}}
     <li class="action-nav-button">
-        <a class="tip" title="{{ShowntoCustomer}} Shown to Customer">
+        <a class="tip" title="{{shown}} Shown to Customer">
             <i class="icon-eye-open blue"></i>
         </a>
-        <!--<span class="label">{{ShowntoCustomer}}</span>-->
     </li>
-	{{/ShowntoCustomer}}
-	{{#EmailedtoCustomer}}
+	{{/shown}}
+	{{#emailed}}
     <li class="action-nav-button">
-        <a class="tip" title="{{EmailedtoCustomer}} Emailed to Customer">
+        <a class="tip" title="{{emailed}} Emailed to Customer">
             <i class="icon-envelope-alt blue"></i>
         </a>
-        <!--<span class="label">{{EmailedtoCustomer}}</span>-->
     </li>
-	{{/EmailedtoCustomer}}
+	{{/emailed}}
 </ul>
 

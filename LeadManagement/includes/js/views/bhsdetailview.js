@@ -183,7 +183,11 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
                 api.getBHSCustomer({ userID: result.IdUser, forcerefresh: true }, function (bhsresult) {
                     bhsresult.forEach(function (ele, ind) {
                         var section = ele.section.replace(/\s+/g, "");
-                        bhsactivities[section] = ele.listings;
+                        var listings = ele.listings.map(function (ele, ind) {
+                            ele.price = formatMoney(ele.price, 0, "");
+                            return ele;
+                        });
+                        bhsactivities[section] = listings;
                         bhsactivities[section + "Count"] = ele.listings.length;
                     });
                     result = $.extend(result, bhsactivities);
