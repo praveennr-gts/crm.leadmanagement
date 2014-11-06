@@ -23,7 +23,8 @@ namespace Gabriels.CRM.LeadManagement
         string FacebookUrl { get; }
         string TwitterUrl { get; }
         string LinkedInUrl { get;  }
-        
+        string FileServiceUrl { get; }
+
         Website Website { get; }
 
 
@@ -85,8 +86,6 @@ namespace Gabriels.CRM.LeadManagement
         List<Showing> GetShowings(string IdListing);
 
         List<UploadedProtectedFile> GetProtectedFiles(string IdSource, int IdFileType);
-        List<KeyValuePair<string, string>> GetConfigurationServiceUrls();
-
         List<UploadedFile> GetFiles(int IdFileType);
 
         //List<KeyValuePair<string, int>> GetReports();

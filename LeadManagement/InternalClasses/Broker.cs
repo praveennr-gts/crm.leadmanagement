@@ -32,8 +32,8 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region Constructor
-        public Broker(int IdAccountGroup, int IdAccount, string UserEmail, string Token, string UserFacebookUrl, string UserTwitterUrl, string UserLinkedInUrl, Website Website,RecordType RecordType, string FeatureConfiguration, string GoogleSyncConfiguration, bool GoogleSyncEnabled)
-            : base(IdAccountGroup, IdAccount.ToString(), IdAccount, UserEmail, Token, UserFacebookUrl, UserTwitterUrl, UserLinkedInUrl, Website, RecordType, FeatureConfiguration, GoogleSyncConfiguration, GoogleSyncEnabled)
+        public Broker(int IdAccountGroup, int IdAccount, string UserEmail, string Token, string UserFacebookUrl, string UserTwitterUrl, string UserLinkedInUrl, Website Website, RecordType RecordType, string FileServiceUrl, string FeatureConfiguration, string GoogleSyncConfiguration, bool GoogleSyncEnabled)
+            : base(IdAccountGroup, IdAccount.ToString(), IdAccount, UserEmail, Token, UserFacebookUrl, UserTwitterUrl, UserLinkedInUrl, Website, RecordType, FileServiceUrl, FeatureConfiguration, GoogleSyncConfiguration, GoogleSyncEnabled)
         {
         }
         #endregion

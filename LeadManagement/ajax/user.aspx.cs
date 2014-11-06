@@ -66,8 +66,7 @@ namespace LeadManagement.Includes.ajax
                     {
                         //TODO: once we need more broad usage we can change the name as well as what we return
                         //TODO: right now we are using it only in upload-protected-manager and upload-manager module only 
-                        List<KeyValuePair<string, string>> configurationServiceUrls = curLoginUser.GetConfigurationServiceUrls();
-                        string fileServiceUrl = configurationServiceUrls.First(Kvp => Kvp.Key == "FileServiceUrl").Value;
+                        string fileServiceUrl = curLoginUser.FileServiceUrl;
                         var uploadsettings =
                             new
                             {

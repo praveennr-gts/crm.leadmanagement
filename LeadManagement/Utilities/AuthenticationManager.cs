@@ -27,28 +27,18 @@ namespace Gabriels.CRM.LeadManagement
         public static ILoginUser SetLoginUser(ActionParams ActionParameters, string AuthenticationToken = null)
         {
             ILoginUser user = null;
-
-            SqlParameter[] parameters;
-            if(AuthenticationToken==null )
-            {
-                string email = ActionParameters.GetString("email").ToLower().Trim();
-                string password = ActionParameters.GetString("password") == null ? null : ActionParameters.GetString("password").Trim();
-                parameters = new SqlParameter[]
+            string emailUser = ActionParameters.GetString("email") == null
+                        ? null
+                        : ActionParameters.GetString("email").ToLower().Trim();
+            string password = ActionParameters.GetString("password") == null ? null : ActionParameters.GetString("password").Trim();
+            string hashedPwd = password==null?null:GenerateMD5Hash(password);
+            
+            SqlParameter[] parameters = new SqlParameter[]
                                            {
-                                               new SqlParameter("@Email", email),
-                                               new SqlParameter("@Password", GenerateMD5Hash(password)),
-                                               new SqlParameter("@AuthenticationToken", null),                   
-                                           };
-            }
-            else
-            {
-               parameters = new SqlParameter[]
-                                           {
-                                               new SqlParameter("@Email", null),
-                                               new SqlParameter("@Password", null),
+                                               new SqlParameter("@Email", emailUser),
+                                               new SqlParameter("@Password", hashedPwd),
                                                new SqlParameter("@AuthenticationToken", AuthenticationToken),                   
-                                           };
-            }
+                                           }; 
             
             try
             {
@@ -68,6 +58,7 @@ namespace Gabriels.CRM.LeadManagement
                         string twitterUrl = Convert.ToString(record["TwitterUrl"]);
                         string linkedInUrl = Convert.ToString(record["LinkedInUrl"]);
                         string featureConfiguration = Convert.ToString(record["FeatureConfiguration"]);
+                        string fileServiceUrl = Convert.ToString(record["FileServiceUrl"]);
                         string token = Convert.ToString(record["AuthenticationToken"]);
                         string email = Convert.ToString(record["Email"]);
                         string googleSyncConfiguration = (record.Table.Columns.Contains("GoogleSyncConfiguration")) ? Convert.ToString(record["GoogleSyncConfiguration"]):"";
@@ -85,12 +76,12 @@ namespace Gabriels.CRM.LeadManagement
                                         user =
                                             (ILoginUser)
                                             new Broker(idAccountGroup, idAccount, email, token, facebookUrl,  twitterUrl,
-                                                       linkedInUrl, website, recordType, featureConfiguration, googleSyncConfiguration, googleSyncEnabled);
+                                                       linkedInUrl, website, recordType, fileServiceUrl, featureConfiguration, googleSyncConfiguration, googleSyncEnabled);
                                      break; 
                                     }
                                    
                                 case RecordType.Agent:
-                                    user = (ILoginUser)new Agent(idAccountGroup, idRecord, idAccount, token, email, facebookUrl, twitterUrl, linkedInUrl, website, featureConfiguration, googleSyncConfiguration, googleSyncEnabled);
+                                    user = (ILoginUser)new Agent(idAccountGroup, idRecord, idAccount, token, email, facebookUrl, twitterUrl, linkedInUrl, website, fileServiceUrl, featureConfiguration, googleSyncConfiguration, googleSyncEnabled);
                                     break;
                                
 
