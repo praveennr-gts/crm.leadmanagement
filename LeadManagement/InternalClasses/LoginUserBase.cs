@@ -28,6 +28,19 @@ namespace Gabriels.CRM.LeadManagement
             get { return _Configuration; }
         }
 
+        private GoogleSyncConfiguration _googleSyncConfiguration = new GoogleSyncConfiguration();
+        public GoogleSyncConfiguration GoogleSyncConfiguration
+        {
+            get { return _googleSyncConfiguration; }
+        }
+
+        private bool _googleSyncEnabled = false;
+        public bool GoogleSyncEnabled
+        {
+            get { return _googleSyncEnabled; }
+            set { _googleSyncEnabled = value; }
+        }
+
         public List<AgentInfo> Agents
         {
             get { return _Agents ?? (_Agents = GetAgents()); }
@@ -103,7 +116,19 @@ namespace Gabriels.CRM.LeadManagement
 
         #region Constructor
 
-        protected LoginUserBase(int IdAccountGroup, string IdUser, int IdAccount, string UserEmail,string Token, string UserFacebookUrl, string UserTwitterUrl, string UserLinkedInUrl, Website Website, RecordType RecordType, string Configuration = null)
+        protected LoginUserBase(int IdAccountGroup, 
+            string IdUser, 
+            int IdAccount, 
+            string UserEmail,
+            string Token, 
+            string UserFacebookUrl, 
+            string UserTwitterUrl, 
+            string UserLinkedInUrl, 
+            Website Website, 
+            RecordType RecordType, 
+            string Configuration = null, 
+            string GoogleConfiguration = null, 
+            bool GoogleSyncEnabled = false )
         {
             _Website = Website;
             _idAccount = IdAccount;
@@ -163,6 +188,28 @@ namespace Gabriels.CRM.LeadManagement
             TwitterUrl = UserTwitterUrl;
             LinkedInUrl = UserLinkedInUrl;
             _Configuration = new Configuration(Configuration);
+            _googleSyncEnabled = GoogleSyncEnabled;
+            if (_Configuration.GetBool("allowGoogleSync"))
+            {
+                try
+                {
+                    _googleSyncConfiguration =
+                        (GoogleSyncConfiguration)LeadManagementHelper.Deserialize(GoogleConfiguration,
+                                                                                   typeof(GoogleSyncConfiguration));
+                }
+                catch (Exception ex)
+                {
+                    _googleSyncConfiguration = null;
+                    ExceptionLogger.LogException(new CRMException(string.Format("LoginUserBase deserialization error {0}", GoogleConfiguration), ex));
+                }
+            }
+            else
+            {
+                _googleSyncConfiguration = null;
+            }
+            
+           
+           
             _renderContext = GetRenderContext();
         }
         #endregion

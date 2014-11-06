@@ -34,7 +34,8 @@ namespace LeadManagement.Includes.ajax
                                 Email = curLoginUser.Email,
                                 TwitterUrl = curLoginUser.TwitterUrl,
                                 FacebookUrl = curLoginUser.FacebookUrl,
-                                LinkedInUrl = curLoginUser.LinkedInUrl
+                                LinkedInUrl = curLoginUser.LinkedInUrl,
+                                GoogleSyncEnabled = curLoginUser.GoogleSyncEnabled
                             };
                         returnValue = LeadManagementHelper.Serialize(currUserDetailDataObject);
                         break;

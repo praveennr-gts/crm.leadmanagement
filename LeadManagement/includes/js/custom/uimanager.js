@@ -73,7 +73,6 @@
             });
 
         });
-
         $("#Profile").on("click", function () {
             api.getUserDetail(function (result) {
                 var modal = UIManager.loadModal(
@@ -88,13 +87,20 @@
                         api.updateProfile(formData, function (data) {
                             modalComplete(data);
                         });
-                    });
+                    }, true);
+
+                if (!modal.loaded) {
+                    modal.on("click", "#googleSync", function () {
+                        var consentWindow = window.open('/auth', 'AuthenticateGoogleSync', "width=600, height=600, scrollbars=no");
+                        modal.modal('hide');
+                    });                    
+                }
+
                 modal.modal("show");
             });
         });
 
-
-        api.startLeadNotifications(UIManager.setNotification);
+        if (!isMobile) api.startLeadNotifications(UIManager.setNotification);
 
         $("#Leads").on('click', function () {
             if (+($(".leads").find(".badge").text()) > 0) {

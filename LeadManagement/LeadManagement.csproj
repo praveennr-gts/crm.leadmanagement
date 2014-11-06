@@ -87,6 +87,7 @@
     <Content Include="ajax\stats.aspx" />
     <Content Include="ajax\subscribe.aspx" />
     <Content Include="ajax\templates.aspx" />
+    <Content Include="authenticate.aspx" />
     <Content Include="Billing\ajax\billing.aspx" />
     <Content Include="Billing\billingmanager.aspx" />
     <Content Include="Billing\css\custom.css" />
@@ -660,6 +661,10 @@
       <DependentUpon>templates.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
     </Compile>
+    <Compile Include="authenticate.aspx.cs">
+      <DependentUpon>authenticate.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
     <Compile Include="Base\BaseAjaxPage.cs">
       <SubType>ASPXCodeBehind</SubType>
     </Compile>
@@ -695,6 +700,7 @@
     <Compile Include="InternalClasses\Deal.cs" />
     <Compile Include="InternalClasses\DealController.cs" />
     <Compile Include="InternalClasses\FileController.cs" />
+    <Compile Include="InternalClasses\GoogleSync.cs" />
     <Compile Include="InternalClasses\GTSCustomerLaunchStatus.cs" />
     <Compile Include="InternalClasses\MyPortfolioUser.cs" />
     <Compile Include="InternalClasses\NotificationController.cs" />

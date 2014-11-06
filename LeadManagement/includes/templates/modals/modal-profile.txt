@@ -45,7 +45,20 @@
                          <div class="col-lg-6">
                             <label>LinkedInUrl</label>
                             <input type="text" placeholder="LinkedInUrl" value="{{LinkedInUrl}}" name="linkedinurl"  />
-                        </div>	
+                         </div>	                        
+						<div class="col-lg-6">
+							<label>Calendar Synchronization</label>
+						    <div >
+						        {{^GoogleSyncEnabled}}
+									<button class="btn btn-blue" id="googleSync"><i class="icon-google-plus"></i></button>
+						        {{/GoogleSyncEnabled}}								
+
+						        {{#GoogleSyncEnabled}}
+						        <span class="label label-green">G+ Synced</span>	
+						        {{/GoogleSyncEnabled}}
+																
+						    </div>    
+						</div>						
                     </div>
                 </form>
             </div>

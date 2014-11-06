@@ -29,6 +29,9 @@ namespace Gabriels.CRM.LeadManagement
 
         bool Exists();
         Configuration Configuration { get; }
+        GoogleSyncConfiguration GoogleSyncConfiguration { get; }
+        bool GoogleSyncEnabled { get; set; }
+
         Dictionary<string, object> RenderContext { get; }
         List<AgentInfo> Agents { get; }
         List<CSVAgentInfo> GetFitleredAgents(string Filters);

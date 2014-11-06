@@ -70,6 +70,8 @@ namespace Gabriels.CRM.LeadManagement
                         string featureConfiguration = Convert.ToString(record["FeatureConfiguration"]);
                         string token = Convert.ToString(record["AuthenticationToken"]);
                         string email = Convert.ToString(record["Email"]);
+                        string googleSyncConfiguration = (record.Table.Columns.Contains("GoogleSyncConfiguration")) ? Convert.ToString(record["GoogleSyncConfiguration"]):"";
+                        bool googleSyncEnabled = (record.Table.Columns.Contains("GoogleSyncEnabled")) && Convert.ToString(record["GoogleSyncEnabled"]) != "N";
                         Website website = LeadManagementHelper.GetAccountWebsite(idAccountGroup, idAccount);
                         if (website != null)
                         {
@@ -83,12 +85,12 @@ namespace Gabriels.CRM.LeadManagement
                                         user =
                                             (ILoginUser)
                                             new Broker(idAccountGroup, idAccount, email, token, facebookUrl,  twitterUrl,
-                                                       linkedInUrl, website, recordType, featureConfiguration);
+                                                       linkedInUrl, website, recordType, featureConfiguration, googleSyncConfiguration, googleSyncEnabled);
                                      break; 
                                     }
                                    
                                 case RecordType.Agent:
-                                    user = (ILoginUser)new Agent(idAccountGroup, idRecord, idAccount, token, email, facebookUrl, twitterUrl, linkedInUrl, website, featureConfiguration);
+                                    user = (ILoginUser)new Agent(idAccountGroup, idRecord, idAccount, token, email, facebookUrl, twitterUrl, linkedInUrl, website, featureConfiguration, googleSyncConfiguration, googleSyncEnabled);
                                     break;
                                
 
@@ -230,17 +232,38 @@ namespace Gabriels.CRM.LeadManagement
        
     }
 
-        public static DataRow UpdateAppUser(string Email, string Password, string FacebookUrl = null, string TwitterUrl = null, string LinkedInUrl = null)
+        public static DataRow UpdateAppUser(
+            string Email = null, 
+            string Password = null, 
+            string FacebookUrl = null, 
+            string TwitterUrl = null, 
+            string LinkedInUrl = null, 
+            string AuthenticationToken = null,
+            string GoogleSyncEnabled = null, 
+            string GoogleSyncAccessToken = null,
+            string GoogleSyncExpirationDate = null,
+            string GoogleSyncRefreshToken = null)
         {
 
             SqlParameter[] parameters = new SqlParameter[]
-                                           {
-                                               new SqlParameter("@Email", Email),
-                                               new SqlParameter("@Password", !string.IsNullOrEmpty(Password)?GenerateMD5Hash(Password):null),
-                                               new SqlParameter("@FacebookUrl", FacebookUrl ),
-                                               new SqlParameter("@TwitterUrl", TwitterUrl),
-                                               new SqlParameter("@LinkedInUrl", LinkedInUrl)
-                                           };
+                                            {
+                                                new SqlParameter("@Email", Email),
+                                                new SqlParameter("@Password",
+                                                                 !string.IsNullOrEmpty(Password)
+                                                                     ? GenerateMD5Hash(Password)
+                                                                     : null),
+                                                new SqlParameter("@FacebookUrl", FacebookUrl),
+                                                new SqlParameter("@TwitterUrl", TwitterUrl),
+                                                new SqlParameter("@LinkedInUrl", LinkedInUrl),
+                                                new SqlParameter("@AuthenticationToken", AuthenticationToken),
+                                                new SqlParameter("@GoogleSyncEnabled", GoogleSyncEnabled),
+                                                new SqlParameter("@GoogleSyncAccessToken", GoogleSyncAccessToken),
+                                                new SqlParameter("@GoogleSyncExpirationDate", GoogleSyncExpirationDate),
+                                                new SqlParameter("@GoogleSyncRefreshToken", GoogleSyncRefreshToken)
+                                                
+                                            };
+                                               
+	
             try
             {
 
@@ -262,7 +285,7 @@ namespace Gabriels.CRM.LeadManagement
             catch (Exception ex)
             {
 
-                ExceptionLogger.LogException(new CRMException(String.Format("DB Update AppUser {0} ", Email), ex));
+                ExceptionLogger.LogException(new CRMException(String.Format("DB Update AppUser User[{0}] AccessToken[{1}] Expires [{2}] Refresh[{3}] ", AuthenticationToken ?? "", GoogleSyncAccessToken?? "", GoogleSyncExpirationDate ?? "", GoogleSyncRefreshToken ?? ""), ex));
                 return null;
 
             }
