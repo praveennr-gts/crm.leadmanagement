@@ -152,12 +152,14 @@ define(['config'], function (config) {
         return host + "/ajax/" + page + ".aspx?action=" + action;
     };
     api.getUserToken = function () {
-
+        
     };
     api.getUserName = function () {
         return (userDetail) ? userDetail.Name : null;
     };
-
+     api.getIdUser = function () {
+        return (userDetail) ? userDetail.IdUser : null;
+    };
     api.getUserType = function () {
         return (userDetail) ? userDetail.UserType : null;
     };

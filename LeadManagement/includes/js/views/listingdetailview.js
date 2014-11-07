@@ -17,18 +17,32 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/showing-mana
             UIManager.formatView(this);
 
             api.getListing({ "idlisting": api.getViewCache("idListing") }, function (listingResult) {
-                var listinghtml = UIManager.getTemplate({ path: "misc/", template: "listing", data: listingResult });
+
+
+                var renderShowingData = api.getUserType() == "Broker" ||
+                                            listingResult.IdAgents == "" ||
+                                            listingResult.IdAgents.indexOf(api.getIdUser()) > -1;
                 
+                var listinghtml = UIManager.getTemplate({ path: "misc/", template: "listing", data: listingResult });
+
                 $("#dataListing").html(listinghtml);
                 var file = new protectedUpload({ IdSource: api.getViewCache("idListing"), IdFileType: FileTypeEnum.LISTING, "displayFilesEle": $("#dataListing").find("#Docs") });
                 api.setViewCache("file", file);
                 api.getViewCache("file").getFiles();
                 var listingData = { IdListing: api.getViewCache("idListing"), Thumbnail: listingResult.PropertyThumbnail, Title: listingResult.AddressDisplay, IdAgents: listingResult.IdAgents, ListingAgentEmail: listingResult.AgentDirectoryEmails };
-                showingManager.render($("#dataListing"), listingData);
+
+                if (renderShowingData) {
+                    showingManager.render($("#dataListing"), listingData);
+                } else {
+                    //hide the button for adding showing... - 
+                    $("#btn_addShowing").parent().hide();
+                }
+
                 api.setViewCache("addressDisplay", listingResult.AddressDisplay);
                 api.setViewCache("propertyThumbnail", listingResult.PropertyThumbnail);
                 api.setViewCache("listingPrice", listingResult.PriceUnformatted);
             });
+
 
 
             $("body").on("change", "#Start", function () {
@@ -89,7 +103,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/showing-mana
 
         addDeal: function () {
             dealManager.addDeal({ DisplayAddress: api.getViewCache("addressDisplay"),
-                IdListing: api.getViewCache("idListing"), 
+                IdListing: api.getViewCache("idListing"),
                 PropertyThumbnail: api.getViewCache("propertyThumbnail"),
                 ListingPrice: api.getViewCache("listingPrice"),
                 source: "listingdetailview"
