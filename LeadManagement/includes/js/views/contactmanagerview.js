@@ -244,18 +244,18 @@
                 },
                 "columns": [
                     { "data": "Name" },
-                    { "data": "ContactGroupName" },
-                    { "data": null, "width": "164px" }
+                    { "data": "ContactGroupName", "width": "164px" }
                 ],
                 "columnDefs": [
-                    { "orderable": false, "targets": [2] },
-                    { "className": "center", "targets": [2] }
+                    { "orderable": false, "targets": [1] },
+                    { "className": "center", "targets": [1] }
                 ],
                 "rowCallback": function (nRow, aData) {
                     $('td:eq(0)', nRow).html('<a href="javascript:void(0);" data-id="' + aData.IdContact + '" class="btn-contact-detail">' + aData.Name + '</a>');
-                    var mobileActionContext = { row: [{ idlead: aData.IdContact, idagent: null, phone: aData.Phone, isMobile: true}] };
+                    var phone = aData.Phone.replace(/[^\d]/gi, '');
+                    var mobileActionContext = { row: [{ idlead: aData.IdContact, idagent: null, phone: phone, isMobile: true}] };
                     var mobileactionhtml = UIManager.getTemplate({ path: "misc/", template: "action", data: mobileActionContext });
-                    $('td:eq(2)', nRow).html(mobileactionhtml);
+                    $('td:eq(1)', nRow).html(mobileactionhtml);
                 },
                 "footerCallback": function (thead, data, start, end, display) {
                     $("#lbl_count").html(display.length);

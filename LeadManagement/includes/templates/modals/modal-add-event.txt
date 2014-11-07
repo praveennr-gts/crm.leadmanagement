@@ -30,7 +30,9 @@
                                <label>Date:</label>
                                <input type="text" class="form_datetime validate[required]" placeholder="Event Date" name="date" />
                            </div>
-                       </div>    
+                       </div>   
+
+                       {{^isMobile}} 
                        <div class="col-lg-6">
                            <div class="form-group">
                                <label style="visibility:hidden; display:block;">&nbsp;</label>
@@ -39,7 +41,8 @@
                                    <label>All day</label>
                                </div>
                            </div>
-                       </div>                                          
+                       </div>  
+                      {{/isMobile}}                                         
                    </div>
                    <div class="row">
                        <div class="col-lg-6">

@@ -41,6 +41,7 @@
                     if (result.Status)
                         if (callback) callback(formData, event);
                 });
+
             } else {
                 api.editCalendarEvent(formData, function (result) {
                     modalComplete(result);
@@ -147,7 +148,7 @@
 
 
         var loadModal = function (leads) {
-            var modal = UIManager.loadModal('modal-add-event', { "leads": leads }, modalOptions, modalCallback);
+            var modal = UIManager.loadModal('modal-add-event', { "leads": leads, "isMobile": config.isMobile }, modalOptions, modalCallback);
 
             if (!modal.loaded) {
                 //$('.form_datetime').datetimepicker('setStartDate', null);
@@ -164,6 +165,10 @@
                         $("#frm_activity").find(".ev-time").show();
                         show = true;
                     }
+                });
+
+                modal.on("click", ".all-day", function () {
+                    $(".icheck").iCheck("toggle");
                 });
 
                 modal.on("change", "#Start", function () {

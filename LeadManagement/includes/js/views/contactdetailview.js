@@ -76,6 +76,7 @@
 
         loadContactData: function () {
             api.getContact({ idcontact: api.getViewCache("idContact") }, function (result) {
+                console.log(result);
                 //we keep the original data for lookup
                 api.setViewCache("contactContext", result);
                 var extraInfo = [];
@@ -169,7 +170,6 @@
                     console.log(extraInfo);
                 }
 
-
                 var contacthtml = UIManager.getTemplate({ path: "misc/", template: "contact", data: result });
                 $("#dataContact").html(contacthtml);
 
@@ -179,6 +179,8 @@
         processContact: function () {
             var id = api.getViewCache("idContact");
             var extraInfo = [];
+            var loadContactData = $.proxy(this.loadContactData, this);
+            var getContactInfo = $.proxy(this.getContactInfo, this);
 
             try {
                 if (api.getViewCache("contactContext").ExtraInfo)
@@ -188,17 +190,14 @@
                 // ignore all Extrainfo.
             }
 
-            var loadContactData = $.proxy(this.loadContactData, this);
-            var getContactInfo = $.proxy(this.getContactInfo, this);
             var modal = UIManager.getModal(
                 'modal-contact',
                 { "Name": api.getViewCache("contactContext").Name, "Tag": api.getViewCache("contactContext").Tag, "Email": api.getViewCache("contactContext").Email, "Phone": api.getViewCache("contactContext").Phone, "IdContactGroup": api.getViewCache("contactContext").IdContactGroup },
                 function (formData, modalComplete) {
                     var contact = $("#contactDetails");
-
                     var info = getContactInfo(contact);
-
                     formData = $.extend(formData, { "idcontact": id, "extraInfo": JSON.stringify(info) });
+
                     api.updateContact(formData, function (result) {
                         if (result.Status) {
                             //reload the table 
@@ -208,6 +207,7 @@
                     });
 
                 });
+
             this.configContactModal(modal, extraInfo);
             modal.modal("show");
         },
@@ -270,7 +270,6 @@
             } catch (err) {
                 console.log(err);
             }
-
 
             // PlaceHolder Logic
             if (modal.find(".address").length === 0) {

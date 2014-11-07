@@ -6,6 +6,7 @@
             this.render(options);
             
         },
+
         render: function (options) {
             var editEvent = $.proxy(this.editEvent, this);
             var updateEvent = $.proxy(this.updateEvent, this);
@@ -49,9 +50,18 @@
                         }
                         if ($(".iButton-icons").is(":checked")) element.css("visibility", "visible");
 
+                        element.on("mousedown", function() {
+                            alert("mosue down fired");
+                            console.log("mouse down event");
+                            $("#toolBar").append("<div>mouse down event fired</div>");
+                        });
+
                     },
                     eventClick: function (event) {
-                        editEvent(event);
+                        alert(event);
+                        console.log("click event");
+                        $("#toolBar").append("<div>Click event fired</div>");
+                        //editEvent(event);
                     },
                     eventResize: function (event) {
                         if (event.eventstatus == 10)
@@ -111,7 +121,6 @@
             if (!enddate) endtime = date + " 11:30:00 PM";
             else endtime = calendarManager.formatTime(enddate);
 
-
             var modalOptions = {
                 "title": "Edit/Delete Event",
                 "eventTitle": title,
@@ -135,21 +144,21 @@
                         $("#myCalendar").fullCalendar('removeEvents', event._id);
                         break;
                     default:    
-                    //edit itself
-                    event.title = formData.title;
-                    event.start = formData.startDate;
-                    event.end = formData.endDate;
-                    event.allDay = setAllDay[formData.isAllDay];
-                    event.description = formData.description;
-                    event.idlead = formData.idLead;
-                    event.isprivate = formData.isPrivate;
-                    event.idevent = formData.idevent;
-                    $('#myCalendar').fullCalendar('updateEvent', event);
-                    break;
+                        //edit itself
+                        event.title = formData.title;
+                        event.start = formData.startDate;
+                        event.end = formData.endDate;
+                        event.allDay = setAllDay[formData.isAllDay];
+                        event.description = formData.description;
+                        event.idlead = formData.idLead;
+                        event.isprivate = formData.isPrivate;
+                        event.idevent = formData.idevent;
+                        $('#myCalendar').fullCalendar('updateEvent', event);
+                        break;
                 }
-        };
+            };
 
-        calendarManager.editEvent(event, modalOptions, callback);
+            calendarManager.editEvent(event, modalOptions, callback);
 
         },
 

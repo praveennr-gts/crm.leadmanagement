@@ -90,9 +90,6 @@
                                     <div>Name</div>
                                 </th>
                                 <th>
-                                    <div>Group</div>
-                                </th>
-                                <th>
                                     <div>Action</div>
                                 </th>
                             </tr>

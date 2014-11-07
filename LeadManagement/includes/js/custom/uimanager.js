@@ -312,6 +312,17 @@
         modal.find(".icheck").iCheck('uncheck');
         modal.find(".btn-group .btn.active").removeClass("active");
 
+        modal.find(".btn-group .btn").on("click", function() {
+            if ($(this).hasClass(".active")) {
+                return false;
+            } else {
+                modal.find(".btn-group .btn input[type='radio']").prop("checked", false); 
+                modal.find(".btn-group .btn").removeClass(".active");                                      
+                $(this).find("input[type='radio']").prop("checked", true);
+                $(this).addClass(".active");
+            }
+        });
+
         if (defaults) {
             modal.deserializeJSON(defaults);
             //hide validation on the form

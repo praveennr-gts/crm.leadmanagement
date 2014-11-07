@@ -14,6 +14,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
         },
 
         render: function (options) {
+            options.isMobile = true;
             if (options.isMobile) {
                 this.renderMobile(options);
             }
@@ -46,7 +47,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
 
         renderMobile: function (options) {
             this.$el.html(UIManager.getTemplate({ template: "leaddetail", data: options }));
-            if (options.UserDetail.UserType == "Agent") $("#btn_delete").hide();
+            //if (options.UserDetail.UserType == "Agent") $("#btn_delete").hide();
             UIManager.formatView(this);
             this.loadLeadData();
 
@@ -160,7 +161,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
         },
 
         makeCall: function () {
-            var phone = api.getViewCache("leadContext").Phone;
+            var phone = api.getViewCache("leadContext").Phone.replace(/[^\d]/gi, '');
             var idLead = api.getViewCache("idLead");
             var idAgent = api.getViewCache("leadContext").IdAgent;
             var me = this;
@@ -188,6 +189,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
 
         loadLeadData: function () {
             var idLead = api.getViewCache("idLead");
+
             api.getLeadDetail(idLead, function (result) {
                 api.getContact({ idcontact: result.IdContact }, function (data) {
                     //we keep the original data for lookup
@@ -235,7 +237,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
                 });
 
                 result.CalendarEventsCount = result.CalendarEvents.length;
-                result.showCalendarEvents = config.enableGTS;
+                result.showCalendarEvents = (result.isMobile) ? result.isMobile : config.enableGTS;
                 if (result) {
 
                     result = $.extend({}, result, config,
@@ -375,11 +377,8 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
                         console.log(extraInfo);
                     }
 
-
-
                     var leadhtml = UIManager.getTemplate({ path: "misc/", template: "lead", data: $.extend(result, { enableGTS: config.enableGTS }) });
                     $("#dataLead").html(leadhtml).find(".tip").tooltip();
-
 
                     /* draw lead activity chart */
                     var leadChart = new leadchart(result, "#leadChart");
@@ -436,6 +435,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
                     { "title": "Edit Details", "leadstatus": api.getLeadStatus(), "leadtype": api.getLeadType(), showAgents: null },
                     { idagent: "", "Name": name, "Email": email, "Phone": phone, "Comments": "", "LastActive": lastActive, "LeadStatus": leadStatus, "LeadType": leadType },
                     function (formData, modalComplete) {
+                        //console.log(formData);
                         api.updateLead(api.getViewCache("idLead"), formData, function (result) {
                             modalComplete(result);
                             loadLeadData();
@@ -444,13 +444,12 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
                     true
             );
             modal.modal("show");
-
-
         },
 
         addToContacts: function () {
             //TODO:Ask Brian about btn-submit and modal.load
-            var modal = UIManager.loadModal('modal-add-contact', { "title": "Add To PhoneBook",
+            var modal = UIManager.loadModal('modal-add-contact', { 
+                "title": "Add To PhoneBook",
                 "name": api.getViewCache("leadContext").Name,
                 "phone": api.getViewCache("leadContext").Phone,
                 "email": api.getViewCache("leadContext").Email

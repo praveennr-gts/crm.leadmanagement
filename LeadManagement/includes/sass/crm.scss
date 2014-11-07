@@ -550,13 +550,13 @@ $backgroundcolor: #002c61;
         display: block; 
         width: 0; 
         height: 0; 
-        border-width: 7px; 
+        border-width: 9px; 
         border-style: solid; 
         border-color: transparent; 
         cursor: pointer; 
     }
-    .arrow-down { border-bottom-width: 0; border-top-color: #758294; bottom: 7px; }
-    .arrow-up { border-top-width: 0; border-bottom-color: #758294; bottom: 48px; }
+    .arrow-down { border-bottom-width: 0; border-top-color: #758294; bottom: 9px; }
+    .arrow-up { border-top-width: 0; border-bottom-color: #758294; bottom: 50px; }
     .blue { background: #F3F4F8; }
 }
 
@@ -616,7 +616,6 @@ $backgroundcolor: #002c61;
 #activityHistory { 
     display: none; 
     .space { padding-left: 5px; }
-    .status { width: 250px; } 
     .label { margin-left: 20px; margin-right: 20px; float: right; }
 }
                  
@@ -767,15 +766,16 @@ $backgroundcolor: #002c61;
 #campaignFilters > span { display: inline-block; margin-right: 3px; margin-bottom: 3px; }
 
 /* Contacts */
-#myContacts .table-header { 
-    @include table-header-div; 
-    #contactGroups .btn-group, #moveGroup .btn-group { 
-        display: inline-block;
+#myContacts {
+    .table-header { 
+        @include table-header-div; 
+        #contactGroups .btn-group, #moveGroup .btn-group { 
+            display: inline-block;
+        }
     }
+    table .btn-blue { @include btn-padding(4px, 7px); }  
 }
-
 #moveGroup label.disabled { opacity: 0.65; }
-#myContacts table .btn-blue { @include btn-padding(4px, 7px); }
 
 #contactDetails {
     .addfield { margin-bottom: 5px; 

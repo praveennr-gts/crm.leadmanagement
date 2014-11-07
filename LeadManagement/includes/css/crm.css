@@ -849,7 +849,7 @@
   display: block;
   width: 0;
   height: 0;
-  border-width: 7px;
+  border-width: 9px;
   border-style: solid;
   border-color: transparent;
   cursor: pointer;
@@ -858,13 +858,13 @@
 #detailLead .arrow-down {
   border-bottom-width: 0;
   border-top-color: #758294;
-  bottom: 7px;
+  bottom: 9px;
 }
 /* line 559, ../sass/crm.scss */
 #detailLead .arrow-up {
   border-top-width: 0;
   border-bottom-color: #758294;
-  bottom: 48px;
+  bottom: 50px;
 }
 /* line 560, ../sass/crm.scss */
 #detailLead .blue {
@@ -970,65 +970,61 @@
   padding-left: 5px;
 }
 /* line 619, ../sass/crm.scss */
-#activityHistory .status {
-  width: 250px;
-}
-/* line 620, ../sass/crm.scss */
 #activityHistory .label {
   margin-left: 20px;
   margin-right: 20px;
   float: right;
 }
 
-/* line 623, ../sass/crm.scss */
+/* line 622, ../sass/crm.scss */
 #leadChart {
   height: 135px;
 }
-/* line 625, ../sass/crm.scss */
+/* line 624, ../sass/crm.scss */
 #leadChart svg {
   font-family: Arial, sans-serif;
   font-size: 10px;
 }
-/* line 626, ../sass/crm.scss */
+/* line 625, ../sass/crm.scss */
 #leadChart text {
   fill: #999999;
   font-weight: bold;
 }
-/* line 627, ../sass/crm.scss */
+/* line 626, ../sass/crm.scss */
 #leadChart circle {
   cursor: pointer;
   fill: #616F7A;
   stroke: #eee;
 }
-/* line 628, ../sass/crm.scss */
+/* line 627, ../sass/crm.scss */
 #leadChart line {
   fill: none;
   stroke: #b6b6b6;
   shape-rendering: crispEdges;
 }
-/* line 629, ../sass/crm.scss */
+/* line 628, ../sass/crm.scss */
 #leadChart .line {
   fill: #EEEEEE;
 }
-/* line 630, ../sass/crm.scss */
+/* line 629, ../sass/crm.scss */
 #leadChart path {
   fill: none;
   stroke: #b6b6b6;
   shape-rendering: crispEdges;
 }
-/* line 636, ../sass/crm.scss */
+/* line 635, ../sass/crm.scss */
 #leadChart .x path {
   display: none;
 }
-/* line 637, ../sass/crm.scss */
+/* line 636, ../sass/crm.scss */
 #leadChart .title {
   font-size: 11px;
 }
-/* line 638, ../sass/crm.scss */
+/* line 637, ../sass/crm.scss */
 #leadChart .dots {
   stroke-width: 2;
 }
-/* line 640, ../sass/crm.scss */
+/* line 639, ../sass/crm.scss */
 #leadChart .dots[highlight=true] {
   stroke: #c32c2c !important;
   stroke-width: 2;
@@ -1038,7 +1034,7 @@
   transition: stroke, 200ms, linear;
 }
 
-/* line 648, ../sass/crm.scss */
+/* line 647, ../sass/crm.scss */
 .d3-tip {
   line-height: 1;
   font-weight: bold;
@@ -1051,7 +1047,7 @@
   -webkit-border-radius: 2px;
   border-radius: 2px;
 }
-/* line 657, ../sass/crm.scss */
+/* line 656, ../sass/crm.scss */
 .d3-tip:after {
   box-sizing: border-box;
   display: inline;
@@ -1063,60 +1059,60 @@
   position: absolute;
   text-align: center;
 }
-/* line 668, ../sass/crm.scss */
+/* line 667, ../sass/crm.scss */
 .d3-tip.n:after {
   margin: -2px 0 0 0;
   top: 100%;
   left: 0;
 }
 
-/* line 671, ../sass/crm.scss */
+/* line 670, ../sass/crm.scss */
 #calendarEvents .edit-event {
   padding: 4px 7px;
 }
 
 /* Listings */
-/* line 675, ../sass/crm.scss */
+/* line 674, ../sass/crm.scss */
 #btn_filter {
   float: left;
   margin-right: 20px;
 }
 
-/* line 677, ../sass/crm.scss */
+/* line 676, ../sass/crm.scss */
 #filters {
   width: 85%;
   float: left;
 }
-/* line 679, ../sass/crm.scss */
+/* line 678, ../sass/crm.scss */
 #filters > a {
   margin-top: 3px;
   display: inline-block;
   margin-right: 3px;
 }
 
-/* line 681, ../sass/crm.scss */
+/* line 680, ../sass/crm.scss */
 #saveCampaignFilters > span {
   display: inline-block;
   margin-right: 3px;
   margin-bottom: 3px;
 }
 
-/* line 683, ../sass/crm.scss */
+/* line 682, ../sass/crm.scss */
 #filterListings .select2-container-multi .select2-choices .select2-search-field input {
   color: #B4B4B4 !important;
 }
 
-/* line 685, ../sass/crm.scss */
+/* line 684, ../sass/crm.scss */
 #myListings .btn-listing-detail {
   padding: 4px 7px;
 }
 
-/* line 687, ../sass/crm.scss */
+/* line 686, ../sass/crm.scss */
 #suggestBox {
   position: absolute;
   z-index: 10;
 }
-/* line 689, ../sass/crm.scss */
+/* line 688, ../sass/crm.scss */
 #suggestBox ul {
   border: 1px solid #68a6ce;
   background-color: #fff;
@@ -1125,38 +1121,38 @@
   overflow-y: auto;
   left: 0px !important;
 }
-/* line 691, ../sass/crm.scss */
+/* line 690, ../sass/crm.scss */
 #suggestBox ul li {
   font-size: 11px;
   padding: 3px 6px;
 }
-/* line 693, ../sass/crm.scss */
+/* line 692, ../sass/crm.scss */
 #suggestBox ul li a {
   color: #333333;
 }
-/* line 694, ../sass/crm.scss */
+/* line 693, ../sass/crm.scss */
 #suggestBox ul li:hover {
   background-color: #2997C2;
 }
-/* line 696, ../sass/crm.scss */
+/* line 695, ../sass/crm.scss */
 #suggestBox ul li:hover a {
   color: #fff;
 }
 
-/* line 703, ../sass/crm.scss */
+/* line 702, ../sass/crm.scss */
 #filterListings .btn-group .btn {
   padding: 6px 10px;
 }
-/* line 704, ../sass/crm.scss */
+/* line 703, ../sass/crm.scss */
 #filterListings .channel .btn-group .btn {
   padding: 6px 22px;
 }
-/* line 705, ../sass/crm.scss */
+/* line 704, ../sass/crm.scss */
 #filterListings #Listings .btn {
   padding: 6px 12px;
 }
 
-/* line 709, ../sass/crm.scss */
+/* line 708, ../sass/crm.scss */
 .modal .btn-group .btn-default:hover, .modal .btn-group .btn-default:focus, .modal .btn-group .btn-default:active, .modal .btn-group .btn-default.active {
   color: #FFF;
   border: 1px solid #3692bb;
@@ -1170,7 +1166,7 @@
   background: linear-gradient(#6db5d5, #4da5cc);
 }
 
-/* line 712, ../sass/crm.scss */
+/* line 711, ../sass/crm.scss */
 .chart-mode.btn-group .btn-default.active {
   color: #FFF;
   border: 1px solid #3692bb;
@@ -1185,34 +1181,34 @@
 }
 
 /* Listing Detail */
-/* line 717, ../sass/crm.scss */
+/* line 716, ../sass/crm.scss */
 #dataListing .thumbnail img {
   width: 100%;
   height: auto;
 }
 @media (max-width: 991px) {
-  /* line 718, ../sass/crm.scss */
+  /* line 717, ../sass/crm.scss */
   #dataListing .thumbnail .col-md-4 {
     display: inline-block;
     width: 49.999%;
     float: left;
   }
 }
-/* line 725, ../sass/crm.scss */
+/* line 724, ../sass/crm.scss */
 #dataListing .info dt {
   float: left;
   width: 100px;
 }
-/* line 726, ../sass/crm.scss */
+/* line 725, ../sass/crm.scss */
 #dataListing .info dd {
   margin-left: 100px;
 }
 
-/* line 730, ../sass/crm.scss */
+/* line 729, ../sass/crm.scss */
 #Docs .thumbnails .thumbnail {
   margin-bottom: 10px;
 }
-/* line 732, ../sass/crm.scss */
+/* line 731, ../sass/crm.scss */
 #Docs .thumbnails .thumbnail .thumb {
   width: 100%;
   height: 60px;
@@ -1220,48 +1216,48 @@
   color: #979797;
   position: relative;
 }
-/* line 733, ../sass/crm.scss */
+/* line 732, ../sass/crm.scss */
 #Docs .thumbnails .thumbnail .thumb > div {
   padding: 5px;
 }
-/* line 734, ../sass/crm.scss */
+/* line 733, ../sass/crm.scss */
 #Docs .thumbnails .thumbnail .thumb .icon {
   margin-right: 5px;
   float: left;
 }
-/* line 735, ../sass/crm.scss */
+/* line 734, ../sass/crm.scss */
 #Docs .thumbnails .thumbnail .thumb .fileinfo {
   float: left;
   margin-top: -2px;
   list-style-type: none;
   list-style-position: inside;
 }
-/* line 736, ../sass/crm.scss */
+/* line 735, ../sass/crm.scss */
 #Docs .thumbnails .thumbnail .thumb .filename {
   font-size: 12px;
   font-weight: 600;
   white-space: normal;
   word-wrap: normal;
 }
-/* line 737, ../sass/crm.scss */
+/* line 736, ../sass/crm.scss */
 #Docs .thumbnails .thumbnail .thumb .filesize {
   font-size: 10px;
   margin-top: 1px;
   color: #B4B4B4;
 }
-/* line 738, ../sass/crm.scss */
+/* line 737, ../sass/crm.scss */
 #Docs .thumbnails .thumbnail .thumb .download {
   margin-top: 3px;
   display: none;
 }
-/* line 739, ../sass/crm.scss */
+/* line 738, ../sass/crm.scss */
 #Docs .thumbnails .thumbnail .thumb .icon-plus-sign {
   margin-top: 16px;
   margin-left: 50%;
   position: relative;
   left: -14px;
 }
-/* line 740, ../sass/crm.scss */
+/* line 739, ../sass/crm.scss */
 #Docs .thumbnails .thumbnail .thumb .icon-lock {
   position: absolute;
   bottom: 3px;
@@ -1270,17 +1266,17 @@
 }
 
 /* Campaigns - Listing Search */
-/* line 746, ../sass/crm.scss */
+/* line 745, ../sass/crm.scss */
 #myCampaigns .btn-campaign-toggle, #myCampaigns .btn-campaign-filters, #myCampaigns .btn-campaign-detail, #myCampaigns .btn-campaign-reset-toggle {
   padding: 4px 7px;
   margin-right: 5px;
 }
-/* line 747, ../sass/crm.scss */
+/* line 746, ../sass/crm.scss */
 #myCampaigns .btn-default {
   color: #C5C5C5;
   position: relative;
 }
-/* line 749, ../sass/crm.scss */
+/* line 748, ../sass/crm.scss */
 #myCampaigns .btn-default .icon-warning-sign {
   position: absolute;
   right: -3px;
@@ -1288,11 +1284,11 @@
   font-size: 10px;
   color: #C9922F;
 }
-/* line 751, ../sass/crm.scss */
+/* line 750, ../sass/crm.scss */
 #myCampaigns .progress {
   margin-bottom: 0;
 }
-/* line 752, ../sass/crm.scss */
+/* line 751, ../sass/crm.scss */
 #myCampaigns .stats-label {
   text-align: center;
 }
@@ -1318,28 +1314,28 @@
     line-height: normal;
   }
 }
-/* line 757, ../sass/crm.scss */
+/* line 756, ../sass/crm.scss */
 #myListingSearch .progress {
   position: relative;
 }
-/* line 759, ../sass/crm.scss */
+/* line 758, ../sass/crm.scss */
 #myListingSearch .progress > div {
   position: absolute;
   z-index: 1;
   top: 0;
   left: 0;
 }
-/* line 761, ../sass/crm.scss */
+/* line 760, ../sass/crm.scss */
 #myListingSearch #activeStatus .ibutton-container {
   top: 8px;
   display: inline-block;
 }
-/* line 763, ../sass/crm.scss */
+/* line 762, ../sass/crm.scss */
 #myListingSearch #activeStatus .ibutton-container label {
   margin-right: 0;
 }
 
-/* line 767, ../sass/crm.scss */
+/* line 766, ../sass/crm.scss */
 #campaignFilters > span {
   display: inline-block;
   margin-right: 3px;
@@ -1372,15 +1368,14 @@
 #myContacts .table-header #contactGroups .btn-group, #myContacts .table-header #moveGroup .btn-group {
   display: inline-block;
 }
-
-/* line 777, ../sass/crm.scss */
-#moveGroup label.disabled {
-  opacity: 0.65;
+/* line 776, ../sass/crm.scss */
+#myContacts table .btn-blue {
+  padding: 4px 7px;
 }
 
 /* line 778, ../sass/crm.scss */
-#myContacts table .btn-blue {
-  padding: 4px 7px;
+#moveGroup label.disabled {
+  opacity: 0.65;
 }
 
 /* line 781, ../sass/crm.scss */

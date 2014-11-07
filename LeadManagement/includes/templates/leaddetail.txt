@@ -49,12 +49,12 @@
                         <span class="triangle-button green"><i class="icon-phone"></i></span>
                     </div>
 
-                    <div class="col-sm-2 action-nav-button">
+                    <!--<div class="col-sm-2 action-nav-button">
                         <a href="javascript:void(0);" id="btn_addContact" data-type='30'>
                             <span>Add To Phonebook</span>
                         </a>
                         <span class="triangle-button blue"><i class="icon-book"></i></span>
-                    </div> 
+                    </div>-->
 
                     <div class="col-sm-2 action-nav-button">
                         <a href="javascript:void(0);" id="btn_edit">                      
@@ -83,14 +83,6 @@
                         </a>
                         <span class="triangle-button grey"><i class="icon-plus-sign"></i></span>
                     </div>
-
-                    <div class="col-sm-2 action-nav-button">
-                        <a href="javascript:void(0);" id="btn_delete" data-type='40'>
-                            <span>Delete Lead</span>
-                        </a>
-                        <span class="triangle-button red"><i class="icon-remove-sign"></i></span>
-                    </div>
-
                 {{/isMobile}}
 
                 {{^isMobile}}
