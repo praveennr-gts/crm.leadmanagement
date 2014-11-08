@@ -6,15 +6,12 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
             api.setViewCache("contactContext", null);
             api.setViewCache("leadContext", null);
             api.setViewCache("idLead", options.id);
-            //this.initLeadAction();
-            //TODO: move to dealmanager 
             api.setViewCache("loaded", false);
             this.render(options);
 
         },
 
         render: function (options) {
-            options.isMobile = true;
             if (options.isMobile) {
                 this.renderMobile(options);
             }

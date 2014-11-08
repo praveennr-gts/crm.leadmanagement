@@ -549,7 +549,6 @@
     <Content Include="Includes\templates\bhsmanager.txt" />
     <Content Include="Includes\templates\bhsdetail.txt" />
     <Content Include="Includes\templates\dealdetail.txt" />
-    <Content Include="Includes\templates\js\bhscustomers.js" />
     <Content Include="Includes\templates\massemaildetail.txt" />
     <Content Include="Includes\templates\dealmanager.txt" />
     <Content Include="Includes\templates\massemailmanager.txt" />
