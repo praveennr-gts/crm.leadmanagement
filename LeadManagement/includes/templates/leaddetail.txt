@@ -132,17 +132,19 @@
                             <span class="triangle-button grey"><i class="icon-link"></i></span>
                         </div>
                         <div class="dropdown-menu"> 
-                        <div class="arrow"></div>
-                        <ul>
-                            <li><a href="javascript:void(0);" class="activity" data-type='1'><i class="icon-hand-right"></i>Reassgin</a></li>
-                            <li><a href="javascript:void(0);" class="activity" data-type='30'><i class="icon-plus-sign"></i>Add Note</a></li>
+                            <div class="arrow">&nbsp;</div>
+                            <ul>
+                                <li><a href="javascript:void(0);" class="activity" data-type='1'><i class="icon-hand-right"></i>Reassgin</a></li>
+                                <li><a href="javascript:void(0);" class="activity" data-type='30'><i class="icon-plus-sign"></i>Add Note</a></li>
 
-                            {{#enableGTS}}
-                            <li><a href="javascript:void(0);" id="btn_toCustomer"><i class="icon-globe"></i>Convert To Customer</a></li>
-                            {{/enableGTS}}
+                                {{#enableGTS}}
+                                <li><a href="javascript:void(0);" id="btn_toCustomer"><i class="icon-globe"></i>Convert To Customer</a></li>
+                                {{/enableGTS}}
 
-                            <li><a href="javascript:void(0);" id="btn_delete" data-type='40'><i class="icon-remove-sign"></i>Delete Lead</a></li>
-                        </ul>
+                                <li><a href="javascript:void(0);" id="btn_delete" data-type='40'><i class="icon-remove-sign"></i>Delete Lead</a></li>
+
+                            </ul>
+                        </div>
                     </div>
 
                 {{/isMobile}}
@@ -153,9 +155,7 @@
 </div>
 
 <div class="container">
-    <div id="dataLead"></div><!--end container-->
-</div>
-
+    <div id="dataLead"></div>
 </div>
 
 
