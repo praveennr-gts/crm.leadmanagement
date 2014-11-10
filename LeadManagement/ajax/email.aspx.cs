@@ -50,10 +50,19 @@ namespace LeadManagement.Includes.ajax
                         
                         Dictionary<string, object> renderPushData = new Dictionary<string, object>();
                         List<Listing> listings = null;
+
+                        
                         if (!String.IsNullOrEmpty(ActionParameters.GetString("idlistings")))
                         {
                             listings = curLoginUser.GetListingsByIds(ActionParameters.GetString("idlistings"));
                         }
+
+                        // special type - single listing template (type is 11)
+                        bool isSingleListingTemplate = ActionParameters.GetInt("idemailtemplatetype") == 11;
+                        listings = (isSingleListingTemplate && listings != null && listings.Count > 0)
+                                   ? new List<Listing> {listings[0]}
+                                   : listings;
+                        // use only one listing for rendering the template body
 
                         renderPushData.Add("Listings", listings);
                         renderPushData.Add("IdRecords", (listings != null) ? String.Join(",", listings.Select(L => L.IdListing).ToArray()) : "");
@@ -66,7 +75,7 @@ namespace LeadManagement.Includes.ajax
                         string message = String.IsNullOrEmpty(ActionParameters.GetString("body"))
                                              ? ""
                                              : ActionParameters.GetString("body");
-
+                        
 
                         string body = Nustache.Core.Render.StringToString(message, renderPushData);
 
@@ -136,7 +145,10 @@ namespace LeadManagement.Includes.ajax
                         {
                             listings = curLoginUser.GetListingsByIds(ActionParameters.GetString("idlistings"));
                         }
-
+                        bool isSingleListingTemplate = ActionParameters.GetInt("idemailtemplatetype") == 11;
+                        listings = (isSingleListingTemplate && listings != null && listings.Count > 0)
+                                   ? new List<Listing> { listings[0] }
+                                   : listings;
                         renderData.Add("Listings", listings);
                         renderData.Add("IdRecords", (listings != null) ? String.Join(",", listings.Select(L => L.IdListing).ToArray()) : "");
 

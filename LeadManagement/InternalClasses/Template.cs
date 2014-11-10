@@ -15,6 +15,7 @@ namespace Gabriels.CRM.LeadManagement
         public string IsShared { get; set; }
         public string AllowUpdate { get; set; }
         public string PreviewImageUrl { get; set; }
+        public int IdEmailTemplateType { get; set; }
 
         public Template(DataRow Record)
         {
@@ -28,6 +29,7 @@ namespace Gabriels.CRM.LeadManagement
             IsShared = (Record.Table.Columns.Contains("IsShared")) ? Convert.ToString(Record["IsShared"]) : null;
             PreviewImageUrl = (Record.Table.Columns.Contains("PreviewImageUrl")) ? Convert.ToString(Record["PreviewImageUrl"]) : null;
             AllowUpdate = (Record.Table.Columns.Contains("AllowUpdate")) ? Convert.ToString(Record["AllowUpdate"]) : null;
+            IdEmailTemplateType = (Record.Table.Columns.Contains("IdEmailTemplateType")) ? Convert.ToInt32(Record["IdEmailTemplateType"]) : -1;
         }
       
     }

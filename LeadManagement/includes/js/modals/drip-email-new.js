@@ -38,7 +38,7 @@
                 title: "Drip Email",
                 type: 0
             }, defaults);
-
+        var templateType = wizardDefaults.type;
         this.showWizard = function (options, spinnerTarget, spinnerEle) {
             if (isOpen)
                 return;
@@ -231,7 +231,7 @@
                 data = $.extend(data, { "idtaggroups": taggroups.join(",") });
 
                 data = $.extend(data, { "body": myEditor.getData() });
-                
+
                 return data;
             };
             // end getWizardFormData --
@@ -459,7 +459,7 @@
                         card.el.find("input[name='Subject']").val("");
                         card.el.find("input[name='DefaultCC']").val("");
                         card.el.find("input[name='DefaultBCC']").val("");
-
+                        wizardDefaults.type = templateType;
                     } else {
                         api.getTemplate({ IdEmailTemplate: $(this).val() }, function (result) {
                             myEditor.setData(result.Body);
@@ -467,6 +467,7 @@
                             card.el.find("input[name='Subject']").val(result.Subject);
                             card.el.find("input[name='DefaultCC']").val(result.DefaultCC);
                             card.el.find("input[name='DefaultBCC']").val(result.DefaultBCC);
+                            wizardDefaults.type = result.IdEmailTemplateType;
                             //--- we can add all the properties of the saved template 
                         });
                     }
@@ -479,7 +480,7 @@
 
                 card.el.find("#preview").click(function () {
                     var data = wizardModal.getWizardFormData();
-                    var previewWindow =  window.open('', 'Previwer', "width=800, height=900, scrollbars=yes");
+                    var previewWindow = window.open('', 'Previwer', "width=800, height=900, scrollbars=yes");
                     api.previewTemplate($.extend({ "type": wizardDefaults.type }, data, { "body": myEditor.getData() }), function (result) {
                         previewWindow.document.body.innerHTML = result;
                     });
