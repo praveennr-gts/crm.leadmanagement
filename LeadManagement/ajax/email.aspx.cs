@@ -58,7 +58,7 @@ namespace LeadManagement.Includes.ajax
                         }
 
                         // special type - single listing template (type is 11)
-                        bool isSingleListingTemplate = ActionParameters.GetInt("idemailtemplatetype") == 11;
+                        bool isSingleListingTemplate = ActionParameters.GetInt("type") == 11;
                         listings = (isSingleListingTemplate && listings != null && listings.Count > 0)
                                    ? new List<Listing> {listings[0]}
                                    : listings;
@@ -145,7 +145,7 @@ namespace LeadManagement.Includes.ajax
                         {
                             listings = curLoginUser.GetListingsByIds(ActionParameters.GetString("idlistings"));
                         }
-                        bool isSingleListingTemplate = ActionParameters.GetInt("idemailtemplatetype") == 11;
+                        bool isSingleListingTemplate = ActionParameters.GetInt("type") == 11;
                         listings = (isSingleListingTemplate && listings != null && listings.Count > 0)
                                    ? new List<Listing> { listings[0] }
                                    : listings;
