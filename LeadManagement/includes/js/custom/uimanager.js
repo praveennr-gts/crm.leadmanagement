@@ -93,7 +93,7 @@
                     modal.on("click", "#googleSync", function () {
                         var consentWindow = window.open('/auth', 'AuthenticateGoogleSync', "width=600, height=600, scrollbars=no");
                         modal.modal('hide');
-                    });                    
+                    });
                 }
 
                 modal.modal("show");
@@ -312,14 +312,11 @@
         modal.find(".icheck").iCheck('uncheck');
         modal.find(".btn-group .btn.active").removeClass("active");
 
-        modal.find(".btn-group .btn").on("click", function() {
+        modal.find(".btn-group .btn").on("click", function () {
             if ($(this).hasClass(".active")) {
                 return false;
             } else {
-                modal.find(".btn-group .btn input[type='radio']").prop("checked", false); 
-                modal.find(".btn-group .btn").removeClass(".active");                                      
-                $(this).find("input[type='radio']").prop("checked", true);
-                $(this).addClass(".active");
+                $(this).closest(".btn-group").button("toggle");
             }
         });
 
