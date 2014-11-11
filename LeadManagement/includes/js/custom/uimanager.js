@@ -312,12 +312,18 @@
         modal.find(".icheck").iCheck('uncheck');
         modal.find(".btn-group .btn.active").removeClass("active");
 
-        modal.find(".btn-group .btn").on("click", function () {
-            if ($(this).hasClass(".active")) {
-                return false;
-            } else {
-                $(this).closest(".btn-group").button("toggle");
-            }
+        //custom button-group click event for accelerating mobile devices
+        modal.on('click', '[data-toggle=crm-buttons]', function (e) {
+            //console.log(e.target);
+            var $btn = $(e.target);
+            var $btngroup = $(e.currentTarget);
+
+            if (!$btn.hasClass('btn')) $btn = $btn.closest('.btn');
+            $btngroup.find("input[type=radio]").prop("checked", false);
+            $btn.find("input[type=radio]").prop("checked", true);
+            $btngroup.find(".active").removeClass("active");
+            $btn.addClass("active");
+            e.preventDefault();
         });
 
         if (defaults) {
@@ -368,6 +374,7 @@
 
                     var submittype = $(this).data("submittype");
                     var data = $.extend({}, { submittype: submittype }, form.serializeObject());
+console.log(data);
                     callback(data, function (result, showPrompt) {
                         showPrompt = showPrompt !== false;
                         if (showPrompt)

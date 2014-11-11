@@ -1273,3 +1273,13 @@ $status-colors : (1: #E8EEF1, 2: #C6DBEF, 3: #9ECAE1, 4: #6BAED6, 5: #3182BD, 6:
         width: 700px;
     }
 }
+
+
+div[data-toggle=crm-buttons] {
+    .btn {
+        padding: 0; height: 30px; line-height: 30px;
+        input[type=radio] {
+            display: none;
+        }
+    }
+}

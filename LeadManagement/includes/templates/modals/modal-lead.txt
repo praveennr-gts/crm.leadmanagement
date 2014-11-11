@@ -46,11 +46,11 @@
                         <div class="col-lg-6">
                             <div class="form-group">
                                 <label id="requiredStatus">Status:</label>
-                                <div class="btn-group clearfix" data-toggle="buttons">
+                                <div class="btn-group clearfix" data-toggle="crm-buttons">
                                     {{#leadstatus}}
-                                    <label class="btn btn-default">
-                                        <input type="radio" name="LeadStatus" value="{{Value}}" class="radio-required"> {{Key}}
-                                    </label>
+                                    <div class="btn btn-default" style="width:30%">
+                                        <input type="radio" name="LeadStatus" value="{{Value}}" class="radio-required"> <div>{{Key}}</div>
+                                    </div>
                                     {{/leadstatus}}
                                 </div>
                             </div>
@@ -71,7 +71,7 @@
                         <div class="col-lg-6">
                             <div class="form-group">
                                 <label>Agent:</label>
-                                <select class="uniform" name="idagent" >
+                                <select class="uniform" name="idagent">
                                     {{#agents}}
                                     <option value="{{Key}}">
                                         {{Value}}

@@ -2722,3 +2722,14 @@
     width: 700px;
   }
 }
+
+/* line 1279, ../sass/crm.scss */
+div[data-toggle=crm-buttons] .btn {
+  padding: 0;
+  height: 30px;
+  line-height: 30px;
+}
+/* line 1281, ../sass/crm.scss */
+div[data-toggle=crm-buttons] .btn input[type=radio] {
+  display: none;
+}
