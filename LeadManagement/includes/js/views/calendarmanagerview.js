@@ -49,19 +49,9 @@
                             element.addClass("completed");
                         }
                         if ($(".iButton-icons").is(":checked")) element.css("visibility", "visible");
-
-                        element.on("mousedown", function() {
-                            alert("mosue down fired");
-                            console.log("mouse down event");
-                            $("#toolBar").append("<div>mouse down event fired</div>");
-                        });
-
                     },
                     eventClick: function (event) {
-                        alert(event);
-                        console.log("click event");
-                        $("#toolBar").append("<div>Click event fired</div>");
-                        //editEvent(event);
+                        editEvent(event);
                     },
                     eventResize: function (event) {
                         if (event.eventstatus == 10)
