@@ -321,12 +321,12 @@
                    {{#NewMatchesforCustomer}}
                     <tr class="datarow">
                         <td><div>
-							{{#url}}
-							<a href="{{url}}" target="_blank" class="text-info">{{address}}</a>
-							{{/url}}
-							{{^url}}
+							{{#id}}
+							<a href="https://bhs.realpluspro.com/Default.aspx?tabid=330&vw=dtl&lid=newmatch_{{id}}&qs=4&clrssn=1" target="_blank" class="text-info">{{address}}</a>
+							{{/id}}
+							{{^id}}
 							{{address}}
-							{{/url}}
+							{{/id}}
 						</div></td>                                    
                         <td><div>{{source}}</div></td>
                         <td><div>{{price}}</div></td>
@@ -356,12 +356,12 @@
                    {{#AgentPicks}}
                     <tr class="datarow">
                         <td><div>
-							{{#url}}
-							<a href="{{url}}" target="_blank" class="text-info">{{address}}</a>
-							{{/url}}
-							{{^url}}
+							{{#id}}
+							<a href="https://bhs.realpluspro.com/Default.aspx?tabid=330&vw=dtl&lid=newmatch_{{id}}&qs=4&clrssn=1" target="_blank" class="text-info">{{address}}</a>
+							{{/id}}
+							{{^id}}
 							{{address}}
-							{{/url}}
+							{{/id}}
 						</div></td>                                
                         <td><div>{{source}}</div></td>
                         <td><div>{{price}}</div></td>
@@ -391,12 +391,12 @@
                    {{#CustomerFavorites}}
                     <tr class="datarow">
                         <td><div>
-							{{#url}}
-							<a href="{{url}}" target="_blank" class="text-info">{{address}}</a>
-							{{/url}}
-							{{^url}}
+							{{#id}}
+							<a href="https://bhs.realpluspro.com/Default.aspx?tabid=330&vw=dtl&lid=newmatch_{{id}}&qs=4&clrssn=1" target="_blank" class="text-info">{{address}}</a>
+							{{/id}}
+							{{^id}}
 							{{address}}
-							{{/url}}
+							{{/id}}
 						</div></td>                              
                         <td><div>{{source}}</div></td>
                         <td><div>{{price}}</div></td>
@@ -426,12 +426,12 @@
                    {{#RejectedbyCustomer}}
                     <tr class="datarow">
                         <td><div>
-							{{#url}}
-							<a href="{{url}}" target="_blank" class="text-info">{{address}}</a>
-							{{/url}}
-							{{^url}}
+							{{#id}}
+							<a href="https://bhs.realpluspro.com/Default.aspx?tabid=330&vw=dtl&lid=newmatch_{{id}}&qs=4&clrssn=1" target="_blank" class="text-info">{{address}}</a>
+							{{/id}}
+							{{^id}}
 							{{address}}
-							{{/url}}
+							{{/id}}
 						</div></td>                               
                         <td><div>{{source}}</div></td>
                         <td><div>{{price}}</div></td>
@@ -461,12 +461,12 @@
                    {{#ShowntoCustomer}}
                     <tr class="datarow">
                         <td><div>
-							{{#url}}
-							<a href="{{url}}" target="_blank" class="text-info">{{address}}</a>
-							{{/url}}
-							{{^url}}
+							{{#id}}
+							<a href="https://bhs.realpluspro.com/Default.aspx?tabid=330&vw=dtl&lid=newmatch_{{id}}&qs=4&clrssn=1" target="_blank" class="text-info">{{address}}</a>
+							{{/id}}
+							{{^id}}
 							{{address}}
-							{{/url}}
+							{{/id}}
 						</div></td>                               
                         <td><div>{{source}}</div></td>
                         <td><div>{{price}}</div></td>
@@ -496,12 +496,12 @@
                    {{#EmailedtoCustomer}}
                     <tr class="datarow">
                         <td><div>
-							{{#url}}
-							<a href="{{url}}" target="_blank" class="text-info">{{address}}</a>
-							{{/url}}
-							{{^url}}
+							{{#id}}
+							<a href="https://bhs.realpluspro.com/Default.aspx?tabid=330&vw=dtl&lid=newmatch_{{id}}&qs=4&clrssn=1" target="_blank" class="text-info">{{address}}</a>
+							{{/id}}
+							{{^id}}
 							{{address}}
-							{{/url}}
+							{{/id}}
 						</div></td>                                  
                         <td><div>{{source}}</div></td>
                         <td><div>{{price}}</div></td>
