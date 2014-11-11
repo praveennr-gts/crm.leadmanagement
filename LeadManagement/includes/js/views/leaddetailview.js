@@ -7,6 +7,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
             api.setViewCache("leadContext", null);
             api.setViewCache("idLead", options.id);
             api.setViewCache("loaded", false);
+            api.setViewCache("isMobile", options.isMobile);
             this.render(options);
 
         },
@@ -234,9 +235,9 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
                 });
 
                 result.CalendarEventsCount = result.CalendarEvents.length;
-                result.showCalendarEvents = (result.isMobile) ? result.isMobile : config.enableGTS;
-                if (result) {
+                result.showCalendarEvents = (api.getViewCache("isMobile")) ? api.getViewCache("isMobile") : config.enableGTS;
 
+                if (result) {
                     result = $.extend({}, result, config,
                             { wrapped: function () {
                                 return function (text, render) {
@@ -263,8 +264,6 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
                                 }
 
                             });
-
-
 
                     //console.log(result);
                     //dummy data for extra info
@@ -445,7 +444,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
 
         addToContacts: function () {
             //TODO:Ask Brian about btn-submit and modal.load
-            var modal = UIManager.loadModal('modal-add-contact', { 
+            var modal = UIManager.loadModal('modal-add-contact', {
                 "title": "Add To PhoneBook",
                 "name": api.getViewCache("leadContext").Name,
                 "phone": api.getViewCache("leadContext").Phone,
