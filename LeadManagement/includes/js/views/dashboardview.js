@@ -65,9 +65,24 @@ define(["uimanager", "api", "config", "backbone"], function (UIManager, api, con
                     }
                 });
 
-                $("body").on("change", "input[name='mode']", function () {
+                //custom button-group click event for accelerating mobile devices
+                $("body").on('click', '[data-toggle=crm-buttons]', function (e) {
+                    //console.log(e.target);
+                    var $btn = $(e.target);
+                    var $btngroup = $(e.currentTarget);
+
+                    if (!$btn.hasClass('btn')) $btn = $btn.closest('.btn');
+                    $btngroup.find("input[type=radio]").prop("checked", false);
+                    $btn.find("input[type=radio]").prop("checked", true);
+                    $btngroup.find(".active").removeClass("active");
+                    $btn.addClass("active");
                     getCountChart();
+                    e.preventDefault();
                 });
+
+                // $("body").on("change", "input[name='mode']", function () {
+                //     getCountChart();
+                // });
 
                 $("body").on("change", "input[name='activitymode']", function () {
                     getActivityChart();
@@ -83,6 +98,8 @@ define(["uimanager", "api", "config", "backbone"], function (UIManager, api, con
         },
 
         renderMobile: function (options) {
+            console.log("test at 4:36pm");
+
             var showAgents = config.enableGTS && api.getUserType() == "Broker";
             var getUpcomingEvents = $.proxy(this.getUpcomingEvents, this);
             //var getLeadMessage = $.proxy(this.getLeadMessage, this);
@@ -117,9 +134,25 @@ define(["uimanager", "api", "config", "backbone"], function (UIManager, api, con
                 }
             });
 
-            $("body").on("change", "input[name='mode']", function () {
+            //custom button-group click event for accelerating mobile devices
+            $("body").on('click', '[data-toggle=crm-buttons]', function (e) {
+                //console.log(e.target);
+                var $btn = $(e.target);
+                var $btngroup = $(e.currentTarget);
+
+                if (!$btn.hasClass('btn')) $btn = $btn.closest('.btn');
+                $btngroup.find("input[type=radio]").prop("checked", false);
+                $btn.find("input[type=radio]").prop("checked", true);
+                $btngroup.find(".active").removeClass("active");
+                $btn.addClass("active");
                 getCountChart();
+                e.preventDefault();
             });
+
+            // $("body").on("change", "input[name='mode']", function () {
+            //     console.log("mode changed");
+            //     getCountChart();
+            // });
 
         },
 
