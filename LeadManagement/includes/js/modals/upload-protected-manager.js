@@ -35,8 +35,7 @@
 
                     modal.off(".protectedUpload");
                     modal.on("change.protectedUpload", "input[type='file']", function (e) {
-
-                        var types = ['image/jpeg', 'image/jpg', 'image/gif', 'image/png', 'image/bmp', 'application/pdf', 'application/msword'];
+                        var types = ['image/jpeg', 'image/jpg', 'image/gif', 'image/png', 'image/bmp', 'application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'];
                         $.each(e.target.files, function (key, value) {
                             if ($.inArray(value.type, types) == -1) {
                                 modal.find(".error").html("* Only image/jpeg, image/jpg, image/gif, image/bmp, application/pdf, application/msword files are allowed").show();

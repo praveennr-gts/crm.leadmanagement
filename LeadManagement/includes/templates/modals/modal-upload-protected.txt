@@ -11,7 +11,7 @@
                     <label>Password:</label>
                     <input type="password" name="password" />
                     <div style="padding-top:20px">
-                        <input type="file" name="uploadedFile" accept="image/jpg, image/gif, image/png, image/bmp, application/pdf, application/msword" class="uniform uploader"/>
+                        <input type="file" name="uploadedFile" accept="image/jpg, image/gif, image/png, image/bmp, application/pdf, application/msword, application/vnd.openxmlformats-officedocument.wordprocessingml.document" class="uniform uploader"/>
                         <input type="hidden" name="IdSource" />
                         <input type="hidden" name="IdFileType" />
 						<input type="hidden" name="Token" />
