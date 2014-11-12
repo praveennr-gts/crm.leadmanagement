@@ -319,11 +319,14 @@
             var $btngroup = $(e.currentTarget);
 
             if (!$btn.hasClass('btn')) $btn = $btn.closest('.btn');
-            $btngroup.find("input[type=radio]").prop("checked", false);
-            $btn.find("input[type=radio]").prop("checked", true);
-            $btngroup.find(".active").removeClass("active");
-            $btn.addClass("active");
-            e.preventDefault();
+            if ($btn.hasClass("active")) return false;
+            else {
+                $btngroup.find("input[type=radio]").prop("checked", false);
+                $btn.find("input[type=radio]").prop("checked", true);
+                $btngroup.find(".active").removeClass("active");
+                $btn.addClass("active");
+                e.preventDefault();
+            }
         });
 
         if (defaults) {
@@ -374,7 +377,7 @@
 
                     var submittype = $(this).data("submittype");
                     var data = $.extend({}, { submittype: submittype }, form.serializeObject());
-console.log(data);
+                    console.log(data);
                     callback(data, function (result, showPrompt) {
                         showPrompt = showPrompt !== false;
                         if (showPrompt)
