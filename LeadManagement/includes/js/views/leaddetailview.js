@@ -346,6 +346,8 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
                                                 result.URL = control.othervalue;
                                             } else if (control.othername.toLowerCase() == "location") {
                                                 result.Location = control.othervalue;
+                                            } else if (control.othername.toLowerCase() == "title") {
+                                                result.Title = control.othervalue;
                                             } else {
                                                 result.ExtraInfoOther = $.grep(extraInfo, function (o) {
                                                     return o.control == "other";

@@ -38,7 +38,11 @@
 
                     <tr>
                         <td class="blue"><div>Agent Assigned</div></td>
-                        <td><div>{{#AgentName}}{{AgentName}}{{/AgentName}}{{^AgentName}}[unassigned]{{/AgentName}}</div></td>                        
+                        <td><div>{{#AgentName}}{{AgentName}}{{/AgentName}}{{^AgentName}}[unassigned]{{/AgentName}}</div></td> 
+						{{#enableGTS}}
+						<td class="blue">Title</td>
+						<td><div>{{Title}}</div></td>  
+						{{/enableGTS}}                       
                     </tr>
                 </tbody>
             </table>

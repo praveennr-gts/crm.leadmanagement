@@ -82,7 +82,7 @@
         },
         setCustomerInfo: function () {
             api.getCustomerInfo({ idlead: api.getViewCache("idLead"), forcerefresh: true }, function (info) {
-                var terms = [{ Value: 10, Key :"Standard 2 Yr Auto Renewal" }, { Value: 20, Key: "Standard 3 Yr Auto Renewal"}]; //api call later...
+                var terms = [{ Value: 10, Key: "Standard 2 Yr Auto Renewal" }, { Value: 20, Key: "Standard 3 Yr Auto Renewal"}]; //api call later...
                 api.getAgents(function (result) {
                     var modal = UIManager.loadModal('modal-customer-info',
                             { "title": "Set Customer Info", "agents": result, terms: terms },
@@ -135,8 +135,6 @@
             var colorArr = api.getViewCache("colorArr");
 
             api.getLaunchStatusById({ "IdLead": api.getViewCache("idLead") }, function (result) {
-                console.log(result);
-
                 if (result.length > 0) {
                     var values = result.map(function (ele) {
                         return ele.Duration;
@@ -291,6 +289,7 @@
 
         loadLeadData: function () {
             var idLead = api.getViewCache("idLead");
+
             api.getLeadDetail(idLead, function (result) {
                 api.getContact({ idcontact: result.IdContact }, function (data) {
                     //we keep the original data for lookup
@@ -451,6 +450,8 @@
                                                 result.URL = control.othervalue;
                                             } else if (control.othername.toLowerCase() == "location") {
                                                 result.Location = control.othervalue;
+                                            } else if (control.othername.toLowerCase() == "title") {
+                                                result.Title = control.othervalue;
                                             } else {
                                                 result.ExtraInfoOther = $.grep(extraInfo, function (o) {
                                                     return o.control == "other";
@@ -477,8 +478,6 @@
                         console.log(e);
                         console.log(extraInfo);
                     }
-
-
 
                     var leadhtml = UIManager.getTemplate({ path: "misc/", template: "customer", data: $.extend(result, { enableGTS: config.enableGTS }) });
                     $("#dataLead").html(leadhtml).find(".tip").tooltip();

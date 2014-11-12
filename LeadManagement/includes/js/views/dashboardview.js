@@ -247,7 +247,7 @@ define(["uimanager", "api", "config", "backbone"], function (UIManager, api, con
                 if (result.length) {
                     var agentArr = formatActivityData(result);
                     agentArr.unshift(['Agents', 'Email Sent', 'Called - Conversation', 'Called - Conversation with Decision Maker', 'Called - Left Message', 'Note Added', 'Presentation Scheduled', 'Presentation Delivered', 'Call - Presentation Follow Up', 'Email - Presentation Follow Up', 'Proposal Delivered', 'Documentation Delivered', { role: 'style'}]);
-                    console.log(agentArr);
+                    //console.log(agentArr);
 
                     var data = google.visualization.arrayToDataTable(agentArr);
                     var options = {
