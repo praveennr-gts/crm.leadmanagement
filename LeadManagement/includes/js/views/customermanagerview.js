@@ -54,7 +54,7 @@
                 "pagingType": "full_numbers",
                 "dom": "<\"table-header\"l>t<\"table-footer\"ip>",
                 "ajax": function (data, callback) {
-                    api.getLeads({ mode: 2, forcerefresh: true }, function (result) {
+                    api.getLeads({ mode: 2, forcerefresh: true, showAgentList:true }, function (result) {
                         callback({ "data": result });
                     });
                 },
@@ -238,7 +238,7 @@
         },
 
         loadAgentSelect: function () {
-            api.getAgents(function (agents) {
+            api.getBrokerAgents(function (agents) {
                 var r = '<select class="chzn-select">';
                 $.each(agents, function (ind, ele) {
                     r += '<option value="' + ele.Value + '">' + ele.Value + '</option>';
@@ -341,7 +341,7 @@
 
         processLead: function () {
             var myTable = $("#myLeads table").dataTable();
-            api.getAgents(function (data) {
+            api.getBrokerAgents(function (data) {
                 var modal = UIManager.loadModal(
                     'modal-lead',
                     { "title": "Add Customer", "leadstatus": api.getLeadStatus(2), "leadtype": api.getLeadType(), showAgents: { agents: data} },

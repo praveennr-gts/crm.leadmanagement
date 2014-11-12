@@ -51,6 +51,17 @@ namespace Gabriels.CRM.LeadManagement
             //do not return default value rather check if parameter exists!!! IMPORTANT
             return Convert.ToBoolean(parameters[Key.ToLower()]);
         }
+        public bool? GetBoolorNull(string Key)
+        {
+            try
+            {
+                return Convert.ToBoolean(parameters[Key.ToLower()]);
+            }
+            catch (Exception ex)
+            {
+                return null;
+            }
+        }
         public bool Exists(string Key)
         {
             return parameters.ContainsKey(Key.ToLower());

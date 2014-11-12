@@ -21,6 +21,7 @@ namespace Gabriels.CRM.LeadManagement
         }
 
         private List<AgentInfo> _Agents { get; set; }
+        private List<AgentInfo> _BrokerAgents { get; set; }
 
         private Configuration _Configuration = new Configuration();
         public Configuration Configuration
@@ -51,6 +52,11 @@ namespace Gabriels.CRM.LeadManagement
         {
             get { return _Agents ?? (_Agents = GetAgents()); }
         }
+        public List<AgentInfo> BrokerAgents
+        {
+            get { return _BrokerAgents ?? (_BrokerAgents = GetBrokerAgents()); }
+        }
+        
 
         private Website _Website;
         public  Website Website
@@ -234,6 +240,75 @@ namespace Gabriels.CRM.LeadManagement
         {
             throw new NotImplementedException();
         }
+        protected virtual List<AgentInfo> GetBrokerAgents()
+        {
+            throw new NotImplementedException();
+        }
+         
+        protected   List<AgentInfo> GetAgentsByBrokerEndecaId(string BrokerEndecaId)
+        {
+            List<AgentInfo> agents = new List<AgentInfo>();
+            if (this.Exists())
+            {
+                EndecaUtility.SetConnection(Website.IdWebsite);
+                List<string> eneProperties = new List<string>
+                                                 {
+                                                     //"AdvertiserListingURL", -- Not available on 172.20.55.38:10980
+                                                     "AdvertiserName",
+                                                     "Agent1Email",
+                                                     "Agent1Email2",
+                                                     "Agent1Name",
+                                                     "Agent1Phone1",
+                                                     "Agent1Phone2",
+                                                     "Agent1Photo",
+                                                     "AgentActiveListingsCount",
+                                                     "IdAccount",
+                                                     "IdAccountGroup",
+                                                     "IdAgentForeignKey",
+                                                     "IdBroker",
+                                                     "IdClient",
+                                                     "IdListing"
+                                                 };
+                IEnumerable<Dictionary<string, string>> eneResult =
+                    Configuration.GetBool("enableSingleAccount") ?
+                    EndecaUtility.GetWebsiteAgents(this.Website.IdWebsite.ToString(), eneProperties) :
+                    EndecaUtility.GetBrokerAgents(BrokerEndecaId, eneProperties);
+
+                foreach (Dictionary<string, string> record in eneResult)
+                {
+                    try
+                    {
+                        string idAgent = Convert.ToString(record["IdListing"]);
+                        if (!String.IsNullOrEmpty(idAgent))
+                        {
+                            string[] parts = idAgent.Split('-');
+                            idAgent = (parts.Length > 3) ? String.Format("{0}-{1}", parts[2], parts[3]) : idAgent;
+                        }
+                        string emailkey = "Agent1Email";
+                        if (!record.ContainsKey(emailkey))
+                        {
+                            emailkey = "Agent1Email2";
+                        }
+                        //agents.Add(new KeyValuePair<string, string>(idAgent, Convert.ToString(record["Agent1Name"])));
+                        agents.Add(new AgentInfo
+                        {
+                            AgentName = Convert.ToString(record["Agent1Name"]),
+                            Email = Convert.ToString(record[emailkey]),
+                            AgentId = idAgent
+                        });
+                    }
+                    catch (Exception ex)
+                    {
+                        ExceptionLogger.LogException(new CRMException("GetAgents " + LeadManagementHelper.Serialize(record), ex));
+                    }
+
+                }
+                agents = agents.OrderBy(A => A.AgentName).ToList();
+            }
+            return agents;
+
+        }
+
         public virtual Lead GetLead(int IdLead)
         {
             throw new NotImplementedException();
@@ -292,6 +367,7 @@ namespace Gabriels.CRM.LeadManagement
         }
 
         #endregion
+
         #region Methods
 
         public List<KeyValuePair<string, string>> GetConfigurationServiceUrls()

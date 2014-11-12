@@ -270,20 +270,22 @@ namespace Gabriels.CRM.LeadManagement
                {
                    temp.AddRange(from DataRow record in customerStatus.Tables[0].Rows select (new KeyValuePair<string, DateTime>(Convert.ToString(record["Name"]), Convert.ToDateTime(record["DateCreated"]))));
                    //if not found then add as a last option 
-                   
-                   if (temp.FirstOrDefault(Kvp => Kvp.Key.ToUpper() == "LAUNCH").Equals(default(KeyValuePair<string, DateTime>)))
-                   {
-                       temp.Add(new KeyValuePair<string, DateTime>("PresentTime", DateTime.Now));
-                   }
+                   bool launched = false;
+                   temp.Add(new KeyValuePair<string, DateTime>("PresentTime", DateTime.Now));
                    if(temp.Count > 1)
                    {
-                       for(int j=0; j < temp.Count ;j++)
+                       for(int j=0; j < temp.Count+1 ;j++)
                        {
+                           int duration = (temp[j + 1].Value.Subtract(temp[j].Value)).Days;
+                           if (temp[j].Key == "LAUNCH")
+                           {
+                               duration = 0;
+                           }
                            result.Add(new GTSCustomerLaunchStatus {Status=temp[j].Key,
-                                          Duration=(temp[j + 1].Value.Subtract(temp[j].Value)).Days, Date=temp[j].Value.ToShortDateString()});
+                                                                   Duration = duration,
+                                                                   Date = temp[j].Value.ToShortDateString()
+                           });
                        }
-                       
-                    
                    }
                }
 

@@ -60,12 +60,26 @@ namespace Gabriels.CRM.LeadManagement
             _agents.Add(new AgentInfo{AgentId=this.IdUser, AgentName=this.Name, Email= this.Email});
             return _agents;
         }
+        protected override List<AgentInfo> GetBrokerAgents()
+        {
+            return GetAgentsByBrokerEndecaId(String.Format("{0}-b-{1}", this.Website.IdWebsite, IdAccount)); 
+        }
         public override Lead GetLead(int IdLead)
         {
             Lead lead = LeadController.GetLead(IdLead, this.Token );
+
             if(lead!=null)
             {
-                lead.AgentName = this.Name;
+                if(this.Configuration.GetBool("enableGTS"))
+                {
+                    AgentInfo agentInfo = LeadManagementHelper.AgentLookupById(this.BrokerAgents, lead.IdAgent);
+                    lead.AgentName = String.IsNullOrEmpty(agentInfo.AgentName) ? "[unassigned]" : agentInfo.AgentName;
+                }
+                else
+                {
+                    lead.AgentName = this.Name;
+                }
+                
             }
             return lead;
         }

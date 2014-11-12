@@ -35,6 +35,7 @@ namespace Gabriels.CRM.LeadManagement
 
         Dictionary<string, object> RenderContext { get; }
         List<AgentInfo> Agents { get; }
+        List<AgentInfo> BrokerAgents { get; }
         List<CSVAgentInfo> GetFitleredAgents(string Filters);
         List<MyPortfolioUser> GetPortfolioUsers();
         int ConvertPortfolioUserToLead(int IdUser);

@@ -1,4 +1,4 @@
-﻿define(["mustache", "uimanager", "api", "modals/drip-email-new", "modals/upload-manager", "backbone", "ckeditor-jquery"], function (Mustache, UIManager, api, dripEmail, publicUpload) {
+﻿define(["mustache", "uimanager", "config", "api", "modals/drip-email-new", "modals/upload-manager", "backbone", "ckeditor-jquery"], function (Mustache, UIManager, config, api, dripEmail, publicUpload) {
     return Backbone.View.extend({
         el: "#mainContentView",
 
@@ -65,6 +65,7 @@
         },
 
         dripEmailWizard: function () {
+            
             if (!this.wizardDripEmail) {
                 var tempTemplates = [];
                 $.each(api.getViewCache("tempatesLookup"), function (ind, template) {
@@ -74,7 +75,8 @@
                 this.wizardDripEmail = new dripEmail(
                                             { templates: tempTemplates,
                                                 type: EmailTemplateTypeEnum.CUSTOMIZED,
-                                                comments: ""
+                                                comments: "",
+                                                childContactsOnly: config.enableGTS
                                             });
             }
             this.wizardDripEmail.showWizard(null, $("#btn_drip > span"), $("<span/>").append("<i class='icon-spinner icon-spin'></i>"));
@@ -110,27 +112,27 @@
             modal.modal("show");
         },
 
-//        editTemplate: function (e) {
-//            var id = $(e.currentTarget).closest(".template").data("id");
-//            //get the template data from the template lookup
-//            var editTemplate = $.grep(api.getViewCache("tempatesLookup"), function (template) {
-//                return template.IdEmailTemplate == id;
-//            });
-//            var modal = UIManager.getModal(
-//                'modal-template',
-//                $.extend({ title: "Edit Template" }, editTemplate[0]),
-//                function (formData, modalComplete) {
-//                    var params = $.extend({ IdEmailTemplate: id }, formData);
-//                    //console.log(params);
-//                    api.updateTemplate(params, function (result) {
-//                        modalComplete(result);
-//                        if (result.Status) {
-//                            setTimeout(function () { UIManager.navigateTo("TemplateDetail", { id: id }); }, 500);
-//                        }
-//                    });
-//                });
-//            modal.modal("show");
-//        },
+        //        editTemplate: function (e) {
+        //            var id = $(e.currentTarget).closest(".template").data("id");
+        //            //get the template data from the template lookup
+        //            var editTemplate = $.grep(api.getViewCache("tempatesLookup"), function (template) {
+        //                return template.IdEmailTemplate == id;
+        //            });
+        //            var modal = UIManager.getModal(
+        //                'modal-template',
+        //                $.extend({ title: "Edit Template" }, editTemplate[0]),
+        //                function (formData, modalComplete) {
+        //                    var params = $.extend({ IdEmailTemplate: id }, formData);
+        //                    //console.log(params);
+        //                    api.updateTemplate(params, function (result) {
+        //                        modalComplete(result);
+        //                        if (result.Status) {
+        //                            setTimeout(function () { UIManager.navigateTo("TemplateDetail", { id: id }); }, 500);
+        //                        }
+        //                    });
+        //                });
+        //            modal.modal("show");
+        //        },
 
         cloneTemplate: function (e) {
             var id = $(e.currentTarget).closest(".template").data("id");

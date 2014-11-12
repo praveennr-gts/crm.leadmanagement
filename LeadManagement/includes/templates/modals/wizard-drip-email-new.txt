@@ -104,6 +104,15 @@
             </div>
 
         </div>
+		{{#childContactsOnly}}
+        <div class="row">
+            <div class="col-sm-6"  id="childContacts">
+                <input type="checkbox" class="icheck" checked />
+                <label class="text-info">Include Children Contacts Only</label>
+            </div>
+        </div>
+		{{/childContactsOnly}}
+
     </div>
 
     <div class="wizard-card" data-cardname="templates">

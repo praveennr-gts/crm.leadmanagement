@@ -82,8 +82,8 @@
         },
         setCustomerInfo: function () {
             api.getCustomerInfo({ idlead: api.getViewCache("idLead"), forcerefresh: true }, function (info) {
-                var terms = [{ Value: 10, Key: "Standard 2 Yr Auto Renewal" }, { Value: 20, Key: "Standard 3 Yr Auto Renewal"}]; //api call later...
-                api.getAgents(function (result) {
+                var terms = [{ Value: 10, Key :"Standard 2 Yr Auto Renewal" }, { Value: 20, Key: "Standard 3 Yr Auto Renewal"}]; //api call later...
+                api.getBrokerAgents(function (result) {
                     var modal = UIManager.loadModal('modal-customer-info',
                             { "title": "Set Customer Info", "agents": result, terms: terms },
                             { "idAgentSales": info["IdAgentSales"],
@@ -228,6 +228,7 @@
                                                 childcontacts: (config.allowChildContactsPerAccount) ? api.getViewCache("leadContext").ChildContacts : [],
                                                 recipient: api.getViewCache("leadContext").IdContact,
                                                 type: EmailTemplateTypeEnum.CUSTOMIZED,
+                                                childContactsOnly: config.enableGTS,
                                                 comments: ""
                                             });
 

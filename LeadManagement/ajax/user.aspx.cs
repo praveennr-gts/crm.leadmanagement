@@ -21,7 +21,13 @@ namespace LeadManagement.Includes.ajax
                         returnValue = LeadManagementHelper.Serialize(myagents.ToArray());
                         break;
                     }
-              
+                case PageAction.GetBrokerAgents:
+                    {
+                        List<KeyValuePair<string, string>> myagents = curLoginUser.BrokerAgents.Select(A => new KeyValuePair<string, string>(A.AgentId, A.AgentName)).ToList();
+
+                        returnValue = LeadManagementHelper.Serialize(myagents.ToArray());
+                        break;
+                    }
                 case PageAction.Detail:
                     {
                         var currUserDetailDataObject =

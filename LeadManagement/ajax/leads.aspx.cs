@@ -21,21 +21,28 @@ namespace LeadManagement.Includes.ajax
          
             switch (Action)
             {
+                
                 #region ViewAll, ToCSV
                 case PageAction.ViewAll:
                 case PageAction.ToCSV:
                     {
                         int mode = ActionParameters.GetInt("mode");
+                        bool? showAgentList = ActionParameters.GetBoolorNull("showAgentList");
+                        
                         List<Lead> myleads = curLoginUser.GetLeads(mode, ActionParameters.GetString("idleads"));
                         //myleads = myleads.Take(0).ToList();
                         if (mode > 0)
                         {
                             List<AgentInfo> myagents = curLoginUser.Agents;
+                            if (showAgentList.GetValueOrDefault(false))
+                            {
+                                myagents = curLoginUser.BrokerAgents;
+                            } 
 
                             foreach (Lead lead in myleads)
                             {
                                 AgentInfo agentInfo =
-                                    LeadManagementHelper.AgentLookupById(curLoginUser.Agents, lead.IdAgent);
+                                    LeadManagementHelper.AgentLookupById(myagents, lead.IdAgent);
 
                                 lead.AgentName = String.IsNullOrEmpty(agentInfo.AgentName) ? "[unassigned]" : agentInfo.AgentName;
                             }

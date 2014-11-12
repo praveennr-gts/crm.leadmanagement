@@ -64,9 +64,16 @@ namespace LeadManagement.Includes.ajax{
                             {
                                 HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized lead");
                             }
-
+                        
+                            //contact is undefined for customer page
+                            bool? showAgentList = ActionParameters.GetBoolorNull("showAgentList");
+                            List<AgentInfo> myagents = curLoginUser.Agents;
+                            if (showAgentList.GetValueOrDefault(false))
+                            {
+                                myagents = curLoginUser.BrokerAgents;
+                            } 
                         AgentInfo agentInfo =
-                                    LeadManagementHelper.AgentLookupById(curLoginUser.Agents, contact.IdAgent);
+                                    LeadManagementHelper.AgentLookupById(myagents, contact.IdAgent);
 
                         contact.AgentName = agentInfo.AgentName;
                             returnValue = LeadManagementHelper.Serialize(contact);

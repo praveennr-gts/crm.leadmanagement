@@ -36,8 +36,10 @@
                 recipient: null,
                 body: null,
                 title: "Drip Email",
-                type: 0
+                type: 0,
+                childContactsOnly: false
             }, defaults);
+
         var templateType = wizardDefaults.type;
         this.showWizard = function (options, spinnerTarget, spinnerEle) {
             if (isOpen)
@@ -74,6 +76,7 @@
                         wizardContext.statusgroups = result.Data.statusgroups;
                         wizardContext.taggroups = result.Data.taggroups;
                         wizardContext = $.extend({}, wizardDefaults, wizardContext);
+                        console.log(wizardContext.childContactsOnly);
                         wizardContext.templates = result.Data.templates;
                         wizard = initDripEmailWizard(options ? options.callback : null);
                         wizard.el.find(".modal-dialog").addClass("dripemail");
@@ -244,7 +247,7 @@
                 var data = wizardModal.getWizardFormData();
 
                 wizardModal.templatePreviewer = null;
-                api.emailLeads($.extend({ "type": wizardDefaults.type }, data), function (oResult) {
+                api.emailLeads($.extend({ "type": wizardDefaults.type,"childContactsOnly": wizardDefaults.childContactsOnly }, data), function (oResult) {
                     if (oResult.Status) {
                         wizard.submitSuccess();
                         wizard.hideButtons();
@@ -316,6 +319,15 @@
                     card.el.find('.recipient').hide();
                     card.el.find('div[id="' + recipientType + '"]').show();
                 };
+
+                card.el.find("input.icheck").on("ifChanged", function () {
+                    //console.log($(this).prop("checked"));
+                    if ($(this).prop("checked")) {
+                        wizardDefaults.childContactsOnly = true;
+                    } else {
+                        wizardDefaults.childContactsOnly = false;
+                    }
+                });
 
                 card.el.on("click", ".reci-type", cb);
                 $(".reci-type .icheck").on("ifClicked", function () {
@@ -506,9 +518,12 @@
 
 
                 $("#campaign .icheck").prop('checked', false);
+                $("#childContacts .icheck").prop('checked', true);
+
                 wizard.el.find("input[name='campaignname']").val('');
                 wizard.el.find("input[name='campaignname']").hide();
                 $("#campaign .icheck").iCheck('update');
+                $("#childContacts .icheck").iCheck('update');
 
                 $('input[name=recipients]:first-child').trigger('click');
 
@@ -583,9 +598,13 @@
                 });
 
                 var selectedTemplate = $.grep(wizardModal.templates, function (item) { return item.id == $("select[name='idtemplate']").val(); });
-
                 // adding logic to check the total count of recipients...
-                api.getEmailRecipientsCount({ "idcontacts": selectedIds.join(","), "idstatusgroups": selectedStatusIds.join(","), "idgroups": selectedGroupIds.join(","), "idtaggroups": selectedTagIds.join(",") }, function (result) {
+                api.getEmailRecipientsCount({ "idcontacts": selectedIds.join(","),
+                    "idstatusgroups": selectedStatusIds.join(","),
+                    "idgroups": selectedGroupIds.join(","),
+                    "idtaggroups": selectedTagIds.join(","),
+                    "childContactsOnly": wizardDefaults.childContactsOnly
+                }, function (result) {
                     //other controls on the wizard ui
                     var confirmation = {
                         "showListings": (wizardModal.selectedListings) ? "show" : "",

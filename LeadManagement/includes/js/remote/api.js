@@ -361,7 +361,8 @@ define(['config'], function (config) {
         apiRequest("/ajax/contacts.aspx", "AddContact", params, callback);
     };
     api.getContact = function (formData, callback) {
-        var params = $.extend({}, formData);
+        var params = $.extend({showAgentList:false}, formData);
+        
         apiRequest("/ajax/contacts.aspx", "Detail", params, callback);
     };
     api.updateContact = function (formData, callback) {
@@ -409,13 +410,16 @@ define(['config'], function (config) {
         apiRequest("/ajax/campaigns.aspx", "GetCampaignEmails", params, callback);
     };
     api.getLeads = function (formData, callback) {
-        var params = $.extend({ "mode": 1 }, formData);
+        var params = $.extend({ "mode": 1 , showAgentList:false}, formData);
+        
+        var cacheKey = "leads_" + params.mode + "_" + (params.showAgentList) ? 1 : 0;
         var refresh = (typeof params.forcerefresh === "undefined") ? false : params.forcerefresh;
-        if (api.getViewCache("leads" + params.mode) && !refresh) {
-            callback(api.getViewCache("leads" + params.mode));
+        
+        if (api.getViewCache(cacheKey) && !refresh) {
+            callback(api.getViewCache(cacheKey));
         } else {
             apiRequest("/ajax/leads.aspx", "ViewAll", params, function (result) {
-                api.setViewCache("leads" + params.mode, result);
+                api.setViewCache(cacheKey, result);
                 callback(result);
             });
         }
@@ -525,6 +529,7 @@ define(['config'], function (config) {
     api.UpdateLeadCampaign = function (formData, callback) {
         apiRequest("/ajax/campaigns.aspx", "UpdateLeadCampaign", formData, callback);
     };
+    
     api.getLeadDetail = function (idLead, callback) {
         apiRequest("/ajax/leads.aspx", "Detail", { "idlead": idLead }, callback);
     };
@@ -556,6 +561,18 @@ define(['config'], function (config) {
             });
         } else {
             callback(cache.Agents);
+        }
+    };
+    api.getBrokerAgents = function (callback) {
+        if (!cache.BrokerAgents) {
+            apiRequest("/ajax/user.aspx", "GetBrokerAgents", {}, function (result) {
+                cache.BrokerAgents = result;
+                //console.log("loading agents from the server first time...");
+                callback(result);
+
+            });
+        } else {
+            callback(cache.BrokerAgents);
         }
     };
     api.getLeadRouting = function (formData, callback) {

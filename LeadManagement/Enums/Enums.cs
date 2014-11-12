@@ -150,7 +150,8 @@
         GetShowingAgents,
         GetCustomerInfo,
         SaveCustomerInfo,
-        UpdateCustomerInfo
+        UpdateCustomerInfo,
+        GetBrokerAgents
     }
 
     public enum ActivityType
