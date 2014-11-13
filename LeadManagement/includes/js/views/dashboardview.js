@@ -167,7 +167,8 @@ define(["uimanager", "api", "config", "backbone"], function (UIManager, api, con
             "click .glyph": "navigateToLead",
             "click #btnMore": "getLeadMessage",
             "click #btnViewCalendar": "navigateToCalendar",
-            "click .tab": "loadTab"
+            "click .activity": "loadTab",
+            "click .events": "loadEvents"
         },
 
         formatActivityData: function (data) {
@@ -212,8 +213,17 @@ define(["uimanager", "api", "config", "backbone"], function (UIManager, api, con
                 //this.getActivityChart();
             }
         },
+        loadEvents: function (e) {
+            var tab = $(e.currentTarget).attr("href");
+            if (tab.indexOf("upcommingEvents") > -1) {
+                this.getUpcomingEvents();
+            } else {
+                this.getPastDueEvents();
+            }
+        },
 
         getLeadStatusCount: function () {
+            console.log("in getleadstatus");
             var data = {};
             if (api.getViewCache("selectedAgent")) {
                 data = { IdAgent: api.getViewCache("selectedAgent") };
@@ -383,22 +393,34 @@ define(["uimanager", "api", "config", "backbone"], function (UIManager, api, con
         navigateToCalendar: function () {
             UIManager.navigateTo("CalendarManager");
         },
-
+        getPastDueEvents: function () {
+            this.getEvents(0); //for past due
+        },
         getUpcomingEvents: function () {
-
+            this.getEvents(1); //for past due
+        },
+        getEvents: function (status) {
+            
             api.getCalendarEvents({}, function (result) {
                 var today = new Date();
                 today.setHours(0, 0, 0, 0);
-
-                result = result.filter(function (evt) {
-                    return (new Date(evt.StartDate)).getTime() >= today.getTime() &&
-                        evt.IdEventStatus != 100;
-                });
-
+                
                 // Display only Scheduled Event;
                 result = result.filter(function (evt) {
                     return (evt.IdEventStatus == 10);
                 });
+                
+                if(status==0) {
+                    result = result.filter(function (evt) {
+                        return (new Date(evt.StartDate)).getTime() < today.getTime() &&
+                        evt.IdEventStatus != 100;
+                    }); 
+                } else {
+                    result = result.filter(function (evt) {
+                        return (new Date(evt.StartDate)).getTime() >= today.getTime() &&
+                        evt.IdEventStatus != 100;
+                    });
+                }
 
                 result.sort(function (a, b) {
                     var x = new Date(a.StartDate);
@@ -441,7 +463,12 @@ define(["uimanager", "api", "config", "backbone"], function (UIManager, api, con
                     };
 
                     eventsData = UIManager.getTemplate({ path: "misc/", template: "event", data: context });
-                    $("#upcomingEvents").html(eventsData);
+                    if (status == 0) {
+                        $("#pastdueEvents").html(eventsData);
+                    } else {
+                        $("#upcomingEvents").html(eventsData);
+                    }
+                    
                 }
             });
         },

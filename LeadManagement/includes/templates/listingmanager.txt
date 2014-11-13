@@ -92,12 +92,13 @@
                         <th><div>Price</div></th>
                         <th><div>Beds</div></th>
                         <th><div>Baths</div></th>
-						<th><div>Action</div></th>
+                        <th><div>Action</div></th>
                     </thead>
                     {{/isMobile}}
                     <tbody></tbody>
                 </table>
             </div>
+			
         </div>   
     </div>
 
