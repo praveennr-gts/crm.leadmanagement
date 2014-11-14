@@ -31,7 +31,8 @@
                                                 ];
 
     showingManager.render = function (parentNode, listingData) {
-
+        console.log(listingData.Permissions);
+        showingManager.Permissions = listingData.Permissions;
         showingManager.IdListing = listingData.IdListing;
         showingManager.Thumbnail = listingData.Thumbnail;
         showingManager.ListingTitle = listingData.Title;
@@ -63,7 +64,7 @@
                     var company = $.grep(extraInfo, function (o) {
                         return o.control == "other" && o.othername.toLowerCase() == "company" && o.othervalue != "";
                     });
-                    if(company.length) {
+                    if (company.length) {
                         agent["Company"] = company[0].othervalue;
                     }
                 } catch (err) {
@@ -89,17 +90,17 @@
 
                 $('.form_datetime').datetimepicker('setStartDate', null);
 
-//                $(".form_datetime").datetimepicker({
-//                    format: "m/d/yyyy",
-//                    autoclose: true,
-//                    startView: "month",
-//                    minView: "month",
-//                    maxView: "month",
-//                    todayBtn: true,
-//                    minuteStep: 15,
-//                    startDate: startDate,
-//                    pickerPosition: "bottom-left"
-//                });
+                //                $(".form_datetime").datetimepicker({
+                //                    format: "m/d/yyyy",
+                //                    autoclose: true,
+                //                    startView: "month",
+                //                    minView: "month",
+                //                    maxView: "month",
+                //                    todayBtn: true,
+                //                    minuteStep: 15,
+                //                    startDate: startDate,
+                //                    pickerPosition: "bottom-left"
+                //                });
 
                 if (modal.find("#Start").val() == "12:00 AM") modal.find("#End").find("option").eq(0).attr('disabled', 'disabled').end().eq(1).attr('selected', 'selected');
 
@@ -178,55 +179,58 @@
     };
 
     showingManager.renderShowings = function (currentNode) {
-        var showinghtml = UIManager.getTemplate({ path: "misc/", template: "showings" });
-        currentNode.html(showinghtml);
+        if (showingManager.Permissions != PermissionsEnum.FULL) {
+            currentNode.html("");
+        } else {
+            var showinghtml = UIManager.getTemplate({ path: "misc/", template: "showings" });
+            currentNode.html(showinghtml);
 
-        currentNode.find("#showingList table").DataTable({
-            "autoWidth": false,
-            "lengthChange": false,
-            "language": {
-                "loadingRecords": "<i class='icon-spinner icon-spin'></i><span> Loading...</span>",
-                "emptyTable": "<span> No showings found ...</span>"
-            },
-            "pagingType": "full_numbers",
-            "dom": "t<\"table-footer\"ip>",
-            "pageLength": 5,
-            "ajax": function (data, callback) {
-                api.getShowings({ idlisting: showingManager.IdListing }, function (result) {
-                    api.setViewCache("showingContext", result);
-                    console.log(api.getViewCache("showingContext"));
-                    callback({ "data": result });
-                });
-            },
-            //dummy data
-            //"data": [{ "Date": "7/9/2014", "StartTime": "3:00 PM", "EndTime": "3:30 PM", "ShowingAgent": "Susan Smith", "Status": 1, "IdShowing": 111, "Note": "" }, { "Date": "7/10/2014", "StartTime": "3:00 PM", "EndTime": "3:30 PM", "ShowingAgent": "Jackie Kilkenny", "Status": 1, "IdShowing": 222, "Note": "" }, { "Date": "7/11/2014", "StartTime": "3:00 PM", "EndTime": "3:30 PM", "ShowingAgent": "Susan Smith", "Status": 1, "IdShowing": 111, "Note": "" }, { "Date": "7/15/2014", "StartTime": "3:00 PM", "EndTime": "3:30 PM", "ShowingAgent": "Jackie Kilkenny", "Status": 1, "IdShowing": 222, "Note": "" }, { "Date": "7/13/2014", "StartTime": "3:00 PM", "EndTime": "3:30 PM", "ShowingAgent": "Susan Smith", "Status": 1, "IdShowing": 111, "Note": "" }, { "Date": "7/18/2014", "StartTime": "3:00 PM", "EndTime": "3:30 PM", "ShowingAgent": "Jackie Kilkenny", "Status": 1, "IdShowing": 222, "Note": ""}],
-            "columns": [
+            currentNode.find("#showingList table").DataTable({
+                "autoWidth": false,
+                "lengthChange": false,
+                "language": {
+                    "loadingRecords": "<i class='icon-spinner icon-spin'></i><span> Loading...</span>",
+                    "emptyTable": "<span> No showings found ...</span>"
+                },
+                "pagingType": "full_numbers",
+                "dom": "t<\"table-footer\"ip>",
+                "pageLength": 5,
+                "ajax": function (data, callback) {
+                    api.getShowings({ idlisting: showingManager.IdListing }, function (result) {
+                        api.setViewCache("showingContext", result);
+                        console.log(api.getViewCache("showingContext"));
+                        callback({ "data": result });
+                    });
+                },
+                //dummy data
+                //"data": [{ "Date": "7/9/2014", "StartTime": "3:00 PM", "EndTime": "3:30 PM", "ShowingAgent": "Susan Smith", "Status": 1, "IdShowing": 111, "Note": "" }, { "Date": "7/10/2014", "StartTime": "3:00 PM", "EndTime": "3:30 PM", "ShowingAgent": "Jackie Kilkenny", "Status": 1, "IdShowing": 222, "Note": "" }, { "Date": "7/11/2014", "StartTime": "3:00 PM", "EndTime": "3:30 PM", "ShowingAgent": "Susan Smith", "Status": 1, "IdShowing": 111, "Note": "" }, { "Date": "7/15/2014", "StartTime": "3:00 PM", "EndTime": "3:30 PM", "ShowingAgent": "Jackie Kilkenny", "Status": 1, "IdShowing": 222, "Note": "" }, { "Date": "7/13/2014", "StartTime": "3:00 PM", "EndTime": "3:30 PM", "ShowingAgent": "Susan Smith", "Status": 1, "IdShowing": 111, "Note": "" }, { "Date": "7/18/2014", "StartTime": "3:00 PM", "EndTime": "3:30 PM", "ShowingAgent": "Jackie Kilkenny", "Status": 1, "IdShowing": 222, "Note": ""}],
+                "columns": [
                     { "data": "StartDate", "width": "180px" },
                     { "data": "ShowingAgentName" },
                     { "data": "IdShowingStatusOption" },
                     { "data": "IdShowing", "width": "60px" }
                 ],
-            "columnDefs": [
+                "columnDefs": [
                     { "orderable": false, "targets": [3] },
                     { "className": "center", "targets": [3] }
                 ],
-            "rowCallback": function (nRow, aData) {
-                $('td:eq(0)', nRow).html(getShortDateString(new Date(aData.StartDate)) + ", " + getShortTimeString(new Date(aData.StartDate)) + "-" + getShortTimeString(new Date(aData.EndDate)));
-                var displayStatus = $.grep(showingManager.DisplayShowingStatus, function (ele, ind) {
-                    return ele.Value == parseInt(aData.IdShowingStatusOption);
-                });
-                $('td:eq(2)', nRow).html((displayStatus.length) ? displayStatus[0].Key : "");
+                "rowCallback": function (nRow, aData) {
+                    $('td:eq(0)', nRow).html(getShortDateString(new Date(aData.StartDate)) + ", " + getShortTimeString(new Date(aData.StartDate)) + "-" + getShortTimeString(new Date(aData.EndDate)));
+                    var displayStatus = $.grep(showingManager.DisplayShowingStatus, function (ele, ind) {
+                        return ele.Value == parseInt(aData.IdShowingStatusOption);
+                    });
+                    $('td:eq(2)', nRow).html((displayStatus.length) ? displayStatus[0].Key : "");
 
-                $('td:eq(3)', nRow).html('<button class="btn btn-xs btn-blue btn-editShowing" data-id="' + aData.IdShowing + '">Edit</button>');
-            },
-            "footerCallback": function (thead, data, start, end, display) {
-                $("#lbl_count").html(display.length);
-            }
-        });
+                    $('td:eq(3)', nRow).html('<button class="btn btn-xs btn-blue btn-editShowing" data-id="' + aData.IdShowing + '">Edit</button>');
+                },
+                "footerCallback": function (thead, data, start, end, display) {
+                    $("#lbl_count").html(display.length);
+                }
+            });
+
+        }
 
     };
-
-
     showingManager.renderInstruct = function (currentNode) {
         //dummy data from api.getShowingInstructions() 
         //TODO: uncomment 
@@ -244,7 +248,7 @@
             result.displayEntryInstructions = result.displayEntryInstructions.length ? result.displayEntryInstructions[0].Key : "";
             api.setViewCache("instructionsContext", result);
             console.log(result);
-            var instructhtml = UIManager.getTemplate({ path: "misc/", template: "instructions", data: result });
+            var instructhtml = UIManager.getTemplate({ path: "misc/", template: "instructions", data: $.extend({}, { showEdit: (showingManager.Permissions == PermissionsEnum.FULL) }, result) });
             currentNode.html(instructhtml);
         });
     };

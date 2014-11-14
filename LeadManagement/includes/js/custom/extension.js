@@ -65,9 +65,14 @@ var CampaignTypeEnum = {
 
 var EmailTemplateTypeEnum = { 
     LISTINGS: 10,
-    CUSTOMIZED: 20 
+    CUSTOMIZED: 20
 };
 
+var PermissionsEnum = {
+    
+    FULL:1,
+    READONLY:2
+};
 
 function getKeyByValue(arrKvpLookup, value) {
     var result = "";
