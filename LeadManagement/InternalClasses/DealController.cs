@@ -26,8 +26,6 @@ namespace Gabriels.CRM.LeadManagement
                             int IdDealSide,
                             int IdAgentBuy,
                             string IdAgentList,
-                            double CommissionRateBuy,
-                            double CommissionRateList,
                             string IdUser
                             )
         {
@@ -58,9 +56,7 @@ namespace Gabriels.CRM.LeadManagement
                                                    new SqlParameter("@IdDealSide", IdDealSide),
                                                    new SqlParameter("@IdAgentBuy ", IdAgentBuy),
                                                    new SqlParameter("@IdAgentList", IdAgentList),
-                                                   new SqlParameter("@CommissionRateBuy", CommissionRateBuy),
-                                                   new SqlParameter("@CommissionRateList ", CommissionRateList),
-                                                   new SqlParameter( "@CreatedBy", IdUser)
+                                                   new SqlParameter("@CreatedBy", IdUser)
                                                };
             
                 rowsAffected = 0;
@@ -91,8 +87,8 @@ namespace Gabriels.CRM.LeadManagement
                             string DealSide,
                             string IdAgentBuy,
                             string IdAgentList,
-                            double? CommissionRateBuy,
-                            double? CommissionRateList
+                            double? CommissionBuy,
+                            double? CommissionList
                             )
         {
 
@@ -128,8 +124,8 @@ namespace Gabriels.CRM.LeadManagement
                                                new SqlParameter("@IdDealSide", idDealSide),
                                                new SqlParameter("@IdAgentBuy ", IdAgentBuy),
                                                new SqlParameter("@IdAgentList", IdAgentList),
-                                               new SqlParameter("@CommissionRateBuy", CommissionRateBuy),
-                                               new SqlParameter("@CommissionRateList ", CommissionRateList)
+                                               new SqlParameter("@CommissionBuy", CommissionBuy),
+                                               new SqlParameter("@CommissionList ", CommissionList)
                                            };
             try
             {

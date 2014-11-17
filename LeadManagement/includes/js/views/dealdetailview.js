@@ -97,11 +97,6 @@
 
             api.getAgents(function (result) {
                 api.getDeal({ "idDeal": api.getViewCache("idDeal") }, function (dealInfo) {
-                    console.log(dealInfo);
-
-                    //dummy data for testing
-                    var dealInfo = { "IdDeal": 3, "IdLead": 21704, "IdAccount": 948, "IdAccountGroup": 10, "LeadName": "a brian", "ListingPrice": 129000, "DisplayAddress": "10 Sugar Ridge Drive, ELLIJAY, GA, 30536", "IdListing": "258-l-1788-5256367", "MLSId": "5256367", "ContractPrice": 2200001, "ClosingDate": "12/8/2014 12:00:00 AM", "IdDealSide": 3, "DealSide": "Both", "IdAgentBuy": "948-4010026", "NameAgentBuy": "Brian Zhang", "IdAgentList": "948-4026240", "NameAgentList": "Irina Khubelashvili", "CommissionBuy": 89100, "CommissionList": 108900, "DateCreated": "8/26/2014 2:53:50 PM", "CreatedBy": "948-admin", "PropertyThumbnail": "", "SeoURL": "http://www.atlantafinehomes.com/id/258-l-1788-5256367", "IdDealStatus": 10 };
-
                     var sign = "currency"; //default active state
                     var price = dealInfo.ContractPrice; //integer 
                     var commissionList = dealInfo.CommissionList; //integer
