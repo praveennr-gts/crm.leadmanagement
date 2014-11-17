@@ -64,7 +64,7 @@
                     { "data": null, "width": "40px" },
                     { "data": "Name", "width": "160px" },
                     { "data": "ParentContactName", "width": "160px" },
-                    { "data": "ContactGroupName", "width": "130px" },
+                    { "data": "IdContactGroup", "width": "130px" },
                     { "data": "Email" },
                     { "data": "ContactType", "width": "170px" },
                     { "data": "DateCreated", "width": "120px" },
@@ -194,9 +194,10 @@
                 var contactGroups = $("#contactGroups");
                 var title = $.trim(contactGroups.find(".title").text());
                 var status = $(this).find("a").data("status");
+                var statusDisplay = $(this).find("a").data("statusdisplay");
 
-                if (status !== title) {
-                    contactGroups.find(".title").text(status).show();
+                if (statusDisplay !== title) {
+                    contactGroups.find(".title").text(statusDisplay).show();
                     contactGroups.find(".icon-group").hide();
                     contactGroups.find(".icon-check").removeClass("icon-check").addClass("icon-check-empty");
                     $(this).find("i").removeClass("icon-check-empty").addClass("icon-check");
@@ -244,7 +245,7 @@
                 },
                 "columns": [
                     { "data": "Name" },
-                    { "data": "ContactGroupName", "width": "164px" }
+                    { "data": "IdContactGroup", "width": "164px" }
                 ],
                 "columnDefs": [
                     { "orderable": false, "targets": [1] },
@@ -276,9 +277,9 @@
                 var contactGroups = $("#contactGroups");
                 var title = $.trim(contactGroups.find(".title").text());
                 var status = $(this).find("a").data("status");
-
-                if (status !== title) {
-                    contactGroups.find(".title").text(status).show();
+                var statusDisplay = $(this).find("a").data("statusdisplay");
+                if (statusDisplay !== title) {
+                    contactGroups.find(".title").text(statusDisplay).show();
                     contactGroups.find(".icon-group").hide();
                     contactGroups.find(".icon-check").removeClass("icon-check").addClass("icon-check-empty");
                     $(this).find("i").removeClass("icon-check-empty").addClass("icon-check");
@@ -347,6 +348,11 @@
 
             $('td:eq(0)', nRow).html('<input type="checkbox"' + checked + ' class="icheck" id="' + aData.IdContact + '"/>');
             $('td:eq(1)', nRow).html('<a href="javascript:void(0);" data-id="' + aData.IdContact + '" class="btn-contact-detail">' + aData.Name + '</a>');
+            
+            if (aData.ContactGroupName == "Agent Private Group") {
+                aData.ContactGroupName = (api.getUserType() == "Broker") ? aData.ContactGroupName : aData.ContactGroupName.replace("Agent", api.getUserName() + "'s");
+            }
+            $('td:eq(2)', nRow).html(aData.ContactGroupName);
             var actionhtml = "";
             if (config.allowChildContactsPerAccount) {
                 $('td:eq(2)', nRow).html((aData.IdParentContact > 0) ? '<a href="javascript:void(0);" data-id="' + aData.IdParentContact + '" class="btn-contact-detail">' + aData.ParentContactName + '</a>' : "--");
@@ -470,24 +476,33 @@
                 if ($("#contactGroups")) $("#contactGroups").find(".btn-group").empty();
                 if ($("#moveGroup")) $("#moveGroup").find(".btn-group").empty();
                 if ($("#userDetails")) $("#userDetails").find(".groups").empty();
-
+                
                 var r = '<div class="btn-group"><button class="btn btn-default dropdown-toggle" data-toggle="dropdown"><span class="title">All</span><i class="icon-group"></i>  <span class="caret"></span></button><ul class="dropdown-menu">';
                 $.each(data, function (ind, ele) {
-                    r += '<li><a data-status="' + ele.Value + '"><i class="icon-check-empty"></i>' + ele.Value + '</a></li>';
+                    //change the value for private group for all the drop down...
+                    if (ele.Value == "Agent Private Group") {
+                        ele.Value = (api.getUserType() == "Broker") ? ele.Value : ele.Value.replace("Agent", api.getUserName() + "'s");
+                    }
+                    r += '<li><a data-statusdisplay= "' + ele.Value + '" data-status="' + ele.Key + '"><i class="icon-check-empty"></i>' + ele.Value + '</a></li>';
                 });
                 r += '<li class="divider"></li><li><a data-status=""><i class="icon-check"></i>All</a></li></ul></div>';
 
                 var s = '<div class="btn-group"><button class="btn btn-default dropdown-toggle disabled" data-toggle="dropdown"><i class="icon-folder-open"></i>  <span class="caret"></span></button><ul class="dropdown-menu">';
                 $.each(data, function (ind, ele) {
-                    s += '<li><a data-status="' + ele.Key + '">' + ele.Value + '</a></li>';
+                    if (ele.Value != "Agent Private Group") {
+                        //this condition will exclude Agent Private Group from dropdown to move contact to the group - 
+                        //only for broker login
+                        s += '<li><a data-status="' + ele.Key + '">' + ele.Value + '</a></li>';
+                    }
                 });
 
                 var t = '';
                 $.each(data, function (ind, ele) {
-                    var removeicon = (ele.Value == "Default") ? "" : "<i class='icon-remove-sign'></i>";
+                    var removeicon = (ele.Key < 10 ) ? "" : "<i class='icon-remove-sign'></i>";
                     t += '<div class="btn btn-default" data-id="' + ele.Key + '">' + ele.Value + removeicon + '</div>';
                 });
-
+                //no removable same as default?
+               
                 if ($("#contactGroups")) $("#contactGroups").append(r).find(".title").hide(); //group dropdown
                 if ($("#moveGroup")) $("#moveGroup").append(s); //move group drop down
                 if ($("#userDetails")) $("#userDetails").find(".groups").append(t); //modal

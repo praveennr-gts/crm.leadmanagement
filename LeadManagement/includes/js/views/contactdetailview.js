@@ -10,6 +10,7 @@
 
         render: function (options) {
             this.$el.html(UIManager.getTemplate({ template: "contactdetail", data: options }));
+
             this.init();
             this.loadContactData();
             UIManager.formatView(this);
@@ -19,10 +20,16 @@
 
         events: {
             "click #toolBar #btn_edit": "processContact",
-            "click #btn_delete": "deleteContact"
+            "click #btn_delete": "deleteContact",
+            "click #btn_convertToLead": "convertToLead",
+            "click #btn_leadDetails": "navigateToLead"
         },
 
         init: function () {
+            $("#btn_delete").parent().hide();
+            $("#btn_convertToLead").parent().hide();
+            $("#btn_leadDetails").parent().hide();
+
             api.getContactGroups({}, function (data) {
                 UIManager.loadModal('modal-contact', { "title": "Edit Contact", "contactgroup": data });
             });
@@ -73,12 +80,22 @@
             );
             modal.modal("show");
         },
-
+        navigateToLead: function () {
+            var idlead = api.getViewCache("contactContext").IdLead;
+            UIManager.navigateTo("LeadDetail", { id: idlead });
+        },
         loadContactData: function () {
             api.getContact({ idcontact: api.getViewCache("idContact") }, function (result) {
                 console.log(result);
                 //we keep the original data for lookup
                 api.setViewCache("contactContext", result);
+                if (result.IdLead != -1) {
+                    $("#btn_leadDetails").parent().show();
+                } else {
+                    $("#btn_delete").parent().show();
+                    $("#btn_convertToLead").parent().show();
+                }
+
                 var extraInfo = [];
 
                 try {
