@@ -128,8 +128,10 @@
 
                     var modal = UIManager.loadModal('modal-add-commission', { "agents": result }, dealInfo,
                         function (formData, modalComplete) {
-                            formData["ContractPrice"] = formData["ContractPrice"].replace(/[^0-9.]+/g, '');
-                            formData["Commission"] = formData["Commission"].replace(/[^0-9.]+/g, '');
+                            formData["ContractPrice"] = formData["ContractPrice"].replace(/[^0-9\.]+/g, '');
+                            formData["CommissionBuy"] = formData["CommissionBuy"].replace(/[^0-9\.]+/g, '');
+                            formData["CommissionList"] = formData["CommissionList"].replace(/[^0-9\.]+/g, '');
+
                             var params = $.extend({ IdDeal: dealInfo.IdDeal }, formData);
                             //console.log(params);
 
