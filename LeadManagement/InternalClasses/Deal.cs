@@ -25,8 +25,8 @@ namespace Gabriels.CRM.LeadManagement
        public string NameAgentBuy { get; set; }
        public string IdAgentList { get; set; }
        public string NameAgentList { get; set; }
-       public double CommissionRateBuy { get; set; }
-       public double CommissionRateList { get; set; }
+       public double CommissionBuy { get; set; }
+       public double CommissionList { get; set; }
        public string DateCreated { get; set; }
        public string CreatedBy { get; set; }
        public string PropertyThumbnail { get; set; }
@@ -70,8 +70,8 @@ namespace Gabriels.CRM.LeadManagement
                DateCreated = (Record.Table.Columns.Contains("DateCreated")) ? Convert.ToString(Record["DateCreated"]) : "";
                CreatedBy = (Record.Table.Columns.Contains("CreatedBy")) ? Convert.ToString(Record["CreatedBy"]) : "";
 
-               CommissionRateBuy = (Record.Table.Columns.Contains("CommissionRateBuy")) ? Convert.ToDouble(Record["CommissionRateBuy"]) : 0;
-               CommissionRateList = (Record.Table.Columns.Contains("CommissionRateList")) ? Convert.ToDouble(Record["CommissionRateList"]) : 0;
+               CommissionBuy = (Record.Table.Columns.Contains("CommissionBuy")) ? Convert.ToDouble(Record["CommissionBuy"]) : 0;
+               CommissionList = (Record.Table.Columns.Contains("CommissionList")) ? Convert.ToDouble(Record["CommissionList"]) : 0;
                
            }
 
