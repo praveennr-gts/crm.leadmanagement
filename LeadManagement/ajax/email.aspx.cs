@@ -215,8 +215,9 @@ namespace LeadManagement.Includes.ajax
         private List<Recipient> GetRecipients()
         {
             //TODO: pass childContactsOnly parameter to where??? not sure if I know what to do here....
-
-            bool childContactsOnly = ActionParameters.GetBool("childContactsOnly");
+            bool childContactsOnly = false;
+            if(ActionParameters.Exists("childContactsOnly"))
+                childContactsOnly = ActionParameters.GetBool("childContactsOnly");
 
             List<Recipient> recipients = new List<Recipient>();
             List<Contact> contacts = curLoginUser.GetContacts();
