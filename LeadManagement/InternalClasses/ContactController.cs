@@ -130,7 +130,7 @@ namespace Gabriels.CRM.LeadManagement
             }
             return false;
         }
-        public static int AddContact(int IdContactGroup, 
+        public static KeyValuePair<int, string> AddContact(int IdContactGroup, 
                                         int IdAccount, 
                                         int IdAccountGroup, 
                                         string Name, 
@@ -139,7 +139,8 @@ namespace Gabriels.CRM.LeadManagement
                                         string ExtraInfo,
                                         string Tag = null,
                                         int IdParentContact = 0,
-                                        string IdAgent = null){
+                                        string IdAgent = null,
+                                        bool AutoConvertToLead = false){
             SqlParameter[] parameters = new SqlParameter[]
                                             {
                                                 new SqlParameter("@IdContactGroup", IdContactGroup),
@@ -152,17 +153,19 @@ namespace Gabriels.CRM.LeadManagement
                                                 new SqlParameter("@IdParentContact", IdParentContact),
                                                 new SqlParameter("@ExtraInfo", String.IsNullOrEmpty(ExtraInfo)?"{}":ExtraInfo),
                                                 new SqlParameter("@Tag", Tag),
+                                                new SqlParameter("@AutoConvertToLead", AutoConvertToLead?"Y":"N"), 
                                             };
             try
             {
                 DataSet ds = DbHelperSQL.RunProcedure("usp_CRM_CreateContact", parameters, "IdContact");
-                return Convert.ToInt32(ds.Tables[0].Rows[0]["IdContact"]);
+                int idContact = Convert.ToInt32(ds.Tables[0].Rows[0]["IdContact"]);
+                return new KeyValuePair<int, string>(idContact, idContact>-1? "": Convert.ToString(ds.Tables[0].Rows[0]["ErrorMessage"]));
             }
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(new CRMException(String.Format("AddContact IdAccount {0}-{1}", IdAccount), ex));
+                ExceptionLogger.LogException(new CRMException(String.Format("AddContact IdAccount {0}", IdAccount), ex));
             }
-            return -1;
+            return  new KeyValuePair<int, string>(-1, "DB Error");
         }
 
         public static int AddShowingAgent(int IdAccount,
@@ -319,6 +322,29 @@ namespace Gabriels.CRM.LeadManagement
                 ExceptionLogger.LogException(new CRMException(String.Format("DeleteContactGroup IdContactGroup {0}", IdContactGroup), ex));
             }
             return false;
+        }
+        #endregion
+
+
+        #region ConvertToLead
+        public static KeyValuePair<int, string> ConvertContactToLead(string AuthenticationToken, int IdContact)
+        {
+            SqlParameter[] parameters = new SqlParameter[]
+                                            {
+                                                new SqlParameter("@AuthenticationToken", AuthenticationToken),
+                                                new SqlParameter("@IdContact", IdContact)
+                                            };
+            try
+            {
+                DataSet ds = DbHelperSQL.RunProcedure("usp_CRM_ConvertContactToLead", parameters, "Lead");
+                int idlead = Convert.ToInt32(ds.Tables[0].Rows[0]["IdLead"]);
+                return new KeyValuePair<int, string>(idlead, idlead > -1 ? "" : Convert.ToString(ds.Tables[0].Rows[0]["ErrorMessage"]));
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("ConvertContactToLead AuthenticationToken {0}", AuthenticationToken), ex));
+            }
+            return new KeyValuePair<int, string>(-1, "DB Error");
         }
         #endregion
 

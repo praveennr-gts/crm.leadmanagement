@@ -59,9 +59,13 @@ namespace LeadManagement
                                          ? Convert.ToInt32(Context.Request["IdContactGroup"])
                                          : 0;
                 int successCount = 0;
-                int duplicatesCount = 0;
+                //int duplicatesCount = 0;
+
+            bool saveAsLead = !String.IsNullOrEmpty(Context.Request["saveaslead"]);
+
             List<KeyValuePair<int, string>> errorLines = new List<KeyValuePair<int, string>>();
-            List<CSVContactInfo> invalidData = new List<CSVContactInfo>();
+            //List<CSVContactInfo> invalidData = new List<CSVContactInfo>();
+            List<string> invalidData = new List<string>();
                 try
                 {
 
@@ -91,42 +95,45 @@ namespace LeadManagement
                         c.Index = index + 1;
                     }
 
-                    invalidData =
-                        contacts.FindAll(
-                            X => X.Name == String.Empty || X.Email == String.Empty );
+                //    invalidData =
+                //        contacts.FindAll(
+                //            X => X.Name == String.Empty || X.Email == String.Empty );
 
-                    contacts.RemoveAll(X => X.Name == String.Empty || X.Email == String.Empty );
-                    /*if (invalidData.Count > 0)
-                    {
-                        return new ProcessActionResult() { Status = false, Message = "ValidationError", Data = invalidData };
-                    }*/
+                //    contacts.RemoveAll(X => X.Name == String.Empty || X.Email == String.Empty );
+                //    /*if (invalidData.Count > 0)
+                //    {
+                //        return new ProcessActionResult() { Status = false, Message = "ValidationError", Data = invalidData };
+                //    }*/
 
-                    duplicatesCount = contacts.Count;
-                List<Contact> existingContacts = CurLoginUser.GetContacts();
-                contacts.RemoveAll(
-                    Contact =>
-                    existingContacts.Any(
-                        C => C.Name.ToLower() == Contact.Name.ToLower() && C.Email.ToLower() == Contact.Email.ToLower()));
-                duplicatesCount = duplicatesCount - contacts.Count;
+                //    duplicatesCount = contacts.Count;
+                //List<Contact> existingContacts = CurLoginUser.GetContacts();
+                //contacts.RemoveAll(
+                //    Contact =>
+                //    existingContacts.Any(
+                //        C => C.Name.ToLower() == Contact.Name.ToLower() && C.Email.ToLower() == Contact.Email.ToLower()));
+                //duplicatesCount = duplicatesCount - contacts.Count;
+                   
 
                 for (int counter = 0; counter < contacts.Count; counter++)
                 {
                     CSVContactInfo contact = contacts[counter];
-                    bool status = ContactController.AddContact(idcontactgroup,
-                                                               CurLoginUser.IdAccount,
-                                                               CurLoginUser.IdAccountGroup,
-                                                               contact.Name,
-                                                               contact.Email,
-                                                               contact.Phone,
-                                                               "",
-                                                               "",
-                                                               0,
-                                                               CurLoginUser.UserType == UserType.Agent
-                                                                   ? CurLoginUser.IdUser
-                                                                   : null) > -1;
+                    KeyValuePair<int, string> result = ContactController.AddContact(idcontactgroup,
+                                                                                    CurLoginUser.IdAccount,
+                                                                                    CurLoginUser.IdAccountGroup,
+                                                                                    contact.Name,
+                                                                                    contact.Email,
+                                                                                    contact.Phone,
+                                                                                    "",
+                                                                                    "",
+                                                                                    0,
+                                                                                    CurLoginUser.UserType ==
+                                                                                    UserType.Agent
+                                                                                        ? CurLoginUser.IdUser
+                                                                                        : null, saveAsLead);
+                    bool status = result.Key > -1;
                     if (!status)
                     {
-                        invalidData.Add(contact);
+                        invalidData.Add(result.Value);
                     }
                     else
                     {
@@ -143,7 +150,7 @@ namespace LeadManagement
               
             }
 
-                return new ProcessActionResult() { Status = true, Message = "CSV data has been converted to contacts", Data = new { count = successCount, duplicates = duplicatesCount, invalid = invalidData.ToArray() } };
+                return new ProcessActionResult() { Status = true, Message = "CSV data has been converted to contacts", Data = new { count = successCount, invalid = invalidData.ToArray() } };
         }
         private ProcessActionResult SaveFeedback(HttpContext Context, ILoginUser CurLoginUser)
         {

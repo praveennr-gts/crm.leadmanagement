@@ -348,7 +348,7 @@
 
             $('td:eq(0)', nRow).html('<input type="checkbox"' + checked + ' class="icheck" id="' + aData.IdContact + '"/>');
             $('td:eq(1)', nRow).html('<a href="javascript:void(0);" data-id="' + aData.IdContact + '" class="btn-contact-detail">' + aData.Name + '</a>');
-            
+
             if (aData.ContactGroupName == "Agent Private Group") {
                 aData.ContactGroupName = (api.getUserType() == "Broker") ? aData.ContactGroupName : aData.ContactGroupName.replace("Agent", api.getUserName() + "'s");
             }
@@ -386,20 +386,21 @@
                         modal.find(".modal-footer").append('<i class="icon-spinner icon-spin"></i>');
 
                         api.uploadCSVContact(formData, filedata, function (data) {
+
+                            console.log(formData["saveaslead"]);
                             if (!data.Status) {
                                 modal.find(".status").html("Error, uploading contact failed. Please retry.").css("color", "red").show();
                             } else {
                                 modal.find(".status").html("");
-                                $("<div/>").html(data.Data.count + " new contac(s) has been created").appendTo(modal.find(".status"));
-                                $("<div/>").html(data.Data.duplicates + " duplicates found.").appendTo(modal.find(".status"));
+
+                                $("<div/>").html(data.Data.count + " new contact(s) has been created").appendTo(modal.find(".status"));
                                 modal.find(".status").css("color", "green").show();
                                 if (data.Data.invalid.length) {
-                                    $("<div/>").html("* There were problems converting following lines").css("color", "red").appendTo(modal.find(".status"));
-                                    $.each(data.Data.invalid, function (ind, contact) {
-                                        $("<div/>").html("Line:[" + contact.Index + "] Data:[" + contact.Name + " " + contact.Phone + " " + contact.Email + "...]").css("color", "red").appendTo(modal.find(".status"));
+                                    $("<div/>").html(data.Data.invalid.length + " errors occured.").css("color", "red").appendTo(modal.find(".status"));
+                                    $.each(data.Data.invalid, function (ind, err) {
+                                        $("<div/>").html(err).css("color", "red").appendTo(modal.find(".status"));
                                     });
                                 }
-
                                 myTable.ajax.reload();
                             }
 
@@ -423,6 +424,7 @@
                             }
                         });
                     });
+                  
                 }
 
                 modal.find(".status, .error").hide();
@@ -476,7 +478,7 @@
                 if ($("#contactGroups")) $("#contactGroups").find(".btn-group").empty();
                 if ($("#moveGroup")) $("#moveGroup").find(".btn-group").empty();
                 if ($("#userDetails")) $("#userDetails").find(".groups").empty();
-                
+
                 var r = '<div class="btn-group"><button class="btn btn-default dropdown-toggle" data-toggle="dropdown"><span class="title">All</span><i class="icon-group"></i>  <span class="caret"></span></button><ul class="dropdown-menu">';
                 $.each(data, function (ind, ele) {
                     //change the value for private group for all the drop down...
@@ -498,11 +500,11 @@
 
                 var t = '';
                 $.each(data, function (ind, ele) {
-                    var removeicon = (ele.Key < 10 ) ? "" : "<i class='icon-remove-sign'></i>";
+                    var removeicon = (ele.Key < 10) ? "" : "<i class='icon-remove-sign'></i>";
                     t += '<div class="btn btn-default" data-id="' + ele.Key + '">' + ele.Value + removeicon + '</div>';
                 });
                 //no removable same as default?
-               
+
                 if ($("#contactGroups")) $("#contactGroups").append(r).find(".title").hide(); //group dropdown
                 if ($("#moveGroup")) $("#moveGroup").append(s); //move group drop down
                 if ($("#userDetails")) $("#userDetails").find(".groups").append(t); //modal

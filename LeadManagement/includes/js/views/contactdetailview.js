@@ -192,7 +192,16 @@
 
             });
         },
-
+        convertToLead: function () {
+            api.convertContactToLead({ IdContact: api.getViewCache("idContact") }, function (result) {
+                if (result.Status) {
+                    Growl.success({ title: "Success", text: "Success converting to lead. " });
+                    window.setTimeout(function () { UIManager.navigateTo("LeadDetail", {id : result.Data}); }, 2000);
+                } else {
+                    Growl.error({ title: "Error", text: result.Message });
+                }
+            });
+        },
         processContact: function () {
             var id = api.getViewCache("idContact");
             var extraInfo = [];

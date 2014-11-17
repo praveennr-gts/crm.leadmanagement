@@ -13,8 +13,9 @@ namespace LeadManagement.Includes.ajax{
             String returnValue = "";
             bool result = false;
             switch (Action)
-                {
-                    case PageAction.ViewAll:
+            {
+                #region ViewAll
+                case PageAction.ViewAll:
                         {
                             List<Contact> contacts = curLoginUser.GetContacts();
                             string strAllTags =  String.Join(",", contacts.Select(O => O.Tag).ToArray());
@@ -34,8 +35,9 @@ namespace LeadManagement.Includes.ajax{
                             returnValue = LeadManagementHelper.Serialize(actionResult);
                             break;
                         }
-                    #region GetTags
-                    case PageAction.GetTags:
+                #endregion
+                #region GetTags
+                case PageAction.GetTags:
                         {
                             List<Contact> contacts = curLoginUser.GetContacts();
                             string strAllTags = String.Join(",", contacts.Select(O => O.Tag).ToArray());
@@ -57,7 +59,7 @@ namespace LeadManagement.Includes.ajax{
                         }
 
                     #endregion
-                    case PageAction.Detail:
+                case PageAction.Detail:
                         {
                             Contact contact = curLoginUser.GetContact(ActionParameters.GetInt("idcontact"));
                             if (contact==null)
@@ -90,6 +92,7 @@ namespace LeadManagement.Includes.ajax{
                     case PageAction.DeleteContact:
                     case PageAction.DeleteContactGroup:
                     case PageAction.AddContactGroup:
+                    case PageAction.ConvertContactToLead:
                         {
                             
                             if((Action == PageAction.AddContactGroup || 
@@ -105,7 +108,7 @@ namespace LeadManagement.Includes.ajax{
                                 Contact contact = curLoginUser.GetContact(ActionParameters.GetInt("idcontact"));
                                 if (contact==null)
                                 {
-                                    HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized lead");
+                                    HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized contact");
                                 }
                             }
                             ProcessActionResult actionResult = curLoginUser.ProcessAction(Action, ActionParameters);

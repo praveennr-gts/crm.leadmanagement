@@ -151,7 +151,8 @@
         GetCustomerInfo,
         SaveCustomerInfo,
         UpdateCustomerInfo,
-        GetBrokerAgents
+        GetBrokerAgents,
+        ConvertContactToLead
     }
 
     public enum ActivityType

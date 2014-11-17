@@ -23,12 +23,18 @@
                                     {{/contactgroup}}
                                 </select>
                             </div>
-
-                            <div>
+							
+                            <div class="form-group">
                                 <input type="file" name="filename" accept="text/csv" class="uniform uploader"/>
-                                <span class="status" style="color:red;"></span>
-								<span class="error" style="color:red;"></span>
                             </div>  
+							
+							<div>
+								<input type="checkbox" class="icheck" name="saveaslead" />
+							    <label class="text-info">Automatically Convert To Lead</label>
+								<span class="status" style="color:red;"></span>
+								<span class="error" style="color:red;"></span>
+							</div> 
+
                         </div>                                   
                     </div>
 				</form>

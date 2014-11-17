@@ -309,6 +309,7 @@ namespace Gabriels.CRM.LeadManagement
 
         }
 
+       
         public virtual Lead GetLead(int IdLead)
         {
             throw new NotImplementedException();
@@ -483,6 +484,16 @@ namespace Gabriels.CRM.LeadManagement
         {
             return ListingController.GetFilteredListings(this.Website, Parameters);
         }
+
+        public List<Listing> GetOfflineListings(ActionParams Parameters)
+        {
+            string addressDisplay = Parameters.GetString("addressDisplay");
+            if(String.IsNullOrEmpty(addressDisplay))
+            {
+                return new List<Listing>();
+            }
+            return ListingController.GetOfflineListings(this.Website, addressDisplay);
+        } 
         
         public int ConvertPortfolioUserToLead(int IdUser)
         {
@@ -546,7 +557,15 @@ namespace Gabriels.CRM.LeadManagement
         }
         public Listing GetListing(string IdListing)
         {
-            return ListingController.GetListing(IdListing, this._Website);
+            if(IdListing.IndexOf("offline")>-1)
+            {
+                return ListingController.GetOfflineListing(IdListing, this._Website);
+            }
+            else
+            {
+                return ListingController.GetListing(IdListing, this._Website);
+            }
+            
         }
         public List<Listing> GetListingsByIds(string Ids)
         {
@@ -1098,11 +1117,11 @@ namespace Gabriels.CRM.LeadManagement
                                                               (Parameters.Exists("IdParentContact")
                                                                    ? Parameters.GetInt("IdParentContact")
                                                                    : 0),
-                                                              UserType == UserType.Agent ? IdUser : null) > -1;
+                                                              UserType == UserType.Agent ? IdUser : null).Key > -1;
                         return new ProcessActionResult
                                    {
                                        Status = status,
-                                       Message = (status) ? "New contact has been created" : "Error creating group"
+                                       Message = (status) ? "New contact has been created" : "Error creating contact"
                                    };
 
                         #endregion
@@ -1409,7 +1428,7 @@ namespace Gabriels.CRM.LeadManagement
                                                                     Parameters.GetString("Name"),
                                                                     Parameters.GetString("Email"),
                                                                     Parameters.GetString("Phone"),
-                                                                    Parameters.GetString("extrainfo"), "Showing Agent");
+                                                                    Parameters.GetString("extrainfo"), "Showing Agent").Key ;
 
                         }
                         if (idContct > -1)
@@ -1609,7 +1628,16 @@ namespace Gabriels.CRM.LeadManagement
                             Parameters.GetInt("IdWebsite"));
                         return new ProcessActionResult { Status = status, Message = (status) ? "Success saving customer info " : "Error saving customer info", Data = null };
                         #endregion
-                 
+
+                    #region ConvertContactToLead
+                    case PageAction.ConvertContactToLead:
+
+                        KeyValuePair<int, string> convertResult = ContactController.ConvertContactToLead(this.Token, Parameters.GetInt("IdContact"));
+                        status = convertResult.Key > -1;
+                        return new ProcessActionResult { Status = status, Message = (status) ? "Success converting customer" : convertResult.Value, Data = convertResult.Key };
+                       
+                    #endregion
+
                 }
 
             }

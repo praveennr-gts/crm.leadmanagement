@@ -39,7 +39,7 @@
 
 <div class="container">
     <div class="row">
-        <div id="toolBar" class="col-md-6 action-nav-normal action-nav-line">
+        <div id="toolBar" class="col-md-8 action-nav-normal action-nav-line">
             <div class="row action-nav-row">
                 <div class="col-sm-4 action-nav-button">
                     <a href="javascript:void(0);" id="btn_edit">                      
@@ -52,6 +52,18 @@
                         <span>Delete Contact</span>
                     </a>
                     <span class="triangle-button grey"><i class="icon-remove-sign"></i></span>
+                </div>
+                <div class="col-sm-4 action-nav-button">
+                    <a href="javascript:void(0);" id="btn_convertToLead">
+                        <span>Convert To Lead</span>
+                    </a>
+                    <span class="triangle-button green"><i class="icon-user"></i></span>
+                </div>
+				<div class="col-sm-4 action-nav-button">
+                    <a href="javascript:void(0);" id="btn_leadDetails">
+                        <span>Lead Detail</span>
+                    </a>
+                    <span class="triangle-button blue"><i class="icon-user"></i></span>
                 </div>
             </div>
         </div>

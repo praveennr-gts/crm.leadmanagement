@@ -276,6 +276,10 @@ define(['config'], function (config) {
         var params = $.extend({ type: "contact" }, formData);
         apiUpload(params, filedata, callback);
     };
+    api.convertContactToLead = function(formData, callback) {
+        var params = $.extend({  }, formData);
+        apiRequest("/ajax/contacts.aspx", "ConvertContactToLead", params, callback);
+    };
 
     //calendar
     api.addCalendarEvent = function (formData, callback) {
@@ -496,11 +500,22 @@ define(['config'], function (config) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/leads.aspx", "DeleteLead", params, callback);
     };
-
-    api.getListings = function (formData, callback) {
+        api.getListings = function (formData, callback) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/listings.aspx", "ViewAll", params, callback);
     };
+
+//    api.getListings = function (formData, callback) {
+//        var params = $.extend({},{showActive:true}, formData);
+//        apiRequest("/ajax/listings.aspx", "ViewAll", params, callback);
+//    };
+//     api.getOfflineListings = function (formData, callback) {
+//       
+//        var params = $.extend({}, {showActive:false}, formData);
+//          console.log(params);
+//        apiRequest("/ajax/listings.aspx", "ViewAll", params, callback);
+//    };
+    
     api.getListing = function (formData, callback) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/listings.aspx", "Detail", params, callback);
