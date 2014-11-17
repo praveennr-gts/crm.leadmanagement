@@ -377,7 +377,7 @@
 
                     var submittype = $(this).data("submittype");
                     var data = $.extend({}, { submittype: submittype }, form.serializeObject());
-                    console.log(data);
+
                     callback(data, function (result, showPrompt) {
                         showPrompt = showPrompt !== false;
                         if (showPrompt)
