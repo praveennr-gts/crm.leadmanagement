@@ -98,15 +98,16 @@
             api.getAgents(function (result) {
                 api.getDeal({ "idDeal": api.getViewCache("idDeal") }, function (dealInfo) {
                     console.log(dealInfo);
+
                     //dummy data for testing
                     var dealInfo = { "IdDeal": 3, "IdLead": 21704, "IdAccount": 948, "IdAccountGroup": 10, "LeadName": "a brian", "ListingPrice": 129000, "DisplayAddress": "10 Sugar Ridge Drive, ELLIJAY, GA, 30536", "IdListing": "258-l-1788-5256367", "MLSId": "5256367", "ContractPrice": 2200001, "ClosingDate": "12/8/2014 12:00:00 AM", "IdDealSide": 3, "DealSide": "Both", "IdAgentBuy": "948-4010026", "NameAgentBuy": "Brian Zhang", "IdAgentList": "948-4026240", "NameAgentList": "Irina Khubelashvili", "CommissionBuy": 89100, "CommissionList": 108900, "DateCreated": "8/26/2014 2:53:50 PM", "CreatedBy": "948-admin", "PropertyThumbnail": "", "SeoURL": "http://www.atlantafinehomes.com/id/258-l-1788-5256367", "IdDealStatus": 10 };
 
-                    var sign = "currency"; // default active state
-                    var price = dealInfo.ContractPrice; // in format of "1000"
-                    var commissionList = dealInfo.CommissionList; // in format of "1000"
-                    var commissionPrice = commissionList + dealInfo.CommissionBuy; // in format of "1000"
-                    var commissionRate = +(commissionPrice / price).toFixed(4); // in format of "0.1111"
-                    var sliderValue = +(commissionList / commissionPrice).toFixed(2); // in format of "0.01"
+                    var sign = "currency"; //default active state
+                    var price = dealInfo.ContractPrice; //integer 
+                    var commissionList = dealInfo.CommissionList; //integer
+                    var commissionPrice = commissionList + dealInfo.CommissionBuy; //integer
+                    var commissionRate = formatMoney(commissionPrice / price, 4, ".", ""); //4 decimal points
+                    var sliderValue = formatMoney(commissionList / commissionPrice, 2, ".", ""); //2 decimal points
 
                     api.setViewCache("contractPrice", price);
                     api.setViewCache("commissionPrice", commissionPrice);
@@ -117,11 +118,11 @@
 
                     if (commissionPrice > 0) {
                         // format data before display
-                        dealInfo.Commission = formatMoney(commissionPrice, 2); // in format of "1000.00"
+                        dealInfo.Commission = formatMoney(commissionPrice, 2); //2 decimal points
                         dealInfo.PercentList = formatMoney(commissionList / price * 100, 2, ".", "");
-                        dealInfo.PercentBuy = commissionRate * 100 - dealInfo.PercentList; // in format of "0.01"
-                        dealInfo.CommissionList = formatMoney(commissionList, 2); // in format of "1000.00"
-                        dealInfo.CommissionBuy = formatMoney(dealInfo.CommissionBuy, 2); // in format of "1000.00"
+                        dealInfo.PercentBuy = commissionRate * 100 - dealInfo.PercentList; //2 decimal points
+                        dealInfo.CommissionList = formatMoney(commissionList, 2); //2 decimal points
+                        dealInfo.CommissionBuy = formatMoney(dealInfo.CommissionBuy, 2); //2 decimal points
                     }
                     console.log(dealInfo);
 
