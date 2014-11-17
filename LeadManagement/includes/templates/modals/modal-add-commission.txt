@@ -49,14 +49,14 @@
                                             <label>List Side:</label>
                                             <div class="form-group">
                                                 <label><input type="text" name="PercentList" class="percent-info validate[custom[number]]" data-prompt-position="topLeft" />%</label>
-                                                <label><input type="text" name="CommissionList" class="price-info validate[custom[number]]" data-prompt-position="topLeft" />$</label>
+                                                <label><input type="text" name="CommissionList" class="price-info formatMoney validate[custom[number]]" data-prompt-position="topLeft" />$</label>
                                             </div>
                                         </div>
                                         <div class="buy-side col-lg-6">
                                             <label>Buy Side:</label>
                                             <div class="form-group">
                                                 <label><input type="text" name="PercentBuy" class="percent-info validate[custom[number]]" data-prompt-position="topLeft" />%</label>
-                                                <label><input type="text" name="CommissionBuy" class="price-info validate[custom[number]]" data-prompt-position="topLeft" />$</label>
+                                                <label><input type="text" name="CommissionBuy" class="price-info formatMoney validate[custom[number]]" data-prompt-position="topLeft" />$</label>
                                             </div>
                                         </div>
                                     </div>     

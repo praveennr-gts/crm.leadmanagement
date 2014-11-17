@@ -316,6 +316,9 @@
                         percentlist = commissionlist / contractprice;
                         percentbuy = commissionbuy / contractprice;
 
+                        commissionObj["CommissionList"] = formatMoney(commissionlist, 2);
+                        commissionObj["CommissionBuy"] = formatMoney(commissionbuy, 2);
+
                         break;
                     }
                 case "price":
@@ -323,9 +326,13 @@
                         if (name == "CommissionList") {
                             commissionlist = value;
                             commissionbuy = commissionprice - commissionlist;
+                            commissionObj["CommissionList"] = commissionlist; // leave formatMoney to focusout event
+                            commissionObj["CommissionBuy"] = formatMoney(commissionbuy, 2);
                         } else {
                             commissionbuy = value;
                             commissionlist = commissionprice - commissionbuy;
+                            commissionObj["CommissionBuy"] = commissionbuy; // leave formatMoney to focusout event
+                            commissionObj["CommissionList"] = formatMoney(commissionlist, 2);
                         }
                         percentlist = commissionlist / contractprice;
                         percentbuy = commissionrate - percentlist;
@@ -354,6 +361,8 @@
 
                         commissionObj["ContractPrice"] = formatMoney(contractprice, 2);
                         commissionObj["Commission"] = (sign == "currency") ? formatMoney(commissionprice, 2) : formatMoney(commissionrate * 100, 2);
+                        commissionObj["CommissionList"] = formatMoney(commissionlist, 2);
+                        commissionObj["CommissionBuy"] = formatMoney(commissionbuy, 2);
 
                         $(".ranged-slider-ui.commission-slide").slider("option", "value", slidervalue * 100);
                         api.setViewCache("sliderValue", slidervalue);
@@ -370,6 +379,8 @@
 
                         commissionObj["ContractPrice"] = formatMoney(contractprice, 2);
                         commissionObj["Commission"] = (sign == "currency") ? formatMoney(commissionprice, 2) : formatMoney(commissionrate * 100, 2);
+                        commissionObj["CommissionList"] = formatMoney(commissionlist, 2);
+                        commissionObj["CommissionBuy"] = formatMoney(commissionbuy, 2);
 
                         $(".ranged-slider-ui.commission-slide").slider("option", "value", value);
                         api.setViewCache("sliderValue", slidervalue);
@@ -381,8 +392,6 @@
                     }
             }
 
-            commissionObj["CommissionList"] = formatMoney(commissionlist, 2);
-            commissionObj["CommissionBuy"] = formatMoney(commissionbuy, 2);
             commissionObj["PercentList"] = formatMoney(percentlist * 100, 2);
             commissionObj["PercentBuy"] = formatMoney(percentbuy * 100, 2);
             //console.log(commissionObj);
