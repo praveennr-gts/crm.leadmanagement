@@ -172,12 +172,12 @@
                        </div>
                        <div class="col-lg-6">
                            <div class="form-group">
-                               <label style="display:block">Privacy:</label>
-                               <div class="btn-group clearfix" data-toggle="crm-buttons" style="width:50%">
-                                   <div class="btn btn-default" style="width:50%">
+                               <label>Privacy:</label>
+                               <div class="btn-group clearfix" data-toggle="crm-buttons">
+                                   <div class="btn btn-default" style="width:30%">
                                        <input type="radio" name="isPrivate" value="N"> <div>Public</div>
                                    </div>
-                                   <div class="btn btn-default" style="width:50%;">
+                                   <div class="btn btn-default" style="width:30%;">
                                        <input type="radio" name="isPrivate" value="Y"> <div>Private</div>
                                    </div>
                                </div>

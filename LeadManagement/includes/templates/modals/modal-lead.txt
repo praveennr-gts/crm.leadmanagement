@@ -48,7 +48,7 @@
                                 <label id="requiredStatus">Status:</label>
                                 <div class="btn-group clearfix" data-toggle="crm-buttons">
                                     {{#leadstatus}}
-                                    <div class="btn btn-default" style="width:30%">
+                                    <div class="btn btn-default" style="width:25%">
                                         <input type="radio" name="LeadStatus" value="{{Value}}" class="radio-required"> <div>{{Key}}</div>
                                     </div>
                                     {{/leadstatus}}

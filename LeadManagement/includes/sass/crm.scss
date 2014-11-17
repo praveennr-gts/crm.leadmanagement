@@ -703,7 +703,6 @@ $backgroundcolor: #002c61;
 }
 
 #filterListings {
-    .btn-group .btn { @include btn-padding(6px, 10px); }
     .channel .btn-group .btn { @include btn-padding(6px, 22px); }
     #Listings .btn { @include btn-padding(6px, 12px); }
 } 
@@ -1282,7 +1281,6 @@ $status-colors : (1: #E8EEF1, 2: #C6DBEF, 3: #9ECAE1, 4: #6BAED6, 5: #3182BD, 6:
 
 
 div[data-toggle=crm-buttons] {
-    display: inline-block;
     .btn {
         padding: 0; height: 30px; line-height: 30px;
         input[type=radio] {
