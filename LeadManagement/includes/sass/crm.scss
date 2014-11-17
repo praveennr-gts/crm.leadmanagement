@@ -979,6 +979,9 @@ $status-colors : (1: #E8EEF1, 2: #C6DBEF, 3: #9ECAE1, 4: #6BAED6, 5: #3182BD, 6:
             content: ""; display: block; width: 100%; height: 100%; position: absolute; z-index: 10; top: 0; left: 0; background: rgba(247, 247, 247, 0.75); 
         }
     }
+    .comm-sign { display: inline-block; width: 18px; text-align: center; cursor: pointer; 
+        &.active { color: #599cc7; cursor: default; font-weight: bold; }
+    }
 }
 
 /* Templates */
