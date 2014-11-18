@@ -280,7 +280,7 @@ namespace LeadManagement.Includes.ajax
                                 string comments = ActionParameters.GetString("comments");
                                 AgentInfo agentInfo =
                                           LeadManagementHelper.AgentLookupById(curLoginUser.Agents, ActionParameters.GetString("idagent"));
-
+                                lead.ContactListings = LeadController.GetContactListings(lead.IdLead, curLoginUser.Website).ToArray();
                                 SendNotificationEmail(lead, agentInfo, comments, curLoginUser.Name);
 
                             }
@@ -481,7 +481,8 @@ namespace LeadManagement.Includes.ajax
                                                             {"LeadName", Lead.Name},
                                                             {"LeadPhone", Lead.Phone},
                                                             {"LeadEmail", Lead.Email},
-                                                            {"Comments", Comments }
+                                                            {"Comments", Comments },
+                                                            {"ContactListings", Lead.ContactListings}
                                                         };
 
 
