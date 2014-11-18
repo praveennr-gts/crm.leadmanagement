@@ -400,25 +400,23 @@ define(["uimanager", "api", "config", "backbone"], function (UIManager, api, con
             this.getEvents(1); //for past due
         },
         getEvents: function (status) {
-            
+
             api.getCalendarEvents({}, function (result) {
                 var today = new Date();
                 today.setHours(0, 0, 0, 0);
-                
+
                 // Display only Scheduled Event;
                 result = result.filter(function (evt) {
                     return (evt.IdEventStatus == 10);
                 });
-                
-                if(status==0) {
+
+                if (status == 0) {
                     result = result.filter(function (evt) {
-                        return (new Date(evt.StartDate)).getTime() < today.getTime() &&
-                        evt.IdEventStatus != 100;
-                    }); 
+                        return (new Date(evt.StartDate)).getTime() < today.getTime();
+                    });
                 } else {
                     result = result.filter(function (evt) {
-                        return (new Date(evt.StartDate)).getTime() >= today.getTime() &&
-                        evt.IdEventStatus != 100;
+                        return (new Date(evt.StartDate)).getTime() >= today.getTime();
                     });
                 }
 
@@ -468,7 +466,7 @@ define(["uimanager", "api", "config", "backbone"], function (UIManager, api, con
                     } else {
                         $("#upcomingEvents").html(eventsData);
                     }
-                    
+
                 }
             });
         },

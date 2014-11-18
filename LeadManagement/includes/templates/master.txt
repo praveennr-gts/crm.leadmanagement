@@ -102,12 +102,24 @@
         </li>
         {{/enableGTS}}
 		{{^enableGTS}}
-        <li>
+        <li class="dark-nav">
             <span class="glow"></span>
-            <a data-ref="listingmanager">
+            <a class="accordion-toggle collapsed" data-toggle="collapse" href="#Listings">
                 <i class="icon-home icon-2x"></i>
-                <span>Listings</span>
+                <span>Listings<i class="icon-caret-down"></i></span>
             </a>
+            <ul id="Listings" class="collapse">
+                <li>
+                    <a data-ref="listingmanager">
+                        Active Listings
+                    </a>
+                </li>
+                <li>
+                    <a data-ref="offlinelistingmanager">
+                        Offline Listings
+                    </a>
+                </li>
+            </ul>
         </li>
 		{{/enableGTS}}
         <li class="dark-nav">

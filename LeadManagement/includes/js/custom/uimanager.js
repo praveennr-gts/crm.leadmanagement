@@ -151,7 +151,7 @@
                 $(this).parents("li").addClass("active");
                 var sublist = $(this).closest("ul");
                 var id = sublist.attr("id");
-                if (id == "Campaigns" || id == "BHS") sublist.removeClass("collapse").addClass("in");
+                if (id == "Campaigns" || id == "BHS" || "Listings") sublist.removeClass("collapse").addClass("in");
             }
         });
 

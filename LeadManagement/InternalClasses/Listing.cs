@@ -49,6 +49,17 @@ namespace Gabriels.CRM.LeadManagement
             }
             set { }
         }
+        //used with offline listings
+        public string PriceLocal
+        {
+            get
+            {
+                return _EneListing.ContainsKey("PriceLocal")
+                           ? String.Format("{0:C}", Convert.ToDouble(_EneListing["PriceLocal"]))
+                           : "";
+            }
+            set { }
+        }
 
         public Double PriceUnformatted
         {
@@ -210,8 +221,11 @@ namespace Gabriels.CRM.LeadManagement
         
         public int IdAccountGroup { get { return !_EneListing.ContainsKey("IdAccountGroup") ? 0 : Convert.ToInt32(_EneListing["IdAccountGroup"]); } set { }
         }
-        
-        public string IdListing { get { return !_EneListing.ContainsKey("IdListing") ? "" : Convert.ToString(_EneListing["IdListing"]); } set { }
+
+        public string IdListing
+        {
+            get { return !_EneListing.ContainsKey("IdListing") ? "" : Convert.ToString(_EneListing["IdListing"]); }
+            set { }
         }
 
         public string IdWeb
@@ -238,7 +252,7 @@ namespace Gabriels.CRM.LeadManagement
 
         public string SeoURL
         {
-            get { return String.Format("http://{0}/id/{1}", this.WebsiteUrl, this.IdListing); }
+            get { return (String.IsNullOrEmpty(this.WebsiteUrl)?"" :String.Format("http://{0}/id/{1}", this.WebsiteUrl, this.IdListing)); }
             set { }
         }
 
@@ -277,9 +291,10 @@ namespace Gabriels.CRM.LeadManagement
         {
             return _EneListing.Count > 0;
         }
-        public Listing(Dictionary<string, string> EneListingRecord, string WebsiteUrl)
+        public Listing(Dictionary<string, string> EneListingRecord, string WebsiteUrl = "")
         {
             this._EneListing = EneListingRecord;
+
             this.WebsiteUrl  = WebsiteUrl;
         }
         private string GetOpenHouseDateTime(double OpenHouseDate, string OpenHouseTime)

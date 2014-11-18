@@ -54,7 +54,7 @@ namespace Gabriels.CRM.LeadManagement
         Template GetTemplate(int ID);
         Template GetNotificationTemplate(int IdNotificationType);
         List<Listing> GetFilteredListings(ActionParams Parameters);
-
+        List<Listing> GetOfflineListings(ActionParams Parameters);
         Lead GetLead(int IdLead);
 
         Listing GetListing(string IdListing);

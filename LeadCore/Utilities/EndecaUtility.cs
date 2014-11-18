@@ -81,7 +81,17 @@ namespace Gabriels.CRM.LeadCore.Utilities
             SetConnection(host, port);
            
         }
+        /// <summary>
+        /// Set the offline listings  connection.
+        /// </summary>
+        /// <param name="host">offline host - see config file</param>
+        /// <param name="port">offline port - see config file</param>
+       
+        public static void SetOfflineListingsConnection(string host, int port)
+        {
+            SetConnection(host, port);
 
+        }
         /// <summary>
         /// queries DX for regions
         /// </summary>
@@ -359,7 +369,60 @@ namespace Gabriels.CRM.LeadCore.Utilities
             return result;
         }
         #endregion
+        #region Offline Listings
 
+        public static List<Dictionary<string, string>> GetOfflineListingsBySearchTerm(string SearchId, string Term, string IdWebsite, List<string> RecordAttributes = null)
+        {
+            List<Dictionary<string, string>> recList = new List<Dictionary<string, string>>();
+            if (String.IsNullOrEmpty(SearchId))
+            {
+                return recList;
+            }
+           
+            
+
+            ENEQuery eneQuery = new ENEQuery
+            {
+                NavDescriptors = new DimValIdList(),
+                NavNumERecs = 500
+            };
+            //that will create a navigation query?
+            eneQuery.NavDescriptors.AddDimValueId(0);
+
+            ERecSearchList erecSearchList = new ERecSearchList { { 0, new ERecSearch(Term, SearchId) }, { 1, new ERecSearch("IdWebsite", IdWebsite) } };
+            eneQuery.NavERecSearches = erecSearchList;
+            try
+            {
+                if (RecordAttributes != null && RecordAttributes.Any())
+                {
+                    eneQuery.Selection = SetIncludedRecordAttributes(RecordAttributes);
+                }
+                ENEQueryResults eneQueryResults = _httpEneConnection.Query(eneQuery);
+                if (eneQueryResults == null)
+                {
+                    return recList;
+                }
+                if (!eneQueryResults.ContainsNavigation())
+                {
+                    return recList;
+                }
+                if (eneQueryResults.Navigation.ERecs == null) { return recList; }
+                ERecList records = eneQueryResults.Navigation.ERecs;
+                recList.AddRange(from ERec rec in records
+                                 select
+                                     rec.Properties.Keys.Cast<string>().ToDictionary(Key => Key, Key => rec.Properties[Key].ToString()));
+                return recList;
+
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("Querying Endeca GetOfflineListingsBySearchTerm {0}{1}", SearchId, Term)));
+                return recList;
+            }
+
+        }
+
+        #endregion
         #region Filtered Listings
         public static IEnumerable<Dictionary<string, string>> GetFilteredListings(int IdWebsite, IEnumerable<long> Refinements, string Keyword, double PriceMin, double PriceMax, List<string> RecordAttributes = null)
         {
@@ -460,7 +523,7 @@ namespace Gabriels.CRM.LeadCore.Utilities
 
 
         #region Helper Methods
-        private static void SetConnection(string HostName, int Port)
+        public static void SetConnection(string HostName, int Port)
         {
             MdexPort = Port;
             MdexHostName = HostName;

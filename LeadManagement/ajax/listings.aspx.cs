@@ -48,13 +48,23 @@ namespace LeadManagement.Includes.ajax
                 #region ViewAll
                 case PageAction.ViewAll:
                     {
-                        List<Listing> mylistings = curLoginUser.GetFilteredListings(ActionParameters);
-                        //reset comments long - we dont need them on frontend 
-                       
-                        foreach(Listing listing in mylistings )
+                        bool showActive = ActionParameters.GetBool("showActive");
+                        List<Listing> mylistings = new List<Listing>();
+                        if(showActive)
                         {
-                            listing.CommentsLong = "";
+                            mylistings = curLoginUser.GetFilteredListings(ActionParameters);
+                            //reset comments long - we dont need them on frontend 
+
+                            foreach (Listing listing in mylistings)
+                            {
+                                listing.CommentsLong = "";
+                            }  
                         }
+                        else
+                        {
+                            mylistings = curLoginUser.GetOfflineListings(ActionParameters);
+                        }
+                        
                         if (ActionParameters.GetInt("count") > 0)
                             mylistings = mylistings.Take(ActionParameters.GetInt("count")).ToList();
 

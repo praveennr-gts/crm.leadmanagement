@@ -17,7 +17,7 @@
                 <div id="detailLead" class="row padded">
                     <div class="col-md-4">
                         <div class="thumbnail">
-                            <img src="{{{PropertyThumbnail}}}" />
+                            <img src="http://gimagesr.gabriels.net/RENO/ImageReader.aspx?IDListing=CRM&W=160&H=120&ImageUrl={{{PropertyThumbnail}}}" />
                         </div>
                     </div>
                     <div class="col-md-8">

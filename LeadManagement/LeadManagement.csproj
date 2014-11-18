@@ -507,6 +507,7 @@
     <Content Include="Includes\js\views\massemailmanagerview.js" />
     <Content Include="Includes\js\views\documentmanagerview.js" />
     <Content Include="Includes\js\views\listingdetailview.js" />
+    <Content Include="Includes\js\views\offlinelistingmanagerview.js" />
     <Content Include="Includes\js\views\reportmanagerview.js" />
     <Content Include="Includes\js\views\templatedetailview.js" />
     <Content Include="Includes\js\views\customerdetailview.js" />
@@ -607,6 +608,7 @@
     <Content Include="Includes\templates\modals\wizard-drip-email-new.txt" />
     <Content Include="Includes\templates\modals\wizard-filter-listings.txt" />
     <Content Include="Includes\templates\modals\wizard-listing-picker.txt" />
+    <Content Include="Includes\templates\offlinelistingmanager.txt" />
     <Content Include="Includes\templates\reportmanager.txt" />
     <Content Include="Includes\templates\signup.txt" />
     <Content Include="Includes\templates\templatedetail.txt" />
