@@ -124,7 +124,7 @@ namespace LeadManagement
                                                                                     contact.Email,
                                                                                     contact.Phone,
                                                                                     "",
-                                                                                    "",
+                                                                                    contact.Tag,
                                                                                     0,
                                                                                     CurLoginUser.UserType ==
                                                                                     UserType.Agent

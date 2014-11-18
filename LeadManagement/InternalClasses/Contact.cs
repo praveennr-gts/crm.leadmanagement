@@ -153,6 +153,7 @@ namespace Gabriels.CRM.LeadManagement
         public String Name { get; set; }
         public String Email { get; set; }
         public String Phone { get; set; }
+        public String Tag { get; set; }
         public int Index { get; set; }
 
         public CSVContactInfo()
@@ -168,6 +169,7 @@ namespace Gabriels.CRM.LeadManagement
             Map(M => M.Name).Name("Name").Default("");
             Map(M => M.Email).Name("Email").Default("");
             Map(M => M.Phone).Name("Phone").Default("");
+            Map(M => M.Tag).Name("Tag").Default("");
         }
     }
 }
