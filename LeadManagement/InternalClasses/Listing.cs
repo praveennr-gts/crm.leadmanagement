@@ -49,18 +49,7 @@ namespace Gabriels.CRM.LeadManagement
             }
             set { }
         }
-        //used with offline listings
-        public string PriceLocal
-        {
-            get
-            {
-                return _EneListing.ContainsKey("PriceLocal")
-                           ? String.Format("{0:C}", Convert.ToDouble(_EneListing["PriceLocal"]))
-                           : "";
-            }
-            set { }
-        }
-
+        
         public Double PriceUnformatted
         {
          get
