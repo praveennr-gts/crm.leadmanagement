@@ -1,7 +1,9 @@
 ﻿{{^isMobile}}
 {{#event}}
-<div class="box-section news with-icons">
-   <div class="avatar blue"><i class="icon-bell-alt"></i></div>
+<div class="box-section news with-icons" data-id="{{IdCalendarEvent}}">
+   {{#Status}}
+		{{#wrappedStatus}}{{Status}}{{/wrappedStatus}}
+   {{/Status}}
    <div class="news-time">{{#wrappedDate}}{{{StartDate}}}{{/wrappedDate}}</div>
    <div class="news-content">
         {{#Title}}

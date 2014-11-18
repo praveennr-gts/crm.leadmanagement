@@ -168,7 +168,8 @@ define(["uimanager", "api", "config", "backbone"], function (UIManager, api, con
             "click #btnMore": "getLeadMessage",
             "click #btnViewCalendar": "navigateToCalendar",
             "click .activity": "loadTab",
-            "click .events": "loadEvents"
+            "click .events": "loadEvents",
+            "click #btnCompleted": "completeEvent"
         },
 
         formatActivityData: function (data) {
@@ -213,6 +214,7 @@ define(["uimanager", "api", "config", "backbone"], function (UIManager, api, con
                 //this.getActivityChart();
             }
         },
+
         loadEvents: function (e) {
             var tab = $(e.currentTarget).attr("href");
             if (tab.indexOf("upcommingEvents") > -1) {
@@ -220,6 +222,21 @@ define(["uimanager", "api", "config", "backbone"], function (UIManager, api, con
             } else {
                 this.getPastDueEvents();
             }
+        },
+
+        completeEvent: function (e) {
+            var $this = $(e.currentTarget);
+            var idevent = $this.closest(".news.with-icons").data("id");
+            api.markCalendarEventAsCompleted({ "idevent": idevent }, function (result) {
+                if (result.Status) {
+                    $this.removeClass("red").addClass("gray");
+
+                    setTimeout(function () {
+                        $this.find(".tip").tooltip("destroy");
+                        $this.closest(".news.with-icons").fadeOut(500);
+                    }, 200);
+                }
+            });
         },
 
         getLeadStatusCount: function () {
@@ -393,14 +410,16 @@ define(["uimanager", "api", "config", "backbone"], function (UIManager, api, con
         navigateToCalendar: function () {
             UIManager.navigateTo("CalendarManager");
         },
+
         getPastDueEvents: function () {
             this.getEvents(0); //for past due
         },
+
         getUpcomingEvents: function () {
             this.getEvents(1); //for past due
         },
-        getEvents: function (status) {
 
+        getEvents: function (status) {
             api.getCalendarEvents({}, function (result) {
                 var today = new Date();
                 today.setHours(0, 0, 0, 0);
@@ -408,6 +427,20 @@ define(["uimanager", "api", "config", "backbone"], function (UIManager, api, con
                 // Display only Scheduled Event;
                 result = result.filter(function (evt) {
                     return (evt.IdEventStatus == 10);
+                });
+
+                result = result.map(function (evt) {
+                    var eventdate = new Date(evt.StartDate);
+                    if (eventdate.getTime() < today.getTime()) {
+                        evt.Status = "past";
+                    } else {
+                        if (eventdate.getFullYear() == today.getFullYear() && eventdate.getMonth() == today.getMonth() && eventdate.getDate() == today.getDate()) {
+                            evt.Status = "current";
+                        } else {
+                            evt.Status = "future";
+                        }
+                    }
+                    return evt;
                 });
 
                 if (status == 0) {
@@ -419,6 +452,7 @@ define(["uimanager", "api", "config", "backbone"], function (UIManager, api, con
                         return (new Date(evt.StartDate)).getTime() >= today.getTime();
                     });
                 }
+                console.log(result);
 
                 result.sort(function (a, b) {
                     var x = new Date(a.StartDate);
@@ -456,13 +490,35 @@ define(["uimanager", "api", "config", "backbone"], function (UIManager, api, con
                                 return fromTime + " - " + toTime;
                             };
                         },
+                        wrappedStatus: function () {
+                            return function (text, render) {
+                                var status = render(text);
 
+                                switch (status) {
+                                    case "past":
+                                        {
+                                            return '<div class="avatar red tip" id="btnCompleted" style="cursor:pointer" title="Mark as Completed"><i class="icon-volume-up"></i></div>';
+                                            break;
+                                        }
+                                    case "current":
+                                        {
+                                            return '<div class="avatar yellow"><i class="icon-volume-up"></i></div>';
+                                            break;
+                                        }
+                                    case "future":
+                                        {
+                                            return '<div class="avatar blue"><i class="icon-volume-up"></i></div>';
+                                            break;
+                                        }
+                                }
+                            }
+                        },
                         isMobile: config.isMobile
                     };
 
                     eventsData = UIManager.getTemplate({ path: "misc/", template: "event", data: context });
                     if (status == 0) {
-                        $("#pastdueEvents").html(eventsData);
+                        $("#pastdueEvents").html(eventsData).find(".tip").tooltip();
                     } else {
                         $("#upcomingEvents").html(eventsData);
                     }

@@ -119,7 +119,7 @@
                         dealInfo.CommissionList = formatMoney(commissionList, 2); //2 decimal points
                         dealInfo.CommissionBuy = formatMoney(dealInfo.CommissionBuy, 2); //2 decimal points
                     }
-                    console.log(dealInfo);
+                    //console.log(dealInfo);
 
                     var modal = UIManager.loadModal('modal-add-commission', { "agents": result }, dealInfo,
                         function (formData, modalComplete) {

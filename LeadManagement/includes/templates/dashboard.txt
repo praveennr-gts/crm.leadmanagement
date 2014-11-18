@@ -144,7 +144,7 @@
                    <ul class="nav nav-tabs nav-tabs-left">
                        <li class="active">
                            <a href="#upcomingEvents" data-toggle="tab" class="tab events">
-                               <div>UpcomingEvents</div>
+                               <div>Upcoming Events</div>
                            </a>
                        </li>
                        <li>
@@ -154,7 +154,7 @@
                        </li>
                    </ul>
 				   <ul class="box-toolbar">
-						    <li><!---<span class="label label-green" id="evtNum"></span>---><a href="javascript:void(0);" id="btnViewCalendar" class="label label-gray">View Calendar</a></li>
+						    <li><!---<span class="label label-green" id="evtNum"></span>---><a href="javascript:void(0);" id="btnViewCalendar" class="label label-lightgray">View Calendar</a></li>
 			  	   </ul>
                </div>
                <div class="box-content">

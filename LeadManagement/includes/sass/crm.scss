@@ -239,6 +239,13 @@ $backgroundcolor: #002c61;
     }    
 }
 
+.news .avatar.yellow { @include background(linear-gradient(#EFC985, #DDA53F)); border: 1px solid #D8A240; }
+.news .avatar.red { @include background(linear-gradient(#F5A3A3, #D76E6E)); border: 1px solid #D26A6A; }
+.news .avatar.gray { @include background(linear-gradient(#C3C0C0, #868484)); border: 1px solid #7C7878; }
+
+.label-lightgray { @include background(linear-gradient(#8c97a6, #758294)); border: 1px solid #626e7f; box-shadow: none; }
+
+
 /* Log In */
 .login .btn-blue { 
     @include background(linear-gradient(#3793ce 24%, #2674a7 100%));
@@ -352,7 +359,7 @@ $backgroundcolor: #002c61;
     }
 }
 
-#upcomingEvents {
+#upcomingEvents, #pastdueEvents {
     @extend #latestMessages;
     .box-section { padding: 10px 18px; }
     .avatar { 
@@ -1216,7 +1223,7 @@ $status-colors : (1: #E8EEF1, 2: #C6DBEF, 3: #9ECAE1, 4: #6BAED6, 5: #3182BD, 6:
     .wizard-card-container { 
         background: #f5f5f5; 
         .wizard-card { 
-            height: 415px !important; padding-bottom: 0; 
+            height: 455px !important; padding-bottom: 0; 
             h3 { font-size: 14px; margin-top: 0; margin-bottom: 15px; }
             .recipient {
                 .box { 
