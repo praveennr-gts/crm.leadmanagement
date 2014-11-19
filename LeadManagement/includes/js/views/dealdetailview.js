@@ -406,7 +406,9 @@
 
         editDeal: function () {
             var getDealData = $.proxy(this.getDealData, this);
+
             api.getDeal({ "idDeal": api.getViewCache("idDeal") }, function (dealInfo) {
+                console.log(dealInfo);
                 var settings = {
                     DisplayAddress: dealInfo.DisplayAddress,
                     IdListing: dealInfo.IdListing,
@@ -415,7 +417,7 @@
                     MLSId: dealInfo.MLSId,
                     idlead: dealInfo.IdLead,
                     ContractPrice: formatMoney(dealInfo.ContractPrice, 0, ""),
-                    datecreated: dealInfo.DateCreated,
+                    ClosingDate: getShortDateString(new Date(dealInfo.ClosingDate)),
                     iddealstatus: dealInfo.IdDealStatus,
                     source: "dealdetailview"
                 };

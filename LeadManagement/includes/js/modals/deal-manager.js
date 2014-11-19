@@ -22,7 +22,7 @@
             MLSId: "",
             idlead: "",
             ContractPrice: "",
-            datecreated: ""
+            ClosingDate: ""
         };
         modalDefaults = $.extend({ title: "Edit Deal" }, modalDefaults, settings);
 
@@ -53,7 +53,7 @@
             MLSId: "",
             idlead: "",
             ContractPrice: "",
-            datecreated: ""
+            ClosingDate: ""
         };
         modalDefaults = $.extend({ title: "Add Deal" }, modalDefaults, settings);
 

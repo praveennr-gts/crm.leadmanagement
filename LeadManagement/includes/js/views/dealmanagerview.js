@@ -53,7 +53,7 @@
                     { "data": "DisplayAddress" },
                     { "data": "DealSide", "width": "80px" },
                     { "data": null },
-                    { "data": "DateCreated" },
+                    { "data": "ClosingDate" },
                     { "data": "ContractPrice" },
                     { "data": "IdDealStatus" },
                     { "data": "IdDeal", "width": "70px" }
@@ -69,6 +69,7 @@
                     if (agents.length == 0) agents = "";
                     else agents = agents.join(", ");
                     $('td:eq(2)', nRow).html(agents);
+                    $('td:eq(3)', nRow).html(getShortDateString(new Date(aData.ClosingDate)));
                     $('td:eq(4)', nRow).html(formatMoney(aData.ContractPrice, 0, "", ",", "$")); //format with no decimal digits
                     $('td:eq(5)', nRow).html(getKeyByValue(api.getDealStatus(), aData.IdDealStatus));
                     var actionhtml = "<button class='tip btn btn-blue commission' title='Edit' data-id='" + aData.IdDeal + "'><i class='icon-edit'></i></button>";

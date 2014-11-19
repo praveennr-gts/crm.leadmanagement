@@ -97,7 +97,7 @@
                         <div class="col-lg-6">
                             <div class="form-group">
                                 <label>Closing Date:</label>
-                                <input type="text" name="datecreated" class="form_datetime validate[required]" data-prompt-position="topLeft" />
+                                <input type="text" name="ClosingDate" class="form_datetime validate[required]" data-prompt-position="topLeft" />
                             </div>
                         </div>
                     </div>

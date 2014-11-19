@@ -492,7 +492,8 @@ namespace Gabriels.CRM.LeadManagement
             {
                 return new List<Listing>();
             }
-            return ListingController.GetOfflineListings(this.Website, addressDisplay);
+            //return ListingController.GetOfflineListings(this.Website, addressDisplay);
+            return null;
         } 
         
         public int ConvertPortfolioUserToLead(int IdUser)
@@ -559,7 +560,8 @@ namespace Gabriels.CRM.LeadManagement
         {
             if(IdListing.IndexOf("offline")>-1)
             {
-                return ListingController.GetOfflineListing(IdListing, this._Website);
+                //return ListingController.GetOfflineListing(IdListing, this._Website);
+                return null;
             }
             else
             {
@@ -1569,7 +1571,7 @@ namespace Gabriels.CRM.LeadManagement
                                                         Parameters.GetDouble("ListingPrice"),
                                                         Parameters.GetString("MLSID"),
                                                         Parameters.GetDouble("ContractPrice"),
-                                                        Parameters.GetString("datecreated"),
+                                                        Parameters.GetString("ClosingDate"),
                                                         Parameters.GetInt("IdDealSide"),
                                                         Parameters.GetInt("IdAgentBuy"),
                                                         Parameters.GetString("IdAgentList"),
