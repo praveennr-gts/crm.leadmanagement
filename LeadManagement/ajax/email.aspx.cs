@@ -192,13 +192,16 @@ namespace LeadManagement.Includes.ajax
                             //can we assume we have at least one receipient - if child contacts requested we will pick the first child for contact...
                             List<Dictionary<string, object>> recipientData = curLoginUser.GetContactsContext(recipients[0].Id.ToString(), childContactsOnly);
                            
+                            
                             if (recipientData.Count > 0)
                             {
                                 contactContext = new Dictionary<string, object>(recipientData[0]);
                             }
                             else
                             {
-                                contactContext = new Dictionary<string, object>();
+                                contactContext = new Dictionary<string, object>(curLoginUser.RenderContext);
+                                contactContext.Add("ContactName", "John Smith");
+                                contactContext.Add("ContactEmail", "john.smith@somewhere.com");
                             }
                             Dictionary<string, object> headerPreview = new Dictionary<string, object>();
                             headerPreview.Add("CC", cc);
