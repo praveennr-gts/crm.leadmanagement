@@ -49,13 +49,6 @@
                         <td class="blue"><div>Agent Assigned</div></td>
                         <td><div>{{#AgentName}}{{AgentName}}{{/AgentName}}{{^AgentName}}[unassigned]{{/AgentName}}</div></td>                        
                     </tr>    
-
-					{{#enableGTS}}
-					<tr>
-						<td class="blue"><div class="bold">Title</div></td>
-						<td><div>{{Title}}</div></td>
-					</tr>
-					{{/enableGTS}}
                 {{/isMobile}}
 
                 {{^isMobile}}
@@ -89,11 +82,7 @@
 
                     <tr>
                         <td class="blue"><div>Agent Assigned</div></td>
-                        <td><div>{{#AgentName}}{{AgentName}}{{/AgentName}}{{^AgentName}}[unassigned]{{/AgentName}}</div></td>
-						{{#enableGTS}}
-						<td class="blue">Title</td>
-						<td><div>{{Title}}</div></td>  
-						{{/enableGTS}}                      
+                        <td><div>{{#AgentName}}{{AgentName}}{{/AgentName}}{{^AgentName}}[unassigned]{{/AgentName}}</div></td>                     
                     </tr>
                 {{/isMobile}}
                 </tbody>
@@ -137,16 +126,17 @@
 				<table class="dataTable table-normal">
 					<thead>
 						<tr>
-							<th><div>Name</div></th>                                           
+							<th><div>Name</div></th>
 							<th><div>Email</div></th>
+							<th><div>Title</div></th>                                          
 							<th><div>Phone</div></th>
 						</tr>
 					</thead>
 					<tbody>
 						{{#ChildContacts}}
 						<tr class="datarow">
-							<td><div><a href="javascript:void(0);" class="toContactDetail" data-id="{{IdContact}}">{{Name}}</a></div></td>                                           
-							<td><div>{{Email}}</div></td>
+							<td><div><a href="javascript:void(0);" class="toContactDetail" data-id="{{IdContact}}">{{Name}}</a></div></td>													<td><div>{{Email}}</div></td>							
+							<td><div>{{Title}}</div></td>
 							<td><div>{{Phone}}</div></td>
 						</tr>
 						{{/ChildContacts}}

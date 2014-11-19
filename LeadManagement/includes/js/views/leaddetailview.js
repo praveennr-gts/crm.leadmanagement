@@ -226,13 +226,21 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
                     return item.Type != ActivityTypeEnum.STATUSCHANGED;
                 });
                 result.ContactsCount = result.ChildContacts.length;
-                result.ChildContacts.map(function (i, el) {
-                    if (el.Phone) {
-                        if (regexPhoneUsa.test(el.Phone)) {
-                            el.Phone = el.Phone.replace(regexPhoneUsa, "($1) $2-$3");
+                result.ChildContacts = result.ChildContacts.map(function (ele) {
+                    if (ele.Phone) {
+                        if (regexPhoneUsa.test(ele.Phone)) {
+                            ele.Phone = ele.Phone.replace(regexPhoneUsa, "($1) $2-$3");
                         }
                     }
-                    return el;
+                    if (ele.ExtraInfo) {
+                        ele.ExtraInfo = JSON.parse(ele.ExtraInfo);
+                        for (var i = 0; i < ele.ExtraInfo.length; i++) {
+                            if (ele.ExtraInfo[i].othername.toLowerCase() == "title") {
+                                ele.Title = ele.ExtraInfo[i].othervalue;
+                            }
+                        }
+                    }
+                    return ele;
                 });
 
                 result.CalendarEventsCount = result.CalendarEvents.length;
@@ -347,8 +355,6 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
                                                 result.URL = control.othervalue;
                                             } else if (control.othername.toLowerCase() == "location") {
                                                 result.Location = control.othervalue;
-                                            } else if (control.othername.toLowerCase() == "title") {
-                                                result.Title = control.othervalue;
                                             } else {
                                                 result.ExtraInfoOther = $.grep(extraInfo, function (o) {
                                                     return o.control == "other";
