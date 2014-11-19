@@ -16,6 +16,7 @@ namespace LeadManagement.Includes.ajax
     {
         protected void Page_Load(object Sender, EventArgs E)
         {
+            bool childContactsOnly = false;
             switch (Action)
             {
                 #region Email
@@ -29,8 +30,22 @@ namespace LeadManagement.Includes.ajax
                             HandleError((int)HttpStatusCode.InternalServerError, "Invalid call");
                             return;
                         }
+                        
+                        if (ActionParameters.Exists("childContactsOnly"))
+                            childContactsOnly = ActionParameters.GetBool("childContactsOnly");
 
                         List<Recipient> recipients = GetRecipients();
+                        
+                        if(childContactsOnly)
+                        {
+                           
+                            string idContacts = String.Join(",", recipients.Select(R => Convert.ToString(R.Id)).ToArray());
+                            List<Dictionary<string, object>> childContacts = curLoginUser.GetContactsContext(idContacts, true);
+                            recipients = childContacts.Select(L => new Recipient {  Name = Convert.ToString(L["ContactName"]), 
+                                                                                    Id = Convert.ToInt32(L["IdContact"]), 
+                                                                                    Email = Convert.ToString(L["ContactEmail"]) }).ToList();
+                                
+                        }
                         ProcessActionResult result = new ProcessActionResult() { Status = true, Data = recipients.Count, Message="" };
                         Response.Write(LeadManagementHelper.Serialize(result));
                         break;
@@ -45,6 +60,8 @@ namespace LeadManagement.Includes.ajax
                             HandleError((int)HttpStatusCode.InternalServerError, "Invalid call");
                             return;
                         }
+                        if (ActionParameters.Exists("childContactsOnly"))
+                            childContactsOnly = ActionParameters.GetBool("childContactsOnly");
                         //get processing context
                         List<string> tokens = TemplateController.GetEmailTemplateTokens(curLoginUser.IdAccount, curLoginUser.IdAccountGroup);
                         
@@ -126,8 +143,8 @@ namespace LeadManagement.Includes.ajax
                                 subject,
                                 cc, 
                                 bcc,
-                                renderPushData["IdRecords"].ToString(), 
-                                "");
+                                renderPushData["IdRecords"].ToString(),
+                                childContactsOnly);
                        
                         break;
                     }
@@ -138,7 +155,8 @@ namespace LeadManagement.Includes.ajax
                                                String.IsNullOrEmpty(ActionParameters.GetString("idtaggroups")) &&
                                                String.IsNullOrEmpty(ActionParameters.GetString("idgroups")));
 
-
+                        if (ActionParameters.Exists("childContactsOnly"))
+                            childContactsOnly = ActionParameters.GetBool("childContactsOnly");
                         Dictionary<string, object> renderData = new Dictionary<string, object>();
                         List<Listing> listings = null;
                         if (!String.IsNullOrEmpty(ActionParameters.GetString("idlistings")))
@@ -171,8 +189,8 @@ namespace LeadManagement.Includes.ajax
                         else
                         {
                             List<Recipient> recipients = GetRecipients();
-                            //can we assume we have at least one receipient
-                            List<Dictionary<string, object>> recipientData = curLoginUser.GetContactsContext(recipients[0].Id.ToString());
+                            //can we assume we have at least one receipient - if child contacts requested we will pick the first child for contact...
+                            List<Dictionary<string, object>> recipientData = curLoginUser.GetContactsContext(recipients[0].Id.ToString(), childContactsOnly);
                            
                             if (recipientData.Count > 0)
                             {
@@ -215,9 +233,6 @@ namespace LeadManagement.Includes.ajax
         private List<Recipient> GetRecipients()
         {
             //TODO: pass childContactsOnly parameter to where??? not sure if I know what to do here....
-            bool childContactsOnly = false;
-            if(ActionParameters.Exists("childContactsOnly"))
-                childContactsOnly = ActionParameters.GetBool("childContactsOnly");
 
             List<Recipient> recipients = new List<Recipient>();
             List<Contact> contacts = curLoginUser.GetContacts();
@@ -255,7 +270,7 @@ namespace LeadManagement.Includes.ajax
 
             if (!String.IsNullOrEmpty(ActionParameters.GetString("idstatusgroups")))
             {
-                List<Lead> leads = curLoginUser.GetLeads();
+                List<Lead> leads = curLoginUser.GetLeads(0); //0-return all leads and customers...
 
                 arrGroupIds = ActionParameters.GetString("idstatusgroups").Split(',').ToList<string>();
 
@@ -278,7 +293,7 @@ namespace LeadManagement.Includes.ajax
                                             string CC,
                                             string BCC,
                                             string IdRecords,
-                                            string ReplyTo)
+                                            bool IncludeChildrenContactsOnly = false)
         {
             SqlParameter[] parameters = new SqlParameter[]
                                             {
@@ -294,7 +309,8 @@ namespace LeadManagement.Includes.ajax
                                                 new SqlParameter("@Subject", Subject),
                                                 new SqlParameter("@ReplyToAddress", (curLoginUser.UserType == UserType.Agent)? curLoginUser.Email: "leadmanagement@gabriels.net"),
                                                 new SqlParameter("@CCAddress", CC ),
-                                                new SqlParameter("@IdRecords", IdRecords)
+                                                new SqlParameter("@IdRecords", IdRecords),
+                                                new SqlParameter("@IncludeChildrenContactsOnly", IncludeChildrenContactsOnly? "Y":"N")
                                             };
 
             string parametersValues = String.Join(",",parameters.Select(P => String.Format("{0}='{1}',", P.ParameterName, P.Value.ToString())).ToArray());

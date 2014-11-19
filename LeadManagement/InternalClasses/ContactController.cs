@@ -11,7 +11,7 @@ namespace Gabriels.CRM.LeadManagement
     public static class ContactController
     {
         #region Get Contacts/ Contact Groups/ Get Contacts Context
-        public static List<Dictionary<string, object>> GetContactsContext(UserType UserType, string IdUser, int IdAccount, int IdAccountGroup, string IdContacts)
+        public static List<Dictionary<string, object>> GetContactsContext(UserType UserType, string IdUser, int IdAccount, int IdAccountGroup, string IdContacts, bool IncludeChildrenContactsOnly = false)
         {
             List<Dictionary<string, object>> contacts = new List<Dictionary<string, object>>();
             SqlParameter[] parameters = new SqlParameter[]
@@ -20,7 +20,8 @@ namespace Gabriels.CRM.LeadManagement
                                                 new SqlParameter("@IdAccountGroup", IdAccountGroup),
                                                 new SqlParameter("@IdAccount", IdAccount),
                                                 new SqlParameter("@Mode", 2),
-                                                new SqlParameter("@IdContacts", IdContacts)
+                                                new SqlParameter("@IdContacts", IdContacts),
+                                                new SqlParameter("@IncludeChildrenContactsOnly", IncludeChildrenContactsOnly?"Y":":N") 
                                             };
             try
             {

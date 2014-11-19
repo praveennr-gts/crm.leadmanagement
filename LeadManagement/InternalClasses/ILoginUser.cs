@@ -42,7 +42,7 @@ namespace Gabriels.CRM.LeadManagement
         List<Lead> GetLeads(int Mode = 1, string IdLeads = null);
         List<Contact> GetContacts(int Mode = 1, string IdContacts = null);
 
-        List<Dictionary<string, object>> GetContactsContext(string IdContacts);
+        List<Dictionary<string, object>> GetContactsContext(string IdContacts, bool IncludeChildrenContactsOnly = false);
         Contact GetContact(int IdContact);
         List<KeyValuePair<int, string>> GetContactGroups();
         List<Workflow> GetWorkflows();

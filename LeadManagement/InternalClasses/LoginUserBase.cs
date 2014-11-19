@@ -593,9 +593,9 @@ namespace Gabriels.CRM.LeadManagement
         {
             return ContactController.GetContacts(this.UserType, this.IdUser, this.IdAccount, this.IdAccountGroup, Mode, IdContacts);
         }
-        public List<Dictionary<string, object>> GetContactsContext(string IdContacts)
+        public List<Dictionary<string, object>> GetContactsContext(string IdContacts, bool IncludeChildrenContactsOnly = false)
         {
-            return ContactController.GetContactsContext(this.UserType, this.IdUser, this.IdAccount, this.IdAccountGroup, IdContacts);
+            return ContactController.GetContactsContext(this.UserType, this.IdUser, this.IdAccount, this.IdAccountGroup, IdContacts, IncludeChildrenContactsOnly);
         }
         public Contact GetContact(int IdContact)
         {
