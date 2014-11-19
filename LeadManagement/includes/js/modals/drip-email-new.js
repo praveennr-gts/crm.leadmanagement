@@ -247,7 +247,7 @@
                 var data = wizardModal.getWizardFormData();
 
                 wizardModal.templatePreviewer = null;
-                api.emailLeads($.extend({ "type": wizardDefaults.type,"childContactsOnly": wizardDefaults.childContactsOnly }, data), function (oResult) {
+                api.emailLeads($.extend({ "type": wizardDefaults.type, "childContactsOnly": wizardDefaults.childContactsOnly }, data), function (oResult) {
                     if (oResult.Status) {
                         wizard.submitSuccess();
                         wizard.hideButtons();
@@ -493,7 +493,7 @@
                 card.el.find("#preview").click(function () {
                     var data = wizardModal.getWizardFormData();
                     var previewWindow = window.open('', 'Previwer', "width=800, height=900, scrollbars=yes");
-                    api.previewTemplate($.extend({ "type": wizardDefaults.type , "childContactsOnly": wizardDefaults.childContactsOnly}, data, { "body": myEditor.getData() }), function (result) {
+                    api.previewTemplate($.extend({ "type": wizardDefaults.type, "childContactsOnly": wizardDefaults.childContactsOnly }, data, { "body": myEditor.getData() }), function (result) {
                         previewWindow.document.body.innerHTML = result;
                     });
 
@@ -560,6 +560,8 @@
                 //TODO: discuss if we need to make sure we are looking for controls in context of card.wizard
                 //TODO: removed card from event params as it is not used.
                 //var selectedIds = $("select[name='idcontacts']").val();
+
+                $("#confirm").html("<i class='icon-spinner icon-spin'></i>");
 
                 var selectedIds;
                 selectedIds = $.map(wizardModal.el.find(".contacts .tag.contact"), function (ele) {
