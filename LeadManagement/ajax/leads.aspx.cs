@@ -48,7 +48,17 @@ namespace LeadManagement.Includes.ajax
                             }
                         }
                         if (Action == PageAction.ToCSV)
+                        {
+                            List<KeyValuePair<string, int>> leadType = curLoginUser.GetLeadType();
+                            foreach(Lead lead in myleads)
+                            {
+                                KeyValuePair<string, int> type = leadType.FindAll(T => T.Value == lead.LeadType).FirstOrDefault();
+                                lead.LeadTypeName = type.Equals(default(KeyValuePair<string, int>)) ? "" : type.Key;
+                            }
+
                             returnValue = LeadManagementHelper.ToCsv<Lead>(",", myleads, new List<string> { "Name", "Email", "Phone", "LeadStatusName", "LeadTypeName", "LastActive", "AgentName" });
+                            
+                        }
                         else
                         {
                             returnValue = LeadManagementHelper.Serialize<Lead>(myleads, new List<string>
