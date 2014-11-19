@@ -452,7 +452,7 @@ define(["uimanager", "api", "config", "backbone"], function (UIManager, api, con
                         return (new Date(evt.StartDate)).getTime() >= today.getTime();
                     });
                 }
-                console.log(result);
+                //console.log(result);
 
                 result.sort(function (a, b) {
                     var x = new Date(a.StartDate);
