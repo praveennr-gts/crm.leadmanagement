@@ -41,7 +41,7 @@
             </div>
 
             <div class="modal-footer">
-                <button class="btn btn-default" data-dismiss="modal">Cancel</button>
+                <button class="btn btn-default" data-dismiss="modal">Close</button>
                 <button class="btn btn-blue btn-submit">Upload</button>
             </div>
         </div>

@@ -48,11 +48,6 @@
                         <span>Save Campaign</span>
                     </a>
                 </div>
-				<div class="col-sm-4 action-nav-button ">
-                    <a href="javascript:void(0);" id="btn_showAgentList">                      
-                        <span>Agent List</span>
-                    </a>
-                </div>
             </div>
         </div>
     </div>
