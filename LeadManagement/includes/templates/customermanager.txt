@@ -36,9 +36,9 @@
 
 <div class="container">
     <div class="row">
-        <div id="toolBar" class="col-md-6 action-nav-normal action-nav-line">
+        <div id="toolBar" class="col-md-8 action-nav-normal action-nav-line">
             <div class="row action-nav-row">
-                <div class="col-sm-4 action-nav-button">
+                <div class="col-sm-3 action-nav-button">
                     <a href="javascript:void(0);" id="btnAdd">                      
                         <span>Add Customer</span>
                     </a>

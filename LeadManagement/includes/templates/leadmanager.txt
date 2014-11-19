@@ -36,9 +36,9 @@
 
 <div class="container">
     <div class="row">
-        <div id="toolBar" class="col-md-12 action-nav-normal action-nav-line">
+        <div id="toolBar" class="col-md-8 action-nav-normal action-nav-line">
             <div class="row action-nav-row">
-                <div class="col-sm-2 action-nav-button">
+                <div class="col-sm-3 action-nav-button">
                     <a href="javascript:void(0);" id="btnAdd">                      
                         <span>Add Lead</span>
                     </a>
@@ -46,14 +46,14 @@
                 </div>
                 
                 {{^isMobile}}
-                <div class="col-sm-2 action-nav-button">
+                <div class="col-sm-3 action-nav-button">
                     <a href="javascript:void(0);" id="btnToCSV">                      
                         <span>CSV</span>
                     </a>
                     <span class="triangle-button green"><i class="icon-download"></i></span>
                 </div>
 				{{#showAllPortfolioUsers}}
-                <div class="col-sm-2 action-nav-button">
+                <div class="col-sm-3 action-nav-button">
                     <a href="javascript:void(0);" id="btnShowPortfolioUsers">                      
                         <span>My Portfolio Users</span>
                     </a>
@@ -61,7 +61,7 @@
                 </div>
                 {{/showAllPortfolioUsers}}
                 {{#showLeadRouting}}
-				<div class="col-sm-2 action-nav-button">
+				<div class="col-sm-3 action-nav-button">
                     <a href="javascript:void(0);" id="btnLeadRouting">                      
                         <span>Lead Routing</span>
                     </a>
@@ -69,7 +69,7 @@
                 </div>
                 {{/showLeadRouting}}
                 {{#enableGTS}}
-				<div class="col-sm-2 action-nav-button">
+				<div class="col-sm-3 action-nav-button">
                     <a href="javascript:void(0);" id="btnImportLeads">                      
                         <span>Import Leads</span>
                     </a>
