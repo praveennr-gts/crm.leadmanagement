@@ -314,9 +314,7 @@ $backgroundcolor: #002c61;
                 @include background(linear-gradient(-60deg, #2674a7, #3793ce));
             }
         }
-    }
-    .breadcrumb-arrow { 
-        height: 35px; 
+        .nav-link { display: inline-block; }
     }
 }
 
