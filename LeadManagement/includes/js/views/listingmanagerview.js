@@ -195,6 +195,10 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
             var formDataFilters = {};
             var displayFilters = {};
 
+            var top = $("#myListings .table-header").outerHeight();
+            var height = $("#myListings table").outerHeight();
+            $("<div class='overlay'><i class='icon-spinner icon-spin'></i></div>").css({ height: height, top: top }).appendTo($("#myListings table"));
+
             for (var key in selectedFilters) {
 
                 var arrKeyValues = [];
@@ -251,7 +255,12 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
             }
 
             var oTable = $("#myListings table").DataTable();
-            oTable.ajax.reload();
+
+            setTimeout(function () {
+                $("#myListings").find(".overlay").remove();
+                oTable.ajax.reload();
+            }, 500);
+
         },
 
         showFilterListingsWizard: function () {

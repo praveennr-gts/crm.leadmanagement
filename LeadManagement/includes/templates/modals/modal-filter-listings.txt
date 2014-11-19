@@ -122,14 +122,14 @@
                         <div class="col-lg-6">
                             <div class="form-group channel">
                                 <label>Channel:</label>
-                                <div class="btn-group clearfix" data-toggle="buttons">
-                                    <label class="btn btn-default">
-                                        <input type="radio" name="channel" value=""> All
-                                    </label>
+                                <div class="btn-group clearfix" data-toggle="crm-buttons">
+                                    <div class="btn btn-default" style="width:25%">
+                                        <input type="radio" name="channel" value=""> <div>All</div>
+                                    </div>
                                     {{#channel}}
-                                    <label class="btn btn-default">
-                                        <input type="radio" name="channel" value="{{Value}}"> {{Key}}
-                                    </label>
+                                    <div class="btn btn-default" style="width:25%">
+                                        <input type="radio" name="channel" value="{{Value}}"> <div>{{Key}}</div>
+                                    </div>
                                     {{/channel}}
                                 </div>
                             </div>                 
@@ -139,30 +139,30 @@
 						<div class="col-lg-6">
 							<div class="form-group channel">
 								<label>Open House:</label>
-								<div class="btn-group clearfix" data-toggle="buttons">
+								<div class="btn-group clearfix" data-toggle="crm-buttons">
 									{{#openhouse}}
-									<label class="btn btn-default">
-										<input type="radio" name="openhouse" value="{{Value}}"> {{Key}}
-									</label>
+									<div class="btn btn-default" style="width:25%">
+										<input type="radio" name="openhouse" value="{{Value}}"> <div>{{Key}}</div>
+									</div>
 									{{/openhouse}}
-									<label class="btn btn-default">
-										<input type="radio" name="openhouse" value=""> All
-									</label>
+									<div class="btn btn-default" style="width:25%">
+										<input type="radio" name="openhouse" value=""> <div>All</div>
+									</div>
 								</div>
 							</div>                 
 						</div>
                         <div class="col-lg-6">
 					         <div class="form-group channel">
 					             <label>Listings:</label>
-					             <div class="btn-group clearfix" data-toggle="buttons" id="Listings">
+					             <div class="btn-group clearfix" data-toggle="crm-buttons" id="Listings">
 					                 {{#datasourcetype}}
-					                 <label class="btn btn-default">
-					                     <input type="radio" name="datasourcetype" value="{{Value}}">{{#wrapped}}{{Key}}{{/wrapped}}
-					                 </label>
+					                 <div class="btn btn-default" style="width:40%">
+					                     <input type="radio" name="datasourcetype" value="{{Value}}"><div>{{#wrapped}}{{Key}}{{/wrapped}}</div>
+					                 </div>
 					                 {{/datasourcetype}}
-					                 <label class="btn btn-default">
-					                     <input type="radio" name="datasourcetype" value=""> All
-					                 </label>	
+					                 <div class="btn btn-default" style="width:20%">
+					                     <input type="radio" name="datasourcetype" value=""> <div>All</div>
+					                 </div>	
 					             </div>
 					         </div>                 
 					     </div>
