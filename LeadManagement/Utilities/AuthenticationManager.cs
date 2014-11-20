@@ -362,7 +362,7 @@ namespace Gabriels.CRM.LeadManagement
             try
             {
                 SmtpClient smtpClient = MailUtility.GetSmtpClient(BaseConfiguration.SmtpPort, BaseConfiguration.SmtpHost);
-                MailMessage mailMessage = MailUtility.GetMailMessage("leadmanagement@gabriels.net", UserEmail, BaseConfiguration.SmtpSenderEmail, dbtemplate.Subject , message,
+                MailMessage mailMessage = MailUtility.GetMailMessage("crm@gabriels.net", UserEmail, BaseConfiguration.SmtpSenderEmail, dbtemplate.Subject , message,
                     Username, LocalTestEmail: BaseConfiguration.LocalTestEmail);
 
                 smtpClient.Send(mailMessage);

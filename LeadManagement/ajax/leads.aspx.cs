@@ -344,9 +344,9 @@ namespace LeadManagement.Includes.ajax
 
                                 string message =
                                 Nustache.Core.Render.StringToString(dbtemplate.Body, renderData);
-                                SmtpClient smtpClient = MailUtility.GetSmtpClient(BaseConfiguration.SmtpPort, BaseConfiguration.SmtpHost);
-                                MailMessage mailMessage = MailUtility.GetMailMessage("leadmanagement@gabriels.net", ActionParameters.GetString("email"), "irinak@gabriels.net", "Open House Registration Listing", message);
-                                smtpClient.Send(mailMessage);
+                                //SmtpClient smtpClient = MailUtility.GetSmtpClient(BaseConfiguration.SmtpPort, BaseConfiguration.SmtpHost);
+                                //MailMessage mailMessage = MailUtility.GetMailMessage("leadmanagement@gabriels.net", ActionParameters.GetString("email"), "irinak@gabriels.net", "Open House Registration Listing", message);
+                                //smtpClient.Send(mailMessage);
                             }
                             catch (Exception ex)
                             {
@@ -504,7 +504,7 @@ namespace LeadManagement.Includes.ajax
             {
                     SmtpClient smtpClient = MailUtility.GetSmtpClient(BaseConfiguration.SmtpPort, BaseConfiguration.SmtpHost);
 
-            MailMessage mailMessage = MailUtility.GetMailMessage("leadmanagement@gabriels.net", 
+            MailMessage mailMessage = MailUtility.GetMailMessage("crm@gabriels.net", 
                         Agent.Email, 
                         BaseConfiguration.SmtpSenderEmail, 
                         dbtemplate.Subject, 

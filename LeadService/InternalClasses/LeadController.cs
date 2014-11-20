@@ -75,63 +75,6 @@ namespace Gabriels.CRM.LeadService
 
         }
 
-        private static void ConfirmEmailLead(Lead Lead)
-        {
-           //get Agent or Broker
-           Dictionary<string, string> eneContact = EndecaUtility.GetRecord(Lead.EneContactId,
-                                                                                new List<string>
-                                                                                    {
-                                                                                        "Agent1Email",
-                                                                                        "Agent1Email2",
-                                                                                        "Agent1Name",
-                                                                                        "Agent1Phone1",
-                                                                                        "Agent1Phone2", 
-                                                                                        "BrokerName",
-                                                                                        "AdvertiserName",
-                                                                                        "BrokerPhonePrimary"
-                                                                                    });
-            
-            var contact = new    {
-                                  LeadName = Lead.Name,
-                                  Website = Lead.SEOUrl ,
-                                  LeadMessage = Lead.Message ,
-                                  ContactName = (Lead.RecordType == RecordType.Listing) ? eneContact["Agent1Name"] : eneContact["BrokerName"],
-                                  ContactEmail = eneContact["Agent1Email"],
-                                  ContactPhone1 = (Lead.RecordType == RecordType.Listing) ? eneContact["Agent1Phone1"] : eneContact["BrokerPhonePrimary"],
-                                  ContactPhone2 = (Lead.RecordType == RecordType.Listing) ? eneContact["Agent1Phone2"] : ""
-                                  };
-
-            Dictionary<string, object> renderData = new Dictionary<string, object>();
-            renderData.Add("Confirmation", contact);
-            
-            string message =
-                Nustache.Core.Render.FileToString(
-                    System.Web.HttpContext.Current.Server.MapPath("~/InternalTemplates/LeadConfirmation.nustache"),
-                    renderData);
-
-            try
-            {
-                    SmtpClient smtpClient = MailUtility.GetSmtpClient(BaseConfiguration.SmtpPort, BaseConfiguration.SmtpHost);
-                    MailMessage mailMessage = MailUtility.GetMailMessage("leadmanagement@gabriels.net", Lead.Email, BaseConfiguration.SmtpSenderEmail, "CMA", message,
-                        Lead.Name, LocalTestEmail: BaseConfiguration.LocalTestEmail);
-                    //smtpClient.Send(mailMessage);
-
-                    smtpClient.SendCompleted += (S, E) =>
-                    {
-                        smtpClient.Dispose();
-                        mailMessage.Dispose();
-                    };
-                    smtpClient.SendAsync(mailMessage, null);
-
-             }
-             catch (Exception ex)
-             {
-                    ExceptionLogger.LogException(new CRMException(string.Format("CMA Send Lead Confirmation Exception for lead {0}", Lead.IdLead), ex));
-             }
-            
-
-
-        }
-
+       
     }
 }

@@ -310,7 +310,6 @@ namespace LeadManagement.Includes.ajax
                                                 new SqlParameter("@Body", Body),
                                                 new SqlParameter("@BCCAddress", BCC),
                                                 new SqlParameter("@Subject", Subject),
-                                                new SqlParameter("@ReplyToAddress", (curLoginUser.UserType == UserType.Agent)? curLoginUser.Email: "leadmanagement@gabriels.net"),
                                                 new SqlParameter("@CCAddress", CC ),
                                                 new SqlParameter("@IdRecords", IdRecords),
                                                 new SqlParameter("@IncludeChildrenContactsOnly", IncludeChildrenContactsOnly? "Y":"N")
@@ -359,7 +358,6 @@ namespace LeadManagement.Includes.ajax
                                                 new SqlParameter("@IdContact", contact.Id),
                                                 new SqlParameter("@IdCampaign", Convert.ToInt32(idCampaign)),
                                                 new SqlParameter("@ActivityComments", activityComments), 
-                                                new SqlParameter("@ReplyToAddress", (curLoginUser.UserType == UserType.Agent)? curLoginUser.Email: "leadmanagement@gabriels.net"),
                                                 new SqlParameter("@ToAddress", String.Format("{0} <{1}>", contact.Name, contact.Email)),
                                                 new SqlParameter("@CCAddress", CC ),
                                                 new SqlParameter("@IdRecords", RenderData["IdRecords"]),
@@ -387,71 +385,7 @@ namespace LeadManagement.Includes.ajax
             ProcessActionResult result = new ProcessActionResult() { Status = true };
             Response.Write(LeadManagementHelper.Serialize(result));
         }
-        //SendEmail will send email from the aspx page but there will not be tracking and unsubscribe links added
-        //this option should be used for testing options
-        private void SendEmail(string Message, 
-            Dictionary<string, object> RenderData,
-            IEnumerable<Recipient> Recipients, 
-            String From, 
-            string Subject, 
-            string CC, 
-            string BCC, 
-            string activityComments)
-       {
-           bool status = true;
-           
-           
-           foreach (Recipient contact in Recipients)
-           {
-               //var watch = Stopwatch.StartNew();
-               Dictionary<string, object> recipientData = new Dictionary<string, object>
-                                                              {
-                                                                  {"ContactName", contact.Name},
-                                                                  {
-                                                                      "ContactFirstName",
-                                                                      contact.Name.Contains(" ")
-                                                                          ? contact.Name.Split(' ')[0]
-                                                                          : contact.Name
-                                                                      }
-                                                              };
-
-               foreach (var item in RenderData.Where(X => !recipientData.ContainsKey(X.Key)))
-                   recipientData.Add(item.Key, item.Value);
-
-               string body = Nustache.Core.Render.StringToString(Message, recipientData);
-
-               //watch.Stop();
-               //ExceptionLogger.LogException(new CRMException(string.Format("render template for {0} - [{1}] ", contact.Name, watch.ElapsedMilliseconds)));
-               
-               try
-               {
-                   SmtpClient smtpClient = MailUtility.GetSmtpClient(BaseConfiguration.SmtpPort, BaseConfiguration.SmtpHost);
-                   MailMessage mailMessage = MailUtility.GetMailMessage((curLoginUser.UserType == UserType.Agent)? curLoginUser.Email: "leadmanagement@gabriels.net", 
-                                                                           contact.Email,
-                                                                           From, 
-                                                                           String.IsNullOrEmpty(Subject)? String.Format("Listings for {0} - {1}", contact.Name, DateTime.Now.ToShortDateString()):Subject,
-                                                                           body,
-                                                                           contact.Name, 
-                                                                           LocalTestEmail:BaseConfiguration.LocalTestEmail,
-                                                                           BCC:BCC,
-                                                                           CC:CC,
-                                                                           DisplayNameFrom: curLoginUser.Name);
-                   smtpClient.Send(mailMessage);
-                   LeadController.AddContactActivity(contact.Id, (int)ActivityType.EmailSent, activityComments);
-                   
-               }
-               catch (Exception ex)
-               {
-                   ExceptionLogger.LogException(new CRMException(string.Format("CMA Send Email Exception for lead or contact {0}", contact.Id), ex));
-                   status = false;
-               }
-
-              
-           }
-           ProcessActionResult result = new ProcessActionResult() { Status = status };
-           Response.Write(LeadManagementHelper.Serialize(result));
-        
-       }
+ 
 
     }
     public class Recipient 
