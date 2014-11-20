@@ -83,7 +83,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
         },
 
         addContact: function (e) {
-            var loadLeadData = this.loadLeadData;
+            var loadLeadData = $.proxy(this.loadLeadData, this);
             contactManager.showAddContactEditor({ idParentContact: $(e.currentTarget).data("id") }, loadLeadData);
         },
 
@@ -235,8 +235,14 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
                     if (ele.ExtraInfo) {
                         ele.ExtraInfo = JSON.parse(ele.ExtraInfo);
                         for (var i = 0; i < ele.ExtraInfo.length; i++) {
-                            if (ele.ExtraInfo[i].othername.toLowerCase() == "title") {
-                                ele.Title = ele.ExtraInfo[i].othervalue;
+                            try
+                            {
+                                if (ele.ExtraInfo[i].othername.toLowerCase() == "title") {
+                                    ele.Title = ele.ExtraInfo[i].othervalue;
+                                }
+                            }catch(err)
+                            {
+                                
                             }
                         }
                     }
