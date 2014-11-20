@@ -101,6 +101,7 @@
             api.runReport(data, function (result) {
                 if (result.Data == null) {
                     $("#reportData").html(result.Message);
+                    $("#reportConfig").find('.icon-spin').remove();
                     if ($(".btn-print").is(":visible")) $(".btn-print").hide();
                 } else {
                     var data = {};
