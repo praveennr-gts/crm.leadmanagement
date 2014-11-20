@@ -15,6 +15,7 @@ namespace Gabriels.CRM.LeadManagement
         public string Channel { get; set; }
         public string PropertyThumbnail { get; set; }
 
+
         public ContactListing(DataRow Record, string WebsiteUrl )
         {
             IdRecord = Convert.ToString(Record["IdRecord"]);
@@ -24,13 +25,23 @@ namespace Gabriels.CRM.LeadManagement
             Message = Convert.ToString(Record["Message"]);
             PropertyThumbnail = Convert.ToString(Record["PropertyThumbnail"]);
             Channel = Convert.ToString(Record["Channel"]);
+
             switch (RecordType)
             {
                 case RecordType.Listing:
-                    string[] parts = IdRecord.Split('-');
-                    SEOUrl = parts.Length > 3 ? 
-                        String.Format("http://{0}/id/{1}-{2}", WebsiteUrl, parts[2], parts[3]) : 
-                        String.Format("http://{0}/id/{1}", WebsiteUrl, IdRecord);
+                    if(!String.IsNullOrEmpty(Convert.ToString(Record["PropertyLink"])))
+                    {
+                        SEOUrl = Convert.ToString(Record["PropertyLink"]); //(trulia, zellow, etc...)
+                    }
+                    else
+                    {
+
+                        string[] parts = IdRecord.Split('-');
+                        SEOUrl = parts.Length > 3 ?
+                            String.Format("http://{0}/id/{1}-{2}", WebsiteUrl, parts[2], parts[3]) :
+                            String.Format("http://{0}/id/{1}", WebsiteUrl, IdRecord);
+                    }
+                    
                     
                     break;
             }
