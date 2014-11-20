@@ -114,13 +114,16 @@
         modalLoad(modalCallback, modalOptions, modalInit);
     };
 
-    calendarManager.validateTime = function (value) {
+    calendarManager.validateTime = function (value, autoSetEndTime) {        
         var index = timeArr.indexOf(value);
         $("#End option").removeAttr("disabled");
         for (var i = 0; i < index + 1; i++) {
             $("#End option").eq(i).attr("disabled", "disabled");
         }
-        $("#End").val(timeArr[index + 1]);
+
+        if (autoSetEndTime != false)
+            $("#End").val(timeArr[index + 1]);
+        
         $.uniform.update(".uniform");
     };
 
@@ -178,7 +181,7 @@
             }
 
             modal.find(".modal-footer .btn").show().end().find("[data-submittype='delete']").hide();
-            calendarManager.validateTime(modalOptions.startTime);
+            calendarManager.validateTime(modalOptions.startTime, false);
             modalInit(modal);
 
             modal.modal("show");
