@@ -166,7 +166,7 @@
 						<div class="tab-pane active box-content scrollable" id="upcomingEvents" style="height: 400px; overflow-y: auto">
 					{{/isMobile}}
 
-                           <div class="box-section news with-icons">No past due events so far.</div>   
+                           <div class="box-section news with-icons">No upcoming events.</div>   
                        </div>
 					 {{#isMobile}}    
 						  <div class="tab-pane box-content scrollable" id="pastdueEvents">
@@ -174,7 +174,7 @@
 					 {{^isMobile}}    
 						  <div class="tab-pane box-content scrollable " id="pastdueEvents" style="height: 400px; overflow-y: auto">
 				     {{/isMobile}}
-						        <div class="box-section news with-icons">No past due events so far.</div>
+						        <div class="box-section news with-icons">No past due events.</div>
 					     </div>
                    </div>
                    </div>

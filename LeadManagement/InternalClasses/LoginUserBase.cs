@@ -492,8 +492,8 @@ namespace Gabriels.CRM.LeadManagement
             {
                 return new List<Listing>();
             }
-            //return ListingController.GetOfflineListings(this.Website, addressDisplay);
-            return null;
+            
+            return ListingController.GetOfflineListings(this.Website, addressDisplay);            
         } 
         
         public int ConvertPortfolioUserToLead(int IdUser)
