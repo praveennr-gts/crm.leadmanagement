@@ -38,7 +38,7 @@
                 title: "Drip Email",
                 type: 0,
                 childContactsOnly: false,
-                enableGTS:config.enableGTS
+                enableGTS: config.enableGTS
             }, defaults);
 
         var templateType = wizardDefaults.type;
@@ -55,6 +55,7 @@
                 //pass all settings to the wizard
                 wizardContext.selectedListings = options ? options.selectedListings : null;
                 wizardContext = $.extend({}, wizardDefaults, wizardContext);
+                console.log(wizardContext);
                 wizard.contacts = wizardContext.contacts;
                 wizard.childcontacts = wizardContext.childcontacts;
                 wizard.groups = wizardContext.groups;
@@ -77,7 +78,7 @@
                         wizardContext.statusgroups = result.Data.statusgroups;
                         wizardContext.taggroups = result.Data.taggroups;
                         wizardContext = $.extend({}, wizardDefaults, wizardContext);
-                        console.log(wizardContext.enableGTS);
+                        console.log(wizardContext);
                         wizardContext.templates = result.Data.templates;
                         wizard = initDripEmailWizard(options ? options.callback : null);
                         wizard.el.find(".modal-dialog").addClass("dripemail");
@@ -321,8 +322,9 @@
                     card.el.find('div[id="' + recipientType + '"]').show();
                 };
 
-                card.el.find("input.icheck").on("ifChanged", function () {
+                card.el.find("#childContacts .icheck").on("ifChanged", function () {
                     //console.log($(this).prop("checked"));
+                    console.log("in input check");
                     if ($(this).prop("checked")) {
                         wizardDefaults.childContactsOnly = true;
                     } else {
@@ -519,7 +521,7 @@
 
 
                 $("#campaign .icheck").prop('checked', false);
-                $("#childContacts .icheck").prop('checked', true);
+                $("#childContacts .icheck").prop('checked', false);
 
                 wizard.el.find("input[name='campaignname']").val('');
                 wizard.el.find("input[name='campaignname']").hide();
@@ -545,7 +547,7 @@
                 card.el.find("input[name='campaignname']").val("");
                 card.el.find("input[name='campaignname']").hide();
 
-                card.el.find("input.icheck").on("ifChanged", function () {
+                card.el.find("#childContacts .icheck").on("ifChanged", function () {
                     //console.log($(this).prop("checked"));
                     if ($(this).prop("checked")) {
                         card.el.find("input[name='campaignname']").show();
@@ -602,6 +604,7 @@
 
                 var selectedTemplate = $.grep(wizardModal.templates, function (item) { return item.id == $("select[name='idtemplate']").val(); });
                 // adding logic to check the total count of recipients...
+                console.log("in getting count" + wizardDefaults.childContactsOnly);
                 api.getEmailRecipientsCount({ "idcontacts": selectedIds.join(","),
                     "idstatusgroups": selectedStatusIds.join(","),
                     "idgroups": selectedGroupIds.join(","),
