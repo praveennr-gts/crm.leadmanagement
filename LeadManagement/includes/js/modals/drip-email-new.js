@@ -323,8 +323,6 @@
                 };
 
                 card.el.find("#childContacts .icheck").on("ifChanged", function () {
-                    //console.log($(this).prop("checked"));
-                    console.log("in input check");
                     if ($(this).prop("checked")) {
                         wizardDefaults.childContactsOnly = true;
                     } else {
@@ -547,7 +545,7 @@
                 card.el.find("input[name='campaignname']").val("");
                 card.el.find("input[name='campaignname']").hide();
 
-                card.el.find("#childContacts .icheck").on("ifChanged", function () {
+                card.el.find("input.icheck").on("ifChanged", function () {
                     //console.log($(this).prop("checked"));
                     if ($(this).prop("checked")) {
                         card.el.find("input[name='campaignname']").show();
