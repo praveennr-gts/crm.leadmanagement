@@ -126,7 +126,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
                                                     childcontacts: (config.allowChildContactsPerAccount) ? api.getViewCache("leadContext").ChildContacts : [],
                                                     recipient: api.getViewCache("leadContext").IdContact,
                                                     type: EmailTemplateTypeEnum.CUSTOMIZED,
-                                                    childContactsOnly: false
+                                                    childContactsOnly: false,
                                                     comments: ""
                                                 });
 
