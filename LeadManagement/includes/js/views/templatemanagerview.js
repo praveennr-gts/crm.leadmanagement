@@ -65,18 +65,19 @@
         },
 
         dripEmailWizard: function () {
-            
+
             if (!this.wizardDripEmail) {
                 var tempTemplates = [];
                 $.each(api.getViewCache("tempatesLookup"), function (ind, template) {
                     tempTemplates.push({ "id": template.IdEmailTemplate, "name": template.Name });
                 });
 
+                console.log(config.enableGTS);
                 this.wizardDripEmail = new dripEmail(
                                             { templates: tempTemplates,
                                                 type: EmailTemplateTypeEnum.CUSTOMIZED,
                                                 comments: "",
-                                                childContactsOnly: config.enableGTS
+                                                childContactsOnly: false
                                             });
             }
             this.wizardDripEmail.showWizard(null, $("#btn_drip > span"), $("<span/>").append("<i class='icon-spinner icon-spin'></i>"));

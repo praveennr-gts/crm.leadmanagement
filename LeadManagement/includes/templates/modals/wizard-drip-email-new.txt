@@ -104,14 +104,14 @@
             </div>
 
         </div>
-		{{#childContactsOnly}}
+		{{#enableGTS}}
         <div class="row">
             <div class="col-sm-6"  id="childContacts">
-                <input type="checkbox" class="icheck" checked />
+                <input type="checkbox" class="icheck" />
                 <label class="text-info">Include Children Contacts Only</label>
             </div>
         </div>
-		{{/childContactsOnly}}
+		{{/enableGTS}}
 
     </div>
 

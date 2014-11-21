@@ -37,7 +37,8 @@
                 body: null,
                 title: "Drip Email",
                 type: 0,
-                childContactsOnly: false
+                childContactsOnly: false,
+                enableGTS:config.enableGTS
             }, defaults);
 
         var templateType = wizardDefaults.type;
@@ -76,7 +77,7 @@
                         wizardContext.statusgroups = result.Data.statusgroups;
                         wizardContext.taggroups = result.Data.taggroups;
                         wizardContext = $.extend({}, wizardDefaults, wizardContext);
-                        console.log(wizardContext.childContactsOnly);
+                        console.log(wizardContext.enableGTS);
                         wizardContext.templates = result.Data.templates;
                         wizard = initDripEmailWizard(options ? options.callback : null);
                         wizard.el.find(".modal-dialog").addClass("dripemail");
