@@ -13,6 +13,7 @@ namespace Gabriels.CRM.LeadManagement
         public string Title { get; set; }
         public string IdRecord { get; set; }
         public string SEOUrl { get; set; }
+        public string LeadAggregationSource { get; set; }
         public string DateCreated { get; set; }
        
         public LatestLeadMessage(DataRow Record, Website Website)
@@ -24,13 +25,22 @@ namespace Gabriels.CRM.LeadManagement
             {
                 Title = Convert.ToString(Record["Title"]);
                 IdRecord = Convert.ToString(Record["IdRecord"]);
-                string[] parts = IdRecord.Split('-');
-                if(parts.Length > 3)
+
+                if (!String.IsNullOrEmpty(Convert.ToString(Record["PropertyLink"])))
                 {
-                    SEOUrl = String.Format("http://{0}/id/{1}-{2}", Website.WebsiteUrl, parts[2], parts[3]);
+                    LeadAggregationSource = IdRecord.Split('-')[0];
+                    SEOUrl = Convert.ToString(Record["PropertyLink"]); //(trulia, zellow, etc...)
                 }
-                
+                else
+                {
+                    LeadAggregationSource = "Listing";
+                    string[] parts = IdRecord.Split('-');
+                    SEOUrl = parts.Length > 3 ?
+                        String.Format("http://{0}/id/{1}-{2}", Website.WebsiteUrl, parts[2], parts[3]) :
+                        String.Format("http://{0}/id/{1}", Website.WebsiteUrl, IdRecord);
+                }                
             }
+
             Message = Convert.ToString(Record["Message"]);
             DateCreated = (!String.IsNullOrEmpty(Record["DateCreated"].ToString())) ? String.Format("{0} {1}", Convert.ToDateTime(Record["DateCreated"]).ToShortDateString(), Convert.ToDateTime(Record["DateCreated"]).ToShortTimeString()) : "";
             Message = Convert.ToString(Record["Message"]);
