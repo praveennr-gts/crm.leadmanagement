@@ -602,7 +602,6 @@
 
                 var selectedTemplate = $.grep(wizardModal.templates, function (item) { return item.id == $("select[name='idtemplate']").val(); });
                 // adding logic to check the total count of recipients...
-                console.log("in getting count" + wizardDefaults.childContactsOnly);
                 api.getEmailRecipientsCount({ "idcontacts": selectedIds.join(","),
                     "idstatusgroups": selectedStatusIds.join(","),
                     "idgroups": selectedGroupIds.join(","),
