@@ -228,7 +228,7 @@
                                                 childcontacts: (config.allowChildContactsPerAccount) ? api.getViewCache("leadContext").ChildContacts : [],
                                                 recipient: api.getViewCache("leadContext").IdContact,
                                                 type: EmailTemplateTypeEnum.CUSTOMIZED,
-                                                childContactsOnly: ,
+                                                childContactsOnly: false,
                                                 comments: ""
                                             });
 
