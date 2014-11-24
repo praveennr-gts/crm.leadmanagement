@@ -688,7 +688,26 @@ $backgroundcolor: #002c61;
 }
 #saveCampaignFilters > span { display: inline-block; margin-right: 3px; margin-bottom: 3px; }
 
-#filterListings .select2-container-multi .select2-choices .select2-search-field input { color: #B4B4B4 !important; }
+#filterListings {
+    .select2-container-multi .select2-choices .select2-search-field input { color: #B4B4B4 !important; }
+    .arrow {
+        @include arrow-shape;
+        border-width: 8px; 
+        border-bottom-color: rgba(77, 77, 77, 0.15); 
+        border-top-width: 0; 
+        top: -7px; 
+        left: 20px;
+        &:after {
+            @include arrow-shape;
+            border-width: 7px; 
+            border-top-width: 0; 
+            border-bottom-color: #FFF; 
+            top: 1px; 
+            left: -7px; 
+        }
+    }
+
+}
 
 #myListings {
     position: relative;
