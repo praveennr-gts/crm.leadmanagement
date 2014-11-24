@@ -64,8 +64,8 @@
                     var openedratio = ((aData.EmailOpened / aData.EmailSent) * 100).toFixed();
                     var clickedratio = ((aData.EmailClicked / aData.EmailSent) * 100).toFixed();
                     $('td:eq(2)', nRow).html('<div class="progress tip" title="' + aData.EmailOpened + ' Opened, ' + aData.EmailClicked + ' Clicked"><div class="progress-bar progress-blue" data-percent="' + openedratio + '" style="width: ' + openedratio + '%"></div><div class="progress-bar progress-orange" data-percent="' + clickedratio + '" style="width: ' + clickedratio + '%"></div></div><div class="stats-label">' + aData.EmailSent + ' Sent</div>');
-                    console.log(openedratio);
-                    console.log(clickedratio);
+                    //console.log(openedratio);
+                    //console.log(clickedratio);
 
                     var status = aData.Active == "Y" ? "Active" : "Inactive";
                     $('td:eq(3)', nRow).html(status);
@@ -453,7 +453,13 @@
                     if (selectedFilters.hasOwnProperty(key)) {
                         var arrKeyValues = [];
                         var arrKeyNames = [];
-
+                        if (key == "location") {
+                            try {
+                                selectedFilters["location"] = JSON.parse(selectedFilters["location"]);
+                            } catch (ex) {
+                                selectedFilters["location"] = [];
+                            }
+                        }
                         if (typeof selectedFilters[key] == "object") {
                             //for multiselect 
                             $.each(selectedFilters[key], function (ind, o) {

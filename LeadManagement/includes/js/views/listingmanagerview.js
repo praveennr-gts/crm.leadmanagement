@@ -67,6 +67,7 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
                 "dom": "<\"table-header\">t<\"table-footer\"ip>",
                 "ajax": function (data, callback) {
                     var filters = $("#filters").data("filters");
+                    console.log(filters);
                     api.getListings(filters, function (result) {
                         loadCallback(result, callback);
                     });
@@ -326,7 +327,7 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
             if (displayFilters.keyword !== "")
                 arrCampaignNameParts.push("Keyword:" + displayFilters.keyword.toUpperCase());
             if (displayFilters.location.length != 0)
-                arrCampaignNameParts.push(displayFilters.locations);
+                arrCampaignNameParts.push(displayFilters.location);
             if (displayFilters.pricemin !== "$0" || displayFilters.pricemax != "$Max")
                 arrCampaignNameParts.push(displayFilters.pricemin + "-" + displayFilters.pricemax);
             if (displayFilters.channel !== "")

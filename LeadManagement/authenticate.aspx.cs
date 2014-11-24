@@ -93,7 +93,7 @@ namespace LeadManagement
                     Session.Add("antiforgerystate", state);
                     //&approval_prompt=force - this parameter should be included to re-prompt the user for consent before obtaining refresh token (if token was lost or something)
                     //we should discuss when do we display the button - should we allow user to on/off the feature? .... 
-                    string authCodeUrl = String.Format(@"{0}?client_id={1}&response_type=code&scope=https://www.googleapis.com/auth/calendar&redirect_uri={2}&state={3}&access_type=offline",
+                    string authCodeUrl = String.Format(@"{0}?client_id={1}&response_type=code&scope=https://www.googleapis.com/auth/calendar%20https://www.googleapis.com/auth/userinfo.profile&redirect_uri={2}&state={3}&access_type=offline",
                         curLoginUser.GoogleSyncConfiguration.auth_uri,
                         curLoginUser.GoogleSyncConfiguration.client_id,
                         "http://" + Request.Url.Host + "/auth",

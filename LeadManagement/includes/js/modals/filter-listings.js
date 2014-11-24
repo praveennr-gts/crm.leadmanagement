@@ -26,6 +26,7 @@
 
             delete selectedFilters[filterkey];
             var result = $.extend({}, wizardDefaults, selectedFilters);
+            if (filterkey == "location") selectedLocations = [];
             callback(selectedFilters);
         };
 
@@ -40,17 +41,13 @@
                         modalComplete(formData, false);
                         selectedFilters = $.extend({}, wizardDefaults, selectedFilters, formData);
                         selectedFilters.location = JSON.stringify(selectedLocations);
+                        console.log(selectedFilters.location);
                         callback(selectedFilters);
                     });
                 modal.modal("show");
 
                 $('.autocomplete-location').val(null);
                 $("#multilocation").html("");
-                try {
-                    selectedLocations = JSON.parse(selectedFilters["location"]);
-                } catch (ex) {
-                    selectedLocations = [];
-                }
 
                 $.each(selectedLocations, function (ind, loc) {
                     $("#multilocation").append(locationEle(loc.split("|")[0], loc.split("|")[1]));
@@ -109,7 +106,9 @@
                 function (formData, modalComplete) {
                     modalComplete(formData, false);
                     $.extend(selectedFilters, formData);
+                    console.log(selectedLocations);
                     selectedFilters.location = JSON.stringify(selectedLocations);
+                    console.log(selectedFilters.location);
                     callback(selectedFilters);
                 });
 
@@ -129,7 +128,9 @@
 
             $('.autocomplete-location').val(null);
             $("#multilocation").html("");
-            selectedLocations = wizardDefaults["location"]? wizardDefaults["location"]:[];
+
+
+            selectedLocations = wizardDefaults["location"] ? wizardDefaults["location"] : [];
             
             $.each(selectedLocations, function (ind, loc) {
                 $("#multilocation").append(locationEle(loc.split("|")[0], loc.split("|")[1]));
@@ -191,13 +192,14 @@
             modal.modal("show");
 
 
-            $("body").on("click", ".remove", function (e) {
+            $("body").one("click", ".remove", function (e) {
                 var ele = $(e.currentTarget).parent();
                 var loc = ele.data("id");
+                console.log(loc);
                 selectedLocations = $.grep(selectedLocations, function (ele, ind) {
-                    return ele != loc;
+                    return ele.split("|")[0] != loc;
                 });
-
+                console.log(selectedLocations);
                 ele.remove();
             });
 
