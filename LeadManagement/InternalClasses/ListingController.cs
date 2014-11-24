@@ -244,8 +244,8 @@ namespace Gabriels.CRM.LeadManagement
                 }
                 if (!String.IsNullOrEmpty(Parameters.GetString("location")))
                 {
-                    long dimvalid = long.Parse(Parameters.GetString("location").Split(':')[0]);
-                    refinements.Add(dimvalid);
+                    string[] locations = Parameters.GetString("location").Split(',');
+                    refinements.AddRange(locations.Select(L => long.Parse(L.Split(':')[0])));
                 }
                 if (!String.IsNullOrEmpty(Parameters.GetString("propertytype")))
                 {
