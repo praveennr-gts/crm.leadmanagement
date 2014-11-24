@@ -517,14 +517,11 @@
                 $(".wizard-modal-footer").find(".wizard-next").removeClass("disabled");
                 $("#confirm").html("");
 
+                $("#campaign .icheck, #calendar .icheck, #childContacts .icheck").prop('checked', false);
 
-                $("#campaign .icheck").prop('checked', false);
-                $("#childContacts .icheck").prop('checked', false);
-
-                wizard.el.find("input[name='campaignname']").val('');
-                wizard.el.find("input[name='campaignname']").hide();
-                $("#campaign .icheck").iCheck('update');
-                $("#childContacts .icheck").iCheck('update');
+                wizard.el.find("input[name='campaignname'], input[name='calendardate'], select[name='calendartime']").val("");
+                wizard.el.find("#campaign .col-sm-9, #calendar .col-sm-5").hide();
+                $("#campaign .icheck, #calendar .icheck, #childContacts .icheck").iCheck('update');
 
                 $('input[name=recipients]:first-child').trigger('click');
 
@@ -542,16 +539,25 @@
             });
 
             wizardModal.cards["confirm"].on("loaded", function (card) {
-                card.el.find("input[name='campaignname']").val("");
-                card.el.find("input[name='campaignname']").hide();
+                card.el.find("input[name='campaignname'], input[name='calendardate'], select[name='calendartime']").val("");
+                card.el.find("#campaign .col-sm-9, #calendar .col-sm-5").hide();
+                $.uniform.update();
 
                 card.el.find("input.icheck").on("ifChanged", function () {
-                    //console.log($(this).prop("checked"));
+                    var id = $(this).closest(".row").attr("id");
+
                     if ($(this).prop("checked")) {
-                        card.el.find("input[name='campaignname']").show();
+                        if (id == "campaign") card.el.find("#campaign .col-sm-9").show();
+                        else card.el.find("#calendar .col-sm-5").show();
                     } else {
-                        card.el.find("input[name='campaignname']").val("");
-                        card.el.find("input[name='campaignname']").hide();
+                        if (id == "campaign") {
+                            card.el.find("input[name='campaignname']").val("");
+                            card.el.find("#campaign .col-sm-9").hide();
+                        } else {
+                            card.el.find("input[name='calendardate'], select[name='calendartime']").val("");
+                            card.el.find("#calendar .col-sm-5").hide();
+                            $.uniform.update();
+                        }
                     }
                 });
 

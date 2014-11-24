@@ -410,12 +410,22 @@
         var wizardModal = $(wizardModalHtml);
         $("body").append(wizardModal);
 
-
         wizardModal.find(".chzn-select").select2();
         wizardModal.find(".uniform").uniform();
         wizardModal.find('.icheck').iCheck({
             checkboxClass: 'icheckbox_flat-aero',
             radioClass: 'iradio_flat-aero'
+        });
+        wizardModal.find(".form_datetime").datetimepicker({
+            format: "m/d/yyyy",
+            autoclose: true,
+            startView: "month",
+            minView: "month",
+            maxView: "month",
+            todayBtn: true,
+            minuteStep: 15,
+            startDate: getTodayDate("yyyy-mm-dd"),
+            pickerPosition: "bottom-left"
         });
         wizardModal = wizardModal.wizard(options);
         wizardModal.el.find("form").addClass("fill-up " + name);
