@@ -183,7 +183,13 @@
                     if (selectedFilters.hasOwnProperty(key)) {
                         var arrKeyValues = [];
                         var arrKeyNames = [];
-
+                        if (key == "location") {
+                            try {
+                                selectedFilters["location"] = JSON.parse(selectedFilters["location"]);
+                            } catch (ex) {
+                                selectedFilters["location"] = [];
+                            }
+                        }
                         if (typeof selectedFilters[key] == "object") {
                             //for multiselect 
                             $.each(selectedFilters[key], function (ind, o) {

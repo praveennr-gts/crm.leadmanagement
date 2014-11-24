@@ -487,6 +487,7 @@
                         //TODO: we can include the name in response to suggest for update 
                         UIManager.promptResult({ Status: true }, "Success Updating Campaign Filters");
                         nRow.data("filters", selectedFilters);
+                        console.log(selectedFilters);
                     } else {
                         UIManager.promptResult({ Status: false }, "Error Updating Campaign Filters");
                     }

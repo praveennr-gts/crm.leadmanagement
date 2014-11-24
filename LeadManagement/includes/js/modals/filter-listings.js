@@ -128,10 +128,9 @@
 
             $('.autocomplete-location').val(null);
             $("#multilocation").html("");
-
-
-            selectedLocations = wizardDefaults["location"] ? wizardDefaults["location"] : [];
             
+            selectedLocations = wizardDefaults["location"] ? wizardDefaults["location"] : [];
+
             $.each(selectedLocations, function (ind, loc) {
                 $("#multilocation").append(locationEle(loc.split("|")[0], loc.split("|")[1]));
             });
