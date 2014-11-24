@@ -89,7 +89,7 @@
             var listingTable = $("#myListingSearch table").DataTable(listTableConfig);
             $("#myListingSearch .table-header").append('<div id="tableFilter" class="clearfix"><label>Search:</label><input type="text" /></div>');
             $(".campaign .table-header").append("<div id='activeStatus' class='clearfix'><label>Show Active Only:</label><input class='iButton-icons' type='checkbox' /></div>").addClass("clearfix");
-            
+
             UIManager.formatView(this);
 
             //            var setupEditable = this.setupEditable;
@@ -195,8 +195,7 @@
                 ],
                 "rowCallback": function (nRow, aData) {
                     //TODO: Refactor Into NavigateManager
-                    try
-                    {
+                    try {
                         $(nRow).data("filters", JSON.parse(aData.SerializedFilters));
                         $(nRow).data("id", aData.Id);
                         $(nRow).data("idlead", aData.IdLead);
@@ -213,8 +212,7 @@
                         actionhtml += "<button class='tip btn-campaign-detail btn btn-blue' data-type='campaign' title='Details'><i class='icon-book'></i></button>";
                         $('td:eq(2)', nRow).html(actionhtml);
                         $(nRow).find(".tip").tooltip("destroy").tooltip();
-                    }catch(ex)
-                    {
+                    } catch (ex) {
                         console.log("error parsing: " + aData.Id);
                     }
                 },
@@ -227,7 +225,7 @@
             var listingTable = $("#myListingSearch table").DataTable(listTableConfig);
             $("#myListingSearch .table-header").append('<div id="tableFilter" class="clearfix"><label>Search:</label><input type="text" /></div>');
             $(".campaign .table-header").append("<div id='activeStatus' class='clearfix'><label>Show Active Only:</label><input class='iButton-icons' type='checkbox' /></div>").addClass("clearfix");
-            
+
             UIManager.formatView(this);
 
             //            var setupEditable = this.setupEditable;
@@ -447,7 +445,7 @@
             var id = nRow.data("id");
             var defaults = nRow.data("filters");
             //console.log($("#spinner_" + id));
-            
+            console.log(defaults);
             (new filter("Campaign Filters", defaults, $("#spinner_" + id), $("<i class='icon-spinner icon-spin'></i>"))).showModal(function (selectedFilters) {
 
                 var formDataFilters = {};
@@ -492,15 +490,15 @@
         },
 
         addCampaign: function () {
-            api.getLeads({ "mode": 0 }, function(leads) {
+            api.getLeads({ "mode": 0 }, function (leads) {
                 var modal = UIManager.loadModal(
                     'modal-save-campaign',
                      { "leads": leads, "title": "Add Campaign", showFilters: false },
                     { "idlead": "", "mode": "", "name": "" },
-                    function(formData, modalComplete) {
-                        api.addLeadCampaign($.extend({ }, formData), function(result) {
+                    function (formData, modalComplete) {
+                        api.addLeadCampaign($.extend({}, formData), function (result) {
                             modalComplete(result);
-                            
+
                             this.$("#myListingSearch table").DataTable().ajax.reload();
 
                         });

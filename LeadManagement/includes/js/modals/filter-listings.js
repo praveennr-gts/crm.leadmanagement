@@ -12,7 +12,6 @@
                 "keyword": "",
                 "channel": "",
                 "location": "",
-                "locations": [],
                 "pricemin": "0|$0",
                 "pricemax": "999000000|$Max",
                 "openhouse": "",
@@ -130,14 +129,8 @@
 
             $('.autocomplete-location').val(null);
             $("#multilocation").html("");
-
-            try {
-                selectedLocations = JSON.parse(wizardDefaults["location"]);
-            } catch (ex) {
-                selectedLocations = [];
-            }
-
-
+            selectedLocations = wizardDefaults["location"]? wizardDefaults["location"]:[];
+            
             $.each(selectedLocations, function (ind, loc) {
                 $("#multilocation").append(locationEle(loc.split("|")[0], loc.split("|")[1]));
             });
@@ -201,10 +194,10 @@
             $("body").on("click", ".remove", function (e) {
                 var ele = $(e.currentTarget).parent();
                 var loc = ele.data("id");
-                selectedLocations = $.grep(selectedFilters.locations, function (ele, ind) {
+                selectedLocations = $.grep(selectedLocations, function (ele, ind) {
                     return ele != loc;
                 });
-                
+
                 ele.remove();
             });
 
