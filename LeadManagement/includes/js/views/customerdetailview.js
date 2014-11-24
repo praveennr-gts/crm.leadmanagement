@@ -298,7 +298,7 @@
                 });
                 api.setViewCache("leadContext", result);
                 if (result.LeadStatus) {
-                    result.LeadStatus = getKeyByValue(api.getLeadStatus(), result.LeadStatus);
+                    result.LeadStatus = getKeyByValue(api.getLeadStatus(2), result.LeadStatus);
                 }
                 if (result.LeadType) {
                     result.LeadType = getKeyByValue(api.getLeadType(), result.LeadType);
@@ -531,14 +531,14 @@
             var email = api.getViewCache("leadContext").Email;
             var phone = api.getViewCache("leadContext").Phone;
             var lastActive = api.getViewCache("leadContext").LastActive;
-            var leadStatus = getValueByKey(api.getLeadStatus(), api.getViewCache("leadContext").LeadStatus);
+            var leadStatus = getValueByKey(api.getLeadStatus(2), api.getViewCache("leadContext").LeadStatus);
             var leadType = getValueByKey(api.getLeadType(), api.getViewCache("leadContext").LeadType);
 
             loadLeadData = $.proxy(this.loadLeadData, this);
 
             var modal = UIManager.loadModal(
                     'modal-lead',
-                    { "title": "Edit Details", "leadstatus": api.getLeadStatus(), "leadtype": api.getLeadType(), showAgents: null },
+                    { "title": "Edit Details", "leadstatus": api.getLeadStatus(2), "leadtype": api.getLeadType(), showAgents: null },
                     { idagent: "", "Name": name, "Email": email, "Phone": phone, "Comments": "", "LastActive": lastActive, "LeadStatus": leadStatus, "LeadType": leadType },
                     function (formData, modalComplete) {
                         api.updateLead(api.getViewCache("idLead"), formData, function (result) {
@@ -603,7 +603,8 @@
                             return (activity.Value != ActivityTypeEnum.REASSIGNLEAD &&
                                     activity.Value != ActivityTypeEnum.ADDNOTE &&
                                     activity.Value != ActivityTypeEnum.STATUSCHANGED &&
-                                    activity.Value < 1000);
+                                    activity.Value < 3000 &&
+                                    activity.Value > 2000);
                         })
                         }
                     };

@@ -308,7 +308,8 @@
                             return (activity.Value != ActivityTypeEnum.REASSIGNLEAD &&
                                     activity.Value != ActivityTypeEnum.ADDNOTE &&
                                     activity.Value != ActivityTypeEnum.STATUSCHANGED &&
-                                    activity.Value < 1000);
+                                    activity.Value > 2000 &&
+                                    activity.Value < 3000);
                         })
                         }
                     };
