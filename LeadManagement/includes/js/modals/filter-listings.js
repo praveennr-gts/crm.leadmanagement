@@ -12,6 +12,7 @@
                 "keyword": "",
                 "channel": "",
                 "location": "",
+                "locations": [],
                 "pricemin": "0|$0",
                 "pricemax": "999000000|$Max",
                 "openhouse": "",
@@ -19,11 +20,14 @@
             }, defaults);
 
         var selectedFilters = {};
+        var selectedLocations = []; //temp array that holds the multi-locations array
         var name = "modal-filter-listings";
 
         this.remove = function (filterkey, callback) {
+
             delete selectedFilters[filterkey];
-            callback($.extend({}, wizardDefaults, selectedFilters));
+            var result = $.extend({}, wizardDefaults, selectedFilters);
+            callback(selectedFilters);
         };
 
         this.showModal = function (callback) {
@@ -36,13 +40,24 @@
                         //console.log(formData);
                         modalComplete(formData, false);
                         selectedFilters = $.extend({}, wizardDefaults, selectedFilters, formData);
+                        selectedFilters.location = JSON.stringify(selectedLocations);
                         callback(selectedFilters);
                     });
                 modal.modal("show");
 
-                if (selectedFilters["location"] === "") {
-                    $('.autocomplete-location').val(null);
+                $('.autocomplete-location').val(null);
+                $("#multilocation").html("");
+                try {
+                    selectedLocations = JSON.parse(selectedFilters["location"]);
+                } catch (ex) {
+                    selectedLocations = [];
                 }
+
+                $.each(selectedLocations, function (ind, loc) {
+                    $("#multilocation").append(locationEle(loc.split("|")[0], loc.split("|")[1]));
+                });
+
+
 
                 var pricemin = selectedFilters["pricemin"];
                 var pricemax = selectedFilters["pricemax"];
@@ -95,6 +110,7 @@
                 function (formData, modalComplete) {
                     modalComplete(formData, false);
                     $.extend(selectedFilters, formData);
+                    selectedFilters.location = JSON.stringify(selectedLocations);
                     callback(selectedFilters);
                 });
 
@@ -109,9 +125,23 @@
                     }));
                 });
             };
-            selectedFilters.location = wizardDefaults["location"];
 
-            $(".autocomplete-location").val(wizardDefaults["location"].split("|")[1]);
+
+
+            $('.autocomplete-location').val(null);
+            $("#multilocation").html("");
+
+            try {
+                selectedLocations = JSON.parse(wizardDefaults["location"]);
+            } catch (ex) {
+                selectedLocations = [];
+            }
+
+
+            $.each(selectedLocations, function (ind, loc) {
+                $("#multilocation").append(locationEle(loc.split("|")[0], loc.split("|")[1]));
+            });
+
 
             $(".autocomplete-location").one("keydown", function () {
 
@@ -119,7 +149,12 @@
                     source: ajaxSource,
                     minLength: 3,
                     select: function (e, ui) {
-                        selectedFilters.location = ui.item.id;
+
+                        selectedLocations.push(ui.item.id);
+                        $("#multilocation").append(locationEle(ui.item.id, ui.item.value));
+                        $(this).val(null);
+                        return false;
+
                     },
                     appendTo: "#suggestBox"
                 });
@@ -127,6 +162,7 @@
                 $(".autocomplete-location").one("autocompletesearch", function () {
                     $(".autocomplete-location").autocomplete("option", "source", ajaxSource);
                 });
+
 
             });
 
@@ -161,10 +197,35 @@
 
             modal.modal("show");
 
+
+            $("body").on("click", ".remove", function (e) {
+                var ele = $(e.currentTarget).parent();
+                var loc = ele.data("id");
+                selectedLocations = $.grep(selectedFilters.locations, function (ele, ind) {
+                    return ele != loc;
+                });
+                
+                ele.remove();
+            });
+
         };
 
         function updateSliderLabel(min, max) {
             $(".ranged-slider-label").html(nFormatter(priceLookup[min]) + "-" + nFormatter(priceLookup[max]));
+        };
+
+        function locationEle(id, displayValue) {
+            var remove = $("<a/>");
+            remove.addClass("remove");
+            remove.html("<span><i class='icon-remove-sign'></i></span>");
+
+            var ele = $("<span/>").data("id", id);
+            ele.addClass("tag location"); //YAN?
+            ele.html(displayValue);
+            ele.append(remove);
+
+            return ele;
+
         };
 
     };

@@ -192,6 +192,7 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
         },
 
         filterCallback: function (selectedFilters) {
+            //console.log(selectedFilters);
             var formDataFilters = {};
             var displayFilters = {};
 
@@ -203,7 +204,13 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
 
                 var arrKeyValues = [];
                 var arrKeyNames = [];
-
+                if (key == "location") {
+                    try {
+                        selectedFilters["location"] = JSON.parse(selectedFilters["location"]);
+                    } catch (ex) {
+                        selectedFilters["location"] = [];
+                    }
+                }
                 if (typeof selectedFilters[key] == "object") {
                     //for multiselect 
                     $.each(selectedFilters[key], function (ind, o) {
@@ -211,7 +218,7 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
                         arrKeyNames.push(o.split("|")[1]);
                     });
                     formDataFilters[key] = arrKeyValues.join(",");
-                    displayFilters[key] = arrKeyNames.join(",");
+                    displayFilters[key] = arrKeyNames.join(";");
                 } else {
 
                     if (selectedFilters[key].indexOf("|") > 0) {
@@ -317,8 +324,8 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
             var arrCampaignNameParts = [];
             if (displayFilters.keyword !== "")
                 arrCampaignNameParts.push("Keyword:" + displayFilters.keyword.toUpperCase());
-            if (displayFilters.location !== "")
-                arrCampaignNameParts.push(displayFilters.location);
+            if (displayFilters.locations.length != 0)
+                arrCampaignNameParts.push(displayFilters.locations);
             if (displayFilters.pricemin !== "$0" || displayFilters.pricemax != "$Max")
                 arrCampaignNameParts.push(displayFilters.pricemin + "-" + displayFilters.pricemax);
             if (displayFilters.channel !== "")
