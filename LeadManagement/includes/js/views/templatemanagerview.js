@@ -24,15 +24,16 @@
             "click .btn-template-detail, .btn-edit-template": "navigateToDetail",
             "click #btn_drip": "dripEmailWizard",
             "keyup .search-temp": "searchTemplate",
-            "change .filter-temp": "searchTemplate"
+            "change .filter-temp": "searchTemplate",
+            "click #btn_associate": "setAssociation"
         },
 
         renderBrowser: function (options) {
-            var el = this.$el;
+            var el = this.$el;          
 
             api.getTemplates({}, function (result) {
                 api.setViewCache("tempatesLookup", result);
-                console.log(result);
+                //console.log(result);
 
                 el.html(UIManager.getTemplate({
                     template: "templatemanager",
@@ -53,9 +54,11 @@
                 }));
 
                 $(".uniform").uniform();
-            });
 
-            this.initTools();
+                UIManager.loadModal('modal-template');
+                UIManager.loadModal('modal-association', { "templates": api.getViewCache("tempatesLookup") });
+
+            });
             UIManager.formatView(this);
 
             $("body").on("refresh.publicUpload", function (e) {
@@ -81,10 +84,6 @@
                                             });
             }
             this.wizardDripEmail.showWizard(null, $("#btn_drip > span"), $("<span/>").append("<i class='icon-spinner icon-spin'></i>"));
-        },
-
-        initTools: function () {
-            UIManager.loadModal('modal-template');
         },
 
         renderMobile: function (options) {
@@ -189,6 +188,18 @@
 
             });
 
+        },
+
+        setAssociation: function () {
+            var modal = UIManager.getModal(
+                'modal-association',
+                {},
+                function (formData, modalComplete) {
+                    console.log(formData);
+                    //api call to save association
+                    //modalComplete(result);
+                });
+            modal.modal("show");
         }
 
     });
