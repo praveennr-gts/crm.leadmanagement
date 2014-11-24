@@ -52,6 +52,11 @@
                                         <input type="radio" name="LeadStatus" value="{{Value}}" class="radio-required"> <div>{{Key}}</div>
                                     </div>
                                     {{/leadstatus}}
+									{{#customerstatus}}
+                                    <div class="btn btn-default" style="width:70%">
+                                        <input type="radio" name="LeadStatus" value="{{Value}}" class="radio-required"> <div>{{Key}}</div>
+                                    </div>
+                                    {{/customerstatus}}
                                 </div>
                             </div>
                         </div>

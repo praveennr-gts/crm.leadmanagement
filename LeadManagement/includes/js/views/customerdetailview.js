@@ -538,7 +538,7 @@
 
             var modal = UIManager.loadModal(
                     'modal-lead',
-                    { "title": "Edit Details", "leadstatus": api.getLeadStatus(2), "leadtype": api.getLeadType(), showAgents: null },
+                    { "title": "Edit Details", "customerstatus": api.getLeadStatus(2), "leadtype": api.getLeadType(), showAgents: null },
                     { idagent: "", "Name": name, "Email": email, "Phone": phone, "Comments": "", "LastActive": lastActive, "LeadStatus": leadStatus, "LeadType": leadType },
                     function (formData, modalComplete) {
                         api.updateLead(api.getViewCache("idLead"), formData, function (result) {
