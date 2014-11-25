@@ -445,6 +445,7 @@
             var id = nRow.data("id");
             var defaults = nRow.data("filters");
             //console.log($("#spinner_" + id));
+            console.log("defaults");
             console.log(defaults);
             (new filter("Campaign Filters", defaults, $("#spinner_" + id), $("<i class='icon-spinner icon-spin'></i>"))).showModal(function (selectedFilters) {
 
@@ -482,6 +483,8 @@
                     }
                 }
                 var params = $.extend({}, { idcampaign: id }, formDataFilters, { filters: JSON.stringify(selectedFilters) });
+                console.log("params");
+                console.log(params);
                 api.updateCampaignFilters(params, function (response) {
                     if (response.Status) {
                         //TODO: we can include the name in response to suggest for update 

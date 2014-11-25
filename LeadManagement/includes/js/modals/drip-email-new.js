@@ -191,6 +191,7 @@
                 //TODO: what is the best way to reference 
 
                 var form = $(".wizard-modal form");
+
                 var data = form.serializeObject();
                 var temp = data;
                 $.each(temp, function (key, value) {
@@ -246,6 +247,7 @@
             var arrTitle = { "contact": "Contacts", "group": "Groups" };
 
             wizardModal.on("submit", function (wizard) {
+
                 var data = wizardModal.getWizardFormData();
 
                 wizardModal.templatePreviewer = null;
@@ -267,11 +269,10 @@
             });
 
             $.each(wizardModal.cards, function (ind, card) {
-                //var errorlabel = card.el.find(".error");
+                //console.log(card.name);
                 card.on("validate", function (elecard) {
                     var result = true;
                     var contacts = elecard.el.find('div[id="' + recipientType + '"]').find(".contacts");
-
                     //for elements of the card that will not require validation
                     //if (errorlabel.length === 0) result = true;
 
@@ -287,6 +288,7 @@
                             $(".wizard-modal-footer").find(".wizard-next").addClass("disabled");
                             result = false;
                         }
+
                     }
 
                     return result;

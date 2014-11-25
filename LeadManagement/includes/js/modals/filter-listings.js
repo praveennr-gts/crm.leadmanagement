@@ -128,10 +128,12 @@
 
             $('.autocomplete-location').val(null);
             $("#multilocation").html("");
-            
+
             selectedLocations = wizardDefaults["location"] ? wizardDefaults["location"] : [];
 
             $.each(selectedLocations, function (ind, loc) {
+                console.log(loc.split("|")[0]);
+                console.log(loc.split("|")[1]);
                 $("#multilocation").append(locationEle(loc.split("|")[0], loc.split("|")[1]));
             });
 
@@ -193,6 +195,7 @@
 
             $("body").one("click", ".remove", function (e) {
                 var ele = $(e.currentTarget).parent();
+                console.log(ele);
                 var loc = ele.data("id");
                 console.log(loc);
                 selectedLocations = $.grep(selectedLocations, function (ele, ind) {

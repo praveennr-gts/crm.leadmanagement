@@ -60,7 +60,15 @@ namespace LeadManagement.Includes.ajax
                             HandleError((int)HttpStatusCode.InternalServerError, "Invalid call");
                             return;
                         }
-                        if (ActionParameters.Exists("childContactsOnly"))
+                        string scheduledDateTime = null;
+                        if (ActionParameters.Exists("schedulecalendar") && !String.IsNullOrEmpty(ActionParameters.GetString("calendardate")))
+                        {
+                            
+                            scheduledDateTime = ActionParameters.GetString("calendardate") + " " + ActionParameters.GetString("calendartime");
+                        }
+
+                   
+                    if (ActionParameters.Exists("childContactsOnly"))
                             childContactsOnly = ActionParameters.GetBool("childContactsOnly");
                         //get processing context
                         List<string> tokens = TemplateController.GetEmailTemplateTokens(curLoginUser.IdAccount, curLoginUser.IdAccountGroup);
@@ -144,6 +152,7 @@ namespace LeadManagement.Includes.ajax
                                 cc, 
                                 bcc,
                                 renderPushData["IdRecords"].ToString(),
+                                scheduledDateTime,
                                 childContactsOnly);
                        
                         break;
@@ -296,9 +305,11 @@ namespace LeadManagement.Includes.ajax
                                             string CC,
                                             string BCC,
                                             string IdRecords,
+                                            string ScheduledDateTime, 
                                             bool IncludeChildrenContactsOnly = false)
         {
-            SqlParameter[] parameters = new SqlParameter[]
+            
+            List<SqlParameter> parameters = new List<SqlParameter>
                                             {
                                                 new SqlParameter("@IdContacts", IdContacts),
                                                 new SqlParameter("@IdStatusGroups", IdStatusGroups),
@@ -314,12 +325,15 @@ namespace LeadManagement.Includes.ajax
                                                 new SqlParameter("@IdRecords", IdRecords),
                                                 new SqlParameter("@IncludeChildrenContactsOnly", IncludeChildrenContactsOnly? "Y":"N")
                                             };
-
-            string parametersValues = String.Join(",",parameters.Select(P => String.Format("{0}='{1}',", P.ParameterName, P.Value.ToString())).ToArray());
+            if(!String.IsNullOrEmpty(ScheduledDateTime))
+            {
+                parameters.Add(new SqlParameter("@ScheduledDateTime", ScheduledDateTime));
+            }
+            string parametersValues = String.Join(",", parameters.Select(P => String.Format("{0}='{1}',", P.ParameterName, (P.Value!=null)?P.Value.ToString():"null")).ToArray());
             try
             {
                 int rowsAffected = 0;
-                DbHelperSQL.RunProcedure("usp_Utility_PushDripCampaignQueue", parameters, out rowsAffected);
+                DbHelperSQL.RunProcedure("usp_Utility_PushDripCampaignQueue", parameters.ToArray(), out rowsAffected);
 
             }
             catch (Exception ex)
@@ -332,60 +346,7 @@ namespace LeadManagement.Includes.ajax
 
 
         }
-
-        private void PushEmailQueue(string Message, Dictionary<string, object> RenderData, IEnumerable<Recipient> Recipients, String From, string Subject, string CC, string BCC, string activityComments, int idCampaign)
-        {
-            foreach (Recipient contact in Recipients)
-            {
-                Dictionary<string, object> recipientData = new Dictionary<string, object>
-                                                               {
-                                                                   {"ContactName", contact.Name},
-                                                                   {
-                                                                       "ContactFirstName",
-                                                                       contact.Name.Contains(" ")
-                                                                           ? contact.Name.Split(' ')[0]
-                                                                           : contact.Name
-                                                                       }
-                                                               };
-
-                foreach (var item in RenderData.Where(X => !recipientData.ContainsKey(X.Key)))
-                    recipientData.Add(item.Key, item.Value);
-
-                string body = Nustache.Core.Render.StringToString(Message, recipientData);
-               
-                SqlParameter[] parameters = new SqlParameter[]
-                                            {
-                                                new SqlParameter("@IdContact", contact.Id),
-                                                new SqlParameter("@IdCampaign", Convert.ToInt32(idCampaign)),
-                                                new SqlParameter("@ActivityComments", activityComments), 
-                                                new SqlParameter("@ToAddress", String.Format("{0} <{1}>", contact.Name, contact.Email)),
-                                                new SqlParameter("@CCAddress", CC ),
-                                                new SqlParameter("@IdRecords", RenderData["IdRecords"]),
-                                                new SqlParameter("@FromAddress", String.Format("{0} <{1}>", curLoginUser.Name, From) ),
-                                                new SqlParameter("@BCCAddress", BCC),
-                                                new SqlParameter("@Subject", String.IsNullOrEmpty(Subject)? String.Format("Listings for {0} - {1}", contact.Name, DateTime.Now.ToShortDateString()):Subject),
-                                                new SqlParameter("@Body",String.IsNullOrEmpty(body)? "" : body)
-                                            };
-                try
-                {
-                    int rowsAffected = 0;
-                    DbHelperSQL.RunProcedure("usp_Utility_PushEmailQueue", parameters, out rowsAffected);
-
-                }
-                catch (Exception ex)
-                {
-                    ExceptionLogger.LogException(new CRMException(String.Format("QueueEmail Contact {0}", contact.Id), ex));
-                }
-
-                //LeadController.AddContactActivity(contact.Id, (int)ActivityType.EmailSent, activityComments);
-
-
-            }
-
-            ProcessActionResult result = new ProcessActionResult() { Status = true };
-            Response.Write(LeadManagementHelper.Serialize(result));
-        }
- 
+       
 
     }
     public class Recipient 

@@ -211,7 +211,9 @@
                         }
                     }
                 }
+                
                 var params = $.extend({}, { idcampaign: id }, formDataFilters, { filters: JSON.stringify(selectedFilters) });
+               
                 api.updateCampaignFilters(params, function (response) {
                     if (response.Status) {
                         //TODO: we can include the name in response to suggest for update 
