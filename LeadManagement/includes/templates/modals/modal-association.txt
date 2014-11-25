@@ -19,7 +19,7 @@
                         <div class="col-lg-6">
                             <div class="form-group">
                                 <label>Template:</label>
-                                <select class="uniform template" name="idEmailTemplate" data-ideventtype={{IdEventType}}>
+                                <select class="uniform template" name="association-{{IdEventType}}" data-ideventtype="{{IdEventType}}">
                                    <option value="-1">--Select Template--</option>
                                    {{#templates}}
                                    <option value="{{IdEmailTemplate}}">

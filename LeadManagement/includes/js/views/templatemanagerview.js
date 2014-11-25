@@ -191,23 +191,28 @@
 
         setAssociation: function () {
             api.getEventTemplateAssociations({}, function (associations) {
+                var defaults = {};
+                $.each(associations, function(ind, ele) {
+                    defaults["association-" + ele.IdEventType] = ele.IdEmailTemplate;
+                });
+                
                 var modal = UIManager.loadModal(
                     'modal-association',
                     { "associations": associations, templates: api.getViewCache("tempatesLookup") },
-                    {},
+                    defaults,
                     function (formData, modalComplete) {
                         var selectedTemplates = modal.find(".template");
                         var params = [];
                         $.each(selectedTemplates, function (ind, ele) {
-                            // params.push({ IdEventType: $(ele).data("ideventtype"), IdEmailTemplate: $(ele).val(), Name:"", Description:"" });
-                            params.push($(ele).data("ideventtype") + "|" + $(ele).val());
+                            params.push({ IdEventType: $(ele).data("ideventtype"), IdEmailTemplate: $(ele).val(), Name:"", Description:"" });
+                            //params.push($(ele).data("ideventtype") + "|" + $(ele).val());
                         });
-                        api.addEventTemplateAssociation({ associations: params.join(",") }, function (result) {
+                        api.addEventTemplateAssociation({ associations: JSON.stringify(params) }, function (result) {
                             modalComplete(result);
                         });
                     }, true);
-                    modal.modal("show");
-                
+                modal.modal("show");
+
             });
         }
     });

@@ -24,19 +24,17 @@ namespace Gabriels.CRM.LeadManagement
                 return 0;
             }
         }
-        public object GetJSONParsed(string Key, Type Type)
+        public object GetJSONParsed(string Key, Type DeserializationType)
         {
             try
             {
                 string jsonString = GetString(Key);
                 return
-                    (Type)
-                    LeadManagementHelper.Deserialize(jsonString, typeof(List<Type>));
-
+                    LeadManagementHelper.Deserialize(jsonString, DeserializationType);
             }
             catch (Exception ex)
             {
-                return new List<Type>();
+                return null;
             }
         }
         public int? GetIntOrNull(string Key)

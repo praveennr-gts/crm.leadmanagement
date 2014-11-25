@@ -1648,27 +1648,16 @@ namespace Gabriels.CRM.LeadManagement
 
                     #region AddEventTemplateAssociation
                         case PageAction.AddEventTemplateAssociation:
-                        //List<EventTemplateAssociation> ta =(List<EventTemplateAssociation>) Parameters.GetJSONParsed("associations", typeof(EventTemplateAssociation));
-
-                        string associations = Parameters.GetString("associations");
+                        List<EventTemplateAssociation> eventTypeAssociations =(List<EventTemplateAssociation>) Parameters.GetJSONParsed("associations", typeof(List<EventTemplateAssociation>));;
                         bool allstatus = true;
-                        List<string> eventTemplAssoc = new List<string>();
-                        if(associations.Contains(","))
-                        {
-                             eventTemplAssoc.AddRange(associations.Split(',').ToList());
-                        }else
-                        {
-                            eventTemplAssoc.Add(associations);
-                        }
-
-
-                        foreach(string ETA in eventTemplAssoc)
+                        foreach (EventTemplateAssociation eAss in eventTypeAssociations)
                         {
 
-                            if (!TemplateController.AddEventTemplateAssociation(IdAccountGroup, IdAccount, Convert.ToInt32(ETA.Split('|')[0]), Convert.ToInt32(ETA.Split('|')[1])))
+                            if (!TemplateController.AddEventTemplateAssociation(IdAccountGroup, IdAccount, eAss.IdEventType, eAss.IdEmailTemplate))
                                 allstatus = false;
                         }
                         status = allstatus;    
+                        
                         return new ProcessActionResult { Status = status, Message = (status) ? "Success adding event template association " : "Error adding event template association", Data = null };
                        
                     #endregion
