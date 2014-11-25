@@ -24,9 +24,11 @@
             "click .listingDetail": "navigateToDetail",
             "click #btn_search": "showSearchedListings"
         },
-        showSearchedListings: function () {
+
+        showSearchedListings: function () {           
             $("#myListings table").DataTable().ajax.reload();
         },
+
         renderBrowser: function (options) {
 
             this.$el.html(UIManager.getTemplate({ template: "offlinelistingmanager", data: options }));
@@ -50,9 +52,14 @@
                 "dom": "<\"table-header\">t<\"table-footer\"ip>",
                 "ajax": function (data, callback) {
                     var address = $("#addressDisplay").val();
-                    console.log(address);
+                    //console.log(address);
+                    var top = $("#myListings .table-header").outerHeight();
+                    var height = $("#myListings table").outerHeight();
+                    $("<div class='overlay'><i class='icon-spinner icon-spin'></i></div>").css({ height: height, top: top }).appendTo($("#myListings table"));
+
                     api.getOfflineListings({ addressDisplay: address }, function (result) {
                         loadCallback(result, callback);
+                        $("#myListings").find(".overlay").remove();
                     });
                 },
                 "columns": [
@@ -75,7 +82,7 @@
                 }
             });
 
-            $("#myListings .table-header").addClass("clearfix").append("Address Search: <input type='text' id='addressDisplay' /> <button class='btn btn-gold' id='btn_search'><i class='icon-filter'></i> Search</button>");
+            $("#myListings .table-header").addClass("clearfix").append("<div><label>Address Search:</label><input type='text' id='addressDisplay'/></div><div><button class='btn btn-gold' id='btn_search'><i class='icon-filter'></i> Search</button></div>");
 
             var onResize = function () { UIManager.resizeTables(myListings, [2, 3, 4]); };
             $(window).bind("resize", onResize);

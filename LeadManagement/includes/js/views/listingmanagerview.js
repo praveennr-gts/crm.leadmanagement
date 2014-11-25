@@ -93,7 +93,7 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
                     $("#lbl_count").html(display.length);
                 }
             });
-            $("#myListings .table-header").addClass("clearfix").append("<button class='btn btn-gold' id='btn_filter'><i class='icon-filter'></i> Filter Listings</button>");
+            $("#myListings .table-header").addClass("clearfix").append("<div><button class='btn btn-gold' id='btn_filter'><i class='icon-filter'></i> Filter Listings</button></div>");
             $("#myListings .table-header").append("<span id='filters'/>");
 
             var onResize = function () { UIManager.resizeTables(myListings, [1, 3, 4, 5, 6]); };
