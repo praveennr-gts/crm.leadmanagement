@@ -82,7 +82,7 @@
         },
         setCustomerInfo: function () {
             api.getCustomerInfo({ idlead: api.getViewCache("idLead"), forcerefresh: true }, function (info) {
-                var terms = [{ Value: 10, Key :"Standard 2 Yr Auto Renewal" }, { Value: 20, Key: "Standard 3 Yr Auto Renewal"}]; //api call later...
+                var terms = [{ Value: 10, Key: "Standard 2 Yr Auto Renewal" }, { Value: 20, Key: "Standard 3 Yr Auto Renewal"}]; //api call later...
                 api.getBrokerAgents(function (result) {
                     var modal = UIManager.loadModal('modal-customer-info',
                             { "title": "Set Customer Info", "agents": result, terms: terms },
@@ -297,6 +297,7 @@
                     api.setViewCache("contactContext", data);
                 });
                 api.setViewCache("leadContext", result);
+
                 if (result.LeadStatus) {
                     result.LeadStatus = getKeyByValue(api.getLeadStatus(2), result.LeadStatus);
                 }
@@ -328,13 +329,26 @@
                     return item.Type != ActivityTypeEnum.STATUSCHANGED;
                 });
                 result.ContactsCount = result.ChildContacts.length;
-                result.ChildContacts.map(function (i, el) {
-                    if (el.Phone) {
-                        if (regexPhoneUsa.test(el.Phone)) {
-                            el.Phone = el.Phone.replace(regexPhoneUsa, "($1) $2-$3");
+                result.ChildContacts = result.ChildContacts.map(function (ele) {
+                    if (ele.Phone) {
+                        if (regexPhoneUsa.test(ele.Phone)) {
+                            ele.Phone = ele.Phone.replace(regexPhoneUsa, "($1) $2-$3");
                         }
                     }
-                    return el;
+                    if (ele.ExtraInfo) {
+                        ele.ExtraInfo = JSON.parse(ele.ExtraInfo);
+                        for (var i = 0; i < ele.ExtraInfo.length; i++) {
+                            try {
+                                if (ele.ExtraInfo[i].othername.toLowerCase() == "title") {
+                                    ele.Title = ele.ExtraInfo[i].othervalue;
+                                }
+                            } catch (err) {
+
+                            }
+                        }
+                    }
+
+                    return ele;
                 });
 
                 result.CalendarEventsCount = result.CalendarEvents.length;
@@ -451,8 +465,6 @@
                                                 result.URL = control.othervalue;
                                             } else if (control.othername.toLowerCase() == "location") {
                                                 result.Location = control.othervalue;
-                                            } else if (control.othername.toLowerCase() == "title") {
-                                                result.Title = control.othervalue;
                                             } else {
                                                 result.ExtraInfoOther = $.grep(extraInfo, function (o) {
                                                     return o.control == "other";
