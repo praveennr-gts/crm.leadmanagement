@@ -106,11 +106,10 @@
                 function (formData, modalComplete) {
                     modalComplete(formData, false);
                     $.extend(selectedFilters, formData);
-                    console.log(selectedLocations);
                     selectedFilters.location = JSON.stringify(selectedLocations);
                     console.log(selectedFilters.location);
                     callback(selectedFilters);
-                });
+                }, true);
 
             var ajaxSource = function (request, response) {
                 api.getSuggest(request.term, function (data) {
@@ -193,7 +192,7 @@
             modal.modal("show");
 
 
-            $("body").one("click", ".remove", function (e) {
+            modal.one("click", ".remove", function (e) {
                 var ele = $(e.currentTarget).parent();
                 console.log(ele);
                 var loc = ele.data("id");

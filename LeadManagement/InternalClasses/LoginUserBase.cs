@@ -595,6 +595,12 @@ namespace Gabriels.CRM.LeadManagement
         {
             return ContactController.GetContacts(this.UserType, this.IdUser, this.IdAccount, this.IdAccountGroup, Mode, IdContacts);
         }
+
+        public List<EventTemplateAssociation> GetEventTemplateAssociations()
+        {
+            return TemplateController.GetEventTemplateAssociations(IdAccount, IdAccountGroup);
+        }
+
         public List<Dictionary<string, object>> GetContactsContext(string IdContacts, bool IncludeChildrenContactsOnly = false)
         {
             return ContactController.GetContactsContext(this.UserType, this.IdUser, this.IdAccount, this.IdAccountGroup, IdContacts, IncludeChildrenContactsOnly);
@@ -1639,6 +1645,34 @@ namespace Gabriels.CRM.LeadManagement
                         return new ProcessActionResult { Status = status, Message = (status) ? "Success converting customer" : convertResult.Value, Data = convertResult.Key };
                        
                     #endregion
+
+                    #region AddEventTemplateAssociation
+                        case PageAction.AddEventTemplateAssociation:
+                        //List<EventTemplateAssociation> ta =(List<EventTemplateAssociation>) Parameters.GetJSONParsed("associations", typeof(EventTemplateAssociation));
+
+                        string associations = Parameters.GetString("associations");
+                        bool allstatus = true;
+                        List<string> eventTemplAssoc = new List<string>();
+                        if(associations.Contains(","))
+                        {
+                             eventTemplAssoc.AddRange(associations.Split(',').ToList());
+                        }else
+                        {
+                            eventTemplAssoc.Add(associations);
+                        }
+
+
+                        foreach(string ETA in eventTemplAssoc)
+                        {
+
+                            if (!TemplateController.AddEventTemplateAssociation(IdAccountGroup, IdAccount, Convert.ToInt32(ETA.Split('|')[0]), Convert.ToInt32(ETA.Split('|')[1])))
+                                allstatus = false;
+                        }
+                        status = allstatus;    
+                        return new ProcessActionResult { Status = status, Message = (status) ? "Success adding event template association " : "Error adding event template association", Data = null };
+                       
+                    #endregion
+                        
 
                 }
 

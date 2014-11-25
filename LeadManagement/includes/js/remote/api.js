@@ -403,6 +403,15 @@ define(['config'], function (config) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/templates.aspx", "DeleteTemplate", params, callback);
     };
+    api.getEventTemplateAssociations = function(formData, callback) {
+         var params = $.extend({}, formData);
+         apiRequest("/ajax/templates.aspx", "GetEventTemplateAssociations", params, callback);
+    };
+    api.addEventTemplateAssociation = function(formData, callback) {
+         var params = $.extend({}, formData);
+        console.log(params);
+         apiRequest("/ajax/templates.aspx", "AddEventTemplateAssociation", params, callback);
+    };
     //--end templates--
 
     api.getMassEmailStats = function (formData, callback) {

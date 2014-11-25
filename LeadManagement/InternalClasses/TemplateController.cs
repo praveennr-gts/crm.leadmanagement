@@ -253,5 +253,65 @@ namespace Gabriels.CRM.LeadManagement
             }
             return tokens;
         }
+
+        #region EventTemplateAssociation
+        public static bool AddEventTemplateAssociation(int IdAccountGroup, int IdAccount, int IdEventType, int IdEmailTemplate)
+        {
+            {
+                SqlParameter[] parameters = new SqlParameter[]
+                                            {
+                                                new SqlParameter("@IdAccountGroup", IdAccountGroup),
+                                                new SqlParameter("@IdAccount", IdAccount),
+                                                new SqlParameter("@IdEventType", IdEventType),
+                                                new SqlParameter("@IdEmailTemplate", IdEmailTemplate)
+                                              };
+                try
+                {
+                    int rowsAffected = 0;
+                    DbHelperSQL.RunProcedure("usp_CRM_CreateEventTemplateAssociation", parameters, out rowsAffected);
+                    return (rowsAffected > 0);
+                }
+                catch (Exception ex)
+                {
+                    ExceptionLogger.LogException(new CRMException(String.Format("AddEventTemplateAssociation IdEventType {0}", IdEventType), ex));
+                }
+                return false;
+            }
+        }
+
+        public static List<EventTemplateAssociation> GetEventTemplateAssociations(int IdAccount, int IdAccountGroup)
+        {
+
+            List<EventTemplateAssociation> templates = new List<EventTemplateAssociation>();
+            SqlParameter[] parameters = new SqlParameter[]
+                                            {
+                                                new SqlParameter("@IdAccountGroup", IdAccountGroup),
+                                                new SqlParameter("@IdAccount", IdAccount)
+                                            };
+            try
+            {
+                DataSet eventAssociations = DbHelperSQL.RunProcedure("usp_CRM_GetEventTemplateAssociation", parameters, "eventassociations");
+                if (eventAssociations != null)
+                {
+                    templates.AddRange(from DataRow record in eventAssociations.Tables[0].Rows select new EventTemplateAssociation(record));
+                }
+
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(
+                    new CRMException(String.Format("CRM User Retrieving templates for {0} Error ", IdAccount), ex));
+
+            }
+            return templates;
+
+        }
+
+        #endregion
+
+
+
+
+
     }
 }

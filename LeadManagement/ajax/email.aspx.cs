@@ -308,6 +308,18 @@ namespace LeadManagement.Includes.ajax
                                             string ScheduledDateTime, 
                                             bool IncludeChildrenContactsOnly = false)
         {
+            if(!String.IsNullOrEmpty(ScheduledDateTime))
+            {
+                try
+                {
+                    DateTime scheduled = Convert.ToDateTime(ScheduledDateTime);
+                }
+                catch (Exception ex)
+                {
+                    ScheduledDateTime = null;
+                }
+            }
+            
             
             List<SqlParameter> parameters = new List<SqlParameter>
                                             {
@@ -357,3 +369,8 @@ namespace LeadManagement.Includes.ajax
     }
    
 } 
+
+
+
+
+

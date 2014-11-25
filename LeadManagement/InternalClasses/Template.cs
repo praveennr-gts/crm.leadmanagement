@@ -33,4 +33,22 @@ namespace Gabriels.CRM.LeadManagement
         }
       
     }
+
+    public class EventTemplateAssociation
+    {
+        public int IdEmailTemplate { get; set; }
+        public string Name { get; set; }
+        public int IdEventType { get; set; }
+        public string Description { get; set; }
+        public EventTemplateAssociation(DataRow Record)
+        {
+            IdEmailTemplate = Record["IdEmailTemplate"] is DBNull?-1: Convert.ToInt32(Record["IdEmailTemplate"]);
+            IdEventType = Convert.ToInt32(Record["IdEventType"]);
+            Name = Convert.ToString(Record["Name"]);
+            Description = Convert.ToString(Record["Description"]);
+        }
+        public EventTemplateAssociation()
+        {
+        }
+    }
 }

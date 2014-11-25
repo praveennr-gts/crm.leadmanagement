@@ -1,4 +1,4 @@
-﻿<div class="modal fade">
+﻿<div class="modal fade" data-title="Event Association">
     <div class="modal-dialog">
         <div class="modal-content">
           <div class="modal-header">
@@ -8,18 +8,19 @@
 
             <div class="modal-body">
                 <form id="eventAssociation" class="fill-up">
+				{{#associations}}
                     <div class="row">
                         <div class="col-lg-6">
                             <div class="form-group">
-                                <label><span class="label label-purple">NEW LEAD</span></label>
-                                <blockquote class="note" style="padding:5px">Set up greeting email for newly added lead.</blockquote>
+                                <label><span class="label label-purple">{{Name}}</span></label>
+                                <blockquote class="note" style="padding:5px">{{Description}}</blockquote>
                             </div>
                         </div>
                         <div class="col-lg-6">
                             <div class="form-group">
                                 <label>Template:</label>
-                                <select class="uniform" name="idEmailTemplate">
-                                   <option value="">--Select Template--</option>
+                                <select class="uniform template" name="idEmailTemplate" data-ideventtype={{IdEventType}}>
+                                   <option value="-1">--Select Template--</option>
                                    {{#templates}}
                                    <option value="{{IdEmailTemplate}}">
                                        {{Name}}
@@ -31,7 +32,9 @@
                     </div>
 
                     <div class="divider"><span></span></div>
+					{{/associations}}
                 </form>
+				
             </div>
           
             <div class="modal-footer">

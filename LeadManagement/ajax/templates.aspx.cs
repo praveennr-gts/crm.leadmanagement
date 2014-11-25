@@ -48,10 +48,11 @@ namespace LeadManagement.Includes.ajax
                
                 case PageAction.AddTemplate:
                 case PageAction.UpdateTemplate:
-                case PageAction.DeleteTemplate:    
+                case PageAction.DeleteTemplate:
+               
                 {
 
-                        if (Action == PageAction.AddTemplate || ActionParameters.GetInt("IdEmailTemplate") > 0)
+                        if (Action == PageAction.AddTemplate || ActionParameters.GetInt("IdEmailTemplate") > 0 )
                         {
                            
                             ProcessActionResult actionResult = curLoginUser.ProcessAction(Action, ActionParameters);
@@ -61,7 +62,18 @@ namespace LeadManagement.Includes.ajax
                         }
                         break;   
                 }
-
+                case PageAction.AddEventTemplateAssociation:
+                    {
+                        ProcessActionResult actionResult = curLoginUser.ProcessAction(Action, ActionParameters);
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+                        break;
+                    }
+                case PageAction.GetEventTemplateAssociations:
+                    {
+                        List<EventTemplateAssociation> associations = curLoginUser.GetEventTemplateAssociations();
+                        returnValue = LeadManagementHelper.Serialize((associations));
+                    }
+                    break;
 
             }
             if (!Response.IsClientConnected) return;

@@ -29,7 +29,7 @@
         },
 
         renderBrowser: function (options) {
-            var el = this.$el;          
+            var el = this.$el;
 
             api.getTemplates({}, function (result) {
                 api.setViewCache("tempatesLookup", result);
@@ -56,7 +56,6 @@
                 $(".uniform").uniform();
 
                 UIManager.loadModal('modal-template');
-                UIManager.loadModal('modal-association', { "templates": api.getViewCache("tempatesLookup") });
 
             });
             UIManager.formatView(this);
@@ -191,16 +190,25 @@
         },
 
         setAssociation: function () {
-            var modal = UIManager.getModal(
-                'modal-association',
-                {},
-                function (formData, modalComplete) {
-                    console.log(formData);
-                    //api call to save association
-                    //modalComplete(result);
-                });
-            modal.modal("show");
+            api.getEventTemplateAssociations({}, function (associations) {
+                var modal = UIManager.loadModal(
+                    'modal-association',
+                    { "associations": associations, templates: api.getViewCache("tempatesLookup") },
+                    {},
+                    function (formData, modalComplete) {
+                        var selectedTemplates = modal.find(".template");
+                        var params = [];
+                        $.each(selectedTemplates, function (ind, ele) {
+                            // params.push({ IdEventType: $(ele).data("ideventtype"), IdEmailTemplate: $(ele).val(), Name:"", Description:"" });
+                            params.push($(ele).data("ideventtype") + "|" + $(ele).val());
+                        });
+                        api.addEventTemplateAssociation({ associations: params.join(",") }, function (result) {
+                            modalComplete(result);
+                        });
+                    }, true);
+                    modal.modal("show");
+                
+            });
         }
-
     });
 });

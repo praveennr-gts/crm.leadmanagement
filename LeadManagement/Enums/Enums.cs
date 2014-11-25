@@ -152,7 +152,9 @@
         SaveCustomerInfo,
         UpdateCustomerInfo,
         GetBrokerAgents,
-        ConvertContactToLead
+        ConvertContactToLead,
+        AddEventTemplateAssociation,
+        GetEventTemplateAssociations
     }
 
     public enum ActivityType
