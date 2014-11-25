@@ -22,7 +22,6 @@
         var wizardContext = null; //contains ajax filters to load initialy into dropdowns
         var initContacts = []; //array of contacts showed in the search result list.
         var myEditor = null; //ckeditor instance
-
         var wizardDefaults = $.extend({},
             {
                 contacts: [],
@@ -40,8 +39,8 @@
                 childContactsOnly: false,
                 enableGTS: config.enableGTS
             }, defaults);
-
         var templateType = wizardDefaults.type;
+
         this.showWizard = function (options, spinnerTarget, spinnerEle) {
             if (isOpen)
                 return;
@@ -135,6 +134,9 @@
             } else { initContacts = wizardContext.initcontacts = wizardContext.contacts; }
 
             var wizardModal = UIManager.loadWizard("wizard-drip-email-new", wizardContext);
+            var recipientType = wizardContext.recipientType || 'contact';
+            var arrTitle = { "contact": "Contacts", "group": "Groups" };
+
             wizardContext = $.extend({}, wizardDefaults, wizardContext);
             wizardModal.contacts = wizardContext.contacts;
             wizardModal.groups = wizardContext.groups;
@@ -240,71 +242,35 @@
 
                 return data;
             };
-            // end getWizardFormData --
-            console.log(wizardContext.recipientType);
-            var recipientType = wizardContext.recipientType || 'contact';
+            //console.log(wizardContext.recipientType);
 
-            var arrTitle = { "contact": "Contacts", "group": "Groups" };
+            wizardModal.cards["confirm"].on("validate", function (card) {
+                //console.log("validating");
+                var valid = true;
+                var campaignname = card.el.find("input[name=campaignname]");
+                var calendardate = card.el.find("input[name=calendardate]");
+                var calendartime = card.el.find("select[name=calendartime]");
 
-            wizardModal.on("submit", function (wizard) {
+                card.el.find(".popover").remove();
 
-                var data = wizardModal.getWizardFormData();
+                if (card.el.find("input[name=savecampaign]").prop("checked") && !campaignname.val()) {
+                    card.wizard.errorPopover(campaignname, "Campaign name is required.");
+                    valid = false;
+                }
 
-                wizardModal.templatePreviewer = null;
-                api.emailLeads($.extend({ "type": wizardDefaults.type, "childContactsOnly": wizardDefaults.childContactsOnly }, data), function (oResult) {
-                    if (oResult.Status) {
-                        wizard.submitSuccess();
-                        wizard.hideButtons();
-                        wizard.updateProgressBar(0);
-                    } else {
-                        wizard.submitFailure();
-                        wizard.hideButtons();
-                    }
-                    UIManager.promptResult(oResult, "drip email");
-                    wizard.reset();
-                    wizard.hide();
-                    isOpen = false;
-                    if (callback) callback();
-                });
-            });
-
-            $.each(wizardModal.cards, function (ind, card) {
-                //console.log(card.name);
-                card.on("validate", function (elecard) {
-                    var result = true;
-                    var contacts = elecard.el.find('div[id="' + recipientType + '"]').find(".contacts");
-                    //for elements of the card that will not require validation
-                    //if (errorlabel.length === 0) result = true;
-
-                    if (elecard.name == "type") {
-                        if (contacts.children(".tag").length == 0) {
-                            //elecard.wizard.errorPopover($(errorlabel), $(errorlabel).data("prompt"));
-                            $(".wizard-modal-footer").find(".wizard-next").addClass("disabled");
-                            result = false;
-                        }
-                    } else {
-                        if (!elecard.el.find("select").val()) {
-                            //elecard.wizard.errorPopover($(errorlabel), $(errorlabel).data("prompt"));
-                            $(".wizard-modal-footer").find(".wizard-next").addClass("disabled");
-                            result = false;
-                        }
-
+                if (card.el.find("input[name=schedulecalendar]").prop("checked")) {
+                    if (!calendardate.val()) {
+                        card.wizard.errorPopover(calendardate, "Calendar date is required.");
+                        valid = false;
                     }
 
-                    return result;
-                });
-
-                card.el.find("select").on("change", function () {
-                    //errorlabel.popover("destroy");
-                    $(".wizard-modal-footer").find(".wizard-next").removeClass("disabled");
-                });
-
-            });
-
-            wizardModal.cards["type"].on("selected", function (card) {
-                card.wizard.el.find("input.icheck[value=" + recipientType + "]").iCheck("check");
-                card.el.find('.recipient').hide();
-                card.el.find('div[id="' + recipientType + '"]').show();
+                    if (!calendartime.val()) {
+                        card.wizard.errorPopover(card.el.find(".fixedWidth"), "Calendar time is required.");
+                        valid = false;
+                    }
+                }
+                //console.log(valid);
+                return valid;
             });
 
             wizardModal.cards["type"].on("loaded", function (card) {
@@ -460,6 +426,12 @@
 
             });
 
+            wizardModal.cards["type"].on("selected", function (card) {
+                card.wizard.el.find("input.icheck[value=" + recipientType + "]").iCheck("check");
+                card.el.find('.recipient').hide();
+                card.el.find('div[id="' + recipientType + '"]').show();
+            });
+
             wizardModal.cards["templates"].on("loaded", function (card) {
                 var objTemplate = card.el.find("select[name='idtemplate']");
 
@@ -514,50 +486,24 @@
 
             });
 
-            wizardModal.on("reset", function (wizard) {
-                isOpen = false; //closing the wizard - set isOpen to false;
-                $(".wizard-modal-footer").find(".wizard-next").removeClass("disabled");
-                $("#confirm").html("");
-
-                $("#campaign .icheck, #calendar .icheck, #childContacts .icheck").prop('checked', false);
-
-                wizard.el.find("input[name='campaignname'], input[name='calendardate'], select[name='calendartime']").val("");
-                wizard.el.find("#campaign .col-sm-9, #calendar .col-sm-5").hide();
-                $("#campaign .icheck, #calendar .icheck, #childContacts .icheck").iCheck('update');
-
-                $('input[name=recipients]:first-child').trigger('click');
-
-                wizard.el.deserializeJSON({
-                    idcontacts: (wizardContext.recipientType == 'contact') ? wizardContext.recipient || "" : "",
-                    idgroups: (wizardContext.recipientType == 'group') ? wizardContext.recipient || "" : "",
-                    idstatusgroups: (wizardContext.recipientType == 'statusgroup') ? wizardContext.recipient || "" : "",
-                    idtaggroups: (wizardContext.recipientType == 'idtaggroups') ? wizardContext.recipient || "" : "",
-                    idtemplate: 0
-                });
-
-                $.uniform.update();
-                myEditor.setData(wizardContext.body || "");
-
-            });
-
             wizardModal.cards["confirm"].on("loaded", function (card) {
                 card.el.find("input[name='campaignname'], input[name='calendardate'], select[name='calendartime']").val("");
-                card.el.find("#campaign .col-sm-9, #calendar .col-sm-5").hide();
+                card.el.find("#campaign .col-sm-6, #calendar .col-sm-4").hide();
                 $.uniform.update();
 
                 card.el.find("input.icheck").on("ifChanged", function () {
                     var id = $(this).closest(".row").attr("id");
 
                     if ($(this).prop("checked")) {
-                        if (id == "campaign") card.el.find("#campaign .col-sm-9").show();
-                        else card.el.find("#calendar .col-sm-5").show();
+                        if (id == "campaign") card.el.find("#campaign .col-sm-6").show();
+                        else card.el.find("#calendar .col-sm-4").show();
                     } else {
                         if (id == "campaign") {
                             card.el.find("input[name='campaignname']").val("");
-                            card.el.find("#campaign .col-sm-9").hide();
+                            card.el.find("#campaign .col-sm-6").hide();
                         } else {
                             card.el.find("input[name='calendardate'], select[name='calendartime']").val("");
-                            card.el.find("#calendar .col-sm-5").hide();
+                            card.el.find("#calendar .col-sm-4").hide();
                             $.uniform.update();
                         }
                     }
@@ -565,12 +511,17 @@
 
             });
 
-            wizardModal.cards["confirm"].on("selected", function () {
+            wizardModal.cards["confirm"].on("selected", function (card) {
                 //TODO: discuss if we need to make sure we are looking for controls in context of card.wizard
                 //TODO: removed card from event params as it is not used.
                 //var selectedIds = $("select[name='idcontacts']").val();
 
-                $("#confirm").html("<i class='icon-spinner icon-spin'></i>");
+                card.el.find("#confirm").html("<i class='icon-spinner icon-spin'></i>");
+                card.el.find("input[name='campaignname'], input[name='calendardate'], select[name='calendartime']").val("");
+                card.el.find("#campaign .col-sm-6, #calendar .col-sm-4").hide();
+                card.el.find(".icheck").iCheck('uncheck');
+                $.uniform.update();
+
 
                 var selectedIds;
                 selectedIds = $.map(wizardModal.el.find(".contacts .tag.contact"), function (ele) {
@@ -648,6 +599,60 @@
                     }));
                 });
 
+
+            });
+
+            wizardModal.on("submit", function (wizard) {
+
+                if (wizard.cards["confirm"].validate()) {
+                    var data = wizardModal.getWizardFormData();
+                    wizardModal.templatePreviewer = null;
+
+                    api.emailLeads($.extend({ "type": wizardDefaults.type, "childContactsOnly": wizardDefaults.childContactsOnly }, data), function (oResult) {
+                        if (oResult.Status) {
+                            wizard.submitSuccess();
+                            wizard.hideButtons();
+                            wizard.updateProgressBar(0);
+                        } else {
+                            wizard.submitFailure();
+                            wizard.hideButtons();
+                        }
+                        UIManager.promptResult(oResult, "drip email");
+                        wizard.reset();
+                        wizard.hide();
+                        isOpen = false;
+                        if (callback) callback();
+                    });
+                } else {
+                    wizard.showButtons();
+                    wizard.changeNextButton("Submit", "btn wizard-next btn-green");
+                    wizard.el.find(".wizard-next").prop("disabled", false);
+                }
+            });
+
+            wizardModal.on("reset", function (wizard) {
+                isOpen = false; //closing the wizard - set isOpen to false;
+                $(".wizard-modal-footer").find(".wizard-next").removeClass("disabled");
+                $("#confirm").html("");
+
+                $("#campaign .icheck, #calendar .icheck, #childContacts .icheck").prop('checked', false);
+
+                wizard.el.find("input[name='campaignname'], input[name='calendardate'], select[name='calendartime']").val("");
+                wizard.el.find("#campaign .col-sm-9, #calendar .col-sm-5").hide();
+                $("#campaign .icheck, #calendar .icheck, #childContacts .icheck").iCheck('update');
+
+                $('input[name=recipients]:first-child').trigger('click');
+
+                wizard.el.deserializeJSON({
+                    idcontacts: (wizardContext.recipientType == 'contact') ? wizardContext.recipient || "" : "",
+                    idgroups: (wizardContext.recipientType == 'group') ? wizardContext.recipient || "" : "",
+                    idstatusgroups: (wizardContext.recipientType == 'statusgroup') ? wizardContext.recipient || "" : "",
+                    idtaggroups: (wizardContext.recipientType == 'idtaggroups') ? wizardContext.recipient || "" : "",
+                    idtemplate: 0
+                });
+
+                $.uniform.update();
+                myEditor.setData(wizardContext.body || "");
 
             });
 

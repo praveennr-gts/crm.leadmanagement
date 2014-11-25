@@ -124,7 +124,6 @@
         <div class="row">
             <div class="col-lg-6">    
                 <div class="form-group">
-                    <span class="error" data-prompt="Please select template" data-placement="top"></span>
                     <label>Choose a template:</label>
                     <select class="uniform" name="idtemplate">        	
                         {{#templates}}
@@ -136,7 +135,7 @@
             <div class="col-lg-6">
                 <div class="form-group">
                     <label>Subject:</label>
-                    <input type="text" placeholder="Subject" name="Subject" class="validate[required]" data-prompt-position="topLeft" data-errormessage-value-missing="Subject is required!" />
+                    <input type="text" placeholder="Subject" name="Subject"/>
                 </div>
             </div>
         </div>
@@ -188,7 +187,7 @@
 						<input type="checkbox" name="savecampaign" class="icheck" />
 						<label class="text-info">Save as Campaign</label>
 					</div>
-					<div class="col-sm-9"><input type="text" name="campaignname" placeholder="Campaign Name" /></div>
+					<div class="col-sm-6"><input type="text" name="campaignname" placeholder="Campaign Name" /></div>
                 </div>
 
 				<div id="calendar" class="row box-section">
@@ -196,11 +195,11 @@
 						<input type="checkbox" name="schedulecalendar" class="icheck" />
 						<label class="text-info">Schedule</label>
 					</div>
-					<div class="col-sm-5">
+					<div class="col-sm-4">
 						<label>Date:</label>
                         <input type="text" class="form_datetime" placeholder="Event Date" name="calendardate" />
 					</div>
-					<div class="col-sm-5">
+					<div class="col-sm-4">
 						<label>Time:</label>
 						<select name="calendartime" class="uniform">
 							<option value="">Event Time</option>
