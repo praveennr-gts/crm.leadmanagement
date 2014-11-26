@@ -452,6 +452,10 @@ define(['config'], function (config) {
             }).success(function (result) {
                 api.setViewCache("bhscustomercounts", result);
                 callback(result);
+            }).error(function (err) {
+                if (err.status == 503 ) {
+                    window.location.href = "/home";
+                } 
             });
         }
     };
@@ -470,6 +474,10 @@ define(['config'], function (config) {
             }).success(function (result) {
                 api.setViewCache("bhscustomer" + formData.userID, result);
                 callback(result);
+            }).error(function (err, ajaxOptions, thrownError) {
+                if (err.status == 503 ) {
+                  window.location.href = "/home";
+                }   
             });
         }
     };
