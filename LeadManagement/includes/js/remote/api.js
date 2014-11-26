@@ -1,12 +1,14 @@
 define(['config'], function (config) {
     // service url will change depending on web / mobile
+    
     var host = config.host;
     var isMobile = config.isMobile;
     var accessToken = "";
     var api = {};
     var userDetail = null;
     var cache = {};
-
+    
+    
     //these methods are used to cache view level variables that will be cleared when user navigates to a different view/page
     api.setViewCache = function (key, value) {
         cache[key] = value;
@@ -453,9 +455,7 @@ define(['config'], function (config) {
                 api.setViewCache("bhscustomercounts", result);
                 callback(result);
             }).error(function (err) {
-                if (err.status == 503 ) {
-                    window.location.href = "/home";
-                } 
+                
             });
         }
     };
@@ -475,9 +475,7 @@ define(['config'], function (config) {
                 api.setViewCache("bhscustomer" + formData.userID, result);
                 callback(result);
             }).error(function (err, ajaxOptions, thrownError) {
-                if (err.status == 503 ) {
-                  window.location.href = "/home";
-                }   
+                 
             });
         }
     };
@@ -814,6 +812,7 @@ define(['config'], function (config) {
                     clearInterval(cache["refreshId"]); 
                 } else {
                     window.location.href = "/home";
+                    
                 }
                    
             }
