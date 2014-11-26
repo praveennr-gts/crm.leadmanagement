@@ -2570,6 +2570,9 @@
 #myMassEmail .btn-blue {
   padding: 4px 7px;
 }
+#myMassEmail .btn-red {
+  padding: 4px 7px;
+}
 /* line 1184, ../sass/crm.scss */
 #myMassEmail .progress {
   position: relative;

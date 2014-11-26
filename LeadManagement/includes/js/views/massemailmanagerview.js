@@ -37,12 +37,12 @@
                     api.getCampaigns({ campaigntype: CampaignTypeEnum.MASSEMAIL }, function (result) {
                         callback({ "data": result });
                     });
-                  },
+                },
                 "columns": [
                     { "data": "Name" },
                     { "data": "DateCreated" },
                     { "data": "EmailSent", "width": "100px" },
-                    { "data": "Id", "width": "65px" }
+                    { "data": "Id", "width": "100px" }
 
                 ],
                 "columnDefs": [
@@ -51,12 +51,12 @@
 
                 ],
                 "rowCallback": function (nRow, aData) {
-                    var openedratio = ((aData.EmailOpened/ aData.EmailSent) * 100).toFixed();
+                    var openedratio = ((aData.EmailOpened / aData.EmailSent) * 100).toFixed();
                     var clickedratio = ((aData.EmailClicked / aData.EmailSent) * 100).toFixed();
-                    
+
                     $('td:eq(2)', nRow).html('<div class="progress tip" title="' + aData.EmailOpened + ' Opened, ' + aData.EmailClicked + ' Clicked"><div class="progress-bar progress-blue" data-percent="' + openedratio + '" style="width: ' + openedratio + '%"></div><div class="progress-bar progress-orange" data-percent="' + clickedratio + '" style="width: ' + clickedratio + '%"></div></div><div class="stats-label">' + (aData.EmailSent) + ' Sent</div>');
 
-                    var actionhtml = "<button class='tip btn-massemail-detail btn btn-blue' title='Details' data-id='" + aData.Id + "'><i class='icon-book'></i></button>";
+                    var actionhtml = "<button class='tip btn-massemail-detail btn btn-blue' title='Details' data-id='" + aData.Id + "'><i class='icon-book'></i></button> <button class='tip btn btn-red delete' title='Archive' data-id='" + aData.Id + "'><i class='icon-remove'></i></button>";
                     $('td:eq(3)', nRow).html(actionhtml);
                     $(nRow).find(".tip").tooltip("destroy").tooltip();
                 },
@@ -106,7 +106,7 @@
 
                 ],
                 "rowCallback": function (nRow, aData) {
-                    var actionhtml = "<button class='tip btn-massemail-detail btn btn-blue' title='Details' data-id='" + aData.Id + "'><i class='icon-book'></i></button>";
+                    var actionhtml = "<button class='tip btn-massemail-detail btn btn-blue' title='Details' data-id='" + aData.Id + "'><i class='icon-book'></i></button><button class='tip btn btn-red delete' title='Archive' data-id='" + aData.Id + "'><i class='icon-remove'></i></button>";
                     $('td:eq(2)', nRow).html(actionhtml);
                     $(nRow).find(".tip").tooltip("destroy").tooltip();
                 },
@@ -124,13 +124,26 @@
         },
 
         events: {
-            "click .btn-massemail-detail": "navigateToDetail"
+            "click .btn-massemail-detail": "navigateToDetail",
+            "click .delete": "inactivateMassEmailCampaign"
         },
 
         navigateToDetail: function (e) {
             var id = $(e.currentTarget).closest("button").data("id");
             UIManager.navigateTo("MassEmailDetail", { id: id });
+        },
+        inactivateMassEmailCampaign: function (e) {
+            var id = $(e.currentTarget).closest("button").data("id");
+            var params = $.extend({}, { idcampaign: id, status: false, campaigntype: CampaignTypeEnum.MASSEMAIL });
+            api.updateCampaignStatus(params, function (response) {
+                if (response.Status) {
+                    UIManager.promptResult({ Status: true }, "Success Archiving MassEmail Campaign");
+                    var oTable = $("#myMassEmail table").DataTable();
+                    oTable.ajax.reload();
+                } else {
+                    UIManager.promptResult({ Status: false }, "Error Archiving MassEmail Campaign");
+                }
+            });
         }
-
     });
 });

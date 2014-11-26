@@ -1180,8 +1180,8 @@ $status-colors : (1: #E8EEF1, 2: #C6DBEF, 3: #9ECAE1, 4: #6BAED6, 5: #3182BD, 6:
 /* Mass Email */
 #myMassEmail {
     .table-header { @include table-header-div; }
-    .btn-blue { @include btn-padding(4px, 7px); }
-    .progress { 
+    .btn-blue, .btn-red { @include btn-padding(4px, 7px); }
+	.progress { 
         position: relative; margin-bottom: 0; 
         > div { position: absolute; z-index: 1; top: 0; left: 0; }
     }
