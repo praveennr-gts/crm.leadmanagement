@@ -43,13 +43,12 @@
 
             var oTable = this.$("#myContacts table").DataTable({
                 "autoWidth": false,
-                "lengthChange": false,
                 "language": {
                     "loadingRecords": "<i class='icon-spinner icon-spin'></i><span> Loading...</span>",
                     "emptyTable": "<span> No records found ...</span>"
                 },
                 "pagingType": "full_numbers",
-                "dom": "<\"table-header\">t<\"table-footer\"ip>",
+                "dom": "<\"table-header\"l>t<\"table-footer\"ip>",
                 "ajax": function (data, callback) {
                     api.getContacts({ forcerefresh: true }, function (result) {
                         if (result.Status) {
@@ -84,13 +83,15 @@
             });
             oTable.column(7).visible(false);
             oTable.column(8).visible(false);
-            $("#myContacts .table-header").append('<div id="tableFilter" class="clearfix"><label>Search:</label><input type="text" /></div>');
-            $("#myContacts .table-header").append('<div id="contactGroups" class="clearfix"><label>Group:</label></div>' +
+
+            $("#myContacts .dataTables_length").before('<div id="tableFilter" class="clearfix"><label>Search:</label><input type="text" /></div>');
+            $("#myContacts .dataTables_length").before('<div id="contactGroups" class="clearfix"><label>Group:</label></div>' +
                '<div id="moveGroup" class="clearfix"><label class="disabled">Move to:</label></div>');
-            $("#myContacts .table-header").append('<div id="Advanced"><button class="btn btn-sm btn-blue">Advanced</button></div><div id="Reset"><button class="btn btn-sm btn-blue">Reset</button></div>');
-            $("#myContacts .table-header").append('<div id="advancedSearch" class="clearfix"><div id="tableTagFilter" class="clearfix"><label>Tag:</label><input type="hidden" style="width:200px;" /></div>' +
+            $("#myContacts .dataTables_length").before('<div id="Advanced"><button class="btn btn-sm btn-blue">Advanced</button></div><div id="Reset"><button class="btn btn-sm btn-blue">Reset</button></div>');
+            $("#myContacts .dataTables_length").after('<div id="advancedSearch" class="clearfix"><div id="tableTagFilter" class="clearfix"><label>Tag:</label><input type="hidden" style="width:200px;" /></div>' +
                 '<div id="tableLeadFilter" class="clearfix"><input type="checkbox"  /> <label> Lead Contact</label></div>' +
                 '</div>');
+
             $("#tableFilter").on('keyup change', 'input', function () {
                 oTable.column(1).search(this.value).draw();
             });

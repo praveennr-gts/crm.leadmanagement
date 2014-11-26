@@ -799,6 +799,14 @@ $backgroundcolor: #002c61;
         #contactGroups .btn-group, #moveGroup .btn-group { 
             display: inline-block;
         }
+        .dataTables_length { 
+            float: right; margin-right: 0;
+            label { height: 33px; line-height: 33px; margin-right: 0; }
+            @include respond-to(max-width, 991px) {
+                float: none;
+            }
+
+        }
     }
     table .btn-blue { @include btn-padding(4px, 7px); }  
 }
