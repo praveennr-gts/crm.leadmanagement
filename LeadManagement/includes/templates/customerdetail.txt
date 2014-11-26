@@ -105,36 +105,34 @@
     </div>
 </div>
 
-<div class="container">
-    <div class="row">
-        <div class="col-md-5" id="statusDocs">
-            <div class="box">
-                <div class="box-header">
-                    <span class="title">Status</span>
-                    <ul class="box-toolbar">
-                        <li><button class="tip btn btn-blue btn-status" title="Edit"><i class="icon-pencil"></i></button></li>
-                    </ul>                   
-                </div>
-                <div id="countDown"></div> 
-                <div id="status"></div>              
-                <div class="box-content padded clearfix">
-                    <ul id="colorLegend">
-                        <li><span class="palette pal-1"></span>Contract Signed</li>
-                        <li><span class="palette pal-2"></span>Questionnaire Receipt</li>
-                        <li><span class="palette pal-3"></span>Kick Off Call</li>
-                        <li><span class="palette pal-4"></span>Beta Site Delivery</li>
-                        <li><span class="palette pal-5"></span>Soft Launch</li>
-                        <li><span class="palette pal-6"></span>Launch</li>
-                    </ul>
-                </div>
+<div class="row">
+    <div class="col-md-5" id="statusDocs">
+        <div class="box">
+            <div class="box-header">
+                <span class="title">Status</span>
+                <ul class="box-toolbar">
+                    <li><button class="tip btn btn-blue btn-status" title="Edit"><i class="icon-pencil"></i></button></li>
+                </ul>                   
+            </div>
+            <div id="countDown"></div> 
+            <div id="status"></div>              
+            <div class="box-content padded clearfix">
+                <ul id="colorLegend">
+                    <li><span class="palette pal-1"></span>Contract Signed</li>
+                    <li><span class="palette pal-2"></span>Questionnaire Receipt</li>
+                    <li><span class="palette pal-3"></span>Kick Off Call</li>
+                    <li><span class="palette pal-4"></span>Beta Site Delivery</li>
+                    <li><span class="palette pal-5"></span>Soft Launch</li>
+                    <li><span class="palette pal-6"></span>Launch</li>
+                </ul>
             </div>
         </div>
-
-        <div class="col-md-7" id="Docs"></div>
     </div>
+
+    <div class="col-md-7" id="Docs"></div>
 </div>
-    <div id="dataLead"></div><!--end container-->
-</div>
+
+<div id="dataLead"></div><!--end container-->
 
 
 
