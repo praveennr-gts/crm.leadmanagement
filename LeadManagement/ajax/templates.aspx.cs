@@ -35,7 +35,7 @@ namespace LeadManagement.Includes.ajax
                         if(template==null)
                         {
                             //should we add here 
-                            HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized");
+                            HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized Template");
                         }
                         else
                         {

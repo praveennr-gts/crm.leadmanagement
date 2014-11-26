@@ -801,8 +801,13 @@ define(['config'], function (config) {
                     }
                 });
             }
-            else if (err.status == 503 && action == "ViewAllNotifications") {
-                clearInterval(cache["refreshId"]);
+            else if (err.status == 503 ) {
+                if(action == "ViewAllNotifications") {
+                    clearInterval(cache["refreshId"]); 
+                } else {
+                    window.location.href = "/home";
+                }
+                   
             }
         }).complete(function () {
             // Add UI Unloading Logic - e.g. Remove Spinning
