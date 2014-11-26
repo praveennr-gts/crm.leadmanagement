@@ -127,12 +127,20 @@
 
             $('.autocomplete-location').val(null);
             $("#multilocation").html("");
+            console.log(typeof wizardDefaults["location"]);
 
-            selectedLocations = wizardDefaults["location"] ? wizardDefaults["location"] : [];
+            //this is to make sure that old (single location) filter will open - multilocation saves the filter as array
+            //single saved it as flat string value
+            if (typeof wizardDefaults["location"] == "string" && wizardDefaults["location"] != "") {
+                selectedLocations.push(wizardDefaults["location"]);
+            } else {
+                selectedLocations = wizardDefaults["location"] ? wizardDefaults["location"] : [];
+            }
+            
 
             $.each(selectedLocations, function (ind, loc) {
-                console.log(loc.split("|")[0]);
-                console.log(loc.split("|")[1]);
+                //console.log(loc.split("|")[0]);
+                //console.log(loc.split("|")[1]);
                 $("#multilocation").append(locationEle(loc.split("|")[0], loc.split("|")[1]));
             });
 
