@@ -60,6 +60,7 @@
                 wizard.groups = wizardContext.groups;
                 wizard.statusgroups = wizardContext.statusgroups;
                 wizard.taggroups = wizardContext.taggroups;
+                wizard.leadtypegroups = wizardContext.leadtypegroups;
                 wizard.templates = wizardContext.templates;
                 wizard.selectedListings = wizardContext.selectedListings;
                 wizard.recipientType = wizardContext.recipientType;
@@ -76,6 +77,7 @@
                         wizardContext.groups = result.Data.groups;
                         wizardContext.statusgroups = result.Data.statusgroups;
                         wizardContext.taggroups = result.Data.taggroups;
+                        wizardContext.leadtypegroups = result.Data.leadtypegroups;
                         wizardContext = $.extend({}, wizardDefaults, wizardContext);
                         console.log(wizardContext);
                         wizardContext.templates = result.Data.templates;
@@ -142,6 +144,7 @@
             wizardModal.groups = wizardContext.groups;
             wizardModal.statusgroups = wizardContext.statusgroups;
             wizardModal.taggroups = wizardContext.taggroups;
+            wizardModal.leadtypegroups = wizardContext.leadtypegroups;
             wizardModal.templates = wizardContext.templates;
             wizardModal.selectedListings = wizardContext.selectedListings;
 
@@ -238,6 +241,13 @@
                 });
                 data = $.extend(data, { "idtaggroups": taggroups.join(",") });
 
+
+                var leadtypegroups;
+                leadtypegroups = $.map(wizardModal.el.find(".contacts .tag.leadtype"), function (ele) {
+                    return $(ele).data("id");
+                });
+                data = $.extend(data, { "idleadtypegroups": leadtypegroups.join(",") });
+                
                 data = $.extend(data, { "body": myEditor.getData() });
 
                 return data;
@@ -377,6 +387,10 @@
                         wizardContext.taggroups = $.grep(wizardContext.taggroups, function (ele, ind) {
                             return ele.IdTag !== id;
                         });
+                    } else if (tagsinput == "idleadtypegroups") {
+                        wizardContext.taggroups = $.grep(wizardContext.leadtypegroups, function (ele, ind) {
+                            return ele.IdLeadType !== id;
+                        });
                     }
                     //console.log("once added: status: " + wizardContext.statusgroups.length + ", idgroup: " + wizardContext.groups.length + ", contacts: " + wizardContext.contacts.length);
 
@@ -404,6 +418,9 @@
                     } else if (ele.parent(".tag").hasClass("taggroup")) {
                         wizardContext.taggroups.push({ IdTag: id, Name: name });
                         groupsource = $("#idtaggroups").find(".groupsource");
+                    } else if (ele.parent(".tag").hasClass("leadtype")) {
+                        wizardContext.leadtypegroups.push({ IdLeadType: id, Name: name });
+                        groupsource = $("#idleadtypegroups").find(".groupsource");
                     } else {
                         wizardContext.contacts.push({ IdContact: id, Name: name });
                     }
@@ -558,13 +575,20 @@
                 var selectedTagGroups = $.grep(wizardModal.taggroups, function (group) {
                     return ($.inArray(group.IdTag, selectedTagIds) > -1);
                 });
-
+                var selectedLeadTypesIds;
+                selectedLeadTypesIds = $.map(wizardModal.el.find(".contacts .tag.leadtype"), function (ele) {
+                    return $(ele).data("id");
+                });
+                var selectedLeadTypes  = $.grep(wizardModal.leadtypegroups, function (group) {
+                    return ($.inArray(group.IdLeadType, selectedLeadTypesIds) > -1);
+                });
                 var selectedTemplate = $.grep(wizardModal.templates, function (item) { return item.id == $("select[name='idtemplate']").val(); });
                 // adding logic to check the total count of recipients...
                 api.getEmailRecipientsCount({ "idcontacts": selectedIds.join(","),
                     "idstatusgroups": selectedStatusIds.join(","),
                     "idgroups": selectedGroupIds.join(","),
                     "idtaggroups": selectedTagIds.join(","),
+                    "idleadtypegroups" : selectedLeadTypesIds.join(","), 
                     "childContactsOnly": wizardDefaults.childContactsOnly
                 }, function (result) {
                     //other controls on the wizard ui
@@ -573,6 +597,7 @@
                         "listings": wizardModal.selectedListings,
                         "contacts": selectedContacts,
                         "groups": selectedGroups,
+                        "leadtypegroups": selectedLeadTypes,
                         "statusgroups": selectedStatusGroups,
                         "taggroups": selectedTagGroups,
                         "title": arrTitle[recipientType],
@@ -648,6 +673,7 @@
                     idgroups: (wizardContext.recipientType == 'group') ? wizardContext.recipient || "" : "",
                     idstatusgroups: (wizardContext.recipientType == 'statusgroup') ? wizardContext.recipient || "" : "",
                     idtaggroups: (wizardContext.recipientType == 'idtaggroups') ? wizardContext.recipient || "" : "",
+                    idleadtypegroups: (wizardContext.recipientType == 'idleadtypegroups') ? wizardContext.recipient || "" : "",
                     idtemplate: 0
                 });
 

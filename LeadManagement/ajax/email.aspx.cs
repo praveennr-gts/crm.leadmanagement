@@ -25,6 +25,7 @@ namespace LeadManagement.Includes.ajax
                         if ((String.IsNullOrEmpty(ActionParameters.GetString("idcontacts")) &&
                             String.IsNullOrEmpty(ActionParameters.GetString("idstatusgroups")) &&
                             String.IsNullOrEmpty(ActionParameters.GetString("idtaggroups")) &&
+                            String.IsNullOrEmpty(ActionParameters.GetString("idleadtypegroups")) &&
                             String.IsNullOrEmpty(ActionParameters.GetString("idgroups"))))
                         {
                             HandleError((int)HttpStatusCode.InternalServerError, "Invalid call");
@@ -55,6 +56,7 @@ namespace LeadManagement.Includes.ajax
                         if ((String.IsNullOrEmpty(ActionParameters.GetString("idcontacts")) &&
                                String.IsNullOrEmpty(ActionParameters.GetString("idstatusgroups")) &&
                                String.IsNullOrEmpty(ActionParameters.GetString("idtaggroups")) &&
+                               String.IsNullOrEmpty(ActionParameters.GetString("idleadtypegroups")) &&
                                String.IsNullOrEmpty(ActionParameters.GetString("idgroups"))))
                         {
                             HandleError((int)HttpStatusCode.InternalServerError, "Invalid call");
@@ -144,6 +146,7 @@ namespace LeadManagement.Includes.ajax
                                 ActionParameters.GetString("idstatusgroups"),
                                 ActionParameters.GetString("idgroups"),
                                 ActionParameters.GetString("idtaggroups"),
+                                ActionParameters.GetString("idleadtypegroups"),
                                 curLoginUser.Token,
                                 campaignId,
                                 activityComments,
@@ -280,13 +283,23 @@ namespace LeadManagement.Includes.ajax
                 
             }
 
+            List<Lead> leads = new List<Lead>();
+            if (!String.IsNullOrEmpty(ActionParameters.GetString("idstatusgroups")) ||
+                !String.IsNullOrEmpty(ActionParameters.GetString("idleadtypegroups")))
+            {
+                leads = curLoginUser.GetLeads(0); //0-return all leads and customers...
+            }
             if (!String.IsNullOrEmpty(ActionParameters.GetString("idstatusgroups")))
             {
-                List<Lead> leads = curLoginUser.GetLeads(0); //0-return all leads and customers...
-
                 arrGroupIds = ActionParameters.GetString("idstatusgroups").Split(',').ToList<string>();
-
                 recipients.AddRange(leads.Where(C => arrGroupIds.Contains(C.LeadStatus.ToString())).
+                    Select(L => new Recipient { Name = L.Name, Id = L.IdContact, Email = L.Email }).ToList());
+            }
+
+            if (!String.IsNullOrEmpty(ActionParameters.GetString("idleadtypegroups")))
+            {
+                arrGroupIds = ActionParameters.GetString("idleadtypegroups").Split(',').ToList<string>();
+                recipients.AddRange(leads.Where(C => arrGroupIds.Contains(C.LeadType.ToString())).
                     Select(L => new Recipient { Name = L.Name, Id = L.IdContact, Email = L.Email }).ToList());
             }
 
@@ -297,6 +310,7 @@ namespace LeadManagement.Includes.ajax
                                             string IdStatusGroups,
                                             string IdContactGroups,
                                             string IdTagGroups,
+                                            string IdLeadTypeGroups,
                                             string AuthenticationToken,
                                             int IdCampaign,
                                             string ActivityComments,
@@ -327,6 +341,7 @@ namespace LeadManagement.Includes.ajax
                                                 new SqlParameter("@IdStatusGroups", IdStatusGroups),
                                                 new SqlParameter("@IdContactGroups", IdContactGroups),
                                                 new SqlParameter("@IdTagGroups", IdTagGroups),
+                                                new SqlParameter("@IdLeadTypeGroups", IdLeadTypeGroups),
                                                 new SqlParameter("@AuthenticationToken", AuthenticationToken),
                                                 new SqlParameter("@IdCampaign", Convert.ToInt32(IdCampaign)),
                                                 new SqlParameter("@ActivityComments", ActivityComments),

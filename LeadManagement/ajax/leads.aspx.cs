@@ -133,7 +133,10 @@ namespace LeadManagement.Includes.ajax
                             var temps = templates.Select(T => new {id = T.IdEmailTemplate, name = T.Name}).ToList();
                             temps.Insert(0, new {id = 0, name = "[Blank]"});
 
-                                actionResult = new ProcessActionResult
+                            //gets the enum values for lead type
+                            List<KeyValuePair<string, int>> leadType = curLoginUser.GetLeadType();
+                            var lt = leadType.Select(L => new {IdLeadType = L.Value, Name = L.Key});
+                            actionResult = new ProcessActionResult
                             {
                                 Status = true,
                                 Message = "",
@@ -144,7 +147,8 @@ namespace LeadManagement.Includes.ajax
                                         groups = gr,
                                         statusgroups = statusgroup,
                                         templates = temps.ToArray(),
-                                        taggroups = allTags.Select(T=> new {IdTag=T, Name=T}).ToArray()
+                                        taggroups = allTags.Select(T=> new {IdTag=T, Name=T}).ToArray(),
+                                        leadtypegroups = lt
                                     }
                             };
                         }

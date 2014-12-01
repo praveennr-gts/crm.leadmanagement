@@ -53,6 +53,7 @@
                                 <li class="active"><a href="#idstatusgroups" data-toggle="tab">Status Group</a></li>
                                 <li><a href="#idgroups" data-toggle="tab">Contact Group</a></li>
                                 <li><a href="#idtaggroups" data-toggle="tab">Tag Group</a></li>
+								<li><a href="#idleadtypegroups" data-toggle="tab">Lead Type Groups</a></li>
                             </ul> 
                         </div>
                         
@@ -88,6 +89,16 @@
                                             <a class='add' title='Adding tag'><i class='icon-circle-arrow-right'></i></a>
                                         </span>
                                         {{/taggroups}}
+                                    </div>
+                                </div>
+								<div class="tab-pane" id="idleadtypegroups">
+                                    <div class="groupsource tagsinput">
+                                        {{#leadtypegroups}}
+                                        <span data-id='{{IdLeadType}}' class="tag leadtype">
+                                            <span>{{Name}}</span>
+                                            <a class='add' title='Adding tag'><i class='icon-circle-arrow-right'></i></a>
+                                        </span>
+                                        {{/leadtypegroups}}
                                     </div>
                                 </div>
                             </div>
