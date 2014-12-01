@@ -778,7 +778,18 @@ namespace Gabriels.CRM.LeadManagement
                         }
                         if (!String.IsNullOrEmpty(Parameters.GetString("location")))
                         {
-                            searchIdregion = Parameters.GetString("location").Split(':')[1];
+                            string loc = Parameters.GetString("location");
+                            if(loc.Contains(","))
+                            {
+                                string[] locations = Parameters.GetString("location").Split(',');
+                                string[] locs = locations.Select(L => L.Split(':')[1]).ToArray();
+                                searchIdregion = String.Join(",", locs);
+                            }
+                            else
+                            {
+                                searchIdregion = loc.Split(':')[1];
+                            }
+                            
                         }
 
                         status = CampaignController.UpdateFilters(Parameters.GetInt("idcampaign"), searchIdregion,
@@ -884,6 +895,18 @@ namespace Gabriels.CRM.LeadManagement
                         if (!String.IsNullOrEmpty(Parameters.GetString("location")))
                         {
                             idregion = Parameters.GetString("location").Split(':')[1];
+
+                            string loc = Parameters.GetString("location");
+                            if (loc.Contains(","))
+                            {
+                                string[] locations = Parameters.GetString("location").Split(',');
+                                string[] locs = locations.Select(L => L.Split(':')[1]).ToArray();
+                                idregion = String.Join(",", locs);
+                            }
+                            else
+                            {
+                                idregion = loc.Split(':')[1];
+                            }
                         }
 
 
