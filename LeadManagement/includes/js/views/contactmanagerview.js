@@ -83,6 +83,7 @@
             });
             oTable.column(7).visible(false);
             oTable.column(8).visible(false);
+            $(".dataTables_length select").uniform();
 
             $("#myContacts .dataTables_length").before('<div id="tableFilter" class="clearfix"><label>Search:</label><input type="text" /></div>');
             $("#myContacts .dataTables_length").before('<div id="contactGroups" class="clearfix"><label>Group:</label></div>' +
