@@ -119,9 +119,12 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
         },
 
         dripEmailWizzard: function () {
+            var view = this;
+            var loadLeadData = $.proxy(this.loadLeadData, this);
+
             require(["modals/drip-email-new"], function (dripEmail) {
-                if (!this.wizardDripEmail)
-                    this.wizardDripEmail = new dripEmail(
+                if (!view.wizardDripEmail) {
+                    view.wizardDripEmail = new dripEmail(
                                                 { recipientType: "contact",
                                                     childcontacts: (config.allowChildContactsPerAccount) ? api.getViewCache("leadContext").ChildContacts : [],
                                                     recipient: api.getViewCache("leadContext").IdContact,
@@ -130,8 +133,8 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
                                                     comments: ""
                                                 });
 
-
-                this.wizardDripEmail.showWizard({ callback: this.loadLeadData }, $("#btn_drip > span"), $("<span/>").append("<i class='icon-spinner icon-spin'></i>"));
+                }
+                view.wizardDripEmail.showWizard({ callback: loadLeadData }, $("#btn_drip > span"), $("<span/>").append("<i class='icon-spinner icon-spin'></i>"));
             });
         },
 
@@ -235,14 +238,12 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
                     if (ele.ExtraInfo) {
                         ele.ExtraInfo = JSON.parse(ele.ExtraInfo);
                         for (var i = 0; i < ele.ExtraInfo.length; i++) {
-                            try
-                            {
+                            try {
                                 if (ele.ExtraInfo[i].othername.toLowerCase() == "title") {
                                     ele.Title = ele.ExtraInfo[i].othervalue;
                                 }
-                            }catch(err)
-                            {
-                                
+                            } catch (err) {
+
                             }
                         }
                     }

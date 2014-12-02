@@ -50,10 +50,10 @@
                     <div class="box">
                         <div class="box-header">
                             <ul class="nav nav-tabs nav-tabs-left">
-                                <li class="active"><a href="#idstatusgroups" data-toggle="tab">Status Group</a></li>
-                                <li><a href="#idgroups" data-toggle="tab">Contact Group</a></li>
-                                <li><a href="#idtaggroups" data-toggle="tab">Tag Group</a></li>
-								<li><a href="#idleadtypegroups" data-toggle="tab">Lead Type Groups</a></li>
+                                <li class="active"><a href="#idstatusgroups" data-toggle="tab">Status</a></li>
+                                <li><a href="#idgroups" data-toggle="tab">Contact</a></li>
+                                <li><a href="#idtaggroups" data-toggle="tab">Tag</a></li>
+								<li><a href="#idleadtypegroups" data-toggle="tab">Lead Type</a></li>
                             </ul> 
                         </div>
                         
