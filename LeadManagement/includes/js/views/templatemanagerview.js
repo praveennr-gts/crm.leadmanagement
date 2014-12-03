@@ -1,4 +1,4 @@
-﻿define(["mustache", "uimanager", "config", "api", "modals/drip-email-new", "modals/upload-manager", "backbone", "ckeditor-jquery"], function (Mustache, UIManager, config, api, dripEmail, publicUpload) {
+﻿define(["mustache", "uimanager", "config", "api", "modals/drip-email-new", "modals/upload-manager", "backbone"], function (Mustache, UIManager, config, api, dripEmail, publicUpload) {
     return Backbone.View.extend({
         el: "#mainContentView",
 
