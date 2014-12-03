@@ -109,14 +109,14 @@
     <div class="col-md-5" id="statusDocs">
         <div class="box">
             <div class="box-header">
-                <span class="title">Status</span>
+                <span class="title">Launch Status</span>
                 <ul class="box-toolbar">
                     <li><button class="tip btn btn-blue btn-status" title="Edit"><i class="icon-pencil"></i></button></li>
                 </ul>                   
             </div>
-            <div id="countDown"></div> 
-            <div id="status"></div>              
-            <div class="box-content padded clearfix">
+			<div class="box-content padded clearfix">
+				<div id="countDown"></div> 
+				<div id="status"></div>              
                 <ul id="colorLegend">
                     <li><span class="palette pal-1"></span>Contract Signed</li>
                     <li><span class="palette pal-2"></span>Questionnaire Receipt</li>
