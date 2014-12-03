@@ -19,7 +19,8 @@ namespace LeadManagement.Includes.ajax
             bool childContactsOnly = false;
             switch (Action)
             {
-                #region Email
+                
+                #region GetEmailRecipientsCount
                 case PageAction.GetEmailRecipientsCount:
                     {
                         if ((String.IsNullOrEmpty(ActionParameters.GetString("idcontacts")) &&
@@ -51,6 +52,8 @@ namespace LeadManagement.Includes.ajax
                         Response.Write(LeadManagementHelper.Serialize(result));
                         break;
                     }
+                #endregion
+                #region Email
                 case PageAction.Email:
                 {
                         if ((String.IsNullOrEmpty(ActionParameters.GetString("idcontacts")) &&
@@ -105,7 +108,7 @@ namespace LeadManagement.Includes.ajax
                         
 
                         string body = Nustache.Core.Render.StringToString(message, renderPushData);
-
+                        
                         string subject = ActionParameters.GetString("Subject");
                         string cc = ActionParameters.GetString("DefaultCC");
                         string bcc = ActionParameters.GetString("DefaultBCC");
@@ -159,7 +162,9 @@ namespace LeadManagement.Includes.ajax
                                 childContactsOnly);
                        
                         break;
-                    }
+                }
+                #endregion
+                #region PreviewEmailTemplate
                 case PageAction.PreviewEmailTemplate:
                     {
                         bool useUserContext = (String.IsNullOrEmpty(ActionParameters.GetString("idcontacts")) &&
@@ -233,6 +238,7 @@ namespace LeadManagement.Includes.ajax
                         try
                         {
                             message = Nustache.Core.Render.StringToString(message, renderData);
+                            
                         }catch(Exception ex)
                         {
                             ExceptionLogger.LogException(new CRMException("Nustache processing template", ex));
@@ -241,6 +247,7 @@ namespace LeadManagement.Includes.ajax
                         break;
                     }
                 #endregion
+               
             }
             
         }
