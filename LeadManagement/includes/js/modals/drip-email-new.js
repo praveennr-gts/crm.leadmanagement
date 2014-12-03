@@ -18,7 +18,7 @@
    
     */
     return function (defaults) {
-        var isOpen = false;
+        var wizard = null; //wizard object return from either loadWizard or getWizard
         var wizardContext = null; //contains ajax filters to load initialy into dropdowns
         var initContacts = []; //array of contacts showed in the search result list.
         var myEditor = null; //ckeditor instance
@@ -42,33 +42,17 @@
         var templateType = wizardDefaults.type;
 
         this.showWizard = function (options, spinnerTarget, spinnerEle) {
-            if (isOpen)
-                return;
-            else
-                isOpen = true;
-
-            var wizard;
-            if (wizardContext) {
-                wizard = UIManager.getWizard("wizard-drip-email-new");
-                //pass all settings to the wizard
+            if (wizard) {
+                //console.log(wizard.el.attr("aria-hidden"));
                 wizardContext.selectedListings = options ? options.selectedListings : null;
-                wizardContext = $.extend({}, wizardDefaults, wizardContext);
-                console.log(wizardContext);
-                wizard.contacts = wizardContext.contacts;
                 wizard.childcontacts = wizardContext.childcontacts;
-                wizard.groups = wizardContext.groups;
-                wizard.statusgroups = wizardContext.statusgroups;
-                wizard.taggroups = wizardContext.taggroups;
-                wizard.leadtypegroups = wizardContext.leadtypegroups;
-                wizard.templates = wizardContext.templates;
-                wizard.selectedListings = wizardContext.selectedListings;
                 wizard.recipientType = wizardContext.recipientType;
                 wizard.recipient = wizardContext.recipient;
+                console.log(wizard);
                 wizard.show();
-                wizard.setCard(getActiveCardIndex(wizard));
-
-            } else { //first time initializing wizard
-
+                wizard.setCard(getActiveCardIndex());
+            }
+            else { //first time initializing wizard
                 api.getWizardContext({ "mode": 0, type: wizardDefaults.type }, function (result) {
                     if (result.Status) {
                         wizardContext = {};
@@ -77,20 +61,22 @@
                         wizardContext.statusgroups = result.Data.statusgroups;
                         wizardContext.taggroups = result.Data.taggroups;
                         wizardContext.leadtypegroups = result.Data.leadtypegroups;
-                        wizardContext = $.extend({}, wizardDefaults, wizardContext);
-                        console.log(wizardContext);
                         wizardContext.templates = result.Data.templates;
+                        wizardContext = $.extend({}, wizardDefaults, wizardContext);
+                        //console.log(wizardContext);
+
                         wizard = initDripEmailWizard(options ? options.callback : null);
+                        console.log(wizard);
                         wizard.el.find(".modal-dialog").addClass("dripemail");
                         wizard.show();
-                        wizard.setCard(getActiveCardIndex(wizard));
+                        wizard.setCard(getActiveCardIndex());
                     }
                 }, spinnerTarget, spinnerEle);
             }
         };
 
         /* Utility functions */
-        function getActiveCardIndex(wizard) {
+        function getActiveCardIndex() {
             var ind = 0;
             if (wizardContext.recipientType) {
                 ind = 0;
@@ -108,7 +94,6 @@
 
                 }
             }
-            console.log(ind);
             return ind;
         }
 
@@ -512,6 +497,7 @@
                 card.el.find("input[name='campaignname'], input[name='calendardate'], select[name='calendartime']").val("");
                 card.el.find("#campaign .col-sm-6, #calendar .col-sm-4").hide();
                 card.el.find(".icheck").iCheck('uncheck');
+                card.el.find(".popover").remove();
                 $.uniform.update();
 
 
@@ -648,18 +634,17 @@
                         UIManager.promptResult(oResult, "drip email");
                         wizard.reset();
                         wizard.hide();
-                        isOpen = false;
                         if (callback) callback();
                     });
                 } else {
+                    wizard._submitting = false;
                     wizard.showButtons();
+                    wizard.enableNextButton();
                     wizard.changeNextButton("Submit", "btn wizard-next btn-green");
-                    wizard.el.find(".wizard-next").prop("disabled", false);
                 }
             });
 
             wizardModal.on("reset", function (wizard) {
-                isOpen = false; //closing the wizard - set isOpen to false;
                 $(".wizard-modal-footer").find(".wizard-next").removeClass("disabled");
                 $("#confirm").html("");
 

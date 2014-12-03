@@ -390,19 +390,20 @@
         }
     }
 
+    // TBD: 1/31/2015, Commented by Yan. Deprecated.
     // Load existing wizards
-    UIManager.getWizard = function (name, defaults) {
-        var wizardModal = modals[name];
+//    UIManager.getWizard = function (name, defaults) {
+//        var wizardModal = modals[name];
 
-        if (defaults) {
-            wizardModal.el.deserializeJSON(defaults);
-            wizardModal.el.find(".chzn-select").trigger("change");
-            $.uniform.update();
-            wizardModal.el.find(".icheck").iCheck("update");
-        }
+//        if (defaults) {
+//            wizardModal.el.deserializeJSON(defaults);
+//            wizardModal.el.find(".chzn-select").trigger("change");
+//            $.uniform.update();
+//            wizardModal.el.find(".icheck").iCheck("update");
+//        }
 
-        return wizardModal;
-    };
+//        return wizardModal;
+//    };
 
     // Load wizard from template and set it up
     UIManager.loadWizard = function (name, context, options) {
@@ -427,6 +428,7 @@
             startDate: getTodayDate("yyyy-mm-dd"),
             pickerPosition: "bottom-left"
         });
+
         wizardModal = wizardModal.wizard(options);
         wizardModal.el.find("form").addClass("fill-up " + name);
         modals[name] = wizardModal;
