@@ -1,26 +1,40 @@
 ﻿<div class="modal fade" data-title="Add Drip Marketing Campaign">
     <div class="modal-dialog">
         <div class="modal-content">
-            <div class="modal-header">
-                <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
-                <h6 id="modal-formLabel">Add Drip Marketing Campaign</h6>
-            </div>
+          <div class="modal-header">
+            <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
+            <h6 class="modal-title">Add Drip Marketing Campaign</h6>
+          </div>
+
             <div class="modal-body">
-                <form id="frm_activity" class="form-horizontal fill-up separate-sections" >
-                    
-                    <label>Drip Marketing Campaign:</label>
-                    <select name="IdDripMarketingWorkflow" class="uniform">
-                        <option value="0">--Select Drip Marketing Campaign--</option>
-                        {{#workflows}}
-							<option value="{{IdDripMarketingWorkflow}}">{{Name}} - {{Description}}</option>
-                        {{/workflows}}
-                    </select>
+                <form id="dripMarketing" class="fill-up">
+				{{#workflows}}
+                    <div class="row">
+                        <div class="col-lg-6">
+                            <div class="form-group">
+                                <label><span class="label label-purple">{{Name}}</span></label>
+                                <blockquote class="note" style="padding:5px">{{Description}}</blockquote>
+                            </div>
+                        </div>
+                        <div class="col-lg-6">
+                            
+                            <div class="form-group" data-id="{{IdDripMarketingWorkflow}}">
+                                {{^Active}}
+									<button type="button" class="btn btn-green btn-dripmarketing" >Activate Drip Marketing Campaign</button>
+                                {{/Active}}
+                                {{#Active}} <label><span class="label label-red">Active</span></label>{{/Active}}
+                            </div>
+
+                        </div>
+                    </div>
+                    <div class="divider"><span></span></div>
+				{{/workflows}}
                 </form>
-				<div>Details of the set  up campaigns...</div>
+				
             </div>
+          
             <div class="modal-footer">
-                <button class="btn btn-default" data-dismiss="modal">Cancel</button>
-                <button class="btn btn-blue btn-submit">Start</button>
+                <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
             </div>
         </div>
     </div>

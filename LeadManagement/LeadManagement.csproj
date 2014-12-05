@@ -577,6 +577,7 @@
     <Content Include="Includes\templates\modals\modal-add-commission.txt" />
     <Content Include="Includes\templates\modals\modal-add-deal.txt" />
     <Content Include="Includes\templates\modals\modal-add-drip.txt" />
+    <Content Include="Includes\templates\modals\modal-association.txt" />
     <Content Include="Includes\templates\modals\modal-customer-info.txt" />
     <Content Include="Includes\templates\modals\modal-filter-lead.txt" />
     <Content Include="Includes\templates\modals\modal-import-leads.txt" />
@@ -761,7 +762,7 @@
     <Compile Include="InternalClasses\LeadController.cs" />
     <Compile Include="InternalClasses\Listing.cs" />
     <Compile Include="InternalClasses\ListingController.cs" />
-    <Compile Include="InternalClasses\ListingSearchCampaign.cs" />
+    <Compile Include="InternalClasses\ListingSearch.cs" />
     <Compile Include="InternalClasses\LoginUserBase.cs" />
     <Compile Include="InternalClasses\ProcessActionResult.cs" />
     <Compile Include="InternalClasses\SavedEntry.cs" />

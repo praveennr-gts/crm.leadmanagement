@@ -87,22 +87,42 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
             var loadLeadData = $.proxy(this.loadLeadData, this);
 
             api.getWorkflows({}, function (data) {
-                console.log("dm campaigns lookup");
-                console.log(api.getViewCache("lookupDripMarketingCampaigns"));
-                var modal = UIManager.loadModal('modal-add-drip', { "workflows": data }, {}, function (formData, modalComplete) {
-                    var params = $.extend({}, formData, { idLead: api.getViewCache("idLead") });
-                    console.log(params);
-                    api.addDripMarketingCampaign(params, function (result) {
-                        modalComplete(result);
-                        if (result.Status) {
-                            loadLeadData();
-                        }
-                    });
-                });
-                modal.modal("show");
-            });
+                var workflows = [];
+                $.each(data, function (ind, ele) {
 
+                    var assignedWorkflow = api.getViewCache("leadContext").DripMarketingCampaigns.filter(function (campaign) {
+                        return ele.IdDripMarketingWorkflow == campaign.IdDripMarketingWorkflow && campaign.Active == "Active";
+                    });
+
+                    if (assignedWorkflow.length) {
+                        ele["Active"] = true;
+                    } else {
+                        ele["Active"] = false;
+                    }
+                    workflows.push(ele);
+                });
+
+                var modal = UIManager.loadModal('modal-add-drip', { "workflows": workflows }, {}, null, true);
+
+                if (!modal.loaded) {
+                    modal.on("click", ".btn-dripmarketing", function (e) {
+                        var oButton = $(e.currentTarget);
+                        var id = oButton.parent().data("id");
+                        var params = $.extend({}, { idlead: api.getViewCache("idLead"), IdDripMarketingWorkflow: id });
+                        console.log(params);
+                        api.addDripMarketingCampaign(params, function (result) {
+                            if (result.Status) {
+                                oButton.parent().html("<label><span class='label label-red'>Active</span></label>");
+                                loadLeadData();
+                            }
+                        });
+                    });
+                    modal.modal("show");
+                }
+
+            });
         },
+
         addContact: function (e) {
             var loadLeadData = $.proxy(this.loadLeadData, this);
             contactManager.showAddContactEditor({ idParentContact: $(e.currentTarget).data("id") }, loadLeadData);
@@ -252,7 +272,6 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
                     });
                 }
                 result.DripMarketingCampaigns = camp;
-                api.setViewCache("lookupDripMarketingCampaigns", camp);
                 result.LeadDripMarketingCampaignCount = camp.length;
 
                 result.ActivityCount = result.Activities.length;

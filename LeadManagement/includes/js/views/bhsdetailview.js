@@ -534,7 +534,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
 
         editEvent: function (e) {
             var idevent = $(e.currentTarget).closest(".datarow").data("id");
-            var event = api.getViewCache("leadContext").CalendarEvents.filter(function (ele) { return ele.IdCalendarEvent == idevent });
+            var event = api.getViewCache("leadContext").CalendarEvents.filter(function (ele) { return ele.IdCalendarEvent == idevent; });
             //console.log(event[0]);
             var title = event[0].Title;
             var status = event[0].IdEventStatus;

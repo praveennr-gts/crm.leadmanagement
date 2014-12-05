@@ -28,7 +28,7 @@ namespace Gabriels.CRM.LeadManagement
         #region Fields and Properties
 
         public int IdDripMarketingWorkflow { get; set; }
-        public string  Name { get; set; }
+        public string  DripMarketingWorkflowName { get; set; }
         public string Description { get; set; }
         public int IdLead { get; set; }
         public string LeadName { get; set; }
@@ -39,7 +39,7 @@ namespace Gabriels.CRM.LeadManagement
         public DripMarketingCampaign(DataRow Record):base(Record, CampaignType.DripMarketing)
         {
             IdDripMarketingWorkflow = Convert.ToInt32(Record["IdDripMarketingWorkflow"]);
-            Name = Convert.ToString(Record["Name"]);
+            DripMarketingWorkflowName = Convert.ToString(Record["DripMarketingWorkflowName"]);
             Description = (Record.Table.Columns.Contains("Description")) ? Convert.ToString(Record["Description"]) : "";
             IdContacts = new List<int> { Convert.ToInt32(Record["IdContact"]) };
             IdLead = Convert.ToInt32(Record["IdLead"]);
