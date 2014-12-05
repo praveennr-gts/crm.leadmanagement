@@ -2,9 +2,9 @@
 {
     public enum CampaignType
     {
-        ListingSearch = 0, 
-        Workflow = 1,
-        MassEmail = 2
+        ListingSearch = 10, 
+        DripMarketing = 50,
+        MassEmail = 1000
     }
 
     public enum ValidationStatus
@@ -154,7 +154,9 @@
         GetBrokerAgents,
         ConvertContactToLead,
         AddEventTemplateAssociation,
-        GetEventTemplateAssociations
+        GetEventTemplateAssociations,
+        AddDripMarketingCampaign,
+        GetWorkflows
     }
 
     public enum ActivityType

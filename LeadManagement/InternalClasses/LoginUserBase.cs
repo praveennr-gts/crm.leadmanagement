@@ -408,9 +408,14 @@ namespace Gabriels.CRM.LeadManagement
             return CampaignController.AddMassEmailCampaign(CampaignName, IdUser);
         }
 
-        public List<Campaign> GetMassEmails()
+        public List<MassEmailCampaign> GetMassEmails()
         {
             return CampaignController.GetMassEmailCampaign(IdAccountGroup, IdAccount, this.UserType == UserType.Broker? null : this.IdUser);
+        }
+
+        public List<DripMarketingCampaign> GetDripMarketingCampaigns()
+        {
+            return CampaignController.GetDripMarketingCampaigns(IdAccountGroup, IdAccount, this.UserType == UserType.Broker? null : this.IdUser);
         }
 
         public List<CampaignStats> GetMassEmailUserStatusDetail(int IdCampaign)
@@ -573,23 +578,23 @@ namespace Gabriels.CRM.LeadManagement
         {
             return ListingController.GetListingsByIds(Ids, this._Website.WebsiteUrl);
         }
-        public List<ListingSearch> GetListingSearches()
+        public List<ListingSearchCampaign> GetListingSearches()
         {
             return CampaignController.GetListingSearches(IdAccount, IdAccountGroup, (UserType == UserType.Agent) ? IdUser : null);
         }
-        public Campaign GetCampaign(int ID)
+        //public Campaign GetCampaign(int ID)
+        //{
+        //    Campaign campaign = CampaignController.GetCampaignById(ID, Token);
+        //    return campaign; 
+        //}
+        public ListingSearchCampaign GetListingSearch(int ID)
         {
-            Campaign campaign = CampaignController.GetCampaignById(ID, Token);
-            return campaign; 
-        }
-        public ListingSearch GetListingSearch(int ID)
-        {
-            ListingSearch lSearch = CampaignController.GetListingSearchById(ID, Token);
+            ListingSearchCampaign lSearch = CampaignController.GetListingSearchById(ID, Token);
             return lSearch;
         }
-        public List<Workflow> GetWorkflows()
+        public List<DripMarketingWorkflow> GetDripMarketingWorkflows()
         {
-            return CampaignController.GetWorkflows(IdAccount, IdAccountGroup, (UserType == UserType.Agent) ? IdUser : null);
+            return CampaignController.GetDripMarketingWorkflows(IdAccount, IdAccountGroup);
         }
         public List<Contact> GetContacts(int Mode = 1, string IdContacts = null)
         {
@@ -925,6 +930,22 @@ namespace Gabriels.CRM.LeadManagement
                                    };
 
                         #endregion
+
+                    #region Case AddDripMarketingCampaign
+
+                    case PageAction.AddDripMarketingCampaign:
+
+
+                        status = CampaignController.AddDripMarketingCompaign(Parameters.GetInt("idlead"), Parameters.GetInt("iddripmarketingworkflow"), IdUser);
+
+                        return new ProcessActionResult
+                        {
+                            Status = status,
+                            Message =
+                                (status) ? "Campaign has been added successfully" : "Error Adding Campaign"
+                        };
+
+                    #endregion
 
                         #region Case GetSearchFilters
 

@@ -41,7 +41,7 @@
                         modalComplete(formData, false);
                         selectedFilters = $.extend({}, wizardDefaults, selectedFilters, formData);
                         selectedFilters.location = JSON.stringify(selectedLocations);
-                        console.log(selectedFilters.location);
+                        //console.log(selectedFilters.location);
                         callback(selectedFilters);
                     });
                 modal.modal("show");

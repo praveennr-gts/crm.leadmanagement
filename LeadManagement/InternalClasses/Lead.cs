@@ -39,6 +39,8 @@ namespace Gabriels.CRM.LeadManagement
         public Activity[] Activities { get; set; }
         public ContactListing[] ContactListings { get; set; }
         public Campaign[] Campaigns { get; set; }
+        public ListingSearchCampaign[] ListingSearchCampaigns { get; set; }
+        public DripMarketingCampaign[] DripMarketingCampaigns { get; set; }
         public CalendarEvent[] CalendarEvents { get; set; }
         public string LeadTypeName { get; set; }
 

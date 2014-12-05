@@ -19,7 +19,15 @@ define(['config'], function (config) {
     api.getViewCache = function (key) {
         return cache[key];
     };
-
+    //drip marketing campaign and  workflows
+    api.addDripMarketingCampaign = function(formData, callback) {
+        var params = $.extend({ }, formData);
+        apiRequest("/ajax/campaigns.aspx", "AddDripMarketingCampaign", params, callback);
+    };
+    api.getWorkflows = function(formData, callback) {
+        var params = $.extend({ }, formData);
+        apiRequest("/ajax/campaigns.aspx", "GetWorkflows", params, callback);
+    };
     //deals -----------------------------------------
     api.addDeal = function (formData, callback) {
         var params = $.extend({}, formData);

@@ -46,10 +46,10 @@ namespace Gabriels.CRM.LeadManagement
         List<Dictionary<string, object>> GetContactsContext(string IdContacts, bool IncludeChildrenContactsOnly = false);
         Contact GetContact(int IdContact);
         List<KeyValuePair<int, string>> GetContactGroups();
-        List<Workflow> GetWorkflows();
-        List<ListingSearch> GetListingSearches();
-        Campaign GetCampaign(int ID);
-        ListingSearch GetListingSearch(int ID);
+        List<DripMarketingWorkflow> GetDripMarketingWorkflows();
+        List<ListingSearchCampaign> GetListingSearches();
+        //Campaign GetCampaign(int ID);
+        ListingSearchCampaign GetListingSearch(int ID);
 
         List<Template> GetTemplates(int Type = (int)EmailTemplateType.Customized);
         Template GetTemplate(int ID);
@@ -96,7 +96,9 @@ namespace Gabriels.CRM.LeadManagement
 
         int AddMassEmailCampaign(string Name);
 
-        List<Campaign> GetMassEmails();
+        List<MassEmailCampaign> GetMassEmails();
+
+        List<DripMarketingCampaign> GetDripMarketingCampaigns();
 
         List<CampaignStats> GetMassEmailUserStatusDetail(int IdCampaign);
 

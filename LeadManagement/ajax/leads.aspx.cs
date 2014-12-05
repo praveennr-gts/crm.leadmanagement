@@ -209,7 +209,10 @@ namespace LeadManagement.Includes.ajax
                                 }
                                 lead.ContactListings = LeadController.GetContactListings(lead.IdLead, curLoginUser.Website).ToArray();
                                 lead.ChildContacts = ContactController.GetChildContacs(lead.IdContact).ToArray();
-                                lead.Campaigns = CampaignController.GetCampaignsByIdLead(lead.IdLead, curLoginUser.Token).ToArray();
+                                //lead.Campaigns = CampaignController.GetCampaignsByIdLead(lead.IdLead, curLoginUser.Token).ToArray();
+                                lead.ListingSearchCampaigns =
+                                    CampaignController.GetListingSearchCampaignsByIdLead(lead.IdLead, curLoginUser.Token).ToArray();
+                                lead.DripMarketingCampaigns = CampaignController.GetDripMarketingCampaignsByIdLead(lead.IdLead, curLoginUser.Token).ToArray();
                                 lead.ContactListingsCount = lead.ContactListings.Length;
                                 if (lead.IsRegistered)
                                 {

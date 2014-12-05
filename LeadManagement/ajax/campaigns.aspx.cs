@@ -30,29 +30,33 @@ namespace LeadManagement.Includes.ajax
                     {
                         if(type == CampaignType.ListingSearch)
                         {
-                            List<ListingSearch> searches = curLoginUser.GetListingSearches();
+                            List<ListingSearchCampaign> searches = curLoginUser.GetListingSearches();
                             returnValue = LeadManagementHelper.Serialize(searches);
                                 
                         }
                         else if(type== CampaignType.MassEmail)
                         {
-                            List<Campaign> massEmails = curLoginUser.GetMassEmails();
+                            List<MassEmailCampaign> massEmails = curLoginUser.GetMassEmails();
                             returnValue = LeadManagementHelper.Serialize(massEmails);
                         }
-                        else
+                        else if(type == CampaignType.DripMarketing)
                         {
-                            List<Workflow> workflows = curLoginUser.GetWorkflows();
-                            returnValue = LeadManagementHelper.Serialize(workflows);
+                            List<DripMarketingCampaign> dripMarkCampaigns = curLoginUser.GetDripMarketingCampaigns();
                         }
                             
                         break;
                     }
-
+                case PageAction.GetWorkflows:
+                    {
+                         List<DripMarketingWorkflow> workflows = curLoginUser.GetDripMarketingWorkflows();
+                         returnValue = LeadManagementHelper.Serialize(workflows);
+                         break;
+                    }
                 case PageAction.Detail:
                     {
                         //Campaign campaign = curLoginUser.GetCampaign(ActionParameters.GetInt("idcampaign"));
                         //check for type 
-                        ListingSearch lSearch = curLoginUser.GetListingSearch(ActionParameters.GetInt("idcampaign"));
+                        ListingSearchCampaign lSearch = curLoginUser.GetListingSearch(ActionParameters.GetInt("idcampaign"));
                         if (lSearch != null)
                         {
                             returnValue = LeadManagementHelper.Serialize(lSearch);
@@ -60,6 +64,7 @@ namespace LeadManagement.Includes.ajax
                         break;
                     }
                 case PageAction.AddLeadCampaign:
+                case PageAction.AddDripMarketingCampaign:
                 case PageAction.UpdateLeadCampaign:
                 case PageAction.UpdateCampaignFilters:
                 case PageAction.UpdateCampaignStatus:
@@ -73,7 +78,7 @@ namespace LeadManagement.Includes.ajax
                 case PageAction.GetCampaignEmails:
                     {
                         int id = ActionParameters.GetInt("idcampaign");
-                        ListingSearch campaign = curLoginUser.GetListingSearch(ActionParameters.GetInt("idcampaign"));
+                        ListingSearchCampaign campaign = curLoginUser.GetListingSearch(ActionParameters.GetInt("idcampaign"));
                         if (campaign != null)
                         {
                             DataRowCollection data = CampaignController.GetCampaignEmails(id);

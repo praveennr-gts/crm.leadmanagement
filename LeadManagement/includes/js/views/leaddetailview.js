@@ -72,6 +72,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
             "click #showall": "toggleShowAll",
             "click .btn_detailCampaign": "navigateToCampaignDetail",
             "click #btn_drip": "dripEmailWizzard",
+            "click #btn_drip_campaign": "addDripCampaign",
             "click #btn_toCustomer": "convertToCustomer",
             "click .extra-info": "navigageToContactDetail",
             "click #btn_addEvent": "addEvent",
@@ -81,7 +82,27 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
             "click #btn_addDeal": "addDeal"
 
         },
+        addDripCampaign: function () {
 
+            var loadLeadData = $.proxy(this.loadLeadData, this);
+
+            api.getWorkflows({}, function (data) {
+                console.log("dm campaigns lookup");
+                console.log(api.getViewCache("lookupDripMarketingCampaigns"));
+                var modal = UIManager.loadModal('modal-add-drip', { "workflows": data }, {}, function (formData, modalComplete) {
+                    var params = $.extend({}, formData, { idLead: api.getViewCache("idLead") });
+                    console.log(params);
+                    api.addDripMarketingCampaign(params, function (result) {
+                        modalComplete(result);
+                        if (result.Status) {
+                            loadLeadData();
+                        }
+                    });
+                });
+                modal.modal("show");
+            });
+
+        },
         addContact: function (e) {
             var loadLeadData = $.proxy(this.loadLeadData, this);
             contactManager.showAddContactEditor({ idParentContact: $(e.currentTarget).data("id") }, loadLeadData);
@@ -212,17 +233,28 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
                         result.PhoneDisplay = result.Phone;
                 }
                 var camp = [];
-                if (result.Campaigns.length > 0) {
-                    $.each(result.Campaigns, function (ind, ele) {
+                if (result.ListingSearchCampaigns.length > 0) {
+                    $.each(result.ListingSearchCampaigns, function (ind, ele) {
                         ele.Active = (ele.Active) ? 'Active' : 'Inactive';
-                        ele.Ratio = ((ele.EmailSentValidated / (ele.EmailSentValidated + ele.EmailSentPending)) * 100).toFixed();
-                        ele.EmailsSent = ele.EmailSentValidated + ele.EmailSentPending;
+                        ele.Ratio = ((ele.EmailOpened / ele.EmailSent) * 100).toFixed();
                         ele.Frequency = getValueByKey([{ Key: 0, Value: "Daily" }, { Key: 1, Value: "Weekly" }, { Key: 2, Value: "Monthly"}], ele.Frequency);
                         camp.push(ele);
                     });
                 }
-                result.Campaigns = camp;
-                result.LeadCampaignCount = camp.length;
+                result.ListingSearchCampaigns = camp;
+                result.LeadListingSearchCampaignCount = camp.length;
+
+                camp = [];
+                if (result.DripMarketingCampaigns.length > 0) {
+                    $.each(result.DripMarketingCampaigns, function (ind, ele) {
+                        ele.Active = (ele.Active) ? 'Active' : 'Inactive';
+                        camp.push(ele);
+                    });
+                }
+                result.DripMarketingCampaigns = camp;
+                api.setViewCache("lookupDripMarketingCampaigns", camp);
+                result.LeadDripMarketingCampaignCount = camp.length;
+
                 result.ActivityCount = result.Activities.length;
 
                 result.ActivitiesFiltered = result.Activities.filter(function (item) {

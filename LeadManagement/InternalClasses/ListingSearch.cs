@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Data;
 namespace Gabriels.CRM.LeadManagement
 {
-    public class ListingSearch : Campaign
+    public class ListingSearchCampaign : Campaign
     {
         #region Fields and Properties
 
@@ -13,20 +13,27 @@ namespace Gabriels.CRM.LeadManagement
         public int IdLead { get; set; }
         public string LeadName { get; set; }
 
+
+        public List<int> IdContacts { get; set; }
+        public string DateUnsubscribed { get; set; }
+       
+        
         #endregion
         #region Constructor
-        public ListingSearch():base()
+        public ListingSearchCampaign():base()
         {
         }
 
-        public ListingSearch(DataRow Record)
-            : base(Record)
+        public ListingSearchCampaign(DataRow Record)
+            : base(Record, CampaignType.ListingSearch)
         {
             IdContacts = new List<int> {Convert.ToInt32(Record["IdContact"])};
+            DateUnsubscribed = (Record.Table.Columns.Contains("DateUnsubscribed")) ? ((Record["DateUnsubscribed"] is DBNull) ? null : Convert.ToDateTime(Record["DateUnsubscribed"]).ToShortDateString()) : "";
             IdLead = Convert.ToInt32(Record["IdLead"]);
             LeadName = Convert.ToString(Record["LeadName"]);
             Frequency = Convert.ToInt32(Record["Frequency"]);
             SerializedFilters = Convert.ToString(Record["SerializedFilters"]);
+            
         }
 
         #endregion

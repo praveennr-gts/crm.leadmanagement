@@ -1,0 +1,27 @@
+﻿<div class="modal fade" data-title="Add Drip Marketing Campaign">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
+                <h6 id="modal-formLabel">Add Drip Marketing Campaign</h6>
+            </div>
+            <div class="modal-body">
+                <form id="frm_activity" class="form-horizontal fill-up separate-sections" >
+                    
+                    <label>Drip Marketing Campaign:</label>
+                    <select name="IdDripMarketingWorkflow" class="uniform">
+                        <option value="0">--Select Drip Marketing Campaign--</option>
+                        {{#workflows}}
+							<option value="{{IdDripMarketingWorkflow}}">{{Name}} - {{Description}}</option>
+                        {{/workflows}}
+                    </select>
+                </form>
+				<div>Details of the set  up campaigns...</div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-default" data-dismiss="modal">Cancel</button>
+                <button class="btn btn-blue btn-submit">Start</button>
+            </div>
+        </div>
+    </div>
+</div>

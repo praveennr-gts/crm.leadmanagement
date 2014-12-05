@@ -208,8 +208,8 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
                             result.PhoneDisplay = result.Phone;
                     }
                     var camp = [];
-                    if (result.Campaigns.length > 0) {
-                        $.each(result.Campaigns, function (ind, ele) {
+                    if (result.ListingSearchCampaigns.length > 0) {
+                        $.each(result.ListingSearchCampaigns, function (ind, ele) {
                             ele.Active = (ele.Active) ? 'Active' : 'Inactive';
                             ele.Ratio = ((ele.EmailSentValidated / (ele.EmailSentValidated + ele.EmailSentPending)) * 100).toFixed();
                             ele.EmailsSent = ele.EmailSentValidated + ele.EmailSentPending;
@@ -217,8 +217,8 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
                             camp.push(ele);
                         });
                     }
-                    result.Campaigns = camp;
-                    result.LeadCampaignCount = camp.length;
+                    result.ListingSearchCampaigns = camp;
+                    result.LeadListingSearchCampaignCount = camp.length;
                     result.ActivityCount = result.Activities.length;
 
                     result.ActivitiesFiltered = result.Activities.filter(function (item) {

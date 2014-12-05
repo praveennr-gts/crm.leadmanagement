@@ -190,7 +190,7 @@
         <a href="#campaigns" data-toggle="tab">
             <i class="icon-bullhorn"></i>
             <span>Campaigns</span>
-            <span class="label label-green">{{LeadCampaignCount}}</span>   
+            <span class="label label-green">{{LeadListingSearchCampaignCount}}</span>   
         </a>
       </li>
       {{^enableGTS}}
@@ -235,7 +235,7 @@
                     </tr>
                 </thead>
                 <tbody>
-                   {{#Campaigns}}
+                   {{#ListingSearchCampaigns}}
                     <tr class="datarow">
                         <td><div><a href="javascript:void(0);" data-id="{{Id}}" class="btn_detailCampaign">{{Name}}</a></div></td>                                   
                         <td><div>{{DateCreated}}</div></td>
@@ -247,10 +247,10 @@
                             </div><div class="stats-label">{{EmailsSent}} Total</div>
                         </td>
                     </tr>
-                   {{/Campaigns}}
-                   {{^Campaigns}}
+                   {{/ListingSearchCampaigns}}
+                   {{^ListingSearchCampaigns}}
                    <tr><td>No record.</td></tr>
-                   {{/Campaigns}}
+                   {{/ListingSearchCampaigns}}
                 </tbody>
             </table> 
             {{/isMobile}}
@@ -264,7 +264,7 @@
                     </tr>
                 </thead>
                 <tbody>
-                   {{#Campaigns}}
+                   {{#ListingSearchCampaigns}}
                     <tr class="datarow">
                         <td><div><a href="javascript:void(0);" data-id="{{Id}}" class="btn_detailCampaign">{{Name}}</a></div></td>                                   
                         <td>
@@ -273,10 +273,10 @@
                              </div><div class="stats-label">{{EmailsSent}} Total</div>
                         </td>
                     </tr>
-                   {{/Campaigns}}
-                   {{^Campaigns}}
+                   {{/ListingSearchCampaigns}}
+                   {{^ListingSearchCampaigns}}
                    <tr><td>No record.</td></tr>
-                   {{/Campaigns}}
+                   {{/ListingSearchCampaigns}}
                 </tbody>
             </table>    
             {{/isMobile}}
