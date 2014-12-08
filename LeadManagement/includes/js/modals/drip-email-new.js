@@ -1,6 +1,5 @@
 ﻿define(["uimanager", "api", "config", "ckeditor-jquery"], function (UIManager, api, config) {
     /* IRINA - short notes of usage
-
     Initializing Wizard options 
     {
     recipientType:  "contact",
@@ -14,9 +13,9 @@
     showWizard (options)
     
     { callback:            [function to call after wizard is closed], 
-    selectedListings:    [used on listingManager view to pass selected listings each time user used the drip email button]} 
-   
+    selectedListings:    [used on listingManager view to pass selected listings each time user used the drip email button]}   
     */
+
     return function (defaults) {
         var wizard = null; //wizard object return from either loadWizard or getWizard
         var wizardContext = null; //contains ajax filters to load initialy into dropdowns
@@ -43,12 +42,11 @@
 
         this.showWizard = function (options, spinnerTarget, spinnerEle) {
             if (wizard) {
-                //console.log(wizard.el.attr("aria-hidden"));
                 wizardContext.selectedListings = options ? options.selectedListings : null;
                 wizard.childcontacts = wizardContext.childcontacts;
                 wizard.recipientType = wizardContext.recipientType;
                 wizard.recipient = wizardContext.recipient;
-                console.log(wizard);
+                //console.log(wizard);
                 wizard.show();
                 wizard.setCard(getActiveCardIndex());
             }
@@ -66,7 +64,7 @@
                         //console.log(wizardContext);
 
                         wizard = initDripEmailWizard(options ? options.callback : null);
-                        console.log(wizard);
+                        //console.log(wizard);
                         wizard.el.find(".modal-dialog").addClass("dripemail");
                         wizard.show();
                         wizard.setCard(getActiveCardIndex());
@@ -133,50 +131,8 @@
             wizardModal.templates = wizardContext.templates;
             wizardModal.selectedListings = wizardContext.selectedListings;
 
-            // pre-select contact as recipients
-            if (wizardContext.recipient) {
-                var allcontacts = [];
-                if (wizardContext.childcontacts.length > 0) {
-                    for (var i = 0; i < wizardContext.childcontacts.length; i++) {
-                        allcontacts.push(wizardContext.childcontacts[i].IdContact);
-                    }
-                }
-                allcontacts.push(wizardContext.recipient);
-
-                // create & append contacts to contact list
-                var rec = wizardContext.contacts.filter(function (ele, ind) {
-                    for (var i = 0; i < allcontacts.length; i++) {
-                        if (ele.IdContact == allcontacts[i]) {
-                            return true;
-                        }
-                    }
-                    return false;
-                });
-                $(addMoreTags(rec)).find(".add").removeClass("add").addClass("remove").find("i").removeClass("icon-circle-arrow-right").addClass("icon-remove-sign").end().parent(".tag").appendTo("#contact .contacts");
-
-                // update array contacts
-                wizardContext.contacts = wizardContext.contacts.filter(function (ele, ind) {
-                    for (var i = 0; i < allcontacts.length; i++) {
-                        if (ele.IdContact == allcontacts[i]) {
-                            return false;
-                        }
-                    }
-                    return true;
-                });
-
-                // update ui contact list
-                wizardModal.el.find("#idcontacts > .contact").each(function (ind) {
-                    for (var i = 0; i < allcontacts.length; i++) {
-                        if ($(this).data("id") == allcontacts[i]) {
-                            $(this).remove();
-                        }
-                    }
-                });
-            }
-
-            //returns form data for submission or for preview template
+            /* returns form data for submission or for preview template */
             wizardModal.getWizardFormData = function () {
-
                 //TODO: Brian question - here in the context of the function "this" and "wizardModal" return the same object
                 //TODO: what is the best way to reference 
 
@@ -238,6 +194,49 @@
                 return data;
             };
             //console.log(wizardContext.recipientType);
+
+            /* pre-select contact as recipients */
+            wizardModal.preselectContact = function () {
+                var allcontacts = [];
+                if (wizardContext.childcontacts.length > 0) {
+                    for (var i = 0; i < wizardContext.childcontacts.length; i++) {
+                        allcontacts.push(wizardContext.childcontacts[i].IdContact);
+                    }
+                }
+                allcontacts.push(wizardContext.recipient);
+
+                // create & append contacts to contact list
+                var rec = wizardContext.contacts.filter(function (ele, ind) {
+                    for (var i = 0; i < allcontacts.length; i++) {
+                        if (ele.IdContact == allcontacts[i]) {
+                            return true;
+                        }
+                    }
+                    return false;
+                });
+                $(addMoreTags(rec)).find(".add").removeClass("add").addClass("remove").find("i").removeClass("icon-circle-arrow-right").addClass("icon-remove-sign").end().parent(".tag").appendTo("#contact .contacts");
+
+                // update array contacts
+                wizardContext.contacts = wizardContext.contacts.filter(function (ele, ind) {
+                    for (var i = 0; i < allcontacts.length; i++) {
+                        if (ele.IdContact == allcontacts[i]) {
+                            return false;
+                        }
+                    }
+                    return true;
+                });
+
+                // update ui contact list
+                wizardModal.el.find("#idcontacts > .contact").each(function (ind) {
+                    for (var i = 0; i < allcontacts.length; i++) {
+                        if ($(this).data("id") == allcontacts[i]) {
+                            $(this).remove();
+                        }
+                    }
+                });
+            };
+
+            if (wizardContext.recipient) wizardModal.preselectContact();
 
             wizardModal.cards["type"].on("loaded", function (card) {
                 var cb = function (e) {
@@ -400,6 +399,12 @@
             });
 
             wizardModal.cards["type"].on("selected", function (card) {
+                if (card.el.find(".contacts .contact").length) {
+                    $(".wizard-modal-footer").find(".wizard-next").removeClass("disabled");
+                } else {
+                    $(".wizard-modal-footer").find(".wizard-next").addClass("disabled");
+                }
+
                 card.wizard.el.find("input.icheck[value=" + recipientType + "]").iCheck("check");
                 card.el.find('.recipient').hide();
                 card.el.find('div[id="' + recipientType + '"]').show();
@@ -647,13 +652,11 @@
             wizardModal.on("reset", function (wizard) {
                 $(".wizard-modal-footer").find(".wizard-next").removeClass("disabled");
                 $("#confirm").html("");
-
                 $("#campaign .icheck, #calendar .icheck, #childContacts .icheck").prop('checked', false);
 
                 wizard.el.find("input[name='campaignname'], input[name='calendardate'], select[name='calendartime']").val("");
                 wizard.el.find("#campaign .col-sm-9, #calendar .col-sm-5").hide();
                 $("#campaign .icheck, #calendar .icheck, #childContacts .icheck").iCheck('update');
-
                 $('input[name=recipients]:first-child').trigger('click');
 
                 wizard.el.deserializeJSON({
@@ -668,6 +671,7 @@
                 $.uniform.update();
                 myEditor.setData(wizardContext.body || "");
 
+                if (wizardContext.recipient) wizardModal.preselectContact();
             });
 
             return wizardModal;

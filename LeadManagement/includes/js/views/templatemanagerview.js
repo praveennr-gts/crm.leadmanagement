@@ -74,7 +74,6 @@
                     tempTemplates.push({ "id": template.IdEmailTemplate, "name": template.Name });
                 });
 
-                console.log(config.enableGTS);
                 this.wizardDripEmail = new dripEmail(
                                             { templates: tempTemplates,
                                                 type: EmailTemplateTypeEnum.CUSTOMIZED,
