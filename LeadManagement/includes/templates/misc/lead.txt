@@ -263,16 +263,16 @@
         <li class="active">
             <a href="#campaigns" data-toggle="tab">
                 <i class="icon-bullhorn"></i>
-                <span>Listing Search Campaigns</span>
+                <span>Listing Search</span>
                 <span class="label label-green">{{LeadListingSearchCampaignCount}}</span>   
             </a>
         </li>
 		<li>
-        <a href="#dripmarketingcampaigns" data-toggle="tab">
-            <i class="icon-cogs"></i>
-            <span>Drip Marketing Campaigns</span>
-            <span class="label label-green">{{LeadDripMarketingCampaignCount}}</span>   
-        </a>
+			<a href="#dripmarketingcampaigns" data-toggle="tab">
+				<i class="icon-cogs"></i>
+				<span>Drip Marketing</span>
+				<span class="label label-green">{{LeadDripMarketingCampaignCount}}</span>   
+			</a>
       </li>
       {{^enableGTS}}
         <li>
@@ -371,6 +371,8 @@
                     <tr>
                         <th><div>Campaign Name</div></th>
                         <th><div>Date Created</div></th>
+                        <th><div>Start Date</div></th>
+						<th><div>Task(s) Completed</div></th>
                         <th><div>Status</div></th>                       
                     </tr>
                 </thead>
@@ -379,6 +381,8 @@
                     <tr class="datarow">
                         <td><div><a href="javascript:void(0);" data-id="{{Id}}" class="btn_detailDripMarketingCampaign">{{Name}}</a></div></td>                                   
                         <td><div>{{DateCreated}}</div></td>
+						<td><div>{{StartDate}}</div></td>
+						<td><div>{{Sequence}} out of {{MaxSequence}}</div></td>
 						<td><div>{{Active}}</div></td>                        
                     </tr>
                    {{/DripMarketingCampaigns}}

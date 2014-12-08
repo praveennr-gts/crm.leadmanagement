@@ -20,7 +20,7 @@ namespace Gabriels.CRM.LeadManagement
             IdReport = (Record.Table.Columns.Contains("IdReport")) ? Convert.ToInt32(Record["IdReport"]) : 0;
             ReportName = (Record.Table.Columns.Contains("ReportName")) ? Convert.ToString(Record["ReportName"]) : "";
             string fields = (Record.Table.Columns.Contains("StoredProcedureParams")) ? Convert.ToString(Record["StoredProcedureParams"]) : "";
-            StoredProcedureParams = fields.Split(',');
+            StoredProcedureParams = fields==""? new string[ ]{}: fields.Split(',');
             StoredProcedureName = (Record.Table.Columns.Contains("StoredProcedureName")) ? Convert.ToString(Record["StoredProcedureName"]) : "";
            
         }

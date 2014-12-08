@@ -42,6 +42,7 @@ namespace LeadManagement.Includes.ajax
                         else if(type == CampaignType.DripMarketing)
                         {
                             List<DripMarketingCampaign> dripMarkCampaigns = curLoginUser.GetDripMarketingCampaigns();
+                            returnValue = LeadManagementHelper.Serialize(dripMarkCampaigns);
                         }
                             
                         break;

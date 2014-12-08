@@ -1563,10 +1563,14 @@ namespace Gabriels.CRM.LeadManagement
                             List<SqlParameter> sqlParams = new List<SqlParameter>();
                             string[] prm =
                                 config.StoredProcedureParams.Where(
-                                    S => (S != "IdAccount" || S != "IdAccountGroup" || S != "IdUser")).
+                                    S => ( S != "" || S != "IdAccount" || S != "IdAccountGroup" || S != "IdUser")).
                                     ToArray();
-                            sqlParams.AddRange(from param in prm
-                                               select new SqlParameter(param, Parameters.GetObjectOrNull(param)));
+                            if(prm.Length > 0)
+                            {
+                                sqlParams.AddRange(from param in prm
+                                                   select new SqlParameter(param, Parameters.GetObjectOrNull(param)));
+                            }
+                            
                             sqlParams.Add(new SqlParameter("IdAccount", this.IdAccount));
                             sqlParams.Add(new SqlParameter("IdAccountGroup", this.IdAccountGroup));
                             sqlParams.Add(new SqlParameter("IdUser", null));

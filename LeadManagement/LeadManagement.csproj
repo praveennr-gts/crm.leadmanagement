@@ -502,6 +502,7 @@
     <Content Include="Includes\js\views\bhsmanagerview.js" />
     <Content Include="Includes\js\views\bhsdetailview.js" />
     <Content Include="Includes\js\views\dealdetailview.js" />
+    <Content Include="Includes\js\views\dripmarketingmanagerview.js" />
     <Content Include="Includes\js\views\massemaildetailview.js" />
     <Content Include="Includes\js\views\dealmanagerview.js" />
     <Content Include="Includes\js\views\massemailmanagerview.js" />
@@ -550,6 +551,7 @@
     <Content Include="Includes\templates\bhsmanager.txt" />
     <Content Include="Includes\templates\bhsdetail.txt" />
     <Content Include="Includes\templates\dealdetail.txt" />
+    <Content Include="Includes\templates\dripmarketingmanager.txt" />
     <Content Include="Includes\templates\massemaildetail.txt" />
     <Content Include="Includes\templates\dealmanager.txt" />
     <Content Include="Includes\templates\massemailmanager.txt" />

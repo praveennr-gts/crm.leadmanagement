@@ -258,265 +258,325 @@
 
 <div class="box">
   <div class="box-header">
-    <ul class="nav nav-tabs nav-tabs-left">
-		<li class="active">
-			<a href="#newmatches" data-toggle="tab">
-				<i class="icon-flag"></i>
-				<span>New</span>
-				<span class="label label-green">{{NewMatchesforCustomerCount}}</span>   
+      <ul class="nav nav-tabs nav-tabs-left">
+          <li class="active">
+			<a href="#dripmarketingcampaigns" data-toggle="tab">
+				<i class="icon-cogs"></i>
+				<span>Drip Marketing</span>
+				<span class="label label-green">{{LeadDripMarketingCampaignCount}}</span>   
 			</a>
-		</li>
-		<li>
-			<a href="#agentpicks" data-toggle="tab">
-				<i class="icon-shopping-cart"></i>
-				<span>Agent Picks</span>
-				<span class="label label-green">{{AgentPicksCount}}</span> 
-			</a>
-		</li>
-		<li>
-			<a href="#favoritelistings" data-toggle="tab">
-				<i class="icon-thumbs-up"></i>
-				<span>Favorite</span>
-				<span class="label label-green">{{CustomerFavoritesCount}}</span>
-			</a>
-		</li>
-		<li>
-			<a href="#rejectedlistings" data-toggle="tab">
-				<i class="icon-thumbs-down"></i>
-				<span>Rejected</span>
-				<span class="label label-green">{{RejectedbyCustomerCount}}</span> 
-			</a>
-		</li>
-		<li>
-			<a href="#shownlistings" data-toggle="tab">
-				<i class="icon-eye-open"></i>
-				<span>Shown</span>
-				<span class="label label-green">{{ShowntoCustomerCount}}</span> 
-			</a>
-		</li>
-		<li>
-			<a href="#emailedlistings" data-toggle="tab">
-				<i class="icon-envelope-alt"></i>
-				<span>Emailed</span>
-				<span class="label label-green">{{EmailedtoCustomerCount}}</span> 
-			</a>
-		</li>
-    </ul>
+		  </li>
+          <li >
+              <a href="#newmatches" data-toggle="tab">
+                  <i class="icon-flag"></i>
+                  <span>New</span>
+                  <span class="label label-green">{{NewMatchesforCustomerCount}}</span>   
+              </a>
+          </li>
+          <li>
+              <a href="#agentpicks" data-toggle="tab">
+                  <i class="icon-shopping-cart"></i>
+                  <span>Agent Picks</span>
+                  <span class="label label-green">{{AgentPicksCount}}</span> 
+              </a>
+          </li>
+          <li>
+              <a href="#favoritelistings" data-toggle="tab">
+                  <i class="icon-thumbs-up"></i>
+                  <span>Favorite</span>
+                  <span class="label label-green">{{CustomerFavoritesCount}}</span>
+              </a>
+          </li>
+          <li>
+              <a href="#rejectedlistings" data-toggle="tab">
+                  <i class="icon-thumbs-down"></i>
+                  <span>Rejected</span>
+                  <span class="label label-green">{{RejectedbyCustomerCount}}</span> 
+              </a>
+          </li>
+          <li>
+              <a href="#shownlistings" data-toggle="tab">
+                  <i class="icon-eye-open"></i>
+                  <span>Shown</span>
+                  <span class="label label-green">{{ShowntoCustomerCount}}</span> 
+              </a>
+          </li>
+          <li>
+              <a href="#emailedlistings" data-toggle="tab">
+                  <i class="icon-envelope-alt"></i>
+                  <span>Emailed</span>
+                  <span class="label label-green">{{EmailedtoCustomerCount}}</span> 
+              </a>
+          </li>
+      </ul>
   </div>
 
   <div class="box-content">
-    <div class="tab-content">
-      <div class="tab-pane active" id="newmatches">
+      <div class="tab-content">
+          <div class="tab-pane active" id="dripmarketingcampaigns">
+        <div id="leadDripMarketingCampaigns" >
             {{^isMobile}}
             <table class="dataTable table-normal">
                 <thead>
                     <tr>
-                        <th><div>Address</div></th>
-                        <th><div>Source</div></th>
-                        <th><div>Price</div></th>  
-                        <th><div>Date</div></th>                                           
+                        <th><div>Campaign Name</div></th>
+                        <th><div>Date Created</div></th>
+                        <th><div>Start Date</div></th>
+						<th><div>Task(s) Completed</div></th>
+                        <th><div>Status</div></th>                       
                     </tr>
                 </thead>
                 <tbody>
-                   {{#NewMatchesforCustomer}}
+                   {{#DripMarketingCampaigns}}
                     <tr class="datarow">
-                        <td><div>
-							{{#id}}
-							<a href="https://bhs.realpluspro.com/Default.aspx?tabid=330&vw=dtl&lid=newmatch_{{id}}&qs=4&clrssn=1" target="_blank" class="text-info">{{address}}</a>
-							{{/id}}
-							{{^id}}
-							{{address}}
-							{{/id}}
-						</div></td>                                    
-                        <td><div>{{source}}</div></td>
-                        <td><div>{{price}}</div></td>
-                        <td><div>{{date}}</div></td>
+                        <td><div><a href="javascript:void(0);" data-id="{{Id}}" class="btn_detailDripMarketingCampaign">{{Name}}</a></div></td>                                   
+                        <td><div>{{DateCreated}}</div></td>
+						<td><div>{{StartDate}}</div></td>
+						<td><div>{{Sequence}} out of {{MaxSequence}}</div></td>
+						<td><div>{{Active}}</div></td>                        
                     </tr>
-                   {{/NewMatchesforCustomer}}
-                   {{^NewMatchesforCustomer}}
+                   {{/DripMarketingCampaigns}}
+                   {{^DripMarketingCampaigns}}
                    <tr><td>No record.</td></tr>
-                   {{/NewMatchesforCustomer}}
+                   {{/DripMarketingCampaigns}}
                 </tbody>
             </table> 
             {{/isMobile}}
-      </div>
 
-      <div class="tab-pane" id="agentpicks">
-            {{^isMobile}}
+            {{#isMobile}}
             <table class="dataTable table-normal">
                 <thead>
                     <tr>
-                        <th><div>Address</div></th>
-                        <th><div>Source</div></th>
-                        <th><div>Price</div></th>  
-                        <th><div>Date</div></th>                                           
+                        <th><div>Campaign Name</div></th>
                     </tr>
                 </thead>
                 <tbody>
-                   {{#AgentPicks}}
+                   {{#DripMarketingCampaigns}}
                     <tr class="datarow">
-                        <td><div>
-							{{#id}}
-							<a href="https://bhs.realpluspro.com/Default.aspx?tabid=330&vw=dtl&lid=newmatch_{{id}}&qs=4&clrssn=1" target="_blank" class="text-info">{{address}}</a>
-							{{/id}}
-							{{^id}}
-							{{address}}
-							{{/id}}
-						</div></td>                                
-                        <td><div>{{source}}</div></td>
-                        <td><div>{{price}}</div></td>
-                        <td><div>{{date}}</div></td>
+                        <td>
+                            <div><a href="javascript:void(0);" data-id="{{Id}}" class="btn_detailDripMarketingCampaign">{{Name}}</a></div>
+                        </td>
                     </tr>
-                   {{/AgentPicks}}
-                   {{^AgentPicks}}
+                   {{/DripMarketingCampaigns}}
+                   {{^DripMarketingCampaigns}}
                    <tr><td>No record.</td></tr>
-                   {{/AgentPicks}}
-                </tbody>
-            </table>  
-            {{/isMobile}}
-      </div>
-
-      <div class="tab-pane" id="favoritelistings">
-            {{^isMobile}}
-            <table class="dataTable table-normal">
-                <thead>
-                    <tr>
-                        <th><div>Address</div></th>
-                        <th><div>Source</div></th>
-                        <th><div>Price</div></th>  
-                        <th><div>Date</div></th>                                           
-                    </tr>
-                </thead>
-                <tbody>
-                   {{#CustomerFavorites}}
-                    <tr class="datarow">
-                        <td><div>
-							{{#id}}
-							<a href="https://bhs.realpluspro.com/Default.aspx?tabid=330&vw=dtl&lid=newmatch_{{id}}&qs=4&clrssn=1" target="_blank" class="text-info">{{address}}</a>
-							{{/id}}
-							{{^id}}
-							{{address}}
-							{{/id}}
-						</div></td>                              
-                        <td><div>{{source}}</div></td>
-                        <td><div>{{price}}</div></td>
-                        <td><div>{{date}}</div></td>
-                    </tr>
-                   {{/CustomerFavorites}}
-                   {{^CustomerFavorites}}
-                   <tr><td>No record.</td></tr>
-                   {{/CustomerFavorites}}
+                   {{/DripMarketingCampaigns}}
                 </tbody>
             </table>    
             {{/isMobile}}
+        </div>
       </div>
+          <div class="tab-pane" id="newmatches">
+              {{^isMobile}}
+              <table class="dataTable table-normal">
+                  <thead>
+                      <tr>
+                          <th><div>Address</div></th>
+                          <th><div>Source</div></th>
+                          <th><div>Price</div></th>  
+                          <th><div>Date</div></th>                                           
+                      </tr>
+                  </thead>
+                  <tbody>
+                      {{#NewMatchesforCustomer}}
+                      <tr class="datarow">
+                          <td><div>
+                                  {{#id}}
+                                  <a href="https://bhs.realpluspro.com/Default.aspx?tabid=330&vw=dtl&lid=newmatch_{{id}}&qs=4&clrssn=1" target="_blank" class="text-info">{{address}}</a>
+                                  {{/id}}
+                                  {{^id}}
+                                  {{address}}
+                                  {{/id}}
+                              </div></td>                                    
+                          <td><div>{{source}}</div></td>
+                          <td><div>{{price}}</div></td>
+                          <td><div>{{date}}</div></td>
+                      </tr>
+                      {{/NewMatchesforCustomer}}
+                      {{^NewMatchesforCustomer}}
+                      <tr><td>No record.</td></tr>
+                      {{/NewMatchesforCustomer}}
+                  </tbody>
+              </table> 
+              {{/isMobile}}
+          </div>
 
-      <div class="tab-pane" id="rejectedlistings">
-            {{^isMobile}}
-            <table class="dataTable table-normal">
-                <thead>
-                    <tr>
-                        <th><div>Address</div></th>
-                        <th><div>Source</div></th>
-                        <th><div>Price</div></th>  
-                        <th><div>Date</div></th>                                           
-                    </tr>
-                </thead>
-                <tbody>
-                   {{#RejectedbyCustomer}}
-                    <tr class="datarow">
-                        <td><div>
-							{{#id}}
-							<a href="https://bhs.realpluspro.com/Default.aspx?tabid=330&vw=dtl&lid=newmatch_{{id}}&qs=4&clrssn=1" target="_blank" class="text-info">{{address}}</a>
-							{{/id}}
-							{{^id}}
-							{{address}}
-							{{/id}}
-						</div></td>                               
-                        <td><div>{{source}}</div></td>
-                        <td><div>{{price}}</div></td>
-                        <td><div>{{date}}</div></td>
-                    </tr>
-                   {{/RejectedbyCustomer}}
-                   {{^RejectedbyCustomer}}
-                   <tr><td>No record.</td></tr>
-                   {{/RejectedbyCustomer}}
-                </tbody>
-            </table>  
-            {{/isMobile}}
+          <div class="tab-pane" id="agentpicks">
+              {{^isMobile}}
+              <table class="dataTable table-normal">
+                  <thead>
+                      <tr>
+                          <th><div>Address</div></th>
+                          <th><div>Source</div></th>
+                          <th><div>Price</div></th>  
+                          <th><div>Date</div></th>                                           
+                      </tr>
+                  </thead>
+                  <tbody>
+                      {{#AgentPicks}}
+                      <tr class="datarow">
+                          <td><div>
+                                  {{#id}}
+                                  <a href="https://bhs.realpluspro.com/Default.aspx?tabid=330&vw=dtl&lid=newmatch_{{id}}&qs=4&clrssn=1" target="_blank" class="text-info">{{address}}</a>
+                                  {{/id}}
+                                  {{^id}}
+                                  {{address}}
+                                  {{/id}}
+                              </div></td>                                
+                          <td><div>{{source}}</div></td>
+                          <td><div>{{price}}</div></td>
+                          <td><div>{{date}}</div></td>
+                      </tr>
+                      {{/AgentPicks}}
+                      {{^AgentPicks}}
+                      <tr><td>No record.</td></tr>
+                      {{/AgentPicks}}
+                  </tbody>
+              </table>  
+              {{/isMobile}}
+          </div>
+
+          <div class="tab-pane" id="favoritelistings">
+              {{^isMobile}}
+              <table class="dataTable table-normal">
+                  <thead>
+                      <tr>
+                          <th><div>Address</div></th>
+                          <th><div>Source</div></th>
+                          <th><div>Price</div></th>  
+                          <th><div>Date</div></th>                                           
+                      </tr>
+                  </thead>
+                  <tbody>
+                      {{#CustomerFavorites}}
+                      <tr class="datarow">
+                          <td><div>
+                                  {{#id}}
+                                  <a href="https://bhs.realpluspro.com/Default.aspx?tabid=330&vw=dtl&lid=newmatch_{{id}}&qs=4&clrssn=1" target="_blank" class="text-info">{{address}}</a>
+                                  {{/id}}
+                                  {{^id}}
+                                  {{address}}
+                                  {{/id}}
+                              </div></td>                              
+                          <td><div>{{source}}</div></td>
+                          <td><div>{{price}}</div></td>
+                          <td><div>{{date}}</div></td>
+                      </tr>
+                      {{/CustomerFavorites}}
+                      {{^CustomerFavorites}}
+                      <tr><td>No record.</td></tr>
+                      {{/CustomerFavorites}}
+                  </tbody>
+              </table>    
+              {{/isMobile}}
+          </div>
+
+          <div class="tab-pane" id="rejectedlistings">
+              {{^isMobile}}
+              <table class="dataTable table-normal">
+                  <thead>
+                      <tr>
+                          <th><div>Address</div></th>
+                          <th><div>Source</div></th>
+                          <th><div>Price</div></th>  
+                          <th><div>Date</div></th>                                           
+                      </tr>
+                  </thead>
+                  <tbody>
+                      {{#RejectedbyCustomer}}
+                      <tr class="datarow">
+                          <td><div>
+                                  {{#id}}
+                                  <a href="https://bhs.realpluspro.com/Default.aspx?tabid=330&vw=dtl&lid=newmatch_{{id}}&qs=4&clrssn=1" target="_blank" class="text-info">{{address}}</a>
+                                  {{/id}}
+                                  {{^id}}
+                                  {{address}}
+                                  {{/id}}
+                              </div></td>                               
+                          <td><div>{{source}}</div></td>
+                          <td><div>{{price}}</div></td>
+                          <td><div>{{date}}</div></td>
+                      </tr>
+                      {{/RejectedbyCustomer}}
+                      {{^RejectedbyCustomer}}
+                      <tr><td>No record.</td></tr>
+                      {{/RejectedbyCustomer}}
+                  </tbody>
+              </table>  
+              {{/isMobile}}
+          </div>
+
+          <div class="tab-pane" id="shownlistings">
+              {{^isMobile}}
+              <table class="dataTable table-normal">
+                  <thead>
+                      <tr>
+                          <th><div>Address</div></th>
+                          <th><div>Source</div></th>
+                          <th><div>Price</div></th>  
+                          <th><div>Date</div></th>                                           
+                      </tr>
+                  </thead>
+                  <tbody>
+                      {{#ShowntoCustomer}}
+                      <tr class="datarow">
+                          <td><div>
+                                  {{#id}}
+                                  <a href="https://bhs.realpluspro.com/Default.aspx?tabid=330&vw=dtl&lid=newmatch_{{id}}&qs=4&clrssn=1" target="_blank" class="text-info">{{address}}</a>
+                                  {{/id}}
+                                  {{^id}}
+                                  {{address}}
+                                  {{/id}}
+                              </div></td>                               
+                          <td><div>{{source}}</div></td>
+                          <td><div>{{price}}</div></td>
+                          <td><div>{{date}}</div></td>
+                      </tr>
+                      {{/ShowntoCustomer}}
+                      {{^ShowntoCustomer}}
+                      <tr><td>No record.</td></tr>
+                      {{/ShowntoCustomer}}
+                  </tbody>
+              </table>  
+              {{/isMobile}}
+          </div>
+
+          <div class="tab-pane" id="emailedlistings">
+              {{^isMobile}}
+              <table class="dataTable table-normal">
+                  <thead>
+                      <tr>
+                          <th><div>Address</div></th>
+                          <th><div>Source</div></th>
+                          <th><div>Price</div></th>  
+                          <th><div>Date</div></th>                                           
+                      </tr>
+                  </thead>
+                  <tbody>
+                      {{#EmailedtoCustomer}}
+                      <tr class="datarow">
+                          <td><div>
+                                  {{#id}}
+                                  <a href="https://bhs.realpluspro.com/Default.aspx?tabid=330&vw=dtl&lid=newmatch_{{id}}&qs=4&clrssn=1" target="_blank" class="text-info">{{address}}</a>
+                                  {{/id}}
+                                  {{^id}}
+                                  {{address}}
+                                  {{/id}}
+                              </div></td>                                  
+                          <td><div>{{source}}</div></td>
+                          <td><div>{{price}}</div></td>
+                          <td><div>{{date}}</div></td>
+                      </tr>
+                      {{/EmailedtoCustomer}}
+                      {{^EmailedtoCustomer}}
+                      <tr><td>No record.</td></tr>
+                      {{/EmailedtoCustomer}}
+                  </tbody>
+              </table>  
+              {{/isMobile}}
+          </div>
+
       </div>
-
-      <div class="tab-pane" id="shownlistings">
-            {{^isMobile}}
-            <table class="dataTable table-normal">
-                <thead>
-                    <tr>
-                        <th><div>Address</div></th>
-                        <th><div>Source</div></th>
-                        <th><div>Price</div></th>  
-                        <th><div>Date</div></th>                                           
-                    </tr>
-                </thead>
-                <tbody>
-                   {{#ShowntoCustomer}}
-                    <tr class="datarow">
-                        <td><div>
-							{{#id}}
-							<a href="https://bhs.realpluspro.com/Default.aspx?tabid=330&vw=dtl&lid=newmatch_{{id}}&qs=4&clrssn=1" target="_blank" class="text-info">{{address}}</a>
-							{{/id}}
-							{{^id}}
-							{{address}}
-							{{/id}}
-						</div></td>                               
-                        <td><div>{{source}}</div></td>
-                        <td><div>{{price}}</div></td>
-                        <td><div>{{date}}</div></td>
-                    </tr>
-                   {{/ShowntoCustomer}}
-                   {{^ShowntoCustomer}}
-                   <tr><td>No record.</td></tr>
-                   {{/ShowntoCustomer}}
-                </tbody>
-            </table>  
-            {{/isMobile}}
-      </div>
-
-      <div class="tab-pane" id="emailedlistings">
-            {{^isMobile}}
-            <table class="dataTable table-normal">
-                <thead>
-                    <tr>
-                        <th><div>Address</div></th>
-                        <th><div>Source</div></th>
-                        <th><div>Price</div></th>  
-                        <th><div>Date</div></th>                                           
-                    </tr>
-                </thead>
-                <tbody>
-                   {{#EmailedtoCustomer}}
-                    <tr class="datarow">
-                        <td><div>
-							{{#id}}
-							<a href="https://bhs.realpluspro.com/Default.aspx?tabid=330&vw=dtl&lid=newmatch_{{id}}&qs=4&clrssn=1" target="_blank" class="text-info">{{address}}</a>
-							{{/id}}
-							{{^id}}
-							{{address}}
-							{{/id}}
-						</div></td>                                  
-                        <td><div>{{source}}</div></td>
-                        <td><div>{{price}}</div></td>
-                        <td><div>{{date}}</div></td>
-                    </tr>
-                   {{/EmailedtoCustomer}}
-                   {{^EmailedtoCustomer}}
-                   <tr><td>No record.</td></tr>
-                   {{/EmailedtoCustomer}}
-                </tbody>
-            </table>  
-            {{/isMobile}}
-      </div>
-
-    </div>
 
   </div>
 

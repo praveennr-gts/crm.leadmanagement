@@ -62,7 +62,48 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
             "click .edit-event": "editEvent",
             "click #btn_edit_contact, .toContactDetail": "editContact",
             "click #btn_add_contact": "addContact",
-            "click #btn_addDeal": "addDeal"
+            "click #btn_addDeal": "addDeal",
+            "click #btn_drip_campaign": "addDripCampaign"
+        },
+        addDripCampaign: function () {
+
+            var loadLeadData = $.proxy(this.loadLeadData, this);
+
+            api.getWorkflows({}, function (data) {
+                var workflows = [];
+                $.each(data, function (ind, ele) {
+
+                    var assignedWorkflow = api.getViewCache("leadContext").DripMarketingCampaigns.filter(function (campaign) {
+                        return ele.IdDripMarketingWorkflow == campaign.IdDripMarketingWorkflow && campaign.Active == "Active";
+                    });
+
+                    if (assignedWorkflow.length) {
+                        ele["Active"] = true;
+                    } else {
+                        ele["Active"] = false;
+                    }
+                    workflows.push(ele);
+                });
+
+                var modal = UIManager.loadModal('modal-add-drip', { "workflows": workflows }, {}, null, true);
+
+                if (!modal.loaded) {
+                    modal.on("click", ".btn-dripmarketing", function (e) {
+                        var oButton = $(e.currentTarget);
+                        var id = oButton.parent().data("id");
+                        var params = $.extend({}, { idlead: api.getViewCache("idLead"), IdDripMarketingWorkflow: id });
+                        console.log(params);
+                        api.addDripMarketingCampaign(params, function (result) {
+                            if (result.Status) {
+                                oButton.parent().html("<label><span class='label label-red'>Active</span></label>");
+                                loadLeadData();
+                            }
+                        });
+                    });
+                    modal.modal("show");
+                }
+
+            });
         },
 
         addContact: function (e) {
@@ -219,6 +260,18 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
                     }
                     result.ListingSearchCampaigns = camp;
                     result.LeadListingSearchCampaignCount = camp.length;
+
+                    camp = [];
+                    if (result.DripMarketingCampaigns.length > 0) {
+                        $.each(result.DripMarketingCampaigns, function (ind, ele) {
+                            ele.Active = (ele.Active) ? 'Active' : 'Inactive';
+                            camp.push(ele);
+                        });
+                    }
+                    result.DripMarketingCampaigns = camp;
+                    result.LeadDripMarketingCampaignCount = camp.length;
+
+
                     result.ActivityCount = result.Activities.length;
 
                     result.ActivitiesFiltered = result.Activities.filter(function (item) {

@@ -266,9 +266,9 @@ namespace Gabriels.CRM.LeadManagement
 
         }
 
-        public static List<DripMarketingCampaign> GetDripMarketingCampaigns(int IdAccount, int IdAccountGroup, string IdAgent = null)
+        public static List<DripMarketingCampaign> GetDripMarketingCampaigns(int IdAccountGroup, int IdAccount, string IdAgent = null)
         {
-            List<DripMarketingCampaign> lstSearches = new List<DripMarketingCampaign>();
+            List<DripMarketingCampaign> lstCampaigns = new List<DripMarketingCampaign>();
             SqlParameter[] parameters = new SqlParameter[]
                                            {
                                                new SqlParameter("@IdAgent", IdAgent),
@@ -279,10 +279,11 @@ namespace Gabriels.CRM.LeadManagement
 
             try
             {
-                DataSet searches = DbHelperSQL.RunProcedure("usp_CRM_GetCampaigns", parameters, "Searches");
-                if (searches != null)
+                DataSet drips = DbHelperSQL.RunProcedure("usp_CRM_GetCampaigns", parameters, "DripMarketing");
+                if (drips != null)
                 {
-                    lstSearches.AddRange(from DataRow record in searches.Tables[0].Rows select new DripMarketingCampaign(record));
+                    int count = drips.Tables[0].Rows.Count;
+                    lstCampaigns.AddRange(from DataRow record in drips.Tables[0].Rows select new DripMarketingCampaign(record));
                 }
 
             }
@@ -292,7 +293,7 @@ namespace Gabriels.CRM.LeadManagement
 
             }
 
-            return lstSearches;
+            return lstCampaigns;
         }
 
         #endregion
