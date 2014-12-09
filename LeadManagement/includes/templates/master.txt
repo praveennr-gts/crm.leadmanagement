@@ -139,11 +139,15 @@
                         Mass Email
                     </a>
                 </li>
+
+			{{#enableDripMarketing}}
                 <li>
                     <a data-ref="dripmarketingmanager">
-                        Drip Marketing
+                        Drip Marketing 
                     </a>
                 </li>
+			{{/enableDripMarketing}}
+				
             </ul>
         </li>
         <li>

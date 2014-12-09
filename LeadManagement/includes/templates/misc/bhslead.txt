@@ -259,13 +259,15 @@
 <div class="box">
   <div class="box-header">
       <ul class="nav nav-tabs nav-tabs-left">
+          {{#enableDripMarketing}}
           <li class="active">
-			<a href="#dripmarketingcampaigns" data-toggle="tab">
-				<i class="icon-cogs"></i>
-				<span>Drip Marketing</span>
-				<span class="label label-green">{{LeadDripMarketingCampaignCount}}</span>   
-			</a>
-		  </li>
+              <a href="#dripmarketingcampaigns" data-toggle="tab">
+                  <i class="icon-cogs"></i>
+                  <span>Drip Marketing</span>
+                  <span class="label label-green">{{LeadDripMarketingCampaignCount}}</span>   
+              </a>
+          </li>
+		  {{/enableDripMarketing}}
           <li >
               <a href="#newmatches" data-toggle="tab">
                   <i class="icon-flag"></i>
@@ -313,59 +315,61 @@
 
   <div class="box-content">
       <div class="tab-content">
+          {{#enableDripMarketing}}
           <div class="tab-pane active" id="dripmarketingcampaigns">
-        <div id="leadDripMarketingCampaigns" >
-            {{^isMobile}}
-            <table class="dataTable table-normal">
-                <thead>
-                    <tr>
-                        <th><div>Campaign Name</div></th>
-                        <th><div>Date Created</div></th>
-                        <th><div>Start Date</div></th>
-						<th><div>Task(s) Completed</div></th>
-                        <th><div>Status</div></th>                       
-                    </tr>
-                </thead>
-                <tbody>
-                   {{#DripMarketingCampaigns}}
-                    <tr class="datarow">
-                        <td><div><a href="javascript:void(0);" data-id="{{Id}}" class="btn_detailDripMarketingCampaign">{{Name}}</a></div></td>                                   
-                        <td><div>{{DateCreated}}</div></td>
-						<td><div>{{StartDate}}</div></td>
-						<td><div>{{Sequence}} out of {{MaxSequence}}</div></td>
-						<td><div>{{Active}}</div></td>                        
-                    </tr>
-                   {{/DripMarketingCampaigns}}
-                   {{^DripMarketingCampaigns}}
-                   <tr><td>No record.</td></tr>
-                   {{/DripMarketingCampaigns}}
-                </tbody>
-            </table> 
-            {{/isMobile}}
+              <div id="leadDripMarketingCampaigns" >
+                  {{^isMobile}}
+                  <table class="dataTable table-normal">
+                      <thead>
+                          <tr>
+                              <th><div>Campaign Name</div></th>
+                              <th><div>Date Created</div></th>
+                              <th><div>Start Date</div></th>
+                              <th><div>Task(s) Completed</div></th>
+                              <th><div>Status</div></th>                       
+                          </tr>
+                      </thead>
+                      <tbody>
+                          {{#DripMarketingCampaigns}}
+                          <tr class="datarow">
+                              <td><div><a href="javascript:void(0);" data-id="{{Id}}" class="btn_detailDripMarketingCampaign">{{Name}}</a></div></td>                                   
+                              <td><div>{{DateCreated}}</div></td>
+                              <td><div>{{StartDate}}</div></td>
+                              <td><div>{{Sequence}} out of {{MaxSequence}}</div></td>
+                              <td><div>{{Active}}</div></td>                        
+                          </tr>
+                          {{/DripMarketingCampaigns}}
+                          {{^DripMarketingCampaigns}}
+                          <tr><td>No record.</td></tr>
+                          {{/DripMarketingCampaigns}}
+                      </tbody>
+                  </table> 
+                  {{/isMobile}}
 
-            {{#isMobile}}
-            <table class="dataTable table-normal">
-                <thead>
-                    <tr>
-                        <th><div>Campaign Name</div></th>
-                    </tr>
-                </thead>
-                <tbody>
-                   {{#DripMarketingCampaigns}}
-                    <tr class="datarow">
-                        <td>
-                            <div><a href="javascript:void(0);" data-id="{{Id}}" class="btn_detailDripMarketingCampaign">{{Name}}</a></div>
-                        </td>
-                    </tr>
-                   {{/DripMarketingCampaigns}}
-                   {{^DripMarketingCampaigns}}
-                   <tr><td>No record.</td></tr>
-                   {{/DripMarketingCampaigns}}
-                </tbody>
-            </table>    
-            {{/isMobile}}
-        </div>
-      </div>
+                  {{#isMobile}}
+                  <table class="dataTable table-normal">
+                      <thead>
+                          <tr>
+                              <th><div>Campaign Name</div></th>
+                          </tr>
+                      </thead>
+                      <tbody>
+                          {{#DripMarketingCampaigns}}
+                          <tr class="datarow">
+                              <td>
+                                  <div><a href="javascript:void(0);" data-id="{{Id}}" class="btn_detailDripMarketingCampaign">{{Name}}</a></div>
+                              </td>
+                          </tr>
+                          {{/DripMarketingCampaigns}}
+                          {{^DripMarketingCampaigns}}
+                          <tr><td>No record.</td></tr>
+                          {{/DripMarketingCampaigns}}
+                      </tbody>
+                  </table>    
+                  {{/isMobile}}
+              </div>
+          </div>
+		  {{/enableDripMarketing}}
           <div class="tab-pane" id="newmatches">
               {{^isMobile}}
               <table class="dataTable table-normal">

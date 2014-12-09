@@ -267,13 +267,15 @@
                 <span class="label label-green">{{LeadListingSearchCampaignCount}}</span>   
             </a>
         </li>
-		<li>
-			<a href="#dripmarketingcampaigns" data-toggle="tab">
-				<i class="icon-cogs"></i>
-				<span>Drip Marketing</span>
-				<span class="label label-green">{{LeadDripMarketingCampaignCount}}</span>   
-			</a>
-      </li>
+		{{#enableDripMarketing}}
+        <li>
+            <a href="#dripmarketingcampaigns" data-toggle="tab">
+                <i class="icon-cogs"></i>
+                <span>Drip Marketing</span>
+                <span class="label label-green">{{LeadDripMarketingCampaignCount}}</span>   
+            </a>
+        </li>
+		{{/enableDripMarketing}}
       {{^enableGTS}}
         <li>
             <a href="#contactedlistings" data-toggle="tab">
@@ -363,6 +365,7 @@
                 {{/isMobile}}
             </div>
         </div>
+		{{#enableDripMarketing}}
 		<div class="tab-pane" id="dripmarketingcampaigns">
         <div id="leadDripMarketingCampaigns" >
             {{^isMobile}}
@@ -416,7 +419,7 @@
             {{/isMobile}}
         </div>
       </div>
-
+	  {{/enableDripMarketing}}
       {{^enableGTS}}
       <div class="tab-pane" id="contactedlistings">
             <div id="contactListings">

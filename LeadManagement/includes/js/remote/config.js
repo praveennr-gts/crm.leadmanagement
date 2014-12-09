@@ -4,7 +4,8 @@
         'isMobile': true,
         'tplBaseUrl': 'templates/',
         'allowChildContactsPerAccount': false,
-        'enableGTS' : false,
+        'enableGTS': false,
+        'enableDripMarketing' : false,
         'enableSingleAccount' : false
     };
     return config;
