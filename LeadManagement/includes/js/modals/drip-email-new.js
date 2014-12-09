@@ -399,7 +399,8 @@
             });
 
             wizardModal.cards["type"].on("selected", function (card) {
-                if (card.el.find(".contacts .contact").length) {
+                console.log("here");
+                if (card.el.find(".contacts .tag").length ) {
                     $(".wizard-modal-footer").find(".wizard-next").removeClass("disabled");
                 } else {
                     $(".wizard-modal-footer").find(".wizard-next").addClass("disabled");
