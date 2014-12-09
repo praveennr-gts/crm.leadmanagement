@@ -13,7 +13,6 @@
             $("body").off();
 
             var template = "master";
-
             if (options.isMobile)
                 template += "_" + options.platform;
 

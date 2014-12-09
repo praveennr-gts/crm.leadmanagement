@@ -107,7 +107,7 @@ define(["uimanager", "api", "config", "backbone"], function (UIManager, api, con
         renderMobile: function (options) {
             var showAgents = config.enableGTS && api.getUserType() == "Broker";
             var getUpcomingEvents = $.proxy(this.getUpcomingEvents, this);
-            //var getLeadMessage = $.proxy(this.getLeadMessage, this);
+            var getLeadMessage = $.proxy(this.getLeadMessage, this);
             var getCountChart = $.proxy(this.getCountChart, this);
             var getLeadStatusCount = $.proxy(this.getLeadStatusCount, this);
             var $el = this.$el;
@@ -118,7 +118,7 @@ define(["uimanager", "api", "config", "backbone"], function (UIManager, api, con
                 $("select[name='IdAgent']").uniform();
 
                 getUpcomingEvents();
-                //getLeadMessage();
+                getLeadMessage();
                 getLeadStatusCount();
                 getCountChart();
 

@@ -14,9 +14,6 @@
             <a class="btn btn-default link" data-ref="leadmanager">
                 <i class="icon-user icon-2x"></i> Leads
             </a>
-            <a class="btn btn-default link" data-ref="listingmanager">
-                <i class="icon-home icon-2x"></i> Listings
-            </a>
             <a class="btn btn-default" id="Profile" data-ref="">
                 <i class="icon-user icon-2x"></i> My Profile
             </a>

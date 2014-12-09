@@ -395,7 +395,12 @@ $backgroundcolor: #002c61;
 
 .chart-mode.btn-group {
     margin-left: 10px;
+    width: 50%;
+    display: inline-block;
     .btn-default.active { @include active-button; }
+    @include respond-to(max-width, 991px) {
+        & { width: 100%; display: block; }
+    }
 }
 
 

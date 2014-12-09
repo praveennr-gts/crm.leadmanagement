@@ -83,7 +83,7 @@
                             </div>
                             <div class="col-md-8">   			        
                                 <label>Recent Lead Count By </label>
-                                <div class="btn-group chart-mode clearfix" data-toggle="crm-buttons" style="width:50%;display:inline-block">
+                                <div class="btn-group chart-mode clearfix" data-toggle="crm-buttons">
                                     <div class="btn btn-default active" style="width:30%">
                                         <input type="radio" name="mode"  value="0" checked="checked"> <div>DAY</div>
                                     </div>
@@ -136,75 +136,77 @@
 
 
 
-   <div class="row">
+<div class="row">
        <div class="col-md-6">
-
-           <div class="box">
-               <div class="box-header">
+            <div class="box">
+                <div class="box-header">
                    <ul class="nav nav-tabs nav-tabs-left">
                        <li class="active">
                            <a href="#upcomingEvents" data-toggle="tab" class="tab events">
                                <div>Upcoming Events</div>
                            </a>
                        </li>
+    				   {{^isMobile}}
                        <li>
                            <a href="#pastdueEvents" data-toggle="tab" class="tab events" >
                                <div>Past Due Events</div>
                            </a>
                        </li>
+    				   {{/isMobile}}
                    </ul>
-				   <ul class="box-toolbar">
-						    <li><!---<span class="label label-green" id="evtNum"></span>---><a href="javascript:void(0);" id="btnViewCalendar" class="label label-lightgray">View Calendar</a></li>
-			  	   </ul>
-               </div>
-               <div class="box-content">
+				   {{^isMobile}}
+    			   <ul class="box-toolbar">
+    					<li><a href="javascript:void(0);" id="btnViewCalendar" class="label label-lightgray">View Calendar</a></li>
+    		  	   </ul>
+				   {{/isMobile}}
+                </div>
+                <div class="box-content">
                    <div class="tab-content">
                     {{#isMobile}}
-						<div class="tab-pane active box-content scrollable" id="upcomingEvents">
-					{{/isMobile}}
-					{{^isMobile}}
-						<div class="tab-pane active box-content scrollable" id="upcomingEvents" style="height: 400px; overflow-y: auto">
-					{{/isMobile}}
+    					<div class="tab-pane active box-content scrollable" id="upcomingEvents">
+    				{{/isMobile}}
+    				{{^isMobile}}
+    					<div class="tab-pane active box-content scrollable" id="upcomingEvents" style="height: 400px; overflow-y: auto">
+    				{{/isMobile}}
 
                            <div class="box-section news with-icons">No upcoming events.</div>   
                        </div>
-					 {{#isMobile}}    
-						  <div class="tab-pane box-content scrollable" id="pastdueEvents">
-						      {{/isMobile}}
-					 {{^isMobile}}    
-						  <div class="tab-pane box-content scrollable " id="pastdueEvents" style="height: 400px; overflow-y: auto">
-				     {{/isMobile}}
-						        <div class="box-section news with-icons">No past due events.</div>
-					     </div>
+
+
+    				{{^isMobile}}    
+    					<div class="tab-pane box-content scrollable " id="pastdueEvents" style="height: 400px; overflow-y: auto">
+    					   <div class="box-section news with-icons">No past due events.</div>
+    				    </div>
+                    {{/isMobile}}
                    </div>
-                   </div>
-               </div>
-           </div>
-			<div class="col-md-6">
-			<div class="box">
-				<div class="box-header">
-					<span class="title">Recent Messages</span>
-					
-					<ul class="box-toolbar">
-						<li><span class="label label-green" id="mesNum"></span></li>
-					</ul>
-				</div>
-                
-				{{#isMobile}}
-					<div id="latestMessages" class="box-content scrollable">
+                </div>
+            </div>
+        </div>
+
+	    <div class="col-md-6">
+	       <div class="box">
+			<div class="box-header">
+				<span class="title">Recent Messages</span>
+				
+				<ul class="box-toolbar">
+					<li><span class="label label-green" id="mesNum"></span></li>
+				</ul>
+			</div>
+            
+			{{#isMobile}}
+				<div id="latestMessages" class="box-content scrollable">
+			{{/isMobile}}
+
+			{{^isMobile}}
+				<div id="latestMessages" class="box-content scrollable" style="height: 400px; overflow-y: auto">
 				{{/isMobile}}
 
-				{{^isMobile}}
-					<div id="latestMessages" class="box-content scrollable" style="height: 400px; overflow-y: auto">
-					{{/isMobile}}
-
-						<div>
-							<a href="javascript:void(0);" id="btnMore" >More</a>
-						</div>
-					</div>				
-				</div>
+					<div>
+						<a href="javascript:void(0);" id="btnMore" >More</a>
+					</div>
+				</div>				
 			</div>
-			</div>
+	    </div>
 
-  </div>
+</div>
 
