@@ -448,19 +448,20 @@ define(['config'], function (config) {
         }
     };
 
-    api.getBHSCustomerCounts = function (formData, callback) {
+    api.getRealplusCustomerCounts = function (formData, callback) {
         var refresh = (typeof formData.forcerefresh === "underfined") ? false : formData.forcerefresh;
-        if (api.getViewCache("bhscustomercounts") && !refresh) {
-            callback(api.getViewCache("bhscustomercounts"));
+        if (api.getViewCache("realpluscustomercounts") && !refresh) {
+            callback(api.getViewCache("realpluscustomercounts"));
         } else {
             $.ajax({
                 async: false,
-                url: "http://rpred1.airpear.net/RealPlusPro/listingActivity/customerCounts?agentID=8121",
+                //url: "http://rpred1.airpear.net/RealPlusPro/listingActivity/customerCounts?agentID=8121",
+                url: "http://rpred1.airpear.net/RealPlusPro/listingActivity/customerCounts?agentID=4271",
                 type: "GET",
                 dataType: "jsonp",
                 cache: false,
             }).success(function (result) {
-                api.setViewCache("bhscustomercounts", result);
+                api.setViewCache("realpluscustomercounts", result);
                 callback(result);
             }).error(function (err) {
                 
@@ -468,10 +469,10 @@ define(['config'], function (config) {
         }
     };
 
-    api.getBHSCustomer = function (formData, callback) {
+    api.getRealplusCustomer = function (formData, callback) {
         var refresh = (typeof formData.forcerefresh === "underfined") ? false : formData.forcerefresh;
-        if (api.getViewCache("bhscustomer" + formData.userID) && !refresh) {
-            callback(api.getViewCache("bhscustomer" + formData.userID));
+        if (api.getViewCache("realpluscustomer" + formData.userID) && !refresh) {
+            callback(api.getViewCache("realpluscustomer" + formData.userID));
         } else {
             $.ajax({
                 async: false,
@@ -480,7 +481,7 @@ define(['config'], function (config) {
                 dataType: "jsonp",
                 cache: false,
             }).success(function (result) {
-                api.setViewCache("bhscustomer" + formData.userID, result);
+                api.setViewCache("realpluscustomer" + formData.userID, result);
                 callback(result);
             }).error(function (err, ajaxOptions, thrownError) {
                  

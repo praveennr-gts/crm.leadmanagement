@@ -2,7 +2,7 @@
     <div class="row">
         <div class="area-top clearfix">
             <div class="pull-left header">
-                <h3 class="title"><i class="icon-suitcase"></i>BHS Customers</h3>                
+                <h3 class="title"><i class="icon-user"></i>Leads</h3>                
             </div>
         </div>
     </div>
@@ -23,7 +23,7 @@
 
             <div class="breadcrumb-button">
                 <span class="breadcrumb-label">
-                    <i class="icon-suitcase"></i> BHS Customers
+                    <i class="icon-user"></i> Leads
                 </span>
                 <span class="breadcrumb-arrow">
                     <span></span>
@@ -125,7 +125,7 @@
                             </th>
                             {{^enableGTS}}
                             <th>
-                                <div>My Portfolio</div>
+                                <div>RealPlus Listings</div>
                             </th>
                             {{/enableGTS}}
                             <th><div>Action</div></th>

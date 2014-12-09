@@ -35,7 +35,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
             var showAllPortfolioUsers = !config.enableGTS && api.getUserType() == "Broker";
 
             var data = $.extend({}, options, { showAllPortfolioUsers: showAllPortfolioUsers, showLeadRouting: showLeadRouting });
-            this.$el.html(UIManager.getTemplate({ template: "bhsmanager", data: data }));
+            this.$el.html(UIManager.getTemplate({ template: "realplusleadmanager", data: data }));
             UIManager.formatView(this);
 
             var oTable = this.$("#myLeads table").DataTable({
@@ -49,15 +49,15 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
                 "dom": "<\"table-header\">t<\"table-footer\"ip>",
                 "ajax": function (data, callback) {
                     api.getLeads({ forcerefresh: true }, function (result) {
-                        api.getBHSCustomerCounts({ forcerefresh: true }, function (bhsresult) {
-                            bhsresult.forEach(function (ele, ind) {
+                        api.getRealplusCustomerCounts({ forcerefresh: true }, function (rpresult) {
+                            rpresult.forEach(function (ele, ind) {
                                 for (var i = 0; i < result.length; i++) {
                                     if (ele.customerId == result[i].IdUser) {
                                         result[i] = $.extend({}, result[i], ele);
                                     }
                                 }
                             });
-                            //console.log(result);
+                            console.log(result);
                             callback({ "data": result });
                         });
                     });
@@ -91,7 +91,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
                             }
                         });
                         //console.log(infoContext);
-                        var infohtml = UIManager.getTemplate({ path: "misc/", template: "bhsportfolio", data: infoContext });
+                        var infohtml = UIManager.getTemplate({ path: "misc/", template: "realpluslistings", data: infoContext });
                         $('td:eq(5)', nRow).html(infohtml).find('.tip').tooltip();
                         $('td:eq(6)', nRow).html(actionhtml);
                     } else {
@@ -589,7 +589,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
 
         navigateToDetail: function (e) {
             var id = $(e.currentTarget).data("id");
-            UIManager.navigateTo("BHSDetail", { id: id }, config.enableGTS);
+            UIManager.navigateTo("RealPlusLeadDetail", { id: id }, config.enableGTS);
         },
 
         makeCall: function (e) {

@@ -85,7 +85,7 @@
 		{{#enableBHS}}
 		<li>
             <span class="glow"></span>
-            <a data-ref="bhsmanager">
+            <a data-ref="realplusleadmanager">
                 <i class="icon-user icon-2x"></i>
                 <span>Leads</span>
             </a>

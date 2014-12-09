@@ -256,69 +256,18 @@
     </div>  
 </div>
 
+{{#enableDripMarketing}}
+<!-- Drip Marketing -->
 <div class="box">
-  <div class="box-header">
-      <ul class="nav nav-tabs nav-tabs-left">
-          {{#enableDripMarketing}}
-          <li class="active">
-              <a href="#dripmarketingcampaigns" data-toggle="tab">
-                  <i class="icon-cogs"></i>
-                  <span>Drip Marketing</span>
-                  <span class="label label-green">{{LeadDripMarketingCampaignCount}}</span>   
-              </a>
-          </li>
-		  {{/enableDripMarketing}}
-          <li >
-              <a href="#newmatches" data-toggle="tab">
-                  <i class="icon-flag"></i>
-                  <span>New</span>
-                  <span class="label label-green">{{NewMatchesforCustomerCount}}</span>   
-              </a>
-          </li>
-          <li>
-              <a href="#agentpicks" data-toggle="tab">
-                  <i class="icon-shopping-cart"></i>
-                  <span>Agent Picks</span>
-                  <span class="label label-green">{{AgentPicksCount}}</span> 
-              </a>
-          </li>
-          <li>
-              <a href="#favoritelistings" data-toggle="tab">
-                  <i class="icon-thumbs-up"></i>
-                  <span>Favorite</span>
-                  <span class="label label-green">{{CustomerFavoritesCount}}</span>
-              </a>
-          </li>
-          <li>
-              <a href="#rejectedlistings" data-toggle="tab">
-                  <i class="icon-thumbs-down"></i>
-                  <span>Rejected</span>
-                  <span class="label label-green">{{RejectedbyCustomerCount}}</span> 
-              </a>
-          </li>
-          <li>
-              <a href="#shownlistings" data-toggle="tab">
-                  <i class="icon-eye-open"></i>
-                  <span>Shown</span>
-                  <span class="label label-green">{{ShowntoCustomerCount}}</span> 
-              </a>
-          </li>
-          <li>
-              <a href="#emailedlistings" data-toggle="tab">
-                  <i class="icon-envelope-alt"></i>
-                  <span>Emailed</span>
-                  <span class="label label-green">{{EmailedtoCustomerCount}}</span> 
-              </a>
-          </li>
-      </ul>
-  </div>
-
-  <div class="box-content">
-      <div class="tab-content">
-          {{#enableDripMarketing}}
-          <div class="tab-pane active" id="dripmarketingcampaigns">
-              <div id="leadDripMarketingCampaigns" >
-                  {{^isMobile}}
+    <div class="box-header">
+        <span class="title">Drip Marketing</span>
+        <ul class="box-toolbar clearfix">
+            <li><span class="label label-green">{{LeadDripMarketingCampaignCount}}</span></li>
+        </ul>
+    </div>
+    <div class="box-content">
+        <div id="dripMarketing">
+			{{^isMobile}}
                   <table class="dataTable table-normal">
                       <thead>
                           <tr>
@@ -366,11 +315,63 @@
                           {{/DripMarketingCampaigns}}
                       </tbody>
                   </table>    
-                  {{/isMobile}}
-              </div>
-          </div>
-		  {{/enableDripMarketing}}
-          <div class="tab-pane" id="newmatches">
+                  {{/isMobile}}   
+        </div>
+    </div>  
+</div>
+{{/enableDripMarketing}}
+
+<div class="box">
+  <div class="box-header">
+      <ul class="nav nav-tabs nav-tabs-left">
+         <li class="active">
+              <a href="#newmatches" data-toggle="tab">
+                  <i class="icon-flag"></i>
+                  <span>New</span>
+                  <span class="label label-green">{{NewMatchesforCustomerCount}}</span>   
+              </a>
+          </li>
+          <li>
+              <a href="#agentpicks" data-toggle="tab">
+                  <i class="icon-shopping-cart"></i>
+                  <span>Agent Picks</span>
+                  <span class="label label-green">{{AgentPicksCount}}</span> 
+              </a>
+          </li>
+          <li>
+              <a href="#favoritelistings" data-toggle="tab">
+                  <i class="icon-thumbs-up"></i>
+                  <span>Favorite</span>
+                  <span class="label label-green">{{CustomerFavoritesCount}}</span>
+              </a>
+          </li>
+          <li>
+              <a href="#rejectedlistings" data-toggle="tab">
+                  <i class="icon-thumbs-down"></i>
+                  <span>Rejected</span>
+                  <span class="label label-green">{{RejectedbyCustomerCount}}</span> 
+              </a>
+          </li>
+          <li>
+              <a href="#shownlistings" data-toggle="tab">
+                  <i class="icon-eye-open"></i>
+                  <span>Shown</span>
+                  <span class="label label-green">{{ShowntoCustomerCount}}</span> 
+              </a>
+          </li>
+          <li>
+              <a href="#emailedlistings" data-toggle="tab">
+                  <i class="icon-envelope-alt"></i>
+                  <span>Emailed</span>
+                  <span class="label label-green">{{EmailedtoCustomerCount}}</span> 
+              </a>
+          </li>
+      </ul>
+  </div>
+
+  <div class="box-content">
+      <div class="tab-content">
+         <div class="tab-pane active" id="newmatches">
               {{^isMobile}}
               <table class="dataTable table-normal">
                   <thead>

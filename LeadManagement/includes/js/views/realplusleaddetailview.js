@@ -25,7 +25,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
         },
 
         renderBrowser: function (options) {
-            this.$el.html(UIManager.getTemplate({ template: "bhsdetail", data: options }));
+            this.$el.html(UIManager.getTemplate({ template: "realplusleaddetail", data: options }));
             if (options.UserDetail.UserType == "Agent") $(".activity[data-type='1']").hide();
             UIManager.formatView(this);
             this.loadLeadData();
@@ -211,7 +211,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
 
         loadLeadData: function () {
             var idLead = api.getViewCache("idLead");
-            var bhsactivities = {};
+            var rpactivities = {};
 
             $("#dataLead").html('<i class="icon-spinner icon-spin"></i>');
 
@@ -221,17 +221,17 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
                     api.setViewCache("contactContext", data);
                 });
 
-                api.getBHSCustomer({ userID: result.IdUser, forcerefresh: true }, function (bhsresult) {
-                    bhsresult.forEach(function (ele, ind) {
+                api.getRealplusCustomer({ userID: result.IdUser, forcerefresh: true }, function (rpresult) {
+                    rpresult.forEach(function (ele, ind) {
                         var section = ele.section.replace(/\s+/g, "");
                         var listings = ele.listings.map(function (ele, ind) {
                             ele.price = formatMoney(ele.price, 0, "", ",", "$");
                             return ele;
                         });
-                        bhsactivities[section] = listings;
-                        bhsactivities[section + "Count"] = ele.listings.length;
+                        rpactivities[section] = listings;
+                        rpactivities[section + "Count"] = ele.listings.length;
                     });
-                    result = $.extend(result, bhsactivities);
+                    result = $.extend(result, rpactivities);
                     api.setViewCache("leadContext", result);
                     //console.log(result);
 
@@ -423,7 +423,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
                             console.log(extraInfo);
                         }
 
-                        var leadhtml = UIManager.getTemplate({ path: "misc/", template: "bhslead", data: $.extend(result, { enableGTS: config.enableGTS, enableDripCampaign: config.enableDripCampaign }) });
+                        var leadhtml = UIManager.getTemplate({ path: "misc/", template: "realpluslead", data: $.extend(result, { enableGTS: config.enableGTS, enableDripCampaign: config.enableDripCampaign }) });
                         $("#dataLead").html(leadhtml).find(".tip").tooltip();
 
                         /* draw lead activity chart */

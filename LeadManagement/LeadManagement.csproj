@@ -499,8 +499,8 @@
     <Content Include="Includes\js\views\campaignmanagerview.js" />
     <Content Include="Includes\js\views\contactdetailview.js" />
     <Content Include="Includes\js\views\contactmanagerview.js" />
-    <Content Include="Includes\js\views\bhsmanagerview.js" />
-    <Content Include="Includes\js\views\bhsdetailview.js" />
+    <Content Include="Includes\js\views\realplusleadmanagerview.js" />
+    <Content Include="Includes\js\views\realplusleaddetailview.js" />
     <Content Include="Includes\js\views\dealdetailview.js" />
     <Content Include="Includes\js\views\dripmarketingmanagerview.js" />
     <Content Include="Includes\js\views\massemaildetailview.js" />
@@ -548,8 +548,8 @@
     <Content Include="Includes\templates\campaigndetail.txt" />
     <Content Include="Includes\templates\contactdetail.txt" />
     <Content Include="Includes\templates\campaignmanager.txt" />
-    <Content Include="Includes\templates\bhsmanager.txt" />
-    <Content Include="Includes\templates\bhsdetail.txt" />
+    <Content Include="Includes\templates\realplusleadmanager.txt" />
+    <Content Include="Includes\templates\realplusleaddetail.txt" />
     <Content Include="Includes\templates\dealdetail.txt" />
     <Content Include="Includes\templates\dripmarketingmanager.txt" />
     <Content Include="Includes\templates\massemaildetail.txt" />
@@ -563,8 +563,8 @@
     <Content Include="Includes\templates\master_ios.txt" />
     <Content Include="Includes\templates\misc\campaign.txt" />
     <Content Include="Includes\templates\misc\contact.txt" />
-    <Content Include="Includes\templates\misc\bhsportfolio.txt" />
-    <Content Include="Includes\templates\misc\bhslead.txt" />
+    <Content Include="Includes\templates\misc\realpluslistings.txt" />
+    <Content Include="Includes\templates\misc\realpluslead.txt" />
     <Content Include="Includes\templates\misc\deal.txt" />
     <Content Include="Includes\templates\misc\docs.txt" />
     <Content Include="Includes\templates\misc\extrainfo.txt" />
