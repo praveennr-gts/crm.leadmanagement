@@ -877,7 +877,7 @@ $backgroundcolor: #002c61;
 #statusDocs {
     .box-content { min-height: 120px; }
     .btn-status { padding: 4px 7px; }
-    #countDown { width: 150px; height: 150px; float: left; margin-right: 25px; }
+    #countDown { width: 150px; height: 150px; float: left; margin-right: 25px; margin-bottom: 10px; }
 }
 
 #statusSum { 
@@ -887,9 +887,9 @@ $backgroundcolor: #002c61;
     .label { text-transform: uppercase; }
 }
 
-$status-colors : (1: #E8EEF1, 2: #C6DBEF, 3: #9ECAE1, 4: #6BAED6, 5: #3182BD, 6: #A1D99B, 7: #3880aa, 8: #4da944);
+$status-colors : (1: #E8EEF1, 2: #C6DBEF, 3: #9ECAE1, 4: #6BAED6, 5: #5198CB, 6: #3182BD, 7: #3880aa, 8: #A1D99B, 9: #4da944);
 #colorLegend { 
-    float: left; list-style-type: none; margin-top: 10px; margin-bottom: 0; 
+    float: left; list-style-type: none; margin-bottom: 0; 
     li { margin-bottom: 1px; position: relative; font-weight: 600; font-size: 10px; }
     .palette { width: 10px; height: 10px; display: inline-block; margin-right: 5px; position: relative; top: 2px; 
         @each $status, $color in $status-colors {

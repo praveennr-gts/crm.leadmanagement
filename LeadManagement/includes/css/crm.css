@@ -1664,6 +1664,7 @@
   height: 150px;
   float: left;
   margin-right: 25px;
+  margin-bottom: 10px;
 }
 
 /* line 883, ../sass/crm.scss */
@@ -1692,7 +1693,6 @@
 #colorLegend {
   float: left;
   list-style-type: none;
-  margin-top: 10px;
   margin-bottom: 0;
 }
 /* line 893, ../sass/crm.scss */
@@ -1729,11 +1729,11 @@
 }
 /* line 896, ../sass/crm.scss */
 #colorLegend .palette.pal-5 {
-  background-color: #3182BD;
+  background-color: #5198CB;
 }
 /* line 896, ../sass/crm.scss */
 #colorLegend .palette.pal-6 {
-  background-color: #A1D99B;
+  background-color: #3182BD;
 }
 /* line 896, ../sass/crm.scss */
 #colorLegend .palette.pal-7 {
@@ -1741,6 +1741,10 @@
 }
 /* line 896, ../sass/crm.scss */
 #colorLegend .palette.pal-8 {
+  background-color: #A1D99B;
+}
+/* line 896, ../sass/crm.scss */
+#colorLegend .palette.pal-9 {
   background-color: #4da944;
 }
 /* line 901, ../sass/crm.scss */

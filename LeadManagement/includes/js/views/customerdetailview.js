@@ -6,7 +6,7 @@
             api.setViewCache("contactContext", null);
             api.setViewCache("leadContext", null);
             api.setViewCache("idLead", options.id);
-            api.setViewCache("colorArr", [{ Key: "Contract Signed", Value: "#E8EEF1" }, { Key: "Questionnaire Receipt", Value: "#C6DBEF" }, { Key: "Kick Off Call", Value: "#9ECAE1" }, { Key: "Beta Site Delivery", Value: "#6BAED6" }, { Key: "Soft Launch", Value: "#3182BD" }, { Key: "Launch", Value: "#A1D99B"}]);
+            api.setViewCache("colorArr", [{ Key: "Contract Signed", Value: "#E8EEF1" }, { Key: "Questionnaire Receipt", Value: "#C6DBEF" }, { Key: "Kick Off Call Scheduled", Value: "#9ECAE1" }, { Key: "Kick Off Call", Value: "#6BAED6" }, { Key: "Beta Site Deliverables Received", Value: "#5198CB" }, { Key: "Beta Site Delivery", Value: "#3182BD" }, { Key: "Soft Launch Deliverables Received", Value: "#3880aa" }, { Key: "Soft Launch", Value: "#A1D99B" }, { Key: "Launch", Value: "#4da944"}]);
 
 
             this.render(options);
@@ -150,7 +150,7 @@
                             if (ele == result[i].Duration) tooltipLookup[ele] = result[i].Status + " since " + result[i].Date;
                         }
                     });
-                    console.log(tooltipLookup);
+                    //console.log(tooltipLookup);
 
                     var colors = result.map(function (ele) {
                         for (var i = 0; i < colorArr.length; i++) {
@@ -159,7 +159,7 @@
                     });
                     //console.log(colors);
 
-                    $("#status").html('<ul id="statusSum"><li class="status-label">Current Status</li><li class="label label-green current-status">' + result[result.length - 1].Status + '</li><li class="status-label">Total Days</li><li class="label label-green total-days">' + total + '</li></ul>');
+                    $("#status").html('<ul id="statusSum"><li class="status-label">Current Status <span class="label label-green current-status">' + result[result.length - 1].Status + '</span></li><li class="status-label">Total Days <span class="label label-green total-days">' + total + '</span></li></ul>');
 
                     $("#countDown").sparkline(values, {
                         type: 'pie',

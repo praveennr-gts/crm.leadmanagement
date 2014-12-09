@@ -106,7 +106,7 @@
 </div>
 
 <div class="row">
-    <div class="col-md-5" id="statusDocs">
+    <div class="col-md-6" id="statusDocs">
         <div class="box">
             <div class="box-header">
                 <span class="title">Launch Status</span>
@@ -120,16 +120,19 @@
                 <ul id="colorLegend">
                     <li><span class="palette pal-1"></span>Contract Signed</li>
                     <li><span class="palette pal-2"></span>Questionnaire Receipt</li>
-                    <li><span class="palette pal-3"></span>Kick Off Call</li>
-                    <li><span class="palette pal-4"></span>Beta Site Delivery</li>
-                    <li><span class="palette pal-5"></span>Soft Launch</li>
-                    <li><span class="palette pal-6"></span>Launch</li>
+					<li><span class="palette pal-3"></span>Kick Off Call Scheduled</li>
+                    <li><span class="palette pal-4"></span>Kick Off Call</li>
+					<li><span class="palette pal-5"></span>Beta Site Deliverables Received</li>
+                    <li><span class="palette pal-6"></span>Beta Site Delivery</li>
+					<li><span class="palette pal-7"></span>Soft Launch Deliverables Received</li>
+                    <li><span class="palette pal-8"></span>Soft Launch</li>
+                    <li><span class="palette pal-9"></span>Launch</li>
                 </ul>
             </div>
         </div>
     </div>
 
-    <div class="col-md-7" id="Docs"></div>
+    <div class="col-md-6" id="Docs"></div>
 </div>
 
 <div id="dataLead"></div><!--end container-->
