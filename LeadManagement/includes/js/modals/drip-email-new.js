@@ -42,15 +42,18 @@
 
         this.showWizard = function (options, spinnerTarget, spinnerEle) {
             if (wizard) {
-                wizardContext.selectedListings = options ? options.selectedListings : null;
-                wizard.childcontacts = wizardContext.childcontacts;
-                wizard.recipientType = wizardContext.recipientType;
-                wizard.recipient = wizardContext.recipient;
-                //console.log(wizard);
-                wizard.show();
-                wizard.setCard(getActiveCardIndex());
+                if (wizard != {}) {
+                    wizardContext.selectedListings = options ? options.selectedListings : null;
+                    wizard.childcontacts = wizardContext.childcontacts;
+                    wizard.recipientType = wizardContext.recipientType;
+                    wizard.recipient = wizardContext.recipient;
+                    //console.log(wizard);
+                    wizard.show();
+                    wizard.setCard(getActiveCardIndex());
+                }
             }
             else { //first time initializing wizard
+                wizard = {}; //prevent user double-click 
                 api.getWizardContext({ "mode": 0, type: wizardDefaults.type }, function (result) {
                     if (result.Status) {
                         wizardContext = {};
@@ -399,7 +402,7 @@
             });
 
             wizardModal.cards["type"].on("selected", function (card) {
-                if (card.el.find(".contacts .tag").length ) {
+                if (card.el.find(".contacts .tag").length) {
                     $(".wizard-modal-footer").find(".wizard-next").removeClass("disabled");
                 } else {
                     $(".wizard-modal-footer").find(".wizard-next").addClass("disabled");

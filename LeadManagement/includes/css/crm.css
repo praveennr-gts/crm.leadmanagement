@@ -425,6 +425,7 @@
 /* line 337, ../sass/crm.scss */
 #latestMessages .news-text, #upcomingEvents .news-text, #pastdueEvents .news-text {
   margin-top: 3px;
+  overflow-wrap: break-word;
 }
 /* line 338, ../sass/crm.scss */
 #latestMessages .news-list, #upcomingEvents .news-list, #pastdueEvents .news-list {

@@ -334,7 +334,7 @@ $backgroundcolor: #002c61;
         margin-left: 1px; 
         margin-right: 35px; 
     }
-    .news-text { margin-top: 3px; }
+    .news-text { margin-top: 3px; overflow-wrap: break-word; }
     .news-list { 
         margin-top: 12px; 
         color: #949494; 
