@@ -13,10 +13,10 @@
 		.range([chartDefaults.marginTop , height - chartDefaults.marginTop / 2]);
 
 	var data = chartDefaults.rawData;
-	data.unshift({"Day": 0, "Title": "START", "Activity": "", "Completed": (JSON.parse(chartDefaults.rawData[0].Completed)) ? "true" : "false"});
-	data.push({"Day": data[data.length - 1].Day + 1, "Title": "", "Activity": "", "Completed": "false"});
+	data.unshift({"DelayInDays": 0, "Title": "START", "Activity": "", "Completed": (JSON.parse(chartDefaults.rawData[0].Completed)) ? "true" : "false"});
+	data.push({"DelayInDays": data[data.length - 1].DelayInDays + 1, "Title": "", "Activity": "", "Completed": "false"});
 	//console.log(data);
-	x.domain([0, d3.max(data, function(d) { return d.Day; })]);
+	x.domain([0, d3.max(data, function(d) { return d.DelayInDays; })]);
 
 	this.drawChart = function () {
 		var svg = container.append("svg").attr("width", width).attr("height", height);
@@ -41,7 +41,7 @@
 		    .attr("y1", chartDefaults.marginTop)
 		    .attr("x2", 0)
 		    .attr("y2", function(d, i) {
-		    	return x(d.Day);
+		    	return x(d.DelayInDays);
 		    })
 		    .attr("stroke", function(d, i) { 
 		    	var completed = JSON.parse(d.Completed);
@@ -57,7 +57,7 @@
 			.data(data)
 		    .enter().append("circle")
 		 	.attr("cx", 0)
-		 	.attr("cy", function(d) { return x(d.Day); })
+		 	.attr("cy", function(d) { return x(d.DelayInDays); })
 		 	.attr("r", 10)
 		 	.attr("stroke-width", 4)
 		 	.attr("stroke", function(d, i) {
@@ -116,9 +116,9 @@
 		    .enter().append("g")
 		    .attr("transform", function(d, i) {
 		    	if (i == 0) return "translate(-50, " + (chartDefaults.marginTop - 75) +")";
-		    	else if (i == data.length - 1) return "translate(-50, " + (x(d.Day) + 25) + ")";
-		    	else if (i % 2 == 0) return "translate(45, " + (x(d.Day) - 30) + ")";
-		    	else return "translate(-195, " + (x(d.Day) - 30) + ")";
+		    	else if (i == data.length - 1) return "translate(-50, " + (x(d.DelayInDays) + 25) + ")";
+		    	else if (i % 2 == 0) return "translate(45, " + (x(d.DelayInDays) - 30) + ")";
+		    	else return "translate(-195, " + (x(d.DelayInDays) - 30) + ")";
 		    })
 		    .attr("class", function(d, i) {
 		    	if (i == 0 || i == data.length - 1) return "";
@@ -176,17 +176,31 @@
 			})
 		    .attr("dy", "0.71em")
 		    .text(function(d, i) {
-		    	if (i == 0 || i == data.length - 1) return d.Title;
-		    	else return d.Title + " - " + d.Activity;
+                return d.Title;
 		    })
 		    .style("fill", function(d, i) {
 				return "#eee";
 		    })
-		    .style("font-size", function(d, i) { 
-		    	if (i == 0 || i == data.length - 1) return "13px"; 
-		    	else return "12px";
+		    .style("font-size", "13px")
+		    .style("font-weight", "bold");
+
+        subGroup.append("text")
+			.attr("x", function(d, i) {
+				if (i == 0 || i == data.length - 1) return 27;
+				else return 10;
+			})
+			.attr("y", function(d, i) {
+				if (i == 0 || i == data.length - 1) return 40;
+				else return 33;
+			})
+		    .attr("dy", "0.71em")
+		    .text(function(d, i) {
+                return d.Activity;
 		    })
-		    .style("font-weight", "bold")
+		    .style("fill", function(d, i) {
+				return "#eee";
+		    })
+		    .style("font-size", "12px")
 		    .call(wrap);
 
 		subGroup.append("polygon")

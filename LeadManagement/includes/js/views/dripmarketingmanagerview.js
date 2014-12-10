@@ -127,20 +127,15 @@
             "click .delete": "inactivateMassEmailCampaign"
         },
 
-        navigateToDetail: function (e) {
-            var id = $(e.currentTarget).closest("button").data("id");
-            UIManager.navigateTo("DripMarketingDetail", { id: id });
-        },
+//        navigateToDetail: function (e) {
+//            var id = $(e.currentTarget).closest("button").data("id");
+//            UIManager.navigateTo("DripMarketingDetail", { id: id });
+//        },
 
-        displayWorkflow: function () {
+        displayWorkflow: function (e) {
             // Initialize new window before ajax in order to fix the bug "window.open(...) is null" in firefox
-//            var workflowWindow = window.open('', 'WorkflowChart', "width=550, height=750, scrollbars=yes");
-//            var template = UIManager.getTemplate({ template: "misc/workflowchart" });
-//            workflowWindow.document.write(template);
-
-            //            api.previewTemplate({ "body": api.getViewCache("ckeditor").getData() }, function (result) {               
-            //                workflowWindow.document.body.innerHTML = result;
-            //            });
+            var id = $(e.currentTarget).closest("button").data("id");
+            window.open('/ViewDripMarketingWorkflow.aspx?idcampaign=' + id, 'WorkflowChart', "width=550, height=750, scrollbars=yes");
         },
 
         inactivateDripMarketingCampaign: function (e) {

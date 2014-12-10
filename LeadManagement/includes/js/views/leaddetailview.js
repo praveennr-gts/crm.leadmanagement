@@ -79,9 +79,10 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
             "click .edit-event": "editEvent",
             "click #btn_edit_contact, .toContactDetail": "editContact",
             "click #btn_add_contact": "addContact",
-            "click #btn_addDeal": "addDeal"
-
+            "click #btn_addDeal": "addDeal",
+            "click .btn_detailDripMarketingCampaign": "displayWorkflow"
         },
+
         addDripCampaign: function () {
 
             var loadLeadData = $.proxy(this.loadLeadData, this);
@@ -651,6 +652,12 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
         addDeal: function () {
             //let's add lead - no need to load all the leads
             dealManager.addDeal({ idlead: api.getViewCache("idLead"), leadName: api.getViewCache("leadContext").Name });
+        },
+
+        displayWorkflow: function (e) {
+            // Initialize new window before ajax in order to fix the bug "window.open(...) is null" in firefox
+            var id = $(e.currentTarget).closest("a").data("id");
+            window.open('/ViewDripMarketingWorkflow.aspx?idcampaign=' + id, 'WorkflowChart', "width=550, height=750, scrollbars=yes");
         }
 
     });

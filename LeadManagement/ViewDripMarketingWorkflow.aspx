@@ -29,7 +29,8 @@ svg {
 
 <script>
     var data = JSON.parse('<%=workflowdata %>');
-    //DelayInDays
+    console.log(data);
+
 /*        [{ "Day": 1, "Title": "Day 1", "Activity": "Drip Email : Template Greeting New Lead", "Completed": "true" }, { "Day": 2, "Title": "Day 2", "Activity": "Drip Email : Template Featured Listings", "Completed": "true" }, { "Day": 4, "Title": "Day 4", "Activity": "Follow-up : Call New Lead", "Completed": "false" }, { "Day": 7, "Title": "Day 7", "Activity": "Sign Contract", "Completed": "false" }, { "Day": 10, "Title": "Day 10", "Activity": "Close Deal", "Completed": "false"}];*/
 
     if (!workFlow) {
