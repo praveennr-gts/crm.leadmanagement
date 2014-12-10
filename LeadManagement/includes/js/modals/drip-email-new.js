@@ -43,11 +43,11 @@
         this.showWizard = function (options, spinnerTarget, spinnerEle) {
             if (wizard) {
                 if (wizard != {}) {
-                    wizardContext.selectedListings = options ? options.selectedListings : null;
+                    wizard.selectedListings = options ? options.selectedListings : null;
                     wizard.childcontacts = wizardContext.childcontacts;
                     wizard.recipientType = wizardContext.recipientType;
                     wizard.recipient = wizardContext.recipient;
-                    //console.log(wizard);
+                    console.log(wizard);
                     wizard.show();
                     wizard.setCard(getActiveCardIndex());
                 }
@@ -67,7 +67,6 @@
                         //console.log(wizardContext);
 
                         wizard = initDripEmailWizard(options ? options.callback : null);
-                        //console.log(wizard);
                         wizard.el.find(".modal-dialog").addClass("dripemail");
                         wizard.show();
                         wizard.setCard(getActiveCardIndex());
