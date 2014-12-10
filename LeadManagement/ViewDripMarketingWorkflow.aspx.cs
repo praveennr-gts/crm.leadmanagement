@@ -11,7 +11,7 @@ namespace Gabriels.CRM.LeadManagement
 
         protected void Page_Load(object sender, EventArgs e)
         {
-            List<WorkflowTask> tasks = CampaignController.GetDripMarketingWorkflowTasks(Convert.ToInt32(Request["id"]));
+            List<WorkflowTask> tasks = CampaignController.GetDripMarketingCampaignById(Convert.ToInt32(Request["idcampaign"]));
             workflowdata = LeadManagementHelper.Serialize(tasks.ToArray());
         }
     }

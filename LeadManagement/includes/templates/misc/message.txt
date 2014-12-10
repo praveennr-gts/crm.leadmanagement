@@ -9,7 +9,7 @@
         </div>
         {{#Title}}
         <div class="news-list">
-            <span class="label label-blue">Listing</span><a href="javascript:void(0)" data-url="{{SEOUrl}}" class="listing-title">{{Title}}</a>
+            <span class="label label-blue">{{LeadAggregationSource}}</span><a href="javascript:void(0)" data-url="{{SEOUrl}}" class="listing-title">{{Title}}</a>
         </div>
         {{/Title}}
     </div>
@@ -30,7 +30,7 @@
         </div>
 		{{#Title}}
         <div class="news-list">
-            <span class="label label-default">Listing</span><a href="javascript:void(0)" data-url="{{SEOUrl}}" class="listing-title">{{Title}}</a>
+            <span class="label label-default">{{LeadAggregationSource}}</span><a href="javascript:void(0)" data-url="{{SEOUrl}}" class="listing-title">{{Title}}</a>
         </div>
 		{{/Title}}
     </div>
