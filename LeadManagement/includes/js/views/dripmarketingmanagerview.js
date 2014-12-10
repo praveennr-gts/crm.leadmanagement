@@ -43,12 +43,12 @@
                     { "data": "DateCreated", "width": "120px" },
                     { "data": "StartDate", "width": "100px" },
                     { "data": null },
-                    { "data": "Id", "width": "100px" }
+                    { "data": "Id", "width": "120px" }
 
                 ],
                 "columnDefs": [
                     { "orderable": false, "targets": [2, 3] },
-                    { "className": "center", "targets": [2, 3] }
+                    { "className": "center", "targets": [2, 3, 4] }
 
                 ],
                 "rowCallback": function (nRow, aData) {
@@ -95,11 +95,11 @@
                    { "data": "Name" },
                    { "data": "StartDate", "width": "100px" },
                    { "data": null },
-                   { "data": "Id", "width": "100px" }
+                   { "data": "Id", "width": "120px" }
                 ],
                 "columnDefs": [
                     { "orderable": false, "targets": [2] },
-                    { "className": "center", "targets": [2] }
+                    { "className": "center", "targets": [2, 3] }
 
                 ],
                 "rowCallback": function (nRow, aData) {
@@ -122,7 +122,8 @@
         },
 
         events: {
-            "click .btn-massemail-detail": "navigateToDetail",
+            //"click .btn-massemail-detail": "navigateToDetail",
+            "click .btn-massemail-detail": "displayWorkflow",
             "click .delete": "inactivateMassEmailCampaign"
         },
 
@@ -130,6 +131,18 @@
             var id = $(e.currentTarget).closest("button").data("id");
             UIManager.navigateTo("DripMarketingDetail", { id: id });
         },
+
+        displayWorkflow: function () {
+            // Initialize new window before ajax in order to fix the bug "window.open(...) is null" in firefox
+//            var workflowWindow = window.open('', 'WorkflowChart', "width=550, height=750, scrollbars=yes");
+//            var template = UIManager.getTemplate({ template: "misc/workflowchart" });
+//            workflowWindow.document.write(template);
+
+            //            api.previewTemplate({ "body": api.getViewCache("ckeditor").getData() }, function (result) {               
+            //                workflowWindow.document.body.innerHTML = result;
+            //            });
+        },
+
         inactivateDripMarketingCampaign: function (e) {
             var id = $(e.currentTarget).closest("button").data("id");
             var params = $.extend({}, { idcampaign: id, status: false, campaigntype: CampaignTypeEnum.DRIPMARKETING });
