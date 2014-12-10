@@ -112,7 +112,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
                         console.log(params);
                         api.addDripMarketingCampaign(params, function (result) {
                             if (result.Status) {
-                                oButton.parent().html("<label><span class='label label-red'>Active</span></label>");
+                                oButton.parent().html('<button type="button" class="btn btn-gray" disabled="disabled">In Progress</button>');
                                 loadLeadData();
                             }
                         });

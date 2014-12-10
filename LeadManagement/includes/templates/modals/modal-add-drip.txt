@@ -22,7 +22,9 @@
                                 {{^Active}}
 									<button type="button" class="btn btn-green btn-dripmarketing" >Activate Drip Marketing Campaign</button>
                                 {{/Active}}
-                                {{#Active}} <label><span class="label label-red">Active</span></label>{{/Active}}
+                                {{#Active}}
+									<button type="button" class="btn btn-gray" disabled="disabled">In Progress</button>
+								{{/Active}}
                             </div>
 
                         </div>
