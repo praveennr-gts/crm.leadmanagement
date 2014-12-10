@@ -23,10 +23,11 @@
         var name = "modal-filter-listings";
 
         this.remove = function (filterkey, callback) {
-
             delete selectedFilters[filterkey];
-            var result = $.extend({}, wizardDefaults, selectedFilters);
-            if (filterkey == "location") selectedLocations = [];
+            if (filterkey == "location") {
+                selectedLocations = [];
+            }
+            selectedFilters.location = JSON.stringify(selectedLocations);
             callback(selectedFilters);
         };
 
@@ -41,7 +42,6 @@
                         modalComplete(formData, false);
                         selectedFilters = $.extend({}, wizardDefaults, selectedFilters, formData);
                         selectedFilters.location = JSON.stringify(selectedLocations);
-                        //console.log(selectedFilters.location);
                         callback(selectedFilters);
                     });
                 modal.modal("show");
@@ -107,7 +107,6 @@
                     modalComplete(formData, false);
                     $.extend(selectedFilters, formData);
                     selectedFilters.location = JSON.stringify(selectedLocations);
-                    console.log(selectedFilters.location);
                     callback(selectedFilters);
                 }, true);
 
@@ -136,7 +135,7 @@
             } else {
                 selectedLocations = wizardDefaults["location"] ? wizardDefaults["location"] : [];
             }
-            
+
 
             $.each(selectedLocations, function (ind, loc) {
                 //console.log(loc.split("|")[0]);

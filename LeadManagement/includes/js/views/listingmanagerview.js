@@ -130,7 +130,7 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
                 "dom": "<\"table-header\"fl>t<\"table-footer\"ip>",
                 "ajax": function (data, callback) {
                     var filters = $("#filters").data("filters");
-                    console.log(filters);
+                    //console.log(filters);
                     api.getListings(filters, function (result) {
                         loadCallback(result, callback);
                     });
@@ -194,7 +194,7 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
         },
 
         filterCallback: function (selectedFilters) {
-            //console.log(selectedFilters);
+            console.log(selectedFilters);
             var formDataFilters = {};
             var displayFilters = {};
 
@@ -206,13 +206,15 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
 
                 var arrKeyValues = [];
                 var arrKeyNames = [];
+                
                 if (key == "location") {
                     try {
                         selectedFilters["location"] = JSON.parse(selectedFilters["location"]);
                     } catch (ex) {
-                        selectedFilters["location"] = [];
+                       selectedFilters["location"] = [];
                     }
                 }
+                
                 if (typeof selectedFilters[key] == "object") {
                     //for multiselect 
                     $.each(selectedFilters[key], function (ind, o) {
@@ -237,6 +239,7 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
             $("#filters").data("filters", formDataFilters); //preserve in span
             $("#filters").data("selectedfilters", selectedFilters);
             $("#filters").data("displayfilters", displayFilters);
+            console.log(displayFilters);
             $("#filters").html("");
 
             $("#saveCampaignFilters").html("");
@@ -279,6 +282,7 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
 
         removeFilter: function (e) {
             var filterkey = $(e.currentTarget).closest(".filter").data("filter");
+            console.log("filterkey-" + filterkey);
             this.filter.remove(filterkey, this.filterCallback);
         },
         showFilteredAgents: function () {
