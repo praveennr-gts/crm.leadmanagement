@@ -43,6 +43,7 @@ namespace Gabriels.CRM.LeadManagement
         public DripMarketingCampaign[] DripMarketingCampaigns { get; set; }
         public CalendarEvent[] CalendarEvents { get; set; }
         public string LeadTypeName { get; set; }
+        public string LeadRoutingVerificationCode { get; set; }
 
         public new bool Valid
         {
@@ -63,6 +64,7 @@ namespace Gabriels.CRM.LeadManagement
                 LeadTypeName = "";
                 LeadStatusName = (Record.Table.Columns.Contains("LeadStatusName")) ? Convert.ToString(Record["LeadStatusName"]) : "";
                 LastActive = (Record.Table.Columns.Contains("LastActive")) ? Convert.ToString(Record["LastActive"]) : "";
+                LeadRoutingVerificationCode = (Record.Table.Columns.Contains("LeadRoutingVerificationCode")) ? Convert.ToString(Record["LeadRoutingVerificationCode"]) : "";
                 if (!string.IsNullOrEmpty(LastActive))
                 {
                     LastActive = Convert.ToString(Convert.ToDateTime(Record["LastActive"]).ToShortDateString());

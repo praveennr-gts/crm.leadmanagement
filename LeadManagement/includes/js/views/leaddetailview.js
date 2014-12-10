@@ -48,7 +48,6 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
             //if (options.UserDetail.UserType == "Agent") $("#btn_delete").hide();
             UIManager.formatView(this);
             this.loadLeadData();
-
             $("body").on("click", ".arrow", function () {
                 if ($(this).hasClass("arrow-down")) {
                     $(this).removeClass("arrow-down").addClass("arrow-up");
@@ -58,6 +57,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
                     $("#extraInfo").hide();
                 }
             });
+
         },
 
 
@@ -440,7 +440,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
                         console.log(extraInfo);
                     }
 
-                    var leadhtml = UIManager.getTemplate({ path: "misc/", template: "lead", data: $.extend(result, { enableGTS: config.enableGTS , enableDripCampaign: config.enableDripCampaign }) });
+                    var leadhtml = UIManager.getTemplate({ path: "misc/", template: "lead", data: $.extend(result, { enableGTS: config.enableGTS, enableDripCampaign: config.enableDripCampaign }) });
                     $("#dataLead").html(leadhtml).find(".tip").tooltip();
 
                     /* draw lead activity chart */
@@ -479,6 +479,17 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
                 }
                 else {
                     $("#dataLead").html("Invalid Lead");
+                }
+                var verificationcode = api.getViewCache("leadContext")["LeadRoutingVerificationCode"];
+                console.log(verificationcode);
+                if (verificationcode != "") {
+                    var modal = UIManager.loadModal('modal-lead-alert', {}, {}, function (formData, modalComplete) {
+                        api.AcknowledgeLeadRouting({ IdLead: api.getViewCache("idLead"), VerificationCode: verificationcode },
+                        function (result) {
+                            modalComplete(result);
+                        });
+                    });
+                    modal.modal("show");
                 }
 
             });
