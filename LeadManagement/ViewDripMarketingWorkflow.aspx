@@ -4,9 +4,9 @@
 <html>
 <head>
 <meta charset="utf-8">
-<script src="jquery-1.11.0.min.js"></script>
+<script src="//ajax.googleapis.com/ajax/libs/jquery/1.11.1/jquery.min.js"></script>
 <script src="http://d3js.org/d3.v3.min.js"></script>
-<script src="/includes/js/work-flow.js"></script>
+<script src="/includes/js/modals/work-flow.js"></script>
 <style>
 svg {
   font-family: Arial, sans-serif;
