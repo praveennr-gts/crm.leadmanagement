@@ -348,7 +348,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
                     var modal = UIManager.loadModal(
                         "modal-lead-routing",
                         { "RoutingMode": 0 },
-                        { Agents: agents },
+                        $.extend({ }, { Agents: agents }, data),
                         function (formData, modalComplete) {
                             var arrAgentNames = $('#routingAgents > span').map(function (i, el) {
                                 return $(el).data("id");
