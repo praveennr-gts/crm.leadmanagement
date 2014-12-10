@@ -1,7 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using Gabriels.CRM.LeadManagement;
-
 
 namespace Gabriels.CRM.LeadManagement
 {

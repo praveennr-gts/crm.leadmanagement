@@ -1,4 +1,4 @@
-﻿<%@ Page Language="C#" AutoEventWireup="true" CodeBehind="ViewDripMarketingWorkflow.aspx.cs" Inherits="LeadManagement.ViewDripMarketingWorkflow" %>
+﻿<%@ Page Language="C#" AutoEventWireup="true" CodeBehind="ViewDripMarketingWorkflow.aspx.cs" Inherits="Gabriels.CRM.LeadManagement.ViewDripMarketingWorkflow" %>
 
 <!DOCTYPE html>
 <html>

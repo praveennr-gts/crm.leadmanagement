@@ -13,8 +13,8 @@
 		.range([chartDefaults.marginTop , height - chartDefaults.marginTop / 2]);
 
 	var data = chartDefaults.rawData;
-	data.unshift({"DelayInDays": 0, "Title": "START", "Activity": "", "Completed": (JSON.parse(chartDefaults.rawData[0].Completed)) ? "true" : "false"});
-	data.push({"DelayInDays": data[data.length - 1].DelayInDays + 1, "Title": "", "Activity": "", "Completed": "false"});
+	data.unshift({"DelayInDays": 0, "Title": "START", "Description": "", "Completed": (JSON.parse(chartDefaults.rawData[0].Completed)) ? "true" : "false"});
+	data.push({"DelayInDays": data[data.length - 1].DelayInDays + 1, "Title": "", "Description": "", "Completed": "false"});
 	//console.log(data);
 	x.domain([0, d3.max(data, function(d) { return d.DelayInDays; })]);
 
@@ -195,7 +195,7 @@
 			})
 		    .attr("dy", "0.71em")
 		    .text(function(d, i) {
-                return d.Activity;
+                return d.Description;
 		    })
 		    .style("fill", function(d, i) {
 				return "#eee";
