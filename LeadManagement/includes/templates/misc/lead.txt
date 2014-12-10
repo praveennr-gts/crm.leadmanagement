@@ -162,8 +162,10 @@
                     <tr>
                         <th><div>Date</div></th>                                           
                         <th><div>Title</div></th>
+						{{^isMobile}}
                         <th><div>Description</div></th>
                         <th><div>Status</div></th>
+						{{/isMobile}}
 						<th width="50"><div>Action</div></th>
                     </tr>
                 </thead>
@@ -172,8 +174,10 @@
                     <tr class="datarow" data-id="{{IdCalendarEvent}}">
                         <td><div>{{StartDate}}</div></td>                                           
                         <td><div>{{Title}}</div></td>
+						{{^isMobile}}
 						<td><div>{{Description}}</div></td>
                         <td><div>{{#displayEventStatus}}{{IdEventStatus}}{{/displayEventStatus}}</div></td>
+						{{/isMobile}}
 						<td><div><button class="tip btn btn-blue edit-event" data-original-title="Edit Event"><i class="icon-edit"></i></button></div></td>
                     </tr>
                     {{/CalendarEvents}}
