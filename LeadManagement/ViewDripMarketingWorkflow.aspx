@@ -28,7 +28,9 @@ svg {
 <div id="workFlow" style="width: 550px; height: 750px;"></div>
 
 <script>
-    var data = [{ "Day": 1, "Title": "Day 1", "Activity": "Drip Email : Template Greeting New Lead", "Completed": "true" }, { "Day": 2, "Title": "Day 2", "Activity": "Drip Email : Template Featured Listings", "Completed": "true" }, { "Day": 4, "Title": "Day 4", "Activity": "Follow-up : Call New Lead", "Completed": "false" }, { "Day": 7, "Title": "Day 7", "Activity": "Sign Contract", "Completed": "false" }, { "Day": 10, "Title": "Day 10", "Activity": "Close Deal", "Completed": "false"}];
+    var data = JSON.parse('<%=workflowdata %>');
+    //DelayInDays
+/*        [{ "Day": 1, "Title": "Day 1", "Activity": "Drip Email : Template Greeting New Lead", "Completed": "true" }, { "Day": 2, "Title": "Day 2", "Activity": "Drip Email : Template Featured Listings", "Completed": "true" }, { "Day": 4, "Title": "Day 4", "Activity": "Follow-up : Call New Lead", "Completed": "false" }, { "Day": 7, "Title": "Day 7", "Activity": "Sign Contract", "Completed": "false" }, { "Day": 10, "Title": "Day 10", "Activity": "Close Deal", "Completed": "false"}];*/
 
     if (!workFlow) {
         var workFlow = new WorkFlow({ selector: "#workFlow", rawData: data });

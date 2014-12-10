@@ -706,5 +706,36 @@ namespace Gabriels.CRM.LeadManagement
         
         #endregion
 
+        #region workflowtasks
+
+        public static List<WorkflowTask> GetDripMarketingWorkflowTasks(int IdDripMarketingWorkflow)
+        {
+            List<WorkflowTask> tasks = new List<WorkflowTask>();
+            SqlParameter[] parameters = new SqlParameter[]
+                                            {
+                                               
+                                                new SqlParameter("@IdDripMarketingWorkflow", IdDripMarketingWorkflow), 
+                                            };
+            try
+            {
+                DataSet workflowtasks = DbHelperSQL.RunProcedure("usp_CRM_GetDripMarketingWorkflowTasks", parameters, "tasks");
+
+                if (workflowtasks != null)
+                {
+                    tasks.AddRange(from DataRow record in workflowtasks.Tables[0].Rows select new WorkflowTask(record));
+                }
+
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("CRM Getting DripMarketingWorkflowTasks  Details for {0} Error ", IdDripMarketingWorkflow), ex));
+            }
+
+            return tasks;
+        }
+        #endregion
+
     }
+
+    
 }

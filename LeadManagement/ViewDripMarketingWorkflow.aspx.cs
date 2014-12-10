@@ -1,17 +1,18 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Web;
-using System.Web.UI;
-using System.Web.UI.WebControls;
+using Gabriels.CRM.LeadManagement;
 
-namespace LeadManagement
+
+namespace Gabriels.CRM.LeadManagement
 {
-    public partial class ViewDripMarketingWorkflow : System.Web.UI.Page
+    public class ViewDripMarketingWorkflow : BasePage
     {
+        public string workflowdata { get; set; }
+
         protected void Page_Load(object sender, EventArgs e)
         {
-
+            List<WorkflowTask> tasks = CampaignController.GetDripMarketingWorkflowTasks(Convert.ToInt32(Request["id"]));
+            workflowdata = LeadManagementHelper.Serialize(tasks.ToArray());
         }
     }
 }

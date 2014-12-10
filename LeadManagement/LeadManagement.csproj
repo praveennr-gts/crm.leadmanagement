@@ -618,6 +618,7 @@
     <Content Include="Includes\templates\templatedetail.txt" />
     <Content Include="Includes\templates\templatemanager.txt" />
     <Content Include="NotificationConfirmations.aspx" />
+    <Content Include="ViewDripMarketingWorkflow.aspx" />
     <Content Include="Web.config">
       <SubType>Designer</SubType>
     </Content>
@@ -775,6 +776,10 @@
     </Compile>
     <Compile Include="Utilities\AuthenticationManager.cs" />
     <Compile Include="Utilities\LeadManagementHelper.cs" />
+    <Compile Include="ViewDripMarketingWorkflow.aspx.cs">
+      <DependentUpon>ViewDripMarketingWorkflow.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />

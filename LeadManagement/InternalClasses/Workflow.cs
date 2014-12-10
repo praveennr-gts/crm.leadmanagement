@@ -56,4 +56,35 @@ namespace Gabriels.CRM.LeadManagement
         
         #endregion
     }
+
+    public class WorkflowTask
+    {
+        public int IdDripMarketingWorkflowTask { get; set; }
+        public int IdDripMarketingWorkflow { get; set; }
+        public int Sequence { get; set; }
+        public int TaskType { get; set; }
+        public int DelayInDays { get; set; }
+        public int Email_IdEmailTemplate { get; set; }
+        public string CalendarEvent_Title { get; set; }
+        public string CalendarEvent_Description { get; set; }
+        public string Title { get; set; }
+        public string Description { get; set; }
+        public string Completed { get; set; }
+
+        public WorkflowTask(DataRow Record)
+        {
+            IdDripMarketingWorkflowTask = (Record.Table.Columns.Contains("IdDripMarketingWorkflowTask")) ? Convert.ToInt32(Record["IdDripMarketingWorkflowTask"]) : 0;
+            IdDripMarketingWorkflow = (Record.Table.Columns.Contains("IdDripMarketingWorkflow")) ? Convert.ToInt32(Record["IdDripMarketingWorkflow"]) : 0;
+            Sequence = (Record.Table.Columns.Contains("Sequence")) ? Convert.ToInt32(Record["Sequence"]) : 0;
+            Email_IdEmailTemplate = (Record.Table.Columns.Contains("Email_IdEmailTemplate")) ? Convert.ToInt32(Record["Email_IdEmailTemplate"]) : 0;
+            TaskType = (Record.Table.Columns.Contains("TaskType")) ? Convert.ToInt32(Record["TaskType"]) : 0;
+            DelayInDays = (Record.Table.Columns.Contains("DelayInDays")) ? Convert.ToInt32(Record["DelayInDays"]) : 0;
+            CalendarEvent_Title = (Record.Table.Columns.Contains("CalendarEvent_Title")) ? Convert.ToString(Record["CalendarEvent_Title"]) : "";
+            CalendarEvent_Description = (Record.Table.Columns.Contains("CalendarEvent_Description")) ? Convert.ToString(Record["CalendarEvent_Description"]) : "";
+            Title = (Record.Table.Columns.Contains("Title")) ? Convert.ToString(Record["Title"]) : "";
+            Description = (Record.Table.Columns.Contains("Description")) ? Convert.ToString(Record["Description"]) : "";
+            Completed = (Record.Table.Columns.Contains("Completed")) ? (Convert.ToString(Record["Completed"])=="Y"?"true":"false" ): "";
+        }
+
+    }
 }
