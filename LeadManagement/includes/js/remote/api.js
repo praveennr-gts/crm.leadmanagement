@@ -456,15 +456,16 @@ define(['config'], function (config) {
             $.ajax({
                 async: false,
                 //url: "http://rpred1.airpear.net/RealPlusPro/listingActivity/customerCounts?agentID=8121",
-                url: "http://rpred1.airpear.net/RealPlusPro/listingActivity/customerCounts?agentID=4271",
+                //url: "http://rpred1.airpear.net/RealPlusPro/listingActivity/customerCounts?agentID=4271",
+                url:host + "includes/data/realplusdata.txt",
                 type: "GET",
-                dataType: "jsonp",
+                dataType: "json",
                 cache: false,
             }).success(function (result) {
                 api.setViewCache("realpluscustomercounts", result);
                 callback(result);
             }).error(function (err) {
-                
+                console.log(err);
             });
         }
     };
