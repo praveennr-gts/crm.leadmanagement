@@ -298,6 +298,12 @@ namespace LeadManagement.Includes.ajax
                                 AgentInfo agentInfo =
                                           LeadManagementHelper.AgentLookupById(curLoginUser.Agents, ActionParameters.GetString("idagent"));
                                 lead.ContactListings = LeadController.GetContactListings(lead.IdLead, curLoginUser.Website).ToArray();
+                                if(lead.IsRegistered)
+                                {
+                                    lead.SavedListings =
+                                     LeadController.GetSavedEntries(EntryType.Listing, lead.IdUser, curLoginUser.Website)
+                                         .ToArray(); 
+                                }
                                 SendNotificationEmail(lead, agentInfo, comments, curLoginUser.Name);
 
                             }
@@ -499,10 +505,14 @@ namespace LeadManagement.Includes.ajax
                                                             {"LeadPhone", Lead.Phone},
                                                             {"LeadEmail", Lead.Email},
                                                             {"Comments", Comments },
-                                                            {"ContactListings", Lead.ContactListings}
+                                                            {"ContactListings", Lead.ContactListings},
+                                                            {"SavedListings", Lead.SavedListings}
                                                         };
 
+            if(Lead.IdUser > 0)
+            {
 
+            }
             //0 For Reassign, 1/2 for Sign Up/Register, 3 for Support
             Template dbtemplate = curLoginUser.GetNotificationTemplate(0);
             string message =
