@@ -61,6 +61,12 @@
                     </a>
                     <span class="triangle-button blue"><i class="icon-plus-sign"></i></span>
                 </div>
+				<div class="col-sm-3 action-nav-button">
+                    <a href="javascript:void(0);" id="btn_printShowing">                      
+                        <span>Print Showing List</span>
+                    </a>
+                    <span class="triangle-button green"><i class="icon-print"></i></span>
+                </div>
             </div>
         </div>
     </div>

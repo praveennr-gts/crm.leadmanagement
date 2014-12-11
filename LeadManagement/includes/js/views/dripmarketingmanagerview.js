@@ -133,7 +133,6 @@
 //        },
 
         displayWorkflow: function (e) {
-            // Initialize new window before ajax in order to fix the bug "window.open(...) is null" in firefox
             var id = $(e.currentTarget).closest("button").data("id");
             window.open('/ViewDripMarketingWorkflow.aspx?idcampaign=' + id, 'WorkflowChart', "width=550, height=750, scrollbars=yes");
         },

@@ -125,7 +125,6 @@
         });
     };
 
-
     showingManager.showAddShowing = function () {
         var defaults = { "title": "Add Showing", "agentName": "", "Name": "", "Phone": "", "Email": "", "Company": "", "date": "", "startTime": "12:00 AM", "endTime": "12:00 AM", "status": "", "note": "" };
 
@@ -135,7 +134,7 @@
                 extraInfo = [{ "othername": "company", "othervalue": formData.Company, "control": "other"}];
             }
             formData = $.extend(formData, { idListing: showingManager.IdListing, thumbnail: showingManager.Thumbnail, title: showingManager.ListingTitle, IdListingAgent: showingManager.IdAgents, startDate: formData.date + " " + formData.startTime, endDate: formData.date + " " + formData.endTime, "extraInfo": JSON.stringify(extraInfo) });
-            console.log(formData);
+            //console.log(formData);
             //console.log(showingManager.IdAgents);
             api.addShowing(formData, function (result) {
                 modalComplete(result);
@@ -198,12 +197,10 @@
                 "ajax": function (data, callback) {
                     api.getShowings({ idlisting: showingManager.IdListing }, function (result) {
                         api.setViewCache("showingContext", result);
-                        console.log(api.getViewCache("showingContext"));
+                        //console.log(api.getViewCache("showingContext"));
                         callback({ "data": result });
                     });
                 },
-                //dummy data
-                //"data": [{ "Date": "7/9/2014", "StartTime": "3:00 PM", "EndTime": "3:30 PM", "ShowingAgent": "Susan Smith", "Status": 1, "IdShowing": 111, "Note": "" }, { "Date": "7/10/2014", "StartTime": "3:00 PM", "EndTime": "3:30 PM", "ShowingAgent": "Jackie Kilkenny", "Status": 1, "IdShowing": 222, "Note": "" }, { "Date": "7/11/2014", "StartTime": "3:00 PM", "EndTime": "3:30 PM", "ShowingAgent": "Susan Smith", "Status": 1, "IdShowing": 111, "Note": "" }, { "Date": "7/15/2014", "StartTime": "3:00 PM", "EndTime": "3:30 PM", "ShowingAgent": "Jackie Kilkenny", "Status": 1, "IdShowing": 222, "Note": "" }, { "Date": "7/13/2014", "StartTime": "3:00 PM", "EndTime": "3:30 PM", "ShowingAgent": "Susan Smith", "Status": 1, "IdShowing": 111, "Note": "" }, { "Date": "7/18/2014", "StartTime": "3:00 PM", "EndTime": "3:30 PM", "ShowingAgent": "Jackie Kilkenny", "Status": 1, "IdShowing": 222, "Note": ""}],
                 "columns": [
                     { "data": "StartDate", "width": "180px" },
                     { "data": "ShowingAgentName" },
@@ -231,6 +228,7 @@
         }
 
     };
+
     showingManager.renderInstruct = function (currentNode) {
         //dummy data from api.getShowingInstructions() 
         //TODO: uncomment 
@@ -247,7 +245,7 @@
             });
             result.displayEntryInstructions = result.displayEntryInstructions.length ? result.displayEntryInstructions[0].Key : "";
             api.setViewCache("instructionsContext", result);
-            console.log(result);
+            //console.log(result);
             var instructhtml = UIManager.getTemplate({ path: "misc/", template: "instructions", data: $.extend({}, { showEdit: (showingManager.Permissions == PermissionsEnum.FULL) }, result) });
             currentNode.html(instructhtml);
         });
@@ -270,7 +268,7 @@
 
                     //pass id listing
                     formData = $.extend(formData, { "idlisting": showingManager.IdListing });
-                    console.log(formData);
+                    //console.log(formData);
                     api.updateInstructions(formData, function (result) {
                         if (result.Status) {
                             showingManager.renderInstruct($("#Instructs"));
@@ -285,6 +283,45 @@
         if (ifvacant == "Yes") modal.find(".ifvacant").iCheck("check"); else modal.find(".ifvacant").iCheck("uncheck");
 
         modal.modal("show");
+    };
+
+    showingManager.printShowings = function (address) {
+        var showingcontext = api.getViewCache("showingContext");
+        var showinghtml = UIManager.getTemplate({ path: "misc/", template: "printshowings",
+            data: {
+                "address": address,
+                "showings": showingcontext,
+                wrappedAddress: function () {
+                    return function (text, render) {
+                        var addressArr = render(text).split(",");
+                        var content = "<ul>";
+                        addressArr.forEach(function (ele, ind) {
+                            content += ("<li>" + ele + "</li>");
+                        });
+                        content += "</ul>";
+                        return content;
+                    };
+                },
+                wrappedDate: function () {
+                    return function (text, render) {
+                        var dateArr = render(text).split(",");
+                        var content = getShortDateString(new Date(dateArr[0])) + ", " + getShortTimeString(new Date(dateArr[0])) + "-" + getShortTimeString(new Date(dateArr[1]));
+                        return content;
+                    }
+                },
+                wrappedStatus: function () {
+                    return function (text, render) {
+                        var status = render(text);
+                        var displayStatus = $.grep(showingManager.DisplayShowingStatus, function (ele, ind) {
+                            return ele.Value == parseInt(status);
+                        });
+                        return (displayStatus.length) ? displayStatus[0].Key : "";
+                    }
+                }
+            }
+        });
+
+        return showinghtml;
     };
 
     return showingManager;

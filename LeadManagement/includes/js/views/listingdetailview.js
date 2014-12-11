@@ -33,7 +33,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/showing-mana
                     showingPermissions = PermissionsEnum.READONLY;
                 }
 
-               var listinghtml = UIManager.getTemplate({ path: "misc/", template: "listing", data: listingResult });
+                var listinghtml = UIManager.getTemplate({ path: "misc/", template: "listing", data: listingResult });
 
                 $("#dataListing").html(listinghtml);
                 var file = new protectedUpload({ IdSource: api.getViewCache("idListing"), IdFileType: FileTypeEnum.LISTING, "displayFilesEle": $("#dataListing").find("#Docs") });
@@ -101,7 +101,8 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/showing-mana
             "click #btn_addShowing": "processShowing",
             "click .btn-editShowing": "editShowing",
             "click #btn_editInstruct": "editInstruct",
-            "click #btn_addDeal": "addDeal"
+            "click #btn_addDeal": "addDeal",
+            "click #btn_printShowing": "printShowings"
         },
 
         processShowing: function () {
@@ -124,6 +125,14 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/showing-mana
                 ListingPrice: api.getViewCache("listingPrice"),
                 source: "listingdetailview"
             });
+        },
+
+        printShowings: function () {
+            var content = showingManager.printShowings(api.getViewCache("addressDisplay"));
+            var printShowing = window.open("", 'printShowing', "width=750, height=750, scrollbars=yes");
+
+            printShowing.document.write("");
+            printShowing.document.write(content);
         }
 
     });
