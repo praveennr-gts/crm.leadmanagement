@@ -459,7 +459,8 @@ define(['config'], function (config) {
                 //url: "http://rpred1.airpear.net/RealPlusPro/listingActivity/customerCounts?agentID=4271",
                 url:host + "includes/data/realplusdata.txt",
                 type: "GET",
-                dataType: "json",
+                //dataType: "jsonp",
+                dataType: "json", //! return to JSONP once query rpred1 call
                 cache: false,
             }).success(function (result) {
                 api.setViewCache("realpluscustomercounts", result);
