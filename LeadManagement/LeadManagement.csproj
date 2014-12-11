@@ -490,6 +490,7 @@
     <Content Include="Includes\js\modals\lead-chart.js" />
     <Content Include="Includes\js\modals\upload-manager.js" />
     <Content Include="Includes\js\modals\upload-protected-manager.js" />
+    <Content Include="Includes\js\modals\work-flow.js" />
     <Content Include="Includes\js\remote\api.js" />
     <Content Include="Includes\js\remote\browser.js" />
     <Content Include="Includes\js\remote\config.js" />

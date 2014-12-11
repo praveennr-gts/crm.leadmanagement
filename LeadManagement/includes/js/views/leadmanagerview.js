@@ -344,11 +344,11 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
         setLeadRouting: function () {
             api.getLeadRouting({ forcerefresh: true }, function (data) {
                 api.getAgents(function (agents) {
-
+                    var defaults = $.extend({}, { Agents: agents }, data);
                     var modal = UIManager.loadModal(
                         "modal-lead-routing",
                         { "RoutingMode": 0 },
-                        $.extend({ }, { Agents: agents }, data),
+                        defaults,
                         function (formData, modalComplete) {
                             var arrAgentNames = $('#routingAgents > span').map(function (i, el) {
                                 return $(el).data("id");
