@@ -40,7 +40,7 @@ namespace Gabriels.CRM.LeadManagement
                         String.Format("http://{0}/id/{1}", Website.WebsiteUrl, IdRecord);
                 }                
             }
-
+            LeadAggregationSource = LeadAggregationSource.ToUpper();
             Message = Convert.ToString(Record["Message"]);
             DateCreated = (!String.IsNullOrEmpty(Record["DateCreated"].ToString())) ? String.Format("{0} {1}", Convert.ToDateTime(Record["DateCreated"]).ToShortDateString(), Convert.ToDateTime(Record["DateCreated"]).ToShortTimeString()) : "";
             Message = Convert.ToString(Record["Message"]);

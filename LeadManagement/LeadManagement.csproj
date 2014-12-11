@@ -153,6 +153,7 @@
     <Content Include="Includes\css\mobile.css" />
     <Content Include="Includes\css\print.css" />
     <Content Include="Includes\css\screen.css" />
+    <Content Include="Includes\data\realplusdata.txt" />
     <Content Include="Includes\icon\72x72.png" />
     <Content Include="Includes\images\crm-logo.png" />
     <Content Include="Includes\images\templatescreen-sample.png" />
