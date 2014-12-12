@@ -13,6 +13,8 @@ namespace Gabriels.CRM.LeadManagement
         public string IdAgentCsm { get; set; }
         public int IdContractTerm { get; set; }
         public int IdWebsite { get; set; }
+        public int ImplementationCycle { get; set; }
+
         #endregion
 
         #region Constructor
@@ -27,6 +29,7 @@ namespace Gabriels.CRM.LeadManagement
             IdAgentCsm = Convert.ToString(Record["IdAgent_CSM"]);
             IdContractTerm = Convert.ToInt32(Record["IdContractTerm"]);
             IdWebsite = Convert.ToInt32(Record["IdWebsite"]);
+            ImplementationCycle = Convert.ToInt32(Record["ImplementationCycle"]);
         }
 
 

@@ -1681,7 +1681,8 @@ namespace Gabriels.CRM.LeadManagement
                             Parameters.GetString("IdAgentSim"), 
                             Parameters.GetString("IdAgentCsm"), 
                             Parameters.GetInt("IdContractTerm"),
-                            Parameters.GetInt("IdWebsite"));
+                            Parameters.GetInt("IdWebsite"),
+                            Parameters.GetInt("ImplementationCycle"));
                         return new ProcessActionResult { Status = status, Message = (status) ? "Success saving customer info " : "Error saving customer info", Data = null };
                         #endregion
 
