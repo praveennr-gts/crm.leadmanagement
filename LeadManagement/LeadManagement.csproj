@@ -153,7 +153,6 @@
     <Content Include="Includes\css\mobile.css" />
     <Content Include="Includes\css\print.css" />
     <Content Include="Includes\css\screen.css" />
-    <Content Include="Includes\data\realplusdata.txt" />
     <Content Include="Includes\icon\72x72.png" />
     <Content Include="Includes\images\crm-logo.png" />
     <Content Include="Includes\images\templatescreen-sample.png" />
@@ -550,6 +549,7 @@
     <Content Include="Includes\templates\campaigndetail.txt" />
     <Content Include="Includes\templates\contactdetail.txt" />
     <Content Include="Includes\templates\campaignmanager.txt" />
+    <Content Include="Includes\templates\misc\printshowings.txt" />
     <Content Include="Includes\templates\realplusleadmanager.txt" />
     <Content Include="Includes\templates\realplusleaddetail.txt" />
     <Content Include="Includes\templates\dealdetail.txt" />

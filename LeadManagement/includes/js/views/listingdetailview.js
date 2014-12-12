@@ -129,10 +129,8 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/showing-mana
 
         printShowings: function () {
             var content = showingManager.printShowings(api.getViewCache("addressDisplay"));
-            var printShowing = window.open("", 'printShowing', "width=750, height=750, scrollbars=yes");
-
-            printShowing.document.write("");
-            printShowing.document.write(content);
+            var printShowingWindow = window.open("", 'printShowing', "width=750, height=750, scrollbars=yes");
+            printShowingWindow.document.body.innerHTML = content;
         }
 
     });
