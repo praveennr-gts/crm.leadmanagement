@@ -1,6 +1,6 @@
 ﻿define(function() {
     var config = {
-        'host': 'http://crm.cms-staging.gabriels.net',
+        'host': 'http://crm.gabriels.net',
         'isMobile': true,
         'tplBaseUrl': 'templates/',
         'allowChildContactsPerAccount': false,
