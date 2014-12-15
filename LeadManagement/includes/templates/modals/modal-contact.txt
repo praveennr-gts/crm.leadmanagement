@@ -42,7 +42,7 @@
                                     <button class="btn btn-xs btn-red btn-delete"><i class="icon-pencil"></i></button>
 								</div>
                                 <div class="addfield">
-                                    <input type="text" name="Phone" placeholder="Your phone number" class="validate[custom[phone]]" data-prompt-position="topLeft" />
+                                    <input type="text" name="Phone" placeholder="Your phone number" class="validate[required]" data-prompt-position="topLeft" />
                                 </div>
 							</div>
 						</div>
