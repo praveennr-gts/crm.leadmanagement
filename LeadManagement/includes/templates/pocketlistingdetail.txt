@@ -196,9 +196,9 @@
 					    <input type="hidden" name="AddrStateAbbr" id="AddrStateAbbr" />
 					    <input type="hidden" name="AddrCounty" id="AddrCounty" />
 						<input type="hidden" name="AddrCountry" id="AddrCountry" />
-					    <input type="hidden" name="AddrZip" />
-					    <input type="hidden" name="Latitude" />
-						<input type="hidden" name="Longitude" />
+					    <input type="hidden" name="AddrZip" id="AddrZip"/>
+					    <input type="hidden" name="Latitude" id="Latitude" />
+						<input type="hidden" name="Longitude" id="Longitude" />
 					</div>
 					
 					<div class="form-group">

@@ -215,9 +215,8 @@
                     // Update Property Coordinates
                     var newCoordinates = String(place.geometry.location);
                     newCoordinates = newCoordinates.substring(1, newCoordinates.length - 1);
-                    console.log(place.geometry.location.lat());
-                    console.log(place.geometry.location.lng());
-
+                    $("#Latitude").val(place.geometry.location.lat());
+                    $("#Longitude").val(place.geometry.location.lng());
                     $('#property-coordinates').val(newCoordinates);
                 });
 
@@ -226,6 +225,9 @@
                     var newCoordinatesAfterDragging = String(marker.getPosition());
                     newCoordinatesAfterDragging = newCoordinatesAfterDragging.substring(1, newCoordinatesAfterDragging.length - 1);
                     //console.log( newCoordinatesAfterDragging );
+                    $("#Latitude").val(marker.getPosition().lat());
+                    $("#Longitude").val(marker.getPosition().lng());
+                    console.log($("#Longitude").val());
                     $('#property-coordinates').val(newCoordinatesAfterDragging);
                 });
 
