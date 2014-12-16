@@ -772,6 +772,10 @@ $backgroundcolor: #002c61;
     }
 }
 
+/* Pocket Listing */
+#frmListing .selector select { width: 100%; }
+
+
 /* Campaigns - Listing Search */
 #myCampaigns {
     .btn-campaign-toggle, .btn-campaign-filters, .btn-campaign-detail, .btn-campaign-reset-toggle { @include btn-padding(4px, 7px); margin-right: 5px; }
@@ -1231,6 +1235,16 @@ $status-colors : (1: #E8EEF1, 2: #C6DBEF, 3: #9ECAE1, 4: #6BAED6, 5: #5198CB, 6:
     }
     .btn-lead-detail { font-size: 12px; } 
 }
+
+/* Documents */
+#fileBrowser { border-right: 1px solid #cdcdcd; 
+    @include respond-to(max-width, 768px) {
+        border-bottom: 1px solid #cdcdcd;
+        margin-bottom: 10px;
+        padding-bottom: 10px;
+    }
+}
+
 
 /* Wizard Modal Overwrite */
 .wizard-modal {
