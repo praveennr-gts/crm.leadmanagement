@@ -40,150 +40,150 @@
 
 
 <div class="container">
-	
-<div id="main-content" class="content-box">
-	<form id="frmListing" enctype="multipart/form-data" method="post">
-			
-					<div class="col-sm-6">
-						<div class="form-group">
-							<label for="AddrDisplay">Address Display</label>
-						    <input type="text" name="AddrDisplay" id="AddrDisplay" class="form-control required"  />
-						</div>
-						<div class="form-group">
-							<label for="CommentsLong">Comments</label>
-						    <textarea name="CommentsLong" id="CommentsLong" 
-							class="form-control required" rows="8" tabindex="2"></textarea>
-						</div>
+	<div class="row">
+	<div id="main-content" class="col-md-12">
+		<form id="frmListing" enctype="multipart/form-data" method="post">
+			<div class="row">
+				<div class="col-sm-6">
+					<div class="form-group">
+						<label for="AddrDisplay">Address Display</label>
+					    <input type="text" name="AddrDisplay" id="AddrDisplay" class="form-control required"  />
+					</div>
+					<div class="form-group">
+						<label for="CommentsLong">Comments</label>
+					    <textarea name="CommentsLong" id="CommentsLong" 
+						class="form-control required" rows="8" tabindex="2"></textarea>
+					</div>
+					
+					<div class="form-group">
+						<label for="IdWeb">Web Id (Unique Identifier)</label>
+						<input type="text" name="IdWeb" id="IdWeb" class="form-control"  />
+					</div>
+					
+					<div class="row">
+						<div class="col-sm-6">
 						
-						<div class="form-group">
-							<label for="IdWeb">Web Id (Unique Identifier)</label>
-							<input type="text" name="IdWeb" id="IdWeb" class="form-control"  />
-						</div>
-						
-						<div class="row">
-							<div class="col-sm-6">
-							
-								<div class="form-group">
-									<label for="Channel">Channel</label>
-									<select name="Channel" id="Channel"  class="uniform"  data-placeholder="Channel">
-									    <option value=""> -- Select Channel -- </option>
-										{{#channel}}
-										<option value="{{Value}}">
-											{{Key}}
-										</option>
-										{{/channel}}	
-									</select>
-									
-								</div>
+							<div class="form-group">
+								<label for="Channel">Channel</label>
+								<select name="Channel" id="Channel"  class="uniform"  data-placeholder="Channel">
+								    <option value=""> -- Select Channel -- </option>
+									{{#channel}}
+									<option value="{{Value}}">
+										{{Key}}
+									</option>
+									{{/channel}}	
+								</select>
 								
-							    <div class="form-group">
-									<label for="DataSourceType">Data Source Type</label>
-									<select name="DataSourceType" id="DataSourceType"  class="uniform"  >
-									    <option value=""> -- Select Data Source Type -- </option>
-										{{#datasourcetype}}
-										<option value="{{Value}}">
-											{{Key}}
-										</option>
-										{{/datasourcetype}}	
-									</select>
-									
-								</div>
-
-							    <div class="form-group">
-									<label for="property-price">Price ($)</label>
-									<input type="text"  name="property-price" id="property-price" class="form-control required"/>
-								</div>
-								
-							    <div class="form-group">
-									<label for="SqFeetInterior">Sq.Ft. Interior</label>
-									<input type="text" name="SqFeetInterior" id="SqFeetInterior" class="form-control required" />
-								</div>
-								
-								<div class="form-group">
-									<label for="Bathrooms">Bathrooms</label>
-									<select name="Bathrooms" id="Bathrooms"  class="uniform"  data-placeholder="Bathrooms">
-									    <option value="0"> -- Select Bathrooms -- </option>
-									    <option value="1">1</option>
-									    <option value="2">2</option>
-										<option value="3">3</option>
-									    <option value="4">4</option>
-										<option value="5">5</option>
-										<option value="6">6</option>
-									</select>
-								</div>
 							</div>
 							
-							<div class="col-sm-6">
-							
-								<div class="form-group">
-									<label>Property Type:</label>
-									<select class="uniform"  name="propertytype" id="propertytype" >
-									    <option value=""> -- Select Property Type -- </option>
-										{{#propertytype}}
-										<option value="{{Value}}">
-											{{Key}}
-										</option>
-										{{/propertytype}}	
-									</select>
-								</div>	
-
-							    <div class="form-group">
-								   <label>Life Style:</label>
-								   <select class="uniform"  name="lifestyle" id="lifestyle" >
-								       <option value=""> -- Select Life Style -- </option>
-									   {{#lifestyle}}
-										<option value="{{Value}}">
-											{{Key}}
-										</option>
-										{{/lifestyle}}	
-								  </select>
-								</div>		
-								
-							    <div class="form-group">
-							        <label for="property-price-text">Price Suffix</label>
-							        <select class="uniform" name="PricePer" id="PricePer" class="form-control" >
-							            <option value="month"> Per Month </option>
-							            <option value="week"> Per Week </option>
-							            <option value="day"> Per Day </option>
-							        </select>
-							    </div>
-								<div class="form-group">
-									<label for="Bedrooms">Bedrooms</label>
-									<select name="Bedrooms" id="Bedrooms"  class="uniform"  data-placeholder="Bedrooms">
-									    <option value=""> -- Select Bedrooms -- </option>
-										<option value="0">Studio</option>
-									    <option value="1">1</option>
-									    <option value="2">2</option>
-										<option value="3">3</option>
-									    <option value="4">4</option>
-										<option value="5">5</option>
-										<option value="6">6</option>
-									</select>
-								</div>
-								
-								<div class="form-group">
-									<label for="BathroomPartial">Bathroom Partial</label>
-									<select name="BathroomPartial" id="BathroomPartial"  class="uniform"  data-placeholder="BathroomPartial">
-									    <option value=""> -- Select Bathroom Partial -- </option>
-										<option value="0">0</option>
-									    <option value="1">1</option>
-									    <option value="2">2</option>
-										<option value="3">3</option>
-									    <option value="4">4</option>
-										<option value="5">5</option>
-										<option value="6">6</option>
-									</select>
-								</div>
-								
+						    <div class="form-group">
+								<label for="DataSourceType">Data Source Type</label>
+								<select name="DataSourceType" id="DataSourceType"  class="uniform"  >
+								    <option value=""> -- Select Data Source Type -- </option>
+									{{#datasourcetype}}
+									<option value="{{Value}}">
+										{{Key}}
+									</option>
+									{{/datasourcetype}}	
+								</select>
 								
 							</div>
-						
+
+						    <div class="form-group">
+								<label for="property-price">Price ($)</label>
+								<input type="text"  name="property-price" id="property-price" class="form-control required"/>
+							</div>
+							
+						    <div class="form-group">
+								<label for="SqFeetInterior">Sq.Ft. Interior</label>
+								<input type="text" name="SqFeetInterior" id="SqFeetInterior" class="form-control required" />
+							</div>
+							
+							<div class="form-group">
+								<label for="Bathrooms">Bathrooms</label>
+								<select name="Bathrooms" id="Bathrooms"  class="uniform"  data-placeholder="Bathrooms">
+								    <option value="0"> -- Select Bathrooms -- </option>
+								    <option value="1">1</option>
+								    <option value="2">2</option>
+									<option value="3">3</option>
+								    <option value="4">4</option>
+									<option value="5">5</option>
+									<option value="6">6</option>
+								</select>
+							</div>
 						</div>
 						
-					</div>	
+						<div class="col-sm-6">
+						
+							<div class="form-group">
+								<label>Property Type:</label>
+								<select class="uniform"  name="propertytype" id="propertytype" >
+								    <option value=""> -- Select Property Type -- </option>
+									{{#propertytype}}
+									<option value="{{Value}}">
+										{{Key}}
+									</option>
+									{{/propertytype}}	
+								</select>
+							</div>	
+
+						    <div class="form-group">
+							   <label>Life Style:</label>
+							   <select class="uniform"  name="lifestyle" id="lifestyle" >
+							       <option value=""> -- Select Life Style -- </option>
+								   {{#lifestyle}}
+									<option value="{{Value}}">
+										{{Key}}
+									</option>
+									{{/lifestyle}}	
+							  </select>
+							</div>		
+							
+						    <div class="form-group">
+						        <label for="property-price-text">Price Suffix</label>
+						        <select class="uniform" name="PricePer" id="PricePer" class="form-control" >
+						            <option value="month"> Per Month </option>
+						            <option value="week"> Per Week </option>
+						            <option value="day"> Per Day </option>
+						        </select>
+						    </div>
+							<div class="form-group">
+								<label for="Bedrooms">Bedrooms</label>
+								<select name="Bedrooms" id="Bedrooms"  class="uniform"  data-placeholder="Bedrooms">
+								    <option value=""> -- Select Bedrooms -- </option>
+									<option value="0">Studio</option>
+								    <option value="1">1</option>
+								    <option value="2">2</option>
+									<option value="3">3</option>
+								    <option value="4">4</option>
+									<option value="5">5</option>
+									<option value="6">6</option>
+								</select>
+							</div>
+							
+							<div class="form-group">
+								<label for="BathroomPartial">Bathroom Partial</label>
+								<select name="BathroomPartial" id="BathroomPartial"  class="uniform"  data-placeholder="BathroomPartial">
+								    <option value=""> -- Select Bathroom Partial -- </option>
+									<option value="0">0</option>
+								    <option value="1">1</option>
+								    <option value="2">2</option>
+									<option value="3">3</option>
+								    <option value="4">4</option>
+									<option value="5">5</option>
+									<option value="6">6</option>
+								</select>
+							</div>
+							
+							
+						</div>
 					
-					<div class="col-sm-6">
+					</div>
 					
+				</div>	
+				
+				<div class="col-sm-6">
+				
 					<div class="form-group">
 						<label for="property-address">Address</label>
 					    <input type="text" name="property-address" id="property-address" class="form-control required"/>
@@ -215,20 +215,24 @@
 						</div>
 					
 					<div class="form-group">
-						<label for="property-featured-gallery">Gallery Images</label>
-						<div class="clearfix"></div>
-												<p><small>Hold down "Ctrl" or "Cmd" to select multiple images.</small></p>
-						<input type="file" name="property-featured-gallery[]" id="property-featured-gallery" class="form-control" value="Select Files.." multiple tabindex="17" />
+						<input type="file" name="filename" accept="image/jpg, image/gif, image/png, image/bmp" class="uniform uploader"/>
 					</div>
 					
+					<div class="form-group">
+						<div class="row">
+							<div id="galeryView">
+								<div class="col-md-4"><img src="..." style="width:100%; height:auto;" /></div>
+							</div>
+						</div>
+					</div>
+
 					<button class="btn btn-blue newlisting" >Submit</button>
-						
-					</div>
 					
-				
-			</form>
-			
-			
-</div>
+				</div>
+			</div>			
+					
+		</form>					
+	</div>
+	</div>
 
 </div><!-- .container -->
