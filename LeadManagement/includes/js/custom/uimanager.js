@@ -13,6 +13,7 @@
             radioClass: 'iradio_flat-aero'
         });
         view.$(".editable").editable();
+        
     };
 
     UIManager.setNotification = function (notification) {

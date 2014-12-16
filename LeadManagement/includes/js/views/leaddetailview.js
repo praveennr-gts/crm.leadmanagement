@@ -235,6 +235,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
             var idLead = api.getViewCache("idLead");
 
             api.getLeadDetail(idLead, function (result) {
+                console.log("contact=" + result.IdContact);
                 api.getContact({ idcontact: result.IdContact }, function (data) {
                     //we keep the original data for lookup
                     api.setViewCache("contactContext", data);

@@ -29,7 +29,7 @@ define(["uimanager", "api", "config", "backbone"], function (UIManager, api, con
             var $el = this.$el;
 
             require(["goog!visualization,1,packages:[corechart]"], function () {
-                //getActivityChart();
+
                 google.setOnLoadCallback(getActivityChart);
 
                 api.getAgents(function (agents) {

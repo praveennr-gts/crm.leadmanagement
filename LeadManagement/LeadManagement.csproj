@@ -477,6 +477,8 @@
     <Content Include="Includes\js\libs\ckeditor\skins\moono\images\refresh.png" />
     <Content Include="Includes\js\libs\ckeditor\styles.js" />
     <Content Include="Includes\js\libs\goog.js" />
+    <Content Include="Includes\js\libs\googlemap\google.maps.infobox.js" />
+    <Content Include="Includes\js\libs\googlemap\markerclusterer.js" />
     <Content Include="Includes\js\libs\mustache.js" />
     <Content Include="Includes\js\libs\propertyParser.js" />
     <Content Include="Includes\js\libs\require.js" />
@@ -500,6 +502,8 @@
     <Content Include="Includes\js\views\campaignmanagerview.js" />
     <Content Include="Includes\js\views\contactdetailview.js" />
     <Content Include="Includes\js\views\contactmanagerview.js" />
+    <Content Include="Includes\js\views\pocketlistingdetailview.js" />
+    <Content Include="Includes\js\views\pocketlistingmanagerview.js" />
     <Content Include="Includes\js\views\realplusleadmanagerview.js" />
     <Content Include="Includes\js\views\realplusleaddetailview.js" />
     <Content Include="Includes\js\views\dealdetailview.js" />
@@ -550,6 +554,8 @@
     <Content Include="Includes\templates\contactdetail.txt" />
     <Content Include="Includes\templates\campaignmanager.txt" />
     <Content Include="Includes\templates\misc\printshowings.txt" />
+    <Content Include="Includes\templates\pocketlistingdetail.txt" />
+    <Content Include="Includes\templates\pocketlistingmanager.txt" />
     <Content Include="Includes\templates\realplusleadmanager.txt" />
     <Content Include="Includes\templates\realplusleaddetail.txt" />
     <Content Include="Includes\templates\dealdetail.txt" />

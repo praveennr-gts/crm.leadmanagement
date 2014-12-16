@@ -40,7 +40,7 @@ $.fn.deserializeJSON = function (json) {
         }
     }
 };
-
+var ListingTypeEnum = { ACTIVE: 1, OFFLINE: 2, POCKET: 3 };
 var FileTypeEnum = {
     LISTING:1,
     LEAD: 2,

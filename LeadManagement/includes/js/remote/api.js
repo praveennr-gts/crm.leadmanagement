@@ -528,12 +528,12 @@ define(['config'], function (config) {
     };
     
     api.getListings = function (formData, callback) {
-        var params = $.extend({},{showActive:true}, formData);
+        var params = $.extend({},{type:ListingTypeEnum.ACTIVE}, formData);
         apiRequest("/ajax/listings.aspx", "ViewAll", params, callback);
     };
-     api.getOfflineListings = function (formData, callback) {
+    api.getOfflineListings = function (formData, callback) {
        
-        var params = $.extend({}, {showActive:false}, formData);
+        var params = $.extend({}, {type:ListingTypeEnum.OFFLINE}, formData);
           console.log(params);
         apiRequest("/ajax/listings.aspx", "ViewAll", params, callback);
     };

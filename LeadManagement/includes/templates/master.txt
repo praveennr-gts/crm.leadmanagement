@@ -119,6 +119,11 @@
                         Offline Listings
                     </a>
                 </li>
+				<li>
+                    <a data-ref="pocketlistingmanager">
+                        Pocket Listings
+                    </a>
+                </li>
             </ul>
         </li>
 		{{/enableGTS}}

@@ -48,9 +48,9 @@ namespace LeadManagement.Includes.ajax
                 #region ViewAll
                 case PageAction.ViewAll:
                     {
-                        bool showActive = ActionParameters.GetBool("showActive");
+                        int type = ActionParameters.GetInt("type");
                         List<Listing> mylistings = new List<Listing>();
-                        if(showActive)
+                        if (type == 1) //active listing
                         {
                             mylistings = curLoginUser.GetFilteredListings(ActionParameters);
                             //reset comments long - we dont need them on frontend 
@@ -60,7 +60,7 @@ namespace LeadManagement.Includes.ajax
                                 listing.CommentsLong = "";
                             }  
                         }
-                        else
+                        else if(type == 2) //offline
                         {
                             mylistings = curLoginUser.GetOfflineListings(ActionParameters);
                         }
@@ -75,8 +75,20 @@ namespace LeadManagement.Includes.ajax
                 #region Detail
                 case PageAction.Detail:
                     {
-                        Listing listing = curLoginUser.GetListing(ActionParameters.GetString("idlisting"));
-                        returnValue = LeadManagementHelper.Serialize(listing);
+                        Listing listing = !String.IsNullOrEmpty(ActionParameters.GetString("idlisting")) ? curLoginUser.GetListing(ActionParameters.GetString("idlisting")) : null;
+                        if(ActionParameters.GetInt("type") == 3)
+                        {
+                            ProcessActionResult filters = curLoginUser.ProcessAction(PageAction.GetSearchFilters, null);
+                            if(filters.Status == true)
+                            {
+                                var pocketListingContext = new {Listing = listing, Filters = filters.Data};
+                                returnValue = LeadManagementHelper.Serialize(pocketListingContext);
+                            }
+                        }
+                        else
+                        {
+                            returnValue = LeadManagementHelper.Serialize(listing);
+                        }
                         break;
                     }
                 #endregion
