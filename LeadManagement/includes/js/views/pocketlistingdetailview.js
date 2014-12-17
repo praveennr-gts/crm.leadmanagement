@@ -95,11 +95,11 @@
                 map = new google.maps.Map(document.getElementById('google-map'), mapOptions);
 
                 var customIcon = new google.maps.MarkerImage(
-                    'http://demo.themetrail.com/realty/wp-content/themes/realty/lib/images/map-marker/map-marker-green-fat.png',
+                    'https://cdn1.iconfinder.com/data/icons/real-estate-set-2/512/17-512.png',
                     null, // size is determined at runtime
                     null, // origin is 0,0
                     null, // anchor is bottom center of the scaled image
-                    new google.maps.Size(50, 69)
+                    new google.maps.Size(75, 75)
                 );
 
                 var marker = new google.maps.Marker({
