@@ -30,7 +30,8 @@ namespace Gabriels.CRM.LeadManagement
                     enableGTS = false,
                     enableDripMarketing = false, 
                     enableSingleAccount = false,
-                    ShouldSendNotificationUponReassign=true
+                    ShouldSendNotificationUponReassign=true,
+                    enablePocketListing = false
                 };
         #endregion
 
