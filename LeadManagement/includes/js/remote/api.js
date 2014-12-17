@@ -269,7 +269,7 @@ define(['config'], function (config) {
     };
     api.deleteFile = function (formData, callback) {
         var params = $.extend({}, formData);
-        apiRequest("/ajax/user.aspx", "DeleteFile", params, callback);
+        apiRequest("/ajax/user.aspx", "DeleteFile", params, callback, true);
     };
     api.getPublicFiles = function (formData, callback) {
         var params = $.extend({}, formData);
