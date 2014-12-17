@@ -95,11 +95,11 @@
                 map = new google.maps.Map(document.getElementById('google-map'), mapOptions);
 
                 var customIcon = new google.maps.MarkerImage(
-                    'https://cdn1.iconfinder.com/data/icons/real-estate-set-2/512/17-512.png',
+                    'http://npgimages.gabriels.net/CRM/misc/location-marker.png',
                     null, // size is determined at runtime
                     null, // origin is 0,0
                     null, // anchor is bottom center of the scaled image
-                    new google.maps.Size(75, 75)
+                    new google.maps.Size(55, 55)
                 );
 
                 var marker = new google.maps.Marker({
