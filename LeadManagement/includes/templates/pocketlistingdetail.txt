@@ -42,22 +42,22 @@
 <div class="container">
 	<div class="row">
 	<div id="main-content" class="col-md-12">
-		<form id="frmListing" enctype="multipart/form-data" method="post">
+		<form id="frmListing" enctype="multipart/form-data" method="post"  action="{{ServiceUrl}}/uploadlisting" target="upload_target" >
 			<div class="row">
 				<div class="col-sm-6">
 					<div class="form-group">
 						<label for="AddrDisplay">Address Display</label>
-					    <input type="text" name="AddrDisplay" id="AddrDisplay" class="form-control required"  />
+					    <input type="text" name="AddrDisplay" id="AddrDisplay" class="form-control validate[required]" data-prompt-position="topLeft" data-errormessage-value-missing="Address Display is required!"  tabindex="1" />
 					</div>
 					<div class="form-group">
 						<label for="CommentsLong">Comments</label>
 					    <textarea name="CommentsLong" id="CommentsLong" 
-						class="form-control required" rows="8" tabindex="2"></textarea>
+						class="form-control required" rows="8" tabindex="3"></textarea>
 					</div>
 					
 					<div class="form-group">
 						<label for="IdWeb">Web Id (Unique Identifier)</label>
-						<input type="text" name="IdWeb" id="IdWeb" class="form-control"  />
+						<input type="text" name="IdWeb" id="IdWeb" class="form-control" tabindex="4" />
 					</div>
 					
 					<div class="row">
@@ -65,7 +65,7 @@
 						
 							<div class="form-group">
 								<label for="Channel">Channel</label>
-								<select name="Channel" id="Channel"  class="uniform"  data-placeholder="Channel">
+								<select name="Channel" id="Channel"  class="uniform"  data-placeholder="Channel" tabindex="6">
 								    <option value=""> -- Select Channel -- </option>
 									{{#channel}}
 									<option value="{{Value}}">
@@ -78,7 +78,7 @@
 							
 						    <div class="form-group">
 								<label for="DataSourceType">Data Source Type</label>
-								<select name="DataSourceType" id="DataSourceType"  class="uniform"  >
+								<select name="DataSourceType" id="DataSourceType"  class="uniform"  tabindex="8">
 								    <option value=""> -- Select Data Source Type -- </option>
 									{{#datasourcetype}}
 									<option value="{{Value}}">
@@ -91,17 +91,17 @@
 
 						    <div class="form-group">
 								<label for="property-price">Price ($)</label>
-								<input type="text"  name="property-price" id="property-price" class="form-control required"/>
+								<input type="text"  name="property-price" id="property-price" class="form-control required" tabindex="10"/>
 							</div>
 							
 						    <div class="form-group">
 								<label for="SqFeetInterior">Sq.Ft. Interior</label>
-								<input type="text" name="SqFeetInterior" id="SqFeetInterior" class="form-control required" />
+								<input type="text" name="SqFeetInterior" id="SqFeetInterior" class="form-control required" tabindex="12" />
 							</div>
 							
 							<div class="form-group">
 								<label for="Bathrooms">Bathrooms</label>
-								<select name="Bathrooms" id="Bathrooms"  class="uniform"  data-placeholder="Bathrooms">
+								<select name="Bathrooms" id="Bathrooms"  class="uniform"  data-placeholder="Bathrooms" tabindex = "14">
 								    <option value="0"> -- Select Bathrooms -- </option>
 								    <option value="1">1</option>
 								    <option value="2">2</option>
@@ -117,7 +117,7 @@
 						
 							<div class="form-group">
 								<label>Property Type:</label>
-								<select class="uniform"  name="propertytype" id="propertytype" >
+								<select class="uniform"  name="propertytype" id="propertytype" tabindex = "5">
 								    <option value=""> -- Select Property Type -- </option>
 									{{#propertytype}}
 									<option value="{{Value}}">
@@ -129,7 +129,7 @@
 
 						    <div class="form-group">
 							   <label>Life Style:</label>
-							   <select class="uniform"  name="lifestyle" id="lifestyle" >
+							   <select class="uniform"  name="lifestyle" id="lifestyle" tabindex = "7">
 							       <option value=""> -- Select Life Style -- </option>
 								   {{#lifestyle}}
 									<option value="{{Value}}">
@@ -141,7 +141,7 @@
 							
 						    <div class="form-group">
 						        <label for="property-price-text">Price Suffix</label>
-						        <select class="uniform" name="PricePer" id="PricePer" class="form-control" >
+						        <select class="uniform" name="PricePer" id="PricePer" class="form-control"  tabindex = "9">
 						            <option value="month"> Per Month </option>
 						            <option value="week"> Per Week </option>
 						            <option value="day"> Per Day </option>
@@ -149,7 +149,7 @@
 						    </div>
 							<div class="form-group">
 								<label for="Bedrooms">Bedrooms</label>
-								<select name="Bedrooms" id="Bedrooms"  class="uniform"  data-placeholder="Bedrooms">
+								<select name="Bedrooms" id="Bedrooms"  class="uniform"  data-placeholder="Bedrooms" tabindex = "11">
 								    <option value=""> -- Select Bedrooms -- </option>
 									<option value="0">Studio</option>
 								    <option value="1">1</option>
@@ -163,7 +163,7 @@
 							
 							<div class="form-group">
 								<label for="BathroomPartial">Bathroom Partial</label>
-								<select name="BathroomPartial" id="BathroomPartial"  class="uniform"  data-placeholder="BathroomPartial">
+								<select name="BathroomPartial" id="BathroomPartial"  class="uniform"  data-placeholder="BathroomPartial" tabindex = "13">
 								    <option value=""> -- Select Bathroom Partial -- </option>
 									<option value="0">0</option>
 								    <option value="1">1</option>
@@ -186,7 +186,7 @@
 				
 					<div class="form-group">
 						<label for="property-address">Address</label>
-					    <input type="text" name="property-address" id="property-address" class="form-control required"/>
+					    <input type="text" name="property-address" id="property-address" class="form-control validate[required]" data-prompt-position="topLeft" data-errormessage-value-missing="Address is required!"  tabindex="2"  />
 					    
 						<input type="hidden" name="Address" id="Address" />
 					    <input type="hidden" name="AddrNeighborhoodPrimary" id="AddrNeighborhoodPrimary"/>
@@ -214,19 +214,24 @@
 						</div>
 					
 					<div class="form-group">
-						<label for="filename">Listing Photo Uploader</label>
-						<input type="file" name="filename" accept="image/jpg, image/gif, image/png, image/bmp" class="uniform uploader"/>
+					    <label for="filename">Listing Photo Uploader</label>
+						<iframe name="upload_target" src="about:blank" style="display:none; height:0px; width:0px; "></iframe>
+						<input type="file" name="uploadedFile" accept="image/jpg, image/gif, image/png, image/bmp" class="uniform uploader"/>
+						<input type="hidden" name="IdFileType" value="1000"/>
+					</div>
+				    
+					<div class="form-group">
+					    <div class="row">
+					        <div style="padding-top:20px">
+								<span class="error" style="color:red;" />
+							</div>
+					        <div id="listingPhotos">
+					            <div class="col-md-4"><img src="..." style="width:100%; height:auto;" /></div>
+					        </div>
+					    </div>
 					</div>
 					
-					<div class="form-group">
-						<div class="row">
-							<div id="galeryView">
-								<div class="col-md-4"><img src="..." style="width:100%; height:auto;" /></div>
-							</div>
-						</div>
-					</div>
-
-					<button class="btn btn-blue newlisting" >Submit</button>
+					<button class="btn btn-blue submit" >Submit</button>
 					
 				</div>
 			</div>			

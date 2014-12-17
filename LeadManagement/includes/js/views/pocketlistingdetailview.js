@@ -1,19 +1,23 @@
 ﻿define(["uimanager", "api", "backbone"], function (UIManager, api) {
+
     return Backbone.View.extend({
         el: "#mainContentView",
 
         initialize: function (options) {
             api.setViewCache("idListing", options.id);
+            api.setViewCache("photos", []);
             if (options.id > 0) {
                 api.setViewCache("action", "Update");
             } else {
                 api.setViewCache("action", "Add");
             }
+
             this.render(options);
         },
 
         events: {
-            "click .newlisting": "addNewListing"
+            "click .submit": "processListing",
+            "change .uploader": "uploadListingMedia"
         },
 
         render: function (options) {
@@ -26,8 +30,39 @@
 
             return this;
         },
-        addNewListing: function () {
-            console.log($("#frmListing").serializeObject());
+        uploadListingMedia: function (e) {
+            var types = ['image/jpeg', 'image/jpg', 'image/gif', 'image/png', 'image/bmp'];
+            $.each(e.target.files, function (key, value) {
+                if ($.inArray(value.type, types) == -1) {
+                    $(".error").html("* Only image/jpeg, image/jpg, image/gif, image/bmp files are allowed").show();
+                    $("input[type = 'file']").val("");
+                    $.uniform.update();
+                } else {
+                    //send form data to utility
+                    $(".error").hide();
+                    $("#frmListing").submit();
+                }
+            });
+
+        },
+        processListing: function () {
+            var params = {};
+            var formData = $("#frmListing").serializeObject();
+            params = $.extend({}, formData, { "photos": api.getViewCache("photos").length ? api.getViewCache("photos").join('^') : "" });
+            console.log(params);
+            //we need to make sure we properly pass idlisting... 
+//            api.processPocketListing(formData, function (data) {
+//                if (data.Status) {
+//                    api.setViewCache("idListing", data.Data.IdListing);
+//                    Growl.success({ title: "Add Pocket Listing", text: "Success Adding Pocket Listing" });
+//                    window.setTimeout(function () {
+//                        UIManager.navigateTo("ListingDetail", { id: api.getViewCache("idListing") + "-pocketlisting" });
+//                    }, 500);
+//                } else {
+//                    Growl.error({ title: "Add Pocket Listing", text: "Error Adding Pocket Listing" });
+//                }
+//            });
+            
             return false;
         },
         renderBrowser: function (options) {
@@ -48,7 +83,7 @@
                         filtercontext[key.replace(" ", "").toLowerCase()] = data.Filters[key];
                     }
                 }
-                var templateData = $.extend({}, options, data.Listing, { title: title }, filtercontext);
+                var templateData = $.extend({}, options, data.Listing, { title: title, ServiceUrl: data.ServiceUrl }, filtercontext);
                 console.log(templateData);
                 $el.html(UIManager.getTemplate({ template: "pocketlistingdetail", data: templateData }));
                 UIManager.formatView(self);
@@ -74,6 +109,49 @@
                 loadGoogleMap();
             });
 
+            window.addEventListener("message", function (event) {
+                console.log("in window event listener");
+                console.log(event);
+                var message = event.data;
+                var type = message.type;
+                if (type != FileTypeEnum.POCKETLISTINGPHOTO) return;
+
+                if (message.status) {
+                    Growl.success({ title: message.title, text: message.text });
+                    if (message.refresh) {
+                        console.log("triggering body event...");
+                        $("body").trigger("refresh.publicUpload", [{ message: message}]);
+                    }
+                }
+                else {
+                    console.log(message.error);
+                    Growl.error({ title: message.title, text: message.text });
+                }
+
+            });
+            var appendListingPhoto = $.proxy(this.appendListingPhoto, this);
+            $("body").on("refresh.publicUpload", function (e, data) {
+                console.log(data);
+                console.log(data.message.url);
+                console.log(api.getViewCache("photos"));
+                appendListingPhoto(data.message.url);
+                api.getViewCache("photos").push(data.message.url);
+            });
+
+        },
+        appendListingPhoto: function (url) {
+
+
+            var oPhoto = $.parseHTML('<div class="col-md-4"><img src="' + url + '" style="width:100%; height:auto;" /></div>');
+            console.log(oPhoto);
+            $("#listingPhotos").append(oPhoto);
+
+        },
+        showListingPhotos: function () {
+            var appendListingPhoto = $.proxy(this.appendListingPhoto, this);
+            $.each(api.getViewCache("photos"), function (ind, url) {
+                appendListingPhoto(url);
+            });
         },
         loadGoogleMap: function () {
             console.log("start loading maps...");
@@ -168,7 +246,11 @@
                     for (var i = 0; i < place.address_components.length; i++) {
                         var addressType = place.address_components[i].types[0];
                         if (addressComponent[addressType]) {
-                            oAddress[addressType] = place.address_components[i][addressComponent[addressType]];
+                            if (addressType == "administrative_area_level_1") {
+                                oAddress["state"] = place.address_components[i]["long_name"];
+                                oAddress["state_abbr"] = place.address_components[i]["short_name"];
+                            }
+
                         }
                     }
                     var arrAddress = [];
@@ -191,8 +273,11 @@
                     if (oAddress["administrative_area_level_2"]) {
                         $("#AddrCounty").val(oAddress["administrative_area_level_2"]);
                     }
-                    if (oAddress["administrative_area_level_1"]) {
-                        $("#AddrState").val(oAddress["administrative_area_level_1"]);
+                    if (oAddress["state"]) {
+                        $("#AddrState").val(oAddress["state"]);
+                    }
+                    if (oAddress["state_abbr"]) {
+                        $("#AddrStateAbbr").val(oAddress["state_abbr"]);
                     }
                     if (oAddress["country"]) {
                         $("#AddrCountry").val(oAddress["country"]);
@@ -240,4 +325,5 @@
 
 
     });
+
 });

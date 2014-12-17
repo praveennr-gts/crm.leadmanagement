@@ -76,12 +76,19 @@ namespace LeadManagement.Includes.ajax
                 case PageAction.Detail:
                     {
                         Listing listing = !String.IsNullOrEmpty(ActionParameters.GetString("idlisting")) ? curLoginUser.GetListing(ActionParameters.GetString("idlisting")) : null;
-                        if(ActionParameters.GetInt("type") == 3)
+                        if(ActionParameters.GetInt("type") == 3) //pocketlistings
                         {
                             ProcessActionResult filters = curLoginUser.ProcessAction(PageAction.GetSearchFilters, null);
+                            string fileServiceUrl = curLoginUser.FileServiceUrl;
+                           
                             if(filters.Status == true)
                             {
-                                var pocketListingContext = new {Listing = listing, Filters = filters.Data};
+                                var pocketListingContext = new { 
+                                    Listing = listing, 
+                                    Filters = filters.Data, 
+                                    ServiceUrl = "http://localhost:9411"
+                                    //ServiceUrl = fileServiceUrl
+                                };
                                 returnValue = LeadManagementHelper.Serialize(pocketListingContext);
                             }
                         }
