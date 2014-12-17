@@ -477,8 +477,6 @@
     <Content Include="Includes\js\libs\ckeditor\skins\moono\images\refresh.png" />
     <Content Include="Includes\js\libs\ckeditor\styles.js" />
     <Content Include="Includes\js\libs\goog.js" />
-    <Content Include="Includes\js\libs\googlemap\google.maps.infobox.js" />
-    <Content Include="Includes\js\libs\googlemap\markerclusterer.js" />
     <Content Include="Includes\js\libs\mustache.js" />
     <Content Include="Includes\js\libs\propertyParser.js" />
     <Content Include="Includes\js\libs\require.js" />

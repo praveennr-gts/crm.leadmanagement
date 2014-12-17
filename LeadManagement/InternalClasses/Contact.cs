@@ -90,6 +90,12 @@ namespace Gabriels.CRM.LeadManagement
         /// Status of the contact
         /// </summary>
         public bool Active { get; set; }
+
+        /// <summary>
+        /// When sending mass email include only contacts / leads who have IdEmailPreference = 1
+        /// </summary>
+        public int IdEmailPreference { get; set; }
+
         #endregion
         public Contact[] ChildContacts { get; set; }
        
@@ -135,6 +141,7 @@ namespace Gabriels.CRM.LeadManagement
                 Active = (Record.Table.Columns.Contains("Active")) &&
                          (Convert.ToString(Record["Active"]).ToUpper() == "Y" ? true : false);
                 Tag = (Record.Table.Columns.Contains("Tag")) ? Convert.ToString(Record["Tag"]) : "";
+                IdEmailPreference = (Record.Table.Columns.Contains("IdEmailPreference")) ? Convert.ToInt32(Record["IdEmailPreference"]) : 1;
             }
             catch(Exception ex)
             {

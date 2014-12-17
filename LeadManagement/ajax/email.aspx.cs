@@ -298,8 +298,9 @@ namespace LeadManagement.Includes.ajax
             if (!String.IsNullOrEmpty(ActionParameters.GetString("idstatusgroups")) ||
                 !String.IsNullOrEmpty(ActionParameters.GetString("idleadtypegroups")))
             {
-                leads = curLoginUser.GetLeads(0); //0-return all leads and customers...
+                leads = curLoginUser.GetLeads(0).Where(L => L.IdEmailPreference == 1).ToList(); //return all leads whose IdEmailPreference is 1..
             }
+
             if (!String.IsNullOrEmpty(ActionParameters.GetString("idstatusgroups")))
             {
                 arrGroupIds = ActionParameters.GetString("idstatusgroups").Split(',').ToList<string>();
