@@ -39,7 +39,7 @@ namespace Gabriels.CRM.LeadManagement
             Id = Convert.ToInt32(Record["IdCampaign"]);
             Name = Convert.ToString(Record["CampaignName"]);
             Type = CType;
-            DateCreated = Convert.ToDateTime(Record["DateCreated"]).ToShortDateString();
+            DateCreated = Convert.ToDateTime(Record["DateCreated"]).ToShortDateString() + " " + Convert.ToDateTime(Record["DateCreated"]).ToShortTimeString();
             CreatedBy = Convert.ToString(Record["CreatedBy"]);
             Active = (Record.Table.Columns.Contains("Active")) ? Convert.ToString(Record["Active"]) : "";
             
