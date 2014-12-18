@@ -287,26 +287,7 @@ namespace LeadManagement.Includes.ajax
                         else
                         {
                             ProcessActionResult actionResult = curLoginUser.ProcessAction(Action, ActionParameters);
-                            if (Action == PageAction.ReassignLead)
-                            {
-                                sendNotification =
-                                    (curLoginUser.Configuration.Exists("ShouldSendNotificationUponReassign") && curLoginUser.Configuration.GetBool("ShouldSendNotificationUponReassign"));
-                            }
-                            if (sendNotification && actionResult.Status)
-                            {
-                                string comments = ActionParameters.GetString("comments");
-                                AgentInfo agentInfo =
-                                          LeadManagementHelper.AgentLookupById(curLoginUser.Agents, ActionParameters.GetString("idagent"));
-                                lead.ContactListings = LeadController.GetContactListings(lead.IdLead, curLoginUser.Website).ToArray();
-                                if(lead.IsRegistered)
-                                {
-                                    lead.SavedListings =
-                                     LeadController.GetSavedEntries(EntryType.Listing, lead.IdUser, curLoginUser.Website)
-                                         .ToArray(); 
-                                }
-                                SendNotificationEmail(lead, agentInfo, comments, curLoginUser.Name);
-
-                            }
+                            
                             returnValue = LeadManagementHelper.Serialize(actionResult);
                         
                         }
@@ -494,51 +475,6 @@ namespace LeadManagement.Includes.ajax
             Response.Write(returnValue);
         }
 
-        private void SendNotificationEmail(Lead Lead, AgentInfo Agent, string Comments, string NameFrom)
-        {
-            Dictionary<string, object> renderData = new Dictionary<string, object>
-                                                        {
-                                                            {"IdAgent", Agent.AgentId},
-                                                            {"AgentName", Agent.AgentName},
-                                                            {"Reassign", true},
-                                                            {"LeadName", Lead.Name},
-                                                            {"LeadPhone", Lead.Phone},
-                                                            {"LeadEmail", Lead.Email},
-                                                            {"Comments", Comments },
-                                                            {"ContactListings", Lead.ContactListings},
-                                                            {"SavedListings", Lead.SavedListings}
-                                                        };
-
-            if(Lead.IdUser > 0)
-            {
-
-            }
-            //0 For Reassign, 1/2 for Sign Up/Register, 3 for Support
-            Template dbtemplate = curLoginUser.GetNotificationTemplate(0);
-            string message =
-                Nustache.Core.Render.StringToString(dbtemplate.Body, renderData);
-            try
-            {
-                    SmtpClient smtpClient = MailUtility.GetSmtpClient(BaseConfiguration.SmtpPort, BaseConfiguration.SmtpHost);
-
-            MailMessage mailMessage = MailUtility.GetMailMessage("crm@gabriels.net", 
-                        Agent.Email, 
-                        BaseConfiguration.SmtpSenderEmail, 
-                        dbtemplate.Subject, 
-                        message,
-                        Agent.AgentName,
-                        DisplayNameFrom: NameFrom,
-                        LocalTestEmail: BaseConfiguration.LocalTestEmail, 
-                        BCC: dbtemplate.DefaultBCC, 
-                        CC: dbtemplate.DefaultCC);
-                    smtpClient.Send(mailMessage);
-               
-            }
-            catch (Exception ex)
-            {
-                ExceptionLogger.LogException(new CRMException(string.Format("CMA Send Email Lead {0} Reassign Notification for {1}", Lead.IdLead, Agent.AgentId), ex));
-            }
-        }
-    }
+     }
 
 }
