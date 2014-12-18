@@ -11,6 +11,7 @@ namespace Gabriels.CRM.LeadManagement
         public string DefaultBCC { get; set; }
         public string Subject { get; set; }
         public string Body { get; set; }
+        public string DefaultFrom { get; set; }
         public string DateModified { get; set; }
         public string IsShared { get; set; }
         public string AllowUpdate { get; set; }
@@ -25,6 +26,7 @@ namespace Gabriels.CRM.LeadManagement
             DefaultBCC = Convert.ToString(Record["DefaultBCC"]);
             Body = Convert.ToString(Record["Body"]);
             Subject = Convert.ToString(Record["Subject"]);
+            DefaultFrom = (Record.Table.Columns.Contains("DefaultFrom")) ? Convert.ToString(Record["DefaultFrom"]) : "";
             DateModified = Convert.ToString(Record["DateModified"]);
             IsShared = (Record.Table.Columns.Contains("IsShared")) ? Convert.ToString(Record["IsShared"]) : null;
             PreviewImageUrl = (Record.Table.Columns.Contains("PreviewImageUrl")) ? Convert.ToString(Record["PreviewImageUrl"]) : null;

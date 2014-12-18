@@ -113,18 +113,13 @@ namespace LeadManagement.Includes.ajax
                         string cc = ActionParameters.GetString("DefaultCC");
                         string bcc = ActionParameters.GetString("DefaultBCC");
 
-                        string from = String.IsNullOrEmpty(curLoginUser.Email) ||
-                                      curLoginUser.UserType == UserType.Broker
-                                          ? BaseConfiguration.SmtpSenderEmail
-                                          : curLoginUser.Email;
-
-                        
                         string templateName = "[Blank]";
                         Template dbtemplate = curLoginUser.GetTemplate(ActionParameters.GetInt("idtemplate"));
-
-                        if (dbtemplate != null)
+                        string from = "";
+                    if (dbtemplate != null)
                         {
                             templateName = dbtemplate.Name;
+                            from = dbtemplate.DefaultFrom;
                         }
 
                         string activityComments = String.Format("Template: [{0}]{1}",
@@ -143,7 +138,7 @@ namespace LeadManagement.Includes.ajax
                             curLoginUser.AddMassEmailCampaign(ActionParameters.GetString("campaignname"));
                         }
                        
-                        
+                           
                             PushDripCampaignQueue(
                                 ActionParameters.GetString("idcontacts"),
                                 ActionParameters.GetString("idstatusgroups"),
@@ -155,6 +150,7 @@ namespace LeadManagement.Includes.ajax
                                 activityComments,
                                 body,
                                 subject,
+                                from,
                                 cc, 
                                 bcc,
                                 renderPushData["IdRecords"].ToString(),
@@ -328,6 +324,7 @@ namespace LeadManagement.Includes.ajax
                                             string ActivityComments,
                                             string Body,
                                             string Subject,
+                                            string From,
                                             string CC,
                                             string BCC,
                                             string IdRecords,
@@ -360,6 +357,7 @@ namespace LeadManagement.Includes.ajax
                                                 new SqlParameter("@Body", Body),
                                                 new SqlParameter("@BCCAddress", BCC),
                                                 new SqlParameter("@Subject", Subject),
+                                                new SqlParameter("@FromAddress", From),
                                                 new SqlParameter("@CCAddress", CC ),
                                                 new SqlParameter("@IdRecords", IdRecords),
                                                 new SqlParameter("@IncludeChildrenContactsOnly", IncludeChildrenContactsOnly? "Y":"N")
