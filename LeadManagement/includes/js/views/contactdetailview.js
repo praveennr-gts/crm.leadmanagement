@@ -187,7 +187,7 @@
                     console.log(extraInfo);
                 }
 
-                result.EmailPreference = (result.IdEmailPreference == 1) ? true : false;
+                result.EmailPreference = (result.IdEmailPreference == -1) ? true : false;
 
                 var contacthtml = UIManager.getTemplate({ path: "misc/", template: "contact", data: result });
                 $("#dataContact").html(contacthtml).find(".tip").tooltip();
@@ -238,7 +238,7 @@
 
             this.configContactModal(modal, extraInfo);
 
-            if (api.getViewCache("contactContext").IdEmailPreference == 1) modal.find(".tip").tooltip("destroy").tooltip().show();
+            if (api.getViewCache("contactContext").IdEmailPreference == -1) modal.find(".tip").tooltip("destroy").tooltip().show();
             else modal.find(".tip").hide();
 
             modal.modal("show");
