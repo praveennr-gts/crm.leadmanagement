@@ -187,6 +187,8 @@ $backgroundcolor: #002c61;
     #detailDeal & { text-align: center; }
 }
 
+.icon-warning-sign { color: #dc7522; }
+
 /* overwrite the default transition duration for better performance on mobile device */
 .collapsing { @include transition(height 0s ease); } 
 
@@ -556,6 +558,7 @@ $backgroundcolor: #002c61;
 } 
 
 #dataLead .ibutton-container { margin-right: 10px; }
+
 #detailLead { 
     position: relative; 
     .arrow { 
