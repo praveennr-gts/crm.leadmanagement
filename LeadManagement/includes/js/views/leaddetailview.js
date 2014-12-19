@@ -442,8 +442,6 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
                         console.log(extraInfo);
                     }
 
-                    result.EmailPreference = (result.IdEmailPreference == 1) ? true : false;
-
                     var leadhtml = UIManager.getTemplate({ path: "misc/", template: "lead", data: $.extend(result, { enableGTS: config.enableGTS, enableDripCampaign: config.enableDripCampaign }) });
                     $("#dataLead").html(leadhtml).find(".tip").tooltip();
 
