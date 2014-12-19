@@ -58957,7 +58957,7 @@ Editableform based on Twitter Bootstrap 3
     });
 }).call(this);
 
-
+//JSTree plugin
 
 /*globals jQuery, define, exports, require, window, document, postMessage */
 (function (factory) {
