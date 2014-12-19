@@ -198,7 +198,7 @@
             api.convertContactToLead({ IdContact: api.getViewCache("idContact") }, function (result) {
                 if (result.Status) {
                     Growl.success({ title: "Success", text: "Success converting to lead. " });
-                    window.setTimeout(function () { UIManager.navigateTo("LeadDetail", {id : result.Data}); }, 2000);
+                    window.setTimeout(function () { UIManager.navigateTo("LeadDetail", { id: result.Data }); }, 2000);
                 } else {
                     Growl.error({ title: "Error", text: result.Message });
                 }
@@ -237,6 +237,10 @@
                 });
 
             this.configContactModal(modal, extraInfo);
+
+            if (api.getViewCache("contactContext").IdEmailPreference == 1) modal.find(".tip").tooltip("destroy").tooltip().show();
+            else modal.find(".tip").hide();
+
             modal.modal("show");
         },
 
