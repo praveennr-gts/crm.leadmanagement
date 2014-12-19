@@ -1,6 +1,6 @@
 ﻿<head>
 <meta charset="utf-8">
-<link href="http://crm.gabriels.net/includes/css/application.css" type="text/css" rel="stylesheet" />
+<link href="http://{{domain}}/includes/css/application.css" type="text/css" rel="stylesheet" />
 <style>
 table {font-size:12px;}
 ul, li {list-style-type:none; font-size:14px; font-weight:600;}

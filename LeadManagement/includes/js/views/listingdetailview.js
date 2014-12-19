@@ -4,7 +4,6 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/showing-mana
 
         initialize: function (options) {
             api.setViewCache("idListing", options["id"]);
-
             api.setViewCache("view", options["view"]);
             api.setViewCache("addressDisplay", null);
             api.setViewCache("sumDoc", 0);
@@ -128,9 +127,9 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/showing-mana
         },
 
         printShowings: function () {
-            var content = showingManager.printShowings(api.getViewCache("addressDisplay"));
+            var content = showingManager.printShowings(api.getViewCache("addressDisplay"), window.document.domain);
             var printShowingWindow = window.open("", 'printShowing', "width=750, height=750, scrollbars=yes");
-            printShowingWindow.document.body.innerHTML = content;
+            printShowingWindow.document.write(content);
         }
 
     });

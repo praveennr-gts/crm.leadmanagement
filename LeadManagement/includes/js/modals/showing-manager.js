@@ -285,11 +285,12 @@
         modal.modal("show");
     };
 
-    showingManager.printShowings = function (address) {
+    showingManager.printShowings = function (address, domain) {
         var showingcontext = api.getViewCache("showingContext");
         var showinghtml = UIManager.getTemplate({ path: "misc/", template: "printshowings",
             data: {
                 "address": address,
+                "domain": domain,
                 "showings": showingcontext,
                 wrappedAddress: function () {
                     return function (text, render) {
