@@ -187,8 +187,10 @@
                     console.log(extraInfo);
                 }
 
+                result.EmailPreference = (result.IdEmailPreference == 1) ? true : false;
+
                 var contacthtml = UIManager.getTemplate({ path: "misc/", template: "contact", data: result });
-                $("#dataContact").html(contacthtml);
+                $("#dataContact").html(contacthtml).find(".tip").tooltip();
 
             });
         },
