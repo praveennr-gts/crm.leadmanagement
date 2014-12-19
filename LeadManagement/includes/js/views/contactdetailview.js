@@ -237,6 +237,8 @@
                 });
 
             this.configContactModal(modal, extraInfo);
+
+
             modal.modal("show");
         },
 
