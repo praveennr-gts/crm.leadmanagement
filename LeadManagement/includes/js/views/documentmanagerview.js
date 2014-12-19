@@ -109,7 +109,7 @@
                     "data": function (obj, cb) {
                         cb.call(this, dummydata);
                     },
-                    "multiple" : false //disable multi select
+                    "multiple": false //disable multi select
                 },
                 "contextmenu": { "items": customMenu },
                 "types": {
