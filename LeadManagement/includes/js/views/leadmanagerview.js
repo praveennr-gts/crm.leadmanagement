@@ -159,7 +159,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
 
             $("#contactTags").on('change', 'input', function (e) {
                 var tagVal = $(this).select2("data").text;
-                if (e.val !== 0) oTable.column(1).search(tagVal).draw(); //assume column 1 holds the data of contact tag
+                if (e.val !== 0) oTable.column(1).search("," + tagVal + ",").draw(); //assume column 1 holds the data of contact tag
                 else oTable.column(1).search("").draw();
             });
 
@@ -630,7 +630,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
             } else {
                 api.getTags(function (result) {
                     var tags = result.Data.tags; // ["", "Las Vegas", "NV", "Seattle", "WA", "Bellevue", "Kent", "Burien", "Beaverton", "OR", "Mercer Island", "Vashon", "new jersery"];
-                    tags.unshift("");
+                    //tags.unshift("");
                     var data = [];
                     for (var i = 0; i < tags.length; i++) {
                         data.push({ id: i, text: tags[i] });

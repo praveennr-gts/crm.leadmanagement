@@ -99,7 +99,7 @@ namespace LeadManagement.Includes.ajax
                             }
                             else
                             {
-                                lead.ChildContacts = ContactController.GetChildContacs(lead.IdContact).ToArray();
+                                lead.ChildContacts = ContactController.GetChildContacts(lead.IdContact).ToArray();
                                 returnValue = LeadManagementHelper.Serialize(new ProcessActionResult { Message = "", Status = true, Data = lead.ChildContacts });
                             }
                             
@@ -208,7 +208,7 @@ namespace LeadManagement.Includes.ajax
                                     lead.ExtraInfo = c.ExtraInfo;
                                 }
                                 lead.ContactListings = LeadController.GetContactListings(lead.IdLead, curLoginUser.Website).ToArray();
-                                lead.ChildContacts = ContactController.GetChildContacs(lead.IdContact).ToArray();
+                                lead.ChildContacts = ContactController.GetChildContacts(lead.IdContact).ToArray();
                                 //lead.Campaigns = CampaignController.GetCampaignsByIdLead(lead.IdLead, curLoginUser.Token).ToArray();
                                 lead.ListingSearchCampaigns =
                                     CampaignController.GetListingSearchCampaignsByIdLead(lead.IdLead, curLoginUser.Token).ToArray();

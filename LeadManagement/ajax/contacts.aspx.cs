@@ -19,8 +19,8 @@ namespace LeadManagement.Includes.ajax{
                         {
                             List<Contact> contacts = curLoginUser.GetContacts();
                             string strAllTags =  String.Join(",", contacts.Select(O => O.Tag).ToArray());
-
                             string[] allTags = strAllTags.Split(',').Distinct().ToArray();
+
                             ProcessActionResult actionResult = new ProcessActionResult
                                                                    {
                                                                        Message = "",

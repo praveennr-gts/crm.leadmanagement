@@ -256,7 +256,11 @@ namespace Gabriels.CRM.LeadManagement
         public static bool UpdateContact(int IdContact, int IdContactGroup, string Name, string Email, string Phone, string ExtraInfo,
             string Tag=null, string Active = null)
         {
-             
+            if(!String.IsNullOrEmpty(Tag) )
+            {
+                string[] tags = Tag.Split(new char[]{','}, StringSplitOptions.RemoveEmptyEntries);
+                Tag = String.Join(",", tags);
+            }
             SqlParameter[] parameters = new SqlParameter[]
                                             {
                                                 new SqlParameter("@IdContactGroup", IdContactGroup),
@@ -349,7 +353,7 @@ namespace Gabriels.CRM.LeadManagement
         }
         #endregion
 
-        public static List<Contact> GetChildContacs(int IdContact)
+        public static List<Contact> GetChildContacts(int IdContact)
         {
             List<Contact> childContacts = new List<Contact>();
             if (IdContact > 0)

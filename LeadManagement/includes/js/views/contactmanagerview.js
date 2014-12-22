@@ -53,6 +53,7 @@
                     api.getContacts({ forcerefresh: true }, function (result) {
                         if (result.Status) {
                             var tags = $.grep(result.Data.tags, function (s) { return $.trim(s).length != 0; });
+                            tags.unshift(""); //one empty tag to make sure we have initial value
                             api.setViewCache("tags", tags);
                             populateTags();
                             callback({ "data": result.Data.contacts });
@@ -98,21 +99,28 @@
             });
 
             $("#tableTagFilter").on('change', 'input', function (e) {
-                var vals = e.val;
-                //console.log(vals);
-                var tags = api.getViewCache("tags");
 
-                if (vals.length > 0) {
-                    var selected = [];
-                    for (var i = 0; i < vals.length; i++) {
-                        selected.push(tags[vals[i]]);
-                    }
-                    selected = selected.join(" ");
-                    //console.log(selected);
-                    oTable.column(7).search(selected).draw();
-                } else {
-                    oTable.column(7).search("").draw();
-                }
+                var tagVal = $(this).select2("data").text;
+
+                if (e.val !== 0) oTable.column(7).search("," + tagVal + ",").draw(); //assume column 1 holds the data of contact tag
+                else oTable.column(7).search("").draw();
+
+
+                //                var vals = e.val;
+                //                //console.log(vals);
+                //                var tags = api.getViewCache("tags");
+
+                //                if (vals.length > 0) {
+                //                    var selected = [];
+                //                    for (var i = 0; i < vals.length; i++) {
+                //                        selected.push(tags[vals[i]]);
+                //                    }
+                //                    selected = selected.join(" ");
+                //                    //console.log(selected);
+                //                    oTable.column(7).search(selected).draw();
+                //                } else {
+                //                    oTable.column(7).search("").draw();
+                //                }
             });
 
             $("#tableLeadFilter").on('click', 'input', function (e) {
@@ -299,12 +307,11 @@
         populateTags: function () {
             var tags = api.getViewCache("tags");
             var data = [];
-
             for (var i = 0; i < tags.length; i++) {
                 data.push({ id: i, text: tags[i] });
             }
             $("#tableTagFilter > input").select2({
-                multiple: true,
+                //multiple: true,
                 data: data
             });
         },
@@ -354,7 +361,8 @@
             if (aData.ContactGroupName == "Agent Private Group") {
                 aData.ContactGroupName = (api.getUserType() == "Broker") ? aData.ContactGroupName : aData.ContactGroupName.replace("Agent", api.getUserName() + "'s");
             }
-            $('td:eq(2)', nRow).html(aData.ContactGroupName);
+            $('td:eq(3)', nRow).html(aData.ContactGroupName);
+            
             var actionhtml = "";
             if (config.allowChildContactsPerAccount) {
                 $('td:eq(2)', nRow).html((aData.IdParentContact > 0) ? '<a href="javascript:void(0);" data-id="' + aData.IdParentContact + '" class="btn-contact-detail">' + aData.ParentContactName + '</a>' : "--");
@@ -426,7 +434,7 @@
                             }
                         });
                     });
-                  
+
                 }
 
                 modal.find(".status, .error").hide();
