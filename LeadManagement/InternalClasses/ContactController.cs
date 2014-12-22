@@ -166,7 +166,7 @@ namespace Gabriels.CRM.LeadManagement
             {
                 ExceptionLogger.LogException(new CRMException(String.Format("AddContact IdAccount {0}", IdAccount), ex));
             }
-            return  new KeyValuePair<int, string>(-1, "DB Error");
+            return new KeyValuePair<int, string>(-1, "Add Contact failed. Please retry.");
         }
 
         public static int AddShowingAgent(int IdAccount,

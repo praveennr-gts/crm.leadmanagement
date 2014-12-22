@@ -926,7 +926,7 @@ namespace Gabriels.CRM.LeadManagement
                                    {
                                        Status = status,
                                        Message =
-                                           (status) ? "Campaign has been added successfully" : "Error Adding Campaign"
+                                           (status) ? "" : "Error Adding Campaign"
                                    };
 
                         #endregion
@@ -942,7 +942,7 @@ namespace Gabriels.CRM.LeadManagement
                         {
                             Status = status,
                             Message =
-                                (status) ? "Campaign has been added successfully" : "Error Adding Campaign"
+                                (status) ? "" : "Error Adding Campaign"
                         };
 
                     #endregion
@@ -1074,14 +1074,13 @@ namespace Gabriels.CRM.LeadManagement
 
                     case PageAction.ReassignLead:
                         if (UserType == UserType.Agent)
-                            return new ProcessActionResult() {Status = false, Message = "UnauthorizedAction"};
+                            return new ProcessActionResult() {Status = false, Message = "ErrorAuthorizingAction"};
 
                         status = LeadController.ReassignAgentLead(Parameters.GetInt("idlead"),
                                                                   Parameters.GetString("idagent"),
                                                                   Parameters.GetString("comments"));
-                        message = (status) ? "" : "Error Reassinging the Lead";
                         return new ProcessActionResult
-                                   {Status = status, Message = message, Data = GetLead(Parameters.GetInt("idlead"))};
+                                   {Status = status, Message = "", Data = GetLead(Parameters.GetInt("idlead"))};
 
                         #endregion
 
@@ -1158,7 +1157,8 @@ namespace Gabriels.CRM.LeadManagement
                         #region Case AddContact
 
                     case PageAction.AddContact:
-                        status = ContactController.AddContact(Parameters.GetInt("IdContactGroup"),
+                        string errMessage = "";
+                        KeyValuePair<int, string> kvpResult = ContactController.AddContact(Parameters.GetInt("IdContactGroup"),
                                                               this.IdAccount,
                                                               this.IdAccountGroup,
                                                               Parameters.GetString("Name"),
@@ -1169,11 +1169,21 @@ namespace Gabriels.CRM.LeadManagement
                                                               (Parameters.Exists("IdParentContact")
                                                                    ? Parameters.GetInt("IdParentContact")
                                                                    : 0),
-                                                              UserType == UserType.Agent ? IdUser : null).Key > -1;
+                                                              UserType == UserType.Agent ? IdUser : null);
+                        if(kvpResult.Key > -1)
+                        {
+                            status = true;
+                            errMessage = "";
+
+                        }else
+                        {
+                            status = false;
+                            errMessage = kvpResult.Value;
+                        }
                         return new ProcessActionResult
                                    {
                                        Status = status,
-                                       Message = (status) ? "New contact has been created" : "Error creating contact"
+                                       Message = errMessage
                                    };
 
                         #endregion
@@ -1582,7 +1592,7 @@ namespace Gabriels.CRM.LeadManagement
                                 return new ProcessActionResult {Data = rd, Message = "", Status = true};
                             }
                         }
-                        return new ProcessActionResult {Data = null, Message = "No Report", Status = false};
+                        return new ProcessActionResult {Data = null, Message = "No report", Status = false};
 
                         #endregion
 
@@ -1612,6 +1622,23 @@ namespace Gabriels.CRM.LeadManagement
                                    };
 
                         #endregion
+
+                        #region Case CreateFolder
+
+                    case PageAction.CreateFolder:
+                        int idFile = FileController.CreateFolder(Parameters.GetInt("IdFileType"), Token, Parameters.GetString("FileName"), Parameters.GetInt("IdParentFile"));
+                        if (idFile > -1)
+                        {
+                            status = true;
+                        }
+                        return new ProcessActionResult
+                        {
+                            Status = status,
+                            Message = (status) ? "Document has been deleted" : "Error deleting document",
+                            Data = idFile
+                        };
+
+                    #endregion
 
                         #region Case AddDeal
 
@@ -1670,7 +1697,7 @@ namespace Gabriels.CRM.LeadManagement
 
                     case PageAction.DeleteDeal:
                         status = DealController.DeleteDeal(Parameters.GetInt("IdDeal"));
-                        return new ProcessActionResult { Status = status, Message = (status) ? "Deal has been deleted" : "Error deleting deal", Data = null };
+                        return new ProcessActionResult { Status = status, Message = (status) ? "" : "Error deleting deal", Data = null };
                         #endregion
 
                     #region SaveCustomerInfo
@@ -1683,7 +1710,7 @@ namespace Gabriels.CRM.LeadManagement
                             Parameters.GetInt("IdContractTerm"),
                             Parameters.GetInt("IdWebsite"),
                             Parameters.GetInt("ImplementationCycle"));
-                        return new ProcessActionResult { Status = status, Message = (status) ? "Success saving customer info " : "Error saving customer info", Data = null };
+                        return new ProcessActionResult { Status = status, Message = (status) ? "" : "Error saving customer info", Data = null };
                         #endregion
 
                     #region ConvertContactToLead
@@ -1691,7 +1718,7 @@ namespace Gabriels.CRM.LeadManagement
 
                         KeyValuePair<int, string> convertResult = ContactController.ConvertContactToLead(this.Token, Parameters.GetInt("IdContact"));
                         status = convertResult.Key > -1;
-                        return new ProcessActionResult { Status = status, Message = (status) ? "Success converting customer" : convertResult.Value, Data = convertResult.Key };
+                        return new ProcessActionResult { Status = status, Message = (status) ? "" : convertResult.Value, Data = convertResult.Key };
                        
                     #endregion
 
@@ -1707,7 +1734,7 @@ namespace Gabriels.CRM.LeadManagement
                         }
                         status = allstatus;    
                         
-                        return new ProcessActionResult { Status = status, Message = (status) ? "Success adding event template association " : "Error adding event template association", Data = null };
+                        return new ProcessActionResult { Status = status, Message = (status) ? "" : "Error adding event template association", Data = null };
                        
                     #endregion
                         
@@ -1718,9 +1745,9 @@ namespace Gabriels.CRM.LeadManagement
             catch (Exception ex)
             {
                 ExceptionLogger.LogException(new CRMException(String.Format("ProcessAction [{0}] - Parameters [{1}]", Enum.GetName(typeof(PageAction), Action), LeadManagementHelper.Serialize(Parameters)), ex));
-                return new ProcessActionResult() { Status = false, Message = "Error Processing Action" };
+                return new ProcessActionResult() { Status = false, Message = "ErrorProcessingAction" };
             }
-            return new ProcessActionResult() { Status = false, Message = "" };
+            return new ProcessActionResult() { Status = false, Message = "ErrorProcessingAction" };
         }
         #endregion
        

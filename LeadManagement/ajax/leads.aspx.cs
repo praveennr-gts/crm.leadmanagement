@@ -154,7 +154,7 @@ namespace LeadManagement.Includes.ajax
                         }
                         catch(Exception ex)
                         {
-                            actionResult = new ProcessActionResult{Status = false, Message="Error retrieving leads, groups and contacts"};
+                            actionResult = new ProcessActionResult{Status = false, Message="Error retrieving leads, groups and contacts. Please retry."};
                             ExceptionLogger.LogException(new CRMException(String.Format("GetLeadsGroupsContacts {0}", LeadManagementHelper.Serialize(ActionParameters)), ex));
                         }
                         returnValue = LeadManagementHelper.Serialize(actionResult);

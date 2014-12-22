@@ -11,6 +11,34 @@ namespace Gabriels.CRM.LeadManagement
     public static class FileController
     {
         #region Get files
+
+        public static int CreateFolder(int IdFileType, string AuthenticationToken, string FileName,int IdParentFile)
+        {
+          
+            int idFile = -1;
+            SqlParameter[] parameters = new SqlParameter[]
+                                            {
+                                                new SqlParameter("@AuthenticationToken", AuthenticationToken),
+                                                new SqlParameter("@Url", ""),
+                                                new SqlParameter("@IdFileType", IdFileType),
+                                                new SqlParameter("@IdParentFile", IdParentFile),
+                                                new SqlParameter("@FileName", FileName)
+                                            };
+            try
+            {
+                DataSet result = DbHelperSQL.RunProcedure("usp_File_CreateFile", parameters, "folder");
+                if (result.Tables[0].Rows.Count > 0)
+                {
+                    idFile = Convert.ToInt32(result.Tables[0].Rows[0]["IdFile"]);
+                }
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("CreateFolder {0}-{1}", AuthenticationToken, FileName), ex));
+            }
+            return idFile; 
+        }
+
         public static bool DeleteFile (int IdFile)
         {
             SqlParameter[] parameters = new SqlParameter[]

@@ -13,7 +13,7 @@
             radioClass: 'iradio_flat-aero'
         });
         view.$(".editable").editable();
-        
+
     };
 
     UIManager.setNotification = function (notification) {
@@ -300,11 +300,12 @@
     };
 
     UIManager.promptResult = function (result, title, callback) {
+        console.log(result);
         if (result.Status) {
             Growl.success({ title: "Success", text: title + " succeeded" });
             if (callback) callback(result);
         } else
-            Growl.error({ title: "Error", text: title + " failed. Please retry." });
+            Growl.error({ title: "Error", text: (result.Message != "" && result.Message != "ErrorProcessingAction") ? result.Message : title + " failed. Please retry." });
     };
 
     function setupModal(modal, defaults, callback) {

@@ -79,13 +79,13 @@
             //            });
 
             var dummydata = [
-                        { "id": "fileroot", "parent": "#", "text": "Root", "type": "folder", "IdFile": "", "FileName": "", "Url": "", "DateCreated": "", "FileType": "folder", "state": { "opened": true} },
-                        { "id": "file115", "parent": "fileroot", "text": "2014-11-03_0600.png", "type": "image", "IdFile": 115, "FileName": "2014-11-03_0600.png", "Url": "https://s3.amazonaws.com/gtsmedia/[fee581d0-3017-4028-ae9f-0af964bbcbb7]2014-09-22_1708.png", "DateCreated": "11/26/2014 11:41:25 AM", "FileType": "image" },
-                        { "id": "file125", "parent": "fileroot", "text": "Contract Template", "type": "folder", "IdFile": 125, "FileName": "Contract Template", "Url": "", "DateCreated": "12/04/2014 11:41:25 AM", "FileType": "folder" },
+                        { "id": "0", "parent": "#", "text": "Root", "type": "folder", "IdFile": "", "FileName": "", "Url": "", "DateCreated": "", "FileType": "folder", "state": { "opened": true} },
+                        { "id": "file115", "parent": "0", "text": "2014-11-03_0600.png", "type": "image", "IdFile": 115, "FileName": "2014-11-03_0600.png", "Url": "https://s3.amazonaws.com/gtsmedia/[fee581d0-3017-4028-ae9f-0af964bbcbb7]2014-09-22_1708.png", "DateCreated": "11/26/2014 11:41:25 AM", "FileType": "image" },
+                        { "id": "file125", "parent": "0", "text": "Contract Template", "type": "folder", "IdFile": 125, "FileName": "Contract Template", "Url": "", "DateCreated": "12/04/2014 11:41:25 AM", "FileType": "folder" },
                         { "id": "file135", "parent": "file125", "text": "2013-02-19_8888.png", "type": "image", "IdFile": 135, "FileName": "2013-02-19_8888.png", "Url": "https://s3.amazonaws.com/gtsmedia/[fee581d0-3017-4028-ae9f-0af964bbcbb7]2014-09-22_1708.png", "DateCreated": "11/26/2013 11:41:25 AM", "FileType": "image" },
-                        { "id": "file145", "parent": "fileroot", "text": "Greeting Template", "type": "folder", "IdFile": 145, "FileName": "Greeting Template", "Url": "", "DateCreated": "12/04/2014 11:41:25 AM", "FileType": "folder" },
+                        { "id": "file145", "parent": "0", "text": "Greeting Template", "type": "folder", "IdFile": 145, "FileName": "Greeting Template", "Url": "", "DateCreated": "12/04/2014 11:41:25 AM", "FileType": "folder" },
                         { "id": "file155", "parent": "file145", "text": "2015-09-22_1708.png", "type": "image", "IdFile": 155, "FileName": "2015-09-22_1708.png", "Url": "https://s3.amazonaws.com/gtsmedia/[fee581d0-3017-4028-ae9f-0af964bbcbb7]2014-09-22_1708.png", "DateCreated": "11/26/2015 11:41:25 AM", "FileType": "image" },
-                        { "id": "file165", "parent": "file145", "text": "2014-03-27_9999.png", "type": "image", "IdFile": 165, "FileName": "2014-03-27_9999.png", "Url": "https://s3.amazonaws.com/gtsmedia/[fee581d0-3017-4028-ae9f-0af964bbcbb7]2014-09-22_1708.png", "DateCreated": "07/26/2014 11:41:25 AM", "FileType": "image" }
+                        { "id": "file165", "parent": "file145", "text": "2014-03-27_9999.png", "type": "document", "IdFile": 165, "FileName": "2014-03-27_9999.png", "Url": "https://s3.amazonaws.com/gtsmedia/[fee581d0-3017-4028-ae9f-0af964bbcbb7]2014-09-22_1708.png", "DateCreated": "07/26/2014 11:41:25 AM", "FileType": "image" }
                         ];
 
             var customMenu = $.proxy(this.customMenu, this);
@@ -94,7 +94,7 @@
                 "core": {
                     "animation": 0,
                     "check_callback": function (operation, node, parent, position, more) {
-                        //console.log(operation);
+                        console.log(operation);
                         if (operation === "move_node") {
                             if (parent.type !== "folder") {
                                 return false; // prevent moving a file into non-folder element
@@ -107,14 +107,20 @@
                         return true; // allow everything else
                     },
                     "data": function (obj, cb) {
-                        cb.call(this, dummydata);
+                        api.getPublicFiles({ IdFileType: FileTypeEnum.DOCUMENT }, function (result) {
+                            //api.setViewCache("documents", result);
+                            result.splice(0, 0, { "id": "0", "parent": "#", "text": "Root", "type": "folder", "IdFile": "", "FileName": "", "Url": "", "DateCreated": "", "FileType": "folder", "state": { "opened": true} });
+                            cb.call(this, result);
+                        });
+                        //cb.call(this, dummydata);
                     },
                     "multiple": false //disable multi select
                 },
                 "contextmenu": { "items": customMenu },
                 "types": {
                     "image": { "icon": "icon-picture" },
-                    "folder": { "icon": "icon-folder-close" }
+                    "folder": { "icon": "icon-folder-close" },
+                    "document": { "icon": "icon-file-alt" }
                 },
                 "plugins": ["contextmenu", "dnd", "types", "wholerow", "sort"]
             });
@@ -135,8 +141,23 @@
                     $("#fileDetail").html(html);
                 }
             }).on("rename_node.jstree", function (node, text) {
+                if (text.text == "") {
+                    return;
+                }
+                console.log(text.node.parents[0]);
                 text.node.original.FileName = text.text;
-                //console.log(text.node.original.FileName);
+                api.createFolder({ IdFileType: FileTypeEnum.DOCUMENT, FileName: text.node.original.FileName, IdParentFile: text.node.parents[0] == "#" ? 0 : text.node.parents[0] }, function (result) {
+                    if (!result.Status) {
+                        Growl.error({
+                            title: "New Folder",
+                            text: "Create new folder failed. Please retry."
+                        });
+
+                    } else {
+                        text.node.original.IdFile = result.Data;
+                    }
+                    $('#fileBrowser').jstree().redraw(true);
+                });
             });
 
         },
@@ -197,7 +218,7 @@
                     "action": function (data) {
                         //console.log("delete from contextmenu");
                         var inst = $.jstree.reference(data.reference), obj = inst.get_node(data.reference);
-
+                        console.log(obj.original.IdFile);
                         api.deleteFile({ IdFile: obj.original.IdFile }, function (result) {
                             UIManager.promptResult(result, "Delete File");
                             //console.log("api:" + result.Status);
