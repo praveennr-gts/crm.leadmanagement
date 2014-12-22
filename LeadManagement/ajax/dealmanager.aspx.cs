@@ -38,7 +38,12 @@ namespace LeadManagement.ajax
                                 d.NameAgentList = agentInfo.AgentName;
                             }
                             Lead lead = curLoginUser.GetLead(d.IdLead);
-                            d.LeadName = lead.Name;
+                            if(lead!=null)
+                            {
+                                d.LeadName = lead.Name;
+                            }
+                            
+                            
 
                         }
 
@@ -65,7 +70,8 @@ namespace LeadManagement.ajax
                             d.NameAgentList = agentInfo.AgentName;
                         }
                         Lead lead = curLoginUser.GetLead(d.IdLead);
-                        d.LeadName = lead.Name;
+                        if(lead!=null)
+                            d.LeadName = lead.Name;
                     }
                         
                    

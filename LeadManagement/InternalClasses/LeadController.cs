@@ -418,7 +418,7 @@ namespace Gabriels.CRM.LeadManagement
            {
                ExceptionLogger.LogException(new CRMException(String.Format("CRM Lead {0}", LeadId), ex));
            }
-           return new Lead();
+           return null;
        }
        #endregion
 

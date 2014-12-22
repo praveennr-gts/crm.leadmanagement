@@ -45,11 +45,6 @@ namespace Gabriels.CRM.LeadManagement
         public string LeadTypeName { get; set; }
         public string LeadRoutingVerificationCode { get; set; }
 
-        public new bool Valid
-        {
-            get { return IdLead > 0; }
-        }
-
         public Lead(DataRow Record):base(Record)
         {
             try

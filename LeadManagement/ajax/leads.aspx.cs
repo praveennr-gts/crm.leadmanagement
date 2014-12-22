@@ -203,7 +203,7 @@ namespace LeadManagement.Includes.ajax
                             else
                             {
                                 Contact c = curLoginUser.GetContact(lead.IdContact);
-                                if(c!=null)
+                                if(c!=null )
                                 {
                                     lead.ExtraInfo = c.ExtraInfo;
                                 }
