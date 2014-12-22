@@ -235,6 +235,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
             var idLead = api.getViewCache("idLead");
 
             api.getLeadDetail(idLead, function (result) {
+
                 console.log("contact=" + result.IdContact);
                 api.getContact({ idcontact: result.IdContact }, function (data) {
                     //we keep the original data for lookup
@@ -288,16 +289,19 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
                             ele.Phone = ele.Phone.replace(regexPhoneUsa, "($1) $2-$3");
                         }
                     }
+
                     if (ele.ExtraInfo) {
-                        ele.ExtraInfo = JSON.parse(ele.ExtraInfo);
-                        for (var i = 0; i < ele.ExtraInfo.length; i++) {
-                            try {
+                        try {
+                            ele.ExtraInfo = JSON.parse(ele.ExtraInfo);
+                            for (var i = 0; i < ele.ExtraInfo.length; i++) {
+
                                 if (ele.ExtraInfo[i].othername.toLowerCase() == "title") {
                                     ele.Title = ele.ExtraInfo[i].othervalue;
                                 }
-                            } catch (err) {
 
                             }
+                        } catch (err) {
+                            //console.log(err);
                         }
                     }
                     return ele;

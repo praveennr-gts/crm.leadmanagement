@@ -337,15 +337,16 @@
                         }
                     }
                     if (ele.ExtraInfo) {
+                         try {
                         ele.ExtraInfo = JSON.parse(ele.ExtraInfo);
-                        for (var i = 0; i < ele.ExtraInfo.length; i++) {
-                            try {
-                                if (ele.ExtraInfo[i].othername.toLowerCase() == "title") {
-                                    ele.Title = ele.ExtraInfo[i].othervalue;
-                                }
-                            } catch (err) {
-
+                            for (var i = 0; i < ele.ExtraInfo.length; i++) {
+                           
+                                    if (ele.ExtraInfo[i].othername.toLowerCase() == "title") {
+                                        ele.Title = ele.ExtraInfo[i].othervalue;
+                                    }
                             }
+                        } catch (err) {
+
                         }
                     }
 
