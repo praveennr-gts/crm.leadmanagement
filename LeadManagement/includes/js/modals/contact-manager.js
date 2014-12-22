@@ -54,7 +54,8 @@
                 "Tag": contact.Tag,
                 "Email": contact.Email,
                 "Phone": contact.Phone,
-                "IdContactGroup": contact.IdContactGroup
+                "IdContactGroup": contact.IdContactGroup,
+                "IdEmailPreference": contact.IdEmailPreference
             };
             modalLoad(modalOptions, modalCallback, extraInfo);
 
@@ -116,6 +117,9 @@
                 });
             }
             modalInit(modal, extraInfo);
+
+            if (modalOptions.IdEmailPreference == -1) modal.find(".unsubscribed").show();
+            else modal.find(".unsubscribed").hide();
 
             modal.modal("show");
         });

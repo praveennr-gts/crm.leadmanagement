@@ -84,7 +84,7 @@
                     </div>    
 					
 					<div class="row">
-						<div class="col-lg-12">
+						<div class="col-lg-12 unsubscribed">
 							<i class="icon-warning-sign"></i> The contact has unsubscribed from the email marketing service.
 						</div>
 					</div>         
