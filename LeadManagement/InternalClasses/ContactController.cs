@@ -258,7 +258,7 @@ namespace Gabriels.CRM.LeadManagement
         {
             if(!String.IsNullOrEmpty(Tag) )
             {
-                string[] tags = Tag.Split(new char[]{','}, StringSplitOptions.RemoveEmptyEntries);
+                string[] tags = Tag.Split(new char[]{','}, StringSplitOptions.RemoveEmptyEntries).Select(T => T.Trim()).ToArray();
                 Tag = String.Join(",", tags);
             }
             SqlParameter[] parameters = new SqlParameter[]

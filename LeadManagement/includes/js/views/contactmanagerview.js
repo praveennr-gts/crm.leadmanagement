@@ -82,7 +82,7 @@
                     $("#lbl_count").html(display.length);
                 }
             });
-            oTable.column(7).visible(false);
+            //oTable.column(7).visible(false);
             oTable.column(8).visible(false);
             $(".dataTables_length select").uniform();
 

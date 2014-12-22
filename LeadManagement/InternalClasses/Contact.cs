@@ -140,7 +140,13 @@ namespace Gabriels.CRM.LeadManagement
                                   : "";
                 Active = (Record.Table.Columns.Contains("Active")) &&
                          (Convert.ToString(Record["Active"]).ToUpper() == "Y" ? true : false);
-                Tag = (Record.Table.Columns.Contains("Tag")) ? "," + Convert.ToString(Record["Tag"]).ToUpper() + "," : "";
+                Tag = (Record.Table.Columns.Contains("Tag")) ? Convert.ToString(Record["Tag"]).ToUpper() : "";
+
+                if(!String.IsNullOrEmpty(Tag))
+                {
+                    string[] tags = Tag.Split(new char[] { ',' }, StringSplitOptions.RemoveEmptyEntries).Select(T => T.Trim()).ToArray();
+                    Tag = String.Format(",{0},", String.Join(",", tags));
+                }
                 IdEmailPreference = (Record.Table.Columns.Contains("IdEmailPreference")) ? Convert.ToInt32(Record["IdEmailPreference"]) : 1;
             }
             catch(Exception ex)
