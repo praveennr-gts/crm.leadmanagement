@@ -297,9 +297,11 @@
                         var addressArr = render(text).split(",");
                         var content = "<ul>";
                         addressArr.forEach(function (ele, ind) {
-                            content += ("<li>" + ele + "</li>");
+                            if (ind == 0) content += ("<li>" + ele + "</li><li>");
+                            else if (ind < addressArr.length - 2) content += (ele + ",");
+                            else content += ele;
                         });
-                        content += "</ul>";
+                        content += "</li></ul>";
                         return content;
                     };
                 },
