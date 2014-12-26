@@ -1622,6 +1622,17 @@ namespace Gabriels.CRM.LeadManagement
                                    };
 
                         #endregion
+                    #region Case UpdateFile
+
+                    case PageAction.UpdateFile:
+                        status = FileController.UpdateFile(Parameters.GetInt("IdFile"),Parameters.GetInt("IdParentFile"), Parameters.GetString("FileName") , Token );
+                        return new ProcessActionResult
+                        {
+                            Status = status,
+                            Message = (status) ? "" : "Error Updating document"
+                        };
+
+                    #endregion
 
                         #region Case CreateFolder
 

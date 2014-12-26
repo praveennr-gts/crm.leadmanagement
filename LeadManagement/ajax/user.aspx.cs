@@ -96,6 +96,7 @@ namespace LeadManagement.Includes.ajax
                         break;
                     }
                 case PageAction.DeleteFile:
+                case PageAction.UpdateFile:
                     {
                         ProcessActionResult result = curLoginUser.ProcessAction(Action, ActionParameters);
                         returnValue = LeadManagementHelper.Serialize(result);

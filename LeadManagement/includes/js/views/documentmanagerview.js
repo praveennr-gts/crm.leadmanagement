@@ -94,14 +94,19 @@
                 "core": {
                     "animation": 0,
                     "check_callback": function (operation, node, parent, position, more) {
-                        console.log(operation);
                         if (operation === "move_node") {
                             if (parent.type !== "folder") {
                                 return false; // prevent moving a file into non-folder element
                             } else if (!more.dnd) {
-                                //api.pasteFile goes here
-                                //var result = true;
-                                //return result;
+                                console.log(node);
+                                console.log(parent);
+                                var params = { IdParentFile: parent.id, IdFile: node.id, FileName: node.text };
+                                api.updateFile(params, function (result) {
+                                    if (result.Status) {
+                                       node.original.parent = parent.id;
+                                     }
+                                    return result.Status;
+                                });
                             }
                         }
                         return true; // allow everything else
@@ -109,7 +114,7 @@
                     "data": function (obj, cb) {
                         api.getPublicFiles({ IdFileType: FileTypeEnum.DOCUMENT }, function (result) {
                             //api.setViewCache("documents", result);
-                            result.splice(0, 0, { "id": "0", "parent": "#", "text": "Root", "type": "folder", "IdFile": "", "FileName": "", "Url": "", "DateCreated": "", "FileType": "folder", "state": { "opened": true} });
+                            result.splice(0, 0, { "id": "0", "parent": "#", "text": "Root", "type": "folder", "IdFile": "0", "FileName": "Root", "Url": "", "DateCreated": "", "FileType": "folder", "state": { "opened": true} });
                             cb.call(this, result);
                         });
                         //cb.call(this, dummydata);
@@ -132,67 +137,73 @@
                 } else {
                     var ele = {};
                     var selected = data.instance.get_node(data.selected[0]).original;
-
                     ele.FileName = selected.FileName;
                     if (ele.Url !== "") ele.Url = selected.Url;
                     ele.DateCreated = selected.DateCreated;
-                    //console.log(ele);
                     var html = Mustache.render($("#file_detail").text(), ele);
                     $("#fileDetail").html(html);
                 }
-            }).on("rename_node.jstree", function (node, text) {
-                if (text.text == "") {
+            }).on("rename_node.jstree", function (e, data) {
+                if (data.text == "") {
                     return;
                 }
-                console.log(text.node.parents[0]);
-                text.node.original.FileName = text.text;
-                api.createFolder({ IdFileType: FileTypeEnum.DOCUMENT, FileName: text.node.original.FileName, IdParentFile: text.node.parents[0] == "#" ? 0 : text.node.parents[0] }, function (result) {
+                var IdParentFile = data.instance.get_node(data.node.parents[0]).original.IdFile;
+                api.createFolder({ IdFileType: FileTypeEnum.DOCUMENT, FileName: data.text, IdParentFile: IdParentFile }, function (result) {
+
                     if (!result.Status) {
                         Growl.error({
                             title: "New Folder",
                             text: "Create new folder failed. Please retry."
                         });
-
                     } else {
-                        text.node.original.IdFile = result.Data;
+                        Growl.success({
+                            title: "New Folder",
+                            text: "Success Create New Folder"
+                        });
+                        data.node.original.IdFile = result.Data;
+                        data.node.original.FileName = data.text;
+                        data.node.original.Url = "";
                     }
-                    $('#fileBrowser').jstree().redraw(true);
+
                 });
+            });
+
+            $("body").on("refresh.publicUpload", function (e) {
+                //$.jstree.reference('#fileBrowser').redraw(true);
+                $.jstree.reference('#fileBrowser').refresh();
             });
 
         },
 
         events: {
             "click #toolBar #btnUpload": "uploadFile"
-            //"click .delete": 'deleteFile'
         },
 
         uploadFile: function () {
             this.file.showFileUpload();
         },
 
-        //        deleteFile: function (e) {
-        //            var id = $(e.currentTarget).data("id");
-        //            var oTable = $("#myDocuments table").DataTable();
-        //            api.deleteFile({ IdFile: id }, function (result) {
-
-        //                UIManager.promptResult(result, "Delete File");
-        //                if (result.Status)
-        //                    oTable.ajax.reload();
-        //            });
-        //        }
-
         customMenu: function (node) {
+            var Now = function () {
+                var date = new Date();
+                var hours = date.getHours();
+                var ampm = "AM";
+                if (hours >= 12) {
+                    ampm = "PM";
+                    hours = hours - 12;
+                }
+                hours = ((hours < 10) ? "0" : "") + hours;
+
+                return ((date.getDate() < 10) ? "0" : "") + date.getDate() + "/" + (((date.getMonth() + 1) < 10) ? "0" : "") + (date.getMonth() + 1) + "/" + date.getFullYear() + " " + hours + ":" + ((date.getMinutes() < 10) ? "0" : "") + date.getMinutes() + ":" + ((date.getSeconds() < 10) ? "0" : "") + date.getSeconds() + " " + ampm;
+            };
             var items = {
                 "create": {
                     "label": "New Folder",
                     "action": function (data) {
                         var inst = $.jstree.reference(data.reference), obj = inst.get_node(data.reference);
                         if (obj.type == "folder") {
-                            //api.createFolder goes here
-                            var testdata = { "id": "", "type": "folder", "IdFile": "", "FileName": "", "Url": "", "DateCreated": "12/25/2014 11:41:25 AM", "FileType": "folder" };
+                            var testdata = { "id": "", "type": "folder", "IdFile": "", "FileName": "New Folder", "Url": "", "DateCreated": Now(), "FileType": "folder" };
                             inst.create_node(obj, testdata, "last", function (new_node) {
-                                //console.log(new_node);
                                 setTimeout(function () { inst.edit(new_node); }, 0);
                             });
                         }
@@ -201,6 +212,9 @@
                 "cut": {
                     "label": "Cut",
                     "action": function (data) {
+                        console.log("cut");
+                        console.log(data);
+
                         var inst = $.jstree.reference(data.reference), obj = inst.get_node(data.reference);
                         inst.cut(obj);
                     }
@@ -208,6 +222,8 @@
                 "paste": {
                     "label": "Paste",
                     "action": function (data) {
+                        console.log("paste");
+                        console.log(data);
                         var inst = $.jstree.reference(data.reference), obj = inst.get_node(data.reference);
                         //api.pasteFile() goes here
                         inst.paste(obj);
@@ -216,9 +232,7 @@
                 "remove": {
                     "label": "Remove",
                     "action": function (data) {
-                        //console.log("delete from contextmenu");
                         var inst = $.jstree.reference(data.reference), obj = inst.get_node(data.reference);
-                        console.log(obj.original.IdFile);
                         api.deleteFile({ IdFile: obj.original.IdFile }, function (result) {
                             UIManager.promptResult(result, "Delete File");
                             //console.log("api:" + result.Status);
@@ -228,6 +242,10 @@
                 }
             };
 
+            console.log(node);
+            if (node.children.length != 0) {
+                delete items.remove;
+            }
             if (node.type !== "folder") {
                 delete items.create;
                 delete items.paste;

@@ -157,7 +157,8 @@
         GetEventTemplateAssociations,
         AddDripMarketingCampaign,
         GetWorkflows,
-        CreateFolder
+        CreateFolder,
+        UpdateFile
     }
 
     public enum ActivityType

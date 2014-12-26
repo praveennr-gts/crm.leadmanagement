@@ -106,7 +106,7 @@
     <ul style="list-style-type:none;">
 		<li style="font-weight:600;font-size:13px;">{{FileName}}</li>
 		{{#Url}}<li><a href="{{Url}}" target="blank" style="text-decoration:underline;">View File</a></li>{{/Url}}
-		<li>Date Created on {{DateCreated}}</li>
+		{{#DateCreated}}<li>Date Created on {{DateCreated}}</li>{{/DateCreated}}
 	</ul>
 </script>
 <%={{ }}=%>

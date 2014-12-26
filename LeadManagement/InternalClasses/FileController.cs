@@ -89,7 +89,6 @@ namespace Gabriels.CRM.LeadManagement
             return files;
 
         }
-
         public static List<UploadedFile> GetFiles(int IdFileType, int IdAccount, int IdAccountGroup)
         {
             // either one parameter is null - if you pass idlisting the files would be retrieved for idlisting
@@ -120,6 +119,29 @@ namespace Gabriels.CRM.LeadManagement
             }
 
             return media;
+
+        }
+
+        public static bool UpdateFile(int IdFile, int IdParentFile, string FileName, string AuthenticationToken)
+        {
+            SqlParameter[] parameters = new SqlParameter[]
+                                            {
+                                                new SqlParameter("@IdFile", IdFile),
+                                                new SqlParameter("@FileName", FileName),
+                                                new SqlParameter("@IdParentFile", IdParentFile),
+                                                new SqlParameter("@AuthenticationToken", AuthenticationToken)
+                                            };
+            try
+            {
+                int rowsAffected = 0;
+                DbHelperSQL.RunProcedure("usp_File_UpdateFile", parameters, out rowsAffected);
+                return (rowsAffected > 0);
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("UpdateFile {0}", IdFile), ex));
+            }
+            return false;
 
         }
 
