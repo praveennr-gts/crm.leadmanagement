@@ -10,4 +10,6 @@ CKEDITOR.editorConfig = function (config) {
     config.enterMode = CKEDITOR.ENTER_BR; /* Set the behavior of the Enter key, lines are broken with <br> elements. */
     config.removePlugins = "image, flash, preview, about, save, newpage, print";
     config.extraPlugins = "addmedia"; /* Add additional plugin. */
+    config.disableNativeSpellChecker = false;
+   
 };

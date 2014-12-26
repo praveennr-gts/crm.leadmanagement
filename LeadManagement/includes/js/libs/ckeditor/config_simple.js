@@ -13,5 +13,7 @@ CKEDITOR.editorConfig = function (config) {
         { name: 'basicstyles', groups: ['basicstyles'], items: ['Bold', 'Italic', 'Underline'] },
         { name: 'paragraph', groups: ['list', 'indent', 'blocks', 'align'], items: ['NumberedList', 'BulletedList', '-', 'Outdent', 'Indent', '-', 'Blockquote', 'CreateDiv', '-', 'JustifyLeft', 'JustifyCenter', 'JustifyRight', 'JustifyBlock'] },
         { name: 'links', items: ['Link', 'Unlink', 'Anchor'] }
-    ]
+    ];
+    config.disableNativeSpellChecker = false;
+    
 };
