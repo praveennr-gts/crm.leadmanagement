@@ -121,7 +121,7 @@
                     ele = processData(ele);
                 });
 
-                var dochtml = UIManager.getTemplate({ path: "misc/", template: "docs", data: { "AdditionalDocs": data, "n": fileManagerDefaults.colNum } });
+                var dochtml = UIManager.getTemplate({ path: "misc/", template: "docs", data: { "AdditionalDocs": data, "n": fileManagerDefaults.colNum} });
                 fileManagerDefaults.displayFilesEle.html(dochtml);
                 if (callback) {
                     callback(data.length);
@@ -161,7 +161,7 @@
             var name = ele.FileName.split(".")[0];
             var type = ele.FileName.split(".")[1];
             var size = ele.FileSize;
-
+            ele.FileFullName = ele.FileName; 
             for (var i = 0; i < types.length; i++) {
                 if (type == types[i].type) ele.Type = types[i].icon;
             }

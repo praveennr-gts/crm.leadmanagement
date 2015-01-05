@@ -7,7 +7,7 @@
         <ul class="thumbnails row">      
             {{#AdditionalDocs}}
             <li class="col-md-{{n}} {{Hide}}">
-                <a class="thumbnail doc" data-id="{{IdFile}}" data-protected = {{PasswordProtected}} href="javascript:void(0);" >
+                <a class="thumbnail doc" data-id="{{IdFile}}" title="{{FileFullName}}" data-protected = {{PasswordProtected}} href="javascript:void(0);" >
                     <div class="thumb">
                         <div class="clearfix">
                             <i class="icon-{{Type}} icon"></i>
