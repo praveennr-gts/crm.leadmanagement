@@ -349,25 +349,13 @@ namespace Gabriels.CRM.LeadManagement
        public static List<KeyValuePair<string, int>>  GetLeadStatusCount(int IdAccountGroup, int IdAccount , string IdAgent = null )
        {
            List<KeyValuePair<string, int>> result = new List<KeyValuePair<string, int>>();
-           SqlParameter[] parameters;
-           if(IdAgent==null)
-           {
-               parameters = new SqlParameter[]
-                                           {
-                                               new SqlParameter("@IdAgent", null),
-                                               new SqlParameter("@IdAccountGroup", IdAccountGroup),
-                                               new SqlParameter( "@IdAccount", IdAccount)
-                                           };
-           }
-           else
-           {
-               parameters = new SqlParameter[]
+           SqlParameter[] parameters = new SqlParameter[]
                                            {
                                                new SqlParameter("@IdAgent", IdAgent),
                                                new SqlParameter("@IdAccountGroup", IdAccountGroup),
-                                               new SqlParameter( "@IdAccount", null)
+                                               new SqlParameter("@IdAccount", IdAccount)
                                            };
-           }
+          
            
            try
            {
