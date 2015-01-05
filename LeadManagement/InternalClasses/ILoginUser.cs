@@ -94,7 +94,7 @@ namespace Gabriels.CRM.LeadManagement
         List<ReportConfig> GetReports();
         ReportConfig GetReportConfigById(int IdReport);
 
-        int AddMassEmailCampaign(string Name);
+        int AddMassEmailCampaign(string Name, string PreviewEmailHTML = null);
 
         List<MassEmailCampaign> GetMassEmails();
 

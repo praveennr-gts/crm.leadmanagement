@@ -48,25 +48,14 @@ namespace Gabriels.CRM.LeadManagement
        public static List<LatestLeadMessage> GetLatestLeadMessage(int IdAccountGroup, Website Website, int IdAccount = -1, int RecordCount = 10, string IdAgent = null)
        {
            List<LatestLeadMessage> leads = new List<LatestLeadMessage>();
-           SqlParameter[] parameters;
-           if (IdAgent != null)
-           {
-               parameters = new SqlParameter[]
+           SqlParameter[] parameters = new SqlParameter[]
                                            {
                                               new SqlParameter("@IdAgent", IdAgent),
                                               new SqlParameter("@IdAccountGroup", IdAccountGroup),
-                                              new SqlParameter("@RecordCount", RecordCount)
-                                           };
-           }
-           else
-           {
-               parameters = new SqlParameter[]
-                                           {
                                               new SqlParameter("@IdAccount", IdAccount),
-                                              new SqlParameter("@IdAccountGroup", IdAccountGroup),
                                               new SqlParameter("@RecordCount", RecordCount)
                                            };
-           }
+           
            
            try
            {
@@ -92,27 +81,14 @@ namespace Gabriels.CRM.LeadManagement
        public static List<KeyValuePair<string, int>> GetLatestLeadCount (int IdAccount, int IdAccountGroup, int Mode, string IdAgent = null)
        {
            List<KeyValuePair<string, int>> leadcounts = new  List<KeyValuePair<string, int>> ();
-           SqlParameter[] parameters;
-           if (IdAgent == null)
-           {
-               parameters = new SqlParameter[]
+           SqlParameter[] parameters = new SqlParameter[]
                                            {
-                                               new SqlParameter("@IdAgent", null),
+                                               new SqlParameter("@IdAgent", IdAgent),
                                                new SqlParameter("@IdAccount", IdAccount),
                                                new SqlParameter("@IdAccountGroup", IdAccountGroup),
                                                new SqlParameter("@TimeUnit ", Mode)
                                            };
-           }
-           else
-           {
-               parameters = new SqlParameter[]
-                                           {
-                                               new SqlParameter("@IdAgent", IdAgent),
-                                               new SqlParameter("@IdAccount", null),
-                                               new SqlParameter("@IdAccountGroup", IdAccountGroup),
-                                               new SqlParameter("@TimeUnit ", Mode)
-                                           };
-           }
+           
          
            try
            {
@@ -135,13 +111,11 @@ namespace Gabriels.CRM.LeadManagement
        public static List<ActivitySummary> GetAgentActivitySummary(int IdAccountGroup, int IdAccount, string IdAgent, int TimeUnit)
        {
            List<ActivitySummary> summary = new List<ActivitySummary>();
-           SqlParameter[] parameters;
-           parameters = new SqlParameter[]
+           SqlParameter[]  parameters = new SqlParameter[]
                                            {
                                               new SqlParameter("@IdAccountGroup", IdAccountGroup ) ,
                                               new SqlParameter("@IdAccount", IdAccount ) ,
                                               new SqlParameter("@IdAgent", IdAgent) ,
-
                                                new SqlParameter("@TimeUnit", TimeUnit) 
                                               
                                            };
@@ -167,29 +141,14 @@ namespace Gabriels.CRM.LeadManagement
        public static List<KeyValuePair<string, int>> GetLatestActivityCount(int IdAccount, int IdAccountGroup, int Mode, int IdActivityType, string IdAgent = null)
        {
            List<KeyValuePair<string, int>> leadcounts = new List<KeyValuePair<string, int>>();
-           SqlParameter[] parameters;
-           if (IdAgent == null)
-           {
-               parameters = new SqlParameter[]
+           SqlParameter[] parameters = new SqlParameter[]
                                            {
-                                               new SqlParameter("@IdAgent", null),
+                                               new SqlParameter("@IdAgent", IdAgent),
                                                new SqlParameter("@IdAccount", IdAccount),
                                                new SqlParameter("@IdAccountGroup", IdAccountGroup),
                                                new SqlParameter("@ActivityType",  IdActivityType ), 
                                                new SqlParameter("@TimeUnit ", Mode)
                                            };
-           }
-           else
-           {
-               parameters = new SqlParameter[]
-                                           {
-                                               new SqlParameter("@IdAgent", IdAgent),
-                                               new SqlParameter("@IdAccount", null),
-                                               new SqlParameter("@IdAccountGroup", IdAccountGroup),
-                                               new SqlParameter("@ActivityType",  IdActivityType ), 
-                                               new SqlParameter("@TimeUnit ", Mode)
-                                           };
-           }
 
            try
            {

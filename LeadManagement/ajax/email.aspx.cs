@@ -96,6 +96,7 @@ namespace LeadManagement.Includes.ajax
 
                         renderPushData.Add("Listings", listings);
                         renderPushData.Add("IdRecords", (listings != null) ? String.Join(",", listings.Select(L => L.IdListing).ToArray()) : "");
+
                         
                         foreach (string token in tokens)
                         {
@@ -116,7 +117,7 @@ namespace LeadManagement.Includes.ajax
                         string templateName = "[Blank]";
                         Template dbtemplate = curLoginUser.GetTemplate(ActionParameters.GetInt("idtemplate"));
                         string from = "";
-                    if (dbtemplate != null)
+                        if (dbtemplate != null)
                         {
                             templateName = dbtemplate.Name;
                             from = dbtemplate.DefaultFrom;
@@ -131,13 +132,37 @@ namespace LeadManagement.Includes.ajax
                                                                                     ActionParameters.GetString(
                                                                                         "idlistings")));
 
+
                         int campaignId = 0;
                         if (!String.IsNullOrEmpty(ActionParameters.GetString("campaignname")))
                         {
+                            Dictionary<string, object> contactContext;
+                            List<Recipient> recipients = GetRecipients();
+                            List<Dictionary<string, object>> recipientData = new List<Dictionary<string, object>>();
+
+                            if (recipients.Count > 0)
+                            {
+                                recipientData = curLoginUser.GetContactsContext(recipients[0].Id.ToString(), childContactsOnly);
+
+                            }
+                            if (recipientData.Count > 0)
+                            {
+                                contactContext = new Dictionary<string, object>(recipientData[0]);
+                            }
+                            else
+                            {
+                                contactContext = new Dictionary<string, object>(curLoginUser.RenderContext);
+                                contactContext.Add("ContactName", "John Smith");
+                                contactContext.Add("ContactEmail", "john.smith@somewhere.com");
+                            }
+
+                            string html = Nustache.Core.Render.StringToString(body, contactContext);
+
                             campaignId =
-                            curLoginUser.AddMassEmailCampaign(ActionParameters.GetString("campaignname"));
+                            curLoginUser.AddMassEmailCampaign(ActionParameters.GetString("campaignname"), html);
+
+
                         }
-                       
                            
                             PushDripCampaignQueue(
                                 ActionParameters.GetString("idcontacts"),
@@ -190,6 +215,7 @@ namespace LeadManagement.Includes.ajax
                         string subject = ActionParameters.GetString("Subject");
                         string cc = ActionParameters.GetString("DefaultCC");
                         string bcc = ActionParameters.GetString("DefaultBCC");
+
                         Dictionary<string, object> contactContext; 
                         string header = "";
                         if(useUserContext)

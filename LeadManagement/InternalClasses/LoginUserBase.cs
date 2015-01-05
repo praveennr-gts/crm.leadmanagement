@@ -403,9 +403,9 @@ namespace Gabriels.CRM.LeadManagement
         {
             return ListingController.GetInstructions(IdListing);
         }
-        public int AddMassEmailCampaign(string CampaignName)
+        public int AddMassEmailCampaign(string CampaignName, string PreviewEmailHTML = null)
         {
-            return CampaignController.AddMassEmailCampaign(CampaignName, IdUser);
+            return CampaignController.AddMassEmailCampaign(CampaignName, PreviewEmailHTML, IdUser);
         }
 
         public List<MassEmailCampaign> GetMassEmails()
