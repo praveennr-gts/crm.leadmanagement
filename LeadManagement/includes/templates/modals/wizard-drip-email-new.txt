@@ -190,7 +190,7 @@
     <div class="wizard-card" data-cardname="confirm">
         <div class="row">
             <div class="col-sm-12">
-                <h3 style="margin-bottom:0">Confirm:</h3>
+                <h3 style="margin-bottom:0">Confirmation:</h3>
                 <div id="confirm" class="row box-section"></div>
 
                 <div id="campaign" class="row box-section">
