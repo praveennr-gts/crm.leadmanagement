@@ -132,7 +132,6 @@
                 }
 
             });
-            console.log(config.allowChildContactsPerAccount);
             if (config.allowChildContactsPerAccount) {
                 //contact type is showing whether contact is having a parent account 
                 //enabled only for configurations that allow child accounts
@@ -159,8 +158,7 @@
                 });
 
             } else {
-                console.log("hiding");
-                oTable.column(2).visible(false);
+               oTable.column(2).visible(false);
             }
 
             $("#myContacts .table-header").addClass("clearfix");
