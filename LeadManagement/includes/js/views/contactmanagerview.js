@@ -132,7 +132,7 @@
                 }
 
             });
-
+            console.log(config.allowChildContactsPerAccount);
             if (config.allowChildContactsPerAccount) {
                 //contact type is showing whether contact is having a parent account 
                 //enabled only for configurations that allow child accounts
@@ -159,6 +159,7 @@
                 });
 
             } else {
+                console.log("hiding");
                 oTable.column(2).visible(false);
             }
 
@@ -361,17 +362,19 @@
             if (aData.ContactGroupName == "Agent Private Group") {
                 aData.ContactGroupName = (api.getUserType() == "Broker") ? aData.ContactGroupName : aData.ContactGroupName.replace("Agent", api.getUserName() + "'s");
             }
-            $('td:eq(3)', nRow).html(aData.ContactGroupName);
             
+
             var actionhtml = "";
             if (config.allowChildContactsPerAccount) {
                 $('td:eq(2)', nRow).html((aData.IdParentContact > 0) ? '<a href="javascript:void(0);" data-id="' + aData.IdParentContact + '" class="btn-contact-detail">' + aData.ParentContactName + '</a>' : "--");
+                $('td:eq(3)', nRow).html(aData.ContactGroupName);
                 $('td:eq(5)', nRow).html(displayPhoneFormatter(aData.Phone));
 
                 actionhtml = "<button class='tip btn btn-blue edit' title='Edit' data-id='" + aData.IdContact + "'><i class='icon-edit'></i></button>";
                 $('td:eq(6)', nRow).html(actionhtml);
 
             } else {
+                $('td:eq(2)', nRow).html(aData.ContactGroupName);
                 $('td:eq(4)', nRow).html(displayPhoneFormatter(aData.Phone));
                 actionhtml = "<button class='tip btn btn-blue edit' title='Edit' data-id='" + aData.IdContact + "'><i class='icon-edit'></i></button>";
                 $('td:eq(5)', nRow).html(actionhtml);
