@@ -491,27 +491,28 @@ define(["uimanager", "api", "config", "backbone"], function (UIManager, api, con
                             };
                         },
                         wrappedStatus: function () {
-                            return function (text, render) {
+                            return function(text, render) {
                                 var status = render(text);
-
+                                var color = "";
                                 switch (status) {
-                                    case "past":
-                                        {
-                                            return '<div class="avatar red tip" id="btnCompleted" style="cursor:pointer" title="Mark as Completed"><i class="icon-volume-up"></i></div>';
-                                            break;
-                                        }
-                                    case "current":
-                                        {
-                                            return '<div class="avatar yellow"><i class="icon-volume-up"></i></div>';
-                                            break;
-                                        }
-                                    case "future":
-                                        {
-                                            return '<div class="avatar blue"><i class="icon-volume-up"></i></div>';
-                                            break;
-                                        }
+                                case "past":
+                                    {
+                                        color = 'red';
+                                        break;
+                                    }
+                                case "current":
+                                    {
+                                        color = 'yellow';
+                                        break;
+                                    }
+                                case "future":
+                                    {
+                                        color = 'blue';
+                                        break;
+                                    }
                                 }
-                            }
+                                return '<div class="avatar ' + color + ' tip" id="btnCompleted" style="cursor:pointer" title="Mark as Completed"><i class="icon-volume-up"></i></div>';
+                            };
                         },
                         isMobile: config.isMobile
                     };
