@@ -120,7 +120,7 @@
                 initContacts = wizardContext.initcontacts = wizardContext.contacts.slice(0, 100);
             } else { initContacts = wizardContext.initcontacts = wizardContext.contacts; }
 
-            var wizardModal = UIManager.loadWizard("wizard-drip-email-new", wizardContext);
+            var wizardModal = UIManager.loadWizard("wizard-drip-email-new", wizardContext, {buttons:{submitText:"Send", submittingText:"Sending"}});
             var recipientType = wizardContext.recipientType || 'contact';
             var arrTitle = { "contact": "Contacts", "group": "Groups" };
 
