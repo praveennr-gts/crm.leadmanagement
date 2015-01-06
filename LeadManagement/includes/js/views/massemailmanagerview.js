@@ -50,6 +50,7 @@
                     { "className": "center", "targets": [2, 3] }
 
                 ],
+                "order": [[1, 'desc'] ],
                 "rowCallback": function (nRow, aData) {
                     var openedratio = ((aData.EmailOpened / aData.EmailSent) * 100).toFixed();
                     var clickedratio = ((aData.EmailClicked / aData.EmailSent) * 100).toFixed();
@@ -105,6 +106,7 @@
                     { "className": "center", "targets": [2] }
 
                 ],
+                "order": [[1, 'desc']],
                 "rowCallback": function (nRow, aData) {
                     var actionhtml = "<button class='tip btn-massemail-detail btn btn-blue' title='Details' data-id='" + aData.Id + "'><i class='icon-book'></i></button><button class='tip btn btn-red delete' title='Delete' data-id='" + aData.Id + "'><i class='icon-remove'></i></button>";
                     $('td:eq(2)', nRow).html(actionhtml);
