@@ -46,7 +46,7 @@ namespace Gabriels.CRM.LeadManagement
 
         #region AddTemplate
         public static int AddTemplate(int IdAccount, int IdAccountGroup, string IdAgent, string Name, string DefaultCC,
-            string DefaultBCC, string Subject, string Body)
+            string DefaultBCC, string IsShared, string Subject, string Body)
         {
             SqlParameter[] parameters = new SqlParameter[]
                                             {
@@ -56,6 +56,7 @@ namespace Gabriels.CRM.LeadManagement
                                                 new SqlParameter("@Name", Name),
                                                 new SqlParameter("@DefaultCC", DefaultCC),
                                                 new SqlParameter("@DefaultBCC", DefaultBCC),
+                                                new SqlParameter("@IsShared", IsShared), 
                                                 new SqlParameter("@Subject", Subject),
                                                 new SqlParameter("@Body", Body)
                                             };
@@ -136,14 +137,11 @@ namespace Gabriels.CRM.LeadManagement
             }
             return null;
         }
-        public static Template GetNotificationTemplate(int IdNotificationType, int IdAccount=0, int IdAccountGroup=0)
+        public static Template GetNotificationTemplate(int IdNotificationType)
         {
             SqlParameter[] parameters = new SqlParameter[]
                                             {
-                                                new SqlParameter("@IdNotificationType", IdNotificationType),
-                                                new SqlParameter("@IdAccount", IdAccount),
-                                                new SqlParameter("@IdAccountGroup", IdAccountGroup),
-                                               
+                                                new SqlParameter("@IdNotificationType", IdNotificationType)
                                             };
             try
             {
@@ -162,7 +160,7 @@ namespace Gabriels.CRM.LeadManagement
             catch (Exception ex)
             {
                 ExceptionLogger.LogException(
-                    new CRMException(String.Format("CRM User Retrieving notificationtemplates for {0}, Notification Type - {1} Error ", IdAccount, IdNotificationType), ex));
+                    new CRMException(String.Format("CRM User Retrieving notificationtemplates  Notification Type - {0} Error ",IdNotificationType), ex));
 
             }
             return null;
@@ -174,7 +172,8 @@ namespace Gabriels.CRM.LeadManagement
                                             int ID, 
                                             string Name, 
                                             string DefaultCC, 
-                                            string DefaultBCC, 
+                                            string DefaultBCC,
+                                            string IsShared,
                                             string Subject, 
                                             string Body)
         {
@@ -185,6 +184,7 @@ namespace Gabriels.CRM.LeadManagement
                                                 new SqlParameter("@Name", Name),
                                                 new SqlParameter("@DefaultCC", DefaultCC),
                                                 new SqlParameter("@DefaultBCC", DefaultBCC),
+                                                new SqlParameter("@IsShared", IsShared),
                                                 new SqlParameter("@Subject", Subject),
                                                 new SqlParameter("@Body", Body)
                                               };

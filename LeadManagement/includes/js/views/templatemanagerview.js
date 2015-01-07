@@ -19,18 +19,17 @@
 
         events: {
             "click #toolBar #btnAdd": "addTemplate",
-            //"click .btn-edit-template": "editTemplate",
+            "click .btn-edit-template": "editTemplate",
             "click .btn-clone-template": "cloneTemplate",
-            "click .btn-template-detail, .btn-edit-template": "navigateToDetail",
+            //"click .btn-template-detail, .btn-edit-template": "navigateToDetail",
+            "click .btn-template-detail": "navigateToDetail",
             "click #btn_drip": "dripEmailWizard",
             "keyup .search-temp": "searchTemplate",
             "change .filter-temp": "searchTemplate",
             "click #btn_associate": "setAssociation"
         },
-
-        renderBrowser: function (options) {
+        getTemplates: function () {
             var el = this.$el;
-
             api.getTemplates({}, function (result) {
                 api.setViewCache("tempatesLookup", result);
                 //console.log(result);
@@ -46,18 +45,18 @@
                         },
                         "checked": function () {
                             return function (text, render) {
-                                if (render(text) == "Y") return '<span class="label label-default">S</span>';
+                                if (render(text) == "Y") return '<span class="label label-green">SHARED</span>';
                                 else return "";
                             };
                         }
                     }
                 }));
-
                 $(".uniform").uniform();
-
-                UIManager.loadModal('modal-template');
-
             });
+        },
+        renderBrowser: function (options) {
+            this.getTemplates();
+            var modal = UIManager.loadModal('modal-template');
             UIManager.formatView(this);
 
             $("body").on("refresh.publicUpload", function (e) {
@@ -96,10 +95,11 @@
         addTemplate: function () {
             var modal = UIManager.getModal(
                 'modal-template',
-                { "title": "Add Template", "Name": "", "DefaultCC": "", "DefaultBCC": "", "Subject": "" },
+                { "title": "Add Template", "Name": "", "DefaultCC": "", "DefaultBCC": "", "Subject": "", IsShared: api.getUserType() == "Broker" ? "Y" : "N" },
                 function (formData, modalComplete) {
-                    var params = $.extend({ "Body": "" }, formData);
-                    //console.log(params);
+                    var params = $.extend({ "Body": "", IsShared: $('.isShared').prop('checked') ? "Y" : "N" }, formData);
+
+                    console.log(params);
                     api.addTemplate(params, function (result) {
                         modalComplete(result);
                         if (result.Status) {
@@ -107,30 +107,38 @@
                         }
                     });
                 });
+
+            modal.find('.icheck').prop('checked', (api.getUserType() == "Broker"));
+            modal.find('.icheck').iCheck('update');
             modal.modal("show");
+
+
         },
 
-        //        editTemplate: function (e) {
-        //            var id = $(e.currentTarget).closest(".template").data("id");
-        //            //get the template data from the template lookup
-        //            var editTemplate = $.grep(api.getViewCache("tempatesLookup"), function (template) {
-        //                return template.IdEmailTemplate == id;
-        //            });
-        //            var modal = UIManager.getModal(
-        //                'modal-template',
-        //                $.extend({ title: "Edit Template" }, editTemplate[0]),
-        //                function (formData, modalComplete) {
-        //                    var params = $.extend({ IdEmailTemplate: id }, formData);
-        //                    //console.log(params);
-        //                    api.updateTemplate(params, function (result) {
-        //                        modalComplete(result);
-        //                        if (result.Status) {
-        //                            setTimeout(function () { UIManager.navigateTo("TemplateDetail", { id: id }); }, 500);
-        //                        }
-        //                    });
-        //                });
-        //            modal.modal("show");
-        //        },
+        editTemplate: function (e) {
+            var id = $(e.currentTarget).closest(".template").data("id");
+            //get the template data from the template lookup
+            var editTemplate = $.grep(api.getViewCache("tempatesLookup"), function (template) {
+                return template.IdEmailTemplate == id;
+            });
+            var getTemplates = $.proxy(this.getTemplates, this);
+            var modal = UIManager.getModal(
+                'modal-template',
+                $.extend({ title: "Edit Template" }, editTemplate[0]),
+                function (formData, modalComplete) {
+                    var params = $.extend({ IdEmailTemplate: id, IsShared: $('.isShared').prop('checked') ? "Y" : "N" }, formData);
+                    console.log(params);
+                    api.updateTemplate(params, function (result) {
+                        modalComplete(result);
+                        if (result.Status) {
+                            getTemplates();
+                        }
+                    });
+                });
+            modal.find('.icheck').prop('checked', editTemplate[0].IsShared == "Y");
+            modal.find('.icheck').iCheck('update');
+            modal.modal("show");
+        },
 
         cloneTemplate: function (e) {
             var id = $(e.currentTarget).closest(".template").data("id");
@@ -191,10 +199,10 @@
         setAssociation: function () {
             api.getEventTemplateAssociations({}, function (associations) {
                 var defaults = {};
-                $.each(associations, function(ind, ele) {
+                $.each(associations, function (ind, ele) {
                     defaults["association-" + ele.IdEventType] = ele.IdEmailTemplate;
                 });
-                
+
                 var modal = UIManager.loadModal(
                     'modal-association',
                     { "associations": associations, templates: api.getViewCache("tempatesLookup") },
@@ -203,7 +211,7 @@
                         var selectedTemplates = modal.find(".template");
                         var params = [];
                         $.each(selectedTemplates, function (ind, ele) {
-                            params.push({ IdEventType: $(ele).data("ideventtype"), IdEmailTemplate: $(ele).val(), Name:"", Description:"" });
+                            params.push({ IdEventType: $(ele).data("ideventtype"), IdEmailTemplate: $(ele).val(), Name: "", Description: "" });
                             //params.push($(ele).data("ideventtype") + "|" + $(ele).val());
                         });
                         api.addEventTemplateAssociation({ associations: JSON.stringify(params) }, function (result) {

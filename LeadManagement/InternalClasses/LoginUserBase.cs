@@ -481,10 +481,6 @@ namespace Gabriels.CRM.LeadManagement
         {
             return TemplateController.GetTemplate(ID, Token);
         }
-        public Template GetNotificationTemplate(int IdNotificationType)
-        {
-            return TemplateController.GetNotificationTemplate(IdNotificationType, IdAccount, IdAccountGroup);
-        }
         public  List<Listing> GetFilteredListings(ActionParams Parameters)
         {
             return ListingController.GetFilteredListings(this.Website, Parameters);
@@ -1359,6 +1355,9 @@ namespace Gabriels.CRM.LeadManagement
                                                                             (Parameters.Exists("DefaultBCC")
                                                                                  ? Parameters.GetString("DefaultBCC")
                                                                                  : null),
+                                                                            (Parameters.Exists("IsShared")
+                                                                            ? Parameters.GetString("IsShared")
+                                                                            : null),
                                                                             Parameters.GetString("Subject"),
                                                                             Parameters.GetString("Body"));
                         return new ProcessActionResult
@@ -1383,6 +1382,9 @@ namespace Gabriels.CRM.LeadManagement
                                                                    (Parameters.Exists("DefaultBCC")
                                                                         ? Parameters.GetString("DefaultBCC")
                                                                         : null),
+                                                                   (Parameters.Exists("IsShared")
+                                                                   ? Parameters.GetString("IsShared")
+                                                                   : null),
                                                                    (Parameters.Exists("Subject")
                                                                         ? Parameters.GetString("Subject")
                                                                         : null),

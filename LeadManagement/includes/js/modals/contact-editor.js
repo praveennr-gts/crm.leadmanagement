@@ -18,7 +18,7 @@
             var idParentContact = options.idParentContact;
             var modal = UIManager.getModal(
                 'modal-contact',
-                { "Name": "", "Email": "", "Phone": "", "IdContactGroup": 0, "title": "Add Contact", "Tag": "" },
+                { "Name": "", "Email": "", "Phone": "", "IdContactGroup": 0, "title": "Add Contact", "Tag": "", IdEmailPreference:1 },
                 function (formData, modalComplete) {
                     var newContact = $("#contactDetails");
                     var info = getContactInfo(newContact);
@@ -29,7 +29,9 @@
                     });
 
                 });
-            configContactModal(modal, []);
+                configContactModal(modal, []);
+                if (contact.IdEmailPreference == -1) modal.find(".unsubscribed").show();
+                else modal.find(".unsubscribed").hide();
             modal.modal("show");
         };
         this.showEditContactEditor = function(options) {
@@ -45,7 +47,14 @@
                     }
                     var modal = UIManager.getModal(
                         'modal-contact',
-                        { title: "Edit Contact", "Name": contact.Name, "Tag": contact.Tag, "Email": contact.Email, "Phone": contact.Phone, "IdContactGroup": contact.IdContactGroup },
+                        { title: "Edit Contact", 
+                            "Name": contact.Name,
+                            "Tag": contact.Tag, 
+                            "Email": contact.Email,
+                            "Phone": contact.Phone, 
+                            "IdContactGroup": contact.IdContactGroup,
+                            "IdEmailPreference": contact.IdEmailPreference
+                        },
                         function (formData, modalComplete) {
                             var contactDetails = $("#contactDetails");
                             var info = getContactInfo(contactDetails);
@@ -59,8 +68,11 @@
                             });
 
                         });
-                    configContactModal(modal, extraInfo);
+                        configContactModal(modal, extraInfo);
+                        if (contact.IdEmailPreference == -1) modal.find(".unsubscribed").show();
+                        else modal.find(".unsubscribed").hide();
                     modal.modal("show");
+                    
             });
         };
     

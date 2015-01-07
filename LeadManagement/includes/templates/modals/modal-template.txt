@@ -39,12 +39,15 @@
                             </div>
                         </div>
                     </div>
-
-                    <div class="divider"><span></span></div> 
+					<div class="divider"><span></span></div> 
                 </form>
             </div>
           
             <div class="modal-footer">
+                <span style="float:left;">
+					<input type="checkbox" name="IsShared" class="icheck isShared" />
+					<label>Shared</label>
+				</span>
                 <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
                 <button type="button" class="btn btn-blue btn-submit">Save</button>
             </div>
