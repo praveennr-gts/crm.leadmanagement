@@ -40,13 +40,12 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
 
             var oTable = this.$("#myLeads table").DataTable({
                 "autoWidth": false,
-                "lengthChange": false,
                 "language": {
                     "loadingRecords": "<i class='icon-spinner icon-spin'></i><span> Loading...</span>",
                     "emptyTable": "<span> No records found ...</span>"
                 },
                 "pagingType": "full_numbers",
-                "dom": "<\"table-header\">t<\"table-footer\"ip>",
+                "dom": "<\"table-header\"l>t<\"table-footer\"ip>",
                 "ajax": function (data, callback) {
                     api.getLeads({ forcerefresh: true }, function (result) {
                         callback({ "data": result });
