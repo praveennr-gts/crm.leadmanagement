@@ -238,8 +238,8 @@
 
             this.configContactModal(modal, extraInfo);
 
-            if (api.getViewCache("contactContext").IdEmailPreference == -1) modal.find(".tip").tooltip("destroy").tooltip().show();
-            else modal.find(".tip").hide();
+            if (api.getViewCache("contactContext").IdEmailPreference == -1) modal.find(".unsubscribed").show();
+            else modal.find(".unsubscribed").hide();
 
             modal.modal("show");
         },
