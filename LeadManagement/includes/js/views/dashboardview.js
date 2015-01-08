@@ -521,7 +521,7 @@ define(["uimanager", "api", "config", "backbone"], function (UIManager, api, con
                     if (status == 0) {
                         $("#pastdueEvents").html(eventsData).find(".tip").tooltip();
                     } else {
-                        $("#upcomingEvents").html(eventsData);
+                        $("#upcomingEvents").html(eventsData).find(".tip").tooltip();
                     }
 
                 }
