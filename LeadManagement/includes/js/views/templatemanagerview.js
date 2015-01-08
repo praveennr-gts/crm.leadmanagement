@@ -150,12 +150,11 @@
                 data.Name = data.Name + " - CLONE";
                 delete data.IdEmailTemplate;
                 delete data.DateModified;
-                console.log("getting the template");
-                console.log(data);
+                
                 api.addTemplate(data, function (result) {
                     if (result.Status) {
                         UIManager.promptResult({ Status: true }, "Cloning template");
-                        //reloading the templates and remove the tpl_template or add new template to cache?
+                        
 
                         data.IdEmailTemplate = result.Data.IdEmailTemplate;
                         //adding to cached result so that we will be able to quick edit the template - the template data is returned from templatesLookup for editing...
