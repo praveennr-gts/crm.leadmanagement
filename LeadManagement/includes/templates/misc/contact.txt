@@ -1,7 +1,7 @@
 ﻿<!--User Info -->
         <div class="box">
             <div class="box-header">
-            <span class="title">Contact Details {{#EmailPreference}}<a class="tip" data-original-title="Unsubscribed"><i class="icon-warning-sign"></i></a>{{/EmailPreference}}</span>
+            <span class="title">Contact Details {{#EmailPreference}}<span class="tip" data-original-title="Unsubscribed"><i class="icon-warning-sign"></i></span>{{/EmailPreference}}</span>
             </div>
             <div class="box-content">
                 <div id="detailContact">
