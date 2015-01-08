@@ -99,7 +99,7 @@
                 function (formData, modalComplete) {
                     var params = $.extend({ "Body": "", IsShared: $('.isShared').prop('checked') ? "Y" : "N" }, formData);
 
-                    console.log(params);
+                    //console.log(params);
                     api.addTemplate(params, function (result) {
                         modalComplete(result);
                         if (result.Status) {
@@ -121,13 +121,14 @@
             var editTemplate = $.grep(api.getViewCache("tempatesLookup"), function (template) {
                 return template.IdEmailTemplate == id;
             });
+            
             var getTemplates = $.proxy(this.getTemplates, this);
             var modal = UIManager.getModal(
                 'modal-template',
                 $.extend({ title: "Edit Template" }, editTemplate[0]),
                 function (formData, modalComplete) {
                     var params = $.extend({ IdEmailTemplate: id, IsShared: $('.isShared').prop('checked') ? "Y" : "N" }, formData);
-                    console.log(params);
+                    //console.log(params);
                     api.updateTemplate(params, function (result) {
                         modalComplete(result);
                         if (result.Status) {
@@ -141,6 +142,7 @@
         },
 
         cloneTemplate: function (e) {
+            var getTemplates = $.proxy(this.getTemplates, this);
             var id = $(e.currentTarget).closest(".template").data("id");
             //get the template data from the template lookup
             api.getTemplate({ IdEmailTemplate: id }, function (data) {
@@ -148,12 +150,19 @@
                 data.Name = data.Name + " - CLONE";
                 delete data.IdEmailTemplate;
                 delete data.DateModified;
-
+                console.log("getting the template");
+                console.log(data);
                 api.addTemplate(data, function (result) {
-                    //console.log(result);
                     if (result.Status) {
                         UIManager.promptResult({ Status: true }, "Cloning template");
+                        //reloading the templates and remove the tpl_template or add new template to cache?
+
                         data.IdEmailTemplate = result.Data.IdEmailTemplate;
+                        //adding to cached result so that we will be able to quick edit the template - the template data is returned from templatesLookup for editing...
+                        var templates = api.getViewCache("tempatesLookup");
+                        templates.push(data);
+                        api.setViewCache("tempatesLookup", templates);
+
                         data = $.extend({}, data, {
                             "wrapped": function () {
                                 return function (text, render) {
@@ -162,13 +171,14 @@
                             },
                             "checked": function () {
                                 return function (text, render) {
-                                    if (render(text) == "Y") return '<span class="label label-default">S</span>';
+                                    if (render(text) == "Y") return '<span class="label label green">SHARED</span>';
                                     else return "";
-                                }
+                                };
                             }
                         });
                         $("#myTemplates").append(Mustache.render($("#tpl_template").html(), data));
-
+                        // or we can simply reload the page and remove tpl_template processing 
+                        // getTemplates();
                     } else {
                         UIManager.promptResult({ Status: false }, "Cloning Template");
                     }
