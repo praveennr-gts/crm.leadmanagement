@@ -145,32 +145,30 @@ namespace Gabriels.CRM.LeadService
             //only if this is SharedListing(idclient 10)
             IdWebsite = Convert.ToInt32(data[RequestKeys.IdWebsite]);
             IdRecord = data[RequestKeys.IdRecord];
+            EndecaUtility.SetConnection(IdWebsite);
+            Dictionary<string, string> eneRecord = EndecaUtility.GetRecord(data[RequestKeys.IdRecord]);
+            //querying endeca to get title (for agent and broker as well)
             if(RecordType == RecordType.Listing)
             {
-                EndecaUtility.SetConnection(IdWebsite);
-                Dictionary<string, string> eneRecord = EndecaUtility.GetRecord(data[RequestKeys.IdRecord]);
                 Title = GetTitle(eneRecord);
                 PropertyThumbnail = GetPropertyThumbnail(eneRecord);
                 Channel = GetChannel(eneRecord);
                 EneContactId = ContactIdAgent = (data[RequestKeys.ContactAgentId].Contains("^")) ? data[RequestKeys.ContactAgentId].Split('^')[0] : data[RequestKeys.ContactAgentId];
                 ContactIdAgent = RemoveSiteAndRecordTypePrefix(ContactIdAgent);
-
-
             }
             else if(RecordType == RecordType.Agent)
             {
-                //we don't need to query endeca for listing title and agents
-                //if the leadtype is agent (sent from agent detail or agents results page )
-                //or if the leadtype is office
-                Title = "";
                 EneContactId = data[RequestKeys.IdRecord];
+                Title = eneRecord.ContainsKey("Agent1Name") ? Convert.ToString(eneRecord["Agent1Name"]) : "";
                 ContactIdAgent = RemoveSiteAndRecordTypePrefix(data[RequestKeys.IdRecord]);
+                Channel = "Associates";
             }
             else //RecordType == RecordType.Broker
             {
-                Title = "";
+                Title = eneRecord.ContainsKey("BrokerName") ? Convert.ToString(eneRecord["BrokerName"]) : "";
                 EneContactId = data[RequestKeys.IdRecord];
                 ContactIdAgent = "";
+                Channel = "Associates";
             }
 
             IdAccount = GetIdAccount(data[RequestKeys.IdRecord]);
