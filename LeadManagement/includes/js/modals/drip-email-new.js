@@ -121,6 +121,9 @@
             } else { initContacts = wizardContext.initcontacts = wizardContext.contacts; }
 
             var wizardModal = UIManager.loadWizard("wizard-drip-email-new", wizardContext, { buttons: { submitText: "Send", submittingText: "Sending"} });
+            $(".wizard-modal-footer").on("click", ".wizard-back", function (e) {
+                wizardModal.changeNextButton("Next", "btn wizard-next btn-blue");
+            });
             var recipientType = wizardContext.recipientType || 'contact';
             var arrTitle = { "contact": "Contacts", "group": "Groups" };
 
