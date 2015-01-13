@@ -1,11 +1,13 @@
-﻿using System.Data;
+﻿using System;
+using System.Data;
 namespace Gabriels.CRM.LeadManagement
 {
     public class MassEmailCampaign:Campaign
     {
         #region Fields and Properties
-        
-       
+
+        public string ScheduleStatus { get; set; }
+
         #endregion
         #region Constructor
 
@@ -17,7 +19,7 @@ namespace Gabriels.CRM.LeadManagement
 
         public MassEmailCampaign(DataRow Record):base(Record, CampaignType.MassEmail)
         {
-           
+           ScheduleStatus = (Record.Table.Columns.Contains("ScheduleStatus") ) ? Convert.ToString(Record["ScheduleStatus"]):"";
         }
 
 

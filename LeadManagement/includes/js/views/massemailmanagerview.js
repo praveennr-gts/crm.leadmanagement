@@ -50,11 +50,11 @@
                     { "className": "center", "targets": [2, 3] }
 
                 ],
-                "order": [[1, 'desc'] ],
+                "order": [[1, 'desc']],
                 "rowCallback": function (nRow, aData) {
                     var openedratio = ((aData.EmailOpened / aData.EmailSent) * 100).toFixed();
                     var clickedratio = ((aData.EmailClicked / aData.EmailSent) * 100).toFixed();
-
+                    $('td:eq(0)', nRow).html(aData.Name + '<span class="pull-right label label-blue">' + aData.ScheduleStatus + '</span>');
                     $('td:eq(2)', nRow).html('<div class="progress tip" title="' + aData.EmailOpened + ' Opened, ' + aData.EmailClicked + ' Clicked"><div class="progress-bar progress-blue" data-percent="' + openedratio + '" style="width: ' + openedratio + '%"></div><div class="progress-bar progress-orange" data-percent="' + clickedratio + '" style="width: ' + clickedratio + '%"></div></div><div class="stats-label">' + (aData.EmailSent) + ' Sent</div>');
 
                     var actionhtml = "<button class='tip btn-massemail-detail btn btn-blue' title='Details' data-id='" + aData.Id + "'><i class='icon-book'></i></button> <button class='tip btn btn-red delete' title='Delete' data-id='" + aData.Id + "'><i class='icon-remove'></i></button>";
@@ -108,6 +108,7 @@
                 ],
                 "order": [[1, 'desc']],
                 "rowCallback": function (nRow, aData) {
+                    //$('td:eq(0)', nRow).html(aData.Name + '<span class="pull-right label label-blue">' + aData.ScheduleStatus + '</span>');
                     var actionhtml = "<button class='tip btn-massemail-detail btn btn-blue' title='Details' data-id='" + aData.Id + "'><i class='icon-book'></i></button><button class='tip btn btn-red delete' title='Delete' data-id='" + aData.Id + "'><i class='icon-remove'></i></button>";
                     $('td:eq(2)', nRow).html(actionhtml);
                     $(nRow).find(".tip").tooltip("destroy").tooltip();
@@ -136,7 +137,7 @@
         },
         deleteMassEmailCampaign: function (e) {
             var id = $(e.currentTarget).closest("button").data("id");
-            var modal = UIManager.loadModal('modal-delete-campaign', { "title": "Delete Mass Email Campaign", "campaign":"mass email campaign" }, {},
+            var modal = UIManager.loadModal('modal-delete-campaign', { "title": "Delete Mass Email Campaign", "campaign": "mass email campaign" }, {},
                 function (formData, modalComplete) {
                     var params = $.extend({}, { idcampaign: id, status: false, campaigntype: CampaignTypeEnum.MASSEMAIL });
                     api.updateCampaignStatus(params, function (result) {
