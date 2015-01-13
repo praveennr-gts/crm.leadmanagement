@@ -120,7 +120,7 @@
                 initContacts = wizardContext.initcontacts = wizardContext.contacts.slice(0, 100);
             } else { initContacts = wizardContext.initcontacts = wizardContext.contacts; }
 
-            var wizardModal = UIManager.loadWizard("wizard-drip-email-new", wizardContext, {buttons:{submitText:"Send", submittingText:"Sending"}});
+            var wizardModal = UIManager.loadWizard("wizard-drip-email-new", wizardContext, { buttons: { submitText: "Send", submittingText: "Sending"} });
             var recipientType = wizardContext.recipientType || 'contact';
             var arrTitle = { "contact": "Contacts", "group": "Groups" };
 
@@ -647,12 +647,13 @@
                     wizard._submitting = false;
                     wizard.showButtons();
                     wizard.enableNextButton();
-                    wizard.changeNextButton("Submit", "btn wizard-next btn-green");
+                    wizard.changeNextButton("Send", "btn wizard-next btn-green");
                 }
             });
 
             wizardModal.on("reset", function (wizard) {
                 $(".wizard-modal-footer").find(".wizard-next").removeClass("disabled");
+                wizard.changeNextButton("Next", "btn wizard-next btn-green");
                 $("#confirm").html("");
                 $("#campaign .icheck, #calendar .icheck, #childContacts .icheck").prop('checked', false);
 
