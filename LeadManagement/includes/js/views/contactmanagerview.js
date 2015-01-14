@@ -69,7 +69,8 @@
                     { "data": "ContactType", "width": "170px" },
                     { "data": "DateCreated", "width": "120px" },
                     { "data": "Tag", "width": "120px" },
-                    { "data": "IdLead", "width": "120px" }
+                    { "data": "IdLead", "width": "120px" },
+                    { "data": "Phone" }
                 ],
                 "columnDefs": [
                     { "orderable": false, "targets": [0, 5, 6] },
@@ -84,6 +85,7 @@
             });
             oTable.column(7).visible(false);
             oTable.column(8).visible(false);
+            oTable.column(9).visible(false);
             $(".dataTables_length select").uniform();
 
             $("#myContacts .dataTables_length").before('<div id="tableFilter" class="clearfix"><label>Search:</label><input type="text" /></div>');
@@ -95,14 +97,13 @@
                 '</div>');
 
             $("#tableFilter").on('keyup change', 'input', function () {
-                oTable.column(1).search(this.value).draw();
+                oTable.search(this.value).draw();
             });
 
             $("#tableTagFilter").on('change', 'input', function (e) {
 
                 var tagVal = $(this).select2("data").text;
-
-                if (e.val !== 0) oTable.column(7).search("," + tagVal + ",").draw(); //assume column 1 holds the data of contact tag
+                if (e.val != 0) oTable.column(7).search("," + tagVal + ",").draw(); //assume column 1 holds the data of contact tag
                 else oTable.column(7).search("").draw();
 
 
@@ -158,7 +159,7 @@
                 });
 
             } else {
-               oTable.column(2).visible(false);
+                oTable.column(2).visible(false);
             }
 
             $("#myContacts .table-header").addClass("clearfix");
@@ -360,7 +361,7 @@
             if (aData.ContactGroupName == "Agent Private Group") {
                 aData.ContactGroupName = (api.getUserType() == "Broker") ? aData.ContactGroupName : aData.ContactGroupName.replace("Agent", api.getUserName() + "'s");
             }
-            
+
 
             var actionhtml = "";
             if (config.allowChildContactsPerAccount) {
