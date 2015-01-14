@@ -342,7 +342,7 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
                 arrCampaignNameParts.push(displayFilters.datasourcetype);
 
             api.getLeads({ "mode": 0 }, function (result) {
-                var context = { "leads": result, "title": "Save Campaign", showFilters: true };
+                var context = { "leads": result.Data, "title": "Save Campaign", showFilters: true };
                 var modal = UIManager.loadModal(
                         'modal-save-campaign',
                         context,

@@ -47,8 +47,8 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
                 "pagingType": "full_numbers",
                 "dom": "<\"table-header\"l>t<\"table-footer\"ip>",
                 "ajax": function (data, callback) {
-                    api.getLeads({ forcerefresh: true }, function (result) {
-                        callback({ "data": result });
+                    api.getLeads({}, function (result) {
+                        callback({ "data": result.Data });
                     });
                 },
                 "columns": [
@@ -208,8 +208,8 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
                 "pagingType": "full_numbers",
                 "dom": "<\"table-header\">t<\"table-footer\"ip>",
                 "ajax": function (data, callback) {
-                    api.getLeads({ forcerefresh: true }, function (result) {
-                        callback({ "data": result });
+                    api.getLeads({}, function (result) {
+                        callback({ "data": result.Data });
                     });
                 },
                 "columns": [

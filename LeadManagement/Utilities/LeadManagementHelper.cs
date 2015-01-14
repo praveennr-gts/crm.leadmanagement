@@ -21,6 +21,34 @@ namespace Gabriels.CRM.LeadManagement
     
     public static class LeadManagementHelper
     {
+        #region ValidateSignature
+
+        public static bool ValidateSignature(string Signature)
+        {
+           SqlParameter[] parameters = new SqlParameter[]
+                                            {
+                                                new SqlParameter("@Signature", Signature)
+                                            };
+            try
+            {
+                // call procedure usp_Utility_ValidateCacheSignature
+                DataSet ds = DbHelperSQL.RunProcedure("usp_Utility_ValidateCacheSignature", parameters, "Signature");
+
+                if (ds.Tables[0].Rows.Count > 0)
+                {
+                    return 1 == Convert.ToInt32(ds.Tables[0].Rows[0]["Result"]);
+                }
+                
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException("ValidateSignature", ex));
+            }
+            return false;
+        }
+
+        #endregion
+        
         #region PushNotification
         public static ProcessActionResult RegisterPushNotification(ILoginUser User, ActionParams Parameters)
         {
@@ -83,7 +111,7 @@ namespace Gabriels.CRM.LeadManagement
 
         #endregion
 
-        public static List<KeyValuePair< int, string>> GetActiveAccountGroups(string HostName)
+        public static List<KeyValuePair<int, string>> GetActiveAccountGroups(string HostName)
         {
             List<KeyValuePair<int, string>> result = new List<KeyValuePair<int, string>>();
             SqlParameter[] parameters = new SqlParameter[]{
@@ -94,7 +122,7 @@ namespace Gabriels.CRM.LeadManagement
 
             if (ds.Tables[0].Rows.Count > 0)
             {
-                return (from DataRow row in ds.Tables[0].Rows select new KeyValuePair<int, string>(int.Parse(row["IdAccountGroup"].ToString()), row["Description"].ToString())).ToList();
+                return (from DataRow row in ds.Tables[0].Rows select new KeyValuePair<int, string>(Int32.Parse(row["IdAccountGroup"].ToString()), row["Description"].ToString())).ToList();
             }
             return result;  
         }
@@ -115,7 +143,7 @@ namespace Gabriels.CRM.LeadManagement
                 DataRow row = ds.Tables[0].Rows[0];
                 result = new Website()
                 {
-                    IdWebsite = int.Parse(row["IdWebsite"].ToString()),
+                    IdWebsite = Int32.Parse(row["IdWebsite"].ToString()),
                     WebsiteUrl = row["WebsiteUrl"].ToString()
                 };
             }
@@ -241,8 +269,8 @@ namespace Gabriels.CRM.LeadManagement
             {
                 string[] fields = SplitWhilePreservingQuotedValues(lines[i], Delimiter).ToArray();
                 if (fields.Length != headers.Length) throw new InvalidDataException("Field count must match header count.");
-                var jsonElements = headers.Zip(fields, (Header, Field) => string.Format("{0}: {1}", Header, Field)).ToArray();
-                string jsonObject = "{" + string.Format("{0}", string.Join(",", jsonElements)) + "}";
+                var jsonElements = headers.Zip(fields, (Header, Field) => String.Format("{0}: {1}", Header, Field)).ToArray();
+                string jsonObject = "{" + String.Format("{0}", String.Join(",", jsonElements)) + "}";
                 if (i < lines.Length - 1)
                     jsonObject += ",";
                 sb.AppendLine(jsonObject);
@@ -253,14 +281,13 @@ namespace Gabriels.CRM.LeadManagement
 
         public  static IEnumerable<string> SplitWhilePreservingQuotedValues(string Value, char Delimiter)
         {
-            Regex csvPreservingQuotedStrings = new Regex(string.Format("(\"[^\"]*\"|[^{0}])+", Delimiter));
+            Regex csvPreservingQuotedStrings = new Regex(String.Format("(\"[^\"]*\"|[^{0}])+", Delimiter));
             var values =
                 csvPreservingQuotedStrings.Matches(Value)
                 .Cast<Match>()
                 .Select(M => M.Value.Trim())
-                .Where(V => !string.IsNullOrWhiteSpace(V));
+                .Where(V => !String.IsNullOrWhiteSpace(V));
             return values;
         }
-       
     }
 }

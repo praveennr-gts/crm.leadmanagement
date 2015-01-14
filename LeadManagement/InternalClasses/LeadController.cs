@@ -11,12 +11,13 @@ namespace Gabriels.CRM.LeadManagement
 {
     public static class LeadController
     {
-
-       #region GetLeadsById
-       public static List<Lead> GetLeads(string IdAgent, int IdAccount, int IdAccountGroup, int Mode, string IdLeads)
+        
+        #region GetLeadsById
+        public static ProcessActionResult  GetLeads(string IdAgent, int IdAccount, int IdAccountGroup, int Mode, string IdLeads)
        {
 
            List<Lead> leads = new List<Lead>();
+           string signature = null;
            SqlParameter[] parameters = new SqlParameter[]
                                            {
                                                new SqlParameter("@IdAgent", IdAgent),
@@ -31,6 +32,8 @@ namespace Gabriels.CRM.LeadManagement
                if (agentLeads != null)
                {
                    leads.AddRange(from DataRow record in agentLeads.Tables[0].Rows select new Lead(record));
+                   signature = Convert.ToString(agentLeads.Tables[1].Rows[0]["Signature"]);
+                   return new ProcessActionResult { Status = true, Message = "", Data = leads, Signature = signature };
                }
 
            }
@@ -40,7 +43,7 @@ namespace Gabriels.CRM.LeadManagement
 
            }
 
-           return leads;          
+           return  new ProcessActionResult{Status = true, Message = "", Data=leads, Signature = signature};
        }
        #endregion
 
@@ -63,6 +66,7 @@ namespace Gabriels.CRM.LeadManagement
                if (latestLeadMessages != null)
                {
                    leads.AddRange((from DataRow record in latestLeadMessages.Tables[0].Rows select new LatestLeadMessage(record, Website)).Reverse().Take(10).Reverse());
+
                }
 
            }

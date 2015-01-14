@@ -40,6 +40,7 @@ $.fn.deserializeJSON = function (json) {
         }
     }
 };
+var CacheTypeEnum = { LEADRESULTS: 1010, LEADRESULTSFULL:1020, CUSTOMERRESULTS:1030, CONTACTRESULTS: 2000 };
 var ListingTypeEnum = { ACTIVE: 1, OFFLINE: 2, POCKET: 3 };
 var FileTypeEnum = {
     LISTING:1,

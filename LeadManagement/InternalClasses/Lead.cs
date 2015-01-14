@@ -6,6 +6,29 @@ using Gabriels.CRM.LeadCore.Exceptions;
 
 namespace Gabriels.CRM.LeadManagement
 {
+    public class LeadWrapper
+    {
+
+        public string Email { get; set; }
+        public string Name { get; set; }
+        public string Phone { get; set; }
+        public string Tag { get; set; }
+        public string LastActive { get; set; }
+        public int LeadStatus { get; set; }
+        public int LeadType { get; set; }
+        public string LeadStatusName { get; set; }
+        public string AgentName { get; set; }
+        public string IdAgent { get; set; }
+        public int IdLead { get; set; }
+        public int ContactListingsCount { get; set; }
+        public int SavedListingsCount { get; set; }
+        public int SavedSearchesCount { get; set; }
+        public bool IsRegistered { get; set; }
+        public int IdUser { get; set; }
+        public string LeadTypeName { get; set; }
+
+    }
+
     public class Lead : Contact
     {
 
@@ -45,6 +68,29 @@ namespace Gabriels.CRM.LeadManagement
         public string LeadTypeName { get; set; }
         public string LeadRoutingVerificationCode { get; set; }
 
+        public LeadWrapper ToWrapper()
+        {
+            LeadWrapper lw = new LeadWrapper();
+            lw.Name = Name;
+            lw.Phone = Phone;
+            lw.Tag = Tag;
+            lw.Email = Email;
+            lw.IsRegistered = IsRegistered;
+            lw.LeadType = LeadType;
+            lw.AgentName = AgentName;
+            lw.ContactListingsCount = ContactListingsCount;
+            lw.IdAgent = IdAgent;
+            lw.IdLead = IdLead;
+            lw.IdUser = IdUser;
+            lw.LastActive = LastActive;
+            lw.LeadStatus = LeadStatus;
+            lw.LeadStatusName = LeadStatusName;
+            lw.LeadTypeName = LeadTypeName;
+            lw.SavedListingsCount = SavedListingsCount;
+            lw.SavedSearchesCount = SavedSearchesCount;
+            return lw;
+        }
+       
         public Lead(DataRow Record):base(Record)
         {
             try

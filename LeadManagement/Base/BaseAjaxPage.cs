@@ -18,6 +18,32 @@ namespace Gabriels.CRM.LeadManagement
 
             }
         }
+        protected override void OnLoad(EventArgs e)
+        {
+            base.OnLoad(e);
+            ProcessActionResult data = new ProcessActionResult();
+            if(Action==PageAction.ValidateSignature)
+            {
+                string signature = ActionParameters.GetString("signature");
+                data.Status = false;
+                try
+                {
+                    bool isValid = LeadManagementHelper.ValidateSignature(signature);
+                    data.Status = isValid;
+
+                }catch(Exception ex)
+                {
+                   ExceptionLogger.LogException(new CRMException("ValidateSignature", ex));
+                }
+
+                if (!Response.IsClientConnected) return;
+                
+                String returnValue = LeadManagementHelper.Serialize(data);
+                returnValue = returnValue.Trim();
+                Response.Write(returnValue);
+
+            }
+        }
        
     }
 }

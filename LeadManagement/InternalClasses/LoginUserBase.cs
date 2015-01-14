@@ -314,7 +314,7 @@ namespace Gabriels.CRM.LeadManagement
         {
             throw new NotImplementedException();
         }
-        public virtual List<Lead> GetLeads(int Mode = 1, string IdLeads = null)
+        public virtual ProcessActionResult GetLeads(int Mode = 1, string IdLeads = null)
         {
             throw new NotImplementedException();
         }
@@ -592,7 +592,7 @@ namespace Gabriels.CRM.LeadManagement
         {
             return CampaignController.GetDripMarketingWorkflows(IdAccount, IdAccountGroup);
         }
-        public List<Contact> GetContacts(int Mode = 1, string IdContacts = null)
+        public ProcessActionResult GetContacts(int Mode = 1, string IdContacts = null)
         {
             return ContactController.GetContacts(this.UserType, this.IdUser, this.IdAccount, this.IdAccountGroup, Mode, IdContacts);
         }
@@ -636,7 +636,7 @@ namespace Gabriels.CRM.LeadManagement
 
                 switch (Action)
                 {
-                        #region Case UpdateCampaign - Name, Frequency, Status, Filters
+                 #region Case UpdateCampaign - Name, Frequency, Status, Filters
 
                     case PageAction.UpdateLeadCampaign:
                         status = CampaignController.UpdateLeadCampaign(Parameters.GetInt("idcampaign"),
@@ -927,7 +927,7 @@ namespace Gabriels.CRM.LeadManagement
 
                         #endregion
 
-                    #region Case AddDripMarketingCampaign
+                        #region Case AddDripMarketingCampaign
 
                     case PageAction.AddDripMarketingCampaign:
 

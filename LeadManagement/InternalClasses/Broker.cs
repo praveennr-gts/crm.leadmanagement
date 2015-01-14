@@ -40,7 +40,7 @@ namespace Gabriels.CRM.LeadManagement
 
         #region Overrides
 
-        public override List<Lead> GetLeads(int Mode, string IdLeads)
+        public override ProcessActionResult GetLeads(int Mode, string IdLeads)
         {
             return LeadController.GetLeads(null, this.IdAccount, this.IdAccountGroup, Mode, IdLeads);
         }

@@ -28,6 +28,8 @@
         $("#Logout").on("click", function () {
             api.logoutUser(function (result) {
                 if (result.success) {
+                    if (window.sessionStorage)
+                        window.sessionStorage.clear();
                     UIManager.navigateTo("Home");
                     navHistory = [];
                 } else {

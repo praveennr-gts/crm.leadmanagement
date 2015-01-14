@@ -39,8 +39,8 @@ namespace Gabriels.CRM.LeadManagement
         List<CSVAgentInfo> GetFitleredAgents(string Filters);
         List<MyPortfolioUser> GetPortfolioUsers();
         int ConvertPortfolioUserToLead(int IdUser);
-        List<Lead> GetLeads(int Mode = 1, string IdLeads = null);
-        List<Contact> GetContacts(int Mode = 1, string IdContacts = null);
+        ProcessActionResult GetLeads(int Mode = 1, string IdLeads = null);
+        ProcessActionResult GetContacts(int Mode = 1, string IdContacts = null);
 
         List<EventTemplateAssociation> GetEventTemplateAssociations();
         List<Dictionary<string, object>> GetContactsContext(string IdContacts, bool IncludeChildrenContactsOnly = false);

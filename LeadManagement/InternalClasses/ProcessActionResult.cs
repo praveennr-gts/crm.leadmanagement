@@ -8,5 +8,6 @@ namespace Gabriels.CRM.LeadManagement
         public bool Status { get; set; }
         public string Message { get; set; }
         public Object Data { get; set; }
+        public string Signature { get; set; }
     }
 }

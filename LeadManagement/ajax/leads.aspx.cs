@@ -14,8 +14,9 @@ namespace LeadManagement.Includes.ajax
 {
     public class CurrentUserLeads : BaseAjaxPage
     {
-        protected void Page_Load(object Sender, EventArgs E)
+        protected override void OnLoad(EventArgs e)
         {
+            base.OnLoad(e);
             String returnValue = "";
             bool sendNotification = false;
          
@@ -23,23 +24,24 @@ namespace LeadManagement.Includes.ajax
             {
                 
                 #region ViewAll, ToCSV
+
                 case PageAction.ViewAll:
                 case PageAction.ToCSV:
                     {
                         int mode = ActionParameters.GetInt("mode");
-                        bool? showAgentList = ActionParameters.GetBoolorNull("showAgentList");
+                        ProcessActionResult  leadResult = curLoginUser.GetLeads(mode, ActionParameters.GetString("idleads"));
                         
-                        List<Lead> myleads = curLoginUser.GetLeads(mode, ActionParameters.GetString("idleads"));
-                        //myleads = myleads.Take(0).ToList();
+                        List<LeadWrapper> myleads = ((List<Lead>)leadResult.Data).Select(L => L.ToWrapper()).ToList() ;
+                        
                         if (mode > 0)
                         {
                             List<AgentInfo> myagents = curLoginUser.Agents;
-                            if (showAgentList.GetValueOrDefault(false))
+                            if (mode==2)
                             {
                                 myagents = curLoginUser.BrokerAgents;
                             } 
 
-                            foreach (Lead lead in myleads)
+                            foreach (LeadWrapper lead in myleads)
                             {
                                 AgentInfo agentInfo =
                                     LeadManagementHelper.AgentLookupById(myagents, lead.IdAgent);
@@ -50,36 +52,19 @@ namespace LeadManagement.Includes.ajax
                         if (Action == PageAction.ToCSV)
                         {
                             List<KeyValuePair<string, int>> leadType = curLoginUser.GetLeadType();
-                            foreach(Lead lead in myleads)
+                            foreach(LeadWrapper lead in myleads)
                             {
                                 KeyValuePair<string, int> type = leadType.FindAll(T => T.Value == lead.LeadType).FirstOrDefault();
                                 lead.LeadTypeName = type.Equals(default(KeyValuePair<string, int>)) ? "" : type.Key;
                             }
 
-                            returnValue = LeadManagementHelper.ToCsv<Lead>(",", myleads, new List<string> { "Name", "Email", "Phone", "LeadStatusName", "LeadTypeName", "LastActive", "AgentName" });
+                            returnValue = LeadManagementHelper.ToCsv<LeadWrapper>(",", myleads, new List<string> { "Name", "Email", "Phone", "LeadStatusName", "LeadTypeName", "LastActive", "AgentName" });
                             
                         }
                         else
                         {
-                            returnValue = LeadManagementHelper.Serialize<Lead>(myleads, new List<string>
-                                                                            {
-                                                                                "Name", 
-                                                                                "Email", 
-                                                                                "Phone",
-                                                                                "Tag",
-                                                                                "LeadStatusName",
-                                                                                "LeadStatus", 
-                                                                                "LeadType", 
-                                                                                "LastActive", 
-                                                                                "AgentName", 
-                                                                                "IdAgent", 
-                                                                                "IdLead", 
-                                                                                "ContactListingsCount", 
-                                                                                "SavedListingsCount", 
-                                                                                "SavedSearchesCount" ,
-                                                                                "IsRegistered", 
-                                                                                "IdUser"
-                                                                            });
+                            leadResult.Data = myleads;
+                            returnValue = LeadManagementHelper.Serialize(leadResult);
                         }
 
                         break;
@@ -117,7 +102,8 @@ namespace LeadManagement.Includes.ajax
                         {
                             //List<Lead> myleads = curLoginUser.GetLeads(0, ActionParameters.GetString("idleads"));
                             //var leads = myleads.Select(L => new {Name=L.Name,IdLead=L.IdLead}).ToArray();
-                            List<Contact> mycontacts = curLoginUser.GetContacts();
+                            ProcessActionResult contactsResult = curLoginUser.GetContacts();
+                            List<Contact> mycontacts = (List<Contact>)contactsResult.Data;
 
                             string strAllTags = String.Join(",", mycontacts.Select(O => O.Tag).ToArray());
                             string[] allTags = strAllTags.Split(',').Distinct().ToArray();

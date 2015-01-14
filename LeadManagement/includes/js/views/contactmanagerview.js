@@ -50,7 +50,7 @@
                 "pagingType": "full_numbers",
                 "dom": "<\"table-header\"l>t<\"table-footer\"ip>",
                 "ajax": function (data, callback) {
-                    api.getContacts({ forcerefresh: true }, function (result) {
+                    api.getContacts({ }, function (result) {
                         if (result.Status) {
                             var tags = $.grep(result.Data.tags, function (s) { return $.trim(s).length != 0; });
                             tags.unshift(""); //one empty tag to make sure we have initial value
@@ -247,7 +247,7 @@
                 "pagingType": "full_numbers",
                 "dom": "<\"table-header\">t<\"table-footer\"ip>",
                 "ajax": function (data, callback) {
-                    api.getContacts({ forcerefresh: true }, function (result) {
+                    api.getContacts({ }, function (result) {
                         if (result.Status) {
                             callback({ "data": result.Data.contacts });
                         }

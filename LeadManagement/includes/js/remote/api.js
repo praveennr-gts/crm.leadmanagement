@@ -138,7 +138,35 @@ define(['config'], function (config) {
             }
         );
     };
-
+    //sessionStorage
+    api.saveSessionData = function(k, v) {
+       v = JSON.stringify(v);
+       if (v)
+            if (window.sessionStorage) {
+                window.sessionStorage.setItem(k, v);
+            }
+        else
+            if (window.sessionStorage)
+                window.sessionStorage.removeItem(k);
+            
+    };
+    api.loadSessionData = function(k) {
+        try {
+            return JSON.parse(window.sessionStorage.getItem(k)) || JSON.parse('null');
+        } catch (ex) {
+            return null; 
+        }
+    };
+    api.getSessionDataSignature = function(k) {
+        var data = api.loadSessionData(k);
+        if(data) {
+            console.log(data["Signature"]);
+            return data["Signature"] || null;
+        }
+            
+    };
+    
+    //end sessionStorage
     api.saveData = function (k, v) {
         v = JSON.stringify(v);
         if (v)
@@ -341,16 +369,33 @@ define(['config'], function (config) {
 
     api.getContacts = function (formData, callback) {
         var params = $.extend({}, formData);
-        var refresh = (typeof params.forcerefresh === "undefined") ? false : params.forcerefresh;
-        if (api.getViewCache("contacts") && !refresh) {
-            callback(api.getViewCache("contacts"));
-        }
-        else {
-            apiRequest("/ajax/contacts.aspx", "ViewAll", params, function (result) {
-                api.setViewCache("contacts", result);
-                callback(result);
+        var idCacheType = CacheTypeEnum.CONTACTRESULTS;
+        
+        if(api.getSessionDataSignature(idCacheType)) {
+            apiRequest("/ajax/contacts.aspx", "ValidateSignature", {"IdCacheType": idCacheType, Signature : api.getSessionDataSignature(idCacheType)}, function (result) {
+               if(result.Status) {
+                    if(api.loadSessionData(idCacheType)) {
+                         callback(api.loadSessionData(idCacheType));
+                    }
+                } else {
+                    apiRequest("/ajax/contacts.aspx", "ViewAll", params, function (data) {
+                        if(data.Status) {
+                            api.saveSessionData(idCacheType, data);
+                            callback(data);
+                        }
+                    });
+                }
+                   
+            });
+        } else { //first time
+            apiRequest("/ajax/contacts.aspx", "ViewAll", params, function (data) {
+                if(data.Status) {
+                    api.saveSessionData(idCacheType, data);
+                    callback(data);
+                }
             });
         }
+
     };
     api.getContactGroups = function (formData, callback) {
         var params = $.extend({}, formData);
@@ -440,21 +485,58 @@ define(['config'], function (config) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/campaigns.aspx", "GetCampaignEmails", params, callback);
     };
-    api.getLeads = function (formData, callback) {
-        var params = $.extend({ "mode": 1 , showAgentList:false}, formData);
+    api.getLeads = function(formData, callback) {
+        var params = $.extend({ "mode": 1 }, formData);
+        var idCacheType = CacheTypeEnum.LEADRESULTS;
         
+        if(params.mode == 0) {
+            idCacheType = CacheTypeEnum.LEADRESULTSFULL;
+        }else if(params.mode==1) {
+            idCacheType = CacheTypeEnum.LEADRESULTS;
+        }else if(params.mode==2) {
+           idCacheType = CacheTypeEnum.CUSTOMERRESULTS; 
+        }
+        
+        if(api.getSessionDataSignature(idCacheType)) {
+            apiRequest("/ajax/leads.aspx", "ValidateSignature", {"IdCacheType": idCacheType, Signature : api.getSessionDataSignature(idCacheType)}, function (result) {
+               if(result.Status) {
+                    if(api.loadSessionData(idCacheType)) {
+                         callback(api.loadSessionData(idCacheType));
+                    }
+                } else {
+                    apiRequest("/ajax/leads.aspx", "ViewAll", params, function (data) {
+                    if(data.Status) {
+                        api.saveSessionData(idCacheType, data);
+                        callback(data);
+                    }
+                    });
+                }
+                   
+            });
+        } else { //first time
+            apiRequest("/ajax/leads.aspx", "ViewAll", params, function (data) {
+                if(data.Status) {
+                    api.saveSessionData(idCacheType, data);
+                    callback(data);
+                }
+            });
+        }
+    };
+    /*api.getLeads = function (formData, callback) {
+        var params = $.extend({ "mode": 1 , showAgentList:false}, formData);
         var cacheKey = "leads_" + params.mode + "_" + (params.showAgentList) ? 1 : 0;
         var refresh = (typeof params.forcerefresh === "undefined") ? false : params.forcerefresh;
         
         if (api.getViewCache(cacheKey) && !refresh) {
             callback(api.getViewCache(cacheKey));
         } else {
+            
             apiRequest("/ajax/leads.aspx", "ViewAll", params, function (result) {
                 api.setViewCache(cacheKey, result);
                 callback(result);
             });
         }
-    };
+    };*/
 
     api.getRealplusCustomerCounts = function (formData, callback) {
         var refresh = (typeof formData.forcerefresh === "underfined") ? false : formData.forcerefresh;

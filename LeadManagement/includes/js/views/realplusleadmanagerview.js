@@ -48,17 +48,18 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
                 "pagingType": "full_numbers",
                 "dom": "<\"table-header\">t<\"table-footer\"ip>",
                 "ajax": function (data, callback) {
-                    api.getLeads({ forcerefresh: true }, function (result) {
+                    api.getLeads({}, function (result) {
+                        var leads = result.Data;
                         api.getRealplusCustomerCounts({ forcerefresh: true }, function (rpresult) {
                             rpresult.forEach(function (ele, ind) {
-                                for (var i = 0; i < result.length; i++) {
-                                    if (ele.customerId == result[i].IdUser) {
-                                        result[i] = $.extend({}, result[i], ele);
+                                for (var i = 0; i < leads.length; i++) {
+                                    if (ele.customerId == leads[i].IdUser) {
+                                        result[i] = $.extend({}, leads[i], ele);
                                     }
                                 }
                             });
-                            console.log(result);
-                            callback({ "data": result });
+                            console.log(leads);
+                            callback({ "data": leads });
                         });
                     });
                 },

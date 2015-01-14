@@ -501,9 +501,10 @@
 
         addCampaign: function () {
             api.getLeads({ "mode": 0 }, function (leads) {
+                
                 var modal = UIManager.loadModal(
                     'modal-save-campaign',
-                     { "leads": leads, "title": "Add Campaign", showFilters: false },
+                     { "leads": leads.Data, "title": "Add Campaign", showFilters: false },
                     { "idlead": "", "mode": "", "name": "" },
                     function (formData, modalComplete) {
                         api.addLeadCampaign($.extend({}, formData), function (result) {

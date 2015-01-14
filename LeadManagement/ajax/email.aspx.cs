@@ -283,8 +283,8 @@ namespace LeadManagement.Includes.ajax
             //TODO: pass childContactsOnly parameter to where??? not sure if I know what to do here....
 
             List<Recipient> recipients = new List<Recipient>();
-            List<Contact> contacts = curLoginUser.GetContacts().Where(C => C.IdEmailPreference == 1).ToList();
-
+            ProcessActionResult contactResults = curLoginUser.GetContacts();
+            List<Contact> contacts = ((List<Contact>)contactResults.Data).Where(C => C.IdEmailPreference == 1).ToList();
             List<string> arrGroupIds;
 
             if (!String.IsNullOrEmpty(ActionParameters.GetString("idcontacts")))
@@ -321,7 +321,7 @@ namespace LeadManagement.Includes.ajax
             if (!String.IsNullOrEmpty(ActionParameters.GetString("idstatusgroups")) ||
                 !String.IsNullOrEmpty(ActionParameters.GetString("idleadtypegroups")))
             {
-                leads = curLoginUser.GetLeads(0).Where(L => L.IdEmailPreference == 1).ToList(); //return all leads whose IdEmailPreference is 1..
+                leads = ((List<Lead>)curLoginUser.GetLeads(0).Data).Where(L => L.IdEmailPreference == 1).ToList(); //return all leads whose IdEmailPreference is 1..
             }
 
             if (!String.IsNullOrEmpty(ActionParameters.GetString("idstatusgroups")))

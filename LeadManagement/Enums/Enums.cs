@@ -158,7 +158,8 @@
         AddDripMarketingCampaign,
         GetWorkflows,
         CreateFolder,
-        UpdateFile
+        UpdateFile,
+        ValidateSignature
     }
 
     public enum ActivityType

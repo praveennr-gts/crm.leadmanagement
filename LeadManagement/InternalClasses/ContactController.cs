@@ -40,10 +40,11 @@ namespace Gabriels.CRM.LeadManagement
             }
             return contacts;
         }
-        public static List<Contact> GetContacts(UserType UserType, string IdUser, int IdAccount, int IdAccountGroup, int Mode=1, string IdContacts=null)
+        public static ProcessActionResult GetContacts(UserType UserType, string IdUser, int IdAccount, int IdAccountGroup, int Mode = 1, string IdContacts = null)
         {
 
             List<Contact> contacts = new List<Contact>();
+            string signature = null;
             SqlParameter[] parameters = new SqlParameter[]
                                             {
                                                 new SqlParameter("@IdAgent", (UserType==UserType.Agent)? IdUser:null),
@@ -54,10 +55,12 @@ namespace Gabriels.CRM.LeadManagement
                                             };
             try
             {
-                DataSet agentContacts = DbHelperSQL.RunProcedure("usp_CRM_GetContacts", parameters, "Contacts");
-                if (agentContacts != null)
+                DataSet userContacts = DbHelperSQL.RunProcedure("usp_CRM_GetContacts", parameters, "Contacts");
+                if (userContacts != null)
                 {
-                    contacts.AddRange(from DataRow record in agentContacts.Tables[0].Rows select new Contact(record));
+                    contacts.AddRange(from DataRow record in userContacts.Tables[0].Rows select new Contact(record));
+                    signature = Convert.ToString(userContacts.Tables[1].Rows[0]["Signature"]);
+                    return new ProcessActionResult {Data = contacts, Status = true, Message = "", Signature = signature};
                 }
 
             }
@@ -67,7 +70,7 @@ namespace Gabriels.CRM.LeadManagement
                     new CRMException(String.Format("CRM Agent Retrieving contacts for {0} Error ", IdUser), ex));
 
             }
-            return contacts;
+            return new ProcessActionResult { Data = contacts, Status = false, Message = "", Signature = signature };
 
         }
         public static List<KeyValuePair<int, string>> GetContactGroups(UserType UserType, string IdUser, int IdAccount, int IdAccountGroup)

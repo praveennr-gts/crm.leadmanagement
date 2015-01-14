@@ -54,8 +54,8 @@
                 "pagingType": "full_numbers",
                 "dom": "<\"table-header\"l>t<\"table-footer\"ip>",
                 "ajax": function (data, callback) {
-                    api.getLeads({ mode: 2, forcerefresh: true, showAgentList:true }, function (result) {
-                        callback({ "data": result });
+                    api.getLeads({ mode: 2}, function (result) {
+                        callback({ "data": result.Data });
                     });
                 },
                 "columns": [
@@ -150,8 +150,8 @@
                 "pagingType": "full_numbers",
                 "dom": "<\"table-header\">t<\"table-footer\"ip>",
                 "ajax": function (data, callback, settings) {
-                    api.getLeads({ mode: 2, forcerefresh: true }, function (result) {
-                        callback({ "data": result });
+                    api.getLeads({ mode: 2}, function (result) {
+                        callback({ "data": result.Data });
                     });
                 },
                 "columns": [

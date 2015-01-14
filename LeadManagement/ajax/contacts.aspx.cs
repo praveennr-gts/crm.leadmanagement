@@ -17,7 +17,9 @@ namespace LeadManagement.Includes.ajax{
                 #region ViewAll
                 case PageAction.ViewAll:
                         {
-                            List<Contact> contacts = curLoginUser.GetContacts();
+                            ProcessActionResult contactsResult = curLoginUser.GetContacts();
+                            string signature = contactsResult.Signature;
+                            List<Contact> contacts = (List<Contact>)contactsResult.Data;
                             string strAllTags =  String.Join(",", contacts.Select(O => O.Tag).ToArray());
                             string[] allTags = strAllTags.Split(',').Distinct().ToArray();
 
@@ -30,7 +32,8 @@ namespace LeadManagement.Includes.ajax{
                                                                                {
                                                                                    contacts = contacts.ToArray(),
                                                                                    tags = allTags
-                                                                               }
+                                                                               },
+                                                                       Signature = signature 
                                                                    };
                             returnValue = LeadManagementHelper.Serialize(actionResult);
                             break;
@@ -39,7 +42,8 @@ namespace LeadManagement.Includes.ajax{
                 #region GetTags
                 case PageAction.GetTags:
                         {
-                            List<Contact> contacts = curLoginUser.GetContacts();
+                            ProcessActionResult contactsResult = curLoginUser.GetContacts();
+                            List<Contact> contacts = (List<Contact>)contactsResult.Data;
                             string strAllTags = String.Join(",", contacts.Select(O => O.Tag).ToArray());
 
                             string[] allTags = strAllTags.Split(',').Distinct().ToArray();
@@ -59,6 +63,7 @@ namespace LeadManagement.Includes.ajax{
                         }
 
                     #endregion
+                #region Detail
                 case PageAction.Detail:
                         {
                             Contact contact = curLoginUser.GetContact(ActionParameters.GetInt("idcontact"));
@@ -67,26 +72,25 @@ namespace LeadManagement.Includes.ajax{
                                 HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized lead");
                             }
                         
-                            //contact is undefined for customer page
-                            bool? showAgentList = ActionParameters.GetBoolorNull("showAgentList");
                             List<AgentInfo> myagents = curLoginUser.Agents;
-                            if (showAgentList.GetValueOrDefault(false))
-                            {
-                                myagents = curLoginUser.BrokerAgents;
-                            } 
-                        AgentInfo agentInfo =
+                            myagents = curLoginUser.BrokerAgents;
+                           
+                            AgentInfo agentInfo =
                                     LeadManagementHelper.AgentLookupById(myagents, contact.IdAgent);
 
-                        contact.AgentName = agentInfo.AgentName;
+                            contact.AgentName = agentInfo.AgentName;
                             returnValue = LeadManagementHelper.Serialize(contact);
                             break;
                         }
-
-                    case PageAction.ViewAllGroups:
+                #endregion
+                #region ViewAllGroups
+                case PageAction.ViewAllGroups:
                         List<KeyValuePair<int, string>> groups = curLoginUser.GetContactGroups();
                         returnValue = LeadManagementHelper.Serialize(groups.ToArray());
                         break;
-                    case PageAction.AddContact:
+                #endregion
+                #region AddContact,MoveContactGroup,UpdateContact,DeleteContact,DeleteContactGroup,AddContactGroup,ConvertContactToLead
+                case PageAction.AddContact:
                     case PageAction.MoveContactGroup:
                     case PageAction.UpdateContact:
                     case PageAction.DeleteContact:
@@ -116,9 +120,9 @@ namespace LeadManagement.Includes.ajax{
                            
                             break;
                         }
+                #endregion
 
-                
-                }
+            }
             
 
             if (!Response.IsClientConnected) return;
