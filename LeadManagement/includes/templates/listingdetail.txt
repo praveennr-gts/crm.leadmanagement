@@ -20,19 +20,12 @@
                 </a>
                 <span class="breadcrumb-arrow"><span></span></span>
             </div>
-			{{#Active}}
+			
 				<div class="breadcrumb-button">
-					<a class="nav-link" data-ref="listingmanager"><span class="breadcrumb-label"><i class="icon-home"></i> Listings</span></a>
+					<a class="nav-link" data-ref="{{#wrappedDataRef}}{{listingType}}{{/wrappedDataRef}}"><span class="breadcrumb-label"><i class="icon-home"></i> {{#wrappedTypeDisplay}}{{listingType}}{{/wrappedTypeDisplay}}</span></a>
 					<span class="breadcrumb-arrow"><span></span></span>
 				</div>
-
-			{{/Active}}
-			{{^Active}}
-				<div class="breadcrumb-button">
-					<a class="nav-link" data-ref="offlinelistingmanager"><span class="breadcrumb-label"><i class="icon-home"></i>Offline Listings</span></a>
-					<span class="breadcrumb-arrow"><span></span></span>
-				</div>
-             {{/Active}}
+             
 				<div class="breadcrumb-button">
 					<span class="breadcrumb-label">
 						<i class="icon-book"></i> Listing Detail

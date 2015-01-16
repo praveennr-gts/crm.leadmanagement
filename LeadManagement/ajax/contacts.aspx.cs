@@ -14,28 +14,45 @@ namespace LeadManagement.Includes.ajax{
             bool result = false;
             switch (Action)
             {
-                #region ViewAll
+                #region ViewAll, ToCSV
                 case PageAction.ViewAll:
+                case PageAction.ToCSV:
                         {
                             ProcessActionResult contactsResult = curLoginUser.GetContacts();
-                            string signature = contactsResult.Signature;
-                            List<Contact> contacts = (List<Contact>)contactsResult.Data;
-                            string strAllTags =  String.Join(",", contacts.Select(O => O.Tag).ToArray());
-                            string[] allTags = strAllTags.Split(',').Distinct().ToArray();
+                            if(Action==PageAction.ToCSV){
+                                List<AgentInfo> myagents = curLoginUser.Agents;
+                                IEnumerable<Contact> contacts = (IEnumerable<Contact>) contactsResult.Data;
+                                foreach (Contact contact in contacts)
+                                {
+                                    AgentInfo agentInfo =
+                                        LeadManagementHelper.AgentLookupById(myagents, contact.IdAgent);
 
-                            ProcessActionResult actionResult = new ProcessActionResult
-                                                                   {
-                                                                       Message = "",
-                                                                       Status = true,
-                                                                       Data =
-                                                                           new
-                                                                               {
-                                                                                   contacts = contacts.ToArray(),
-                                                                                   tags = allTags
-                                                                               },
-                                                                       Signature = signature 
-                                                                   };
-                            returnValue = LeadManagementHelper.Serialize(actionResult);
+                                    contact.AgentName = String.IsNullOrEmpty(agentInfo.AgentName) ? "[unassigned]" : agentInfo.AgentName;
+                                }
+                                returnValue = LeadManagementHelper.ToCsv<Contact>(",", (IEnumerable<Contact>)contactsResult.Data, new List<string> { "Name", "Email", "Phone", "AgentName" });
+                            }
+                            else{
+                                string signature = contactsResult.Signature;
+                                List<Contact> contacts = (List<Contact>)contactsResult.Data;
+                                string strAllTags = String.Join(",", contacts.Select(O => O.Tag).ToArray());
+                                string[] allTags = strAllTags.Split(',').Distinct().ToArray();
+
+                                ProcessActionResult actionResult = new ProcessActionResult
+                                {
+                                    Message = "",
+                                    Status = true,
+                                    Data =
+                                        new
+                                        {
+                                            contacts = contacts.ToArray(),
+                                            tags = allTags
+                                        },
+                                    Signature = signature
+                                };
+                                returnValue = LeadManagementHelper.Serialize(actionResult);
+                            }
+                            
+                           
                             break;
                         }
                 #endregion
@@ -129,6 +146,17 @@ namespace LeadManagement.Includes.ajax{
             // TODO: enable for loader testing and then remove it!
             // Thread.Sleep((int)TimeSpan.FromSeconds(3).TotalMilliseconds);
             returnValue = returnValue.Trim();
+
+            if (Action == PageAction.ToCSV)
+            {
+                string attachment = String.Format("attachment; filename=mycontacts-{0}.csv", DateTime.Now.ToShortDateString());
+                Response.Clear();
+                Response.ClearHeaders();
+                Response.ClearContent();
+                Response.AddHeader("content-disposition", attachment);
+                Response.ContentType = "text/csv";
+                Response.AddHeader("Pragma", "public");
+            }
             Response.Write(returnValue);
         }
         

@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using Gabriels.CRM.LeadCore.Exceptions;
 
 namespace Gabriels.CRM.LeadManagement
 {
@@ -9,7 +10,7 @@ namespace Gabriels.CRM.LeadManagement
         #region Fields and Properties
         
         private Dictionary<string, string> _EneListing = new Dictionary<string, string>();
-
+        private Dictionary<string, string> _Source = new Dictionary<string, string>();
         public string PropertyThumbnail { get { return !_EneListing.ContainsKey("PropertyThumbnail") ? "" : Convert.ToString(_EneListing["PropertyThumbnail"]); } set { }
         }
         
@@ -271,6 +272,15 @@ namespace Gabriels.CRM.LeadManagement
         private string WebsiteUrl { get; set; }
 
         #endregion
+
+        /// <summary>
+        /// returns the original source of the listing data
+        /// </summary>
+        /// <returns></returns>
+        public Dictionary<string, string> GetSource()
+        {
+            return this._Source;
+        }
         /// <summary>
         /// calls Endeca and checks if Agent exists in Endeca
         /// </summary>
@@ -283,9 +293,67 @@ namespace Gabriels.CRM.LeadManagement
         public Listing(Dictionary<string, string> EneListingRecord, string WebsiteUrl = "")
         {
             this._EneListing = EneListingRecord;
-
+            this._Source = EneListingRecord;
             this.WebsiteUrl  = WebsiteUrl;
         }
+        public Listing(string JsonListingInfo, string IdPocketListing, string Type)
+        {
+            try
+            {
+                Dictionary<string, string> data =
+                    (Dictionary<string, string>)
+                    LeadManagementHelper.Deserialize(JsonListingInfo, typeof (Dictionary<string, string>));
+                //we will need to make sure the dictionary contains missing fields - (like decode property types and all)
+                //later we will refactor listing object - not now...
+                //! propertytype
+                data["IdListing"] = IdPocketListing;
+                this._Source = new Dictionary<string, string>(data);
+                data["RecordType"] = Type;
+                //should we also think of agent info?
+                if (data.ContainsKey("PropertyType"))
+                {
+                    string[] types = data["PropertyType"].Split('|');
+                    if (types.Length > 1)
+                    {
+                        data["DecodePropertyType"] = types[1];
+                    }
+
+                }
+                if (data.ContainsKey("LifeStyle"))
+                {
+                    string[] style = data["LifeStyle"].Split('|');
+                    if (style.Length > 1)
+                    {
+                        data["DecodeLifeStyle"] = style[1];
+                    }
+
+                }
+                if (data.ContainsKey("Channel"))
+                {
+                    string[] channel = data["Channel"].Split('|');
+                    if (channel.Length > 1)
+                    {
+                        data["CodeListingType"] = channel[1].Substring(0,1).ToUpper();
+                    }
+
+                }
+                if (data.ContainsKey("Photos"))
+                {
+                    string[] temp = data["Photos"].Split('^');
+                    if (temp.Length > 0)
+                        data["PropertyThumbnail"] = temp[0];
+                }
+                this._EneListing = data;
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("Pocket Listing deserialization error [ {0} ]", JsonListingInfo), ex));
+            }
+
+
+        }
+
+        #region Private Methods
         private string GetOpenHouseDateTime(double OpenHouseDate, string OpenHouseTime)
         {
             try
@@ -304,5 +372,6 @@ namespace Gabriels.CRM.LeadManagement
                 return null;
             }
         }
+        #endregion
     }
 }

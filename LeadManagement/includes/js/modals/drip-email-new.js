@@ -30,6 +30,7 @@
                 templates: [{ id: 0, name: "Default"}],
                 template: null,
                 selectedListings: null,
+                listingType: 'Listing',
                 recipientType: null,
                 recipient: null,
                 body: null,
@@ -38,12 +39,14 @@
                 childContactsOnly: false,
                 enableGTS: config.enableGTS
             }, defaults);
+        console.log(wizardDefaults);
         var templateType = wizardDefaults.type;
 
         this.showWizard = function (options, spinnerTarget, spinnerEle) {
             if (wizard) {
                 if (wizard != {}) {
                     wizard.selectedListings = options ? options.selectedListings : null;
+                    wizard.listingType = options ? options.listingType : null;
                     wizard.childcontacts = wizardContext.childcontacts;
                     wizard.recipientType = wizardContext.recipientType;
                     wizard.recipient = wizardContext.recipient;
@@ -64,8 +67,7 @@
                         wizardContext.leadtypegroups = result.Data.leadtypegroups;
                         wizardContext.templates = result.Data.templates;
                         wizardContext = $.extend({}, wizardDefaults, wizardContext);
-                        //console.log(wizardContext);
-
+                        console.log(wizardContext);
                         wizard = initDripEmailWizard(options ? options.callback : null);
                         wizard.el.find(".modal-dialog").addClass("dripemail");
                         wizard.show();
@@ -135,6 +137,7 @@
             wizardModal.leadtypegroups = wizardContext.leadtypegroups;
             wizardModal.templates = wizardContext.templates;
             wizardModal.selectedListings = wizardContext.selectedListings;
+            wizardModal.listingType = wizardContext.listingType;
 
             /* returns form data for submission or for preview template */
             wizardModal.getWizardFormData = function () {
@@ -196,6 +199,7 @@
 
                 data = $.extend(data, { "body": myEditor.getData() });
 
+                data = $.extend(data, { "listingType": wizardModal.listingType });
                 return data;
             };
             //console.log(wizardContext.recipientType);

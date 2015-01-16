@@ -18,6 +18,7 @@
 
         events: {
             "click #toolBar #btnAdd": "addContact",
+            "click  #btnToCSV": "contactsToCSV",
             "click #toolBar #btnConvertFromCSV": "convertContacts",
             "click #toolBar #groupAdd": "processContactGroup",
             "change .icheck": "toggleCheck",
@@ -303,7 +304,12 @@
             });
 
         },
-
+        contactsToCSV: function () {
+            $("<iframe/>").attr({
+                src: api.contactsToCSV(),
+                style: "visibility:hidden;display:none"
+            }).appendTo('body');
+        },
         populateTags: function () {
             var tags = api.getViewCache("tags");
             var data = [];

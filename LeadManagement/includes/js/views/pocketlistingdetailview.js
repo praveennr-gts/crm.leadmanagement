@@ -47,22 +47,44 @@
         },
         processListing: function () {
             var params = {};
-            var formData = $("#frmListing").serializeObject();
-            params = $.extend({}, formData, { "photos": api.getViewCache("photos").length ? api.getViewCache("photos").join('^') : "" });
-            console.log(params);
-            //we need to make sure we properly pass idlisting... 
-//            api.processPocketListing(formData, function (data) {
-//                if (data.Status) {
-//                    api.setViewCache("idListing", data.Data.IdListing);
-//                    Growl.success({ title: "Add Pocket Listing", text: "Success Adding Pocket Listing" });
-//                    window.setTimeout(function () {
-//                        UIManager.navigateTo("ListingDetail", { id: api.getViewCache("idListing") + "-pocketlisting" });
-//                    }, 500);
-//                } else {
-//                    Growl.error({ title: "Add Pocket Listing", text: "Error Adding Pocket Listing" });
-//                }
-//            });
-            
+            var form = $("#frmListing");
+
+            if (!$("#Channel").val()) {
+                $("#selChannel").validationEngine('showPrompt', 'Channel is required!', 'load');
+                return false;
+            }
+            if (form.validationEngine("validate")) {
+                var formData = form.serializeObject();
+                params = $.extend({}, formData, { "Photos": api.getViewCache("photos").length ? api.getViewCache("photos").join('^') : "" });
+                params = { listinginfo: JSON.stringify(params) };
+                console.log(params);
+                
+                if(api.getViewCache("action")=="Add") {
+                    api.addPocketListing(params, function (data) {
+                        if (data.Status) {
+                            api.setViewCache("idListing", data.Data);
+                            Growl.success({ title: "Add Pocket Listing", text: "Success Adding Pocket Listing" });
+                            window.setTimeout(function () {
+                                UIManager.navigateTo("PocketListingManager");
+                            }, 500);
+                        } else {
+                            Growl.error({ title: "Add Pocket Listing", text: "Error Adding Pocket Listing" });
+                        }
+                    });
+                } else if (api.getViewCache("action") == "Update") {
+                    params = $.extend({}, params, {IdListing: api.getViewCache("idListing")})
+                    api.updatePocketListing(params, function (data) {
+                        if (data.Status) {
+                            Growl.success({ title: "Edit Pocket Listing", text: "Success Editing Pocket Listing" });
+                            window.setTimeout(function () {
+                                UIManager.navigateTo("PocketListingManager");
+                            }, 500);
+                        } else {
+                            Growl.error({ title: "Edit Pocket Listing", text: "Error Editing Pocket Listing" });
+                        }
+                    });
+                }
+            }
             return false;
         },
         renderBrowser: function (options) {
@@ -76,17 +98,24 @@
                 title = "New Listing";
             }
             var loadGoogleMap = $.proxy(this.loadGoogleMap, this);
-            api.getListing({ "idlisting": api.getViewCache("idListing"), type: ListingTypeEnum.POCKET }, function (data) {
+            var showListingPhotos = $.proxy(this.showListingPhotos, this);
+            api.getPocketListing({ "idlisting": api.getViewCache("idListing"), type: ListingTypeEnum.POCKET }, function (data) {
+                
                 var filtercontext = {};
                 for (var key in data.Filters) {
                     if (data.Filters.hasOwnProperty(key)) {
                         filtercontext[key.replace(" ", "").toLowerCase()] = data.Filters[key];
                     }
                 }
-                var templateData = $.extend({}, options, data.Listing, { title: title, ServiceUrl: data.ServiceUrl }, filtercontext);
+                var templateData = $.extend({}, options, { title: title, ServiceUrl: data.ServiceUrl }, filtercontext);
                 console.log(templateData);
+
                 $el.html(UIManager.getTemplate({ template: "pocketlistingdetail", data: templateData }));
                 UIManager.formatView(self);
+                $("#frmListing").deserializeJSON(data.Listing);
+                api.setViewCache("photos", data.Listing && data.Listing.Photos? data.Listing.Photos.split('^'):[]);
+                showListingPhotos();
+                $.uniform.update();
                 $(self).find(".btn-group .btn.active").removeClass("active");
 
                 //custom button-group click event for accelerating mobile devices
@@ -140,12 +169,9 @@
 
         },
         appendListingPhoto: function (url) {
-
-
-            var oPhoto = $.parseHTML('<div class="col-md-4"><img src="' + url + '" style="width:100%; height:auto;" /></div>');
+            var oPhoto = $.parseHTML('<div class="col-md-4"><img src="' + url + '" style="width:100%; height:auto;" alt="' + url + '"/></div>');
             console.log(oPhoto);
             $("#listingPhotos").append(oPhoto);
-
         },
         showListingPhotos: function () {
             var appendListingPhoto = $.proxy(this.appendListingPhoto, this);
@@ -189,7 +215,7 @@
                 });
 
 
-                var address = $('#property-address').val();
+                var address = $('#_propertyAddress').val();
                 console.log(address);
                 // Get latLng from property address and grab it with callback, as geocode calls asynchonous
                 function getLatLng(callback) {
@@ -217,7 +243,7 @@
                 });
 
 
-                var autocompleteInput = document.getElementById('property-address');
+                var autocompleteInput = document.getElementById('_propertyAddress');
                 var autocomplete = new google.maps.places.Autocomplete(autocompleteInput);
 
                 // Autocomplete
@@ -235,6 +261,7 @@
                         route: 'long_name',
                         neighborhood: 'long_name',
                         locality: 'long_name',
+                        sublocality_level_1: 'long_name', //city?
                         administrative_area_level_2: 'short_name',
                         administrative_area_level_1: 'short_name',
                         country: 'long_name',
@@ -249,11 +276,16 @@
                             if (addressType == "administrative_area_level_1") {
                                 oAddress["state"] = place.address_components[i]["long_name"];
                                 oAddress["state_abbr"] = place.address_components[i]["short_name"];
+                            } else {
+                                oAddress[addressType] = place.address_components[i][addressComponent[addressType]];
                             }
 
                         }
                     }
+                    console.log(oAddress);
                     var arrAddress = [];
+
+
                     if (oAddress["street_number"]) {
                         arrAddress.push(oAddress["street_number"]);
                     }
@@ -267,9 +299,15 @@
                         $("#AddrNeighborhoodPrimary").val(oAddress['neighborhood']);
                         $("#AddrNeighborhood").val(oAddress['neighborhood']);
                     }
+                    //which one do we use for city? 
                     if (oAddress["locality"]) {
                         $("#AddrCity").val(oAddress["locality"]);
                     }
+
+                    if (oAddress["sublocality_level_1"]) {
+                        $("#AddrCity").val(oAddress["sublocality_level_1"]); //Brooklyn is not locality ?
+                    }
+
                     if (oAddress["administrative_area_level_2"]) {
                         $("#AddrCounty").val(oAddress["administrative_area_level_2"]);
                     }
@@ -285,7 +323,9 @@
                     if (oAddress["postal_code"]) {
                         $("#AddrZip").val(oAddress["postal_code"]);
                     }
-
+                    if ($("#AddrDisplay").val() == "") {
+                        $("#AddrDisplay").val($("#_propertyAddress").val());
+                    }
                     // If the place has a geometry, then present it on a map.
                     if (place.geometry.viewport) {
                         map.fitBounds(place.geometry.viewport);
@@ -302,7 +342,7 @@
                     newCoordinates = newCoordinates.substring(1, newCoordinates.length - 1);
                     $("#Latitude").val(place.geometry.location.lat());
                     $("#Longitude").val(place.geometry.location.lng());
-                    $('#property-coordinates').val(newCoordinates);
+                    $('#_propertyCoordinates').val(newCoordinates);
                 });
 
                 // After Marker Has Been Dragged To Exact Location
@@ -313,7 +353,7 @@
                     $("#Latitude").val(marker.getPosition().lat());
                     $("#Longitude").val(marker.getPosition().lng());
                     console.log($("#Longitude").val());
-                    $('#property-coordinates').val(newCoordinatesAfterDragging);
+                    $('#_propertyCoordinates').val(newCoordinatesAfterDragging);
                 });
 
             });

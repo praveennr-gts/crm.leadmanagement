@@ -28,6 +28,16 @@ define(['config'], function (config) {
         var params = $.extend({ }, formData);
         apiRequest("/ajax/campaigns.aspx", "GetWorkflows", params, callback);
     };
+    //pocketListings
+    api.addPocketListing = function(formData, callback) {
+        var params = $.extend({ }, formData);
+        apiRequest("/ajax/listings.aspx", "AddPocketListing", params, callback);
+    };
+    api.updatePocketListing = function(formData, callback) {
+        var params = $.extend({ }, formData);
+        apiRequest("/ajax/listings.aspx", "UpdatePocketListing", params, callback);
+    };
+    //end pocketListings
     //deals -----------------------------------------
     api.addDeal = function (formData, callback) {
         var params = $.extend({}, formData);
@@ -604,6 +614,9 @@ define(['config'], function (config) {
         mode = mode || 1;
         return host + 'ajax/leads.aspx?action=ToCSV&mode=' + mode;
     };
+    api.contactsToCSV = function () {
+        return host + 'ajax/contacts.aspx?action=ToCSV';
+    };
     api.filteredAgentsToCSV = function (filters) {
         return host + 'ajax/listings.aspx?action=FilteredAgentsToCSV&agentfilter=' + $.param(filters).replace(/&/g, ';');
     };
@@ -627,10 +640,18 @@ define(['config'], function (config) {
           console.log(params);
         apiRequest("/ajax/listings.aspx", "ViewAll", params, callback);
     };
-    
+     api.getPocketListings = function (formData, callback) {
+       
+        var params = $.extend({}, {type:ListingTypeEnum.POCKET}, formData);
+        apiRequest("/ajax/listings.aspx", "ViewAll", params, callback);
+    };
     api.getListing = function (formData, callback) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/listings.aspx", "Detail", params, callback);
+    };
+    api.getPocketListing = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/listings.aspx", "PocketListingDetail", params, callback);
     };
 
     api.addLeadCampaign = function (formData, callback) {

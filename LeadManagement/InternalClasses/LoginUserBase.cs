@@ -495,6 +495,10 @@ namespace Gabriels.CRM.LeadManagement
             }
             
             return ListingController.GetOfflineListings(this.Website, addressDisplay);            
+        }
+        public List<Listing> GetPocketListings()
+        {
+           return ListingController.GetPocketListings(IdAccountGroup, IdAccount, UserType==UserType.Agent?IdUser:null);
         } 
         
         public int ConvertPortfolioUserToLead(int IdUser)
@@ -570,6 +574,11 @@ namespace Gabriels.CRM.LeadManagement
             }
             
         }
+        public Listing GetPocketListing(int IdListing)
+        {
+            
+           return ListingController.GetPocketListing(IdListing, Token);
+        }
         public List<Listing> GetListingsByIds(string Ids)
         {
             return ListingController.GetListingsByIds(Ids, this._Website.WebsiteUrl);
@@ -636,6 +645,36 @@ namespace Gabriels.CRM.LeadManagement
 
                 switch (Action)
                 {
+
+                    #region Case AddPocketListing
+
+                    case PageAction.AddPocketListing:
+                        int idListing = ListingController.AddPocketListing(Parameters.GetString("listinginfo"),
+                                                                           IdAccountGroup, IdAccount,
+                                                                           UserType == UserType.Broker ? null : IdUser);
+                        status = idListing != -1;
+                       
+                        return new ProcessActionResult
+                        {
+                            Status = status,
+                            Data = idListing,
+                            Message =
+                                (status) ? "" : "Error Adding Pocket Listing"
+                        };
+
+                    #endregion
+                    #region Case UpdatePocketListing
+
+                    case PageAction.UpdatePocketListing:
+                        status = ListingController.UpdatePocketListing(Parameters.GetInt("idlisting"), this.Token , Parameters.GetString("listinginfo"), Parameters.GetString("active"));;
+                        return new ProcessActionResult
+                        {
+                            Status = status,
+                            Message =
+                                (status) ? "" : "Error Updating Pocket Listing"
+                        };
+
+                    #endregion
                  #region Case UpdateCampaign - Name, Frequency, Status, Filters
 
                     case PageAction.UpdateLeadCampaign:

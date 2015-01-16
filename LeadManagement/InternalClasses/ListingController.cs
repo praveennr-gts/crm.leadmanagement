@@ -371,6 +371,110 @@ namespace Gabriels.CRM.LeadManagement
             }
             return listingsByIds;
         }
+        #endregion
+        #region PocketListings
+        public static Listing GetPocketListing(int IdListing, string AuthenticationToken)
+        {
+           
+            SqlParameter[] parameters = new SqlParameter[]
+                                        {
+                                            new SqlParameter("@IdListing", IdListing),
+                                            new SqlParameter("@AuthenticationToken", AuthenticationToken)
+                                        };
+            try
+            {
+                DataSet pListings = DbHelperSQL.RunProcedure("usp_Listing_GetPocketListingById", parameters, "pocketListing");
+                if (pListings != null)
+                {
+                    DataRow record = pListings.Tables[0].Rows[0];
+                    Listing l = new Listing(Convert.ToString(record["ListingInfo"]),
+                                            Convert.ToString(record["IdPocketListing"]), "PocketListing");
+                    return l;
+                }
+
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(
+                    new CRMException(String.Format("CRM Getting Pocket listing {0} Error ", IdListing), ex));
+
+            }
+            return new Listing("", "", "");
+
+        }
+        public static List<Listing> GetPocketListings(int IdAccountGroup, int IdAccount, string IdAgent = null)
+        {
+            List<Listing> pocketListings = new List<Listing>();
+            SqlParameter[] parameters = new SqlParameter[]
+                                        {
+                                            new SqlParameter("@IdAccount", IdAccount),
+                                            new SqlParameter("@IdAccountGroup", IdAccountGroup),
+                                            new SqlParameter("@IdAgent", IdAgent)
+                                        };
+            try
+            {
+                DataSet pListings = DbHelperSQL.RunProcedure("usp_Listing_GetPocketListings", parameters, "pocketListings");
+                if (pListings != null)
+                {
+                    pocketListings.AddRange(from DataRow record in pListings.Tables[0].Rows select new Listing(Convert.ToString(record["ListingInfo"]), Convert.ToString(record["IdPocketListing"]), "PocketListing"));
+                }
+
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(
+                    new CRMException(String.Format("CRM Getting Pocket listings for {0} Error ", IdAccount), ex));
+
+            }
+            return pocketListings;
+        }
+        public static int AddPocketListing(string ListingInfo, int IdAccountGroup, int IdAccount, string IdAgent = null)
+        {
+            int idListing = -1;
+            SqlParameter[] parameters = new SqlParameter[]
+                                        {
+                                            new SqlParameter("@IdAccount", IdAccount),
+                                            new SqlParameter("@IdAccountGroup", IdAccountGroup),
+                                            new SqlParameter("@IdAgent", IdAgent),
+                                            new SqlParameter("@ListingInfo", ListingInfo)
+                                        };
+            try
+            {
+                DataSet result = DbHelperSQL.RunProcedure("usp_Listing_CreatePocketListing", parameters, "listing");
+                if (result.Tables[0].Rows.Count > 0)
+                {
+                    idListing = Convert.ToInt32(result.Tables[0].Rows[0]["IdListing"]);
+                }
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("Add Pocket Listing data {0}", ListingInfo), ex));
+            }
+            return idListing;
+        }
+
+        public static bool UpdatePocketListing(int IdListing, string AuthenticationToken, string ListingInfo=null, string Active=null)
+        {
+            SqlParameter[] parameters = new SqlParameter[]
+                                        {
+                                            new SqlParameter("@IdListing", IdListing),
+                                            new SqlParameter("@ListingInfo", ListingInfo),
+                                            new SqlParameter("@Active", Active),
+                                            new SqlParameter("@AuthenticationToken", AuthenticationToken)
+                                        };
+            try
+            {
+               
+                int RowsAffected = 0;
+                DbHelperSQL.RunProcedure("usp_Listing_UpdatePocketListing", parameters, out RowsAffected);
+                return (RowsAffected > 0);
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("Update Pocket Listing data {0}", ListingInfo), ex));
+            }
+            return false;
+        }
 
         #endregion
         #region Showings And Instructions

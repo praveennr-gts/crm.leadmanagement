@@ -84,7 +84,18 @@ namespace LeadManagement.Includes.ajax
                         
                         if (!String.IsNullOrEmpty(ActionParameters.GetString("idlistings")))
                         {
-                            listings = curLoginUser.GetListingsByIds(ActionParameters.GetString("idlistings"));
+                            if (ActionParameters.GetString("listingType")=="PocketListing")
+                            {
+                                listings = curLoginUser.GetPocketListings();
+                                List<string> arrIds = ActionParameters.GetString("idlistings").Split(',').ToList<string>();
+                                listings =
+                                    listings.Where(L => arrIds.Contains(L.IdListing)).ToList();
+                            }
+                            else
+                            {
+                                listings = curLoginUser.GetListingsByIds(ActionParameters.GetString("idlistings"));
+                            }
+                            
                         }
 
                         // special type - single listing template (type is 11)
@@ -199,7 +210,17 @@ namespace LeadManagement.Includes.ajax
                         List<Listing> listings = null;
                         if (!String.IsNullOrEmpty(ActionParameters.GetString("idlistings")))
                         {
-                            listings = curLoginUser.GetListingsByIds(ActionParameters.GetString("idlistings"));
+                            if (ActionParameters.GetString("listingType") == "PocketListing")
+                            {
+                                listings = curLoginUser.GetPocketListings();
+                                List<string> arrIds = ActionParameters.GetString("idlistings").Split(',').ToList<string>();
+                                listings =
+                                    listings.Where(L => arrIds.Contains(L.IdListing)).ToList();
+                            }
+                            else
+                            {
+                                listings = curLoginUser.GetListingsByIds(ActionParameters.GetString("idlistings"));
+                            }
                         }
                         bool isSingleListingTemplate = ActionParameters.GetInt("type") == 11;
                         listings = (isSingleListingTemplate && listings != null && listings.Count > 0)

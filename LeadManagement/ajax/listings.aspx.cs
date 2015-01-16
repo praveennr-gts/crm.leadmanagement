@@ -64,7 +64,11 @@ namespace LeadManagement.Includes.ajax
                         {
                             mylistings = curLoginUser.GetOfflineListings(ActionParameters);
                         }
-                        
+                        else if(type==3) //pocket listings
+                        {
+                            mylistings = curLoginUser.GetPocketListings();
+                        }
+
                         if (ActionParameters.GetInt("count") > 0)
                             mylistings = mylistings.Take(ActionParameters.GetInt("count")).ToList();
 
@@ -72,30 +76,45 @@ namespace LeadManagement.Includes.ajax
                         break;
                     }
                 #endregion
+                #region PocketListingDetail
+                case PageAction.PocketListingDetail:
+                    {
+                        Dictionary<string, string> source = (ActionParameters.GetInt("idlisting")>0)?curLoginUser.GetPocketListing(ActionParameters.GetInt("idlisting")).GetSource():null;
+                        
+                        ProcessActionResult filters = curLoginUser.ProcessAction(PageAction.GetSearchFilters, null);
+                        string fileServiceUrl = curLoginUser.FileServiceUrl;
+
+                        if (filters.Status == true)
+                        {
+                            var pocketListingContext = new
+                            {
+                                Listing = source,
+                                Filters = filters.Data,
+                                ServiceUrl = "http://localhost:9411"
+                                //ServiceUrl = fileServiceUrl
+                            };
+                            returnValue = LeadManagementHelper.Serialize(pocketListingContext);
+                        }
+                        break;
+                    }
+                #endregion
                 #region Detail
                 case PageAction.Detail:
                     {
-                        Listing listing = !String.IsNullOrEmpty(ActionParameters.GetString("idlisting")) ? curLoginUser.GetListing(ActionParameters.GetString("idlisting")) : null;
-                        if(ActionParameters.GetInt("type") == 3) //pocketlistings
+                        Listing listing = null;
+                        if (!String.IsNullOrEmpty(ActionParameters.GetString("idlisting")))
                         {
-                            ProcessActionResult filters = curLoginUser.ProcessAction(PageAction.GetSearchFilters, null);
-                            string fileServiceUrl = curLoginUser.FileServiceUrl;
-                           
-                            if(filters.Status == true)
+                            if (ActionParameters.GetInt("type") == 3)
                             {
-                                var pocketListingContext = new { 
-                                    Listing = listing, 
-                                    Filters = filters.Data, 
-                                    ServiceUrl = "http://localhost:9411"
-                                    //ServiceUrl = fileServiceUrl
-                                };
-                                returnValue = LeadManagementHelper.Serialize(pocketListingContext);
+                                listing = curLoginUser.GetPocketListing(ActionParameters.GetInt("idlisting"));
+                                }
+                            else
+                            {
+                                listing = curLoginUser.GetListing(ActionParameters.GetString("idlisting"));
                             }
-                        }
-                        else
-                        {
                             returnValue = LeadManagementHelper.Serialize(listing);
                         }
+                        
                         break;
                     }
                 #endregion
@@ -128,7 +147,8 @@ namespace LeadManagement.Includes.ajax
                 case PageAction.UpdateShowing:
                 case PageAction.AddShowing:
                 case PageAction.DeleteShowing:
-
+                case PageAction.AddPocketListing:
+                case PageAction.UpdatePocketListing:
                     {
                         ProcessActionResult result = curLoginUser.ProcessAction(Action, ActionParameters);
                         returnValue = LeadManagementHelper.Serialize(result);

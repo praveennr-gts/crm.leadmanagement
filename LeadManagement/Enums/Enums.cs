@@ -159,7 +159,10 @@
         GetWorkflows,
         CreateFolder,
         UpdateFile,
-        ValidateSignature
+        ValidateSignature,
+        AddPocketListing,
+        PocketListingDetail,
+        UpdatePocketListing
     }
 
     public enum ActivityType

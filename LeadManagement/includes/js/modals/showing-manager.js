@@ -230,25 +230,27 @@
     };
 
     showingManager.renderInstruct = function (currentNode) {
-        //dummy data from api.getShowingInstructions() 
-        //TODO: uncomment 
+        if (showingManager.Permissions == PermissionsEnum.NONE) {
+            currentNode.html("");
+        } else {
+            api.getInstructions({ "idlisting": showingManager.IdListing }, function (result) {
 
-        api.getInstructions({ "idlisting": showingManager.IdListing }, function (result) {
+                result.displayShowingInstructions = $.grep(showingManager.DisplayShowingInstructions, function (ele, ind) {
+                    return ele.Value == result.ShowingInstruct;
+                });
+                result.displayShowingInstructions = result.displayShowingInstructions.length ? result.displayShowingInstructions[0].Key : "";
 
-            result.displayShowingInstructions = $.grep(showingManager.DisplayShowingInstructions, function (ele, ind) {
-                return ele.Value == result.ShowingInstruct;
+                result.displayEntryInstructions = $.grep(showingManager.DisplayEntryInstructions, function (ele, ind) {
+                    return ele.Value == result.EntryInstruct;
+                });
+                result.displayEntryInstructions = result.displayEntryInstructions.length ? result.displayEntryInstructions[0].Key : "";
+                api.setViewCache("instructionsContext", result);
+                //console.log(result);
+                var instructhtml = UIManager.getTemplate({ path: "misc/", template: "instructions", data: $.extend({}, { showEdit: (showingManager.Permissions == PermissionsEnum.FULL) }, result) });
+                currentNode.html(instructhtml);
             });
-            result.displayShowingInstructions = result.displayShowingInstructions.length ? result.displayShowingInstructions[0].Key : "";
-
-            result.displayEntryInstructions = $.grep(showingManager.DisplayEntryInstructions, function (ele, ind) {
-                return ele.Value == result.EntryInstruct;
-            });
-            result.displayEntryInstructions = result.displayEntryInstructions.length ? result.displayEntryInstructions[0].Key : "";
-            api.setViewCache("instructionsContext", result);
-            //console.log(result);
-            var instructhtml = UIManager.getTemplate({ path: "misc/", template: "instructions", data: $.extend({}, { showEdit: (showingManager.Permissions == PermissionsEnum.FULL) }, result) });
-            currentNode.html(instructhtml);
-        });
+        }
+        
     };
 
     showingManager.editInstruct = function () {

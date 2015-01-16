@@ -1,8 +1,13 @@
-﻿define(["uimanager", "mustache", "api", "backbone"], function (UIManager, Mustache, api) {
+﻿define(["uimanager", "mustache", "api", "modals/drip-email-new", "backbone"], function (UIManager, Mustache, api, dripEmail) {
     return Backbone.View.extend({
         el: "#mainContentView",
 
         initialize: function (options) {
+            api.setViewCache("selectedListingIds", []);
+            api.setViewCache("leads", null);
+            api.setViewCache("listingsLookup", []);
+
+            this.wizardDripEmail = null;
             this.render(options);
         },
 
@@ -20,24 +25,237 @@
         },
 
         events: {
-            "click #btn_add": "addNewListing"
+            "click #btn_add": "addNewListing",
+            "click .icheck": "toggleCheck",
+            "click .checkRow": "toggleCheckRow",
+            "click #btn_drip": "dripEmailWizard",
+            "click #btn_checkAll": "toggleCheckAll",
+            "click .btn-listing-detail": "navigateToDetail"
         },
 
-      
+
         renderBrowser: function (options) {
 
             this.$el.html(UIManager.getTemplate({ template: "pocketlistingmanager", data: options }));
+            UIManager.formatView(this);
+
+            $('#myListings tr').click(function () {
+                $(this).toggleClass('row_selected');
+            });
+
+            var loadRowData = $.proxy(this.loadRowData, this);
+            var loadCallback = $.proxy(function (result, callback) {
+                this.clearListingSelections();
+                api.setViewCache("listingsLookup", result);
+                callback({ "data": result });
+            }, this);
+
+            var myListings = $("#myListings table").DataTable({
+                "autoWidth": false,
+                "lengthChange": false,
+                "language": {
+                    "loadingRecords": "<i class='icon-spinner icon-spin'></i><span> Loading...</span>",
+                    "emptyTable": "<span> No records found ...</span>"
+                },
+                "pagingType": "full_numbers",
+                "dom": "<\"table-header\">t<\"table-footer\"ip>",
+                "ajax": function (data, callback) {
+                    api.getPocketListings({}, function (result) {
+                        loadCallback(result, callback);
+                    });
+                },
+                "columns": [
+                    { "data": null, "width": "40px" },
+                    { "data": "PropertyThumbnail", "width": "84px" },
+                    { "data": "AddressDisplay" },
+                    { "data": "DecodePropertyType", "width": "150px" },
+                    { "data": "Price", "width": "150px" },
+                    { "data": "Bedroom", "width": "70px" },
+                    { "data": "BathsFull", "width": "80px" },
+                    { "data": null, "width": "100px" }
+                ],
+                "columnDefs": [
+                    { "orderable": false, "targets": [7] },
+                    { "className": "center", "targets": [7] }
+                ],
+                "rowCallback": function (nRow, aData) {
+                    loadRowData(nRow, aData, options.isMobile);
+                },
+                "footerCallback": function (thead, data, start, end, display) {
+                    $("#lbl_count").html(display.length);
+                }
+            });
             UIManager.formatView(this);
 
 
         },
 
         renderMobile: function (options) {
+            this.$el.html(UIManager.getTemplate({ template: "pocketlistingmanager", data: options }));
+            UIManager.formatView(this);
+            $('#myListings tr').click(function () {
+                $(this).toggleClass('row_selected');
+            });
 
-          
+            var loadRowData = $.proxy(this.loadRowData, this);
+            var loadCallback = $.proxy(function (result, callback) {
+                api.setViewCache("listingsLookup", result);
+                this.clearListingSelections();
+                callback({ "data": result });
+            }, this);
+
+
+            var myListings = $("#myListings table").DataTable({
+                "autoWidth": false,
+                "lengthChange": false,
+                "language": {
+                    "loadingRecords": "<i class='icon-spinner icon-spin'></i><span> Loading...</span>",
+                    "emptyTable": "<span> No records found ...</span>"
+                },
+                "pagingType": "full_numbers",
+                "dom": "<\"table-header\"fl>t<\"table-footer\"ip>",
+                "ajax": function (data, callback) {
+                    api.getPocketListings({}, function (result) {
+                        loadCallback(result, callback);
+                    });
+                },
+                "columns": [
+                    { "data": null, "width": "40px" },
+                    { "data": "AddressDisplay" },
+                    { "data": null, "width": "70px" }
+                ],
+                "rowCallback": function (nRow, aData) {
+                    loadRowData(nRow, aData, options.isMobile);
+                }
+            });
+
+            $("#myListings .table-header").addClass("clearfix");
+
+            //this.initTools();
+            UIManager.formatView(this);
+
+        },
+        loadRowData: function (nRow, aData, isMobile) {
+            var checked = "";
+            var idPocketListing = aData.IdListing + "-pocket";
+            var match = $.grep(api.getViewCache("selectedListingIds"), function (e) { return e == aData.IdListing; });
+            if (match.length > 0) {
+                checked = " checked ";
+            }
+
+            $('td:eq(0)', nRow).html('<input type="checkbox" ' + checked + ' class="icheck" id="' + aData.IdListing + '" data-address="' + aData.AddressDisplay + '"/>');
+
+            if (isMobile) {
+                $(nRow).addClass("checkRow");
+                $('td:eq(1)', nRow).html(aData.AddressDisplay);
+                var actionhtml = "<button class='tip btn btn-blue btn-listing-detail' title='Details' data-id='" + aData.IdListing + "'><i class='icon-book'></i></button>";
+                $('td:eq(2)', nRow).html(actionhtml);
+                $(nRow).find(".tip").tooltip("destroy").tooltip();
+            } else {
+
+                if ($('td', nRow).length == 2) {
+                    $('td:eq(1)', nRow).html('<a style="text-decoration:underline" class="text-info" href="' + aData.SeoURL + '" >' + aData.AddressDisplay + '</a>');
+                }
+                else {
+
+                    if (aData.PropertyThumbnail === "") {
+                        $('td:eq(1)', nRow).html('<div class="no-image"><i class="icon-picture icon-4x"></i></div>');
+                    } else {
+                        $('td:eq(1)', nRow).html("<img  src='" + aData.PropertyThumbnail + "' class='thumb'>");
+                    }
+                    $('td:eq(2)', nRow).html('<a style="text-decoration:underline" class="text-info btn-listing-detail" data-id="' + aData.IdListing + '" href="javascript:void(0);">' + aData.AddressDisplay + '</a>');
+                    $('td:eq(3)', nRow).html(aData.DecodePropertyType);
+                    $('td:eq(4)', nRow).html(aData.Price);
+                    $('td:eq(5)', nRow).html(aData.Bedroom);
+                    $('td:eq(6)', nRow).html(aData.BathsFull);
+
+                    var actionhtml = "<button class='tip btn btn-blue btn-listing-detail' title='Details' data-id='" + idPocketListing + "'><i class='icon-book'></i></button> ";
+                    actionhtml += " <button class='tip btn btn-blue btn-listing-detail' title='Edit' data-id='" + aData.IdListing + "'><i class='icon-edit'></i></button>";
+
+                    $('td:eq(7)', nRow).html(actionhtml);
+                    $(nRow).find(".tip").tooltip("destroy").tooltip();
+                }
+
+            }
+        },
+        dripEmailWizard: function () {
+            if (api.getViewCache("selectedListingIds").length === 0) return;
+
+            var listingsLookup = api.getViewCache("listingsLookup");
+            var selectedListingIds = api.getViewCache("selectedListingIds");
+            var selectedListings = $.grep(listingsLookup, function (listing) { return ($.inArray(listing.IdListing, selectedListingIds) > -1); });
+
+            var defaults = {
+                selectedListings: selectedListings,
+                listingType: "PocketListing",
+                type: EmailTemplateTypeEnum.LISTINGS
+            };
+            //we will add more options maybe cards configuration title and so on 
+            if (!this.wizardDripEmail) this.wizardDripEmail = new dripEmail(defaults);
+            //do we need to pass callback?
+            this.wizardDripEmail.showWizard({ selectedListings: selectedListings }, $("#btn_drip > span"), $("<span/>").append("<i class='icon-spinner icon-spin'></i>"));
+        },
+        clearListingSelections: function () {
+            $(".icheck").prop('checked', false);
+            $(".icheck").iCheck('update');
+            api.setViewCache("selectedListingIds", []);
+            this.updateCount();
+        },
+        toggleCheckAll: function (e) {
+            var eleCheck = e.currentTarget;
+            api.setViewCache("selectedListingIds", []);
+            if (eleCheck.checked) {
+                $.each(api.getViewCache("listingsLookup"), function (ind, ele) {
+                    api.getViewCache("selectedListingIds").push(ele.IdListing);
+                });
+                $("#myListings .icheck").prop('checked', true);
+            }
+            else
+                $("#myListings .icheck").prop('checked', false);
+
+            $("#myListings .icheck").iCheck('update');
+            this.updateCount();
+        },
+
+        toggleCheck: function (e) {
+            var eleCheck = e.currentTarget;
+            var id = eleCheck.id;
+
+            eleCheck.checked ? api.getViewCache("selectedListingIds").push(id) :
+                api.setViewCache("selectedListingIds", $.grep(api.getViewCache("selectedListingIds"), function (value) {
+                    return value != id;
+                }));
+            this.updateCount();
+            e.stopPropagation();
+        },
+
+        toggleCheckRow: function (e) {
+            var nRow = $(e.currentTarget).closest("tr")[0];
+            var eleCheck = $(nRow).find(".icheck");
+            eleCheck.trigger("click");
+        },
+
+        updateCount: function () {
+            $(".sel-counter").html(api.getViewCache("selectedListingIds").length);
+            if (api.getViewCache("selectedListingIds").length > 0) {
+                $(".action-nav-button").removeClass("btn-disabled");
+                $(".sel-counter").removeClass("label-default").addClass("label-success");
+            } else {
+                $(".action-nav-button").addClass("btn-disabled");
+                $(".sel-counter").addClass("label-default").removeClass("label-success");
+            }
+        },
+
+        navigateToDetail: function (e) {
+            var id = String($(e.currentTarget).closest(".btn-listing-detail").data("id")); //really??? it returns number and brakes on indexOf - wow...
+            if (id.indexOf("pocket") > -1) {
+                UIManager.navigateTo("ListingDetail", { id: id });
+            } else {
+                UIManager.navigateTo("PocketListingDetail", { id: id });
+            }
         },
         addNewListing: function () {
-            UIManager.navigateTo("PocketListingDetail", { id: -1 });  
+            UIManager.navigateTo("PocketListingDetail", { id: -1 });
         }
     });
 

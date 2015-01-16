@@ -4,6 +4,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/showing-mana
 
         initialize: function (options) {
             api.setViewCache("idListing", options["id"]);
+
             api.setViewCache("view", options["view"]);
             api.setViewCache("addressDisplay", null);
             api.setViewCache("sumDoc", 0);
@@ -12,27 +13,64 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/showing-mana
 
         render: function (options) {
             var timeArr = ["12:00 AM", "12:30 AM", "1:00 AM", "1:30 AM", "2:00 AM", "2:30 AM", "3:00 AM", "3:30 AM", "4:00 AM", "4:30 AM", "5:00 AM", "5:30 AM", "6:00 AM", "6:30 AM", "7:00 AM", "7:30 AM", "8:00 AM", "8:30 AM", "9:00 AM", "9:30 AM", "10:00 AM", "10:30 AM", "11:00 AM", "11:30 AM", "12:00 PM", "12:30 PM", "1:00 PM", "1:30 PM", "2:00 PM", "2:30 PM", "3:00 PM", "3:30 PM", "4:00 PM", "4:30 PM", "5:00 PM", "5:30 PM", "6:00 PM", "6:30 PM", "7:00 PM", "7:30 PM", "8:00 PM", "8:30 PM", "9:00 PM", "9:30 PM", "10:00 PM", "10:30 PM", "11:00 PM", "11:30 PM"];
+            
+            var listingType = ListingTypeEnum.ACTIVE;
+            if (options["id"].indexOf("offline") > -1) {
+                listingType = ListingTypeEnum.OFFLINE;
+            } else if (options["id"].indexOf("pocket") > -1) {
+                listingType = ListingTypeEnum.POCKET;
+                api.setViewCache("idListing", options["id"].split("-pocket")[0]);
+            } else {
+                listingType = ListingTypeEnum.ACTIVE;
+            }
 
-            this.$el.html(UIManager.getTemplate({ template: "listingdetail", data: $.extend({}, { Active: (options["id"].indexOf("offline") == -1) }, options) }));
+            api.setViewCache("listingType", listingType);
+            this.$el.html(UIManager.getTemplate({ template: "listingdetail",
+                data: $.extend({}, { listingType: listingType, wrappedTypeDisplay: function () {
+                    return function(text, render) {
+                        var type = render(text);
+                        if (type == 1) {
+                            return "Listings";
+                        } else if (type == 2) {
+                            return "Offline Listings";
+                        } else if (type == 3) {
+                            return "Pocket Listings";
+                        }
+                        };
+                    },
+                    wrappedDataRef: function () {
+                        return function(text, render) {
+                            var type = render(text);
+                            if (type == 1) {
+                                return "listingmanager";
+                            } else if (type == 2) {
+                                return "offlinelistingmanager";
+                            } else if (type == 3) {
+                                return "pocketlistingmanager";
+                            }
+                        };
+                    }
+                        
+                },
+                options)
+            }));
+
             UIManager.formatView(this);
-
-            api.getListing({ "idlisting": api.getViewCache("idListing") }, function (listingResult) {
-
-
-                //                var renderShowingData = api.getUserType() == "Broker" ||
-                //                                            listingResult.IdAgents == "" ||
-                //                                            listingResult.IdAgents.indexOf(api.getIdUser()) > -1;
+            api.getListing({ "idlisting": api.getViewCache("idListing"), type: api.getViewCache("listingType") }, function (listingResult) {
 
                 var showingPermissions;
-
+                
                 if (api.getUserType() == "Broker" ||
                     (listingResult.IdAgents != "" && listingResult.IdAgents.indexOf(api.getIdUser()) > -1)) {
                     showingPermissions = PermissionsEnum.FULL;
                 } else {
                     showingPermissions = PermissionsEnum.READONLY;
                 }
-
-                var listinghtml = UIManager.getTemplate({ path: "misc/", template: "listing", data: listingResult });
+                
+                if (api.getViewCache("listingType") == ListingTypeEnum.POCKET) {
+                    showingPermissions = PermissionsEnum.NONE;
+                }
+                var listinghtml = UIManager.getTemplate({ path: "misc/", template: "listing", data: $.extend({}, listingResult) });
 
                 $("#dataListing").html(listinghtml);
                 var file = new protectedUpload({ IdSource: api.getViewCache("idListing"), IdFileType: FileTypeEnum.LISTING, "displayFilesEle": $("#dataListing").find("#Docs") });
@@ -40,17 +78,14 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/showing-mana
                 api.getViewCache("file").getFiles();
                 var listingData = { IdListing: api.getViewCache("idListing"), Thumbnail: listingResult.PropertyThumbnail, Title: listingResult.AddressDisplay, IdAgents: listingResult.IdAgents, ListingAgentEmail: listingResult.AgentDirectoryEmails };
 
-                //                if (renderShowingData) {
-                //                    showingManager.render($("#dataListing"), listingData);
-                //                } else {
-                //                    //hide the button for adding showing... - 
-                //                    $("#btn_addShowing").parent().hide();
-                //                }
 
-                if (showingPermissions == PermissionsEnum.READONLY) {
+                if (showingPermissions != PermissionsEnum.FULL) {
                     $("#btn_addShowing").parent().hide();
                 }
-
+                if (showingPermissions == PermissionsEnum.NONE) {
+                    $("#btn_printShowing").parent().hide();
+                }
+                
                 showingManager.render($("#dataListing"), $.extend({}, { Permissions: showingPermissions }, listingData));
 
                 api.setViewCache("addressDisplay", listingResult.AddressDisplay);

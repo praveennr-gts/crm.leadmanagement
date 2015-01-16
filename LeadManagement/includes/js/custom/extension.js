@@ -73,7 +73,8 @@ var EmailTemplateTypeEnum = {
 var PermissionsEnum = {
     
     FULL:1,
-    READONLY:2
+    READONLY:2,
+    NONE:0
 };
 
 function getKeyByValue(arrKvpLookup, value) {

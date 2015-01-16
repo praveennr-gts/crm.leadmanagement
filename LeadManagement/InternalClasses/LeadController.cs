@@ -12,7 +12,7 @@ namespace Gabriels.CRM.LeadManagement
     public static class LeadController
     {
         
-        #region GetLeadsById
+       #region GetLeadsById
         public static ProcessActionResult  GetLeads(string IdAgent, int IdAccount, int IdAccountGroup, int Mode, string IdLeads)
        {
 
@@ -46,7 +46,6 @@ namespace Gabriels.CRM.LeadManagement
            return  new ProcessActionResult{Status = true, Message = "", Data=leads, Signature = signature};
        }
        #endregion
-
        #region LatestLeadMessages
        public static List<LatestLeadMessage> GetLatestLeadMessage(int IdAccountGroup, Website Website, int IdAccount = -1, int RecordCount = 10, string IdAgent = null)
        {
@@ -80,7 +79,6 @@ namespace Gabriels.CRM.LeadManagement
 
        }
        #endregion
-
        #region Stats
        public static List<KeyValuePair<string, int>> GetLatestLeadCount (int IdAccount, int IdAccountGroup, int Mode, string IdAgent = null)
        {
@@ -338,7 +336,6 @@ namespace Gabriels.CRM.LeadManagement
        }
 
         #endregion
-
        #region GetUserLead
        public static Lead GetLead(int LeadId, string AuthenticationToken)
        {
@@ -372,8 +369,6 @@ namespace Gabriels.CRM.LeadManagement
            return null;
        }
        #endregion
-
-
        #region LeadRouting
        public static LeadRouting GetLeadRouting(int IdAccount, int IdAccountGroup)
        {

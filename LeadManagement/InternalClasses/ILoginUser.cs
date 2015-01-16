@@ -54,11 +54,12 @@ namespace Gabriels.CRM.LeadManagement
         List<Template> GetTemplates(int Type = (int)EmailTemplateType.Customized);
         Template GetTemplate(int ID);
         List<Listing> GetFilteredListings(ActionParams Parameters);
+        List<Listing> GetPocketListings();
         List<Listing> GetOfflineListings(ActionParams Parameters);
         Lead GetLead(int IdLead);
 
         Listing GetListing(string IdListing);
-
+        Listing GetPocketListing(int IdListing);
         List<Deal> GetDeals();
         Deal GetDeal(int IdDeal);
 
