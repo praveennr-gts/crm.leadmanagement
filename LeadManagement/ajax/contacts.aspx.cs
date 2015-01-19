@@ -33,8 +33,9 @@ namespace LeadManagement.Includes.ajax{
                                         contact.Tag = String.Join(",",contact.Tag.Split(new string[] { "," }, StringSplitOptions.RemoveEmptyEntries));
                                         contact.Tag = String.Format("\"{0}\"", contact.Tag);
                                     }
-                                    
+                                    contact.Name = String.IsNullOrEmpty(contact.Name) ? "" : String.Format("\"{0}\"", contact.Name);
                                 }
+                                
                                 returnValue = LeadManagementHelper.ToCsv<Contact>(",", (IEnumerable<Contact>)contactsResult.Data, new List<string> { "Name", "Email", "Phone", "AgentName", "ContactGroupName", "Tag" });
                             }
                             else{
