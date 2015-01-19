@@ -87,6 +87,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
                 }
             });
 
+            $(".dataTables_length select").uniform();
             $("#myLeads .table-header").append('<div id="tableFilter" class="clearfix"><label>Search:</label><input type="text" /></div>');
             $("#myLeads .table-header").append('<div id="leadStatus" class="clearfix"><label>Status:</label></div>').addClass("clearfix");
             $("#leadStatus").append(this.loadSelect()).find(".title").hide();
