@@ -28,8 +28,14 @@ namespace LeadManagement.Includes.ajax{
                                         LeadManagementHelper.AgentLookupById(myagents, contact.IdAgent);
 
                                     contact.AgentName = String.IsNullOrEmpty(agentInfo.AgentName) ? "[unassigned]" : agentInfo.AgentName;
+                                    if(!string.IsNullOrEmpty( contact.Tag))
+                                    {
+                                        contact.Tag = String.Join(",",contact.Tag.Split(new string[] { "," }, StringSplitOptions.RemoveEmptyEntries));
+                                        contact.Tag = String.Format("\"{0}\"", contact.Tag);
+                                    }
+                                    
                                 }
-                                returnValue = LeadManagementHelper.ToCsv<Contact>(",", (IEnumerable<Contact>)contactsResult.Data, new List<string> { "Name", "Email", "Phone", "AgentName" });
+                                returnValue = LeadManagementHelper.ToCsv<Contact>(",", (IEnumerable<Contact>)contactsResult.Data, new List<string> { "Name", "Email", "Phone", "AgentName", "ContactGroupName", "Tag" });
                             }
                             else{
                                 string signature = contactsResult.Signature;

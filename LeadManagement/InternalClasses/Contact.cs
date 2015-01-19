@@ -160,7 +160,7 @@ namespace Gabriels.CRM.LeadManagement
         }
     }
 
-  
+    
     public class CSVContactInfo
     {
         public String Name { get; set; }
