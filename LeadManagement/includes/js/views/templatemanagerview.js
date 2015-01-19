@@ -170,7 +170,7 @@
                             },
                             "checked": function () {
                                 return function (text, render) {
-                                    if (render(text) == "Y") return '<span class="label label green">SHARED</span>';
+                                    if (render(text) == "Y") return '<span class="label label-green">SHARED</span>';
                                     else return "";
                                 };
                             }

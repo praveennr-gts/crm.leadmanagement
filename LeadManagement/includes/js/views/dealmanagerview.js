@@ -72,7 +72,7 @@
                     $('td:eq(3)', nRow).html(getShortDateString(new Date(aData.ClosingDate)));
                     $('td:eq(4)', nRow).html(formatMoney(aData.ContractPrice, 0, "", ",", "$")); //format with no decimal digits
                     $('td:eq(5)', nRow).html(getKeyByValue(api.getDealStatus(), aData.IdDealStatus));
-                    var actionhtml = "<button class='tip btn btn-blue commission' title='Edit' data-id='" + aData.IdDeal + "'><i class='icon-edit'></i></button>";
+                    var actionhtml = "<button class='tip btn btn-blue commission' title='Edit' data-id='" + aData.IdDeal + "'><i class='icon-book'></i></button>";
                     $('td:eq(6)', nRow).html(actionhtml);
                     $(nRow).find(".tip").tooltip("destroy").tooltip();
                 },

@@ -170,7 +170,7 @@
                     $('td:eq(6)', nRow).html(aData.BathsFull);
 
                     var actionhtml = "<button class='tip btn btn-blue btn-listing-detail' title='Details' data-id='" + idPocketListing + "'><i class='icon-book'></i></button> ";
-                    actionhtml += " <button class='tip btn btn-blue btn-listing-detail' title='Edit' data-id='" + aData.IdListing + "'><i class='icon-edit'></i></button>";
+                    actionhtml += " <button class='tip btn btn-gold btn-listing-detail' title='Edit' data-id='" + aData.IdListing + "'><i class='icon-edit'></i></button>";
 
                     $('td:eq(7)', nRow).html(actionhtml);
                     $(nRow).find(".tip").tooltip("destroy").tooltip();

@@ -61,7 +61,7 @@
                     <a href="javascript:void(0);" id="btnConvertFromCSV">                      
                         <span>Upload Contact</span>
                     </a>
-                    <span class="triangle-button green"><i class="icon-upload"></i></span>
+                    <span class="triangle-button gold"><i class="icon-upload"></i></span>
                 </div>
 				{{#showEditGroupButton}}
                 <div class="col-sm-3 action-nav-button">
