@@ -85,8 +85,13 @@
                     $("#lbl_count").html(display.length);
                 }
             });
-            UIManager.formatView(this);
 
+            $("#myListings .table-header").append('<div id="tableFilter" class="clearfix"><label>Search:</label><input type="text" /></div>').addClass("clearfix");
+           
+            UIManager.formatView(this);
+            $("#tableFilter").on('keyup change', 'input', function () {
+                myListings.column(2).search(this.value).draw();
+            });
 
         },
 
