@@ -542,7 +542,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
                             var idlead = result.Data.IdLead;
                             //console.log(idlead);
                             //we need to disable button,
-                            targetEle.parent().remove();
+                            targetEle.parent().empty();
                             $("#id_" + iduser).addClass("btn-lead-detail").data("id", idlead);
                             $("<i class='icon-star'></i>").insertAfter("#id_" + iduser).hide().fadeIn(600);
                         } else {

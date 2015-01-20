@@ -663,7 +663,7 @@ namespace Gabriels.CRM.LeadManagement
                                             };
             try
             {
-                DataSet users = DbHelperSQL.RunProcedure("usp_CRM_GetCampaignStatsById", parameters, "stats");
+                DataSet users = DbHelperSQL.RunProcedure("usp_CRM_GetCampaignById", parameters, "stats");
 
                 if (users != null)
                 {
