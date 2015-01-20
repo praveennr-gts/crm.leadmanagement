@@ -25,6 +25,20 @@ namespace Gabriels.CRM.LeadManagement
             DbHelperSQL.ConnectionString = BaseConfiguration.CRMConnectionString;
             LeadManagementHelper.FileServiceUrl = LeadManagementHelper.GetEnvironmentVariable("FileServiceUrl");
             LeadManagementHelper.EmailServiceUrl = LeadManagementHelper.GetEnvironmentVariable("EmailServiceUrl");
+            try
+            {
+
+                LeadManagementHelper.GoogleSyncConfiguration =
+                    (GoogleSyncConfiguration)LeadManagementHelper.Deserialize(LeadManagementHelper.GetEnvironmentVariable("GoogleSyncConfiguration"),
+                                                                               typeof(GoogleSyncConfiguration));
+            }
+            catch (Exception ex)
+            {
+                LeadManagementHelper.GoogleSyncConfiguration = null;
+                ExceptionLogger.LogException(new CRMException("GoogleSyncConfiguration Deserialization error", ex));
+            }
+
+            
         }
 
         void Application_End(object sender, EventArgs e)

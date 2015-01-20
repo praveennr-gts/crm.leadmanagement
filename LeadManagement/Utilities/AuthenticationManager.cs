@@ -60,7 +60,6 @@ namespace Gabriels.CRM.LeadManagement
                         string featureConfiguration = Convert.ToString(record["FeatureConfiguration"]);
                         string token = Convert.ToString(record["AuthenticationToken"]);
                         string email = Convert.ToString(record["Email"]);
-                        string googleSyncConfiguration = (record.Table.Columns.Contains("GoogleSyncConfiguration")) ? Convert.ToString(record["GoogleSyncConfiguration"]):"";
                         bool googleSyncEnabled = (record.Table.Columns.Contains("GoogleSyncEnabled")) && Convert.ToString(record["GoogleSyncEnabled"]) != "N";
                         Website website = LeadManagementHelper.GetAccountWebsite(idAccountGroup, idAccount);
                         if (website != null)
@@ -75,12 +74,12 @@ namespace Gabriels.CRM.LeadManagement
                                         user =
                                             (ILoginUser)
                                             new Broker(idAccountGroup, idAccount, email, token, facebookUrl,  twitterUrl,
-                                                       linkedInUrl, website, recordType, featureConfiguration, googleSyncConfiguration, googleSyncEnabled);
+                                                       linkedInUrl, website, recordType, featureConfiguration, googleSyncEnabled);
                                      break; 
                                     }
                                    
                                 case RecordType.Agent:
-                                    user = (ILoginUser)new Agent(idAccountGroup, idRecord, idAccount, token, email, facebookUrl, twitterUrl, linkedInUrl, website,  featureConfiguration, googleSyncConfiguration, googleSyncEnabled);
+                                    user = (ILoginUser)new Agent(idAccountGroup, idRecord, idAccount, token, email, facebookUrl, twitterUrl, linkedInUrl, website,  featureConfiguration, googleSyncEnabled);
                                     break;
                                
 

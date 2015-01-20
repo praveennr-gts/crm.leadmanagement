@@ -23,6 +23,7 @@ namespace Gabriels.CRM.LeadManagement
     {
         public static string FileServiceUrl { get; set; }
         public static string EmailServiceUrl { get; set; }
+        public static GoogleSyncConfiguration GoogleSyncConfiguration { get; set; }
 
         #region ValidateSignature
 

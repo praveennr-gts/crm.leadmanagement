@@ -28,11 +28,11 @@ namespace LeadManagement
                     _code = Request["code"];
 
                     //TODO: @Brian - lets put it to config
-                    HttpWebRequest httpWReq = (HttpWebRequest)WebRequest.Create(curLoginUser.GoogleSyncConfiguration.token_uri);
+                    HttpWebRequest httpWReq = (HttpWebRequest)WebRequest.Create(LeadManagementHelper.GoogleSyncConfiguration.token_uri);
 
                     string postData = "code=" + _code;
-                    postData += "&client_id=" + curLoginUser.GoogleSyncConfiguration.client_id; // 258969611679-cvidrtf19s7mm8vkhj6fonl0ie97795p.apps.googleusercontent.com
-                    postData += "&client_secret=" + curLoginUser.GoogleSyncConfiguration.client_secret;  //"0MFBB953_IvmHg7id2eG9YCo"
+                    postData += "&client_id=" + LeadManagementHelper.GoogleSyncConfiguration.client_id; // 258969611679-cvidrtf19s7mm8vkhj6fonl0ie97795p.apps.googleusercontent.com
+                    postData += "&client_secret=" + LeadManagementHelper.GoogleSyncConfiguration.client_secret;  //"0MFBB953_IvmHg7id2eG9YCo"
                     postData += "&redirect_uri=" + "http://" + Request.Url.Host + "/auth";
                     postData += "&grant_type=authorization_code";
                     
@@ -94,8 +94,8 @@ namespace LeadManagement
                     //&approval_prompt=force - this parameter should be included to re-prompt the user for consent before obtaining refresh token (if token was lost or something)
                     //we should discuss when do we display the button - should we allow user to on/off the feature? .... 
                     string authCodeUrl = String.Format(@"{0}?client_id={1}&approval_prompt=force&response_type=code&scope=https://www.googleapis.com/auth/calendar%20https://www.google.com/m8/feeds&redirect_uri={2}&state={3}&access_type=offline",
-                        curLoginUser.GoogleSyncConfiguration.auth_uri,
-                        curLoginUser.GoogleSyncConfiguration.client_id,
+                        LeadManagementHelper.GoogleSyncConfiguration.auth_uri,
+                        LeadManagementHelper.GoogleSyncConfiguration.client_id,
                         "http://" + Request.Url.Host + "/auth",
                         state
                     );

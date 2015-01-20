@@ -29,12 +29,6 @@ namespace Gabriels.CRM.LeadManagement
             get { return _Configuration; }
         }
 
-        private GoogleSyncConfiguration _googleSyncConfiguration = new GoogleSyncConfiguration();
-        public GoogleSyncConfiguration GoogleSyncConfiguration
-        {
-            get { return _googleSyncConfiguration; }
-        }
-
         private bool _googleSyncEnabled = false;
         public bool GoogleSyncEnabled
         {
@@ -133,7 +127,6 @@ namespace Gabriels.CRM.LeadManagement
             Website Website, 
             RecordType RecordType, 
             string Configuration = null, 
-            string GoogleConfiguration = null, 
             bool GoogleSyncEnabled = false)
         {
             _Website = Website;
@@ -195,27 +188,6 @@ namespace Gabriels.CRM.LeadManagement
             LinkedInUrl = UserLinkedInUrl;
             _Configuration = new Configuration(Configuration);
             _googleSyncEnabled = GoogleSyncEnabled;
-            if (_Configuration.GetBool("allowGoogleSync"))
-            {
-                try
-                {
-                    _googleSyncConfiguration =
-                        (GoogleSyncConfiguration)LeadManagementHelper.Deserialize(GoogleConfiguration,
-                                                                                   typeof(GoogleSyncConfiguration));
-                }
-                catch (Exception ex)
-                {
-                    _googleSyncConfiguration = null;
-                    ExceptionLogger.LogException(new CRMException(string.Format("LoginUserBase deserialization error {0}", GoogleConfiguration), ex));
-                }
-            }
-            else
-            {
-                _googleSyncConfiguration = null;
-            }
-            
-           
-           
             _renderContext = GetRenderContext();
         }
         #endregion
