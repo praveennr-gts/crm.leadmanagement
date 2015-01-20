@@ -18,9 +18,12 @@ namespace Gabriels.CRM.LeadManagement
         public int IdWebsite;
         public string WebsiteUrl;
     }
-    
+   
     public static class LeadManagementHelper
     {
+        public static string FileServiceUrl { get; set; }
+        public static string EmailServiceUrl { get; set; }
+
         #region ValidateSignature
 
         public static bool ValidateSignature(string Signature)
@@ -110,6 +113,35 @@ namespace Gabriels.CRM.LeadManagement
         }
 
         #endregion
+
+
+        public static string GetEnvironmentVariable(string VariableName)
+        {
+            try
+            {
+                SqlDataReader reader = DbHelperSQL.ExecuteReader(String.Format("SELECT dbo.udf_CRM_GetEnvironmentVariable('{0}') AS Result",
+                                                         VariableName));
+
+                if (reader.HasRows)
+                {
+                    while (reader.Read())
+                    {
+                        return reader.GetString(0);
+                    }
+                }
+                else
+                {
+                    ExceptionLogger.LogException(new CRMException(String.Format("GetEnvironmentVariable [{0}]", VariableName)));
+                }
+                reader.Close();
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("GetEnvironmentVariable [{0}]", VariableName), ex));
+            }
+            
+            return null;
+        }
 
         public static List<KeyValuePair<int, string>> GetActiveAccountGroups(string HostName)
         {

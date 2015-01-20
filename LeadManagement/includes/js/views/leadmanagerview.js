@@ -286,7 +286,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
             if (!modal.loaded) {
 
                 modal.find(".btn-import").on("click", function () {
-                    api.getFileManagerContext({}, function (result) {
+                    api.getUtilityServiceContext({}, function (result) {
                         var url = result.ServiceUrl + "/crawl?city=" + modal.find("input[name='city']").val();
                         modal.find("#importedLeads").html("<i class='icon-spinner icon-spin'></i>");
                         service = result;

@@ -23,6 +23,8 @@ namespace Gabriels.CRM.LeadManagement
             GlobalContext.Properties["CRM_LogPath"] = Server.MapPath("~");
             XmlConfigurator.Configure();
             DbHelperSQL.ConnectionString = BaseConfiguration.CRMConnectionString;
+            LeadManagementHelper.FileServiceUrl = LeadManagementHelper.GetEnvironmentVariable("FileServiceUrl");
+            LeadManagementHelper.EmailServiceUrl = LeadManagementHelper.GetEnvironmentVariable("EmailServiceUrl");
         }
 
         void Application_End(object sender, EventArgs e)

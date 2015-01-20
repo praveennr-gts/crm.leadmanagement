@@ -42,22 +42,27 @@
                     { "data": "Name" },
                     { "data": "DateCreated" },
                     { "data": "EmailSent", "width": "100px" },
-                    { "data": "Id", "width": "100px" }
+                    { "data": "Id", "width": "120px" }
 
                 ],
                 "columnDefs": [
                     { "orderable": false, "targets": [2, 3] },
-                    { "className": "center", "targets": [2, 3] }
+                    { "className": "center", "targets": [2] }
 
                 ],
                 "order": [[1, 'desc']],
                 "rowCallback": function (nRow, aData) {
+                    //aData.PublicAccessToken
                     var openedratio = ((aData.EmailOpened / aData.EmailSent) * 100).toFixed();
                     var clickedratio = ((aData.EmailClicked / aData.EmailSent) * 100).toFixed();
                     $('td:eq(0)', nRow).html(aData.Name + '<span class="pull-right label label-blue">' + aData.ScheduleStatus + '</span>');
                     $('td:eq(2)', nRow).html('<div class="progress tip" title="' + aData.EmailOpened + ' Opened, ' + aData.EmailClicked + ' Clicked"><div class="progress-bar progress-blue" data-percent="' + openedratio + '" style="width: ' + openedratio + '%"></div><div class="progress-bar progress-orange" data-percent="' + clickedratio + '" style="width: ' + clickedratio + '%"></div></div><div class="stats-label">' + (aData.EmailSent) + ' Sent</div>');
 
-                    var actionhtml = "<button class='tip btn-massemail-detail btn btn-blue' title='Details' data-id='" + aData.Id + "'><i class='icon-book'></i></button> <button class='tip btn btn-red delete' title='Delete' data-id='" + aData.Id + "'><i class='icon-remove'></i></button>";
+                    var actionhtml =  "<button class='tip btn-massemail-detail btn btn-blue' title='Details' data-id='" + aData.Id + "'><i class='icon-book'></i></button>";
+                    actionhtml += " <button class='tip btn btn-red delete' title='Delete' data-id='" + aData.Id + "'><i class='icon-remove'></i></button>";
+                    if (aData.PublicAccessToken != "") {
+                        actionhtml += " <button class='tip btn btn-green share' title='Share' data-id='" + aData.PublicAccessToken + "'><i class='icon-share-alt'></i></button>";
+                    }
                     $('td:eq(3)', nRow).html(actionhtml);
                     $(nRow).find(".tip").tooltip("destroy").tooltip();
                 },
@@ -128,9 +133,17 @@
 
         events: {
             "click .btn-massemail-detail": "navigateToDetail",
-            "click .delete": "deleteMassEmailCampaign"
+            "click .delete": "deleteMassEmailCampaign",
+            "click .share":"shareCampaign"
         },
-
+        shareCampaign: function (e) {
+            var publicAccessToken = $(e.currentTarget).closest("button").data("id");
+            api.getUtilityServiceContext({}, function (result) {
+                var url = result.EmailServiceUrl + "/viewInBrowser?accesstoken=" +publicAccessToken;
+                window.open(url, 'Share Campaign', "width=550, height=750, scrollbars=yes");
+            });
+            
+        },
         navigateToDetail: function (e) {
             var id = $(e.currentTarget).closest("button").data("id");
             UIManager.navigateTo("MassEmailDetail", { id: id });

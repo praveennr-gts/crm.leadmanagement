@@ -25,7 +25,7 @@
                                                 uploadCallback);
                 modal.modal("show");
             } else {
-                api.getFileManagerContext({ IdFileType: fileManagerDefaults.IdFileType }, function (result) {
+                api.getUtilityServiceContext({ IdFileType: fileManagerDefaults.IdFileType }, function (result) {
                     fileManagerContext = $.extend({}, fileManagerDefaults, result);
 
                     modal = UIManager.loadModal('modal-upload-protected',
@@ -91,7 +91,7 @@
                 }
 
             } else {
-                api.getFileManagerContext({ type: fileManagerDefaults.type }, function (result) {
+                api.getUtilityServiceContext({ type: fileManagerDefaults.type }, function (result) {
                     fileManagerContext = $.extend({}, fileManagerDefaults, result);
                     serviceUrl = fileManagerContext.ServiceUrl + "/file";
                     qs["token"] = fileManagerContext.Token;

@@ -82,7 +82,7 @@ namespace LeadManagement.Includes.ajax
                         Dictionary<string, string> source = (ActionParameters.GetInt("idlisting")>0)?curLoginUser.GetPocketListing(ActionParameters.GetInt("idlisting")).GetSource():null;
                         
                         ProcessActionResult filters = curLoginUser.ProcessAction(PageAction.GetSearchFilters, null);
-                        string fileServiceUrl = curLoginUser.FileServiceUrl;
+                        string fileServiceUrl = LeadManagementHelper.FileServiceUrl;
 
                         if (filters.Status == true)
                         {
@@ -90,8 +90,7 @@ namespace LeadManagement.Includes.ajax
                             {
                                 Listing = source,
                                 Filters = filters.Data,
-                                ServiceUrl = "http://localhost:9411"
-                                //ServiceUrl = fileServiceUrl
+                                ServiceUrl = fileServiceUrl
                             };
                             returnValue = LeadManagementHelper.Serialize(pocketListingContext);
                         }

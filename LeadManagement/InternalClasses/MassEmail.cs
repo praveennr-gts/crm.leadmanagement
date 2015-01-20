@@ -7,6 +7,7 @@ namespace Gabriels.CRM.LeadManagement
         #region Fields and Properties
 
         public string ScheduleStatus { get; set; }
+        public string PublicAccessToken { get; set; } //for social share link 
 
         #endregion
         #region Constructor
@@ -20,6 +21,7 @@ namespace Gabriels.CRM.LeadManagement
         public MassEmailCampaign(DataRow Record):base(Record, CampaignType.MassEmail)
         {
            ScheduleStatus = (Record.Table.Columns.Contains("ScheduleStatus") ) ? Convert.ToString(Record["ScheduleStatus"]):"";
+           PublicAccessToken = (Record.Table.Columns.Contains("PublicAccessToken")) ? Convert.ToString(Record["PublicAccessToken"]) : "";
         }
 
 

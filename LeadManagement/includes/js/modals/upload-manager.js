@@ -24,7 +24,7 @@
                                                 uploadCallback);
                 modal.modal("show");
             } else {
-                api.getFileManagerContext({}, function (result) {
+                api.getUtilityServiceContext({}, function (result) {
                     fileManagerContext = $.extend({}, fileManagerDefaults, result);
 
                     modal = UIManager.loadModal('modal-upload',

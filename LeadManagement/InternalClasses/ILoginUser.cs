@@ -23,8 +23,6 @@ namespace Gabriels.CRM.LeadManagement
         string FacebookUrl { get; }
         string TwitterUrl { get; }
         string LinkedInUrl { get;  }
-        string FileServiceUrl { get; }
-
         Website Website { get; }
 
 

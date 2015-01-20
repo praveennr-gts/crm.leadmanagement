@@ -68,17 +68,18 @@ namespace LeadManagement.Includes.ajax
                         returnValue = LeadManagementHelper.Serialize(actionResult);
                         break;
                     }
-                case PageAction.GetFileManagerContext:
+                case PageAction.GetUtilityServiceContext: 
                     {
                         //TODO: once we need more broad usage we can change the name as well as what we return
                         //TODO: right now we are using it only in upload-protected-manager and upload-manager module only 
-                        string fileServiceUrl = curLoginUser.FileServiceUrl;
+                        string fileServiceUrl = LeadManagementHelper.FileServiceUrl;
+                        string emailServiceUrl = LeadManagementHelper.EmailServiceUrl;
                         var uploadsettings =
                             new
                             {
                                 Token = curLoginUser.Token,
-                                //ServiceUrl = "http://localhost:9411"
-                                ServiceUrl = fileServiceUrl
+                                ServiceUrl = fileServiceUrl,
+                                EmailServiceUrl = "http://localhost:9401"//emailServiceUrl
                             };
                         returnValue = LeadManagementHelper.Serialize(uploadsettings);
                         break;

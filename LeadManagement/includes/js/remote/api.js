@@ -286,15 +286,15 @@ define(['config'], function (config) {
             callback(result);
         });
     };
-    api.getFileManagerContext = function (formData, callback) {
-        if (!cache.FileManagerContext) {
-            apiRequest("/ajax/user.aspx", "GetFileManagerContext", {}, function (result) {
-                cache.FileManagerContext = result;
+    api.getUtilityServiceContext = function (formData, callback) {
+        if (!cache.UtilityServiceContext) {
+            apiRequest("/ajax/user.aspx", "GetUtilityServiceContext", {}, function (result) {
+                cache.UtilityServiceContext = result;
                 //console.log("loading agents from the server first time...");
                 callback(result);
             });
         } else {
-            callback(cache.FileManagerContext);
+            callback(cache.UtilityServiceContext);
         }
     };
     api.getFile = function (formData, callback) {

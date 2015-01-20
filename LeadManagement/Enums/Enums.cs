@@ -128,7 +128,7 @@
         ImportLead,
         ViewAllNotifications,
         GetTags,
-        GetFileManagerContext,
+        GetUtilityServiceContext,
         GetProtectedFiles,
         GetFiles,
         DeleteTemplate,

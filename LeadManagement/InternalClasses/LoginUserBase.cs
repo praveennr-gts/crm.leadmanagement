@@ -35,12 +35,6 @@ namespace Gabriels.CRM.LeadManagement
             get { return _googleSyncConfiguration; }
         }
 
-        private string _fileServiceUrl = "";
-        public string FileServiceUrl
-        {
-            get { return _fileServiceUrl; }
-        }
-
         private bool _googleSyncEnabled = false;
         public bool GoogleSyncEnabled
         {
@@ -138,7 +132,6 @@ namespace Gabriels.CRM.LeadManagement
             string UserLinkedInUrl, 
             Website Website, 
             RecordType RecordType, 
-            string FileServiceUrl,
             string Configuration = null, 
             string GoogleConfiguration = null, 
             bool GoogleSyncEnabled = false)
@@ -200,7 +193,6 @@ namespace Gabriels.CRM.LeadManagement
             FacebookUrl = UserFacebookUrl;
             TwitterUrl = UserTwitterUrl;
             LinkedInUrl = UserLinkedInUrl;
-            _fileServiceUrl = FileServiceUrl;
             _Configuration = new Configuration(Configuration);
             _googleSyncEnabled = GoogleSyncEnabled;
             if (_Configuration.GetBool("allowGoogleSync"))

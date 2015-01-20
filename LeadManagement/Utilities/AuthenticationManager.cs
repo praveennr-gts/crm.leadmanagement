@@ -58,7 +58,6 @@ namespace Gabriels.CRM.LeadManagement
                         string twitterUrl = Convert.ToString(record["TwitterUrl"]);
                         string linkedInUrl = Convert.ToString(record["LinkedInUrl"]);
                         string featureConfiguration = Convert.ToString(record["FeatureConfiguration"]);
-                        string fileServiceUrl = Convert.ToString(record["FileServiceUrl"]);
                         string token = Convert.ToString(record["AuthenticationToken"]);
                         string email = Convert.ToString(record["Email"]);
                         string googleSyncConfiguration = (record.Table.Columns.Contains("GoogleSyncConfiguration")) ? Convert.ToString(record["GoogleSyncConfiguration"]):"";
@@ -76,12 +75,12 @@ namespace Gabriels.CRM.LeadManagement
                                         user =
                                             (ILoginUser)
                                             new Broker(idAccountGroup, idAccount, email, token, facebookUrl,  twitterUrl,
-                                                       linkedInUrl, website, recordType, fileServiceUrl, featureConfiguration, googleSyncConfiguration, googleSyncEnabled);
+                                                       linkedInUrl, website, recordType, featureConfiguration, googleSyncConfiguration, googleSyncEnabled);
                                      break; 
                                     }
                                    
                                 case RecordType.Agent:
-                                    user = (ILoginUser)new Agent(idAccountGroup, idRecord, idAccount, token, email, facebookUrl, twitterUrl, linkedInUrl, website, fileServiceUrl, featureConfiguration, googleSyncConfiguration, googleSyncEnabled);
+                                    user = (ILoginUser)new Agent(idAccountGroup, idRecord, idAccount, token, email, facebookUrl, twitterUrl, linkedInUrl, website,  featureConfiguration, googleSyncConfiguration, googleSyncEnabled);
                                     break;
                                
 
