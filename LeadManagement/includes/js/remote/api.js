@@ -150,14 +150,20 @@ define(['config'], function (config) {
     };
     //sessionStorage
     api.saveSessionData = function(k, v) {
-       v = JSON.stringify(v);
-       if (v)
-            if (window.sessionStorage) {
-                window.sessionStorage.setItem(k, v);
-            }
-        else
-            if (window.sessionStorage)
-                window.sessionStorage.removeItem(k);
+        try
+        {                
+           v = JSON.stringify(v);
+           if (v)
+                if (window.sessionStorage) {
+                    window.sessionStorage.setItem(k, v);
+                }
+            else
+                if (window.sessionStorage)
+                    window.sessionStorage.removeItem(k);
+        }catch (ex)
+        {
+            console.log(ex);
+        }            
             
     };
     api.loadSessionData = function(k) {
@@ -178,17 +184,24 @@ define(['config'], function (config) {
     
     //end sessionStorage
     api.saveData = function (k, v) {
-        v = JSON.stringify(v);
-        if (v)
-            if (localStorage)
-                localStorage.setItem(k, v);
+        try
+        {        
+            v = JSON.stringify(v);   
+
+            if (v)
+                if (localStorage)
+                    localStorage.setItem(k, v);
+                else
+                    $.cookie(k, v);
             else
-                $.cookie(k, v);
-        else
-            if (localStorage)
-                localStorage.removeItem(k);
-            else
-                $.removeCookie(k);
+                if (localStorage)
+                    localStorage.removeItem(k);
+                else
+                    $.removeCookie(k);
+        }catch (ex)
+        {
+            console.log(ex);
+        }
     };
 
     api.loadData = function (k) {
