@@ -151,7 +151,6 @@ function formatMoney(n, c, d, t, prefix) {
 };
 
 function displayPhoneFormatter(phone) {
-    console.log(phone);
     if(phone) {
         var onlydigits = phone.replace(/\D/g, '');
         if (phone.length == 0) return "";
