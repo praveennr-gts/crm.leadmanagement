@@ -305,7 +305,7 @@ namespace LeadManagement.Includes.ajax
 
             List<Recipient> recipients = new List<Recipient>();
             ProcessActionResult contactResults = curLoginUser.GetContacts();
-            List<Contact> contacts = ((List<Contact>)contactResults.Data).Where(C => C.IdEmailPreference == 1).ToList();
+            List<BaseContact> contacts = ((List<BaseContact>)contactResults.Data).Where(C => C.IdEmailPreference == 1).ToList();
             List<string> arrGroupIds;
 
             if (!String.IsNullOrEmpty(ActionParameters.GetString("idcontacts")))

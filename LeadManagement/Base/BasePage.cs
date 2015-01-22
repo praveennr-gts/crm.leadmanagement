@@ -1,4 +1,5 @@
 ﻿using System;
+using System.IO.Compression;
 using System.Net;
 using System.Web;
 using Gabriels.CRM.LeadCore.Exceptions;
@@ -78,6 +79,9 @@ namespace Gabriels.CRM.LeadManagement
                 if (Request["agentfilter"] != null) //used to acknoledge lead
                     ActionParameters.Add("agentfilter", Request["agentfilter"]);
 
+                Response.Filter = new GZipStream(Response.Filter, CompressionMode.Compress);
+                Response.AddHeader("Content-Encoding", "gzip");
+
         }
 
         protected void HandleError(int StatusCode, string Message)
@@ -86,7 +90,7 @@ namespace Gabriels.CRM.LeadManagement
             Response.Clear();
             Response.ClearContent();
             Response.ClearHeaders();
-
+           
             Response.StatusCode = StatusCode;
 
             //Context.Response.Write(Convert.ToString(String.Format("Error{0}:{1}", StatusCode,  Message)));

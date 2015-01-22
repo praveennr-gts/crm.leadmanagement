@@ -610,7 +610,7 @@ namespace Gabriels.CRM.LeadManagement
                 switch (Action)
                 {
 
-                    #region Case AddPocketListing
+                        #region Case AddPocketListing
 
                     case PageAction.AddPocketListing:
                         int idListing = ListingController.AddPocketListing(Parameters.GetString("listinginfo"),
@@ -627,7 +627,8 @@ namespace Gabriels.CRM.LeadManagement
                         };
 
                     #endregion
-                    #region Case UpdatePocketListing
+
+                        #region Case UpdatePocketListing
 
                     case PageAction.UpdatePocketListing:
                         status = ListingController.UpdatePocketListing(Parameters.GetInt("idlisting"), this.Token , Parameters.GetString("listinginfo"), Parameters.GetString("active"));;
@@ -639,7 +640,8 @@ namespace Gabriels.CRM.LeadManagement
                         };
 
                     #endregion
-                 #region Case UpdateCampaign - Name, Frequency, Status, Filters
+
+                        #region Case UpdateCampaign - Name, Frequency, Status, Filters
 
                     case PageAction.UpdateLeadCampaign:
                         status = CampaignController.UpdateLeadCampaign(Parameters.GetInt("idcampaign"),

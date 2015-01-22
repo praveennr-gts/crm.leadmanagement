@@ -1,7 +1,10 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.IO;
+using System.IO.Compression;
 using System.Linq;
 using System.Net;
+using System.Text;
 using Gabriels.CRM.LeadManagement;
 
 namespace LeadManagement.Includes.ajax{
@@ -21,8 +24,8 @@ namespace LeadManagement.Includes.ajax{
                             ProcessActionResult contactsResult = curLoginUser.GetContacts();
                             if(Action==PageAction.ToCSV){
                                 List<AgentInfo> myagents = curLoginUser.Agents;
-                                IEnumerable<Contact> contacts = (IEnumerable<Contact>) contactsResult.Data;
-                                foreach (Contact contact in contacts)
+                                IEnumerable<BaseContact> contacts = (IEnumerable<BaseContact>)contactsResult.Data;
+                                foreach (BaseContact contact in contacts)
                                 {
                                     AgentInfo agentInfo =
                                         LeadManagementHelper.AgentLookupById(myagents, contact.IdAgent);
@@ -35,12 +38,14 @@ namespace LeadManagement.Includes.ajax{
                                     }
                                     contact.Name = String.IsNullOrEmpty(contact.Name) ? "" : String.Format("\"{0}\"", contact.Name);
                                 }
-                                
-                                returnValue = LeadManagementHelper.ToCsv<Contact>(",", (IEnumerable<Contact>)contactsResult.Data, new List<string> { "Name", "Email", "Phone", "AgentName", "ContactGroupName", "Tag" });
+
+                                returnValue = LeadManagementHelper.ToCsv<BaseContact>(",", (IEnumerable<BaseContact>)contactsResult.Data, new List<string> { "Name", "Email", "Phone", "AgentName", "ContactGroupName", "Tag" });
                             }
                             else{
                                 string signature = contactsResult.Signature;
-                                List<Contact> contacts = (List<Contact>)contactsResult.Data;
+                                List<BaseContact> contacts = (List<BaseContact>)contactsResult.Data;
+                                //remove extrainfo from results page
+                                
                                 string strAllTags = String.Join(",", contacts.Select(O => O.Tag).ToArray());
                                 string[] allTags = strAllTags.Split(',').Distinct().ToArray();
 
@@ -56,7 +61,10 @@ namespace LeadManagement.Includes.ajax{
                                         },
                                     Signature = signature
                                 };
+                                
                                 returnValue = LeadManagementHelper.Serialize(actionResult);
+                                
+                                
                             }
                             
                            
@@ -67,7 +75,7 @@ namespace LeadManagement.Includes.ajax{
                 case PageAction.GetTags:
                         {
                             ProcessActionResult contactsResult = curLoginUser.GetContacts();
-                            List<Contact> contacts = (List<Contact>)contactsResult.Data;
+                            List<BaseContact> contacts = (List<BaseContact>)contactsResult.Data;
                             string strAllTags = String.Join(",", contacts.Select(O => O.Tag).ToArray());
 
                             string[] allTags = strAllTags.Split(',').Distinct().ToArray();

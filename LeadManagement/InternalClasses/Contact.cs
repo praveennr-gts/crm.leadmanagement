@@ -6,7 +6,89 @@ using Gabriels.CRM.LeadCore.Exceptions;
 
 namespace Gabriels.CRM.LeadManagement
 {
-    public class Contact
+    public class BaseContactWrapper
+    {
+        //idcontact
+        #region Fields And Properties
+        
+        //public int IdContact { get; set; }
+        public int a { get; set; }
+
+        //public int IdLead { get; set; }
+        public int b { get; set; }
+
+        //public int IdParentContact { get; set; }
+        public int c { get; set; }
+
+        //public string ContactType { get; set; }
+        public string d { get; set; }
+
+        //public string ParentContactName { get; set; }
+        public string e { get; set; }
+
+        //public int IdContactGroup { get; set; }
+        public int f { get; set; }
+
+        //public string ContactGroupName { get; set; }
+        public string g { get; set; }
+
+        //public int IdAccount { get; set; }
+        public int h { get; set; }
+
+        //public int IdAccountGroup { get; set; }
+        public int i { get; set; }
+
+        //public string IdAgent { get; set; }
+        public string j { get; set; }
+
+        //public string AgentName { get; set; }
+        public string k { get; set; }
+
+        //public string Email { get; set; }
+        public string l { get; set; }
+
+        //public string Name { get; set; }
+        public string m { get; set; }
+
+        //public string Phone { get; set; }
+        public string n { get; set; }
+
+        //public string Tag { get; set; }
+        public string o { get; set; }
+
+        //public string DateCreated { get; set; }
+        public string p { get; set; }
+
+        //public bool Active { get; set; }
+        public bool q { get; set; }
+
+        //public int IdEmailPreference { get; set; }
+        public int r { get; set; }
+
+        #endregion
+
+    }
+    
+    public class Contact:BaseContact
+    {
+        /// <summary>
+        /// User ExtraInfo - serialized js string of all extra info user wants to store
+        /// </summary>
+        public string ExtraInfo { get; set; }
+
+        public Contact(DataRow Record)
+            : base(Record)
+        {
+            ExtraInfo = (Record.Table.Columns.Contains("ExtraInfo")) ? Convert.ToString(Record["ExtraInfo"]) : "[]";
+            ExtraInfo = String.IsNullOrEmpty(ExtraInfo) ? "[]" : ExtraInfo;
+        }
+        protected Contact():base()
+        {
+        }
+    }
+  
+
+    public class BaseContact
     {
         #region Fields And Properties
         /// <summary>
@@ -72,11 +154,6 @@ namespace Gabriels.CRM.LeadManagement
         public string Phone { get; set; }
 
         /// <summary>
-        /// User ExtraInfo - serialized js string of all extra info user wants to store
-        /// </summary>
-        public string ExtraInfo { get; set; }
-
-        /// <summary>
         /// Tags - coma sep. string
         /// </summary>
         public string Tag { get; set; }
@@ -98,12 +175,37 @@ namespace Gabriels.CRM.LeadManagement
 
         #endregion
         public Contact[] ChildContacts { get; set; }
-       
+
+
+
+        public BaseContactWrapper ToWrapper()
+        {
+            BaseContactWrapper bcw = new BaseContactWrapper();
+            bcw.a = IdContact;
+            bcw.b = IdLead;
+            bcw.c = IdParentContact;
+            bcw.d = ContactType;
+            bcw.e = ParentContactName;
+            bcw.f = IdContactGroup;
+            bcw.g = ContactGroupName;
+            bcw.h = IdAccount;
+            bcw.i = IdAccountGroup;
+            bcw.j = IdAgent;
+            bcw.k = AgentName;
+            bcw.l = Email;
+            bcw.m = Name;
+            bcw.n = Phone;
+            bcw.o = Tag;
+            bcw.p = DateCreated;
+            bcw.q = Active;
+            bcw.r = IdEmailPreference;
+            return bcw;
+        }
         /// <summary>
         /// used to instantiate Lead and Contact
         /// </summary>
         /// <param name="Record"></param>
-        public Contact(DataRow Record)
+        public BaseContact(DataRow Record)
         {
             try
             {
@@ -133,8 +235,7 @@ namespace Gabriels.CRM.LeadManagement
                 //Phone = (!Regex.IsMatch(Phone, "\\d+")) ? 
                 //    "" : (Regex.IsMatch(Regex.Replace(Phone, "[^0-9]", ""), "\\d{10}") ? Convert.ToInt64(Phone).ToString("###-###-####"):Phone);
 
-                ExtraInfo = (Record.Table.Columns.Contains("ExtraInfo")) ? Convert.ToString(Record["ExtraInfo"]) : "[]";
-                ExtraInfo = String.IsNullOrEmpty(ExtraInfo) ? "[]" : ExtraInfo;
+
                 DateCreated = (Record.Table.Columns.Contains("DateCreated"))
                                   ? Convert.ToDateTime(Record["DateCreated"]).ToShortDateString()
                                   : "";
@@ -155,9 +256,11 @@ namespace Gabriels.CRM.LeadManagement
             }
         }
 
-        public Contact()
+        public BaseContact()
         {
         }
+
+
     }
 
     

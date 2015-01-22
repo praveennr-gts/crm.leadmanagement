@@ -43,7 +43,7 @@ namespace Gabriels.CRM.LeadManagement
         public static ProcessActionResult GetContacts(UserType UserType, string IdUser, int IdAccount, int IdAccountGroup, int Mode = 1, string IdContacts = null)
         {
 
-            List<Contact> contacts = new List<Contact>();
+            List<BaseContact> contacts = new List<BaseContact>();
             string signature = null;
             SqlParameter[] parameters = new SqlParameter[]
                                             {
@@ -58,7 +58,7 @@ namespace Gabriels.CRM.LeadManagement
                 DataSet userContacts = DbHelperSQL.RunProcedure("usp_CRM_GetContacts", parameters, "Contacts");
                 if (userContacts != null)
                 {
-                    contacts.AddRange(from DataRow record in userContacts.Tables[0].Rows select new Contact(record));
+                    contacts.AddRange(from DataRow record in userContacts.Tables[0].Rows select new BaseContact(record));
                     signature = Convert.ToString(userContacts.Tables[1].Rows[0]["Signature"]);
                     return new ProcessActionResult {Data = contacts, Status = true, Message = "", Signature = signature};
                 }
