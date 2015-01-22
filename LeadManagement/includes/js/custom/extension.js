@@ -151,9 +151,14 @@ function formatMoney(n, c, d, t, prefix) {
 };
 
 function displayPhoneFormatter(phone) {
-    var onlydigits = phone.replace(/\D/g, '');
-    if (phone.length == 0) return "";
-    return (onlydigits.length == 10) ? onlydigits.replace(/(\d{3})(\d{3})(\d{4})/, '$1-$2-$3') : onlydigits;
+    console.log(phone);
+    if(phone) {
+        var onlydigits = phone.replace(/\D/g, '');
+        if (phone.length == 0) return "";
+        return (onlydigits.length == 10) ? onlydigits.replace(/(\d{3})(\d{3})(\d{4})/, '$1-$2-$3') : onlydigits;
+    }
+    return "";
+   
 };
 
 /*!
