@@ -55,7 +55,7 @@
                 "dom": "<\"table-header\"l>t<\"table-footer\"ip>",
                 "ajax": function (data, callback) {
                     api.getLeads({ mode: 2}, function (result) {
-                        callback({ "data": result.Data });
+                        callback({ "data": result.Data.leads });
                     });
                 },
                 "columns": [
@@ -151,7 +151,7 @@
                 "dom": "<\"table-header\">t<\"table-footer\"ip>",
                 "ajax": function (data, callback, settings) {
                     api.getLeads({ mode: 2}, function (result) {
-                        callback({ "data": result.Data });
+                        callback({ "data": result.Data.leads });
                     });
                 },
                 "columns": [

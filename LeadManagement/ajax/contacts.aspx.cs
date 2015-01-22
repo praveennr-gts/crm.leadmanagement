@@ -49,21 +49,24 @@ namespace LeadManagement.Includes.ajax{
                                 string strAllTags = String.Join(",", contacts.Select(O => O.Tag).ToArray());
                                 string[] allTags = strAllTags.Split(',').Distinct().ToArray();
 
+                               
+                                object[] arrList = LeadManagementHelper.SerializeToArray<BaseContact>(contacts);
+                                string[] serializedType = LeadManagementHelper.SerializeToType<BaseContact>();
                                 ProcessActionResult actionResult = new ProcessActionResult
                                 {
                                     Message = "",
                                     Status = true,
-                                    Data =
-                                        new
+                                    Data = new
                                         {
-                                            contacts = contacts.ToArray(),
+                                            serializedObjectArr = arrList,
                                             tags = allTags
                                         },
+                                    SerializedProperties = serializedType,
                                     Signature = signature
                                 };
                                 
-                                returnValue = LeadManagementHelper.Serialize(actionResult);
                                 
+                                returnValue = LeadManagementHelper.Serialize(actionResult);
                                 
                             }
                             

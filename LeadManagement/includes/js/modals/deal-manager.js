@@ -30,7 +30,7 @@
             loadModal([{ IdLead: modalDefaults.idlead, Name: modalDefaults.leadName}], settings, modalDefaults, modalCallback);
         } else {
             api.getLeads({ "mode": 0 }, function (result) {
-                loadModal(result.Data, settings, modalDefaults, modalCallback);
+                loadModal(result.Data.leads, settings, modalDefaults, modalCallback);
             });
         }
 
@@ -61,7 +61,7 @@
             loadModal([{ IdLead: modalDefaults.idlead, Name: modalDefaults.leadName}], settings, modalDefaults, modalCallback);
         } else {
             api.getLeads({ "mode": 0 }, function (result) {
-                loadModal(result.Data, settings, modalDefaults, modalCallback);
+                loadModal(result.Data.leads, settings, modalDefaults, modalCallback);
             });
         }
 

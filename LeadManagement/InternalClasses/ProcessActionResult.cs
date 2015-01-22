@@ -9,5 +9,6 @@ namespace Gabriels.CRM.LeadManagement
         public string Message { get; set; }
         public Object Data { get; set; }
         public string Signature { get; set; }
+        public string[] SerializedProperties { get; set; }
     }
 }

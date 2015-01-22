@@ -191,7 +191,7 @@
             loadModal([{ IdLead: modalOptions.idLead, Name: modalOptions.leadName}]);
         } else {
             api.getLeads({ "mode": 0 }, function (result) {
-                loadModal(result.Data);
+                loadModal(result.Data.leads);
             });
         }
     };

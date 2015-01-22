@@ -48,7 +48,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
                 "dom": "<\"table-header\"l>t<\"table-footer\"ip>",
                 "ajax": function (data, callback) {
                     api.getLeads({}, function (result) {
-                        callback({ "data": result.Data });
+                        callback({ "data": result.Data.leads });
                     });
                 },
                 "columns": [
@@ -210,7 +210,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
                 "dom": "<\"table-header\">t<\"table-footer\"ip>",
                 "ajax": function (data, callback) {
                     api.getLeads({}, function (result) {
-                        callback({ "data": result.Data });
+                        callback({ "data": result.Data.leads });
                     });
                 },
                 "columns": [

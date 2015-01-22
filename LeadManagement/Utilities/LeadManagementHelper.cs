@@ -204,26 +204,40 @@ namespace Gabriels.CRM.LeadManagement
             JavaScriptSerializer serializer = new JavaScriptSerializer {MaxJsonLength = Int32.MaxValue};
             return serializer.Serialize(obj);
         }
-        public static string Serialize<T>(IEnumerable<T> ObjectList, IEnumerable<string> PropNames  )
+
+        public static object[] SerializeToArray<T>(IEnumerable<T> ObjectList)
         {
             //in order to optimize the serialization we can limit the property list to be serialized.
             //but we need to use reflection on the type to get the property and its value from an object
-
-            string serializedObject = "";
-            JavaScriptSerializer serializer = new JavaScriptSerializer { MaxJsonLength = Int32.MaxValue };
             try
             {
                 Type t = typeof(T);
-                List<PropertyInfo> prop = PropNames.Select(t.GetProperty).ToList();
-                serializedObject = serializer.Serialize(ObjectList.Select(Obj => prop.ToDictionary(P => P.Name, P => P.GetValue(Obj, null))).ToArray());
-          
+                List<PropertyInfo> prop = t.GetProperties().ToList();
+                return ObjectList.Select(Obj => prop.Select(P => P.GetValue(Obj, null))).ToArray();
+
             }
-            catch(Exception ex)
+            catch (Exception ex)
             {
-                ExceptionLogger.LogException(new CRMException(String.Format("LeadManagementHelper Serialize<{0}> - Properties [{1}]", typeof(T).Name, Serialize(PropNames)), ex));
+                ExceptionLogger.LogException(new CRMException(String.Format("LeadManagementHelper Serialize<{0}>", typeof(T).Name), ex));
             }
-            return serializedObject;
+            return null;
         }
+
+        public static string[] SerializeToType<T>()
+        {
+            try
+            {
+                Type t = typeof(T);
+                return t.GetProperties().Select(P => P.Name).ToArray();
+                
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("LeadManagementHelper SerializeToType<{0}>", typeof(T).Name), ex));
+            }
+            return null;
+        }
+
         public static string Serialize<T>(T ObjectToSerialize, IEnumerable<string> PropNames)
         {
             string serializedObject = "";

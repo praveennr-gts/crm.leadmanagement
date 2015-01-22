@@ -63,7 +63,11 @@ namespace LeadManagement.Includes.ajax
                         }
                         else
                         {
-                            leadResult.Data = myleads;
+                            object[] arrLeads = LeadManagementHelper.SerializeToArray<LeadWrapper>(myleads);
+                            string[] serializedProperties = LeadManagementHelper.SerializeToType<LeadWrapper>();
+                            leadResult.Data = new {serializedObjectArr = arrLeads};
+                            leadResult.SerializedProperties = serializedProperties;
+
                             returnValue = LeadManagementHelper.Serialize(leadResult);
                         }
 

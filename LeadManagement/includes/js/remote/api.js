@@ -148,7 +148,7 @@ define(['config'], function (config) {
             }
         );
     };
-    //sessionStorage
+    //------------------------------sessionStorage--------------------------------
     api.saveSessionData = function(k, v) {
         try
         {                
@@ -164,25 +164,28 @@ define(['config'], function (config) {
         {
             console.log(ex);
         }            
-            
     };
     api.loadSessionData = function(k) {
+        var data = null;
+
         try {
-            return JSON.parse(window.sessionStorage.getItem(k)) || JSON.parse('null');
+            data = apiDeserialize(JSON.parse(window.sessionStorage.getItem(k)));
         } catch (ex) {
-            return null; 
+            
         }
+        
+        return data;
     };
     api.getSessionDataSignature = function(k) {
         var data = api.loadSessionData(k);
         if(data) {
-            console.log(data["Signature"]);
+            console.log(k + " : " + data["Signature"]);
             return data["Signature"] || null;
         }
             
     };
     
-    //end sessionStorage
+    //------------------------------end sessionStorage--------------------------------
     api.saveData = function (k, v) {
         try
         {        
@@ -389,37 +392,43 @@ define(['config'], function (config) {
             });
         }
     };
-
-    api.getContacts = function (formData, callback) {
+    api.getContacts = function(formData, callback) {
         var params = $.extend({}, formData);
         var idCacheType = CacheTypeEnum.CONTACTRESULTS;
-        
-        if(api.getSessionDataSignature(idCacheType)) {
-            apiRequest("/ajax/contacts.aspx", "ValidateSignature", {"IdCacheType": idCacheType, Signature : api.getSessionDataSignature(idCacheType)}, function (result) {
-               if(result.Status) {
-                    if(api.loadSessionData(idCacheType)) {
-                         callback(api.loadSessionData(idCacheType));
+
+        var fetchData = function() {
+            console.log("getcontacts: getting from server");
+            apiRequest("/ajax/contacts.aspx", "ViewAll", params, function(data) {                
+                if (data.Status) {
+                    api.saveSessionData(idCacheType, jQuery.extend(true, {}, data));
+                    var sessionData = api.loadSessionData(idCacheType);             
+                    if(sessionData) {
+                         sessionData.Data.contacts = sessionData.Data.deSerializedObjectArr;   
+                         callback(sessionData);
                     }
-                } else {
-                    apiRequest("/ajax/contacts.aspx", "ViewAll", params, function (data) {
-                        if(data.Status) {
-                            api.saveSessionData(idCacheType, data);
-                            callback(data);
-                        }
-                    });
                 }
-                   
+            });
+        };
+        
+        var signature = api.getSessionDataSignature(idCacheType);
+        if (signature) {
+            apiRequest("/ajax/contacts.aspx", "ValidateSignature", {"IdCacheType": idCacheType, Signature : signature}, function (result) {
+               if(result.Status) {
+                   console.log("getcontacts: getting from localstorage");
+                   var sessionData = api.loadSessionData(idCacheType);                   
+                    if(sessionData) {
+                         sessionData.Data.contacts = sessionData.Data.deSerializedObjectArr;   
+                         callback(sessionData);
+                    }
+                } else {                   
+                   fetchData();
+                }                   
             });
         } else { //first time
-            apiRequest("/ajax/contacts.aspx", "ViewAll", params, function (data) {
-                if(data.Status) {
-                    api.saveSessionData(idCacheType, data);
-                    callback(data);
-                }
-            });
-        }
-
+            fetchData();
+        }           
     };
+   
     api.getContactGroups = function (formData, callback) {
         var params = $.extend({}, formData);
         var refresh = (typeof params.forcerefresh === "undefined") ? false : params.forcerefresh;
@@ -430,10 +439,7 @@ define(['config'], function (config) {
         }
         else {
             apiRequest("/ajax/contacts.aspx", "ViewAllGroups", params, function (result) {
-                console.log("setting result");
-                //console.log(result);
-                api.setViewCache("contactGroups", result);
-                console.log("getting from server");
+                api.setViewCache("contactGroups", result);                
                 callback(result);
             });
         }
@@ -519,31 +525,39 @@ define(['config'], function (config) {
         }else if(params.mode==2) {
            idCacheType = CacheTypeEnum.CUSTOMERRESULTS; 
         }
+
+        var fetchData = function () {
+        console.log("getleads: getting from server");
+        apiRequest("/ajax/leads.aspx", "ViewAll", params, function (data) {
+            if (data.Status) {
+                api.saveSessionData(idCacheType, jQuery.extend(true, {}, data));
+                var sessionData = api.loadSessionData(idCacheType);
+                if (sessionData) {
+                    sessionData.Data.leads = sessionData.Data.deSerializedObjectArr;
+                    callback(sessionData);
+                }
+            }
+        });
+    };
+
+    var signature = api.getSessionDataSignature(idCacheType);
+    if (signature) {
+        apiRequest("/ajax/leads.aspx", "ValidateSignature", { "IdCacheType": idCacheType, Signature: signature }, function (result) {
+            if (result.Status) {
+                console.log("getleads: getting from localstorage");
+                var sessionData = api.loadSessionData(idCacheType);
+                if (sessionData) {
+                    sessionData.Data.leads = sessionData.Data.deSerializedObjectArr;
+                    callback(sessionData);
+                }
+            } else {
+                fetchData();
+            }
+        });
+    } else { //first time
+        fetchData();
+    }
         
-        if(api.getSessionDataSignature(idCacheType)) {
-            apiRequest("/ajax/leads.aspx", "ValidateSignature", {"IdCacheType": idCacheType, Signature : api.getSessionDataSignature(idCacheType)}, function (result) {
-               if(result.Status) {
-                    if(api.loadSessionData(idCacheType)) {
-                         callback(api.loadSessionData(idCacheType));
-                    }
-                } else {
-                    apiRequest("/ajax/leads.aspx", "ViewAll", params, function (data) {
-                    if(data.Status) {
-                        api.saveSessionData(idCacheType, data);
-                        callback(data);
-                    }
-                    });
-                }
-                   
-            });
-        } else { //first time
-            apiRequest("/ajax/leads.aspx", "ViewAll", params, function (data) {
-                if(data.Status) {
-                    api.saveSessionData(idCacheType, data);
-                    callback(data);
-                }
-            });
-        }
     };
     /*api.getLeads = function (formData, callback) {
         var params = $.extend({ "mode": 1 , showAgentList:false}, formData);
@@ -915,6 +929,32 @@ define(['config'], function (config) {
         });
     }
 
+    function apiDeserialize(result)
+    {
+        var start = new Date().getTime();
+        try{
+            if (result.SerializedProperties) {
+                var properties = result.SerializedProperties;
+                var parsedData = $.map(result.Data.serializedObjectArr, function(ele, ind) {
+                    var list = new Array();
+                    var obj = { };
+                    $.each(ele, function(i, value) {
+                        obj[properties[i]] = value;
+                    });
+                    list.push(obj);
+                    return list;
+                });
+                result.Data.deSerializedObjectArr = parsedData;
+            }
+        }catch (ex) {
+            
+        }
+        var end = new Date().getTime();
+        var time = end - start;
+        console.log("Deserialized time " + time + " ms");
+        return result;
+    }        
+    
     function apiRequest(url, action, params, callback, sync, spinnerTarget, spinnerEl) {
         // Add UI Loading Logic -- e.g. Add Spinning
         if (spinnerTarget && spinnerEl) {

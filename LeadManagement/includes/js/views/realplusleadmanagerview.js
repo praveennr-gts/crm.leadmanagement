@@ -49,7 +49,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
                 "dom": "<\"table-header\">t<\"table-footer\"ip>",
                 "ajax": function (data, callback) {
                     api.getLeads({}, function (result) {
-                        var leads = result.Data;
+                        var leads = result.Data.leads;
                         api.getRealplusCustomerCounts({ forcerefresh: true }, function (rpresult) {
                             rpresult.forEach(function (ele, ind) {
                                 for (var i = 0; i < leads.length; i++) {

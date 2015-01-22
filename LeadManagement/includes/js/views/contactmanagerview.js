@@ -41,7 +41,8 @@
 
             //UIManager.loadModal('modal-contactgroup', { "title": "Edit Groups" });
             this.initGroups();
-
+            
+            var contactProperties = [];
             var oTable = this.$("#myContacts table").DataTable({
                 "autoWidth": false,
                 "language": {
@@ -51,7 +52,7 @@
                 "pagingType": "full_numbers",
                 "dom": "<\"table-header\"l>t<\"table-footer\"ip>",
                 "ajax": function (data, callback) {
-                    api.getContacts({ }, function (result) {
+                    api.getContacts({}, function (result) {
                         if (result.Status) {
                             var tags = $.grep(result.Data.tags, function (s) { return $.trim(s).length != 0; });
                             tags.unshift(""); //one empty tag to make sure we have initial value
@@ -78,6 +79,7 @@
                     { "className": "center", "targets": [6] }
                 ],
                 "rowCallback": function (nRow, aData) {
+                    
                     loadRowData(nRow, aData);
                 },
                 "footerCallback": function (thead, data, start, end, display) {
@@ -248,7 +250,7 @@
                 "pagingType": "full_numbers",
                 "dom": "<\"table-header\">t<\"table-footer\"ip>",
                 "ajax": function (data, callback) {
-                    api.getContacts({ }, function (result) {
+                    api.getContacts({}, function (result) {
                         if (result.Status) {
                             callback({ "data": result.Data.contacts });
                         }
