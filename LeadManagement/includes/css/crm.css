@@ -2419,6 +2419,7 @@
 .cke_dialog_ui_html .media-selection .selection-info {
   margin-right: 10px;
 }
+
 /* line 1148, ../sass/crm.scss */
 .cke_dialog_ui_html .media-selection .count {
   display: block;
@@ -2482,6 +2483,14 @@
   height: 680px;
   overflow-y: auto;
   background-color: #f3f3f3;
+}
+.cke_dialog_ui_html .media-detail button {
+    color: white;
+    float: right;
+    padding-left: 20px;
+    padding-right: 20px;
+    padding-top: 5px;
+    padding-bottom: 5px;
 }
 /* line 1173, ../sass/crm.scss */
 .cke_dialog_ui_html .media-detail > div {

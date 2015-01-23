@@ -46,7 +46,7 @@ CKEDITOR.dialog.add('mediaDialog', function (editor) {
 				    {
 				        type: 'html',
 				        id: 'library',
-				        html: '<div><div class="media-library clearfix"><div class="media-lib"><i class="icon-spinner icon-spin"></i></div><div class="media-detail"><div><h3>Media Details</h3><div class="attachment-info clearfix"></div><form class="attachment-setting clearfix"><label><span>Title</span><input type="text" name="title"></label><label><span>Alt Text</span><input type="text" name="alt"></label><label><span>Width</span><input type="text" name="width"></label><label><span>Height</span><input type="text" name="height"></label></form></div></div></div><div class="media-selection empty clearfix"><div class="selection-info"><span class="count">0 selected</span><a class="clear-selection">Clear</a></div><div class="selection-view"><ul class="selections clearfix"></ul></div></div></div>',
+				        html: '<div><div class="media-library clearfix"><div class="media-lib"><i class="icon-spinner icon-spin"></i></div><div class="media-detail"><div><h3>Media Details</h3><div class="attachment-info clearfix"></div><form class="attachment-setting clearfix"><label><span>Title</span><input type="text" name="title"></label><label><span>Alt Text</span><input type="text" name="alt"></label><label><span>Width</span><input type="text" name="width"></label><label><span>Height</span><input type="text" name="height"></label><label><input type="hidden" name="idfile"><button type="button" class="btn btn-red btn-delete-file">Delete</button></label></form></div></div></div><div class="media-selection empty clearfix"><div class="selection-info"><span class="count">0 selected</span><a class="clear-selection">Clear</a></div><div class="selection-view"><ul class="selections clearfix"></ul></div></div></div>',
 				        setup: function () {
 				            var element = this;
 
@@ -55,6 +55,7 @@ CKEDITOR.dialog.add('mediaDialog', function (editor) {
 				                    var imgArr = '<div><ul class="attachments clearfix">';
 
 				                    result.forEach(function (ele, ind) {
+				                        console.log(ele);
 				                        imgArr += '<li class="attachment"><div class="attachment-preview"><div class="thumbnail"><div class="centered"><img src="' + ele.Url + '" data-date="' + ele.DateCreated + '" data-name="' + ele.FileName + '" data-id="' + ele.IdFile + '"></div></div><a class="check" title="Deselect"><i class="icon-ok"></i></a></div></li>';
 				                    });
 				                    imgArr += '</ul></div>';
@@ -83,6 +84,24 @@ CKEDITOR.dialog.add('mediaDialog', function (editor) {
             dialog.uploaded = false;
             dialog.setupContent();
 
+            $dom.on("click", ".btn-delete-file", function (e) {
+                console.log($dom.find("input[name=idfile]").val());
+                require(["api"], function (api) {
+                    var id = $dom.find("input[name=idfile]").val();
+                    api.deleteFile({ "IdFile": id }, function (result) {
+                        if (result.Status) {
+                            dialog.setupContent();
+                            $dom.find(".selection-info").find(".count").html("0 selected");
+                            $dom.find(".selections").empty();
+                            $dom.find(".media-selection").addClass("empty");
+                            $dom.find(".attachment-info").empty();
+                            $dom.find(".media-detail > div").hide();
+                            //$(dom).find(".attachments .attachment:last").trigger("click");
+                        }
+                    });
+                });
+                e.preventDefault();
+            });
             $dom.on("click", ".btn-upload", function (e) {
                 $dom.find("input[type=file]").trigger("click");
                 e.preventDefault(); // prevent navigation to "#"
@@ -117,10 +136,12 @@ CKEDITOR.dialog.add('mediaDialog', function (editor) {
                 var url = $(this).find("img").attr("src");
                 var date = $(this).find("img").data("date");
                 var name = $(this).find("img").data("name");
+                var idfile = $(this).find("img").data("id");
                 var element = '<div class="thumbnail"><img src="' + url + '"></div><div class="details"><div class="filename">' + name + '</div><div class="uploaded">' + date + '</div></div>';
                 $dom.find(".attachment-info").html(element);
                 $dom.find(".media-detail").find("form").find("input").val("");
                 $dom.find(".media-detail").find("form").find("input[name=title]").val(name);
+                $dom.find(".media-detail").find("form").find("input[name=idfile]").val(idfile);
                 $dom.find(".media-detail > div").show();
             });
 
