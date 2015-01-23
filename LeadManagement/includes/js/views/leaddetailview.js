@@ -283,6 +283,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
                     return item.Type != ActivityTypeEnum.STATUSCHANGED;
                 });
                 result.ContactsCount = result.ChildContacts.length;
+
                 result.ChildContacts = result.ChildContacts.map(function (ele) {
                     if (ele.Phone) {
                         if (regexPhoneUsa.test(ele.Phone)) {
@@ -294,13 +295,17 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
                         try {
                             ele.ExtraInfo = JSON.parse(ele.ExtraInfo);
                             for (var i = 0; i < ele.ExtraInfo.length; i++) {
-
-                                if (ele.ExtraInfo[i].othername.toLowerCase() == "title") {
-                                    ele.Title = ele.ExtraInfo[i].othervalue;
+                                var othername = ele.ExtraInfo[i].othername;
+                                if (othername) {
+                                    if (othername.toLowerCase() == "title") {
+                                        ele.Title = ele.ExtraInfo[i].othervalue;
+                                    }
                                 }
+
 
                             }
                         } catch (err) {
+                            
                             //console.log(err);
                         }
                     }
