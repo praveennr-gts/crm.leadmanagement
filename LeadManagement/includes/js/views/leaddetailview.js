@@ -320,12 +320,6 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
                                     if (comments.length > 1) {
                                         var rendered = '';
                                         comments.forEach(function (v, i, arr) {
-                                            // Disabled by Brian due to client special note format. We might consider changing this to HTML
-                                            /*
-                                            v = v.split(":");
-                                            if (i == (arr.length - 1)) rendered += ($.trim(v[0]) + ":<span class='space'>" + $.trim(v[1]) + "</span>");
-                                            else rendered += ($.trim(v[0]) + ":<span class='space'>" + $.trim(v[1]) + "</span><br />");
-                                            */
                                             rendered += ("<span class='space'>" + v + "</span><br/>");
                                         });
                                         return rendered;
