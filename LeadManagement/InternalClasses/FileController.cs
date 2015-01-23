@@ -89,7 +89,7 @@ namespace Gabriels.CRM.LeadManagement
             return files;
 
         }
-        public static List<UploadedFile> GetFiles(int IdFileType, int IdAccount, int IdAccountGroup)
+        public static List<UploadedFile> GetFiles(int IdFileType, int IdAccount, int IdAccountGroup, string IdAgent = null)
         {
             // either one parameter is null - if you pass idlisting the files would be retrieved for idlisting
             // if you pass idlead the files for lead will be retrieved
@@ -100,6 +100,7 @@ namespace Gabriels.CRM.LeadManagement
                                                    new SqlParameter("@IdFileType", IdFileType),
                                                    new SqlParameter("@IdAccount", IdAccount),
                                                    new SqlParameter("@IdAccountGroup", IdAccountGroup),
+                                                   new SqlParameter("@IdAgent", IdAgent), 
                                                 };
 
             try
