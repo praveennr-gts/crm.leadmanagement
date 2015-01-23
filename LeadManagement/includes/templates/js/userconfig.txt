@@ -4,7 +4,9 @@
         'isMobile': false,
         'tplBaseUrl': '/includes/templates/',
         'allowChildContactsPerAccount': false,
-        'enableGTS' : false        
+		'enableGTS' : false,
+		'enableDeal':true,
+		'enableReporting':true
     };
     
 	

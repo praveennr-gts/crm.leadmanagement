@@ -178,6 +178,7 @@
                 <span>Documents</span>
             </a>
         </li>
+		{{#enableReporting}}
         <li>
             <span class="glow"></span>
             <a data-ref="reportmanager">
@@ -185,7 +186,8 @@
                 <span>Reports</span>
             </a>
         </li>
-		{{^enableGTS}}
+		{{/enableReporting}}
+		{{#enableDeal}}
         <li>
             <span class="glow"></span>
             <a data-ref="dealmanager">
@@ -193,7 +195,7 @@
                 <span>Deals</span>
             </a>
         </li>
-		{{/enableGTS}}
+		{{/enableDeal}}
     </ul>
 </div>
 

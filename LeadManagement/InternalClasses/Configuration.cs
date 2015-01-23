@@ -30,7 +30,9 @@ namespace Gabriels.CRM.LeadManagement
                     enableGTS = false,
                     enableDripMarketing = false, 
                     enableSingleAccount = false,
-                    enablePocketListing = false
+                    enablePocketListing = false,
+                    enableReporting = true,
+                    enableDeal = true
                 };
         #endregion
 
@@ -38,15 +40,19 @@ namespace Gabriels.CRM.LeadManagement
         public Configuration(string Configuration = null)
         {
             //validate the string? 
+
             JSONConfiguration = (string.IsNullOrEmpty(Configuration)
                                      ? LeadManagementHelper.Serialize(_defaultConfiguration)
                                      : Configuration);
-
+            
             Dictionary<string, object> temp = (Dictionary<string, object>)LeadManagementHelper.Deserialize(JSONConfiguration, typeof(Dictionary<string, object>));
             foreach (string key in temp.Keys)
             {
                 _options.Add(key.ToLower(), temp[key]);
             }
+
+            
+
         }
         #endregion
 
