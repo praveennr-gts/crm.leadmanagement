@@ -1171,6 +1171,7 @@ $status-colors : (1: #E8EEF1, 2: #C6DBEF, 3: #9ECAE1, 4: #6BAED6, 5: #5198CB, 6:
     .media-detail { 
         float: left; width: 28%; height: 680px; overflow-y: auto; background-color: #f3f3f3; 
         > div { padding: 20px 15px; display: none; }
+        .btn-delete-file {color: white;float: right;padding: 5px 20px; margin-top: 5px;}        
         h3 { font-weight: 700; text-transform: uppercase; color: #666; margin: 8px 0 8px; font-size: 13px; }
         .attachment-info { 
             overflow: hidden; margin-bottom: 16px; padding-bottom: 11px; border-bottom: 1px solid #ddd; color: #666; 
