@@ -214,14 +214,15 @@
 					    </section>
 						</div>
 					
-					<!--<iframe name="upload_target" src="about:blank" style="display:none; height:0px; width:0px; "></iframe>-->
+					<iframe name="upload_target" src="about:blank" style="display:none; height:0px; width:0px; "></iframe>
 					<div class="form-group">
 						<div class="drag-drop group">
 							<div class="dotted js-dotted">
 								<span class="dotted-text">Drag an drop image here or click to add</span>
 								<div class="plus">+</div>
 							</div>
-							<input class="js-select-image" type="file" accept="image/jpeg, image/gif, image/png, image/bmp" style="display:none"/>
+							<input class="js-select-image" name="file" type="file" accept="image/jpeg, image/gif, image/png, image/bmp" style="display:none"/>
+							<input type="hidden" name="IdFileType" value="1000"/>
 						</div>
 						<div class="drag-drop__description">JPG, GIF, BMP or PNG image</div>
 					</div>

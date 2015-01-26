@@ -17,7 +17,7 @@
 
         events: {
             "click .submit": "processListing",
-            "change .uploader": "uploadListingMedia"
+            "change .js-select-image": "uploadListingMedia"
         },
 
         render: function (options) {
@@ -31,17 +31,10 @@
             return this;
         },
         uploadListingMedia: function (e) {
-            var types = ['image/jpeg', 'image/jpg', 'image/gif', 'image/png', 'image/bmp'];
-            $.each(e.target.files, function (key, value) {
-                if ($.inArray(value.type, types) == -1) {
-                    $(".error").html("* Only image/jpeg, image/jpg, image/gif, image/bmp files are allowed").show();
-                    $("input[type = 'file']").val("");
-                    $.uniform.update();
-                } else {
-                    //send form data to utility
-                    $(".error").hide();
-                    $("#frmListing").submit();
-                }
+            console.log(e.target.files.length);
+            $.each(e.target.files, function () {
+                $(".error").hide();
+                $("#frmListing").submit();
             });
 
         },
@@ -58,8 +51,8 @@
                 params = $.extend({}, formData, { "Photos": api.getViewCache("photos").length ? api.getViewCache("photos").join('^') : "" });
                 params = { listinginfo: JSON.stringify(params) };
                 console.log(params);
-                
-                if(api.getViewCache("action")=="Add") {
+
+                if (api.getViewCache("action") == "Add") {
                     api.addPocketListing(params, function (data) {
                         if (data.Status) {
                             api.setViewCache("idListing", data.Data);
@@ -72,7 +65,7 @@
                         }
                     });
                 } else if (api.getViewCache("action") == "Update") {
-                    params = $.extend({}, params, {IdListing: api.getViewCache("idListing")})
+                    params = $.extend({}, params, { IdListing: api.getViewCache("idListing") });
                     api.updatePocketListing(params, function (data) {
                         if (data.Status) {
                             Growl.success({ title: "Edit Pocket Listing", text: "Success Editing Pocket Listing" });
@@ -101,7 +94,7 @@
             var showListingPhotos = $.proxy(this.showListingPhotos, this);
             var generateImage = $.proxy(this.generateImage, this);
             api.getPocketListing({ "idlisting": api.getViewCache("idListing"), type: ListingTypeEnum.POCKET }, function (data) {
-                
+
                 var filtercontext = {};
                 for (var key in data.Filters) {
                     if (data.Filters.hasOwnProperty(key)) {
@@ -109,12 +102,13 @@
                     }
                 }
                 var templateData = $.extend({}, options, { title: title, ServiceUrl: data.ServiceUrl }, filtercontext);
+                api.setViewCache("ServiceUrl", data.ServiceUrl);
                 console.log(templateData);
 
                 $el.html(UIManager.getTemplate({ template: "pocketlistingdetail", data: templateData }));
                 UIManager.formatView(self);
                 $("#frmListing").deserializeJSON(data.Listing);
-                api.setViewCache("photos", data.Listing && data.Listing.Photos? data.Listing.Photos.split('^'):[]);
+                api.setViewCache("photos", data.Listing && data.Listing.Photos ? data.Listing.Photos.split('^') : []);
                 showListingPhotos();
                 $.uniform.update();
                 $(self).find(".btn-group .btn.active").removeClass("active");
@@ -136,37 +130,49 @@
                     }
                 });
 
-                //drag & drop    
+                //remove and drag & drop   
+                $(".drag-drop").on("click", ".js-remove-photo", function (e) {
+                    //if data("url") is defined this file was uploaded and saved - lets remove it from final photos data arrray...
+                   if ($(e.currentTarget).data("url")) {
+                        var temp = $.grep(api.getViewCache("photos"), function (ele) {
+                            return ele != $(e.currentTarget).data("url");
+                        });
+                        api.setViewCache("photos", temp);
+                    }
+                    $(e.currentTarget).parent().remove();
+                    
+                    //console.log(api.getViewCache("photos"));
+                });
                 var imageDropZone = $(".js-dotted"),
                     selectImage = $(".js-select-image");
 
-                imageDropZone.on('drop dragdrop',function(){
+                imageDropZone.on('drop dragdrop', function () {
                     imageDropZone.removeClass("is-hovered");
                     event.preventDefault();
                     var file = event.dataTransfer.files[0];
                     generateImage(event, file);
                 });
 
-                imageDropZone.on('dragleave',function(){
+                imageDropZone.on('dragleave', function () {
                     imageDropZone.removeClass("is-hovered");
                 });
 
-                imageDropZone.on('dragover',function(event){
+                imageDropZone.on('dragover', function (event) {
                     imageDropZone.addClass("is-hovered");
                     event.preventDefault();
                 });
 
-                imageDropZone.on('ondragend',function(event){
+                imageDropZone.on('ondragend', function (event) {
                     event.preventDefault();
                 });
 
-                imageDropZone.on('click',function(event){
+                imageDropZone.on('click', function (event) {
                     event.preventDefault();
                     selectImage.trigger('click');
                 });
 
                 //browse and select image
-                selectImage.on('change',function(){
+                selectImage.on('change', function () {
                     var file = this.files[0];
                     generateImage(this, file);
                 });
@@ -194,38 +200,26 @@
                 }
 
             });
-            var appendListingPhoto = $.proxy(this.appendListingPhoto, this);
             $("body").on("refresh.publicUpload", function (e, data) {
                 console.log(data);
                 console.log(data.message.url);
                 console.log(api.getViewCache("photos"));
-                appendListingPhoto(data.message.url);
                 api.getViewCache("photos").push(data.message.url);
             });
 
         },
-
-        generateImage: function(val, file) {
+        generateImage: function (val, file) {
             var reader = new FileReader();
-            reader.onload = function(val) {
-                console.log(val.target);
+            reader.onload = function (val) {
+                //console.log(val.target);
                 $(".js-dotted").after('<div class="image">' + '<a class="remove js-remove-photo"></a>' + '<img src="' + val.target.result + '"/>' + '</div>');
-                $.each($(".js-remove-photo"), function(){
-                    $(this).on('click', function(){
-                        $(this).parent().remove();
-                    })
-                });
             };
             console.log(file);
             reader.readAsDataURL(file);
-
             return false;
         },
-
         appendListingPhoto: function (url) {
-            var oPhoto = $.parseHTML('<div class="col-md-4"><img src="' + url + '" style="width:100%; height:auto;" alt="' + url + '"/></div>');
-            console.log(oPhoto);
-            $("#listingPhotos").append(oPhoto);
+            $(".js-dotted").after('<div class="image">' + '<a class="remove js-remove-photo" data-url="'+url+'"></a>' + '<img src="' + url + '"/>' + '</div>');
         },
         showListingPhotos: function () {
             var appendListingPhoto = $.proxy(this.appendListingPhoto, this);
