@@ -1343,3 +1343,77 @@ div[data-toggle=crm-buttons] {
         }
     }
 }
+
+.drag-drop { 
+    > div { 
+        float:left;
+        margin:4px;
+        width:100px;
+        height:100px;
+    }
+    background-color:#FFF;
+    padding:4px;
+    margin:0 0 5px 0;
+    @include border-radius(2px); 
+    
+    .dotted { 
+        border:2px dashed #CCC;
+        text-align:center;
+        cursor:pointer; 
+        &.is-hovered {
+        border-color: #999;
+        }
+    }
+    
+    .dotted-text { 
+      margin:10px 0 5px;
+      display: inline-block; 
+    }
+    
+    .plus { 
+      display:block;
+      font-weight:bold;
+      font-size:18px;
+    }
+
+    .image {
+        background-color:#EEE;
+        position: relative; 
+        line-height: 100px;
+        text-align: center;
+        img {
+        max-width:100px;
+        max-height:100px;
+        }
+    }
+
+    .remove {
+        background: url("../images/clear.png") center center no-repeat;
+        display: block;
+        width: 13px;
+        height: 13px;
+        position: absolute;
+        opacity: 0.6; 
+        right: 2px;
+        top: 2px;
+        &:hover {
+            opacity: 1; 
+        }
+    }
+}
+
+.drag-drop__description{
+    padding: 0px 10px;
+    display: inline-block;
+}
+
+.group{
+    &:after{
+    clear:both;
+    content:"";
+    display: block;
+    font-size: 0;
+    height: 0;
+    visibility: hidden; 
+    }
+}
