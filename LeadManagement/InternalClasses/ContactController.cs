@@ -381,7 +381,35 @@ namespace Gabriels.CRM.LeadManagement
 
             return childContacts;
         }
+        public static List<string> GetPredefinedTagValues(int IdAccount, int IdAccountGroup)
+        {
+            SqlParameter[] parameters = new SqlParameter[]
+                                        {
+                                            new SqlParameter("@IdAccount", IdAccount),
+                                            new SqlParameter( "@IdAccountGroup", IdAccountGroup)
+                                        };
+            try
+            {
+                DataSet tags = DbHelperSQL.RunProcedure("usp_CRM_GetPredefinedTags", parameters, "Tags");
+                if (tags.Tables.Count > 0)
+                {
+                    DataRowCollection rows = tags.Tables[0].Rows;
+                    //the id is unique identifier we should have one contact
+                    if (rows.Count > 0)
+                    {
+                        DataRow record = rows[0];
+                        
+                        return Convert.ToString(Convert.ToString(record["PredefinedTags"])).Split(new Char [] {','}, StringSplitOptions.RemoveEmptyEntries).ToList() ;
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("CRM GetPredefinedTagValues {0}", IdAccount), ex));
+            }
+            return new List<string>();
 
+        }
 
         public static List<Contact> GetShowingAgents(int IdAccount, int IdAccountGroup)
         {

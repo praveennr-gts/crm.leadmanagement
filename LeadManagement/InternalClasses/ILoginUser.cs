@@ -42,6 +42,8 @@ namespace Gabriels.CRM.LeadManagement
         List<EventTemplateAssociation> GetEventTemplateAssociations();
         List<Dictionary<string, object>> GetContactsContext(string IdContacts, bool IncludeChildrenContactsOnly = false);
         Contact GetContact(int IdContact);
+
+        List<string> GetPredefinedTagValues();
         List<KeyValuePair<int, string>> GetContactGroups();
         List<DripMarketingWorkflow> GetDripMarketingWorkflows();
         List<ListingSearchCampaign> GetListingSearches();
@@ -59,6 +61,7 @@ namespace Gabriels.CRM.LeadManagement
         Listing GetPocketListing(int IdListing);
         List<Deal> GetDeals();
         Deal GetDeal(int IdDeal);
+
 
         List<LatestLeadMessage> GetLatestLeadMessage(int RecordCount);
 

@@ -583,6 +583,12 @@ namespace Gabriels.CRM.LeadManagement
         {
             return ContactController.GetContact(IdContact, Token);
         }
+
+        public List<string> GetPredefinedTagValues()
+        {
+            return ContactController.GetPredefinedTagValues(this.IdAccount, this.IdAccountGroup);
+        }
+
         public List<KeyValuePair<int, string>> GetContactGroups()
             {
                 return ContactController.GetContactGroups(this.UserType, this.IdUser, this.IdAccount, this.IdAccountGroup);

@@ -114,6 +114,7 @@ namespace LeadManagement.Includes.ajax{
                                     LeadManagementHelper.AgentLookupById(myagents, contact.IdAgent);
 
                             contact.AgentName = agentInfo.AgentName;
+                            contact.PredefinedTagValues = curLoginUser.GetPredefinedTagValues().ToArray();
                             returnValue = LeadManagementHelper.Serialize(contact);
                             break;
                         }
