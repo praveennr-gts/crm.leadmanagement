@@ -55,7 +55,8 @@
                 "Email": contact.Email,
                 "Phone": contact.Phone,
                 "IdContactGroup": contact.IdContactGroup,
-                "IdEmailPreference": contact.IdEmailPreference
+                "IdEmailPreference": contact.IdEmailPreference,
+                "PredefinedTagValues": ['Southern','USA','Home','Sales','None']
             };
             modalLoad(modalOptions, modalCallback, extraInfo);
 

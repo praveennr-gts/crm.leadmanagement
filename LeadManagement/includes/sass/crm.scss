@@ -1408,6 +1408,36 @@ div[data-toggle=crm-buttons] {
     display: inline-block;
 }
 
+.predefined-tags { 
+    background-color:#eeeeee;
+    padding: 3px;
+    position:relative;
+    border: 1px solid #ddd;
+    border-top: none;
+    .tag {
+        border: 1px solid #d2d2d2;
+        float: left;
+        font-size: 11px;
+        line-height: 23px;
+        margin: 1px;
+        padding: 0 8px; 
+        background: #f2f2f2;
+        background-size: 100%;
+        width:auto;
+        @include background-image(linear-gradient(top, #fcfcfc, #f2f2f2));
+        @include border-radius(3px); 
+    }
+    .arrow{
+        height: 0;
+        border-left: 8px solid transparent;
+        border-right: 8px solid transparent;
+        border-bottom: 8px solid #eeeeee;
+        position:absolute;
+        left:10px; 
+        top:-8px; 
+    }
+}
+
 .group{
     &:after{
     clear:both;

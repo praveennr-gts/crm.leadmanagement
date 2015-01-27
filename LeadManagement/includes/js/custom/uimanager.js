@@ -333,6 +333,19 @@
             }
         });
 
+        //create predefined tags
+        if (typeof defaults.PredefinedTagValues != 'undefined' && $(".js-predefined-tags").length == 0){
+            if (defaults.PredefinedTagValues.length > 0){
+                var element = '';
+                for (i=0; i<defaults.PredefinedTagValues.length; i++){
+                    element += '<input type="button" class="tag js-add-tag" value="'+ defaults.PredefinedTagValues[i]+'"/>';
+                };
+                var predefinedTagsHtml = '<div class="predefined-tags js-predefined-tags group">' +
+                '<a class="arrow"></a>' + element + '</div>';
+                $(predefinedTagsHtml).insertAfter(".tagsinput");
+            }; 
+        };
+
         if (defaults) {
             modal.deserializeJSON(defaults);
             //hide validation on the form

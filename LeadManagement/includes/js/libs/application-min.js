@@ -29321,7 +29321,7 @@ Za(E,1);Z||(n.afterShow||xb)();F--}}function S(k){if(j()){F++;pa();o===ma&&u();v
 
             if (settings.interactive) {
                 markup = markup + '<input id="'+id+'_tag" value="" data-default="'+settings.defaultText+'" />';
-            }
+            };
 
             markup = markup + '</div><div class="tags_clear"></div></div>';
 
@@ -29399,6 +29399,15 @@ Za(E,1);Z||(n.afterShow||xb)();F--}}function S(k){if(j()){F++;pa();o===ma&&u();v
 
                     }
                 });
+
+                // if user clicks a predefined tag
+                $(document).on('click', '.js-add-tag', function() {
+				    if ($(".tagsinput .not_valid")){
+                		$(".tagsinput .not_valid").removeAttr("class");
+                	};
+                	$("input.tagsInput").addTag($(this).val(),{focus:true,unique:(settings.unique)});
+				});
+
                 //Delete last tag on backspace
                 data.removeWithBackspace && $(data.fake_input).bind('keydown', function(event)
                 {
