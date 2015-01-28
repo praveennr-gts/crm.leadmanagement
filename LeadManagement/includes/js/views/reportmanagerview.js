@@ -28,10 +28,10 @@
         renderBrowser: function (options) {
             var $el = this.$el;
 
-            api.getReports({}, function (reports) {
-                api.setViewCache("reports", reports);
+            api.getReports({}, function (result) {
+                api.setViewCache("reports", result.Data);
 
-                var data = $.extend({}, options, { reports: reports });
+                var data = $.extend({}, options, { reports: result.Data });
                 $el.html(UIManager.getTemplate({ template: "reportmanager", data: data }));
 
             });

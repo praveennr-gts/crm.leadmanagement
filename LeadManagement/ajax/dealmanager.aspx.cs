@@ -19,6 +19,7 @@ namespace LeadManagement.ajax
             {
                 case PageAction.ViewAll:
                     {
+                        //TODO: refactor to return ProcessActionResult
                         List<Deal> deals = curLoginUser.GetDeals();
                         //populate the names
                         foreach(Deal d in deals)
@@ -52,6 +53,7 @@ namespace LeadManagement.ajax
                     }
                 case PageAction.Detail:
                 {
+                    //TODO: refactor to return ProcessActionResult
                     Deal d = curLoginUser.GetDeal(ActionParameters.GetInt("idDeal"));
                     if(d!=null)
                     {

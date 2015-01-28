@@ -12,28 +12,31 @@ namespace LeadManagement.Includes.ajax
         {
             String returnValue = "";
             bool sendNotification = false;
-         
+            ProcessActionResult result;
             switch (Action)
             {
                 #region ViewAll
-                case PageAction.ViewAll:
+                case PageAction.ViewAll://TODO: refactor to return ProcessActionResult
                 { 
                     List<ReportConfig> reports = curLoginUser.GetReports();
-                    returnValue = LeadManagementHelper.Serialize(reports);
+                    result = new ProcessActionResult{Status=true, Data = reports};
+                    returnValue = LeadManagementHelper.Serialize(result);
                     break;
 
                 }
                 #endregion
                
                 #region Detail
-                case PageAction.Detail:
+                case PageAction.Detail://TODO: refactor to return ProcessActionResult
                     {
                         ReportConfig reportData = curLoginUser.GetReportConfigById(ActionParameters.GetInt("IdReport"));
-                        returnValue = LeadManagementHelper.Serialize(reportData);
+                        result = new ProcessActionResult { Status = true, Data = new { report = reportData } };
+                        returnValue = LeadManagementHelper.Serialize(result);
                         break;
                     }
                 #endregion
-                    #region RunReport
+
+                #region RunReport
                 case PageAction.RunReport:
                     {
                         ProcessActionResult actionResult = curLoginUser.ProcessAction(Action, ActionParameters);

@@ -211,6 +211,12 @@ namespace Gabriels.CRM.LeadManagement
          
         protected   List<AgentInfo> GetAgentsByBrokerEndecaId(string BrokerEndecaId)
         {
+            //TODO: use the procedure not endeca..
+            //usp_CRM_GetAgents
+            // @IdAgent VARCHAR(50) = NULL,
+            // @IdAccount INT,
+            // @IdAccountGroup INT
+
             List<AgentInfo> agents = new List<AgentInfo>();
             if (this.Exists())
             {

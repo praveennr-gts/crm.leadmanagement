@@ -19,21 +19,22 @@ define(['config'], function (config) {
     api.getViewCache = function (key) {
         return cache[key];
     };
-    //drip marketing campaign and  workflows
+    //drip marketing campaign and  workflows 
     api.addDripMarketingCampaign = function(formData, callback) {
         var params = $.extend({ }, formData);
         apiRequest("/ajax/campaigns.aspx", "AddDripMarketingCampaign", params, callback);
     };
-    api.getWorkflows = function(formData, callback) {
+    api.getWorkflows = function(formData, callback) { //TODO: refactor to return ProcessActionResult
         var params = $.extend({ }, formData);
         apiRequest("/ajax/campaigns.aspx", "GetWorkflows", params, callback);
     };
-    //pocketListings
+    //pocketListings 
     api.addPocketListing = function(formData, callback) {
         var params = $.extend({ }, formData);
         apiRequest("/ajax/listings.aspx", "AddPocketListing", params, callback);
     };
-    api.updatePocketListing = function(formData, callback) {
+    
+    api.updatePocketListing = function(formData, callback) { 
         var params = $.extend({ }, formData);
         apiRequest("/ajax/listings.aspx", "UpdatePocketListing", params, callback);
     };
@@ -47,12 +48,13 @@ define(['config'], function (config) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/dealmanager.aspx", "UpdateDeal", params, callback);
     };
-    api.getDeals = function (formData, callback) {
+    
+    api.getDeals = function (formData, callback) {//TODO: refactor to return ProcessActionResult
 
         var params = $.extend({}, formData);
         apiRequest("/ajax/dealmanager.aspx", "ViewAll", params, callback);
     };
-    api.getDeal = function (formData, callback) {
+    api.getDeal = function (formData, callback) { //TODO: refactor to return ProcessActionResult
         var params = $.extend({}, formData);
         var refresh = (typeof params.forcerefresh === "undefined") ? false : params.forcerefresh;
         if (api.getViewCache("dealLookup") && !refresh) {
@@ -72,7 +74,7 @@ define(['config'], function (config) {
     //end deals --------------------------------------
 
     //reports
-    api.getReports = function (formData, callback) {
+    api.getReports = function (formData, callback) { //TODO: refactor to return ProcessActionResult
         var params = $.extend({}, formData);
         apiRequest("/ajax/reports.aspx", "ViewAll", params, callback);
     };
@@ -81,6 +83,7 @@ define(['config'], function (config) {
         apiRequest("/ajax/reports.aspx", "RunReport", params, callback);
     };
     //end reports
+    
     //listing details showings and instructions
     api.getInstructions = function (formData, callback) {
         console.log("in get instructions");

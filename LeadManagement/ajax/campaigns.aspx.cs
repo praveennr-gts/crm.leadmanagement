@@ -28,6 +28,7 @@ namespace LeadManagement.Includes.ajax
             {
                 case PageAction.ViewAll:
                     {
+                        //TODO:refactor to return ProcessActionResult
                         if(type == CampaignType.ListingSearch)
                         {
                             List<ListingSearchCampaign> searches = curLoginUser.GetListingSearches();
@@ -49,6 +50,7 @@ namespace LeadManagement.Includes.ajax
                     }
                 case PageAction.GetWorkflows:
                     {
+                         //TODO:refactor to return ProcessActionResult
                          List<DripMarketingWorkflow> workflows = curLoginUser.GetDripMarketingWorkflows();
                          returnValue = LeadManagementHelper.Serialize(workflows);
                          break;
@@ -57,6 +59,7 @@ namespace LeadManagement.Includes.ajax
                     {
                         //Campaign campaign = curLoginUser.GetCampaign(ActionParameters.GetInt("idcampaign"));
                         //check for type 
+                        //TODO:refactor to return ProcessActionResult
                         ListingSearchCampaign lSearch = curLoginUser.GetListingSearch(ActionParameters.GetInt("idcampaign"));
                         if (lSearch != null)
                         {
@@ -76,7 +79,7 @@ namespace LeadManagement.Includes.ajax
                         returnValue = LeadManagementHelper.Serialize(actionResult);
                         break;
                     }
-                case PageAction.GetCampaignEmails:
+                case PageAction.GetCampaignEmails: //TODO:refactor to return ProcessActionResult
                     {
                         int id = ActionParameters.GetInt("idcampaign");
                         ListingSearchCampaign campaign = curLoginUser.GetListingSearch(ActionParameters.GetInt("idcampaign"));
