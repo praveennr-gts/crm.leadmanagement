@@ -16,10 +16,10 @@ namespace LeadManagement.Includes.ajax
             switch (Action)
             {
                 #region ViewAll
-                case PageAction.ViewAll://TODO: refactor to return ProcessActionResult
+                case PageAction.ViewAll:
                 { 
                     List<ReportConfig> reports = curLoginUser.GetReports();
-                    result = new ProcessActionResult{Status=true, Data = new {report=reports}};
+                    result = new ProcessActionResult{Status=true, Data = new {reports=reports}};
                     returnValue = LeadManagementHelper.Serialize(result);
                     break;
 
@@ -27,7 +27,7 @@ namespace LeadManagement.Includes.ajax
                 #endregion
                
                 #region Detail
-                case PageAction.Detail://TODO: refactor to return ProcessActionResult
+                case PageAction.Detail:
                     {
                         ReportConfig reportData = curLoginUser.GetReportConfigById(ActionParameters.GetInt("IdReport"));
                         result = new ProcessActionResult { Status = true, Data = new { report = reportData } };

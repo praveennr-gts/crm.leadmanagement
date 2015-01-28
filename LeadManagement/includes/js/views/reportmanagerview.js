@@ -99,15 +99,15 @@
             var data = $.extend({}, { IdReport: api.getViewCache("IdReport") }, $("#reportConfig > form").serializeObject());
             console.log(data);
             api.runReport(data, function (result) {
-                if (result.Data == null) {
+                if (result.Data == null || result.Data.reportData == null) {
                     $("#reportData").html(result.Message);
                     $("#reportConfig").find('.icon-spin').remove();
                     if ($(".btn-print").is(":visible")) $(".btn-print").hide();
                 } else {
                     var data = {};
-                    var datarows = result.Data.DataRows;
-                    var datacolumns = result.Data.Columns;
-                    data.columns = result.Data.Columns.map(function (ele) {
+                    var datarows = result.Data.reportData.DataRows;
+                    var datacolumns = result.Data.reportData.Columns;
+                    data.columns = result.Data.reportData.Columns.map(function (ele) {
                         return { "column": ele };
                     });
                     //console.log(data);
