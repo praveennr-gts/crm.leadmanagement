@@ -120,6 +120,7 @@ namespace Gabriels.CRM.LeadManagement
         {
             try
             {
+                //TODO: refactor DB Permissions
                 SqlDataReader reader = DbHelperSQL.ExecuteReader(String.Format("SELECT dbo.udf_CRM_GetEnvironmentVariable('{0}') AS Result",
                                                          VariableName));
 

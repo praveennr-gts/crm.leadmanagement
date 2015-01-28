@@ -20,6 +20,7 @@ namespace Gabriels.CRM.LeadCore.Utilities
             return Regex.IsMatch(Param, @"^[a-zA-Z\d'.@,]*$");
 
         }
+        //TODO: refactor DB Permissions
         public static bool ColumnExists(string TableName, string ColumnName)
         {
             string sql = "select count(1) from syscolumns where [id]=object_id('" + TableName + "') and [name]='" + ColumnName + "'";

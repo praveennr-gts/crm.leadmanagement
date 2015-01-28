@@ -115,6 +115,7 @@ namespace Gabriels.CRM.LeadManagement
             string email = ActionParameters.GetString("email").Trim().ToLower();
             //try to find user - reset his password to a new one and email the same password to user
             //IF WE CANNOT FIND USER - error
+            //TODO: refactoring db permissions
             if (!DbHelperSQL.Exists(String.Format("SELECT COUNT(*) as RESULT FROM dbo.AppUser WHERE Email = '{0}'", email)))
                 return new KeyValuePair<bool, string>(false, "The account with the provided email does not exists. Please try again. ");
 

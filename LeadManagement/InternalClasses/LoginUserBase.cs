@@ -14,7 +14,9 @@ namespace Gabriels.CRM.LeadManagement
     public class LoginUserBase : ILoginUser
     {
         #region Fields And Properties
+
         protected Dictionary<string, string> _EneRecord { get; set; }
+
         public bool Exists()
         {
             return _EneRecord.Count > 0;
@@ -24,12 +26,14 @@ namespace Gabriels.CRM.LeadManagement
         private List<AgentInfo> _BrokerAgents { get; set; }
 
         private Configuration _Configuration = new Configuration();
+
         public Configuration Configuration
         {
             get { return _Configuration; }
         }
 
         private bool _googleSyncEnabled = false;
+
         public bool GoogleSyncEnabled
         {
             get { return _googleSyncEnabled; }
@@ -40,73 +44,98 @@ namespace Gabriels.CRM.LeadManagement
         {
             get { return _Agents ?? (_Agents = GetAgents()); }
         }
+
         public List<AgentInfo> BrokerAgents
         {
             get { return _BrokerAgents ?? (_BrokerAgents = GetBrokerAgents()); }
         }
-        
+
 
         private Website _Website;
-        public  Website Website
+
+        public Website Website
         {
             get { return _Website; }
         }
 
-       
+
 
         private string _Token { get; set; }
+
         public string Token
         {
             get { return _Token; }
         }
 
-        
+
 
         public string IdUser { get; set; }
+
         public KeyValuePair<string, string> Country
         {
-            get { return !_EneRecord.ContainsKey("AddrCountry") ? new KeyValuePair<string, string>() : new KeyValuePair<string, string>(Convert.ToString(_EneRecord["AddrCountry"]).Split(':')[0], Convert.ToString(_EneRecord["AddrCountry"]).Split(':')[1]); }
+            get
+            {
+                return !_EneRecord.ContainsKey("AddrCountry")
+                           ? new KeyValuePair<string, string>()
+                           : new KeyValuePair<string, string>(
+                                 Convert.ToString(_EneRecord["AddrCountry"]).Split(':')[0],
+                                 Convert.ToString(_EneRecord["AddrCountry"]).Split(':')[1]);
+            }
         }
 
         private int _idAccount = -1;
+
         public int IdAccount
         {
             //get { return !_EneRecord.ContainsKey("IdAccount") ? -1 : Convert.ToInt32(_EneRecord["IdAccount"]); }
             get { return _idAccount; }
         }
+
         private string _advertiserName = "";
+
         public string AdvertiserName
         {
             get { return !_EneRecord.ContainsKey("AdvertiserName") ? "" : Convert.ToString(_EneRecord["AdvertiserName"]); }
-           
+
         }
+
         public string AgentWebsite
         {
             get { return !_EneRecord.ContainsKey("Agent1SubDomain") ? "" : Convert.ToString(_EneRecord["Agent1SubDomain"]); }
 
         }
+
         public string Fax
         {
             get { return !_EneRecord.ContainsKey("AgentFax") ? "" : Convert.ToString(_EneRecord["AgentFax"]); }
         }
 
         private int _idAccountGroup = -1;
+
         public int IdAccountGroup
         {
             //get { return !_EneRecord.ContainsKey("IdAccountGroup") ? -1 : Convert.ToInt32(_EneRecord["IdAccountGroup"]); }
             get { return _idAccountGroup; }
         }
-        public  string PhotoUrl
+
+        public string PhotoUrl
         {
-            get { return !_EneRecord.ContainsKey("Agent1Photo") ? "http://npgimages.gabriels.net/CRM/emails/profile.png" : Convert.ToString(_EneRecord["Agent1Photo"]); }
+            get
+            {
+                return !_EneRecord.ContainsKey("Agent1Photo")
+                           ? "http://npgimages.gabriels.net/CRM/emails/profile.png"
+                           : Convert.ToString(_EneRecord["Agent1Photo"]);
+            }
         }
 
         private Dictionary<string, object> _renderContext = new Dictionary<string, object>();
+
         public Dictionary<string, object> RenderContext
         {
             get { return _renderContext; }
         }
-        public string Email{ get; set; }
+
+        public string Email { get; set; }
         public string FacebookUrl { get; set; }
         public string TwitterUrl { get; set; }
         public string LinkedInUrl { get; set; }
@@ -116,18 +145,18 @@ namespace Gabriels.CRM.LeadManagement
 
         #region Constructor
 
-        protected LoginUserBase(int IdAccountGroup, 
-            string IdUser, 
-            int IdAccount, 
-            string UserEmail,
-            string Token, 
-            string UserFacebookUrl, 
-            string UserTwitterUrl, 
-            string UserLinkedInUrl, 
-            Website Website, 
-            RecordType RecordType, 
-            string Configuration = null, 
-            bool GoogleSyncEnabled = false)
+        protected LoginUserBase(int IdAccountGroup,
+                                string IdUser,
+                                int IdAccount,
+                                string UserEmail,
+                                string Token,
+                                string UserFacebookUrl,
+                                string UserTwitterUrl,
+                                string UserLinkedInUrl,
+                                Website Website,
+                                RecordType RecordType,
+                                string Configuration = null,
+                                bool GoogleSyncEnabled = false)
         {
             _Website = Website;
             _idAccount = IdAccount;
@@ -136,12 +165,12 @@ namespace Gabriels.CRM.LeadManagement
             if (RecordType == RecordType.Virtual)
             {
 
-               
+
                 SqlParameter[] parameters = new SqlParameter[]
-                                           {
-                                               new SqlParameter("@IdAccount", IdAccount),
-                                               new SqlParameter("@IdAccountGroup", IdAccountGroup),
-                                           };
+                                                {
+                                                    new SqlParameter("@IdAccount", IdAccount),
+                                                    new SqlParameter("@IdAccountGroup", IdAccountGroup),
+                                                };
 
                 try
                 {
@@ -161,7 +190,7 @@ namespace Gabriels.CRM.LeadManagement
                 }
                 catch (Exception ex)
                 {
-                   //log the error
+                    //log the error
                 }
 
                 this.IdUser = String.Format("{0}-{1}", IdUser, "virtual");
@@ -170,7 +199,9 @@ namespace Gabriels.CRM.LeadManagement
             }
             else
             {
-                LoginUserEndecaId = (RecordType == RecordType.Broker) ? String.Format("{0}-b-{1}", this.Website.IdWebsite, IdUser) : String.Format("{0}-a-{1}", this.Website.IdWebsite, IdUser);
+                LoginUserEndecaId = (RecordType == RecordType.Broker)
+                                        ? String.Format("{0}-b-{1}", this.Website.IdWebsite, IdUser)
+                                        : String.Format("{0}-a-{1}", this.Website.IdWebsite, IdUser);
                 this.IdUser = (RecordType == RecordType.Broker) ? String.Format("{0}-{1}", IdUser, "admin") : IdUser;
 
                 EndecaUtility.SetConnection(_Website.IdWebsite);
@@ -181,7 +212,7 @@ namespace Gabriels.CRM.LeadManagement
             {
                 _Token = Token; // Guid.NewGuid().ToString().Replace("-", "");
             }
-            
+
             Email = UserEmail;
             FacebookUrl = UserFacebookUrl;
             TwitterUrl = UserTwitterUrl;
@@ -190,26 +221,30 @@ namespace Gabriels.CRM.LeadManagement
             _googleSyncEnabled = GoogleSyncEnabled;
             _renderContext = GetRenderContext();
         }
+
         #endregion
 
         #region Virtual Members - Must be overriden in inherited class
+
         public virtual string Name { get; set; }
         public virtual UserType UserType { get; set; }
 
-        
+
 
         public virtual string Phone { get; set; }
         public virtual string OfficePhone { get; set; }
+
         protected virtual List<AgentInfo> GetAgents()
         {
             throw new NotImplementedException();
         }
+
         protected virtual List<AgentInfo> GetBrokerAgents()
         {
             throw new NotImplementedException();
         }
-         
-        protected   List<AgentInfo> GetAgentsByBrokerEndecaId(string BrokerEndecaId)
+
+        protected List<AgentInfo> GetDBAgents(string IdAgent = null)
         {
             //TODO: use the procedure not endeca..
             //usp_CRM_GetAgents
@@ -217,6 +252,36 @@ namespace Gabriels.CRM.LeadManagement
             // @IdAccount INT,
             // @IdAccountGroup INT
 
+            List<AgentInfo> agents = new List<AgentInfo>();
+            SqlParameter[] parameters = new SqlParameter[]
+                                            {
+                                                new SqlParameter("@IdAgent", IdAgent),
+                                                new SqlParameter("@IdAccountGroup", IdAccountGroup),
+                                                new SqlParameter("@IdAccount", IdAccount)
+                                            };
+            try
+            {
+                DataSet agentslist = DbHelperSQL.RunProcedure("usp_CRM_GetAgents", parameters, "agents");
+                if (agentslist != null)
+                {
+                    agents.AddRange(from DataRow record in agentslist.Tables[0].Rows select new AgentInfo(record));
+                }
+
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(
+                    new CRMException(String.Format("CRM GetDBAgents  {0} Error ", IdAccount), ex));
+
+            }
+            return agents;
+
+        }
+
+
+        protected   List<AgentInfo> GetAgentsByBrokerEndecaId(string BrokerEndecaId)
+        {
+           
             List<AgentInfo> agents = new List<AgentInfo>();
             if (this.Exists())
             {

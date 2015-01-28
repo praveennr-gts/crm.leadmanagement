@@ -55,14 +55,16 @@ namespace Gabriels.CRM.LeadManagement
 
         protected override List<AgentInfo> GetAgents()
         {
-            List<AgentInfo> _agents = new List<AgentInfo>();
-            if (!this.Exists()) return _agents;
-            _agents.Add(new AgentInfo{AgentId=this.IdUser, AgentName=this.Name, Email= this.Email});
-            return _agents;
+            //List<AgentInfo> _agents = new List<AgentInfo>();
+            //if (!this.Exists()) return _agents;
+            //_agents.Add(new AgentInfo{AgentId=this.IdUser, AgentName=this.Name, Email= this.Email});
+            //return _agents;
+            return GetDBAgents(this.IdUser);
         }
         protected override List<AgentInfo> GetBrokerAgents()
         {
-            return GetAgentsByBrokerEndecaId(String.Format("{0}-b-{1}", this.Website.IdWebsite, IdAccount)); 
+            //return GetAgentsByBrokerEndecaId(String.Format("{0}-b-{1}", this.Website.IdWebsite, IdAccount)); 
+            return GetDBAgents();
         }
         public override Lead GetLead(int IdLead)
         {

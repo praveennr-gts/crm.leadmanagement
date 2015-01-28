@@ -75,11 +75,13 @@ namespace Gabriels.CRM.LeadManagement
         }
         protected override List<AgentInfo> GetAgents()
         {
-            return GetAgentsByBrokerEndecaId(this.LoginUserEndecaId);
+            return GetDBAgents();
+            //return GetAgentsByBrokerEndecaId(this.LoginUserEndecaId);
         }
         protected override List<AgentInfo> GetBrokerAgents()
         {
-            return GetAgentsByBrokerEndecaId(this.LoginUserEndecaId);
+            return GetDBAgents();
+            //return GetAgentsByBrokerEndecaId(this.LoginUserEndecaId);
         }
 
         #endregion
