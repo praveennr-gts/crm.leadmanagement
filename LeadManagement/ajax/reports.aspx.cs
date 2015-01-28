@@ -19,7 +19,7 @@ namespace LeadManagement.Includes.ajax
                 case PageAction.ViewAll://TODO: refactor to return ProcessActionResult
                 { 
                     List<ReportConfig> reports = curLoginUser.GetReports();
-                    result = new ProcessActionResult{Status=true, Data = reports};
+                    result = new ProcessActionResult{Status=true, Data = new {report=reports}};
                     returnValue = LeadManagementHelper.Serialize(result);
                     break;
 

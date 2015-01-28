@@ -29,9 +29,9 @@
             var $el = this.$el;
 
             api.getReports({}, function (result) {
-                api.setViewCache("reports", result.Data);
+                api.setViewCache("reports", result.Data.reports);
 
-                var data = $.extend({}, options, { reports: result.Data });
+                var data = $.extend({}, options, { reports: result.Data.reports });
                 $el.html(UIManager.getTemplate({ template: "reportmanager", data: data }));
 
             });
