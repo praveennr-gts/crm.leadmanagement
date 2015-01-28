@@ -224,10 +224,9 @@ namespace LeadManagement.Includes.ajax
 
 
                                 List<KeyValuePair<string, int>> lookup =
-                                    LeadController.GetActivityType(curLoginUser.IdAccountGroup, curLoginUser.IdAccount);
+                                    LeadController.GetActivityType(curLoginUser.IdAccountGroup, curLoginUser.IdAccount, curLoginUser.UserType == UserType.Broker?null:curLoginUser.IdUser);
 
                                 List<Activity> activities = LeadController.GetLeadActivities(lead.IdLead, curLoginUser.Configuration.GetBool("enableGTS"), curLoginUser.Token);
-
                                 foreach (Activity act in activities)
                                 {
                                     KeyValuePair<string, int> activity =

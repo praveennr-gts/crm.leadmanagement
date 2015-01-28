@@ -258,20 +258,23 @@ namespace Gabriels.CRM.LeadManagement
 
            return result;
        }
-       public static List<KeyValuePair<string, int>> GetActivityType(int IdAccountGroup, int IdAccount)
+       public static List<KeyValuePair<string, int>> GetActivityType(int IdAccountGroup, int IdAccount, string IdAgent=null)
        {
            List<KeyValuePair<string, int>> result = new List<KeyValuePair<string, int>>();
            SqlParameter[] parameters = new SqlParameter[]
                                            {
                                                 new SqlParameter("@IdAccountGroup", IdAccountGroup),
-                                                new SqlParameter( "@IdAccount", IdAccount)
+                                                new SqlParameter( "@IdAccount", IdAccount),
+                                                new SqlParameter( "@IdAgent", IdAgent)
                                            };
            try
            {
                DataSet activity = DbHelperSQL.RunProcedure("usp_Configuration_LeadActivity", parameters, "type");
                if (activity != null)
                {
-                   result.AddRange(from DataRow record in activity.Tables[0].Rows select (new KeyValuePair<string, int>(Convert.ToString(record["Description"]), Convert.ToInt32(record["ActivityType"]))));
+                   result.AddRange(from DataRow row in activity.Tables[0].Rows
+                                   where Convert.ToString(row["AllowLogActivity"]) == "Y"
+                                   select new KeyValuePair<string, int>(Convert.ToString(row["Description"]), Convert.ToInt32(row["ActivityType"])));
                }
 
            }
@@ -566,31 +569,7 @@ namespace Gabriels.CRM.LeadManagement
             return false;
             
         }
-       public static bool AddContactActivity(int IdLeadContact, int ActivityType, string Comments)
-        {
-            List<SqlParameter> parameters = new List<SqlParameter>
-                                        {
-                                            new SqlParameter("@IdLeadContact", IdLeadContact),
-                                            new SqlParameter("@IdContact", IdLeadContact),
-                                            new SqlParameter("@ActivityType ", ActivityType),
-                                            new SqlParameter("@IdRecord ", "" ),
-                                            new SqlParameter("@IdAgent", "" ),
-                                            new SqlParameter("@Comments", Comments)
-                                        };
-            try
-            {
-                int RowsAffected = 0;
-                DbHelperSQL.RunProcedure("usp_CRM_AppendLeadActivity", parameters.ToArray(), out RowsAffected);
-                return (RowsAffected > 0);
-            }
-            catch (Exception ex)
-            {
-                ExceptionLogger.LogException(new CRMException(String.Format("AddLeadActivity By ContactId {0}", IdLeadContact), ex));
-            }
-            return false;
-     }
-
-       public static bool AddLeadActivity(int IdLead, int ActivityType,string IdAgent,string IdRecord,string Comments, int IdContact)
+       public static bool AddLeadActivity(int IdLead, int ActivityType,string IdAgent,string Comments, int IdContact)
       {
           string lineBreak = "(\\r\\n)+";
           Regex reg = new Regex(lineBreak);
@@ -600,7 +579,6 @@ namespace Gabriels.CRM.LeadManagement
                                             new SqlParameter("@IdLead", IdLead),
                                             new SqlParameter("@ActivityType ", ActivityType),
                                             new SqlParameter("@IdAgent", IdAgent ),
-                                            new SqlParameter("@IdRecord ", IdRecord ),
                                             new SqlParameter("@Comments", Comments)
                                         };
            if(IdContact>-1)

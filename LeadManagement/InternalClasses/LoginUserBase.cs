@@ -570,7 +570,7 @@ namespace Gabriels.CRM.LeadManagement
         }
         public List<KeyValuePair<string, int>> GetActivityType()
         {
-            return LeadController.GetActivityType(IdAccountGroup, IdAccount);
+            return LeadController.GetActivityType(IdAccountGroup, IdAccount, UserType == UserType.Agent ? IdUser:null);
         }
         public List<KeyValuePair<string, int>> GetCustomerAllStatus()
         {
@@ -1168,9 +1168,6 @@ namespace Gabriels.CRM.LeadManagement
                         status = LeadController.AddLeadActivity(Parameters.GetInt("idlead"),
                                                                 Parameters.GetInt("activitytype"),
                                                                 Parameters.GetString("idagent"),
-                                                                String.IsNullOrEmpty(Parameters.GetString("idrecord"))
-                                                                    ? ""
-                                                                    : Parameters.GetString("idrecord"),
                                                                 String.IsNullOrEmpty(Parameters.GetString("comments"))
                                                                     ? ""
                                                                     : Parameters.GetString("comments"),
