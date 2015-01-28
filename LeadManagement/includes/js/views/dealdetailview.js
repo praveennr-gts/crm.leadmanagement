@@ -54,20 +54,24 @@
         },
 
         getDealData: function () {
-            api.getDeal({ "idDeal": api.getViewCache("idDeal"), "forcerefresh": true }, function (result) {
+            api.getDeal({ "idDeal": api.getViewCache("idDeal"), "forcerefresh": true }, function (response) {
                 var agents = [];
-                if (result.NameAgentList !== "") agents.push(result.NameAgentList);
-                if (result.NameAgentBuy !== "") agents.push(result.NameAgentBuy);
-                result.DisplayDealStatus = getKeyByValue(api.getDealStatus(), result.IdDealStatus);
-                if (agents.length == 0) agents = "";
-                else agents = agents.join(", ");
+                if (response.Status) {
+                    var result = response.Data.deal;
+                    if (result.NameAgentList !== "") agents.push(result.NameAgentList);
+                    if (result.NameAgentBuy !== "") agents.push(result.NameAgentBuy);
+                    result.DisplayDealStatus = getKeyByValue(api.getDealStatus(), result.IdDealStatus);
+                    if (agents.length == 0) agents = "";
+                    else agents = agents.join(", ");
 
-                result = $.extend({}, result, { Agents: agents, ContractPriceFormatted: formatMoney(result.ContractPrice, 0, "", ",", "$") });
-                var dealhtml = UIManager.getTemplate({ path: "misc/", template: "deal", data: result });
-                $("#dataDeal").html(dealhtml);
-                var file = new protectedUpload({ IdSource: api.getViewCache("idDeal"), IdFileType: FileTypeEnum.DEAL, "displayFilesEle": $("#dataDeal").find("#Docs") });
-                api.setViewCache("file", file);
-                api.getViewCache("file").getFiles();
+                    result = $.extend({}, result, { Agents: agents, ContractPriceFormatted: formatMoney(result.ContractPrice, 0, "", ",", "$") });
+                    var dealhtml = UIManager.getTemplate({ path: "misc/", template: "deal", data: result });
+                    $("#dataDeal").html(dealhtml);
+                    var file = new protectedUpload({ IdSource: api.getViewCache("idDeal"), IdFileType: FileTypeEnum.DEAL, "displayFilesEle": $("#dataDeal").find("#Docs") });
+                    api.setViewCache("file", file);
+                    api.getViewCache("file").getFiles();
+                }
+
             });
         },
 
@@ -96,7 +100,9 @@
             var processCommission = $.proxy(this.processCommission, this);
 
             api.getAgents(function (result) {
-                api.getDeal({ "idDeal": api.getViewCache("idDeal") }, function (dealInfo) {
+                api.getDeal({ "idDeal": api.getViewCache("idDeal") }, function (response) {
+                    if (response.Status) {
+                    var dealInfo = response.Data.deal;
                     var sign = "currency"; //default active state
                     var price = dealInfo.ContractPrice; //integer 
                     var commissionList = dealInfo.CommissionList; //integer
@@ -122,15 +128,15 @@
                     //console.log(dealInfo);
 
                     var modal = UIManager.loadModal('modal-add-commission', { "agents": result }, dealInfo,
-                        function (formData, modalComplete) {
-                            formData["ContractPrice"] = formData["ContractPrice"].replace(/[^0-9\.]+/g, '');
-                            formData["CommissionBuy"] = formData["CommissionBuy"].replace(/[^0-9\.]+/g, '');
-                            formData["CommissionList"] = formData["CommissionList"].replace(/[^0-9\.]+/g, '');
+                        function(formData, modalComplete) {
+                            formData["ContractPrice"] = formData["ContractPrice"].replace( /[^0-9\.]+/g , '');
+                            formData["CommissionBuy"] = formData["CommissionBuy"].replace( /[^0-9\.]+/g , '');
+                            formData["CommissionList"] = formData["CommissionList"].replace( /[^0-9\.]+/g , '');
 
                             var params = $.extend({ IdDeal: dealInfo.IdDeal }, formData);
                             //console.log(params);
 
-                            api.updateDeal(params, function (result) {
+                            api.updateDeal(params, function(result) {
                                 modalComplete(result);
                                 if (result.Status) {
                                     getDealData();
@@ -145,18 +151,19 @@
                             max: 100,
                             step: 5,
                             value: sliderValue * 100, // between 0 - 100
-                            stop: function (event, ui) {
+                            stop: function(event, ui) {
                                 processCommission("slider", "", ui.value);
                             }
                         });
 
-                        modal.on("change", ".deal-type", function () {
+                        modal.on("change", ".deal-type", function() {
                             checkType($(this).val());
                         });
 
-                        modal.on("click", ".comm-sign", function (e) {
-                            if ($(this).hasClass("active")) { return false; }
-                            else {
+                        modal.on("click", ".comm-sign", function(e) {
+                            if ($(this).hasClass("active")) {
+                                return false;
+                            } else {
                                 var sign = $(this).data("sign");
                                 $(".comm-sign").removeClass("active");
                                 $(this).addClass("active");
@@ -171,7 +178,7 @@
                             }
                         });
 
-                        modal.on("change", ".deal-info", function () {
+                        modal.on("change", ".deal-info", function() {
                             // validationEngine returns inversed for fields
                             if (!$(this).validationEngine("validate")) {
                                 var value = $(this).val();
@@ -202,7 +209,7 @@
                                     }
                                 }
 
-                                value = value.replace(/[^0-9\.]+/g, '');
+                                value = value.replace( /[^0-9\.]+/g , '');
                                 processCommission("deal", name, value);
                                 $(".overlay").removeClass("oncover");
 
@@ -211,7 +218,7 @@
                             }
                         });
 
-                        modal.on("change", ".percent-info", function () {
+                        modal.on("change", ".percent-info", function() {
                             // validationEngine returns inversed for fields                        
                             if (!$(this).validationEngine("validate")) {
                                 var value = $(this).val();
@@ -223,12 +230,12 @@
                                     return false;
                                 }
 
-                                value = value.replace(/[^0-9\.]+/g, '');
+                                value = value.replace( /[^0-9\.]+/g , '');
                                 processCommission("percent", name, value);
                             }
                         });
 
-                        modal.on("change", ".price-info", function () {
+                        modal.on("change", ".price-info", function() {
                             // validationEngine returns inversed for fields 
                             if (!$(this).validationEngine("validate")) {
                                 var value = $(this).val();
@@ -240,16 +247,16 @@
                                     return false;
                                 }
 
-                                value = value.replace(/[^0-9\.]+/g, '');
+                                value = value.replace( /[^0-9\.]+/g , '');
                                 processCommission("price", name, value);
                             }
                         });
 
-                        modal.on("focusin", ".formatMoney", function () {
-                            $(this).val($(this).val().replace(/[^0-9\.-]+/g, ''));
+                        modal.on("focusin", ".formatMoney", function() {
+                            $(this).val($(this).val().replace( /[^0-9\.-]+/g , ''));
                         });
 
-                        modal.on("focusout", ".formatMoney", function () {
+                        modal.on("focusout", ".formatMoney", function() {
                             if (!$(this).validationEngine("validate")) {
                                 $(this).val(formatMoney($(this).val(), 2));
                             }
@@ -266,7 +273,9 @@
                     }
 
                     modal.modal("show");
+                }
                 });
+                
             });
         },
 
@@ -407,22 +416,25 @@
         editDeal: function () {
             var getDealData = $.proxy(this.getDealData, this);
 
-            api.getDeal({ "idDeal": api.getViewCache("idDeal") }, function (dealInfo) {
-                console.log(dealInfo);
-                var settings = {
-                    DisplayAddress: dealInfo.DisplayAddress,
-                    IdListing: dealInfo.IdListing,
-                    PropertyThumbnail: dealInfo.PropertyThumbnail,
-                    ListingPrice: formatMoney(dealInfo.ListingPrice, 0, ""),
-                    MLSId: dealInfo.MLSId,
-                    idlead: dealInfo.IdLead,
-                    ContractPrice: formatMoney(dealInfo.ContractPrice, 0, ""),
-                    ClosingDate: getShortDateString(new Date(dealInfo.ClosingDate)),
-                    iddealstatus: dealInfo.IdDealStatus,
-                    source: "dealdetailview"
-                };
-                dealManager.editDeal(api.getViewCache("idDeal"), settings, getDealData);
-            });
+            api.getDeal({ "idDeal": api.getViewCache("idDeal") }, function (response) {
+                    if (response.Status) {
+                        var dealInfo = response.Data.deal;
+                        console.log(dealInfo);
+                        var settings = {
+                            DisplayAddress: dealInfo.DisplayAddress,
+                            IdListing: dealInfo.IdListing,
+                            PropertyThumbnail: dealInfo.PropertyThumbnail,
+                            ListingPrice: formatMoney(dealInfo.ListingPrice, 0, ""),
+                            MLSId: dealInfo.MLSId,
+                            idlead: dealInfo.IdLead,
+                            ContractPrice: formatMoney(dealInfo.ContractPrice, 0, ""),
+                            ClosingDate: getShortDateString(new Date(dealInfo.ClosingDate)),
+                            iddealstatus: dealInfo.IdDealStatus,
+                            source: "dealdetailview"
+                        };
+                        dealManager.editDeal(api.getViewCache("idDeal"), settings, getDealData);
+                    }
+                 });
         },
 
         navigateToDetail: function (e) {

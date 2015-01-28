@@ -14,12 +14,11 @@ namespace LeadManagement.ajax
         {
             String returnValue = "";
             bool result = false;
-
+            ProcessActionResult actionResult;
             switch (Action)
             {
                 case PageAction.ViewAll:
                     {
-                        //TODO: refactor to return ProcessActionResult
                         List<Deal> deals = curLoginUser.GetDeals();
                         //populate the names
                         foreach(Deal d in deals)
@@ -47,8 +46,8 @@ namespace LeadManagement.ajax
                             
 
                         }
-
-                        returnValue = LeadManagementHelper.Serialize(deals);
+                        actionResult = new ProcessActionResult {Status = true, Data = new {deals = deals}};
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
                         break;
                     }
                 case PageAction.Detail:
@@ -75,16 +74,16 @@ namespace LeadManagement.ajax
                         if(lead!=null)
                             d.LeadName = lead.Name;
                     }
-                        
-                   
-                    returnValue = LeadManagementHelper.Serialize(d);
+
+                    actionResult = new ProcessActionResult { Status = true, Data = new { deal = d } };
+                    returnValue = LeadManagementHelper.Serialize(actionResult);
                     break;
                 }
                 case PageAction.AddDeal:
                 case PageAction.UpdateDeal:
                 case PageAction.DeleteDeal:
                     {
-                        ProcessActionResult actionResult = curLoginUser.ProcessAction(Action, ActionParameters);
+                        actionResult = curLoginUser.ProcessAction(Action, ActionParameters);
                         returnValue = LeadManagementHelper.Serialize(actionResult);
                         break;
                     }

@@ -1673,7 +1673,7 @@ namespace Gabriels.CRM.LeadManagement
                             ReportData rd = ReportController.RunReport(procedure, sqlParams);
                             if (rd.DataRows.Count > 0)
                             {
-                                return new ProcessActionResult {Data = rd, Message = "", Status = true};
+                                return new ProcessActionResult {Data = new {reportData=rd}, Message = "", Status = true};
                             }
                         }
                         return new ProcessActionResult {Data = null, Message = "No report", Status = false};

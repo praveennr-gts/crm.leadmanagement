@@ -45,8 +45,11 @@
                 "dom": "<\"table-header\">t<\"table-footer\"ip>",
                 "ajax": function (data, callback) {
                     api.getDeals({}, function (result) {
-                        api.setViewCache("dealsLookup", result);
-                        callback({ "data": result });
+                        if(result.Status) {
+                            api.setViewCache("dealsLookup", result.Data.deals);
+                            callback({ "data": result.Data.deals });
+                        }
+                       
                     });
                 },
                 "columns": [

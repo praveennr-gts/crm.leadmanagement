@@ -74,7 +74,7 @@ define(['config'], function (config) {
     //end deals --------------------------------------
 
     //reports
-    api.getReports = function (formData, callback) { //TODO: refactor to return ProcessActionResult
+    api.getReports = function (formData, callback) { 
         var params = $.extend({}, formData);
         apiRequest("/ajax/reports.aspx", "ViewAll", params, callback);
     };
