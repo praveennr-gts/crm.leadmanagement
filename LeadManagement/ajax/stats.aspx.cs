@@ -112,6 +112,7 @@ namespace LeadManagement.Includes.ajax
                         break;
                     }
                 #endregion
+                #region GetSuggest
                 case PageAction.GetSuggest:
                     {
                         EndecaUtility.SetConnection(curLoginUser.Website.IdWebsite);
@@ -122,30 +123,46 @@ namespace LeadManagement.Includes.ajax
                         break;
 
                     }
+                #endregion
+                #region GetLaunchAllStatus
                 case PageAction.GetLaunchAllStatus:
                     {
-                        List<KeyValuePair<string, int>> customerstatus = curLoginUser.GetCustomerAllStatus();
-                        returnValue = LeadManagementHelper.Serialize(customerstatus.ToArray());
+                        List<KeyValuePair<string, int>> customerAllStatus = curLoginUser.GetCustomerAllStatus();
+                        actionResult = new ProcessActionResult { Status = true, Data = new { lauchAllStatus = customerAllStatus.ToArray() } };
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+                        
                         break;
                     }
+                #endregion
+                #region GetLaunchStatusById
                 case PageAction.GetLaunchStatusById:
                     {
                         List<GTSCustomerLaunchStatus> customerstatus =
                         curLoginUser.GetCustomerStatusById(ActionParameters.GetInt("IdLead"));
-                        returnValue = LeadManagementHelper.Serialize(customerstatus.ToArray());
+                        actionResult = new ProcessActionResult { Status = true, Data = new { customerStatus = customerstatus.ToArray() } };
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
                         break;
                     }
+                #endregion
+                #region UpdateLaunchStatus
                 case PageAction.UpdateLaunchStatus:
                     {
                         actionResult = curLoginUser.ProcessAction(Action, ActionParameters);
                         returnValue = LeadManagementHelper.Serialize(actionResult);
-                        break;   
-                    }
-                case PageAction.GetMassEmailStats:
-                    {
-                        returnValue = LeadManagementHelper.Serialize(curLoginUser.GetMassEmailUserStatusDetail(ActionParameters.GetInt("IdCampaign")));
                         break;
                     }
+                #endregion 
+                #region GetMassEmailStats
+                case PageAction.GetMassEmailStats:
+                    {
+                        List<CampaignStats> massEmailStats =
+                        curLoginUser.GetMassEmailUserStatusDetail(ActionParameters.GetInt("IdCampaign"));
+                        actionResult = new ProcessActionResult { Status = true, Data = new { massEmailStats = massEmailStats.ToArray() } };
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+                        
+                        break;
+                    }
+                #endregion
             }
             if (!Response.IsClientConnected) return;
             returnValue = returnValue.Trim();

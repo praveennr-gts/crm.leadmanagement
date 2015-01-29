@@ -91,7 +91,7 @@
                                 "idAgentCsm": info["IdAgentCsm"],
                                 "idContractTerm": info["IdContractTerm"], //question what is the values?
                                 "idWebsite": info["IdWebsite"],
-                                "ImplementationCycle":info["ImplementationCycle"]
+                                "ImplementationCycle": info["ImplementationCycle"]
                             }, function (formData, modalComplete) {
                                 var params = $.extend(formData, { IdLead: api.getViewCache("idLead") });
                                 api.updateCustomerInfo(formData, function (data) {
@@ -108,9 +108,10 @@
         updateLaunchStatus: function () {
             var showLaunchStatus = this.showLaunchStatus;
 
-            api.getLaunchAllStatus(function (data) {
-
-                var modal = UIManager.loadModal('modal-launch-status',
+            api.getLaunchAllStatus(function (response) {
+                if (response.Status) {
+                    var data = response.Data.lauchAllStatus;
+                    var modal = UIManager.loadModal('modal-launch-status',
                     { "title": "Edit Status", "status": data },
                     { "date": "", IdLaunchStatus: 100 },
                     function (formData, modalComplete) {
@@ -123,11 +124,13 @@
                         });
                     }
                 );
-                if (!modal.loaded) {
-                    $('.form_datetime').datetimepicker('setEndDate', $.fullCalendar.formatDate(new Date(), "M/d/yyyy"));
-                    $('.form_datetime').datetimepicker('setStartDate', null);
+                    if (!modal.loaded) {
+                        $('.form_datetime').datetimepicker('setEndDate', $.fullCalendar.formatDate(new Date(), "M/d/yyyy"));
+                        $('.form_datetime').datetimepicker('setStartDate', null);
+                    }
+                    modal.modal("show");
                 }
-                modal.modal("show");
+
 
             });
 
@@ -135,43 +138,47 @@
         showLaunchStatus: function () {
             var colorArr = api.getViewCache("colorArr");
 
-            api.getLaunchStatusById({ "IdLead": api.getViewCache("idLead") }, function (result) {
-                if (result.length > 0) {
-                    var values = result.map(function (ele) {
-                        return ele.Duration;
-                    });
+            api.getLaunchStatusById({ "IdLead": api.getViewCache("idLead") }, function (response) {
+                if (response.Status) {
+                    var result = response.Data.customerStatus;
+                    if (result.length > 0) {
+                        var values = result.map(function (ele) {
+                            return ele.Duration;
+                        });
 
-                    var total = values.reduce(function (a, b) {
-                        return a + b;
-                    });
+                        var total = values.reduce(function (a, b) {
+                            return a + b;
+                        });
 
-                    var tooltipLookup = {};
-                    values.forEach(function (ele) {
-                        for (var i = 0; i < result.length; i++) {
-                            if (ele == result[i].Duration) tooltipLookup[ele] = result[i].Status + " since " + result[i].Date;
-                        }
-                    });
-                    //console.log(tooltipLookup);
+                        var tooltipLookup = {};
+                        values.forEach(function (ele) {
+                            for (var i = 0; i < result.length; i++) {
+                                if (ele == result[i].Duration) tooltipLookup[ele] = result[i].Status + " since " + result[i].Date;
+                            }
+                        });
+                        //console.log(tooltipLookup);
 
-                    var colors = result.map(function (ele) {
-                        for (var i = 0; i < colorArr.length; i++) {
-                            if ($.trim(ele.Status) == $.trim(colorArr[i].Key)) return colorArr[i].Value;
-                        }
-                    });
-                    //console.log(colors);
+                        var colors = result.map(function (ele) {
+                            for (var i = 0; i < colorArr.length; i++) {
+                                if ($.trim(ele.Status) == $.trim(colorArr[i].Key)) return colorArr[i].Value;
+                            }
+                        });
+                        //console.log(colors);
 
-                    $("#status").html('<ul id="statusSum"><li class="status-label">Current Status <span class="label label-green current-status">' + result[result.length - 1].Status + '</span></li><li class="status-label">Total Days <span class="label label-green total-days">' + total + '</span></li></ul>');
+                        $("#status").html('<ul id="statusSum"><li class="status-label">Current Status <span class="label label-green current-status">' + result[result.length - 1].Status + '</span></li><li class="status-label">Total Days <span class="label label-green total-days">' + total + '</span></li></ul>');
 
-                    $("#countDown").sparkline(values, {
-                        type: 'pie',
-                        offset: -90,
-                        width: 150,
-                        height: 150,
-                        sliceColors: colors,
-                        tooltipFormat: '<span style="color: {{color}}">&#9679;</span> {{value}} days for {{value:names}} ({{percent.0}}%)',
-                        tooltipValueLookups: { names: tooltipLookup }
-                    });
+                        $("#countDown").sparkline(values, {
+                            type: 'pie',
+                            offset: -90,
+                            width: 150,
+                            height: 150,
+                            sliceColors: colors,
+                            tooltipFormat: '<span style="color: {{color}}">&#9679;</span> {{value}} days for {{value:names}} ({{percent.0}}%)',
+                            tooltipValueLookups: { names: tooltipLookup }
+                        });
+                    }
                 }
+                
             });
 
             $(".btn-status.tip").tooltip("destroy").tooltip();
@@ -337,13 +344,13 @@
                         }
                     }
                     if (ele.ExtraInfo) {
-                         try {
-                        ele.ExtraInfo = JSON.parse(ele.ExtraInfo);
+                        try {
+                            ele.ExtraInfo = JSON.parse(ele.ExtraInfo);
                             for (var i = 0; i < ele.ExtraInfo.length; i++) {
-                           
-                                    if (ele.ExtraInfo[i].othername.toLowerCase() == "title") {
-                                        ele.Title = ele.ExtraInfo[i].othervalue;
-                                    }
+
+                                if (ele.ExtraInfo[i].othername.toLowerCase() == "title") {
+                                    ele.Title = ele.ExtraInfo[i].othervalue;
+                                }
                             }
                         } catch (err) {
 

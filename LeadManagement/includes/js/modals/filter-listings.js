@@ -111,14 +111,17 @@
                 }, true);
 
             var ajaxSource = function (request, response) {
-                api.getSuggest(request.term, function (data) {
-                    response($.map(data, function (item) {
-                        return {
-                            label: item.Key,
-                            value: item.Key,
-                            id: item.Value + "|" + item.Key
-                        };
-                    }));
+                api.getSuggest(request.term, function (returndata) {
+                    if (returndata.Status) {
+                        response($.map(returndata.Data.suggest, function (item) {
+                            return {
+                                label: item.Key,
+                                value: item.Key,
+                                id: item.Value + "|" + item.Key
+                            };
+                        }));
+                    }
+                    
                 });
             };
 
