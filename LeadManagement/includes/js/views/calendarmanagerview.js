@@ -4,7 +4,7 @@
 
         initialize: function (options) {
             this.render(options);
-            
+
         },
 
         render: function (options) {
@@ -15,54 +15,58 @@
             this.$el.html(UIManager.getTemplate({ template: "calendarmanager", data: options }));
             UIManager.formatView(this);
 
-            api.getCalendarEvents({}, function (data) {
-                var sourceArr = [];
+            api.getCalendarEvents({}, function (response) {
+                if (response.Status) {
+                    var data = response.Data.calendarEvents;
+                    var sourceArr = [];
 
-                $.each(data, function (i, l) {
-                    sourceArr.push({ title: l.Title,
-                        start: l.StartDate,
-                        end: l.EndDate,
-                        allDay: setAllDay[l.IsAllDay],
-                        description: l.Description,
-                        idlead: l.IdLead,
-                        leadname: l.LeadName,
-                        isprivate: l.IsPrivate,
-                        idevent: l.IdCalendarEvent,
-                        eventstatus: l.IdEventStatus
+                    $.each(data, function (i, l) {
+                        sourceArr.push({ title: l.Title,
+                            start: l.StartDate,
+                            end: l.EndDate,
+                            allDay: setAllDay[l.IsAllDay],
+                            description: l.Description,
+                            idlead: l.IdLead,
+                            leadname: l.LeadName,
+                            isprivate: l.IsPrivate,
+                            idevent: l.IdCalendarEvent,
+                            eventstatus: l.IdEventStatus
+                        });
                     });
-                });
 
-                $("#myCalendar").fullCalendar({
-                    header: {
-                        left: "prev,next",
-                        center: "title",
-                        right: "month,agendaWeek,agendaDay"
-                    },
-                    height: 600,
-                    editable: true,
-                    droppable: true,
-                    events: sourceArr,
-                    eventRender: function (event, element, view) {
-                        if (view.name == "month") element.find(".ui-resizable-handle").remove();
-                        if (event.eventstatus == 100) {
-                            event.editable = false;
-                            element.addClass("completed");
+                    $("#myCalendar").fullCalendar({
+                        header: {
+                            left: "prev,next",
+                            center: "title",
+                            right: "month,agendaWeek,agendaDay"
+                        },
+                        height: 600,
+                        editable: true,
+                        droppable: true,
+                        events: sourceArr,
+                        eventRender: function (event, element, view) {
+                            if (view.name == "month") element.find(".ui-resizable-handle").remove();
+                            if (event.eventstatus == 100) {
+                                event.editable = false;
+                                element.addClass("completed");
+                            }
+                            if ($(".iButton-icons").is(":checked")) element.css("visibility", "visible");
+                        },
+                        eventClick: function (event) {
+                            editEvent(event);
+                        },
+                        eventResize: function (event) {
+                            if (event.eventstatus == 10)
+                                updateEvent(event);
+                        },
+                        eventDrop: function (event) {
+                            if (event.eventstatus == 10)
+                                updateEvent(event);
                         }
-                        if ($(".iButton-icons").is(":checked")) element.css("visibility", "visible");
-                    },
-                    eventClick: function (event) {
-                        editEvent(event);
-                    },
-                    eventResize: function (event) {
-                        if (event.eventstatus == 10)
-                            updateEvent(event);
-                    },
-                    eventDrop: function (event) {
-                        if (event.eventstatus == 10)
-                            updateEvent(event);
-                    }
 
-                });
+                    });
+                }
+                
             });
 
             $(".iButton-icons").iButton({
@@ -125,7 +129,7 @@
                 "isallday": (isallday) ? "Y" : "N"
             };
 
-            var callback = function(formData, event) {
+            var callback = function (formData, event) {
                 switch (formData.submittype) {
                     case "delete":
                         $("#myCalendar").fullCalendar('removeEvents', event._id);
@@ -133,7 +137,7 @@
                     case "completed":
                         $("#myCalendar").fullCalendar('removeEvents', event._id);
                         break;
-                    default:    
+                    default:
                         //edit itself
                         event.title = formData.title;
                         event.start = formData.startDate;

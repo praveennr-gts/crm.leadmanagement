@@ -420,111 +420,116 @@ define(["uimanager", "api", "config", "backbone"], function (UIManager, api, con
         },
 
         getEvents: function (status) {
-            api.getCalendarEvents({}, function (result) {
-                var today = new Date();
-                today.setHours(0, 0, 0, 0);
 
-                // Display only Scheduled Event;
-                result = result.filter(function (evt) {
-                    return (evt.IdEventStatus == 10);
-                });
+            api.getCalendarEvents({}, function (response) {
+                if (response.Status) {
+                    var result = response.Data.calendarEvents;
+                    var today = new Date();
+                    today.setHours(0, 0, 0, 0);
 
-                result = result.map(function (evt) {
-                    var eventdate = new Date(evt.StartDate);
-                    if (eventdate.getTime() < today.getTime()) {
-                        evt.Status = "past";
-                    } else {
-                        if (eventdate.getFullYear() == today.getFullYear() && eventdate.getMonth() == today.getMonth() && eventdate.getDate() == today.getDate()) {
-                            evt.Status = "current";
+                    // Display only Scheduled Event;
+                    result = result.filter(function (evt) {
+                        return (evt.IdEventStatus == 10);
+                    });
+
+                    result = result.map(function (evt) {
+                        var eventdate = new Date(evt.StartDate);
+                        if (eventdate.getTime() < today.getTime()) {
+                            evt.Status = "past";
                         } else {
-                            evt.Status = "future";
+                            if (eventdate.getFullYear() == today.getFullYear() && eventdate.getMonth() == today.getMonth() && eventdate.getDate() == today.getDate()) {
+                                evt.Status = "current";
+                            } else {
+                                evt.Status = "future";
+                            }
                         }
-                    }
-                    return evt;
-                });
-
-                if (status == 0) {
-                    result = result.filter(function (evt) {
-                        return (new Date(evt.StartDate)).getTime() < today.getTime();
+                        return evt;
                     });
-                } else {
-                    result = result.filter(function (evt) {
-                        return (new Date(evt.StartDate)).getTime() >= today.getTime();
-                    });
-                }
-                //console.log(result);
 
-                result.sort(function (a, b) {
-                    var x = new Date(a.StartDate);
-                    var y = new Date(b.StartDate);
-                    return (x >= y) ? 1 : -1;
-                });
-
-                var eventsData = "";
-                if (result.length > 0) {
-                    var context = {
-                        event: result.length > 50 ? result.slice(0, 50) : result,
-                        wrappedDate: function () {
-                            return function (text, render) {
-                                var timeArr = render(text).split(" ")[0].split("/");
-                                //console.log(render(text));
-                                var month = ["", "jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
-                                var day = (timeArr[1].length == 1) ? "0" + timeArr[1] : timeArr[1];
-                                month = month[timeArr[0]];
-
-                                return "<span>" + day + "</span>" + month;
-                            };
-                        },
-                        wrappedFromTo: function () {
-                            return function (text, render) {
-                                var isAllDay = render(text).split(",")[0];
-                                var startDate = render(text).split(",")[1];
-                                var endDated = render(text).split(",")[2];
-                                if (isAllDay == "Y") return "All Day";
-
-                                var fromTime = startDate.split(" ")[1];
-                                fromTime = fromTime.split(":")[0] + ":" + fromTime.split(":")[1] + " " + startDate.split(" ")[2];
-
-                                var toTime = endDated.split(" ")[1];
-                                toTime = toTime.split(":")[0] + ":" + toTime.split(":")[1] + " " + endDated.split(" ")[2];
-                                return fromTime + " - " + toTime;
-                            };
-                        },
-                        wrappedStatus: function () {
-                            return function(text, render) {
-                                var status = render(text);
-                                var color = "";
-                                switch (status) {
-                                case "past":
-                                    {
-                                        color = 'red';
-                                        break;
-                                    }
-                                case "current":
-                                    {
-                                        color = 'yellow';
-                                        break;
-                                    }
-                                case "future":
-                                    {
-                                        color = 'blue';
-                                        break;
-                                    }
-                                }
-                                return '<div class="avatar ' + color + ' tip" id="btnCompleted" style="cursor:pointer" title="Mark as Completed"><i class="icon-volume-up"></i></div>';
-                            };
-                        },
-                        isMobile: config.isMobile
-                    };
-
-                    eventsData = UIManager.getTemplate({ path: "misc/", template: "event", data: context });
                     if (status == 0) {
-                        $("#pastdueEvents").html(eventsData).find(".tip").tooltip();
+                        result = result.filter(function (evt) {
+                            return (new Date(evt.StartDate)).getTime() < today.getTime();
+                        });
                     } else {
-                        $("#upcomingEvents").html(eventsData).find(".tip").tooltip();
+                        result = result.filter(function (evt) {
+                            return (new Date(evt.StartDate)).getTime() >= today.getTime();
+                        });
                     }
+                    //console.log(result);
 
+                    result.sort(function (a, b) {
+                        var x = new Date(a.StartDate);
+                        var y = new Date(b.StartDate);
+                        return (x >= y) ? 1 : -1;
+                    });
+
+                    var eventsData = "";
+                    if (result.length > 0) {
+                        var context = {
+                            event: result.length > 50 ? result.slice(0, 50) : result,
+                            wrappedDate: function () {
+                                return function (text, render) {
+                                    var timeArr = render(text).split(" ")[0].split("/");
+                                    //console.log(render(text));
+                                    var month = ["", "jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+                                    var day = (timeArr[1].length == 1) ? "0" + timeArr[1] : timeArr[1];
+                                    month = month[timeArr[0]];
+
+                                    return "<span>" + day + "</span>" + month;
+                                };
+                            },
+                            wrappedFromTo: function () {
+                                return function (text, render) {
+                                    var isAllDay = render(text).split(",")[0];
+                                    var startDate = render(text).split(",")[1];
+                                    var endDated = render(text).split(",")[2];
+                                    if (isAllDay == "Y") return "All Day";
+
+                                    var fromTime = startDate.split(" ")[1];
+                                    fromTime = fromTime.split(":")[0] + ":" + fromTime.split(":")[1] + " " + startDate.split(" ")[2];
+
+                                    var toTime = endDated.split(" ")[1];
+                                    toTime = toTime.split(":")[0] + ":" + toTime.split(":")[1] + " " + endDated.split(" ")[2];
+                                    return fromTime + " - " + toTime;
+                                };
+                            },
+                            wrappedStatus: function () {
+                                return function (text, render) {
+                                    var status = render(text);
+                                    var color = "";
+                                    switch (status) {
+                                        case "past":
+                                            {
+                                                color = 'red';
+                                                break;
+                                            }
+                                        case "current":
+                                            {
+                                                color = 'yellow';
+                                                break;
+                                            }
+                                        case "future":
+                                            {
+                                                color = 'blue';
+                                                break;
+                                            }
+                                    }
+                                    return '<div class="avatar ' + color + ' tip" id="btnCompleted" style="cursor:pointer" title="Mark as Completed"><i class="icon-volume-up"></i></div>';
+                                };
+                            },
+                            isMobile: config.isMobile
+                        };
+
+                        eventsData = UIManager.getTemplate({ path: "misc/", template: "event", data: context });
+                        if (status == 0) {
+                            $("#pastdueEvents").html(eventsData).find(".tip").tooltip();
+                        } else {
+                            $("#upcomingEvents").html(eventsData).find(".tip").tooltip();
+                        }
+
+                    }
                 }
+                
             });
         },
 

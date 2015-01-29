@@ -11,7 +11,7 @@
             {{Title}}
         </div>
         {{/Title}}
-        <div class="news-list"><i class="icon-time"></i> {{#wrappedFromTo}}{{isAllDay}},{{StartDate}},{{EndDate}}{{/wrappedFromTo}}</div>
+        <div class="news-list"><i class="icon-time"></i> {{#wrappedFromTo}}{{IsAllDay}},{{StartDate}},{{EndDate}}{{/wrappedFromTo}}</div>
         {{#IdLead}}
         <div class="news-list">
             <i class="icon-user"></i> <a class="btn-lead-detail" data-id="{{IdLead}}">{{LeadName}}</a>

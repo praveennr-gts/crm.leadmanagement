@@ -222,6 +222,33 @@ define(['config'], function (config) {
          apiRequest("/ajax/templates.aspx", "AddEventTemplateAssociation", params, callback);
     };
     //-----------------------------------END TEMPLATES-------------------------------------
+    //-----------------------------------CALENDAR------------------------------------------
+    api.addCalendarEvent = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/calendar.aspx", "AddEvent", params, callback);
+    };
+
+    api.editCalendarEvent = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/calendar.aspx", "UpdateEvent", params, callback);
+    };
+    api.deleteCalendarEvent = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/calendar.aspx", "DeleteEvent", params, callback);
+    };
+    api.markCalendarEventAsCompleted = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/calendar.aspx", "MarkAsCompleted", params, callback);
+    };
+    api.getCalendarEvents = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/calendar.aspx", "ViewAll", params, callback);
+    };
+    api.getCalendarScheduledEvents = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/calendar.aspx", "ViewScheduled", params, callback);
+    };
+    //-----------------------------------END CALENDAR--------------------------------------
     //notifications
     api.getAllLeadNotificaton = function () {
         //get the param to modify
@@ -467,32 +494,7 @@ define(['config'], function (config) {
         apiRequest("/ajax/contacts.aspx", "ConvertContactToLead", params, callback);
     };
 
-    //calendar
-    api.addCalendarEvent = function (formData, callback) {
-        var params = $.extend({}, formData);
-        apiRequest("/ajax/calendar.aspx", "AddEvent", params, callback);
-    };
-
-    api.editCalendarEvent = function (formData, callback) {
-        var params = $.extend({}, formData);
-        apiRequest("/ajax/calendar.aspx", "UpdateEvent", params, callback);
-    };
-    api.deleteCalendarEvent = function (formData, callback) {
-        var params = $.extend({}, formData);
-        apiRequest("/ajax/calendar.aspx", "DeleteEvent", params, callback);
-    };
-    api.markCalendarEventAsCompleted = function (formData, callback) {
-        var params = $.extend({}, formData);
-        apiRequest("/ajax/calendar.aspx", "MarkAsCompleted", params, callback);
-    };
-    api.getCalendarEvents = function (formData, callback) {
-        var params = $.extend({}, formData);
-        apiRequest("/ajax/calendar.aspx", "ViewAll", params, callback);
-    };
-    api.getCalendarScheduledEvents = function (formData, callback) {
-        var params = $.extend({}, formData);
-        apiRequest("/ajax/calendar.aspx", "ViewScheduled", params, callback);
-    };
+    
     
     api.getContacts = function(formData, callback) {
         var params = $.extend({}, formData);
