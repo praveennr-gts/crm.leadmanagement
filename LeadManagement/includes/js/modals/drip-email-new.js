@@ -435,14 +435,18 @@
                         card.el.find("input[name='DefaultBCC']").val("");
                         wizardDefaults.type = templateType;
                     } else {
-                        api.getTemplate({ IdEmailTemplate: $(this).val() }, function (result) {
-                            myEditor.setData(result.Body);
-                            myEditor.updateElement();
-                            card.el.find("input[name='Subject']").val(result.Subject);
-                            card.el.find("input[name='DefaultCC']").val(result.DefaultCC);
-                            card.el.find("input[name='DefaultBCC']").val(result.DefaultBCC);
-                            wizardDefaults.type = result.IdEmailTemplateType;
-                            //--- we can add all the properties of the saved template 
+                        api.getTemplate({ IdEmailTemplate: $(this).val() }, function (response) {
+                            if (response.Status) {
+                                var result = response.Data.template;
+                                myEditor.setData(result.Body);
+                                myEditor.updateElement();
+                                card.el.find("input[name='Subject']").val(result.Subject);
+                                card.el.find("input[name='DefaultCC']").val(result.DefaultCC);
+                                card.el.find("input[name='DefaultBCC']").val(result.DefaultBCC);
+                                wizardDefaults.type = result.IdEmailTemplateType;
+                                //--- we can add all the properties of the saved template 
+                            }
+                            
                         });
                     }
 

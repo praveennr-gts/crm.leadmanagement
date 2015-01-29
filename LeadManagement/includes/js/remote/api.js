@@ -191,7 +191,37 @@ define(['config'], function (config) {
         apiRequest("/ajax/campaigns.aspx", "GetCampaignEmails", params, callback);
     };
     //---------------------------------------END CAMPAINGS---------------------------------
-
+    //---------------------------------------TEMPLATES-------------------------------------
+    api.getTemplates = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/templates.aspx", "ViewAll", params, callback);
+    };
+    api.getTemplate = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/templates.aspx", "Detail", params, callback);
+    };
+    api.addTemplate = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/templates.aspx", "AddTemplate", params, callback);
+    };
+    api.updateTemplate = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/templates.aspx", "UpdateTemplate", params, callback);
+    };
+    api.deleteTemplate = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/templates.aspx", "DeleteTemplate", params, callback);
+    };
+    api.getEventTemplateAssociations = function(formData, callback) {
+         var params = $.extend({}, formData);
+         apiRequest("/ajax/templates.aspx", "GetEventTemplateAssociations", params, callback);
+    };
+    api.addEventTemplateAssociation = function(formData, callback) {
+         var params = $.extend({}, formData);
+        console.log(params);
+         apiRequest("/ajax/templates.aspx", "AddEventTemplateAssociation", params, callback);
+    };
+    //-----------------------------------END TEMPLATES-------------------------------------
     //notifications
     api.getAllLeadNotificaton = function () {
         //get the param to modify
@@ -546,38 +576,7 @@ define(['config'], function (config) {
         apiRequest("/ajax/contacts.aspx", "DeleteContact", params, callback);
     };
 
-    //--templates--
-    api.getTemplates = function (formData, callback) {
-        var params = $.extend({}, formData);
-        apiRequest("/ajax/templates.aspx", "ViewAll", params, callback);
-    };
-    api.getTemplate = function (formData, callback) {
-        var params = $.extend({}, formData);
-        apiRequest("/ajax/templates.aspx", "Detail", params, callback);
-    };
-    api.addTemplate = function (formData, callback) {
-        var params = $.extend({}, formData);
-        apiRequest("/ajax/templates.aspx", "AddTemplate", params, callback);
-    };
-    api.updateTemplate = function (formData, callback) {
-        var params = $.extend({}, formData);
-        apiRequest("/ajax/templates.aspx", "UpdateTemplate", params, callback);
-    };
-    api.deleteTemplate = function (formData, callback) {
-        var params = $.extend({}, formData);
-        apiRequest("/ajax/templates.aspx", "DeleteTemplate", params, callback);
-    };
-    api.getEventTemplateAssociations = function(formData, callback) {
-         var params = $.extend({}, formData);
-         apiRequest("/ajax/templates.aspx", "GetEventTemplateAssociations", params, callback);
-    };
-    api.addEventTemplateAssociation = function(formData, callback) {
-         var params = $.extend({}, formData);
-        console.log(params);
-         apiRequest("/ajax/templates.aspx", "AddEventTemplateAssociation", params, callback);
-    };
-    //--end templates--
-
+   
     api.getMassEmailStats = function (formData, callback) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/stats.aspx", "GetMassEmailStats", params, callback);

@@ -30,28 +30,32 @@
         },
         getTemplates: function () {
             var el = this.$el;
-            api.getTemplates({}, function (result) {
-                api.setViewCache("tempatesLookup", result);
-                //console.log(result);
+            api.getTemplates({}, function (response) {
+                if (response.Status) {
+                    var result = response.Data.templates;
+                    api.setViewCache("tempatesLookup", result);
+                    //console.log(result);
 
-                el.html(UIManager.getTemplate({
-                    template: "templatemanager",
-                    data: {
-                        "templates": result,
-                        "wrapped": function () {
-                            return function (text, render) {
-                                return render(text).split(" ")[0];
-                            };
-                        },
-                        "checked": function () {
-                            return function (text, render) {
-                                if (render(text) == "Y") return '<span class="label label-green">SHARED</span>';
-                                else return "";
-                            };
+                    el.html(UIManager.getTemplate({
+                        template: "templatemanager",
+                        data: {
+                            "templates": result,
+                            "wrapped": function () {
+                                return function (text, render) {
+                                    return render(text).split(" ")[0];
+                                };
+                            },
+                            "checked": function () {
+                                return function (text, render) {
+                                    if (render(text) == "Y") return '<span class="label label-green">SHARED</span>';
+                                    else return "";
+                                };
+                            }
                         }
-                    }
-                }));
-                $(".uniform").uniform();
+                    }));
+                    $(".uniform").uniform();
+                }
+
             });
         },
         renderBrowser: function (options) {
@@ -121,7 +125,7 @@
             var editTemplate = $.grep(api.getViewCache("tempatesLookup"), function (template) {
                 return template.IdEmailTemplate == id;
             });
-            
+
             var getTemplates = $.proxy(this.getTemplates, this);
             var modal = UIManager.getModal(
                 'modal-template',
@@ -145,43 +149,47 @@
             var getTemplates = $.proxy(this.getTemplates, this);
             var id = $(e.currentTarget).closest(".template").data("id");
             //get the template data from the template lookup
-            api.getTemplate({ IdEmailTemplate: id }, function (data) {
-                //console.log(data);
-                data.Name = data.Name + " - CLONE";
-                delete data.IdEmailTemplate;
-                delete data.DateModified;
-                
-                api.addTemplate(data, function (result) {
-                    if (result.Status) {
-                        UIManager.promptResult({ Status: true }, "Cloning template");
-                        
+            api.getTemplate({ IdEmailTemplate: id }, function (response) {
+                if (response.Status) {
+                    var data = response.Data.template;
+                    //console.log(data);
+                    data.Name = data.Name + " - CLONE";
+                    delete data.IdEmailTemplate;
+                    delete data.DateModified;
 
-                        data.IdEmailTemplate = result.Data.IdEmailTemplate;
-                        //adding to cached result so that we will be able to quick edit the template - the template data is returned from templatesLookup for editing...
-                        var templates = api.getViewCache("tempatesLookup");
-                        templates.push(data);
-                        api.setViewCache("tempatesLookup", templates);
+                    api.addTemplate(data, function (result) {
+                        if (result.Status) {
+                            UIManager.promptResult({ Status: true }, "Cloning template");
 
-                        data = $.extend({}, data, {
-                            "wrapped": function () {
-                                return function (text, render) {
-                                    return render(text).split(" ")[0];
-                                };
-                            },
-                            "checked": function () {
-                                return function (text, render) {
-                                    if (render(text) == "Y") return '<span class="label label-green">SHARED</span>';
-                                    else return "";
-                                };
-                            }
-                        });
-                        $("#myTemplates").append(Mustache.render($("#tpl_template").html(), data));
-                        // or we can simply reload the page and remove tpl_template processing 
-                        // getTemplates();
-                    } else {
-                        UIManager.promptResult({ Status: false }, "Cloning Template");
-                    }
-                });
+
+                            data.IdEmailTemplate = result.Data.IdEmailTemplate;
+                            //adding to cached result so that we will be able to quick edit the template - the template data is returned from templatesLookup for editing...
+                            var templates = api.getViewCache("tempatesLookup");
+                            templates.push(data);
+                            api.setViewCache("tempatesLookup", templates);
+
+                            data = $.extend({}, data, {
+                                "wrapped": function () {
+                                    return function (text, render) {
+                                        return render(text).split(" ")[0];
+                                    };
+                                },
+                                "checked": function () {
+                                    return function (text, render) {
+                                        if (render(text) == "Y") return '<span class="label label-green">SHARED</span>';
+                                        else return "";
+                                    };
+                                }
+                            });
+                            $("#myTemplates").append(Mustache.render($("#tpl_template").html(), data));
+                            // or we can simply reload the page and remove tpl_template processing 
+                            // getTemplates();
+                        } else {
+                            UIManager.promptResult({ Status: false }, "Cloning Template");
+                        }
+                    });
+                }
+
             });
         },
 
@@ -206,13 +214,15 @@
         },
 
         setAssociation: function () {
-            api.getEventTemplateAssociations({}, function (associations) {
-                var defaults = {};
-                $.each(associations, function (ind, ele) {
-                    defaults["association-" + ele.IdEventType] = ele.IdEmailTemplate;
-                });
+            api.getEventTemplateAssociations({}, function (response) {
+                if (response.Status) {
+                    var associations = response.Data.associations;
+                    var defaults = {};
+                    $.each(associations, function (ind, ele) {
+                        defaults["association-" + ele.IdEventType] = ele.IdEmailTemplate;
+                    });
 
-                var modal = UIManager.loadModal(
+                    var modal = UIManager.loadModal(
                     'modal-association',
                     { "associations": associations, templates: api.getViewCache("tempatesLookup") },
                     defaults,
@@ -227,7 +237,8 @@
                             modalComplete(result);
                         });
                     }, true);
-                modal.modal("show");
+                    modal.modal("show");
+                }
 
             });
         }

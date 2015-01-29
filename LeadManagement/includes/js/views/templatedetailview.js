@@ -25,23 +25,25 @@
         },
 
         renderBrowser: function (options) {
-            var loadTemplateDetail = $.proxy(function(result) {
-                options = $.extend(options, { "update": (result.AllowUpdate != "N") });
+            var loadTemplateDetail = $.proxy(function (response) {
+                if (response.Status) {
+                    var result = response.Data.template;
+                    options = $.extend(options, { "update": (result.AllowUpdate != "N") });
 
-                this.$el.html(UIManager.getTemplate({ template: "templatedetail", data: options }));
-                $("#templateDetails").deserializeJSON(result);
-                $("#templateDetails").find(".btn-group .btn input[type='radio']:checked").closest('.btn').addClass("active");
+                    this.$el.html(UIManager.getTemplate({ template: "templatedetail", data: options }));
+                    $("#templateDetails").deserializeJSON(result);
+                    $("#templateDetails").find(".btn-group .btn input[type='radio']:checked").closest('.btn').addClass("active");
 
-                api.setViewCache("ckeditor", CKEDITOR.replace("myEditor", {
-                    customConfig: '../ckeditor/config_full.js'
-                }));
+                    api.setViewCache("ckeditor", CKEDITOR.replace("myEditor", {
+                        customConfig: '../ckeditor/config_full.js'
+                    }));
 
-                api.getViewCache("ckeditor").setData(result.Body);
-                return this;
+                    api.getViewCache("ckeditor").setData(result.Body);
+                    return this;
+                }
             }, this);
-            
-            api.getTemplate({ IdEmailTemplate: options.id }, loadTemplateDetail );
-           
+            api.getTemplate({ IdEmailTemplate: options.id }, loadTemplateDetail);
+
         },
 
         renderMobile: function (options) {

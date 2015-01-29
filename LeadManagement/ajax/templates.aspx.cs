@@ -12,8 +12,10 @@ namespace LeadManagement.Includes.ajax
         {
             String returnValue = "";
             bool result = false;
+            ProcessActionResult actionResult;
             switch (Action)
             {
+                #region ViewAll
                 case PageAction.ViewAll:
                     {
                         List<Template> templates = new List<Template>();
@@ -25,10 +27,13 @@ namespace LeadManagement.Includes.ajax
                         {
                             templates = curLoginUser.GetTemplates();
                         }
-                        
-                        returnValue = LeadManagementHelper.Serialize(templates.ToArray());
+                        actionResult = new ProcessActionResult
+                                           {Status = true, Data = new {templates = templates.ToArray()}};
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
                         break;
                     }
+                #endregion
+                #region Detail
                 case PageAction.Detail:
                     {
                         Template template = curLoginUser.GetTemplate(ActionParameters.GetInt("IdEmailTemplate"));
@@ -39,13 +44,15 @@ namespace LeadManagement.Includes.ajax
                         }
                         else
                         {
-                            returnValue = LeadManagementHelper.Serialize(template);
+                            actionResult = new ProcessActionResult {Status = true, Data = new {template = template}};
+                            returnValue = LeadManagementHelper.Serialize(actionResult);
                         }
                         
                         break;
                     }
 
-               
+                #endregion
+                #region AddTemplate, UpdateTemplate, DeleteTemplate
                 case PageAction.AddTemplate:
                 case PageAction.UpdateTemplate:
                 case PageAction.DeleteTemplate:
@@ -55,26 +62,31 @@ namespace LeadManagement.Includes.ajax
                         if (Action == PageAction.AddTemplate || ActionParameters.GetInt("IdEmailTemplate") > 0 )
                         {
                            
-                            ProcessActionResult actionResult = curLoginUser.ProcessAction(Action, ActionParameters);
+                             actionResult = curLoginUser.ProcessAction(Action, ActionParameters);
                             returnValue = LeadManagementHelper.Serialize(actionResult);
 
                             
                         }
-                        break;   
+                        break;
                 }
+                #endregion
+                #region AddEventTemplateAssociation
                 case PageAction.AddEventTemplateAssociation:
                     {
-                        ProcessActionResult actionResult = curLoginUser.ProcessAction(Action, ActionParameters);
+                        actionResult = curLoginUser.ProcessAction(Action, ActionParameters);
                         returnValue = LeadManagementHelper.Serialize(actionResult);
                         break;
                     }
+                #endregion
+                #region GetEventTemplateAssociation
                 case PageAction.GetEventTemplateAssociations:
                     {
                         List<EventTemplateAssociation> associations = curLoginUser.GetEventTemplateAssociations();
-                        returnValue = LeadManagementHelper.Serialize((associations));
+                        actionResult = new ProcessActionResult {Status = true, Data = new {associations = associations}};
+                        returnValue = LeadManagementHelper.Serialize((actionResult));
                     }
                     break;
-
+                #endregion
             }
             if (!Response.IsClientConnected) return;
             // TODO: enable for loader testing and then remove it!
