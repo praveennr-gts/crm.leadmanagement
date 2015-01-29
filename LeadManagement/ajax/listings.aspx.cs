@@ -11,6 +11,7 @@ namespace LeadManagement.Includes.ajax
         protected void Page_Load(object Sender, EventArgs E)
         {
             String returnValue = "";
+            ProcessActionResult result;
             switch (Action)
             {
                 #region GetOpenHouseListings
@@ -29,7 +30,8 @@ namespace LeadManagement.Includes.ajax
                         List<CSVAgentInfo> agents = curLoginUser.GetFitleredAgents(ActionParameters.GetString("agentfilter"));
                         if (Action == PageAction.FilteredAgents)
                         {
-                            returnValue = LeadManagementHelper.Serialize(agents);
+                            result = new ProcessActionResult {Status = true, Data = new {filteredAgents = agents}};
+                            returnValue = LeadManagementHelper.Serialize(result);
                         }
                         else
                         {
@@ -72,7 +74,9 @@ namespace LeadManagement.Includes.ajax
                         if (ActionParameters.GetInt("count") > 0)
                             mylistings = mylistings.Take(ActionParameters.GetInt("count")).ToList();
 
-                        returnValue = LeadManagementHelper.Serialize(mylistings.ToArray());
+                        result = new ProcessActionResult
+                                     {Status = true, Data = new {listings = mylistings.ToArray()}};
+                        returnValue = LeadManagementHelper.Serialize(result);
                         break;
                     }
                 #endregion
@@ -86,13 +90,18 @@ namespace LeadManagement.Includes.ajax
 
                         if (filters.Status == true)
                         {
-                            var pocketListingContext = new
-                            {
-                                Listing = source,
-                                Filters = filters.Data,
-                                ServiceUrl = fileServiceUrl
-                            };
-                            returnValue = LeadManagementHelper.Serialize(pocketListingContext);
+                            result = new ProcessActionResult
+                                         {
+                                             Status = true,
+                                             Data = new
+                                                        {
+                                                            Listing = source,
+                                                            Filters = filters.Data,
+                                                            ServiceUrl = fileServiceUrl
+                                                        }
+                                         };
+
+                            returnValue = LeadManagementHelper.Serialize(result);
                         }
                         break;
                     }
@@ -100,20 +109,14 @@ namespace LeadManagement.Includes.ajax
                 #region Detail
                 case PageAction.Detail:
                     {
-                        Listing listing = null;
-                        if (!String.IsNullOrEmpty(ActionParameters.GetString("idlisting")))
-                        {
-                            if (ActionParameters.GetInt("type") == 3)
-                            {
-                                listing = curLoginUser.GetPocketListing(ActionParameters.GetInt("idlisting"));
-                                }
-                            else
-                            {
-                                listing = curLoginUser.GetListing(ActionParameters.GetString("idlisting"));
-                            }
-                            returnValue = LeadManagementHelper.Serialize(listing);
+                        if (!String.IsNullOrEmpty(ActionParameters.GetString("idlisting"))){
+                            Listing listing = ActionParameters.GetInt("type") == 3 ? 
+                                curLoginUser.GetPocketListing(ActionParameters.GetInt("idlisting")) : 
+                                curLoginUser.GetListing(ActionParameters.GetString("idlisting"));
+                            result = new ProcessActionResult {Status = (listing != null), Data = new {listing=listing}};
+                            returnValue = LeadManagementHelper.Serialize(result);
                         }
-                        
+
                         break;
                     }
                 #endregion
@@ -129,7 +132,8 @@ namespace LeadManagement.Includes.ajax
                 case PageAction.GetInstructions:
                     {
                         Instructions instruct = curLoginUser.GetInstructions(ActionParameters.GetString("idlisting"));
-                        returnValue = LeadManagementHelper.Serialize(instruct);
+                        result = new ProcessActionResult {Status = true, Data = new {instructions = instruct}};
+                        returnValue = LeadManagementHelper.Serialize(result);
                         break;
                     }
                 #endregion
@@ -137,7 +141,8 @@ namespace LeadManagement.Includes.ajax
                 case PageAction.GetShowings:
                     {
                         List<Showing> listingShowings = curLoginUser.GetShowings(ActionParameters.GetString("idlisting"));
-                        returnValue = LeadManagementHelper.Serialize(listingShowings);
+                        result = new ProcessActionResult {Status = true, Data = new {showings = listingShowings}};
+                        returnValue = LeadManagementHelper.Serialize(result);
                         break;
                     }
                 #endregion
@@ -149,7 +154,7 @@ namespace LeadManagement.Includes.ajax
                 case PageAction.AddPocketListing:
                 case PageAction.UpdatePocketListing:
                     {
-                        ProcessActionResult result = curLoginUser.ProcessAction(Action, ActionParameters);
+                        result = curLoginUser.ProcessAction(Action, ActionParameters);
                         returnValue = LeadManagementHelper.Serialize(result);
                         break;
                     }
@@ -157,6 +162,7 @@ namespace LeadManagement.Includes.ajax
                 #region GetShowingAgents
                 case PageAction.GetShowingAgents:
                     {
+                        List<AgentInfo> myagents = curLoginUser.Agents;
                         List<Contact> showingAgents = curLoginUser.GetShowingAgents();
                         returnValue =
                             LeadManagementHelper.Serialize(new ProcessActionResult

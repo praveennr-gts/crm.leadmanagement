@@ -196,17 +196,16 @@ namespace Gabriels.CRM.LeadManagement
             return agentInfo ?? new AgentInfo();
         }
 
-        public static string Serialize(Object obj)
+       public static string Serialize(Object Obj)
         {
             // Is this limited by size / buffer
             // limited by number of records
             // limited by number of records * fields
             string serializedObject = "";
             JavaScriptSerializer serializer = new JavaScriptSerializer {MaxJsonLength = Int32.MaxValue};
-            return serializer.Serialize(obj);
+            return serializer.Serialize(Obj);
         }
-
-        public static object[] SerializeToArray<T>(IEnumerable<T> ObjectList)
+       public static object[] SerializeToArray<T>(IEnumerable<T> ObjectList)
         {
             //in order to optimize the serialization we can limit the property list to be serialized.
             //but we need to use reflection on the type to get the property and its value from an object

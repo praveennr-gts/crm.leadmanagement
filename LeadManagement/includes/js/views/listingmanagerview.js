@@ -68,8 +68,12 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
                 "ajax": function (data, callback) {
                     var filters = $("#filters").data("filters");
                     console.log(filters);
-                    api.getListings(filters, function (result) {
-                        loadCallback(result, callback);
+                    api.getListings(filters, function (response) {
+                        if (response.Status) {
+                            var result = response.Data.listings;
+                            loadCallback(result, callback);
+                        }
+
                     });
                 },
                 "columns": [
@@ -131,8 +135,11 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
                 "ajax": function (data, callback) {
                     var filters = $("#filters").data("filters");
                     //console.log(filters);
-                    api.getListings(filters, function (result) {
-                        loadCallback(result, callback);
+                    api.getListings(filters, function (response) {
+                        if (response.Status) {
+                            var result = response.Data.listings;
+                            loadCallback(result, callback);
+                        }
                     });
                 },
                 "columns": [
@@ -206,15 +213,15 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
 
                 var arrKeyValues = [];
                 var arrKeyNames = [];
-                
+
                 if (key == "location") {
                     try {
                         selectedFilters["location"] = JSON.parse(selectedFilters["location"]);
                     } catch (ex) {
-                       selectedFilters["location"] = [];
+                        selectedFilters["location"] = [];
                     }
                 }
-                
+
                 if (typeof selectedFilters[key] == "object") {
                     //for multiselect 
                     $.each(selectedFilters[key], function (ind, o) {
@@ -308,10 +315,13 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
         getFilteredAgents: function (modal) {
             var filters = $("#filters").data("filters");
             api.filteredAgents(filters, function (result) {
-                var agents = result || [];
-                var template = "#tpl_filtered_agents";
-                var html = Mustache.render($(template).html(), { Agent: agents });
-                modal.find("#filteredAgents").html(html);
+                if (response.Status) {
+                    var agents = response.Data.filteredAgents || [];
+                    var template = "#tpl_filtered_agents";
+                    var html = Mustache.render($(template).html(), { Agent: agents });
+                    modal.find("#filteredAgents").html(html);
+                }
+
             });
         },
         downloadAgents: function () {

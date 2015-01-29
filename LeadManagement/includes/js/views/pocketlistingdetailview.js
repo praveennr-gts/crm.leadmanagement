@@ -93,15 +93,16 @@
             var loadGoogleMap = $.proxy(this.loadGoogleMap, this);
             var showListingPhotos = $.proxy(this.showListingPhotos, this);
             var generateImage = $.proxy(this.generateImage, this);
-            api.getPocketListing({ "idlisting": api.getViewCache("idListing"), type: ListingTypeEnum.POCKET }, function (data) {
-
-                var filtercontext = {};
+            api.getPocketListing({ "idlisting": api.getViewCache("idListing"), type: ListingTypeEnum.POCKET }, function (response) {
+                if (response.Status) {
+                    var data = response.Data;
+                var filtercontext = { };
                 for (var key in data.Filters) {
                     if (data.Filters.hasOwnProperty(key)) {
                         filtercontext[key.replace(" ", "").toLowerCase()] = data.Filters[key];
                     }
                 }
-                var templateData = $.extend({}, options, { title: title, ServiceUrl: data.ServiceUrl }, filtercontext);
+                var templateData = $.extend({ }, options, { title: title, ServiceUrl: data.ServiceUrl }, filtercontext);
                 api.setViewCache("ServiceUrl", data.ServiceUrl);
                 console.log(templateData);
 
@@ -114,7 +115,7 @@
                 $(self).find(".btn-group .btn.active").removeClass("active");
 
                 //custom button-group click event for accelerating mobile devices
-                $(self).on('click', '[data-toggle=crm-buttons]', function (e) {
+                $(self).on('click', '[data-toggle=crm-buttons]', function(e) {
                     //console.log(e.target);
                     var $btn = $(e.target);
                     var $btngroup = $(e.currentTarget);
@@ -131,53 +132,54 @@
                 });
 
                 //remove and drag & drop   
-                $(".drag-drop").on("click", ".js-remove-photo", function (e) {
+                $(".drag-drop").on("click", ".js-remove-photo", function(e) {
                     //if data("url") is defined this file was uploaded and saved - lets remove it from final photos data arrray...
-                   if ($(e.currentTarget).data("url")) {
-                        var temp = $.grep(api.getViewCache("photos"), function (ele) {
+                    if ($(e.currentTarget).data("url")) {
+                        var temp = $.grep(api.getViewCache("photos"), function(ele) {
                             return ele != $(e.currentTarget).data("url");
                         });
                         api.setViewCache("photos", temp);
                     }
                     $(e.currentTarget).parent().remove();
-                    
+
                     //console.log(api.getViewCache("photos"));
                 });
                 var imageDropZone = $(".js-dotted"),
                     selectImage = $(".js-select-image");
 
-                imageDropZone.on('drop dragdrop', function () {
+                imageDropZone.on('drop dragdrop', function() {
                     imageDropZone.removeClass("is-hovered");
                     event.preventDefault();
                     var file = event.dataTransfer.files[0];
                     generateImage(event, file);
                 });
 
-                imageDropZone.on('dragleave', function () {
+                imageDropZone.on('dragleave', function() {
                     imageDropZone.removeClass("is-hovered");
                 });
 
-                imageDropZone.on('dragover', function (event) {
+                imageDropZone.on('dragover', function(event) {
                     imageDropZone.addClass("is-hovered");
                     event.preventDefault();
                 });
 
-                imageDropZone.on('ondragend', function (event) {
+                imageDropZone.on('ondragend', function(event) {
                     event.preventDefault();
                 });
 
-                imageDropZone.on('click', function (event) {
+                imageDropZone.on('click', function(event) {
                     event.preventDefault();
                     selectImage.trigger('click');
                 });
 
                 //browse and select image
-                selectImage.on('change', function () {
+                selectImage.on('change', function() {
                     var file = this.files[0];
                     generateImage(this, file);
                 });
 
                 loadGoogleMap();
+            }
             });
 
             window.addEventListener("message", function (event) {
@@ -219,7 +221,7 @@
             return false;
         },
         appendListingPhoto: function (url) {
-            $(".js-dotted").after('<div class="image">' + '<a class="remove js-remove-photo" data-url="'+url+'"></a>' + '<img src="' + url + '"/>' + '</div>');
+            $(".js-dotted").after('<div class="image">' + '<a class="remove js-remove-photo" data-url="' + url + '"></a>' + '<img src="' + url + '"/>' + '</div>');
         },
         showListingPhotos: function () {
             var appendListingPhoto = $.proxy(this.appendListingPhoto, this);

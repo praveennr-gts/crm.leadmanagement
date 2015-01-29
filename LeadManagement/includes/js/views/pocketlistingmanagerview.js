@@ -60,8 +60,11 @@
                 "pagingType": "full_numbers",
                 "dom": "<\"table-header\">t<\"table-footer\"ip>",
                 "ajax": function (data, callback) {
-                    api.getPocketListings({}, function (result) {
-                        loadCallback(result, callback);
+                    api.getPocketListings({}, function (response) {
+                        if (response.Status) {
+                            var result = response.Data.listings;
+                            loadCallback(result, callback);
+                        }
                     });
                 },
                 "columns": [
@@ -87,7 +90,7 @@
             });
 
             $("#myListings .table-header").append('<div id="tableFilter" class="clearfix"><label>Search:</label><input type="text" /></div>').addClass("clearfix");
-           
+
             UIManager.formatView(this);
             $("#tableFilter").on('keyup change', 'input', function () {
                 myListings.column(2).search(this.value).draw();
@@ -120,8 +123,12 @@
                 "pagingType": "full_numbers",
                 "dom": "<\"table-header\"fl>t<\"table-footer\"ip>",
                 "ajax": function (data, callback) {
-                    api.getPocketListings({}, function (result) {
-                        loadCallback(result, callback);
+                    api.getPocketListings({}, function (response) {
+                        if (response.Status) {
+                            var result = response.Data.listings;
+                            loadCallback(result, callback);
+                        }
+                       
                     });
                 },
                 "columns": [

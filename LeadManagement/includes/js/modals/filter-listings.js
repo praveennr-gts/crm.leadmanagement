@@ -84,9 +84,9 @@
                                 };
                             }
                         };
-                        for (var key in result.Data) {
-                            if (result.Data.hasOwnProperty(key)) {
-                                wizardContext[key.replace(" ", "").toLowerCase()] = result.Data[key];
+                        for (var key in result.Data.filters) {
+                            if (result.Data.filters.hasOwnProperty(key)) {
+                                wizardContext[key.replace(" ", "").toLowerCase()] = result.Data.filters[key];
                             }
                         }
                         initializeModal(callback);

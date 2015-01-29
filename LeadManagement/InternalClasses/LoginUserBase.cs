@@ -600,8 +600,8 @@ namespace Gabriels.CRM.LeadManagement
         {
             if(IdListing.IndexOf("offline")>-1)
             {
-                //return ListingController.GetOfflineListing(IdListing, this._Website);
-                return null;
+                return ListingController.GetOfflineListing(IdListing, this._Website);
+                //return null;
             }
             else
             {
@@ -1039,7 +1039,7 @@ namespace Gabriels.CRM.LeadManagement
                                    {
                                        Status = status,
                                        Message = (status) ? "" : "Error Getting Search Filters",
-                                       Data = filters
+                                       Data = new { filters = filters }
                                    };
 
                         #endregion
@@ -1140,7 +1140,7 @@ namespace Gabriels.CRM.LeadManagement
 
                         #endregion
 
-                    #region Case Convert Lead To Customer
+                        #region Case Convert Lead To Customer
                     case PageAction.ConvertToCustomer:
                         status = LeadController.ConvertToCustomer(Parameters.GetInt("idlead"),
                                                                   Parameters.GetString("comments"));
@@ -1148,7 +1148,7 @@ namespace Gabriels.CRM.LeadManagement
                         return new ProcessActionResult{Status = status, Message = message};
                     #endregion
 
-                    #region Case ReassignLead - agent is not authorized
+                        #region Case ReassignLead - agent is not authorized
 
                     case PageAction.ReassignLead:
                         if (UserType == UserType.Agent)
@@ -1164,7 +1164,7 @@ namespace Gabriels.CRM.LeadManagement
 
                         #region Case AddLeadActivity
 
-                    case PageAction.AddLeadActivity:
+                        case PageAction.AddLeadActivity:
                         status = LeadController.AddLeadActivity(Parameters.GetInt("idlead"),
                                                                 Parameters.GetInt("activitytype"),
                                                                 Parameters.GetString("idagent"),
@@ -1562,7 +1562,7 @@ namespace Gabriels.CRM.LeadManagement
 
                         #region Case UpdateShowings
 
-                    case PageAction.UpdateShowing:
+                        case PageAction.UpdateShowing:
                         int idContct = Parameters.GetInt("agentName");
                         if (idContct == -1)
                         {
@@ -1598,7 +1598,7 @@ namespace Gabriels.CRM.LeadManagement
 
                         #region DeleteShowing
 
-                    case PageAction.DeleteShowing:
+                        case PageAction.DeleteShowing:
                         status = ListingController.DeleteShowing(Parameters.GetInt("idshowing"));
                         return new ProcessActionResult
                                    {
@@ -1610,7 +1610,7 @@ namespace Gabriels.CRM.LeadManagement
 
                         #region AddShowing
 
-                    case PageAction.AddShowing:
+                        case PageAction.AddShowing:
                         int idContact = Parameters.GetInt("agentName");
                         if (idContact == -1)
                         {
@@ -1646,7 +1646,7 @@ namespace Gabriels.CRM.LeadManagement
 
                         #region RunReport
 
-                    case PageAction.RunReport:
+                        case PageAction.RunReport:
                         ReportConfig config = ReportController.GetReportConfigById(Parameters.GetInt("IdReport"));
                         if (config.IdReport > 0)
                         {
@@ -1703,7 +1703,8 @@ namespace Gabriels.CRM.LeadManagement
                                    };
 
                         #endregion
-                    #region Case UpdateFile
+
+                        #region Case UpdateFile
 
                     case PageAction.UpdateFile:
                         status = FileController.UpdateFile(Parameters.GetInt("IdFile"),Parameters.GetInt("IdParentFile"), Parameters.GetString("FileName") , Token );
@@ -1792,7 +1793,7 @@ namespace Gabriels.CRM.LeadManagement
                         return new ProcessActionResult { Status = status, Message = (status) ? "" : "Error deleting deal", Data = null };
                         #endregion
 
-                    #region SaveCustomerInfo
+                        #region SaveCustomerInfo
                     case PageAction.UpdateCustomerInfo:
 
                         status = LeadController.UpdateCustomerInfo(Parameters.GetInt("IdLead"), 
@@ -1805,7 +1806,7 @@ namespace Gabriels.CRM.LeadManagement
                         return new ProcessActionResult { Status = status, Message = (status) ? "" : "Error saving customer info", Data = null };
                         #endregion
 
-                    #region ConvertContactToLead
+                        #region ConvertContactToLead
                     case PageAction.ConvertContactToLead:
 
                         KeyValuePair<int, string> convertResult = ContactController.ConvertContactToLead(this.Token, Parameters.GetInt("IdContact"));
@@ -1814,7 +1815,7 @@ namespace Gabriels.CRM.LeadManagement
                        
                     #endregion
 
-                    #region AddEventTemplateAssociation
+                        #region AddEventTemplateAssociation
                         case PageAction.AddEventTemplateAssociation:
                         List<EventTemplateAssociation> eventTypeAssociations =(List<EventTemplateAssociation>) Parameters.GetJSONParsed("associations", typeof(List<EventTemplateAssociation>));;
                         bool allstatus = true;

@@ -35,7 +35,7 @@ namespace Gabriels.CRM.LeadManagement
         List<AgentInfo> BrokerAgents { get; }
         List<CSVAgentInfo> GetFitleredAgents(string Filters);
         List<MyPortfolioUser> GetPortfolioUsers();
-        int ConvertPortfolioUserToLead(int IdUser);
+        
         ProcessActionResult GetLeads(int Mode = 1, string IdLeads = null);
         ProcessActionResult GetContacts(int Mode = 1, string IdContacts = null);
 
@@ -64,7 +64,6 @@ namespace Gabriels.CRM.LeadManagement
 
 
         List<LatestLeadMessage> GetLatestLeadMessage(int RecordCount);
-
         List<KeyValuePair<string, int>> GetLatestLeadCount(int Mode, string IdAgent = null);
         List<KeyValuePair<string, int>> GetLatestActivityCount(int Mode, int IdActivityType, string IdAgent = null);
         List<ActivitySummary> GetAgentActivitySummary(int TimeUnit);
@@ -75,7 +74,6 @@ namespace Gabriels.CRM.LeadManagement
         List<KeyValuePair<string, int>> GetCustomerAllStatus();
         List<GTSCustomerLaunchStatus> GetCustomerStatusById(int IdLead);
         List<Listing> GetListingsByIds(string Ids);
-        //calendar
         List<CalendarEvent> GetCalendarEvents();
 
         ProcessActionResult ProcessAction(PageAction Action, ActionParams Parameters);
@@ -83,31 +81,23 @@ namespace Gabriels.CRM.LeadManagement
         
         LeadRouting GetLeadRouting();
         Notification GetLeadRoutingList();
-
         Instructions GetInstructions(string IdListing);
         List<Showing> GetShowings(string IdListing);
-
         List<UploadedProtectedFile> GetProtectedFiles(string IdSource, int IdFileType);
         List<UploadedFile> GetFiles(int IdFileType);
-
-        //List<KeyValuePair<string, int>> GetReports();
         List<ReportConfig> GetReports();
-        ReportConfig GetReportConfigById(int IdReport);
-
-        int AddMassEmailCampaign(string Name, string PreviewEmailHTML = null);
-
+        
         List<MassEmailCampaign> GetMassEmails();
-
         List<DripMarketingCampaign> GetDripMarketingCampaigns();
-
         List<CampaignStats> GetMassEmailUserStatusDetail(int IdCampaign);
-
         List<Listing> GetOpenHouseListings();
-
-
         List<Contact> GetShowingAgents();
-
         CustomerInfo GetCustomerInfo(int IdLead);
+
+
+        ReportConfig GetReportConfigById(int IdReport);
+        int ConvertPortfolioUserToLead(int IdUser);
+        int AddMassEmailCampaign(string Name, string PreviewEmailHTML = null);
     }
 
     

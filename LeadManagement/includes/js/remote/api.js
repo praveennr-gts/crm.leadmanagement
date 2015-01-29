@@ -28,18 +28,8 @@ define(['config'], function (config) {
         var params = $.extend({ }, formData);
         apiRequest("/ajax/campaigns.aspx", "GetWorkflows", params, callback);
     };
-    //pocketListings 
-    api.addPocketListing = function(formData, callback) {
-        var params = $.extend({ }, formData);
-        apiRequest("/ajax/listings.aspx", "AddPocketListing", params, callback);
-    };
-    
-    api.updatePocketListing = function(formData, callback) { 
-        var params = $.extend({ }, formData);
-        apiRequest("/ajax/listings.aspx", "UpdatePocketListing", params, callback);
-    };
-    //end pocketListings
-    //deals -----------------------------------------
+
+    //--------------------------------DEALS-------------------------------------------------------
     api.addDeal = function (formData, callback) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/dealmanager.aspx", "AddDeal", params, callback);
@@ -71,9 +61,9 @@ define(['config'], function (config) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/dealmanager.aspx", "DeleteDeal", params, callback);
     };
-    //end deals --------------------------------------
+    //------------------------------END DEALS----------------------------------------------------
 
-    //reports
+    //------------------------------REPORTS------------------------------------------------------
     api.getReports = function (formData, callback) { 
         var params = $.extend({}, formData);
         apiRequest("/ajax/reports.aspx", "ViewAll", params, callback);
@@ -82,9 +72,10 @@ define(['config'], function (config) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/reports.aspx", "RunReport", params, callback);
     };
-    //end reports
+    //-----------------------------END REPORTS---------------------------------------------------
     
-    //listing details showings and instructions
+    //------------------------------LISTINGS details showings and instructions-------------------
+    
     api.getInstructions = function (formData, callback) {
         console.log("in get instructions");
         var params = $.extend({}, formData);
@@ -110,7 +101,66 @@ define(['config'], function (config) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/listings.aspx", "DeleteShowing", params, callback);
     };
-    //end listing details showings and instructions
+    api.filteredAgentsToCSV = function (filters) {
+        return host + 'ajax/listings.aspx?action=FilteredAgentsToCSV&agentfilter=' + $.param(filters).replace(/&/g, ';');
+    };
+    api.filteredAgents = function (filters, callback) {
+        var params = { "agentfilter": $.param(filters).replace(/&/g, ';') };
+        console.log(params);
+        apiRequest("/ajax/listings.aspx", "FilteredAgents", params, callback);
+    };
+    api.getListings = function (formData, callback) {
+        var params = $.extend({},{type:ListingTypeEnum.ACTIVE}, formData);
+        apiRequest("/ajax/listings.aspx", "ViewAll", params, callback);
+    };
+    api.getOfflineListings = function (formData, callback) {
+        var params = $.extend({}, {type:ListingTypeEnum.OFFLINE}, formData);
+        //console.log(params);
+        apiRequest("/ajax/listings.aspx", "ViewAll", params, callback);
+    };
+    
+    api.getListing = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/listings.aspx", "Detail", params, callback);
+    };
+    
+    api.getSearchFilters = function (callback, spinnerTarget, spinnerEle) {
+        apiRequest("/ajax/listings.aspx", "GetSearchFilters", {}, callback, false, spinnerTarget, spinnerEle);
+    };
+    
+    //pocketListings 
+    api.getPocketListings = function (formData, callback) {
+        var params = $.extend({}, {type:ListingTypeEnum.POCKET}, formData);
+        apiRequest("/ajax/listings.aspx", "ViewAll", params, callback);
+    };
+    api.getPocketListing = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/listings.aspx", "PocketListingDetail", params, callback);
+    };
+    api.addPocketListing = function(formData, callback) {
+        var params = $.extend({ }, formData);
+        apiRequest("/ajax/listings.aspx", "AddPocketListing", params, callback);
+    };
+    api.updatePocketListing = function(formData, callback) { 
+        var params = $.extend({ }, formData);
+        apiRequest("/ajax/listings.aspx", "UpdatePocketListing", params, callback);
+    };
+    api.getShowingAgents = function (formData, callback) {
+        var params = $.extend({}, formData);
+        var refresh = (typeof params.forcerefresh === "undefined") ? false : params.forcerefresh;
+        if (api.getViewCache("showingAgents") && !refresh) {
+            callback(api.getViewCache("showingAgents"));
+        }
+        else {
+            apiRequest("/ajax/listings.aspx", "GetShowingAgents", params, function (result) {
+                api.setViewCache("contacts", result);
+                callback(result);
+            });
+        }
+    };
+    //------------------------------end pocketListings---------------------------------------
+    //------------------------------end LISTINGS details showings and instructions------------
+    
     //notifications
     api.getAllLeadNotificaton = function () {
         //get the param to modify
@@ -382,19 +432,7 @@ define(['config'], function (config) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/calendar.aspx", "ViewScheduled", params, callback);
     };
-    api.getShowingAgents = function (formData, callback) {
-        var params = $.extend({}, formData);
-        var refresh = (typeof params.forcerefresh === "undefined") ? false : params.forcerefresh;
-        if (api.getViewCache("showingAgents") && !refresh) {
-            callback(api.getViewCache("showingAgents"));
-        }
-        else {
-            apiRequest("/ajax/listings.aspx", "GetShowingAgents", params, function (result) {
-                api.setViewCache("contacts", result);
-                callback(result);
-            });
-        }
-    };
+    
     api.getContacts = function(formData, callback) {
         var params = $.extend({}, formData);
         var idCacheType = CacheTypeEnum.CONTACTRESULTS;
@@ -647,43 +685,12 @@ define(['config'], function (config) {
     api.contactsToCSV = function () {
         return host + 'ajax/contacts.aspx?action=ToCSV';
     };
-    api.filteredAgentsToCSV = function (filters) {
-        return host + 'ajax/listings.aspx?action=FilteredAgentsToCSV&agentfilter=' + $.param(filters).replace(/&/g, ';');
-    };
-    api.filteredAgents = function (filters, callback) {
-        var params = { "agentfilter": $.param(filters).replace(/&/g, ';') };
-        console.log(params);
-        apiRequest("/ajax/listings.aspx", "FilteredAgents", params, callback);
-    };
+    
     api.deleteLead = function (formData, callback) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/leads.aspx", "DeleteLead", params, callback);
     };
     
-    api.getListings = function (formData, callback) {
-        var params = $.extend({},{type:ListingTypeEnum.ACTIVE}, formData);
-        apiRequest("/ajax/listings.aspx", "ViewAll", params, callback);
-    };
-    api.getOfflineListings = function (formData, callback) {
-       
-        var params = $.extend({}, {type:ListingTypeEnum.OFFLINE}, formData);
-          console.log(params);
-        apiRequest("/ajax/listings.aspx", "ViewAll", params, callback);
-    };
-     api.getPocketListings = function (formData, callback) {
-       
-        var params = $.extend({}, {type:ListingTypeEnum.POCKET}, formData);
-        apiRequest("/ajax/listings.aspx", "ViewAll", params, callback);
-    };
-    api.getListing = function (formData, callback) {
-        var params = $.extend({}, formData);
-        apiRequest("/ajax/listings.aspx", "Detail", params, callback);
-    };
-    api.getPocketListing = function (formData, callback) {
-        var params = $.extend({}, formData);
-        apiRequest("/ajax/listings.aspx", "PocketListingDetail", params, callback);
-    };
-
     api.addLeadCampaign = function (formData, callback) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/campaigns.aspx", "AddLeadCampaign", params, callback);
@@ -900,9 +907,7 @@ define(['config'], function (config) {
         var params = $.extend({}, { "idlead": idLead, "idagent": idAgent }, formData, { "test": 0 });
         apiRequest("/ajax/leads.aspx", "AddLeadActivity", params, callback);
     };
-    api.getSearchFilters = function (callback, spinnerTarget, spinnerEle) {
-        apiRequest("/ajax/listings.aspx", "GetSearchFilters", {}, callback, false, spinnerTarget, spinnerEle);
-    };
+   
     api.logCall = function (idLead, idAgent, callback) {
 
         var comments = "";

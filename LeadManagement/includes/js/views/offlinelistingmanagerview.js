@@ -1,4 +1,4 @@
-﻿define(["uimanager", "mustache", "api",  "backbone"], function (UIManager, Mustache, api) {
+﻿define(["uimanager", "mustache", "api", "backbone"], function (UIManager, Mustache, api) {
     return Backbone.View.extend({
         el: "#mainContentView",
 
@@ -25,7 +25,7 @@
             "click #btn_search": "showSearchedListings"
         },
 
-        showSearchedListings: function () {           
+        showSearchedListings: function () {
             $("#myListings table").DataTable().ajax.reload();
         },
 
@@ -34,11 +34,11 @@
             this.$el.html(UIManager.getTemplate({ template: "offlinelistingmanager", data: options }));
 
             UIManager.formatView(this);
-           
+
 
             var loadRowData = $.proxy(this.loadRowData, this);
             var loadCallback = $.proxy(function (result, callback) {
-               callback({ "data": result });
+                callback({ "data": result });
             }, this);
 
             var myListings = $("#myListings table").DataTable({
@@ -57,9 +57,13 @@
                     var height = $("#myListings table").outerHeight();
                     $("<div class='overlay'><i class='icon-spinner icon-spin'></i></div>").css({ height: height, top: top }).appendTo($("#myListings table"));
 
-                    api.getOfflineListings({ addressDisplay: address }, function (result) {
-                        loadCallback(result, callback);
-                        $("#myListings").find(".overlay").remove();
+                    api.getOfflineListings({ addressDisplay: address }, function (response) {
+                        if (response.Status) {
+                            var result = response.Data.listings;
+                            loadCallback(result, callback);
+                            $("#myListings").find(".overlay").remove();
+                        }
+
                     });
                 },
                 "columns": [
@@ -71,7 +75,7 @@
                     { "data": null, "width": "70px" }
                 ],
                 "columnDefs": [
-                    { "orderable": false, "targets": [1,5] },
+                    { "orderable": false, "targets": [1, 5] },
                     { "className": "center", "targets": [5] }
                 ],
                 "rowCallback": function (nRow, aData) {
@@ -117,8 +121,11 @@
                 "pagingType": "full_numbers",
                 "dom": "<\"table-header\"fl>t<\"table-footer\"ip>",
                 "ajax": function (data, callback) {
-                    api.getOfflineListings(filters, function (result) {
-                        loadCallback(result, callback);
+                    api.getOfflineListings(filters, function (response) {
+                        if (response.Status) {
+                            var result = response.Data.listings;
+                            loadCallback(result, callback);
+                        }
                     });
                 },
                 "columns": [
@@ -167,7 +174,7 @@
             }
         },
 
-       
+
         navigateToDetail: function (e) {
             var id = $(e.currentTarget).closest(".btn-listing-detail").data("id");
             UIManager.navigateTo("ListingDetail", { id: id + "-offline" });

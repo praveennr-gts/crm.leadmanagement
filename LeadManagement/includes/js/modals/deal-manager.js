@@ -79,18 +79,22 @@
 
                 if (value) {
 
-                    api.getListings({ keyword: value }, function (listings) {
-                        if (listings.length == 0) $(".search-listing").find(".form-group").html("<p>No matching listings found.</p>").end().show();
-                        else {
-                            var listingdata = "";
-                            $.each(listings, function (ind, listing) {
-                                listingdata += ("<li class='listing' data-idlisting='" + listing.IdListing + "' data-mlsid='" + listing.IdMLS + "' data-listingprice='" + listing.PriceUnformatted + "'><a>" + listing.AddressDisplay + "</a></li>");
-                            });
-                            if (listingdata.length > 0) {
-                                $(".add-listing").find("input").val("").end().hide();
-                                $(".search-listing").find(".form-group").html("<ul>" + listingdata + "</ul>").end().show();
+                    api.getListings({ keyword: value }, function (response) {
+                        if (response.Status) {
+                            var listings = response.Data.activeListings();
+                            if (listings.length == 0) $(".search-listing").find(".form-group").html("<p>No matching listings found.</p>").end().show();
+                            else {
+                                var listingdata = "";
+                                $.each(listings, function (ind, listing) {
+                                    listingdata += ("<li class='listing' data-idlisting='" + listing.IdListing + "' data-mlsid='" + listing.IdMLS + "' data-listingprice='" + listing.PriceUnformatted + "'><a>" + listing.AddressDisplay + "</a></li>");
+                                });
+                                if (listingdata.length > 0) {
+                                    $(".add-listing").find("input").val("").end().hide();
+                                    $(".search-listing").find(".form-group").html("<ul>" + listingdata + "</ul>").end().show();
+                                }
                             }
                         }
+                        
                     });
                 }
             });

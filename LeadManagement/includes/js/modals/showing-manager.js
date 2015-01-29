@@ -150,6 +150,7 @@
         var data = $.grep(api.getViewCache("showingContext"), function (ele) {
             return ele.IdShowing == id;
         });
+        console.log(data[0]);
         var defaults = { "title": "Edit Showing", "agentName": data[0].IdContactShowingAgent, Name: "", Phone: "", Email: "", Company: "", "date": getShortDateString(new Date(data[0].StartDate)), "startTime": getShortTimeString(new Date(data[0].StartDate)), "endTime": getShortTimeString(new Date(data[0].EndDate)), "status": data[0].IdShowingStatusOption, "note": data[0].Note };
         var callback = function (formData, modalComplete) {
             if (formData.submittype == "delete") {
@@ -195,10 +196,13 @@
                 "dom": "t<\"table-footer\"ip>",
                 "pageLength": 5,
                 "ajax": function (data, callback) {
-                    api.getShowings({ idlisting: showingManager.IdListing }, function (result) {
-                        api.setViewCache("showingContext", result);
-                        //console.log(api.getViewCache("showingContext"));
-                        callback({ "data": result });
+                    api.getShowings({ idlisting: showingManager.IdListing }, function (response) {
+                        if (response.Status) {
+                            var result = response.Data.showings;
+                            api.setViewCache("showingContext", result);
+                            callback({ "data": result });
+                        }
+
                     });
                 },
                 "columns": [
@@ -233,24 +237,26 @@
         if (showingManager.Permissions == PermissionsEnum.NONE) {
             currentNode.html("");
         } else {
-            api.getInstructions({ "idlisting": showingManager.IdListing }, function (result) {
+            api.getInstructions({ "idlisting": showingManager.IdListing }, function (response) {
+                if (response.Status) {
+                    var result = response.Data.instructions;
+                    result.displayShowingInstructions = $.grep(showingManager.DisplayShowingInstructions, function (ele, ind) {
+                        return ele.Value == result.ShowingInstruct;
+                    });
+                    result.displayShowingInstructions = result.displayShowingInstructions.length ? result.displayShowingInstructions[0].Key : "";
 
-                result.displayShowingInstructions = $.grep(showingManager.DisplayShowingInstructions, function (ele, ind) {
-                    return ele.Value == result.ShowingInstruct;
-                });
-                result.displayShowingInstructions = result.displayShowingInstructions.length ? result.displayShowingInstructions[0].Key : "";
-
-                result.displayEntryInstructions = $.grep(showingManager.DisplayEntryInstructions, function (ele, ind) {
-                    return ele.Value == result.EntryInstruct;
-                });
-                result.displayEntryInstructions = result.displayEntryInstructions.length ? result.displayEntryInstructions[0].Key : "";
-                api.setViewCache("instructionsContext", result);
-                //console.log(result);
-                var instructhtml = UIManager.getTemplate({ path: "misc/", template: "instructions", data: $.extend({}, { showEdit: (showingManager.Permissions == PermissionsEnum.FULL) }, result) });
-                currentNode.html(instructhtml);
+                    result.displayEntryInstructions = $.grep(showingManager.DisplayEntryInstructions, function (ele, ind) {
+                        return ele.Value == result.EntryInstruct;
+                    });
+                    result.displayEntryInstructions = result.displayEntryInstructions.length ? result.displayEntryInstructions[0].Key : "";
+                    api.setViewCache("instructionsContext", result);
+                    //console.log(result);
+                    var instructhtml = UIManager.getTemplate({ path: "misc/", template: "instructions", data: $.extend({}, { showEdit: (showingManager.Permissions == PermissionsEnum.FULL) }, result) });
+                    currentNode.html(instructhtml);
+                }
             });
         }
-        
+
     };
 
     showingManager.editInstruct = function () {
