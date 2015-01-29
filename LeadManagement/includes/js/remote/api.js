@@ -249,6 +249,111 @@ define(['config'], function (config) {
         apiRequest("/ajax/calendar.aspx", "ViewScheduled", params, callback);
     };
     //-----------------------------------END CALENDAR--------------------------------------
+    //-----------------------------------STATISTICS----------------------------------------
+    api.getLeadMessage = function (count, callback) {
+        var params = $.extend({}, { "count": count });
+        apiRequest("/ajax/stats.aspx", "GetLeadMessage", params, callback);
+    };
+    api.getLeadStatusCount = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/stats.aspx", "GetLeadStatusCount", params, callback);
+    };
+    api.getLeadStatus = function (mode) {
+        mode = mode || 1;
+        //1 - lead status
+        //2 - customer status
+        if (!cache.LeadStatusLookup) {
+            apiRequest("/ajax/stats.aspx", "GetLeadStatus", {}, function (response) {
+                if(response.Status) {
+                    var result = response.Data.leadStatus;
+                    cache.LeadStatusLookup = result.filter(function (status) {
+                    return status.Value < 1000;
+                    });
+                    cache.CustomerStatusLookup = result.filter(function (status) {
+                        return status.Value >= 1000;
+                    });
+                }
+            }, true);
+        }
+        return mode == 1 ? cache.LeadStatusLookup : cache.CustomerStatusLookup;
+    };
+    api.getLeadType = function () {
+        if (!cache.LeadTypeLookup) {
+            apiRequest("/ajax/stats.aspx", "GetLeadType", {}, function (response) {
+                if(response.Status) {
+                     cache.LeadTypeLookup = response.Data.leadType;
+                }
+               
+            }, true);
+        }
+        return cache.LeadTypeLookup;
+    };
+
+    api.getActivityType = function () {
+        if (!cache.ActivityTypeLookup) {
+            apiRequest("/ajax/stats.aspx", "GetActivityType", {}, function (response) {
+                if(response.Status) {
+                    cache.ActivityTypeLookup = response.Data.activityType;
+                }
+            }, true);
+        }
+        return cache.ActivityTypeLookup;
+    };
+
+    //TODO: customize based on client - for now hardcoded values
+    api.getDealStatus = function () {
+        //        if (!cache.DealStatus) {
+        //            apiRequest("/ajax/stats.aspx", "GetDealStatus", {}, function (result) {
+        //                cache.DealStatus = result;
+        //            }, true);
+        //        }
+        //        return cache.DealStatus;
+        return [{ Value: 10, Key: "Under Contract" }, { Value: 20, Key: "Closed"}];
+    };
+
+    api.getLeadCount = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/stats.aspx", "GetLeadCount", params, callback);
+    };
+    //TODO: Brian this is not used anywhere - should we remove it...
+    api.getActivityCount = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/stats.aspx", "GetActivityCount", params, callback);
+    };
+
+    api.getAgentActivitySummary = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/stats.aspx", "GetAgentActivitySummary", params, callback);
+    };
+    //gts users only 
+    api.getLaunchAllStatus = function (callback) {
+
+        if (api.getViewCache("launchAllStatus")) {
+            callback(api.getViewCache("launchAllStatus"));
+        }
+        else {
+            apiRequest("/ajax/stats.aspx", "GetLaunchAllStatus", {}, function (result) {
+                api.setViewCache("launchAllStatus", result);
+                callback(result);
+            });
+        }
+    };
+    api.getLaunchStatusById = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/stats.aspx", "GetLaunchStatusById", params, callback);
+    };
+    api.updateLaunchStatus = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/stats.aspx", "UpdateLaunchStatus", params, callback);
+    };
+    api.getSuggest = function (term, callback) {
+        apiRequest("/ajax/stats.aspx", "GetSuggest", { "keyword": term }, callback);
+    };
+    api.getMassEmailStats = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/stats.aspx", "GetMassEmailStats", params, callback);
+    };
+    //--------------------------------END STATISTICS----------------------------------------
     //notifications
     api.getAllLeadNotificaton = function () {
         //get the param to modify
@@ -394,10 +499,7 @@ define(['config'], function (config) {
         });
     };
 
-    api.getSuggest = function (term, callback) {
-        apiRequest("/ajax/stats.aspx", "GetSuggest", { "keyword": term }, callback);
-    };
-
+    
     api.getAccounts = function (hostname, callback) {
         var params = $.extend({}, { "hostname": hostname });
         apiRequest("/ajax/misc.aspx", "GetAccounts", params, callback);
@@ -578,12 +680,6 @@ define(['config'], function (config) {
         apiRequest("/ajax/contacts.aspx", "DeleteContact", params, callback);
     };
 
-   
-    api.getMassEmailStats = function (formData, callback) {
-        var params = $.extend({}, formData);
-        apiRequest("/ajax/stats.aspx", "GetMassEmailStats", params, callback);
-    };
-    
     api.getLeads = function(formData, callback) {
         var params = $.extend({ "mode": 1 }, formData);
         var idCacheType = CacheTypeEnum.LEADRESULTS;
@@ -783,98 +879,8 @@ define(['config'], function (config) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/leads.aspx", "UpdateLeadRouting", params, callback);
     };
-    api.getLeadMessage = function (count, callback) {
-        var params = $.extend({}, { "count": count });
-        apiRequest("/ajax/stats.aspx", "GetLeadMessage", params, callback);
-    };
-    api.getLeadStatusCount = function (formData, callback) {
-        var params = $.extend({}, formData);
-        apiRequest("/ajax/stats.aspx", "GetLeadStatusCount", params, callback);
-    };
-
-    api.getLeadStatus = function (mode) {
-        mode = mode || 1;
-        //1 - lead status
-        //2 - customer status
-        if (!cache.LeadStatusLookup) {
-            apiRequest("/ajax/stats.aspx", "GetLeadStatus", {}, function (result) {
-                cache.LeadStatusLookup = result.filter(function (status) {
-                    return status.Value < 1000;
-                });
-                cache.CustomerStatusLookup = result.filter(function (status) {
-                    return status.Value >= 1000;
-                });
-            }, true);
-        }
-        return mode == 1 ? cache.LeadStatusLookup : cache.CustomerStatusLookup;
-    };
-    api.getLeadType = function () {
-        if (!cache.LeadTypeLookup) {
-            apiRequest("/ajax/stats.aspx", "GetLeadType", {}, function (result) {
-                cache.LeadTypeLookup = result;
-            }, true);
-        }
-        return cache.LeadTypeLookup;
-    };
-
-    api.getActivityType = function () {
-        if (!cache.ActivityTypeLookup) {
-            apiRequest("/ajax/stats.aspx", "GetActivityType", {}, function (result) {
-                cache.ActivityTypeLookup = result;
-            }, true);
-        }
-        return cache.ActivityTypeLookup;
-    };
-
-    //TODO: customize based on client - for now hardcoded values
-    api.getDealStatus = function () {
-        //        if (!cache.DealStatus) {
-        //            apiRequest("/ajax/stats.aspx", "GetDealStatus", {}, function (result) {
-        //                cache.DealStatus = result;
-        //            }, true);
-        //        }
-        //        return cache.DealStatus;
-        return [{ Value: 10, Key: "Under Contract" }, { Value: 20, Key: "Closed"}];
-    };
-
-    api.getLeadCount = function (formData, callback) {
-        var params = $.extend({}, formData);
-        apiRequest("/ajax/stats.aspx", "GetLeadCount", params, callback);
-    };
-
-    api.getActivityCount = function (formData, callback) {
-        var params = $.extend({}, formData);
-        apiRequest("/ajax/stats.aspx", "GetActivityCount", params, callback);
-    };
-
-    api.getAgentActivitySummary = function (formData, callback) {
-        var params = $.extend({}, formData);
-        apiRequest("/ajax/stats.aspx", "GetAgentActivitySummary", params, callback);
-    };
-
-
-    //gts users only 
-    api.getLaunchAllStatus = function (callback) {
-
-        if (api.getViewCache("launchAllStatus")) {
-            callback(api.getViewCache("launchAllStatus"));
-        }
-        else {
-            apiRequest("/ajax/stats.aspx", "GetLaunchAllStatus", {}, function (result) {
-                api.setViewCache("launchAllStatus", result);
-                callback(result);
-            });
-        }
-    };
-    api.getLaunchStatusById = function (formData, callback) {
-        var params = $.extend({}, formData);
-        apiRequest("/ajax/stats.aspx", "GetLaunchStatusById", params, callback);
-    };
-    api.updateLaunchStatus = function (formData, callback) {
-        var params = $.extend({}, formData);
-        apiRequest("/ajax/stats.aspx", "UpdateLaunchStatus", params, callback);
-    };
-    //---
+    
+    //---------------------------LEADS----------------------------------------------
     api.createLead = function (formData, callback) {
         apiRequest("/ajax/leads.aspx", "CreateLead", formData, callback);
     };
@@ -891,7 +897,7 @@ define(['config'], function (config) {
         var params = $.extend({}, { "idlead": idLead }, formData);
         apiRequest("/ajax/leads.aspx", "ConvertToCustomer", params, callback);
     };
-
+     //---------------------------END LEADS-------------------------------------------
     api.emailLeads = function (formData, callback) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/email.aspx", "Email", params, callback);

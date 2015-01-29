@@ -245,9 +245,12 @@ define(["uimanager", "api", "config", "backbone"], function (UIManager, api, con
             if (api.getViewCache("selectedAgent")) {
                 data = { IdAgent: api.getViewCache("selectedAgent") };
             }
-            api.getLeadStatusCount(data, function (result) {
-                var context = { records: result };
-                $("#leadStatusCount").html(UIManager.getTemplate({ path: "misc/", template: "leadstatuscount", data: context }));
+            api.getLeadStatusCount(data, function (response) {
+                if (response.Status) {
+                    var result = response.Data.leadStatusCount;
+                    var context = { records: result };
+                    $("#leadStatusCount").html(UIManager.getTemplate({ path: "misc/", template: "leadstatuscount", data: context }));
+                }
             });
         },
 
@@ -270,70 +273,75 @@ define(["uimanager", "api", "config", "backbone"], function (UIManager, api, con
             var mode = parseInt($("[name='activitymode']:checked").val() || 0);
 
             // 0 for DAY, 1 for Week, 2 for Month
-            api.getAgentActivitySummary({ TimeUnit: mode }, function (result) {
-                if (result.length) {
-                    var agentArr = formatActivityData(result);
-                    agentArr.unshift(['Agents', 'Email Sent', 'Called - Conversation', 'Called - Conversation with Decision Maker', 'Called - Left Message', 'Note Added', 'Presentation Scheduled', 'Presentation Delivered', 'Call - Presentation Follow Up', 'Email - Presentation Follow Up', 'Proposal Delivered', 'Documentation Delivered', { role: 'style'}]);
-                    //console.log(agentArr);
+            api.getAgentActivitySummary({ TimeUnit: mode }, function (response) {
+                if (response.Status) {
+                    var result = response.Data.activitySummary;
 
-                    var data = google.visualization.arrayToDataTable(agentArr);
-                    var options = {
-                        width: x,
-                        height: 280,
-                        legend: { position: 'right', maxLines: 4, textStyle: { color: '#707070', fontSize: 11} },
-                        bar: { groupWidth: '40%' },
-                        colors: ['#9ECAE1', '#82B6D5', '#67A4C8', '#85A9BE', '#76A2BE', '#D4EE9F', '#B7D876', '#A5C663', '#89BA28', '#FFB7AA', '#DB735F'],
-                        vAxis: { textStyle: { color: '#707070', fontSize: 12 }, titleTextStyle: { color: '#707070'} },
-                        hAxis: { baselineColor: '#707070', textStyle: { color: '#707070', fontSize: 11 }, minValue: 10 },
-                        chartArea: { width: '65%', height: '80%', left: 100, top: 30, right: 200 },
-                        annotations: { alwaysOutside: true },
-                        //animation: { duration: 1000, easing: 'out' },
-                        isStacked: true
-                    };
+                    if (result.length) {
+                        var agentArr = formatActivityData(result);
+                        agentArr.unshift(['Agents', 'Email Sent', 'Called - Conversation', 'Called - Conversation with Decision Maker', 'Called - Left Message', 'Note Added', 'Presentation Scheduled', 'Presentation Delivered', 'Call - Presentation Follow Up', 'Email - Presentation Follow Up', 'Proposal Delivered', 'Documentation Delivered', { role: 'style'}]);
+                        //console.log(agentArr);
 
-                    var chart = new google.visualization.BarChart(document.getElementById('chartArea'));
-                    var reset = document.getElementById("chartReset");
+                        var data = google.visualization.arrayToDataTable(agentArr);
+                        var options = {
+                            width: x,
+                            height: 280,
+                            legend: { position: 'right', maxLines: 4, textStyle: { color: '#707070', fontSize: 11} },
+                            bar: { groupWidth: '40%' },
+                            colors: ['#9ECAE1', '#82B6D5', '#67A4C8', '#85A9BE', '#76A2BE', '#D4EE9F', '#B7D876', '#A5C663', '#89BA28', '#FFB7AA', '#DB735F'],
+                            vAxis: { textStyle: { color: '#707070', fontSize: 12 }, titleTextStyle: { color: '#707070'} },
+                            hAxis: { baselineColor: '#707070', textStyle: { color: '#707070', fontSize: 11 }, minValue: 10 },
+                            chartArea: { width: '65%', height: '80%', left: 100, top: 30, right: 200 },
+                            annotations: { alwaysOutside: true },
+                            //animation: { duration: 1000, easing: 'out' },
+                            isStacked: true
+                        };
 
-                    function selectHandler() {
-                        var selectItem = chart.getSelection()[0];
+                        var chart = new google.visualization.BarChart(document.getElementById('chartArea'));
+                        var reset = document.getElementById("chartReset");
 
-                        if (selectItem && selectItem.row == null) {
-                            var col = selectItem.column;
+                        function selectHandler() {
+                            var selectItem = chart.getSelection()[0];
 
-                            var selectedData = agentArr.map(function (ele, ind) {
-                                if (ind == 0) return ele;
-                                else {
-                                    var newEle = [];
-                                    var newTot;
-                                    for (var i = 0; i < ele.length; i++) {
-                                        newEle[i] = (i == col || i == 0) ? ele[i] : 0;
-                                        if (i == 0 || i == col) {
-                                            newEle[i] = newTot = ele[i];
-                                        } else {
-                                            newEle[i] = 0;
+                            if (selectItem && selectItem.row == null) {
+                                var col = selectItem.column;
+
+                                var selectedData = agentArr.map(function (ele, ind) {
+                                    if (ind == 0) return ele;
+                                    else {
+                                        var newEle = [];
+                                        var newTot;
+                                        for (var i = 0; i < ele.length; i++) {
+                                            newEle[i] = (i == col || i == 0) ? ele[i] : 0;
+                                            if (i == 0 || i == col) {
+                                                newEle[i] = newTot = ele[i];
+                                            } else {
+                                                newEle[i] = 0;
+                                            }
                                         }
+                                        newEle[0] = newEle[0].replace(/(\d+)/g, newTot);
+                                        return newEle;
                                     }
-                                    newEle[0] = newEle[0].replace(/(\d+)/g, newTot);
-                                    return newEle;
-                                }
-                            });
-                            //console.log(selectedData);
+                                });
+                                //console.log(selectedData);
 
-                            var newData = google.visualization.arrayToDataTable(selectedData);
-                            chart.draw(newData, options);
+                                var newData = google.visualization.arrayToDataTable(selectedData);
+                                chart.draw(newData, options);
+                            }
                         }
-                    }
 
-                    google.visualization.events.addListener(chart, 'select', selectHandler);
-                    chart.draw(data, options);
-
-                    reset.onclick = function () {
+                        google.visualization.events.addListener(chart, 'select', selectHandler);
                         chart.draw(data, options);
-                    }
 
-                } else {
-                    $('#chartArea').html("No data returned.");
+                        reset.onclick = function () {
+                            chart.draw(data, options);
+                        }
+
+                    } else {
+                        $('#chartArea').html("No data returned.");
+                    }
                 }
+
             });
         },
 
@@ -343,66 +351,70 @@ define(["uimanager", "api", "config", "backbone"], function (UIManager, api, con
             if (api.getViewCache("selectedAgent")) {
                 data = $.extend({}, data, { IdAgent: api.getViewCache("selectedAgent") });
             }
-            api.getLeadCount(data, function (result) {
-                var oData = [];
-                $.each(result, function (ind, ele) {
-                    var o = { "x": ele.Key, "y": ele.Value };
-                    oData.push(o);
-                });
+            api.getLeadCount(data, function (response) {
+                if (response.Status) {
+                    var result = response.Data.leadCount;
+                    var oData = [];
+                    $.each(result, function (ind, ele) {
+                        var o = { "x": ele.Key, "y": ele.Value };
+                        oData.push(o);
+                    });
 
-                var tt = document.createElement('div'),
+                    var tt = document.createElement('div'),
                 leftOffset = -($('html').css('padding-left').replace('px', '') + $('body').css('margin-left').replace('px', '')),
                 topOffset = -32;
-                tt.className = 'ex-tooltip';
-                document.body.appendChild(tt);
+                    tt.className = 'ex-tooltip';
+                    document.body.appendChild(tt);
 
-                var data = {
-                    "xScale": "time",
-                    "yScale": "linear",
-                    "main": [
+                    var data = {
+                        "xScale": "time",
+                        "yScale": "linear",
+                        "main": [
                         {
                             "className": ".pizza",
                             "data": oData
                         }
                     ],
-                    "yMin": 0
-                };
-                var opts = {
-                    paddingLeft: 35,
-                    paddingRight: 0,
-                    axisPaddingTop: 5,
-                    axisPaddingLeft: 5,
-                    dataFormatX: function (x) {
-                        return d3.time.format('%Y-%m-%d').parse(x);
-                    },
-                    //tickFormatX: function (x) { return d3.time.format('%m/%d')(x) + ", " + d3.time.format('%a')(x); },
-                    tickFormatX: function (x) {
-                        //we might want to format 
-                        switch (mode) {
-                            case 0: //day
-                            case 1: //week
-                                return d3.time.format('%m/%d')(x);
-                            case 2:
-                                return d3.time.format('%b %y')(x);
-                        }
-                    },
-                    tickFormatY: function (y) {
-                        if (y == parseInt(y)) { return y; }
-                        return "";
-                    },
-                    mouseover: function (d) {
-                        var tt_text = (mode != 2) ? d3.time.format('%m/%d')(d.x) + ' : ' + d.y : d3.time.format('%b %y')(d.x) + ' : ' + d.y;
-                        var pos = $(this).offset();
-                        $(tt).text(tt_text)
+                        "yMin": 0
+                    };
+                    var opts = {
+                        paddingLeft: 35,
+                        paddingRight: 0,
+                        axisPaddingTop: 5,
+                        axisPaddingLeft: 5,
+                        dataFormatX: function (x) {
+                            return d3.time.format('%Y-%m-%d').parse(x);
+                        },
+                        //tickFormatX: function (x) { return d3.time.format('%m/%d')(x) + ", " + d3.time.format('%a')(x); },
+                        tickFormatX: function (x) {
+                            //we might want to format 
+                            switch (mode) {
+                                case 0: //day
+                                case 1: //week
+                                    return d3.time.format('%m/%d')(x);
+                                case 2:
+                                    return d3.time.format('%b %y')(x);
+                            }
+                        },
+                        tickFormatY: function (y) {
+                            if (y == parseInt(y)) { return y; }
+                            return "";
+                        },
+                        mouseover: function (d) {
+                            var tt_text = (mode != 2) ? d3.time.format('%m/%d')(d.x) + ' : ' + d.y : d3.time.format('%b %y')(d.x) + ' : ' + d.y;
+                            var pos = $(this).offset();
+                            $(tt).text(tt_text)
                         .css({ top: topOffset + pos.top, left: pos.left + leftOffset })
                         .show();
-                    },
-                    "mouseout": function (x) { $(tt).hide(); }
-                };
+                        },
+                        "mouseout": function (x) { $(tt).hide(); }
+                    };
 
-                if ($("#xchart-sine").length > 0) {
-                    new xChart('line-dotted', data, '#xchart-sine', opts);
+                    if ($("#xchart-sine").length > 0) {
+                        new xChart('line-dotted', data, '#xchart-sine', opts);
+                    }
                 }
+
             });
 
         },
@@ -529,7 +541,7 @@ define(["uimanager", "api", "config", "backbone"], function (UIManager, api, con
 
                     }
                 }
-                
+
             });
         },
 
@@ -537,28 +549,32 @@ define(["uimanager", "api", "config", "backbone"], function (UIManager, api, con
             //this function is called on click of btnMore as well as first time from the render
             var count = $("#latestMessages > div").length + 9;
 
-            api.getLeadMessage(count, function (result) {
-                var context = {
-                    message: result,
-                    wrapped: function () {
-                        return function (text, render) {
-                            var date = render(text).split(" ")[0].split("/");
-                            var month = ["", "jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
-                            var day = (date[1].length == 1) ? "0" + date[1] : date[1];
-                            month = month[date[0]];
+            api.getLeadMessage(count, function (response) {
+                if (response.Status) {
+                    var result = response.Data.leadMessage;
+                    var context = {
+                        message: result,
+                        wrapped: function () {
+                            return function (text, render) {
+                                var date = render(text).split(" ")[0].split("/");
+                                var month = ["", "jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+                                var day = (date[1].length == 1) ? "0" + date[1] : date[1];
+                                month = month[date[0]];
 
-                            return "<span>" + day + "</span>" + month;
-                        };
-                    },
-                    isMobile: config.isMobile
-                };
+                                return "<span>" + day + "</span>" + month;
+                            };
+                        },
+                        isMobile: config.isMobile
+                    };
 
-                var btn_more = $("#latestMessages > div:last");
-                btn_more.before(UIManager.getTemplate({ path: "misc/", template: "message", data: context }));
+                    var btn_more = $("#latestMessages > div:last");
+                    btn_more.before(UIManager.getTemplate({ path: "misc/", template: "message", data: context }));
 
-                if (result.length < 10) btn_more.hide();
+                    if (result.length < 10) btn_more.hide();
 
-                $("#mesNum").html($("#latestMessages > div").length - 1);
+                    $("#mesNum").html($("#latestMessages > div").length - 1);
+                }
+
             });
         },
 
