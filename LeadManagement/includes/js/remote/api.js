@@ -359,7 +359,7 @@ define(['config'], function (config) {
         //get the param to modify
         apiRequest("/ajax/notifications.aspx", "ViewAllNotifications", {}, function (result) {
             if (result.Status) {
-                cache["LeadNotificationCallback"](result.Data);
+                cache["LeadNotificationCallback"](result.Data.notification);
             } else {
                 clearInterval(cache["refreshId"]);
             }

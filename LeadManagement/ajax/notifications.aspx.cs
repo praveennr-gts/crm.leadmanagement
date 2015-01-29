@@ -21,7 +21,7 @@ namespace LeadManagement.Includes.ajax{
                            HandleError((int)HttpStatusCode.InternalServerError, "Not supported");
                         }
                         Notification notification = curLoginUser.GetLeadRoutingList();
-                        returnValue = LeadManagementHelper.Serialize(new ProcessActionResult{Status=notification.Status, Message="", Data=notification});
+                        returnValue = LeadManagementHelper.Serialize(new ProcessActionResult{Status=notification.Status, Message="", Data=new{notification=notification}});
                         break;
                     }
                case PageAction.AcknowledgeLeadRouting:
