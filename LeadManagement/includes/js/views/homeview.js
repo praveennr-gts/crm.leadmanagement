@@ -15,15 +15,18 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
             this.$el.html(UIManager.getTemplate({ template: "home", data: options }));
             //TODO: ask Brian to use host (that includes port number if its not 80) or hostname 
 
-            var hostname = (options.isMobile)? "": window.location.hostname;
-           
-            api.getAccounts(hostname, function (result) {
-                for (var i = 0; i < result.length; i++)
-                    this.$('#account').append(new Option(result[i].Value, result[i].Key));
+            var hostname = (options.isMobile) ? "" : window.location.hostname;
 
-                this.$("form").deserializeJSON(api.loadData('authData') || {});
+            api.getAccounts(hostname, function (response) {
+                if (response.Status) {
+                    var result = response.Data.accounts;
+                    for (var i = 0; i < result.length; i++)
+                        this.$('#account').append(new Option(result[i].Value, result[i].Key));
+                    this.$("form").deserializeJSON(api.loadData('authData') || {});
 
-                $.uniform.update();
+                    $.uniform.update();
+                }
+
             });
 
             UIManager.formatView(this);
