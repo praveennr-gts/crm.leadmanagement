@@ -478,9 +478,11 @@ define(['config'], function (config) {
         if (isMobile && userDetail)
             callback();
         else {
-            apiRequest("/ajax/user.aspx", "Detail", {}, function (result) {
-                userDetail = result;
-                callback(result);
+            apiRequest("/ajax/user.aspx", "Detail", {}, function (response) {
+                if(response.Status) {
+                    userDetail = response.Data.user;
+                    callback(response.Data.user);
+                }
             });
         }
     };
@@ -489,13 +491,15 @@ define(['config'], function (config) {
         userDetail = data;
     };
     api.updateProfile = function (formData, callback) {
-        apiRequest("/ajax/user.aspx", "UpdateProfile", formData, function (result) {
-            if (result.success) {
+        apiRequest("/ajax/user.aspx", "UpdateProfile", formData, function (response) {
+            if (response.Status) {
                 //QUESTION
                 //api.saveData("authData", formData);
-                userDetail = result.Data;
+                userDetail = response.Data.user;
+               
             }
-            callback(result);
+             callback(response); 
+           
         });
     };
 
@@ -841,10 +845,11 @@ define(['config'], function (config) {
         //apiRequest("/ajax/user.aspx", "ViewAll", { }, callback);
         if (!cache.Agents) {
             apiRequest("/ajax/user.aspx", "ViewAll", {}, function (result) {
-                cache.Agents = result;
-                //console.log("loading agents from the server first time...");
-                callback(result);
-
+                if(result.Status) {
+                    cache.Agents = result.Data.agents;
+                    //console.log("loading agents from the server first time...");
+                    callback(result.Data.agents); 
+                }
             });
         } else {
             callback(cache.Agents);
@@ -853,10 +858,11 @@ define(['config'], function (config) {
     api.getBrokerAgents = function (callback) {
         if (!cache.BrokerAgents) {
             apiRequest("/ajax/user.aspx", "GetBrokerAgents", {}, function (result) {
-                cache.BrokerAgents = result;
-                //console.log("loading agents from the server first time...");
-                callback(result);
-
+                if(result.Status) {
+                   cache.BrokerAgents = result.Data.brokerAgents;
+                    //console.log("loading agents from the server first time...");
+                    callback(result.Data.brokerAgents);
+                }
             });
         } else {
             callback(cache.BrokerAgents);

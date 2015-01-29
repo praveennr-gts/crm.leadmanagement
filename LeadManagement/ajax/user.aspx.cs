@@ -12,20 +12,21 @@ namespace LeadManagement.Includes.ajax
         protected void Page_Load(object Sender, EventArgs E)
         {
             String returnValue = "";
+            ProcessActionResult actionResult;
             switch (Action)
             {
                 case PageAction.ViewAll:
                     {
                         List<KeyValuePair<string, string>> myagents = curLoginUser.Agents.Select(A => new KeyValuePair<string, string>(A.AgentId , A.AgentName)).ToList();
-                        
-                        returnValue = LeadManagementHelper.Serialize(myagents.ToArray());
+                        actionResult = new ProcessActionResult {Status = true, Data = new {agents = myagents.ToArray()}};
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
                         break;
                     }
                 case PageAction.GetBrokerAgents:
                     {
                         List<KeyValuePair<string, string>> myagents = curLoginUser.BrokerAgents.Select(A => new KeyValuePair<string, string>(A.AgentId, A.AgentName)).ToList();
-
-                        returnValue = LeadManagementHelper.Serialize(myagents.ToArray());
+                        actionResult = new ProcessActionResult { Status = true, Data = new { brokerAgents = myagents.ToArray() } };
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
                         break;
                     }
                 case PageAction.Detail:
@@ -43,14 +44,15 @@ namespace LeadManagement.Includes.ajax
                                 LinkedInUrl = curLoginUser.LinkedInUrl,
                                 GoogleSyncEnabled = curLoginUser.GoogleSyncEnabled
                             };
-                        returnValue = LeadManagementHelper.Serialize(currUserDetailDataObject);
+                        actionResult = new ProcessActionResult { Status = true, Data = new { user = currUserDetailDataObject } };
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
                         break;
                     }
 
                 case PageAction.UpdateProfile:
                     {
 
-                        ProcessActionResult actionResult = curLoginUser.ProcessAction(PageAction.UpdateProfile, ActionParameters);
+                        actionResult = curLoginUser.ProcessAction(PageAction.UpdateProfile, ActionParameters);
                         var currUserDetailDataObject =
                             new
                             {
@@ -64,10 +66,12 @@ namespace LeadManagement.Includes.ajax
                                 LinkedInUrl = curLoginUser.LinkedInUrl
                             };
 
-                        actionResult.Data = currUserDetailDataObject;
+                        actionResult.Data = new {user = currUserDetailDataObject};
                         returnValue = LeadManagementHelper.Serialize(actionResult);
                         break;
                     }
+
+                //TODO: Refactor leftovers...
                 case PageAction.GetUtilityServiceContext: 
                     {
                         //TODO: once we need more broad usage we can change the name as well as what we return
@@ -99,8 +103,8 @@ namespace LeadManagement.Includes.ajax
                 case PageAction.DeleteFile:
                 case PageAction.UpdateFile:
                     {
-                        ProcessActionResult result = curLoginUser.ProcessAction(Action, ActionParameters);
-                        returnValue = LeadManagementHelper.Serialize(result);
+                        actionResult = curLoginUser.ProcessAction(Action, ActionParameters);
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
                         break;
                     }
                 case PageAction.CreateFolder:
