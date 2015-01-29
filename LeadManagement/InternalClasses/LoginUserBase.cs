@@ -726,15 +726,14 @@ namespace Gabriels.CRM.LeadManagement
                                                                        type,
                                                                        Parameters.GetString("name"),
                                                                        Convert.ToInt32(Parameters.GetString("frequency")));
-
+                        //ListingSearchCampaign campaign = GetListingSearch(Parameters.GetInt("idcampaign");
                         return new ProcessActionResult
                                    {
                                        Status = status,
                                        Message =
                                            (status)
                                                ? "Campaign  has been updated successfully"
-                                               : "Error Updating Campaign ",
-                                       Data = GetListingSearch(Parameters.GetInt("idcampaign"))
+                                               : "Error Updating Campaign "
                                    };
 
                     case PageAction.UpdateCampaignName:
@@ -767,9 +766,7 @@ namespace Gabriels.CRM.LeadManagement
 
                         status = CampaignController.UpdateCampaignStatus(Parameters.GetInt("idcampaign"), type,
                                                                          Parameters.GetBool("status"),
-                                                                         Parameters.Exists("reset")
-                                                                             ? Parameters.GetBool("reset")
-                                                                             : false);
+                                                                         Parameters.Exists("reset") && Parameters.GetBool("reset"));
                         return new ProcessActionResult
                                    {
                                        Status = status,

@@ -34,9 +34,13 @@
 
             var listTableConfig = $.extend(tableDefaults, {
                 "ajax": function (data, callback) {
-                    api.getCampaigns({ campaigntype: CampaignTypeEnum.MASSEMAIL }, function (result) {
-                        callback({ "data": result });
+                    api.getCampaigns({ campaigntype: CampaignTypeEnum.MASSEMAIL }, function (response) {
+                        if (response.Status) {
+                            var result = response.Data.campaigns;
+                            callback({ "data": result });
+                        }
                     });
+                 
                 },
                 "columns": [
                     { "data": "Name" },
@@ -96,8 +100,11 @@
 
             var listTableConfig = $.extend(tableDefaults, {
                 "ajax": function (data, callback) {
-                    api.getCampaigns({ campaigntype: CampaignTypeEnum.MASSEMAIL }, function (result) {
-                        callback({ "data": result });
+                    api.getCampaigns({ campaigntype: CampaignTypeEnum.MASSEMAIL }, function (response) {
+                        if (response.Status) {
+                            var result = response.Data.campaigns;
+                            callback({ "data": result });
+                        }
                     });
                 },
                 "columns": [

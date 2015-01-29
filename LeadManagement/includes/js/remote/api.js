@@ -19,15 +19,7 @@ define(['config'], function (config) {
     api.getViewCache = function (key) {
         return cache[key];
     };
-    //drip marketing campaign and  workflows 
-    api.addDripMarketingCampaign = function(formData, callback) {
-        var params = $.extend({ }, formData);
-        apiRequest("/ajax/campaigns.aspx", "AddDripMarketingCampaign", params, callback);
-    };
-    api.getWorkflows = function(formData, callback) { //TODO: refactor to return ProcessActionResult
-        var params = $.extend({ }, formData);
-        apiRequest("/ajax/campaigns.aspx", "GetWorkflows", params, callback);
-    };
+   
 
     //--------------------------------DEALS-------------------------------------------------------
     api.addDeal = function (formData, callback) {
@@ -158,9 +150,48 @@ define(['config'], function (config) {
             });
         }
     };
-    //------------------------------end pocketListings---------------------------------------
+    //end pocketListings
     //------------------------------end LISTINGS details showings and instructions------------
     
+    //---------------------------------CAMPAIGNS-------------------------------------------
+    api.addDripMarketingCampaign = function(formData, callback) {
+        var params = $.extend({ }, formData);
+        apiRequest("/ajax/campaigns.aspx", "AddDripMarketingCampaign", params, callback);
+    };
+    api.getWorkflows = function(formData, callback) { 
+        var params = $.extend({ }, formData);
+        apiRequest("/ajax/campaigns.aspx", "GetWorkflows", params, callback);
+    };
+    
+    api.addLeadCampaign = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/campaigns.aspx", "AddLeadCampaign", params, callback);
+    };
+    api.getCampaign = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/campaigns.aspx", "Detail", params, callback);
+    };
+    api.getCampaigns = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/campaigns.aspx", "ViewAll", params, callback);
+    };
+
+    api.updateCampaignFilters = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/campaigns.aspx", "UpdateCampaignFilters", params, callback);
+    };
+    api.updateCampaignStatus = function (formData, callback) {
+        apiRequest("/ajax/campaigns.aspx", "UpdateCampaignStatus", formData, callback);
+    };
+    api.UpdateLeadCampaign = function (formData, callback) {
+        apiRequest("/ajax/campaigns.aspx", "UpdateLeadCampaign", formData, callback);
+    };
+    api.getCampaignEmails = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/campaigns.aspx", "GetCampaignEmails", params, callback);
+    };
+    //---------------------------------------END CAMPAINGS---------------------------------
+
     //notifications
     api.getAllLeadNotificaton = function () {
         //get the param to modify
@@ -551,10 +582,7 @@ define(['config'], function (config) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/stats.aspx", "GetMassEmailStats", params, callback);
     };
-    api.getCampaignEmails = function (formData, callback) {
-        var params = $.extend({}, formData);
-        apiRequest("/ajax/campaigns.aspx", "GetCampaignEmails", params, callback);
-    };
+    
     api.getLeads = function(formData, callback) {
         var params = $.extend({ "mode": 1 }, formData);
         var idCacheType = CacheTypeEnum.LEADRESULTS;
@@ -691,29 +719,6 @@ define(['config'], function (config) {
         apiRequest("/ajax/leads.aspx", "DeleteLead", params, callback);
     };
     
-    api.addLeadCampaign = function (formData, callback) {
-        var params = $.extend({}, formData);
-        apiRequest("/ajax/campaigns.aspx", "AddLeadCampaign", params, callback);
-    };
-    api.getCampaign = function (formData, callback) {
-        var params = $.extend({}, formData);
-        apiRequest("/ajax/campaigns.aspx", "Detail", params, callback);
-    };
-    api.getCampaigns = function (formData, callback) {
-        var params = $.extend({}, formData);
-        apiRequest("/ajax/campaigns.aspx", "ViewAll", params, callback);
-    };
-
-    api.updateCampaignFilters = function (formData, callback) {
-        var params = $.extend({}, formData);
-        apiRequest("/ajax/campaigns.aspx", "UpdateCampaignFilters", params, callback);
-    };
-    api.updateCampaignStatus = function (formData, callback) {
-        apiRequest("/ajax/campaigns.aspx", "UpdateCampaignStatus", formData, callback);
-    };
-    api.UpdateLeadCampaign = function (formData, callback) {
-        apiRequest("/ajax/campaigns.aspx", "UpdateLeadCampaign", formData, callback);
-    };
     
     api.getLeadDetail = function (idLead, callback) {
         apiRequest("/ajax/leads.aspx", "Detail", { "idlead": idLead }, callback);

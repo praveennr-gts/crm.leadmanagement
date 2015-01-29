@@ -34,8 +34,11 @@
 
             var listTableConfig = $.extend(tableDefaults, {
                 "ajax": function (data, callback) {
-                    api.getCampaigns({ campaigntype: CampaignTypeEnum.DRIPMARKETING }, function (result) {
-                        callback({ "data": result });
+                    api.getCampaigns({ campaigntype: CampaignTypeEnum.DRIPMARKETING }, function (response) {
+                        if (response.Status) {
+                            var result = response.Data.campaigns;
+                            callback({ "data": result });
+                        }
                     });
                 },
                 "columns": [
@@ -87,8 +90,11 @@
 
             var listTableConfig = $.extend(tableDefaults, {
                 "ajax": function (data, callback) {
-                    api.getCampaigns({ campaigntype: CampaignTypeEnum.DRIPMARKETING }, function (result) {
-                        callback({ "data": result });
+                    api.getCampaigns({ campaigntype: CampaignTypeEnum.DRIPMARKETING }, function (response) {
+                        if (response.Status) {
+                            var result = response.Data.campaigns;
+                            callback({ "data": result });
+                        }
                     });
                 },
                 "columns": [
@@ -127,10 +133,10 @@
             "click .delete": "inactivateMassEmailCampaign"
         },
 
-//        navigateToDetail: function (e) {
-//            var id = $(e.currentTarget).closest("button").data("id");
-//            UIManager.navigateTo("DripMarketingDetail", { id: id });
-//        },
+        //        navigateToDetail: function (e) {
+        //            var id = $(e.currentTarget).closest("button").data("id");
+        //            UIManager.navigateTo("DripMarketingDetail", { id: id });
+        //        },
 
         displayWorkflow: function (e) {
             var id = $(e.currentTarget).closest("button").data("id");

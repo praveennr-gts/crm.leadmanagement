@@ -45,8 +45,11 @@
                 "pagingType": "full_numbers",
                 "dom": "t<\"table-footer\"ip>",
                 "ajax": function (data, callback, settings) {
-                    api.getCampaignEmails({ "idcampaign": api.getViewCache("idCampaign") }, function (result) {
-                        callback({ "data": result });
+                    api.getCampaignEmails({ "idcampaign": api.getViewCache("idCampaign") }, function (response) {
+                        if (response.Status) {
+                            var result = response.Data.campaignEmails;
+                            callback({ "data": result });
+                        }
                     });
                 },
                 "columns": [
@@ -89,8 +92,11 @@
                 "pagingType": "full_numbers",
                 "dom": "t<\"table-footer\"ip>",
                 "ajax": function (data, callback, settings) {
-                    api.getCampaignEmails({ "idcampaign": api.getViewCache("idCampaign") }, function (result) {
-                        callback({ "data": result });
+                    api.getCampaignEmails({ "idcampaign": api.getViewCache("idCampaign") }, function (response) {
+                        if (response.Status) {
+                            var result = response.Data.campaignEmails;
+                            callback({ "data": result });
+                        }
                     });
                 },
                 "columns": [
@@ -112,40 +118,42 @@
 
         loadCampaignData: function () {
             var filterCallback = $.proxy(this.filterCallback, this);
-
-            api.getCampaign({ idcampaign: api.getViewCache("idCampaign") }, function (result) {
+            api.getCampaign({ idcampaign: api.getViewCache("idCampaign") }, function (response) {
                 //we keep the original data for lookup
-                result.SerializedFilters = JSON.parse(result.SerializedFilters);
-                api.setViewCache("campaignContext", result);
-                result.Frequency = getValueByKey([{ Key: 0, Value: "Daily" }, { Key: 1, Value: "Weekly" }, { Key: 2, Value: "Monthly"}], result.Frequency);
-                result = $.extend({}, result, {
-                    wrapped: function () {
-                        return function (text, render) {
-                            var text = render(text);
-                            if (text == "Y") return "checked";
-                        }
-                    }
-                });
-                var html = UIManager.getTemplate({ path: "misc/", template: "campaign", data: result });
-                $("#dataCampaign").html(html);
-                filterCallback();
-
-                $(".iButton-icons").iButton({
-                    labelOn: "<i class='icon-ok'></i>",
-                    labelOff: "<i class='icon-remove'></i>",
-                    handleWidth: 30,
-                    change: function ($input) {
-                        var checked = $input.is(":checked") ? true : false;
-                        var params = $.extend({}, { idcampaign: result.Id, status: checked, campaigntype: CampaignTypeEnum.LISTINGSEARCH });
-                        api.updateCampaignStatus(params, function (response) {
-                            if (response.Status) {
-                                UIManager.promptResult({ Status: true }, "Success Updating Campaign Status");
-                            } else {
-                                UIManager.promptResult({ Status: false }, "Error Updating Campaign Status");
+                if (response.Status) {
+                    var result = response.Data.campaign;
+                    result.SerializedFilters = JSON.parse(result.SerializedFilters);
+                    api.setViewCache("campaignContext", result);
+                    result.Frequency = getValueByKey([{ Key: 0, Value: "Daily" }, { Key: 1, Value: "Weekly" }, { Key: 2, Value: "Monthly"}], result.Frequency);
+                    result = $.extend({}, result, {
+                        wrapped: function () {
+                            return function (text, render) {
+                                var text = render(text);
+                                if (text == "Y") return "checked";
                             }
-                        });
-                    }
-                });
+                        }
+                    });
+                    var html = UIManager.getTemplate({ path: "misc/", template: "campaign", data: result });
+                    $("#dataCampaign").html(html);
+                    filterCallback();
+
+                    $(".iButton-icons").iButton({
+                        labelOn: "<i class='icon-ok'></i>",
+                        labelOff: "<i class='icon-remove'></i>",
+                        handleWidth: 30,
+                        change: function ($input) {
+                            var checked = $input.is(":checked") ? true : false;
+                            var params = $.extend({}, { idcampaign: result.Id, status: checked, campaigntype: CampaignTypeEnum.LISTINGSEARCH });
+                            api.updateCampaignStatus(params, function (response) {
+                                if (response.Status) {
+                                    UIManager.promptResult({ Status: true }, "Success Updating Campaign Status");
+                                } else {
+                                    UIManager.promptResult({ Status: false }, "Error Updating Campaign Status");
+                                }
+                            });
+                        }
+                    });
+                }
             });
         },
 
@@ -163,8 +171,8 @@
                     { "idlead": api.getViewCache("campaignContext").IdLead, "frequency": frequency, "name": api.getViewCache("campaignContext").Name },
                     function (formData, modalComplete) {
                         formData = $.extend(formData, { "idcampaign": api.getViewCache("idCampaign"), "campaigntype": CampaignTypeEnum.LISTINGSEARCH });
-                        api.UpdateLeadCampaign($.extend({}, formData), function (result) {
-                            modalComplete(result);
+                        api.UpdateLeadCampaign($.extend({}, formData), function (response) {
+                            modalComplete(response);
                             loadCampaignData();
                         });
                     }
@@ -211,9 +219,9 @@
                         }
                     }
                 }
-                
+
                 var params = $.extend({}, { idcampaign: id }, formDataFilters, { filters: JSON.stringify(selectedFilters) });
-               
+
                 api.updateCampaignFilters(params, function (response) {
                     if (response.Status) {
                         //TODO: we can include the name in response to suggest for update 

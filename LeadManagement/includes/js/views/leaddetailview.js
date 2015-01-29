@@ -87,40 +87,41 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
 
             var loadLeadData = $.proxy(this.loadLeadData, this);
 
-            api.getWorkflows({}, function (data) {
-                var workflows = [];
-                $.each(data, function (ind, ele) {
-
-                    var assignedWorkflow = api.getViewCache("leadContext").DripMarketingCampaigns.filter(function (campaign) {
-                        return ele.IdDripMarketingWorkflow == campaign.IdDripMarketingWorkflow && campaign.Active == "Active";
-                    });
-
-                    if (assignedWorkflow.length) {
-                        ele["Active"] = true;
-                    } else {
-                        ele["Active"] = false;
-                    }
-                    workflows.push(ele);
-                });
-
-                var modal = UIManager.loadModal('modal-add-drip', { "workflows": workflows }, {}, null, true);
-
-                if (!modal.loaded) {
-                    modal.on("click", ".btn-dripmarketing", function (e) {
-                        var oButton = $(e.currentTarget);
-                        var id = oButton.parent().data("id");
-                        var params = $.extend({}, { idlead: api.getViewCache("idLead"), IdDripMarketingWorkflow: id });
-                        console.log(params);
-                        api.addDripMarketingCampaign(params, function (result) {
-                            if (result.Status) {
-                                oButton.parent().html('<button type="button" class="btn btn-gray" disabled="disabled">In Progress</button>');
-                                loadLeadData();
-                            }
+            api.getWorkflows({}, function (response) {
+                if (response.Status) {
+                    var data = response.Data.workflows;
+                    var workflows = [];
+                    $.each(data, function(ind, ele) {
+                        var assignedWorkflow = api.getViewCache("leadContext").DripMarketingCampaigns.filter(function(campaign) {
+                            return ele.IdDripMarketingWorkflow == campaign.IdDripMarketingWorkflow && campaign.Active == "Active";
                         });
-                    });
-                    modal.modal("show");
-                }
 
+                        if (assignedWorkflow.length) {
+                            ele["Active"] = true;
+                        } else {
+                            ele["Active"] = false;
+                        }
+                        workflows.push(ele);
+                    });
+
+                    var modal = UIManager.loadModal('modal-add-drip', { "workflows": workflows }, { }, null, true);
+
+                    if (!modal.loaded) {
+                        modal.on("click", ".btn-dripmarketing", function(e) {
+                            var oButton = $(e.currentTarget);
+                            var id = oButton.parent().data("id");
+                            var params = $.extend({ }, { idlead: api.getViewCache("idLead"), IdDripMarketingWorkflow: id });
+                            console.log(params);
+                            api.addDripMarketingCampaign(params, function(result) {
+                                if (result.Status) {
+                                    oButton.parent().html('<button type="button" class="btn btn-gray" disabled="disabled">In Progress</button>');
+                                    loadLeadData();
+                                }
+                            });
+                        });
+                        modal.modal("show");
+                    }
+                }
             });
         },
 
@@ -305,7 +306,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
 
                             }
                         } catch (err) {
-                            
+
                             //console.log(err);
                         }
                     }

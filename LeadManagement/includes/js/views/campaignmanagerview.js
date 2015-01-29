@@ -34,8 +34,11 @@
 
             var listTableConfig = $.extend(tableDefaults, {
                 "ajax": function (data, callback) {
-                    api.getCampaigns({ campaigntype: CampaignTypeEnum.LISTINGSEARCH }, function (result) {
-                        callback({ "data": result });
+                    api.getCampaigns({ campaigntype: CampaignTypeEnum.LISTINGSEARCH }, function (response) {
+                        if (response.Status) {
+                            var result = response.Data.campaigns;
+                            callback({ "data": result });
+                        }
                     });
                 },
                 "columns": [
@@ -178,8 +181,11 @@
 
             var listTableConfig = $.extend(tableDefaults, {
                 "ajax": function (data, callback) {
-                    api.getCampaigns({ campaigntype: CampaignTypeEnum.LISTINGSEARCH }, function (result) {
-                        callback({ "data": result });
+                    api.getCampaigns({ campaigntype: CampaignTypeEnum.LISTINGSEARCH }, function (response) {
+                        if (response.Status) {
+                            var result = response.Data.campaigns;
+                            callback({ "data": result });
+                        }
                     });
                 },
                 "columns": [
@@ -501,7 +507,7 @@
 
         addCampaign: function () {
             api.getLeads({ "mode": 0 }, function (response) {
-                
+
                 var modal = UIManager.loadModal(
                     'modal-save-campaign',
                      { "leads": response.Data.leads, "title": "Add Campaign", showFilters: false },
