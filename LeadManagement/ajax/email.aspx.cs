@@ -48,7 +48,7 @@ namespace LeadManagement.Includes.ajax
                                                                                     Email = Convert.ToString(L["ContactEmail"]) }).ToList();
                                 
                         }
-                        ProcessActionResult result = new ProcessActionResult() { Status = true, Data = recipients.Count, Message="" };
+                        ProcessActionResult result = new ProcessActionResult() { Status = true, Data = new { count = recipients.Count }, Message = "" };
                         Response.Write(LeadManagementHelper.Serialize(result));
                         break;
                     }

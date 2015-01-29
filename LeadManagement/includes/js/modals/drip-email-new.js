@@ -446,7 +446,7 @@
                                 wizardDefaults.type = result.IdEmailTemplateType;
                                 //--- we can add all the properties of the saved template 
                             }
-                            
+
                         });
                     }
 
@@ -569,38 +569,42 @@
                     "idtaggroups": selectedTagIds.join(","),
                     "idleadtypegroups": selectedLeadTypesIds.join(","),
                     "childContactsOnly": wizardDefaults.childContactsOnly
-                }, function (result) {
+                }, function (response) {
                     //other controls on the wizard ui
-                    var confirmation = {
-                        "showListings": (wizardModal.selectedListings) ? "show" : "",
-                        "listings": wizardModal.selectedListings,
-                        "contacts": selectedContacts,
-                        "groups": selectedGroups,
-                        "leadtypegroups": selectedLeadTypes,
-                        "statusgroups": selectedStatusGroups,
-                        "taggroups": selectedTagGroups,
-                        "title": arrTitle[recipientType],
-                        "templates": selectedTemplate,
-                        "type": wizardModal.Type,
-                        "numberofrecipients": result.Data
-                    };
-
-                    confirmation.recipientConfirmation = function () {
-                        return function (val, render) {
-                            if (render(val) == 0) {
-                                return "Warning <span class='error'>Total number of recipients is 0</span> ";
-                            }
-                            else {
-                                return "<span class='error'>Total number of recipients is " + render(val) + "</span>";
-                            }
+                    if (response.Status) {
+                        
+                        var confirmation = {
+                            "showListings": (wizardModal.selectedListings) ? "show" : "",
+                            "listings": wizardModal.selectedListings,
+                            "contacts": selectedContacts,
+                            "groups": selectedGroups,
+                            "leadtypegroups": selectedLeadTypes,
+                            "statusgroups": selectedStatusGroups,
+                            "taggroups": selectedTagGroups,
+                            "title": arrTitle[recipientType],
+                            "templates": selectedTemplate,
+                            "type": wizardModal.Type,
+                            "numberofrecipients": response.Data.count
                         };
-                    };
 
-                    $("#confirm").html(UIManager.getTemplate({
-                        path: "misc/",
-                        template: "confirmselected",
-                        data: confirmation
-                    }));
+                        confirmation.recipientConfirmation = function () {
+                            return function (val, render) {
+                                if (render(val) == 0) {
+                                    return "Warning <span class='error'>Total number of recipients is 0</span> ";
+                                }
+                                else {
+                                    return "<span class='error'>Total number of recipients is " + render(val) + "</span>";
+                                }
+                            };
+                        };
+
+                        $("#confirm").html(UIManager.getTemplate({
+                            path: "misc/",
+                            template: "confirmselected",
+                            data: confirmation
+                        }));
+                    }
+                    
                 });
 
 
