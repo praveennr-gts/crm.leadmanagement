@@ -56,9 +56,16 @@ namespace LeadManagement.Includes.ajax
                             {
                                 KeyValuePair<string, int> type = leadType.FindAll(T => T.Value == lead.LeadType).FirstOrDefault();
                                 lead.LeadTypeName = type.Equals(default(KeyValuePair<string, int>)) ? "" : type.Key;
+                                if (!string.IsNullOrEmpty(lead.Tag))
+                                {
+                                    lead.Tag = String.Join(",", lead.Tag.Split(new string[] { "," }, StringSplitOptions.RemoveEmptyEntries));
+                                    lead.Tag = String.Format("\"{0}\"", lead.Tag);
+                                }
+                                lead.Name = String.IsNullOrEmpty(lead.Name) ? "" : String.Format("\"{0}\"", lead.Name);
+
                             }
 
-                            returnValue = LeadManagementHelper.ToCsv<LeadWrapper>(",", myleads, new List<string> { "Name", "Email", "Phone", "LeadStatusName", "LeadTypeName", "LastActive", "AgentName" });
+                            returnValue = LeadManagementHelper.ToCsv<LeadWrapper>(",", myleads, new List<string> { "Name", "Email", "Phone", "LeadStatusName", "LeadTypeName", "LastActive", "AgentName" , "Tag"});
                             
                         }
                         else

@@ -79,8 +79,12 @@ namespace Gabriels.CRM.LeadManagement
                 if (Request["agentfilter"] != null) //used to acknoledge lead
                     ActionParameters.Add("agentfilter", Request["agentfilter"]);
 
-                Response.Filter = new GZipStream(Response.Filter, CompressionMode.Compress);
-                Response.AddHeader("Content-Encoding", "gzip");
+                if(Action != PageAction.ToCSV )
+                {
+                    Response.Filter = new GZipStream(Response.Filter, CompressionMode.Compress);
+                    Response.AddHeader("Content-Encoding", "gzip");
+                }
+                
 
         }
 
