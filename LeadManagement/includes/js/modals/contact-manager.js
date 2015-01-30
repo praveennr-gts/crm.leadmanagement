@@ -24,41 +24,45 @@
     contactManager.showEditContactEditor = function (idContact, callback) {
         loadExtraInfoTemplates();
 
-        api.getContact({ idcontact: idContact }, function (contact) {
-            var extraInfo = [];
-            try {
-                if (contact.ExtraInfo)
-                    extraInfo = JSON.parse(contact.ExtraInfo);
-            } catch (err) {
-                // potential ExtraInfo serialization bug
-                // ignore all Extrainfo.
+        api.getContact({ idcontact: idContact }, function (response) {
+            if (response.Status) {
+                var contact = response.Data.contact;
+                var extraInfo = [];
+                try {
+                    if (contact.ExtraInfo)
+                        extraInfo = JSON.parse(contact.ExtraInfo);
+                } catch (err) {
+                    // potential ExtraInfo serialization bug
+                    // ignore all Extrainfo.
+                }
+
+                var modalCallback = function (formData, modalComplete) {
+                    var contactDetails = $("#contactDetails");
+                    var info = getContactInfo(contactDetails);
+
+                    formData = $.extend(formData, { "idcontact": idContact, "extraInfo": JSON.stringify(info) });
+                    api.updateContact(formData, function (result) {
+                        if (result.Status) {
+                            if (callback) callback(formData, result);
+                        }
+                        modalComplete(result);
+                    });
+
+                };
+
+                var modalOptions = {
+                    title: "Edit Contact",
+                    "Name": contact.Name,
+                    "Tag": contact.Tag,
+                    "Email": contact.Email,
+                    "Phone": contact.Phone,
+                    "IdContactGroup": contact.IdContactGroup,
+                    "IdEmailPreference": contact.IdEmailPreference,
+                    "PredefinedTagValues": contact.PredefinedTagValues
+                };
+                modalLoad(modalOptions, modalCallback, extraInfo);
             }
-
-            var modalCallback = function (formData, modalComplete) {
-                var contactDetails = $("#contactDetails");
-                var info = getContactInfo(contactDetails);
-
-                formData = $.extend(formData, { "idcontact": idContact, "extraInfo": JSON.stringify(info) });
-                api.updateContact(formData, function (result) {
-                    if (result.Status) {
-                        if (callback) callback(formData, result);
-                    }
-                    modalComplete(result);
-                });
-
-            };
-
-            var modalOptions = {
-                title: "Edit Contact",
-                "Name": contact.Name,
-                "Tag": contact.Tag,
-                "Email": contact.Email,
-                "Phone": contact.Phone,
-                "IdContactGroup": contact.IdContactGroup,
-                "IdEmailPreference": contact.IdEmailPreference,
-                "PredefinedTagValues":contact.PredefinedTagValues
-            };
-            modalLoad(modalOptions, modalCallback, extraInfo);
+            
 
         });
 

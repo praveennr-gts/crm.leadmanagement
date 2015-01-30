@@ -51,22 +51,26 @@ CKEDITOR.dialog.add('mediaDialog', function (editor) {
 				            var element = this;
 
 				            require(["api"], function (api) {
-				                api.getPublicFiles({ IdFileType: FileTypeEnum.MEDIA }, function (result) {
-				                    var imgArr = '<div><ul class="attachments clearfix">';
+				                api.getPublicFiles({ IdFileType: FileTypeEnum.MEDIA }, function (response) {
+				                    if (response.Status) {
+				                        var result = response.Data.files;
+				                        var imgArr = '<div><ul class="attachments clearfix">';
 
-				                    result.forEach(function (ele, ind) {
-				                        console.log(ele);
-				                        imgArr += '<li class="attachment"><div class="attachment-preview"><div class="thumbnail"><div class="centered"><img src="' + ele.Url + '" data-date="' + ele.DateCreated + '" data-name="' + ele.FileName + '" data-id="' + ele.IdFile + '"></div></div><a class="check" title="Deselect"><i class="icon-ok"></i></a></div></li>';
-				                    });
-				                    imgArr += '</ul></div>';
+				                        result.forEach(function (ele, ind) {
+				                            console.log(ele);
+				                            imgArr += '<li class="attachment"><div class="attachment-preview"><div class="thumbnail"><div class="centered"><img src="' + ele.Url + '" data-date="' + ele.DateCreated + '" data-name="' + ele.FileName + '" data-id="' + ele.IdFile + '"></div></div><a class="check" title="Deselect"><i class="icon-ok"></i></a></div></li>';
+				                        });
+				                        imgArr += '</ul></div>';
 
-				                    $('#' + element.domId).find(".media-lib").html(imgArr);
+				                        $('#' + element.domId).find(".media-lib").html(imgArr);
 
-				                    // set up selected image if new image is uploaded
-				                    if (element.getDialog().uploaded == true) {
-				                        $(element.getElement().$).find(".attachments .attachment:last").trigger("click");
-				                        element.getDialog().uploaded = false;
+				                        // set up selected image if new image is uploaded
+				                        if (element.getDialog().uploaded == true) {
+				                            $(element.getElement().$).find(".attachments .attachment:last").trigger("click");
+				                            element.getDialog().uploaded = false;
+				                        }
 				                    }
+				                   
 				                });
 				            });
 				        }

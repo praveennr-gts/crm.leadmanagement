@@ -238,9 +238,12 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
             api.getLeadDetail(idLead, function (result) {
 
                 console.log("contact=" + result.IdContact);
-                api.getContact({ idcontact: result.IdContact }, function (data) {
-                    //we keep the original data for lookup
-                    api.setViewCache("contactContext", data);
+                api.getContact({ idcontact: result.IdContact }, function (response) {
+                    if (response.Status) {
+                        var data = response.Data.contact;
+                        //we keep the original data for lookup
+                        api.setViewCache("contactContext", data);
+                    }
                 });
                 api.setViewCache("leadContext", result);
                 if (result.LeadStatus) {

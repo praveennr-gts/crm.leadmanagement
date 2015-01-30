@@ -85,112 +85,116 @@
             UIManager.navigateTo("LeadDetail", { id: idlead });
         },
         loadContactData: function () {
-            api.getContact({ idcontact: api.getViewCache("idContact") }, function (result) {
-                console.log(result);
-                //we keep the original data for lookup
-                api.setViewCache("contactContext", result);
-                if (result.IdLead != -1) {
-                    $("#btn_leadDetails").parent().show();
-                } else {
-                    $("#btn_delete").parent().show();
-                    $("#btn_convertToLead").parent().show();
-                }
+            api.getContact({ idcontact: api.getViewCache("idContact") }, function (response) {
+                if (response.Status) {
+                    var result = response.Data.contact;
+                    console.log(result);
+                    //we keep the original data for lookup
+                    api.setViewCache("contactContext", result);
+                    if (result.IdLead != -1) {
+                        $("#btn_leadDetails").parent().show();
+                    } else {
+                        $("#btn_delete").parent().show();
+                        $("#btn_convertToLead").parent().show();
+                    }
 
-                var extraInfo = [];
+                    var extraInfo = [];
 
-                try {
-                    if (result.ExtraInfo)
-                        extraInfo = JSON.parse(result.ExtraInfo);
-                } catch (err) {
-                    // potential ExtraInfo serialization bug
-                    // ignore all Extrainfo.
-                }
-                try {
-                    $.each(extraInfo, function (ind, control) {
-                        switch (control.control) {
-                            case "phone":
-                                {
-                                    result.ExtraInfoPhones = $.grep(extraInfo, function (o) {
-                                        return o.control == "phone";
-                                    });
-                                    $.each(result.ExtraInfoPhones, function (i, ele) {
-                                        ele.ptDisplay = function () {
-                                            return function (val, render) {
-                                                switch (render(val)) {
-                                                    case "0":
-                                                        {
-                                                            return "Mobile";
-                                                        }
-                                                    case "1":
-                                                        {
-                                                            return "Home";
-                                                        }
-                                                    case "2":
-                                                        {
-                                                            return "Work";
-                                                        }
-                                                    default:
-                                                        return "Phone";
-                                                }
-                                            };
-                                        };
-                                    });
-                                }
-                            case "email":
-                                {
-                                    result.ExtraInfoEmails = $.grep(extraInfo, function (o) {
-                                        return o.control == "email";
-                                    });
-
-                                    break;
-                                }
-                            case "address":
-                                {
-                                    //TODO: add function to render the address nicely 
-                                    //if some of the address values are missed 
-                                    result.ExtraInfoAddresses = $.grep(extraInfo, function (o) {
-                                        return o.control == "address";
-                                    });
-                                    $.each(result.ExtraInfoAddresses, function (i, ele) {
-                                        ele.displayAddress = "";
-                                        var temp = [];
-                                        temp.push(ele.address1);
-                                        temp.push(ele.address2);
-                                        temp.push(ele.city);
-                                        temp.push(ele.state + " " + ele.zip);
-                                        temp.push(ele.country);
-                                        //remove empty or undefined
-                                        temp = temp.filter(function (e) {
-                                            return e.trim();
+                    try {
+                        if (result.ExtraInfo)
+                            extraInfo = JSON.parse(result.ExtraInfo);
+                    } catch (err) {
+                        // potential ExtraInfo serialization bug
+                        // ignore all Extrainfo.
+                    }
+                    try {
+                        $.each(extraInfo, function (ind, control) {
+                            switch (control.control) {
+                                case "phone":
+                                    {
+                                        result.ExtraInfoPhones = $.grep(extraInfo, function (o) {
+                                            return o.control == "phone";
                                         });
-                                        ele.displayAddress = temp.join(", ");
-                                    });
+                                        $.each(result.ExtraInfoPhones, function (i, ele) {
+                                            ele.ptDisplay = function () {
+                                                return function (val, render) {
+                                                    switch (render(val)) {
+                                                        case "0":
+                                                            {
+                                                                return "Mobile";
+                                                            }
+                                                        case "1":
+                                                            {
+                                                                return "Home";
+                                                            }
+                                                        case "2":
+                                                            {
+                                                                return "Work";
+                                                            }
+                                                        default:
+                                                            return "Phone";
+                                                    }
+                                                };
+                                            };
+                                        });
+                                    }
+                                case "email":
+                                    {
+                                        result.ExtraInfoEmails = $.grep(extraInfo, function (o) {
+                                            return o.control == "email";
+                                        });
 
-                                    break;
-                                }
-                            case "other":
-                                {
-                                    result.ExtraInfoOther = $.grep(extraInfo, function (o) {
-                                        return o.control == "other";
-                                    });
-                                    break;
-                                }
-                            default:
-                                {
-                                    //add here user created extra info
-                                    break;
-                                }
-                        }
-                    });
-                } catch (e) {
-                    console.log(e);
-                    console.log(extraInfo);
+                                        break;
+                                    }
+                                case "address":
+                                    {
+                                        //TODO: add function to render the address nicely 
+                                        //if some of the address values are missed 
+                                        result.ExtraInfoAddresses = $.grep(extraInfo, function (o) {
+                                            return o.control == "address";
+                                        });
+                                        $.each(result.ExtraInfoAddresses, function (i, ele) {
+                                            ele.displayAddress = "";
+                                            var temp = [];
+                                            temp.push(ele.address1);
+                                            temp.push(ele.address2);
+                                            temp.push(ele.city);
+                                            temp.push(ele.state + " " + ele.zip);
+                                            temp.push(ele.country);
+                                            //remove empty or undefined
+                                            temp = temp.filter(function (e) {
+                                                return e.trim();
+                                            });
+                                            ele.displayAddress = temp.join(", ");
+                                        });
+
+                                        break;
+                                    }
+                                case "other":
+                                    {
+                                        result.ExtraInfoOther = $.grep(extraInfo, function (o) {
+                                            return o.control == "other";
+                                        });
+                                        break;
+                                    }
+                                default:
+                                    {
+                                        //add here user created extra info
+                                        break;
+                                    }
+                            }
+                        });
+                    } catch (e) {
+                        console.log(e);
+                        console.log(extraInfo);
+                    }
+
+                    result.EmailPreference = (result.IdEmailPreference == -1) ? true : false;
+
+                    var contacthtml = UIManager.getTemplate({ path: "misc/", template: "contact", data: result });
+                    $("#dataContact").html(contacthtml).find(".tip").tooltip();
                 }
 
-                result.EmailPreference = (result.IdEmailPreference == -1) ? true : false;
-
-                var contacthtml = UIManager.getTemplate({ path: "misc/", template: "contact", data: result });
-                $("#dataContact").html(contacthtml).find(".tip").tooltip();
 
             });
         },
@@ -198,7 +202,7 @@
             api.convertContactToLead({ IdContact: api.getViewCache("idContact") }, function (result) {
                 if (result.Status) {
                     Growl.success({ title: "Success", text: "Success converting to lead. " });
-                    window.setTimeout(function () { UIManager.navigateTo("LeadDetail", { id: result.Data }); }, 2000);
+                    window.setTimeout(function () { UIManager.navigateTo("LeadDetail", { id: result.Data.idLead }); }, 2000);
                 } else {
                     Growl.error({ title: "Error", text: result.Message });
                 }

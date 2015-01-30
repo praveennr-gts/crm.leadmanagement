@@ -22,10 +22,8 @@ namespace LeadManagement.Includes.ajax
                     
                     AuthenticationManager.Remove(ActionParameters.GetString("token"));
                     Session.Clear();
-                    
                     token = "";
                     result = true;
-
                     break;
                 case PageAction.Login:
                 try

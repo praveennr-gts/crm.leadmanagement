@@ -1290,7 +1290,7 @@ namespace Gabriels.CRM.LeadManagement
                                    {
                                        Status = status,
                                        Message = (status) ? "Success Updating Contact" : "Error Updating Contact",
-                                       Data = (status) ? GetContact(Parameters.GetInt("IdContact")) : null
+                                       Data = new { contact = (status) ? GetContact(Parameters.GetInt("IdContact")) : null }
                                    };
 
                         #endregion
@@ -1725,7 +1725,7 @@ namespace Gabriels.CRM.LeadManagement
                         {
                             Status = status,
                             Message = (status) ? "Document has been deleted" : "Error deleting document",
-                            Data = idFile
+                            Data = new { idFile = idFile}
                         };
 
                     #endregion
@@ -1808,7 +1808,7 @@ namespace Gabriels.CRM.LeadManagement
 
                         KeyValuePair<int, string> convertResult = ContactController.ConvertContactToLead(this.Token, Parameters.GetInt("IdContact"));
                         status = convertResult.Key > -1;
-                        return new ProcessActionResult { Status = status, Message = (status) ? "" : convertResult.Value, Data = convertResult.Key };
+                        return new ProcessActionResult { Status = status, Message = (status) ? "" : convertResult.Value, Data = new { idLead = convertResult.Key } };
                        
                     #endregion
 

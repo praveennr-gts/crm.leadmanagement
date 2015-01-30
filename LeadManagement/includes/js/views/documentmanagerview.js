@@ -103,8 +103,8 @@
                                 var params = { IdParentFile: parent.id, IdFile: node.id, FileName: node.text };
                                 api.updateFile(params, function (result) {
                                     if (result.Status) {
-                                       node.original.parent = parent.id;
-                                     }
+                                        node.original.parent = parent.id;
+                                    }
                                     return result.Status;
                                 });
                             }
@@ -148,23 +148,24 @@
                     return;
                 }
                 var IdParentFile = data.instance.get_node(data.node.parents[0]).original.IdFile;
-                api.createFolder({ IdFileType: FileTypeEnum.DOCUMENT, FileName: data.text, IdParentFile: IdParentFile }, function (result) {
-
-                    if (!result.Status) {
-                        Growl.error({
-                            title: "New Folder",
-                            text: "Create new folder failed. Please retry."
-                        });
-                    } else {
-                        Growl.success({
-                            title: "New Folder",
-                            text: "Success Create New Folder"
-                        });
-                        data.node.original.IdFile = result.Data;
-                        data.node.original.FileName = data.text;
-                        data.node.original.Url = "";
+                api.createFolder({ IdFileType: FileTypeEnum.DOCUMENT, FileName: data.text, IdParentFile: IdParentFile }, function (response) {
+                    if (response.Status) {
+                        var result = response.Data.idFile;
+                        if (!result.Status) {
+                            Growl.error({
+                                title: "New Folder",
+                                text: "Create new folder failed. Please retry."
+                            });
+                        } else {
+                            Growl.success({
+                                title: "New Folder",
+                                text: "Success Create New Folder"
+                            });
+                            data.node.original.IdFile = result.Data;
+                            data.node.original.FileName = data.text;
+                            data.node.original.Url = "";
+                        }
                     }
-
                 });
             });
 

@@ -219,9 +219,12 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
             $("#dataLead").html('<i class="icon-spinner icon-spin"></i>');
 
             api.getLeadDetail(idLead, function (result) {
-                api.getContact({ idcontact: result.IdContact }, function (data) {
-                    //we keep the original data for lookup
-                    api.setViewCache("contactContext", data);
+                api.getContact({ idcontact: result.IdContact }, function (response) {
+                    if (response.Status) {
+                        var data = response.Data.contact;
+                        //we keep the original data for lookup
+                        api.setViewCache("contactContext", data);
+                    }
                 });
 
                 api.getRealplusCustomer({ userID: result.IdUser, forcerefresh: true }, function (rpresult) {

@@ -15,6 +15,7 @@ namespace LeadManagement.Includes.ajax{
         {
             String returnValue = "";
             bool result = false;
+            ProcessActionResult actionResult;
             switch (Action)
             {
                 #region ViewAll, ToCSV
@@ -52,7 +53,7 @@ namespace LeadManagement.Includes.ajax{
                                
                                 object[] arrList = LeadManagementHelper.SerializeToArray<BaseContact>(contacts);
                                 string[] serializedType = LeadManagementHelper.SerializeToType<BaseContact>();
-                                ProcessActionResult actionResult = new ProcessActionResult
+                                actionResult = new ProcessActionResult
                                 {
                                     Message = "",
                                     Status = true,
@@ -83,7 +84,7 @@ namespace LeadManagement.Includes.ajax{
 
                             string[] allTags = strAllTags.Split(',').Distinct().ToArray();
                             
-                            ProcessActionResult actionResult = new ProcessActionResult
+                            actionResult = new ProcessActionResult
                             {
                                 Message = "",
                                 Status = true,
@@ -115,14 +116,16 @@ namespace LeadManagement.Includes.ajax{
 
                             contact.AgentName = agentInfo.AgentName;
                             contact.PredefinedTagValues = curLoginUser.GetPredefinedTagValues().ToArray();
-                            returnValue = LeadManagementHelper.Serialize(contact);
+                            actionResult = new ProcessActionResult {Status = true, Data = new {contact = contact}};
+                            returnValue = LeadManagementHelper.Serialize(actionResult);
                             break;
                         }
                 #endregion
                 #region ViewAllGroups
                 case PageAction.ViewAllGroups:
                         List<KeyValuePair<int, string>> groups = curLoginUser.GetContactGroups();
-                        returnValue = LeadManagementHelper.Serialize(groups.ToArray());
+                        actionResult = new ProcessActionResult {Status = true, Data = new {groups = groups.ToArray()}};
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
                         break;
                 #endregion
                 #region AddContact,MoveContactGroup,UpdateContact,DeleteContact,DeleteContactGroup,AddContactGroup,ConvertContactToLead
@@ -151,7 +154,7 @@ namespace LeadManagement.Includes.ajax{
                                     HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized contact");
                                 }
                             }
-                            ProcessActionResult actionResult = curLoginUser.ProcessAction(Action, ActionParameters);
+                            actionResult = curLoginUser.ProcessAction(Action, ActionParameters);
                             returnValue = LeadManagementHelper.Serialize(actionResult);
                            
                             break;

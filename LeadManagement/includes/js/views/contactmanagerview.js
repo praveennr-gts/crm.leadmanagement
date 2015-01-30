@@ -465,7 +465,7 @@
             var populateTags = $.proxy(this.populateTags, this);
 
             var callback = function (formData, response) {
-                var aData = response.Data;
+                var aData = response.Data.contact;
                 //i need to find the row by id cause that is what im passing
                 var nRow = $(e.currentTarget).closest("tr")[0];
 

@@ -71,7 +71,7 @@ namespace LeadManagement.Includes.ajax
                         break;
                     }
 
-                //TODO: Refactor leftovers...
+                #region GetUtilityServiceContext
                 case PageAction.GetUtilityServiceContext: 
                     {
                         //TODO: once we need more broad usage we can change the name as well as what we return
@@ -85,19 +85,25 @@ namespace LeadManagement.Includes.ajax
                                 ServiceUrl = fileServiceUrl,
                                 EmailServiceUrl = emailServiceUrl
                             };
-                        returnValue = LeadManagementHelper.Serialize(uploadsettings);
+                        actionResult = new ProcessActionResult
+                                           {Status = true, Data = new {utilityServiceSettings = uploadsettings}};
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
                         break;
                     }
+                #endregion
+
                 case PageAction.GetProtectedFiles:
                     {
                         List<UploadedProtectedFile> result = curLoginUser.GetProtectedFiles(ActionParameters.GetString("idsource"), ActionParameters.GetInt("IdFileType"));
-                        returnValue = LeadManagementHelper.Serialize(result);
+                        actionResult = new ProcessActionResult {Status = true, Data = new {files = result}};
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
                         break;
                     }
                 case PageAction.GetFiles:
                     {
                         List<UploadedFile> result = curLoginUser.GetFiles(ActionParameters.GetInt("IdFileType"));
-                        returnValue = LeadManagementHelper.Serialize(result);
+                        actionResult = new ProcessActionResult { Status = true, Data = new { files = result } };
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
                         break;
                     }
                 case PageAction.DeleteFile:
