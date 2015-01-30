@@ -201,6 +201,7 @@
             else if ("status" in params)
                 url = "/" + view + "#" + params.status;
 
+            console.log(newWindow);
             window.open(url, (newWindow) ? "_blank" : "_self");
         }
     };
@@ -353,16 +354,16 @@
             };
 
             //create predefined tags
-            if (typeof defaults.PredefinedTagValues != 'undefined' && $(".js-predefined-tags").length == 0){
-                if (defaults.PredefinedTagValues.length > 0){
+            if (typeof defaults.PredefinedTagValues != 'undefined' && $(".js-predefined-tags").length == 0) {
+                if (defaults.PredefinedTagValues.length > 0) {
                     var element = '';
-                    for (i=0; i<defaults.PredefinedTagValues.length; i++){
-                        element += '<input type="button" class="tag js-add-tag" value="'+ defaults.PredefinedTagValues[i]+'"/>';
+                    for (i = 0; i < defaults.PredefinedTagValues.length; i++) {
+                        element += '<input type="button" class="tag js-add-tag" value="' + defaults.PredefinedTagValues[i] + '"/>';
                     };
                     var predefinedTagsHtml = '<div class="predefined-tags js-predefined-tags group">' +
                     '<a class="arrow"></a>' + element + '</div>';
                     $(predefinedTagsHtml).insertAfter(".tagsinput");
-                }; 
+                };
             };
         }
 

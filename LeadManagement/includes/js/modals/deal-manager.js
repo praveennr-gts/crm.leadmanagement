@@ -81,7 +81,7 @@
 
                     api.getListings({ keyword: value }, function (response) {
                         if (response.Status) {
-                            var listings = response.Data.activeListings();
+                            var listings = response.Data.listings;
                             if (listings.length == 0) $(".search-listing").find(".form-group").html("<p>No matching listings found.</p>").end().show();
                             else {
                                 var listingdata = "";
