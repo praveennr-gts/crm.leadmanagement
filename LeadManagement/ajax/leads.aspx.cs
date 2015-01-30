@@ -231,7 +231,21 @@ namespace LeadManagement.Includes.ajax
                                     KeyValuePair<string, int> activity =
                                       lookup.FirstOrDefault(A => A.Value == Convert.ToInt32(act.Type));
                                     //assume there will be valid activity 
-                                    act.DisplayType = activity.Key + ((act.ContactName != "") ? " - " + act.ContactName : "");
+                                    
+                                    if(act.Type == 1 )
+                                    {
+                                        List<AgentInfo> myagents = curLoginUser.BrokerAgents;
+                                        AgentInfo agentInfo =
+                                        LeadManagementHelper.AgentLookupById(myagents, act.IdAgent);
+
+                                        act.AgentName = String.IsNullOrEmpty(agentInfo.AgentName) ? "[unassigned]" : agentInfo.AgentName;
+                                        act.DisplayType = activity.Key + " to " + act.AgentName;
+
+                                    }
+                                    else
+                                    {
+                                        act.DisplayType = activity.Key + ((act.ContactName != "") ? " - " + act.ContactName : "");
+                                    }
                                 }
                                 lead.Activities = activities.ToArray();
 
