@@ -54,7 +54,7 @@
                 "pagingType": "full_numbers",
                 "dom": "<\"table-header\"l>t<\"table-footer\"ip>",
                 "ajax": function (data, callback) {
-                    api.getLeads({ mode: 2}, function (result) {
+                    api.getLeads({ mode: 2 }, function (result) {
                         callback({ "data": result.Data.leads });
                     });
                 },
@@ -150,7 +150,7 @@
                 "pagingType": "full_numbers",
                 "dom": "<\"table-header\">t<\"table-footer\"ip>",
                 "ajax": function (data, callback, settings) {
-                    api.getLeads({ mode: 2}, function (result) {
+                    api.getLeads({ mode: 2 }, function (result) {
                         callback({ "data": result.Data.leads });
                     });
                 },
@@ -290,10 +290,12 @@
                             function (formData, modalComplete) {
                                 api.reassignLead(idlead, formData, function (result) {
                                     modalComplete(result);
-
-                                    var aData = result.Data;
-                                    myTable.row(nRow).data(aData).draw();
-                                    //loadRowData(nRow, aData);
+                                    if(result.Status) {
+                                        var aData = result.Data.lead;
+                                        myTable.row(nRow).data(aData).draw();
+                                        //loadRowData(nRow, aData);   
+                                    }
+                                    
                                 });
                             }).modal("show");
                     });
@@ -316,25 +318,33 @@
                     break;
             }
             if (activitytype != ActivityTypeEnum.REASSIGNLEAD) {
-                api.getLeadChildContacts({ idlead: idlead }, function (data) {
+                api.getLeadChildContacts({ idlead: idlead }, function (response) {
                     var showChildContacts = false;
-                    if (data || data.Data) {
-                        showChildContacts = (data.Data.length > 0) && (activitytype == ActivityTypeEnum.EMAILSENT && activitytype == ActivityTypeEnum.CALLED) && config.enableGTS;
-                    }
-                    context = $.extend(context, { childContacts: data.Data, showChildContacts: showChildContacts });
-                    //console.log(context);
-                    modal = UIManager.loadModal(
+                    if (response.Status) {
+                        var data = response.Data.childContacts;
+                        if (data) {
+                            showChildContacts = (data.length > 0) && (activitytype != ActivityTypeEnum.ADDNOTE) && config.enableGTS;
+                        }
+                        context = $.extend(context, { childContacts: data, showChildContacts: showChildContacts });
+                        //console.log(context);
+                        modal = UIManager.loadModal(
                         'modal-activity',
                         context,
                         { "activitytype": activitytype },
                         function (formData, modalComplete) {
-                            api.addLeadActivity(idlead, idagent, formData, function (result) {
-                                modalComplete(result);
-                                var aData = result.Data;
-                                myTable.row(nRow).data(aData).draw();
-                                //loadRowData(nRow, aData);
+                            api.addLeadActivity(idlead, idagent, formData, function (responsedata) {
+                                modalComplete(responsedata);
+                                if (responsedata.Status) {
+                                    var aData = responsedata.Data.lead;
+                                    myTable.row(nRow).data(aData).draw();
+                                    //loadRowData(nRow, aData);
+                                }
+                               
+                                
                             });
                         }).modal("show");
+                    }
+                    
                 });
             }
 

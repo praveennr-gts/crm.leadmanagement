@@ -1,14 +1,14 @@
 define(['config'], function (config) {
     // service url will change depending on web / mobile
-    
+
     var host = config.host;
     var isMobile = config.isMobile;
     var accessToken = "";
     var api = {};
     var userDetail = null;
     var cache = {};
-    
-    
+
+
     //these methods are used to cache view level variables that will be cleared when user navigates to a different view/page
     api.setViewCache = function (key, value) {
         cache[key] = value;
@@ -19,8 +19,173 @@ define(['config'], function (config) {
     api.getViewCache = function (key) {
         return cache[key];
     };
-    
-    //--------------------------------CONTACTS----------------------------------------------------
+
+
+    //---------------------------LEADS----------------------------------------------
+    api.getLeads = function (formData, callback) {
+        var params = $.extend({ "mode": 1 }, formData);
+        var idCacheType = CacheTypeEnum.LEADRESULTS;
+
+        if (params.mode == 0) {
+            idCacheType = CacheTypeEnum.LEADRESULTSFULL;
+        } else if (params.mode == 1) {
+            idCacheType = CacheTypeEnum.LEADRESULTS;
+        } else if (params.mode == 2) {
+            idCacheType = CacheTypeEnum.CUSTOMERRESULTS;
+        }
+
+        var fetchData = function () {
+            console.log("getleads: getting from server");
+            apiRequest("/ajax/leads.aspx", "ViewAll", params, function (data) {
+                if (data.Status) {
+                    api.saveSessionData(idCacheType, jQuery.extend(true, {}, data));
+                    var sessionData = api.loadSessionData(idCacheType);
+                    if (sessionData) {
+                        sessionData.Data.leads = sessionData.Data.deSerializedObjectArr;
+                        callback(sessionData);
+                    }
+                }
+            });
+        };
+
+        var signature = api.getSessionDataSignature(idCacheType);
+        if (signature) {
+            apiRequest("/ajax/leads.aspx", "ValidateSignature", { "IdCacheType": idCacheType, Signature: signature }, function (result) {
+                if (result.Status) {
+                    console.log("getleads: getting from localstorage");
+                    var sessionData = api.loadSessionData(idCacheType);
+                    if (sessionData) {
+                        sessionData.Data.leads = sessionData.Data.deSerializedObjectArr;
+                        callback(sessionData);
+                    }
+                } else {
+                    fetchData();
+                }
+            });
+        } else { //first time
+            fetchData();
+        }
+
+    };
+
+    api.getPortfolioUsers = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/leads.aspx", "ViewAllPortfolioUsers", params, callback);
+    };
+    api.convertToLead = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/leads.aspx", "ConvertPortfolioUserToLead", params, callback);
+    };
+    api.getWizardContext = function (formData, callback, spinnerTarget, spinnerEle) {
+        var params = $.extend({ "mode": 0 }, formData);
+        apiRequest("/ajax/leads.aspx", "GetWizardContext", params, callback, false, spinnerTarget, spinnerEle);
+    };
+    api.getLeadChildContacts = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/leads.aspx", "GetChildContacts", params, callback);
+    };
+    api.leadsToCSV = function (mode) {
+        mode = mode || 1;
+        return host + 'ajax/leads.aspx?action=ToCSV&mode=' + mode;
+    };
+
+
+    api.deleteLead = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/leads.aspx", "DeleteLead", params, callback);
+    };
+
+
+    api.getLeadDetail = function (idLead, callback) {
+        apiRequest("/ajax/leads.aspx", "Detail", { "idlead": idLead }, callback);
+    };
+    api.updateCustomerInfo = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/leads.aspx", "UpdateCustomerInfo", params, callback);
+    };
+    api.getCustomerInfo = function (formData, callback) {
+        var params = $.extend({}, formData);
+        var refresh = (typeof params.forcerefresh === "undefined") ? false : params.forcerefresh;
+        if (api.getViewCache("customerInfo") && !refresh) {
+            callback(api.getViewCache("customerInfo"));
+        }
+        else {
+            apiRequest("/ajax/leads.aspx", "GetCustomerInfo", params, function (result) {
+                if(result.Status) {
+                    api.setViewCache("customerInfo", result.Data.customerInfo);
+                    callback(result.Data.customerInfo); 
+                }
+                
+            });
+        }
+    };
+
+    api.getLeadRouting = function (formData, callback) {
+        var params = $.extend({}, formData);
+        var refresh = (typeof params.forcerefresh === "undefined") ? false : params.forcerefresh;
+        if (api.getViewCache("leadRouting") && !refresh) {
+            callback(api.getViewCache("leadRouting"));
+        }
+        else {
+            apiRequest("/ajax/leads.aspx", "GetLeadRouting", params, function (result) {
+                if (result.Status) {
+                    var routing = result.Data.routing;
+                    api.setViewCache("leadRouting", routing);
+                    callback(routing);
+                }
+                
+            });
+        }
+    };
+    api.updateLeadRouting = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/leads.aspx", "UpdateLeadRouting", params, callback);
+    };
+
+
+    api.createLead = function (formData, callback) {
+        apiRequest("/ajax/leads.aspx", "CreateLead", formData, callback);
+    };
+    api.importLead = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/leads.aspx", "ImportLead", params, callback);
+    };
+    api.updateLead = function (idLead, formData, callback) {
+        var params = $.extend({}, { "idlead": idLead }, formData);
+        apiRequest("/ajax/leads.aspx", "Update", params, callback);
+    };
+
+    api.convertToCustomer = function (idLead, formData, callback) {
+        var params = $.extend({}, { "idlead": idLead }, formData);
+        apiRequest("/ajax/leads.aspx", "ConvertToCustomer", params, callback);
+    };
+    api.reassignLead = function (idLead, formData, callback) {
+        var params = $.extend({}, { "idlead": idLead }, formData);
+        apiRequest("/ajax/leads.aspx", "ReassignLead", params, callback);
+    };
+
+    api.addLeadActivity = function (idLead, idAgent, formData, callback) {
+        var params = $.extend({}, { "idlead": idLead, "idagent": idAgent }, formData, { "test": 0 });
+        apiRequest("/ajax/leads.aspx", "AddLeadActivity", params, callback);
+    };
+
+    api.logCall = function (idLead, idAgent, callback) {
+
+        var comments = "";
+
+        if (api.getUserType() == "Agent") {
+            comments = api.getUserName() + " called from mobile";
+        } else {
+            comments = " called from mobile";
+        }
+
+        api.addLeadActivity(idLead, idAgent, { comments: comments, activitytype: ActivityTypeEnum.CALLED }, callback);
+
+    };
+
+    //---------------------------END LEADS---------------------------------------------------
+
+    //---------------------------CONTACTS----------------------------------------------------
     api.contactsToCSV = function () {
         return host + 'ajax/contacts.aspx?action=ToCSV';
     };
@@ -37,9 +202,9 @@ define(['config'], function (config) {
         }
         else {
             apiRequest("/ajax/contacts.aspx", "ViewAllGroups", params, function (response) {
-                if(response.Status) {
+                if (response.Status) {
                     var result = response.Data.groups;
-                    api.setViewCache("contactGroups", result);                
+                    api.setViewCache("contactGroups", result);
                     callback(result);
                 }
             });
@@ -58,8 +223,8 @@ define(['config'], function (config) {
         apiRequest("/ajax/contacts.aspx", "AddContact", params, callback);
     };
     api.getContact = function (formData, callback) {
-        var params = $.extend({showAgentList:false}, formData);
-        
+        var params = $.extend({ showAgentList: false }, formData);
+
         apiRequest("/ajax/contacts.aspx", "Detail", params, callback);
     };
     api.updateContact = function (formData, callback) {
@@ -75,48 +240,48 @@ define(['config'], function (config) {
         apiRequest("/ajax/contacts.aspx", "DeleteContact", params, callback);
     };
 
-    api.convertContactToLead = function(formData, callback) {
-        var params = $.extend({  }, formData);
+    api.convertContactToLead = function (formData, callback) {
+        var params = $.extend({}, formData);
         apiRequest("/ajax/contacts.aspx", "ConvertContactToLead", params, callback);
     };
-    
-    api.getContacts = function(formData, callback) {
+
+    api.getContacts = function (formData, callback) {
         var params = $.extend({}, formData);
         var idCacheType = CacheTypeEnum.CONTACTRESULTS;
 
-        var fetchData = function() {
+        var fetchData = function () {
             console.log("getcontacts: getting from server");
-            apiRequest("/ajax/contacts.aspx", "ViewAll", params, function(data) {                
+            apiRequest("/ajax/contacts.aspx", "ViewAll", params, function (data) {
                 if (data.Status) {
                     api.saveSessionData(idCacheType, jQuery.extend(true, {}, data));
-                    var sessionData = api.loadSessionData(idCacheType);             
-                    if(sessionData) {
-                         sessionData.Data.contacts = sessionData.Data.deSerializedObjectArr;   
-                         callback(sessionData);
+                    var sessionData = api.loadSessionData(idCacheType);
+                    if (sessionData) {
+                        sessionData.Data.contacts = sessionData.Data.deSerializedObjectArr;
+                        callback(sessionData);
                     }
                 }
             });
         };
-        
+
         var signature = api.getSessionDataSignature(idCacheType);
         if (signature) {
-            apiRequest("/ajax/contacts.aspx", "ValidateSignature", {"IdCacheType": idCacheType, Signature : signature}, function (result) {
-               if(result.Status) {
-                   console.log("getcontacts: getting from localstorage");
-                   var sessionData = api.loadSessionData(idCacheType);                   
-                    if(sessionData) {
-                         sessionData.Data.contacts = sessionData.Data.deSerializedObjectArr;   
-                         callback(sessionData);
+            apiRequest("/ajax/contacts.aspx", "ValidateSignature", { "IdCacheType": idCacheType, Signature: signature }, function (result) {
+                if (result.Status) {
+                    console.log("getcontacts: getting from localstorage");
+                    var sessionData = api.loadSessionData(idCacheType);
+                    if (sessionData) {
+                        sessionData.Data.contacts = sessionData.Data.deSerializedObjectArr;
+                        callback(sessionData);
                     }
-                } else {                   
-                   fetchData();
-                }                   
+                } else {
+                    fetchData();
+                }
             });
         } else { //first time
             fetchData();
-        }           
+        }
     };
-   
+
     //--------------------------------END CONTACTS------------------------------------------------
 
     //--------------------------------DEALS-------------------------------------------------------
@@ -128,7 +293,7 @@ define(['config'], function (config) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/dealmanager.aspx", "UpdateDeal", params, callback);
     };
-    
+
     api.getDeals = function (formData, callback) {//TODO: refactor to return ProcessActionResult
 
         var params = $.extend({}, formData);
@@ -154,7 +319,7 @@ define(['config'], function (config) {
     //------------------------------END DEALS----------------------------------------------------
 
     //------------------------------REPORTS------------------------------------------------------
-    api.getReports = function (formData, callback) { 
+    api.getReports = function (formData, callback) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/reports.aspx", "ViewAll", params, callback);
     };
@@ -163,9 +328,9 @@ define(['config'], function (config) {
         apiRequest("/ajax/reports.aspx", "RunReport", params, callback);
     };
     //-----------------------------END REPORTS---------------------------------------------------
-    
+
     //------------------------------LISTINGS details showings and instructions-------------------
-    
+
     api.getInstructions = function (formData, callback) {
         console.log("in get instructions");
         var params = $.extend({}, formData);
@@ -200,39 +365,39 @@ define(['config'], function (config) {
         apiRequest("/ajax/listings.aspx", "FilteredAgents", params, callback);
     };
     api.getListings = function (formData, callback) {
-        var params = $.extend({},{type:ListingTypeEnum.ACTIVE}, formData);
+        var params = $.extend({}, { type: ListingTypeEnum.ACTIVE }, formData);
         apiRequest("/ajax/listings.aspx", "ViewAll", params, callback);
     };
     api.getOfflineListings = function (formData, callback) {
-        var params = $.extend({}, {type:ListingTypeEnum.OFFLINE}, formData);
+        var params = $.extend({}, { type: ListingTypeEnum.OFFLINE }, formData);
         //console.log(params);
         apiRequest("/ajax/listings.aspx", "ViewAll", params, callback);
     };
-    
+
     api.getListing = function (formData, callback) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/listings.aspx", "Detail", params, callback);
     };
-    
+
     api.getSearchFilters = function (callback, spinnerTarget, spinnerEle) {
         apiRequest("/ajax/listings.aspx", "GetSearchFilters", {}, callback, false, spinnerTarget, spinnerEle);
     };
-    
+
     //pocketListings 
     api.getPocketListings = function (formData, callback) {
-        var params = $.extend({}, {type:ListingTypeEnum.POCKET}, formData);
+        var params = $.extend({}, { type: ListingTypeEnum.POCKET }, formData);
         apiRequest("/ajax/listings.aspx", "ViewAll", params, callback);
     };
     api.getPocketListing = function (formData, callback) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/listings.aspx", "PocketListingDetail", params, callback);
     };
-    api.addPocketListing = function(formData, callback) {
-        var params = $.extend({ }, formData);
+    api.addPocketListing = function (formData, callback) {
+        var params = $.extend({}, formData);
         apiRequest("/ajax/listings.aspx", "AddPocketListing", params, callback);
     };
-    api.updatePocketListing = function(formData, callback) { 
-        var params = $.extend({ }, formData);
+    api.updatePocketListing = function (formData, callback) {
+        var params = $.extend({}, formData);
         apiRequest("/ajax/listings.aspx", "UpdatePocketListing", params, callback);
     };
     api.getShowingAgents = function (formData, callback) {
@@ -250,17 +415,17 @@ define(['config'], function (config) {
     };
     //end pocketListings
     //------------------------------end LISTINGS details showings and instructions------------
-    
+
     //---------------------------------CAMPAIGNS-------------------------------------------
-    api.addDripMarketingCampaign = function(formData, callback) {
-        var params = $.extend({ }, formData);
+    api.addDripMarketingCampaign = function (formData, callback) {
+        var params = $.extend({}, formData);
         apiRequest("/ajax/campaigns.aspx", "AddDripMarketingCampaign", params, callback);
     };
-    api.getWorkflows = function(formData, callback) { 
-        var params = $.extend({ }, formData);
+    api.getWorkflows = function (formData, callback) {
+        var params = $.extend({}, formData);
         apiRequest("/ajax/campaigns.aspx", "GetWorkflows", params, callback);
     };
-    
+
     api.addLeadCampaign = function (formData, callback) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/campaigns.aspx", "AddLeadCampaign", params, callback);
@@ -289,7 +454,7 @@ define(['config'], function (config) {
         apiRequest("/ajax/campaigns.aspx", "GetCampaignEmails", params, callback);
     };
     //---------------------------------------END CAMPAINGS---------------------------------
-    
+
     //---------------------------------------TEMPLATES-------------------------------------
     api.getTemplates = function (formData, callback) {
         var params = $.extend({}, formData);
@@ -311,17 +476,17 @@ define(['config'], function (config) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/templates.aspx", "DeleteTemplate", params, callback);
     };
-    api.getEventTemplateAssociations = function(formData, callback) {
-         var params = $.extend({}, formData);
-         apiRequest("/ajax/templates.aspx", "GetEventTemplateAssociations", params, callback);
+    api.getEventTemplateAssociations = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/templates.aspx", "GetEventTemplateAssociations", params, callback);
     };
-    api.addEventTemplateAssociation = function(formData, callback) {
-         var params = $.extend({}, formData);
+    api.addEventTemplateAssociation = function (formData, callback) {
+        var params = $.extend({}, formData);
         console.log(params);
-         apiRequest("/ajax/templates.aspx", "AddEventTemplateAssociation", params, callback);
+        apiRequest("/ajax/templates.aspx", "AddEventTemplateAssociation", params, callback);
     };
     //-----------------------------------END TEMPLATES-------------------------------------
-    
+
     //-----------------------------------CALENDAR------------------------------------------
     api.addCalendarEvent = function (formData, callback) {
         var params = $.extend({}, formData);
@@ -349,7 +514,7 @@ define(['config'], function (config) {
         apiRequest("/ajax/calendar.aspx", "ViewScheduled", params, callback);
     };
     //-----------------------------------END CALENDAR--------------------------------------
-    
+
     //-----------------------------------STATISTICS----------------------------------------
     api.getLeadMessage = function (count, callback) {
         var params = $.extend({}, { "count": count });
@@ -365,10 +530,10 @@ define(['config'], function (config) {
         //2 - customer status
         if (!cache.LeadStatusLookup) {
             apiRequest("/ajax/stats.aspx", "GetLeadStatus", {}, function (response) {
-                if(response.Status) {
+                if (response.Status) {
                     var result = response.Data.leadStatus;
                     cache.LeadStatusLookup = result.filter(function (status) {
-                    return status.Value < 1000;
+                        return status.Value < 1000;
                     });
                     cache.CustomerStatusLookup = result.filter(function (status) {
                         return status.Value >= 1000;
@@ -381,10 +546,10 @@ define(['config'], function (config) {
     api.getLeadType = function () {
         if (!cache.LeadTypeLookup) {
             apiRequest("/ajax/stats.aspx", "GetLeadType", {}, function (response) {
-                if(response.Status) {
-                     cache.LeadTypeLookup = response.Data.leadType;
+                if (response.Status) {
+                    cache.LeadTypeLookup = response.Data.leadType;
                 }
-               
+
             }, true);
         }
         return cache.LeadTypeLookup;
@@ -393,7 +558,7 @@ define(['config'], function (config) {
     api.getActivityType = function () {
         if (!cache.ActivityTypeLookup) {
             apiRequest("/ajax/stats.aspx", "GetActivityType", {}, function (response) {
-                if(response.Status) {
+                if (response.Status) {
                     cache.ActivityTypeLookup = response.Data.activityType;
                 }
             }, true);
@@ -455,17 +620,17 @@ define(['config'], function (config) {
         apiRequest("/ajax/stats.aspx", "GetMassEmailStats", params, callback);
     };
     //--------------------------------END STATISTICS----------------------------------------
-    
+
     //--------------------------------USER-FILES, CONTEXT, USERDATA-------------------------
-        api.getUtilityServiceContext = function (formData, callback) {
+    api.getUtilityServiceContext = function (formData, callback) {
         if (!cache.UtilityServiceContext) {
             apiRequest("/ajax/user.aspx", "GetUtilityServiceContext", {}, function (response) {
-                if(response.Status) {
-                   cache.UtilityServiceContext = response.Data.utilityServiceSettings;
+                if (response.Status) {
+                    cache.UtilityServiceContext = response.Data.utilityServiceSettings;
                     //console.log("loading agents from the server first time...");
-                    callback(response.Data.utilityServiceSettings); 
+                    callback(response.Data.utilityServiceSettings);
                 }
-                
+
             });
         } else {
             callback(cache.UtilityServiceContext);
@@ -475,8 +640,8 @@ define(['config'], function (config) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/user.aspx", "GetFile", params, callback);
     };
-    api.createFolder = function(formData, callback) {
-        var params = $.extend({ }, formData);
+    api.createFolder = function (formData, callback) {
+        var params = $.extend({}, formData);
         apiRequest("/ajax/user.aspx", "CreateFolder", params, callback);
     };
     api.getProtectedFiles = function (formData, callback) {
@@ -487,7 +652,7 @@ define(['config'], function (config) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/user.aspx", "DeleteFile", params, callback);
     };
-     api.updateFile = function (formData, callback) {
+    api.updateFile = function (formData, callback) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/user.aspx", "UpdateFile", params, callback);
     };
@@ -500,7 +665,7 @@ define(['config'], function (config) {
             callback();
         else {
             apiRequest("/ajax/user.aspx", "Detail", {}, function (response) {
-                if(response.Status) {
+                if (response.Status) {
                     userDetail = response.Data.user;
                     callback(response.Data.user);
                 }
@@ -517,20 +682,20 @@ define(['config'], function (config) {
                 //QUESTION
                 //api.saveData("authData", formData);
                 userDetail = response.Data.user;
-               
+
             }
-             callback(response); 
-           
+            callback(response);
+
         });
     };
     api.getAgents = function (callback) {
         //apiRequest("/ajax/user.aspx", "ViewAll", { }, callback);
         if (!cache.Agents) {
             apiRequest("/ajax/user.aspx", "ViewAll", {}, function (result) {
-                if(result.Status) {
+                if (result.Status) {
                     cache.Agents = result.Data.agents;
                     //console.log("loading agents from the server first time...");
-                    callback(result.Data.agents); 
+                    callback(result.Data.agents);
                 }
             });
         } else {
@@ -540,8 +705,8 @@ define(['config'], function (config) {
     api.getBrokerAgents = function (callback) {
         if (!cache.BrokerAgents) {
             apiRequest("/ajax/user.aspx", "GetBrokerAgents", {}, function (result) {
-                if(result.Status) {
-                   cache.BrokerAgents = result.Data.brokerAgents;
+                if (result.Status) {
+                    cache.BrokerAgents = result.Data.brokerAgents;
                     //console.log("loading agents from the server first time...");
                     callback(result.Data.brokerAgents);
                 }
@@ -551,19 +716,19 @@ define(['config'], function (config) {
         }
     };
     api.getUserToken = function () {
-        
+
     };
     api.getUserName = function () {
         return (userDetail) ? userDetail.Name : null;
     };
-     api.getIdUser = function () {
+    api.getIdUser = function () {
         return (userDetail) ? userDetail.IdUser : null;
     };
     api.getUserType = function () {
         return (userDetail) ? userDetail.UserType : null;
     };
     //--------------------------------END USER---------------------------------------------
-    
+
     //--------------------------------NOTIFICATION-----------------------------------------
     api.getAllLeadNotificaton = function () {
         //get the param to modify
@@ -594,9 +759,9 @@ define(['config'], function (config) {
         }
     };
     //--------------------------------END NOTIFICATION-------------------------------------
-    
+
     //--------------------------------MOBILE-----------------------------------------------
-   
+
     //end notifications
     api.updatePushNotification = function (platform, id, register) {
         var params = { "platform": platform, "idregistration": id };
@@ -609,19 +774,19 @@ define(['config'], function (config) {
         );
     };
     //--------------------------------END MOBILE-------------------------------------------
-    
+
     //--------------------------------MISCELLANEOUS----------------------------------------
-    
+
     api.getAccounts = function (hostname, callback) {
         var params = $.extend({}, { "hostname": hostname });
         apiRequest("/ajax/misc.aspx", "GetAccounts", params, callback);
     };
 
     //--------------------------------END MISCELLANEOUS------------------------------------
-    
+
 
     //--------------------------------AUTHORIZATION----------------------------------------
-        api.signUp = function (formData, callback) {
+    api.signUp = function (formData, callback) {
         apiRequest("/ajax/auth.aspx", "Signup", formData, function (result) {
             //saving whatever we have on signup form (user name, user last name and email so
             //when redirected back to login page we will fill in the email 
@@ -657,50 +822,47 @@ define(['config'], function (config) {
         });
     };
     //--------------------------------END AUTHORIZATION------------------------------------
-    
+
     //--------------------------------SESSION STORAGE--------------------------------------
-    api.saveSessionData = function(k, v) {
-        try
-        {                
-           v = JSON.stringify(v);
-           if (v)
+    api.saveSessionData = function (k, v) {
+        try {
+            v = JSON.stringify(v);
+            if (v)
                 if (window.sessionStorage) {
                     window.sessionStorage.setItem(k, v);
                 }
-            else
-                if (window.sessionStorage)
-                    window.sessionStorage.removeItem(k);
-        }catch (ex)
-        {
+                else
+                    if (window.sessionStorage)
+                        window.sessionStorage.removeItem(k);
+        } catch (ex) {
             console.log(ex);
-        }            
+        }
     };
-    api.loadSessionData = function(k) {
+    api.loadSessionData = function (k) {
         var data = null;
 
         try {
             data = apiDeserialize(JSON.parse(window.sessionStorage.getItem(k)));
         } catch (ex) {
-            
+
         }
-        
+
         return data;
     };
-    api.getSessionDataSignature = function(k) {
+    api.getSessionDataSignature = function (k) {
         var data = api.loadSessionData(k);
-        if(data) {
+        if (data) {
             console.log(k + " : " + data["Signature"]);
             return data["Signature"] || null;
         }
-            
+
     };
     //--------------------------------END SESSION STORAGE----------------------------------
-    
+
     //--------------------------------LOCAL STORAGE----------------------------------------
     api.saveData = function (k, v) {
-        try
-        {        
-            v = JSON.stringify(v);   
+        try {
+            v = JSON.stringify(v);
 
             if (v)
                 if (localStorage)
@@ -712,8 +874,7 @@ define(['config'], function (config) {
                     localStorage.removeItem(k);
                 else
                     $.removeCookie(k);
-        }catch (ex)
-        {
+        } catch (ex) {
             console.log(ex);
         }
     };
@@ -721,18 +882,18 @@ define(['config'], function (config) {
     api.loadData = function (k) {
         return JSON.parse(localStorage.getItem(k)) || JSON.parse($.cookie(k) || 'null');
     };
-    
+
     api.persistLogin = function () {
         return ((api.loadData("persistLogin") == 1) && (isMobile)) ? api.loadData('authData') : null;
     };
 
 
     //--------------------------------END LOCAL STORAGE---------------------------------
-    
+
     api.getEditableURL = function (page, action) {
         return host + "/ajax/" + page + ".aspx?action=" + action;
     };
-    
+
 
 
 
@@ -747,69 +908,25 @@ define(['config'], function (config) {
         var params = $.extend({ type: "contact" }, formData);
         apiUpload(params, filedata, callback);
     };
-    
-    
 
-    api.getLeads = function(formData, callback) {
-        var params = $.extend({ "mode": 1 }, formData);
-        var idCacheType = CacheTypeEnum.LEADRESULTS;
-        
-        if(params.mode == 0) {
-            idCacheType = CacheTypeEnum.LEADRESULTSFULL;
-        }else if(params.mode==1) {
-            idCacheType = CacheTypeEnum.LEADRESULTS;
-        }else if(params.mode==2) {
-           idCacheType = CacheTypeEnum.CUSTOMERRESULTS; 
-        }
 
-        var fetchData = function () {
-        console.log("getleads: getting from server");
-        apiRequest("/ajax/leads.aspx", "ViewAll", params, function (data) {
-            if (data.Status) {
-                api.saveSessionData(idCacheType, jQuery.extend(true, {}, data));
-                var sessionData = api.loadSessionData(idCacheType);
-                if (sessionData) {
-                    sessionData.Data.leads = sessionData.Data.deSerializedObjectArr;
-                    callback(sessionData);
-                }
-            }
-        });
+
+    //---------------------------EMAIL-----------------------------------------------
+    api.emailLeads = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/email.aspx", "Email", params, callback);
     };
-
-    var signature = api.getSessionDataSignature(idCacheType);
-    if (signature) {
-        apiRequest("/ajax/leads.aspx", "ValidateSignature", { "IdCacheType": idCacheType, Signature: signature }, function (result) {
-            if (result.Status) {
-                console.log("getleads: getting from localstorage");
-                var sessionData = api.loadSessionData(idCacheType);
-                if (sessionData) {
-                    sessionData.Data.leads = sessionData.Data.deSerializedObjectArr;
-                    callback(sessionData);
-                }
-            } else {
-                fetchData();
-            }
-        });
-    } else { //first time
-        fetchData();
-    }
-        
+    api.getEmailRecipientsCount = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/email.aspx", "GetEmailRecipientsCount", params, callback);
     };
-    /*api.getLeads = function (formData, callback) {
-        var params = $.extend({ "mode": 1 , showAgentList:false}, formData);
-        var cacheKey = "leads_" + params.mode + "_" + (params.showAgentList) ? 1 : 0;
-        var refresh = (typeof params.forcerefresh === "undefined") ? false : params.forcerefresh;
-        
-        if (api.getViewCache(cacheKey) && !refresh) {
-            callback(api.getViewCache(cacheKey));
-        } else {
-            
-            apiRequest("/ajax/leads.aspx", "ViewAll", params, function (result) {
-                api.setViewCache(cacheKey, result);
-                callback(result);
-            });
-        }
-    };*/
+    api.previewTemplate = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/email.aspx", "PreviewEmailTemplate", params, callback);
+    };
+    //-----------------------END EMAIL-----------------------------------------------
+
+    //-----------------------REALPLUS------------------------------------------------
 
     api.getRealplusCustomerCounts = function (formData, callback) {
         var refresh = (typeof formData.forcerefresh === "underfined") ? false : formData.forcerefresh;
@@ -820,11 +937,11 @@ define(['config'], function (config) {
                 async: false,
                 //url: "http://rpred1.airpear.net/RealPlusPro/listingActivity/customerCounts?agentID=8121",
                 //url: "http://rpred1.airpear.net/RealPlusPro/listingActivity/customerCounts?agentID=4271",
-                url:host + "includes/data/realplusdata.txt",
+                url: host + "includes/data/realplusdata.txt",
                 type: "GET",
                 //dataType: "jsonp",
                 dataType: "json", //! return to JSONP once query rpred1 call
-                cache: false,
+                cache: false
             }).success(function (result) {
                 api.setViewCache("realpluscustomercounts", result);
                 callback(result);
@@ -844,137 +961,18 @@ define(['config'], function (config) {
                 url: "http://rpred1.airpear.net/RealPlusPro/listingActivity?userID=" + formData.userID,
                 type: "GET",
                 dataType: "jsonp",
-                cache: false,
+                cache: false
             }).success(function (result) {
                 api.setViewCache("realpluscustomer" + formData.userID, result);
                 callback(result);
             }).error(function (err, ajaxOptions, thrownError) {
-                 
+
             });
         }
     };
 
-   
-    api.getPortfolioUsers = function (formData, callback) {
-        var params = $.extend({}, formData);
-        apiRequest("/ajax/leads.aspx", "ViewAllPortfolioUsers", params, callback);
-    };
-    api.convertToLead = function (formData, callback) {
-        var params = $.extend({}, formData);
-        apiRequest("/ajax/leads.aspx", "ConvertPortfolioUserToLead", params, callback);
-    };
-    api.getWizardContext = function (formData, callback, spinnerTarget, spinnerEle) {
-        var params = $.extend({ "mode": 0 }, formData);
-        apiRequest("/ajax/leads.aspx", "GetWizardContext", params, callback, false, spinnerTarget, spinnerEle);
-    };
-    api.getLeadChildContacts = function (formData, callback) {
-        var params = $.extend({}, formData);
-        apiRequest("/ajax/leads.aspx", "GetChildContacts", params, callback);
-    };
-    api.leadsToCSV = function (mode) {
-        mode = mode || 1;
-        return host + 'ajax/leads.aspx?action=ToCSV&mode=' + mode;
-    };
-    
-    
-    api.deleteLead = function (formData, callback) {
-        var params = $.extend({}, formData);
-        apiRequest("/ajax/leads.aspx", "DeleteLead", params, callback);
-    };
-    
-    
-    api.getLeadDetail = function (idLead, callback) {
-        apiRequest("/ajax/leads.aspx", "Detail", { "idlead": idLead }, callback);
-    };
-    api.updateCustomerInfo = function (formData, callback) {
-        var params = $.extend({}, formData);
-        apiRequest("/ajax/leads.aspx", "UpdateCustomerInfo", params, callback);
-    };
-    api.getCustomerInfo = function (formData, callback) {
-        var params = $.extend({}, formData);
-        var refresh = (typeof params.forcerefresh === "undefined") ? false : params.forcerefresh;
-        if (api.getViewCache("customerInfo") && !refresh) {
-            callback(api.getViewCache("customerInfo"));
-        }
-        else {
-            apiRequest("/ajax/leads.aspx", "GetCustomerInfo", params, function (result) {
-                api.setViewCache("customerInfo", result);
-                callback(result);
-            });
-        }
-    };
-    
-    api.getLeadRouting = function (formData, callback) {
-        var params = $.extend({}, formData);
-        var refresh = (typeof params.forcerefresh === "undefined") ? false : params.forcerefresh;
-        if (api.getViewCache("leadRouting") && !refresh) {
-            callback(api.getViewCache("leadRouting"));
-        }
-        else {
-            apiRequest("/ajax/leads.aspx", "GetLeadRouting", params, function (result) {
-                api.setViewCache("leadRouting", result);
-                callback(result);
-            });
-        }
-    };
-    api.updateLeadRouting = function (formData, callback) {
-        var params = $.extend({}, formData);
-        apiRequest("/ajax/leads.aspx", "UpdateLeadRouting", params, callback);
-    };
-    
-    //---------------------------LEADS----------------------------------------------
-    api.createLead = function (formData, callback) {
-        apiRequest("/ajax/leads.aspx", "CreateLead", formData, callback);
-    };
-    api.importLead = function (formData, callback) {
-        var params = $.extend({}, formData);
-        apiRequest("/ajax/leads.aspx", "ImportLead", params, callback);
-    };
-    api.updateLead = function (idLead, formData, callback) {
-        var params = $.extend({}, { "idlead": idLead }, formData);
-        apiRequest("/ajax/leads.aspx", "Update", params, callback);
-    };
+    //-----------------------END REALPLUS----------------------------------------------------------
 
-    api.convertToCustomer = function (idLead, formData, callback) {
-        var params = $.extend({}, { "idlead": idLead }, formData);
-        apiRequest("/ajax/leads.aspx", "ConvertToCustomer", params, callback);
-    };
-     //---------------------------END LEADS-------------------------------------------
-    api.emailLeads = function (formData, callback) {
-        var params = $.extend({}, formData);
-        apiRequest("/ajax/email.aspx", "Email", params, callback);
-    };
-    api.getEmailRecipientsCount = function (formData, callback) {
-        var params = $.extend({}, formData);
-        apiRequest("/ajax/email.aspx", "GetEmailRecipientsCount", params, callback);
-    };
-    api.previewTemplate = function (formData, callback) {
-        var params = $.extend({}, formData);
-        apiRequest("/ajax/email.aspx", "PreviewEmailTemplate", params, callback);
-    };
-    api.reassignLead = function (idLead, formData, callback) {
-        var params = $.extend({}, { "idlead": idLead }, formData);
-        apiRequest("/ajax/leads.aspx", "ReassignLead", params, callback);
-    };
-
-    api.addLeadActivity = function (idLead, idAgent, formData, callback) {
-        var params = $.extend({}, { "idlead": idLead, "idagent": idAgent }, formData, { "test": 0 });
-        apiRequest("/ajax/leads.aspx", "AddLeadActivity", params, callback);
-    };
-   
-    api.logCall = function (idLead, idAgent, callback) {
-
-        var comments = "";
-
-        if (api.getUserType() == "Agent") {
-            comments = api.getUserName() + " called from mobile";
-        } else {
-            comments = " called from mobile";
-        }
-
-        api.addLeadActivity(idLead, idAgent, { comments: comments, activitytype: ActivityTypeEnum.CALLED }, callback);
-
-    };
     function apiUpload(params, filedata, callback) {
         $.ajax({
             url: 'UploadHandler.ashx?' + $.param(params),
@@ -991,16 +989,15 @@ define(['config'], function (config) {
         });
     }
 
-    function apiDeserialize(result)
-    {
+    function apiDeserialize(result) {
         var start = new Date().getTime();
-        try{
+        try {
             if (result.SerializedProperties) {
                 var properties = result.SerializedProperties;
-                var parsedData = $.map(result.Data.serializedObjectArr, function(ele, ind) {
+                var parsedData = $.map(result.Data.serializedObjectArr, function (ele, ind) {
                     var list = new Array();
-                    var obj = { };
-                    $.each(ele, function(i, value) {
+                    var obj = {};
+                    $.each(ele, function (i, value) {
                         obj[properties[i]] = value;
                     });
                     list.push(obj);
@@ -1008,15 +1005,15 @@ define(['config'], function (config) {
                 });
                 result.Data.deSerializedObjectArr = parsedData;
             }
-        }catch (ex) {
-            
+        } catch (ex) {
+
         }
         var end = new Date().getTime();
         var time = end - start;
         console.log("Deserialized time " + time + " ms");
         return result;
-    }        
-    
+    }
+
     function apiRequest(url, action, params, callback, sync, spinnerTarget, spinnerEl) {
         // Add UI Loading Logic -- e.g. Add Spinning
         if (spinnerTarget && spinnerEl) {
@@ -1044,14 +1041,14 @@ define(['config'], function (config) {
                     }
                 });
             }
-            else if (err.status == 503 ) {
-                if(action == "ViewAllNotifications") {
-                    clearInterval(cache["refreshId"]); 
+            else if (err.status == 503) {
+                if (action == "ViewAllNotifications") {
+                    clearInterval(cache["refreshId"]);
                 } else {
                     window.location.href = "/home";
-                    
+
                 }
-                   
+
             }
         }).complete(function () {
             // Add UI Unloading Logic - e.g. Remove Spinning

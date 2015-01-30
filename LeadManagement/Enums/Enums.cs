@@ -81,7 +81,6 @@
        
         ReassignLead,
         AddLeadActivity,
-        AddLeadNotes,
         AddLeadCampaign,
         AddContactGroup,
         AddContact,

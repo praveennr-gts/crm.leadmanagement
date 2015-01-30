@@ -18,8 +18,8 @@ namespace LeadManagement.Includes.ajax
         {
             base.OnLoad(e);
             String returnValue = "";
-            bool sendNotification = false;
-         
+
+            ProcessActionResult actionResult;
             switch (Action)
             {
                 
@@ -89,7 +89,7 @@ namespace LeadManagement.Includes.ajax
                             else
                             {
                                 lead.ChildContacts = ContactController.GetChildContacts(lead.IdContact).ToArray();
-                                returnValue = LeadManagementHelper.Serialize(new ProcessActionResult { Message = "", Status = true, Data = lead.ChildContacts });
+                                returnValue = LeadManagementHelper.Serialize(new ProcessActionResult { Message = "", Status = true, Data = new { childContacts = lead.ChildContacts } });
                             }
                             
                             
@@ -101,7 +101,6 @@ namespace LeadManagement.Includes.ajax
                 #region GetLeadsGroupsContacts
                 case PageAction.GetWizardContext:
                     {
-                        ProcessActionResult actionResult;
                         try
                         {
                             //List<Lead> myleads = curLoginUser.GetLeads(0, ActionParameters.GetString("idleads"));
@@ -153,7 +152,7 @@ namespace LeadManagement.Includes.ajax
                 #endregion
                 #region Add Activity, notes
                 case PageAction.AddLeadActivity:
-                case PageAction.AddLeadNotes:
+                
                     try
                     {
 
@@ -165,7 +164,7 @@ namespace LeadManagement.Includes.ajax
                         }
                         else
                         {
-                            ProcessActionResult actionResult = curLoginUser.ProcessAction(PageAction.AddLeadActivity, ActionParameters);
+                            actionResult = curLoginUser.ProcessAction(PageAction.AddLeadActivity, ActionParameters);
                             returnValue = LeadManagementHelper.Serialize(actionResult);
                        
                         }
@@ -249,8 +248,8 @@ namespace LeadManagement.Includes.ajax
                                 {
                                     lead.CalendarEvents = new CalendarEvent[0];
                                 }
-
-                                returnValue = LeadManagementHelper.Serialize(lead);
+                                actionResult = new ProcessActionResult {Status = true, Data = new {lead = lead}};
+                                returnValue = LeadManagementHelper.Serialize(actionResult);
                             }
                             
                         }
@@ -261,7 +260,7 @@ namespace LeadManagement.Includes.ajax
                         break;
                     }
                 #endregion
-                #region Reassign, Update, Delete, Create, Import Lead
+                #region Reassign, Update, Delete, ConvertToCustomer
                 case PageAction.ReassignLead:
                 case PageAction.Update:
                 case PageAction.DeleteLead:
@@ -275,7 +274,7 @@ namespace LeadManagement.Includes.ajax
                         }
                         else
                         {
-                            ProcessActionResult actionResult = curLoginUser.ProcessAction(Action, ActionParameters);
+                            actionResult = curLoginUser.ProcessAction(Action, ActionParameters);
                             returnValue = LeadManagementHelper.Serialize(actionResult);
                         
                         }
@@ -337,7 +336,7 @@ namespace LeadManagement.Includes.ajax
 
                         }
                     }
-                    ProcessActionResult actionResult = curLoginUser.ProcessAction(Action, ActionParameters);
+                    actionResult = curLoginUser.ProcessAction(Action, ActionParameters);
                     returnValue = LeadManagementHelper.Serialize(actionResult);
                     break;
                 }
@@ -417,7 +416,8 @@ namespace LeadManagement.Includes.ajax
                        HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized action - cannot set lead routing");
                     }
                     LeadRouting lRouter = curLoginUser.GetLeadRouting();
-                    returnValue = LeadManagementHelper.Serialize(lRouter);
+                    actionResult = new ProcessActionResult {Status = true, Data = new {routing = lRouter}};
+                    returnValue = LeadManagementHelper.Serialize(actionResult);
                     break;
                 case PageAction.UpdateLeadRouting:
                     if (curLoginUser.UserType == UserType.Agent)
@@ -432,7 +432,8 @@ namespace LeadManagement.Includes.ajax
                 #region GetCustomerInfo
                 case PageAction.GetCustomerInfo:
                     CustomerInfo info = curLoginUser.GetCustomerInfo(ActionParameters.GetInt("idlead"));
-                    returnValue = LeadManagementHelper.Serialize(info);
+                    actionResult = new ProcessActionResult {Status = true, Data = new {customerInfo = info}};
+                    returnValue = LeadManagementHelper.Serialize(actionResult);
                     break;
                 #endregion
                 #region UpdateCustomerInfo

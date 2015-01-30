@@ -629,8 +629,11 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
                             function (formData, modalComplete) {
                                 api.reassignLead(idlead, formData, function (result) {
                                     modalComplete(result);
-                                    var aData = result.Data;
-                                    myTable.row(nRow).data(aData).draw();
+                                    if(result.Status) {
+                                        var aData = result.Data.lead;
+                                        myTable.row(nRow).data(aData).draw(); 
+                                    }
+                                    
                                 });
                             }).modal("show");
                     });
@@ -652,23 +655,29 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
                     break;
             }
             if (activitytype != ActivityTypeEnum.REASSIGNLEAD) {
-                api.getLeadChildContacts({ idlead: idlead }, function (data) {
+                api.getLeadChildContacts({ idlead: idlead }, function (response) {
                     var showChildContacts = false;
-                    if (data || data.Data) {
-                        showChildContacts = (data.Data.length > 0) && (activitytype == ActivityTypeEnum.EMAILSENT || activitytype == ActivityTypeEnum.CALLED) && config.enableGTS;
-                    }
-                    context = $.extend(context, { childContacts: data.Data, showChildContacts: showChildContacts });
-                    modal = UIManager.loadModal(
+                    if (response.Status) {
+                        var data = response.Data.childContacts;
+                        if (data) {
+                            showChildContacts = (data.length > 0) && (activitytype != ActivityTypeEnum.ADDNOTE ) && config.enableGTS;
+                        }
+                        context = $.extend(context, { childContacts: data, showChildContacts: showChildContacts });
+                        modal = UIManager.loadModal(
                         'modal-activity',
                         context,
                         { "activitytype": activitytype },
                         function (formData, modalComplete) {
                             api.addLeadActivity(idlead, idagent, formData, function (result) {
                                 modalComplete(result);
-                                var aData = result.Data;
-                                myTable.row(nRow).data(aData).draw();
+                                if(result.Status) {
+                                    var aData = result.Data.lead;
+                                    myTable.row(nRow).data(aData).draw();
+                                }
+                                
                             });
                         }, true).modal("show");
+                    }
                 });
             }
 

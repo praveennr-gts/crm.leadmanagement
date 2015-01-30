@@ -1132,9 +1132,8 @@ namespace Gabriels.CRM.LeadManagement
                                                            Parameters.GetInt("leadstatus"),
                                                            Parameters.GetInt("leadtype"));
                         message = (status) ? "" : "Error Editing Lead";
-                        return new ProcessActionResult()
-                                   {Status = status, Message = message, Data = GetLead(Parameters.GetInt("idlead"))};
-
+                        return new ProcessActionResult { Status = status, Message = message, Data = new { lead = GetLead(Parameters.GetInt("idlead")) } };
+                        
                         #endregion
 
                         #region Case Convert Lead To Customer
@@ -1155,7 +1154,7 @@ namespace Gabriels.CRM.LeadManagement
                                                                   Parameters.GetString("idagent"),
                                                                   Parameters.GetString("comments"));
                         return new ProcessActionResult
-                                   {Status = status, Message = "", Data = GetLead(Parameters.GetInt("idlead"))};
+                                   {Status = status, Message = "", Data = new {lead=GetLead(Parameters.GetInt("idlead"))}};
 
                         #endregion
 
@@ -1173,8 +1172,7 @@ namespace Gabriels.CRM.LeadManagement
                                                                     : -1);
 
                         message = (!status) ? "Error Adding Lead Activity" : "";
-                        return new ProcessActionResult()
-                                   {Status = status, Message = message, Data = GetLead(Parameters.GetInt("idlead"))};
+                        return new ProcessActionResult() { Status = status, Message = message, Data = new { lead = GetLead(Parameters.GetInt("idlead")) } };
 
                         #endregion
 
