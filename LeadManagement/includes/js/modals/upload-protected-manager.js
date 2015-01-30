@@ -113,7 +113,7 @@
 
             var params = { IdSource: fileManagerDefaults.IdSource, IdFileType: fileManagerDefaults.IdFileType };
 
-            api.getProtectedFiles(params, function () {
+            api.getProtectedFiles(params, function (response) {
                 if (response.Status) {
                     var data = response.Data.files;
                     //api.setViewCache("totalUploads", data.length);
