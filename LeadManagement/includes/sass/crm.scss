@@ -1438,6 +1438,19 @@ div[data-toggle=crm-buttons] {
     }
 }
 
+//override for fullcalendar.scss
+.fc-header-right { 
+    top:-28px; 
+    .fc-button-content { 
+    height:28px;
+    line-height:28px;
+    } 
+}   
+
+.fc-state-active .fc-button-content { 
+    border-bottom:1px solid #fbfbfb; 
+}
+
 .group{
     &:after{
     clear:both;

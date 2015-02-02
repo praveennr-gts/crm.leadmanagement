@@ -23421,7 +23421,7 @@ $.effects.effect.transfer = function( o, done ) {
       this.$backdrop = $('<div class="modal-backdrop ' + animate + '" />')
         .appendTo(document.body)
 
-      this.$element.on('click.dismiss.modal', $.proxy(function (e) {
+      this.$element.on('mousedown.dismiss.bs.modal', $.proxy(function (e) {
         if (e.target !== e.currentTarget) return
         this.options.backdrop == 'static'
           ? this.$element[0].focus.call(this.$element[0])
@@ -54014,7 +54014,14 @@ jQuery.extend( jQuery.easing,
 			if( changed ) $input.trigger("change");
 			// if the value didn't change, just reset the handle
 			else positionHandle();
-			
+			if ($(".routing > span").length == 0){
+				var submitBtn =  $(".modal[data-title='Lead Routing']").find(".btn-submit");
+				if ($input.attr("value") == "false"){
+					submitBtn.removeAttr("disabled");
+				} else {
+					submitBtn.prop("disabled", true);
+				}
+			};
 			return false;
 		});
 		

@@ -416,18 +416,22 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
 
 
                         $(document).on('click', ".add", function () {
+                            $(".js-no-agents").remove();
                             $(this).removeClass("add").addClass("remove").find("i").removeClass("icon-circle-arrow-right").addClass("icon-remove-sign").end().parent(".tag").appendTo("#routingAgents");
                             if ($(".source > span:visible").length == 0) {
                                 $(".source").hide();
                                 $("#filter").val("");
-                            }
+                            };
                             $(".modal[data-title='Lead Routing']").find(".btn-submit").prop("disabled", false);
                         });
 
                         $(document).on('click', ".remove", function () {
                             $(this).removeClass("remove").addClass("add").find("i").removeClass("icon-remove-sign").addClass("icon-circle-arrow-right").end().parent(".tag").appendTo(".source").hide();
-                            if ($(".routing > span").length == 0) {
-                                $(".modal[data-title='Lead Routing']").find(".btn-submit").prop("disabled", true);
+                            if ($(".routing > span").length == 0){
+                                $(".routing").append('<p class="js-no-agents">no agents</p>');
+                                if ($(".iButton-icons").attr("value") != "false" ) {
+                                    $(".modal[data-title='Lead Routing']").find(".btn-submit").prop("disabled", true);
+                                }
                             }
                         });
 
