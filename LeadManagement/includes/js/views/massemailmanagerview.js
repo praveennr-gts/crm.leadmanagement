@@ -147,7 +147,7 @@
             var publicAccessToken = $(e.currentTarget).closest("button").data("id");
             api.getUtilityServiceContext({}, function (result) {
                 var url = result.EmailServiceUrl + "/viewInBrowser?accesstoken=" +publicAccessToken;
-                window.open(url, 'Share Campaign', "width=550, height=750, scrollbars=yes");
+                window.open(url, 'Share Campaign');
             });
             
         },
