@@ -72,6 +72,10 @@ namespace LeadManagement.Includes.ajax
                             actionResult = new ProcessActionResult {Status = true, Data = new {campaign=lSearch}};
                             returnValue = LeadManagementHelper.Serialize(actionResult);
                         }
+                        else
+                        {
+                            returnValue = LeadManagementHelper.Serialize(new ProcessActionResult { Status = false, Data = null});
+                        }
                         break;
                     }
                 #endregion
@@ -140,6 +144,11 @@ namespace LeadManagement.Includes.ajax
                             actionResult = new ProcessActionResult
                                                {Status = true, Data = new {campaignEmails = campaignEmails.ToArray()}};
                             returnValue = LeadManagementHelper.Serialize(actionResult);
+                        }
+                        else
+                        {
+                            returnValue = LeadManagementHelper.Serialize(new ProcessActionResult
+                                               {Status = false, Data = null});
                         }
                         break;
                     }
