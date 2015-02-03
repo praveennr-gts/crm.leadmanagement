@@ -433,6 +433,7 @@
                         card.el.find("input[name='Subject']").val("");
                         card.el.find("input[name='DefaultCC']").val("");
                         card.el.find("input[name='DefaultBCC']").val("");
+                        card.el.find("input[name='DefaultFrom']").val("");
                         wizardDefaults.type = templateType;
                     } else {
                         api.getTemplate({ IdEmailTemplate: $(this).val() }, function (response) {
@@ -443,6 +444,7 @@
                                 card.el.find("input[name='Subject']").val(result.Subject);
                                 card.el.find("input[name='DefaultCC']").val(result.DefaultCC);
                                 card.el.find("input[name='DefaultBCC']").val(result.DefaultBCC);
+                                card.el.find("input[name='DefaultFrom']").val(result.DefaultFrom);
                                 wizardDefaults.type = result.IdEmailTemplateType;
                                 //--- we can add all the properties of the saved template 
                             }

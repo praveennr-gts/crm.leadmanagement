@@ -236,6 +236,7 @@ namespace LeadManagement.Includes.ajax
                         string subject = ActionParameters.GetString("Subject");
                         string cc = ActionParameters.GetString("DefaultCC");
                         string bcc = ActionParameters.GetString("DefaultBCC");
+                        string from = ActionParameters.GetString("DefaultFrom");
 
                         Dictionary<string, object> contactContext; 
                         string header = "";
@@ -263,10 +264,14 @@ namespace LeadManagement.Includes.ajax
                             }
                             else
                             {
-                                contactContext = new Dictionary<string, object>(curLoginUser.RenderContext);
-                                contactContext.Add("ContactName", "John Smith");
-                                contactContext.Add("ContactEmail", "john.smith@somewhere.com");
+                                contactContext = new Dictionary<string, object>(curLoginUser.RenderContext)
+                                                     {
+                                                         {"ContactName", "John Smith"},
+                                                         {"ContactEmail", "john.smith@somewhere.com"}
+                                                     };
                             }
+                            contactContext.Add("From", String.IsNullOrEmpty(from)?String.Format("{0} <{1}>", contactContext["AgentName"], contactContext["AgentEmail"]):from);
+                           
                             Dictionary<string, object> headerPreview = new Dictionary<string, object>();
                             headerPreview.Add("CC", cc);
                             headerPreview.Add("BCC", bcc);

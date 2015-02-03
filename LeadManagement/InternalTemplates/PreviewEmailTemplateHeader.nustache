@@ -17,7 +17,7 @@
                                   <tr><th align="left">To: </th><td>{{ContactName}} &lt;{{ContactEmail}}&gt;</td></tr>
                                   <tr><th align="left">CC: </th><td>{{CC}}</td></tr>
                                   <tr><th align="left">BCC: </th><td>{{BCC}}</td></tr>
-                                  <tr><th align="left">From: </th><td>{{AgentName}} &lt;{{AgentEmail}}&gt;</td></tr>
+                                  <tr><th align="left">From: </th><td>{{{From}}}</td></tr>
                                   <tr><th align="left">Subject: </th><td>{{Subject}}</td></tr>
                               </tbody>
                             </table>

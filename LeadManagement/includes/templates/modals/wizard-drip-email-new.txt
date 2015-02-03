@@ -138,9 +138,10 @@
                     <label>Choose a template:</label>
                     <select class="uniform" name="idtemplate">        	
                         {{#templates}}
-					        <option value="{{id}}">{{name}}</option>
+                        <option value="{{id}}">{{name}}</option>
                         {{/templates}}
                     </select>
+                    <input type="hidden" name="DefaultFrom" />
                 </div>
             </div>
             <div class="col-lg-6">
