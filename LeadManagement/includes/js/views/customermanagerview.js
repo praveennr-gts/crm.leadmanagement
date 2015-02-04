@@ -34,8 +34,7 @@
             "click #toolBar #btnAdd": "processLead",
             "click #myLeads .activity": "processActivity",
             "click .btn-lead-detail": "navigateToDetail",
-            "click .btn-call-mobile": "makeCall",
-            "click  #btnToCSV": "leadsToCSV"
+            "click .btn-call-mobile": "makeCall"
         },
 
         renderBrowser: function (options) {
@@ -213,22 +212,46 @@
 
         },
 
-        leadsToCSV: function () {
-            //TODO - how to make sure its only one iframe appended (for iphone)
-            $("<iframe/>").attr({
-                src: api.leadsToCSV(2),
-                style: "visibility:hidden;display:none"
-            }).appendTo('body');
-            /*            
-            api.leadsToCSV({}, function (result) {
-            if (result != "") {
-            var uri = 'data:application/csv;charset=UTF-8,' + encodeURIComponent(result);
-            var iframe = 
-            }
-            });
-            */
-        },
+        /*leadsToCSV: function () {
+        var modal = UIManager.loadModal('modal-csv-format',
+        { "title": "Download Format" },
+        { "IdFormat": 1 },
+        function (formData, modalComplete) {
+        var format = formData["IdFormat"];
+        api.getUtilityServiceContext({}, function (data) {
+        $("<iframe/>").attr({
+        src: data.ServiceUrl + '/toCSV?format=' + format + '&type=customer&token=' + data.Token,
+        style: "visibility:hidden;display:none"
+        }).appendTo('body');
+        modal.modal("hide");
+        });
+        }, true);
 
+        if (!modal.loaded) {
+        modal.on("change", ".uniform", function () {
+        if ($(this).val() == 10) {//mailing
+        modal.find(".standard").find(".label").removeClass('label-green').addClass('label-default').find("i").removeClass("icon-check").addClass("icon-check-empty");
+        modal.find(".mailing").find(".label").removeClass('label-default').addClass('label-green').find("i").removeClass("icon-check-empty").addClass("icon-check");
+        } else {
+        modal.find(".mailing").find(".label").removeClass('label-green').addClass('label-default').find("i").removeClass("icon-check").addClass("icon-check-empty");
+        modal.find(".standard").find(".label").removeClass('label-default').addClass('label-green').find("i").removeClass("icon-check-empty").addClass("icon-check");
+        }
+
+        });
+        modal.on("click", ".format-option", function (e) {
+        if (this.className.indexOf("mailing") > -1) {
+        modal.find(".uniform").val("10").change();
+        } else {
+        modal.find(".uniform").val("1").change();
+        }
+        $.uniform.update();
+        });
+
+        }
+        modal.modal("show");
+
+        },*/
+        
         loadSelect: function () {
             var r = '<div class="btn-group"><button class="btn btn-default dropdown-toggle" data-toggle="dropdown"><span class="title">All</span><i class="icon-magic"></i>  <span class="caret"></span></button><ul class="dropdown-menu">';
             $.each(api.getLeadStatus(2), function (ind, ele) {

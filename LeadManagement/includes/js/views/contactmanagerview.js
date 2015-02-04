@@ -41,7 +41,7 @@
 
             //UIManager.loadModal('modal-contactgroup', { "title": "Edit Groups" });
             this.initGroups();
-            
+
             var contactProperties = [];
             var oTable = this.$("#myContacts table").DataTable({
                 "autoWidth": false,
@@ -79,7 +79,7 @@
                     { "className": "center", "targets": [6] }
                 ],
                 "rowCallback": function (nRow, aData) {
-                    
+
                     loadRowData(nRow, aData);
                 },
                 "footerCallback": function (thead, data, start, end, display) {
@@ -307,10 +307,46 @@
 
         },
         contactsToCSV: function () {
-            $("<iframe/>").attr({
-                src: api.contactsToCSV(),
-                style: "visibility:hidden;display:none"
-            }).appendTo('body');
+            var modal = UIManager.loadModal('modal-csv-format',
+                    { "title": "Download Format", 
+                      "includesStandard": "Contact's Name, Email, Phone, Agent Name, Contact Group Name and Tags",
+                      "includesMailing": "Contact's Name, Email, Phone, Agent Name, Contact Group Name, Tags and Address"
+                    },
+                    { "IdFormat": 1 },
+                    function (formData, modalComplete) {
+                        var format = formData["IdFormat"];
+                        api.getUtilityServiceContext({}, function (data) {
+                            $("<iframe/>").attr({
+                                src: data.ServiceUrl + '/toCSV?format=' + format + '&type=contact&token=' + data.Token,
+                                style: "visibility:hidden;display:none"
+                            }).appendTo('body');
+                            modal.modal("hide");
+                        });
+                    }, true);
+
+            if (!modal.loaded) {
+                modal.on("change", ".uniform", function () {
+                    if ($(this).val() == 10) {//mailing
+                        modal.find(".standard").find(".label").removeClass('label-green').addClass('label-default').find("i").removeClass("icon-check").addClass("icon-check-empty");
+                        modal.find(".mailing").find(".label").removeClass('label-default').addClass('label-green').find("i").removeClass("icon-check-empty").addClass("icon-check");
+                    } else {
+                        modal.find(".mailing").find(".label").removeClass('label-green').addClass('label-default').find("i").removeClass("icon-check").addClass("icon-check-empty");
+                        modal.find(".standard").find(".label").removeClass('label-default').addClass('label-green').find("i").removeClass("icon-check-empty").addClass("icon-check");
+                    }
+
+                });
+                modal.on("click", ".format-option", function (e) {
+                    if (this.className.indexOf("mailing") > -1) {
+                        modal.find(".uniform").val("10").change();
+                    } else {
+                        modal.find(".uniform").val("1").change();
+                    }
+                    $.uniform.update();
+                });
+
+            }
+            modal.modal("show");
+
         },
         populateTags: function () {
             var tags = api.getViewCache("tags");

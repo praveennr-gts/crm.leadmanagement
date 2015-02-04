@@ -26,7 +26,6 @@ namespace LeadManagement.Includes.ajax
                 #region ViewAll, ToCSV
 
                 case PageAction.ViewAll:
-                case PageAction.ToCSV:
                     {
                         int mode = ActionParameters.GetInt("mode");
                         ProcessActionResult  leadResult = curLoginUser.GetLeads(mode, ActionParameters.GetString("idleads"));
@@ -49,34 +48,13 @@ namespace LeadManagement.Includes.ajax
                                 lead.AgentName = String.IsNullOrEmpty(agentInfo.AgentName) ? "[unassigned]" : agentInfo.AgentName;
                             }
                         }
-                        if (Action == PageAction.ToCSV)
-                        {
-                            List<KeyValuePair<string, int>> leadType = curLoginUser.GetLeadType();
-                            foreach(LeadWrapper lead in myleads)
-                            {
-                                KeyValuePair<string, int> type = leadType.FindAll(T => T.Value == lead.LeadType).FirstOrDefault();
-                                lead.LeadTypeName = type.Equals(default(KeyValuePair<string, int>)) ? "" : type.Key;
-                                if (!string.IsNullOrEmpty(lead.Tag))
-                                {
-                                    lead.Tag = String.Join(",", lead.Tag.Split(new string[] { "," }, StringSplitOptions.RemoveEmptyEntries));
-                                    lead.Tag = String.Format("\"{0}\"", lead.Tag);
-                                }
-                                lead.Name = String.IsNullOrEmpty(lead.Name) ? "" : String.Format("\"{0}\"", lead.Name);
+                        object[] arrLeads = LeadManagementHelper.SerializeToArray<LeadWrapper>(myleads);
+                        string[] serializedProperties = LeadManagementHelper.SerializeToType<LeadWrapper>();
+                        leadResult.Data = new {serializedObjectArr = arrLeads};
+                        leadResult.SerializedProperties = serializedProperties;
 
-                            }
-
-                            returnValue = LeadManagementHelper.ToCsv<LeadWrapper>(",", myleads, new List<string> { "Name", "Email", "Phone", "LeadStatusName", "LeadTypeName", "LastActive", "AgentName" , "Tag"});
-                            
-                        }
-                        else
-                        {
-                            object[] arrLeads = LeadManagementHelper.SerializeToArray<LeadWrapper>(myleads);
-                            string[] serializedProperties = LeadManagementHelper.SerializeToType<LeadWrapper>();
-                            leadResult.Data = new {serializedObjectArr = arrLeads};
-                            leadResult.SerializedProperties = serializedProperties;
-
-                            returnValue = LeadManagementHelper.Serialize(leadResult);
-                        }
+                        returnValue = LeadManagementHelper.Serialize(leadResult);
+                        
 
                         break;
 
@@ -470,18 +448,6 @@ namespace LeadManagement.Includes.ajax
             // Thread.Sleep((int)TimeSpan.FromSeconds(5).TotalMilliseconds);
             returnValue = returnValue.Trim();
 
-            if (Action == PageAction.ToCSV)
-            {
-                string attachment = String.Format("attachment; filename=myleads-{0}.csv", DateTime.Now.ToShortDateString());
-                Response.Clear();
-                Response.ClearHeaders();
-                Response.ClearContent();
-                Response.AddHeader("content-disposition", attachment);
-                Response.ContentType = "text/csv";
-                Response.AddHeader("Pragma", "public");
-            }
-
-            
             Response.Write(returnValue);
         }
 

@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Data;
 using System.Linq;
 using CsvHelper.Configuration;
@@ -22,6 +23,7 @@ namespace Gabriels.CRM.LeadManagement
             ExtraInfo = (Record.Table.Columns.Contains("ExtraInfo")) ? Convert.ToString(Record["ExtraInfo"]) : "[]";
             ExtraInfo = String.IsNullOrEmpty(ExtraInfo) ? "[]" : ExtraInfo;
         }
+        
         protected Contact():base()
         {
         }

@@ -82,12 +82,7 @@ define(['config'], function (config) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/leads.aspx", "GetChildContacts", params, callback);
     };
-    api.leadsToCSV = function (mode) {
-        mode = mode || 1;
-        return host + 'ajax/leads.aspx?action=ToCSV&mode=' + mode;
-    };
-
-
+    
     api.deleteLead = function (formData, callback) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/leads.aspx", "DeleteLead", params, callback);
@@ -109,11 +104,11 @@ define(['config'], function (config) {
         }
         else {
             apiRequest("/ajax/leads.aspx", "GetCustomerInfo", params, function (result) {
-                if(result.Status) {
+                if (result.Status) {
                     api.setViewCache("customerInfo", result.Data.customerInfo);
-                    callback(result.Data.customerInfo); 
+                    callback(result.Data.customerInfo);
                 }
-                
+
             });
         }
     };
@@ -131,7 +126,7 @@ define(['config'], function (config) {
                     api.setViewCache("leadRouting", routing);
                     callback(routing);
                 }
-                
+
             });
         }
     };
@@ -184,9 +179,6 @@ define(['config'], function (config) {
     //---------------------------END LEADS---------------------------------------------------
 
     //---------------------------CONTACTS----------------------------------------------------
-    api.contactsToCSV = function () {
-        return host + 'ajax/contacts.aspx?action=ToCSV';
-    };
     api.getTags = function (callback) {
         apiRequest("/ajax/contacts.aspx", "GetTags", {}, callback);
     };
@@ -350,6 +342,8 @@ define(['config'], function (config) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/listings.aspx", "DeleteShowing", params, callback);
     };
+    
+    //this is not used currently but if we will use it we need to move the logic to utility? not sure about this one...
     api.filteredAgentsToCSV = function (filters) {
         return host + 'ajax/listings.aspx?action=FilteredAgentsToCSV&agentfilter=' + $.param(filters).replace(/&/g, ';');
     };
