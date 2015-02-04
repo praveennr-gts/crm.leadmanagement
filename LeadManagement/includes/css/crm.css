@@ -2890,11 +2890,11 @@
 }
 
 /* line 1338, ../sass/crm.scss */
-.modal[data-title="CSV Format"] .modal-dialog .format-option {
+.modal[data-title="Download Format"] .modal-dialog .format-option {
   cursor: pointer;
 }
 /* line 1340, ../sass/crm.scss */
-.modal[data-title="CSV Format"] .modal-dialog .format-option i {
+.modal[data-title="Download Format"] .modal-dialog .format-option i {
   font-size: 10px;
   margin-right: 5px;
 }
