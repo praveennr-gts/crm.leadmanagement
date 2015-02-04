@@ -874,7 +874,6 @@ $backgroundcolor: #002c61;
     }
 }
 
-
 /* Contact Details */
 #detailContact .address {
     border-bottom: 1px solid #eeeeee; margin-bottom: 5px; padding-bottom: 5px;
@@ -1335,6 +1334,12 @@ $status-colors : (1: #E8EEF1, 2: #C6DBEF, 3: #9ECAE1, 4: #6BAED6, 5: #5198CB, 6:
     }
 }
 
+.modal[data-title="CSV Format"] .modal-dialog {
+	.format-option {
+		cursor: pointer;
+		i {font-size: 10px; margin-right:5px}
+	}
+}
 
 div[data-toggle=crm-buttons] {
     .btn {
