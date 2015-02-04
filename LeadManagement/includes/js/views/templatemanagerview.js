@@ -156,6 +156,10 @@
                     data.Name = data.Name + " - CLONE";
                     delete data.IdEmailTemplate;
                     delete data.DateModified;
+                    //when cloning the template by agent the template becomes private...
+                    if (api.getUserType() == "Agent") {
+                        data.IsShared = 'N';
+                    }
 
                     api.addTemplate(data, function (result) {
                         if (result.Status) {
