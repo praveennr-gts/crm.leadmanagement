@@ -344,7 +344,15 @@ namespace Gabriels.CRM.LeadManagement
 
         }
 
-       
+
+        public Dictionary<string, List<KeyValuePair<string, string>>> GetSearchFilters()
+        {
+            EndecaUtility.SetConnection(Website.IdWebsite);
+            Dictionary<string, List<KeyValuePair<string, string>>> filters =
+                EndecaUtility.GetWebsiteFilters(Website.IdWebsite);
+            return filters;
+        }
+
         public virtual Lead GetLead(int IdLead)
         {
             throw new NotImplementedException();
@@ -1024,7 +1032,7 @@ namespace Gabriels.CRM.LeadManagement
 
                         #region Case GetSearchFilters
 
-                    case PageAction.GetSearchFilters:
+                        case PageAction.GetSearchFilters:
                         EndecaUtility.SetConnection(Website.IdWebsite);
                         Dictionary<string, List<KeyValuePair<string, string>>> filters =
                             EndecaUtility.GetWebsiteFilters(Website.IdWebsite);
@@ -1039,7 +1047,7 @@ namespace Gabriels.CRM.LeadManagement
                                        Data = new { filters = filters }
                                    };
 
-                        #endregion
+                        #endregion  
 
                         #region Case UpdateProfile
 

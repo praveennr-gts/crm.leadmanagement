@@ -85,10 +85,12 @@ namespace LeadManagement.Includes.ajax
                     {
                         Dictionary<string, string> source = (ActionParameters.GetInt("idlisting")>0)?curLoginUser.GetPocketListing(ActionParameters.GetInt("idlisting")).GetSource():null;
                         
-                        ProcessActionResult filters = curLoginUser.ProcessAction(PageAction.GetSearchFilters, null);
+                        //ProcessActionResult filters = curLoginUser.ProcessAction(PageAction.GetSearchFilters, null);
+                        Dictionary<string, List<KeyValuePair<string, string>>> filters = curLoginUser.GetSearchFilters();
+                       
                         string fileServiceUrl = LeadManagementHelper.FileServiceUrl;
 
-                        if (filters.Status == true)
+                        if (filters.Count > 0)
                         {
                             result = new ProcessActionResult
                                          {
@@ -96,13 +98,18 @@ namespace LeadManagement.Includes.ajax
                                              Data = new
                                                         {
                                                             Listing = source,
-                                                            Filters = filters.Data,
+                                                            Filters = filters,
                                                             ServiceUrl = fileServiceUrl
                                                         }
                                          };
 
-                            returnValue = LeadManagementHelper.Serialize(result);
+                           
                         }
+                        else
+                        {
+                            result = new ProcessActionResult{Status=false};
+                        }
+                        returnValue = LeadManagementHelper.Serialize(result);
                         break;
                     }
                 #endregion
@@ -123,8 +130,8 @@ namespace LeadManagement.Includes.ajax
                 #region GetSearchFilters
                 case PageAction.GetSearchFilters:
                     {
-                        ProcessActionResult filters = curLoginUser.ProcessAction(PageAction.GetSearchFilters, null);
-                        returnValue = LeadManagementHelper.Serialize(filters);
+                        Dictionary<string, List<KeyValuePair<string, string>>> filters = curLoginUser.GetSearchFilters();
+                        returnValue = LeadManagementHelper.Serialize(new ProcessActionResult{Data=new {filters=filters}, Status = (filters.Count!=0)});
                         break;
                     }
                 #endregion

@@ -55,6 +55,8 @@ namespace Gabriels.CRM.LeadManagement
         List<Listing> GetFilteredListings(ActionParams Parameters);
         List<Listing> GetPocketListings();
         List<Listing> GetOfflineListings(ActionParams Parameters);
+
+        Dictionary<string, List<KeyValuePair<string, string>>> GetSearchFilters();
         Lead GetLead(int IdLead);
 
         Listing GetListing(string IdListing);
