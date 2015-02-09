@@ -182,7 +182,20 @@
             }
             });
 
-            window.addEventListener("message", function (event) {
+            UIManager.bindMessageEvents(FileTypeEnum.POCKETLISTINGPHOTO, function (message) {
+                if (message.status) {
+                    Growl.success({ title: message.title, text: message.text });
+                    if (message.refresh) {
+                        console.log("triggering body event...");
+                        $("body").trigger("refresh.publicUpload", [{ message: message}]);
+                    }
+                }
+                else {
+                    console.log(message.error);
+                    Growl.error({ title: message.title, text: message.text });
+                }
+            });
+            /*window.addEventListener("message", function (event) {
                 console.log("in window event listener");
                 console.log(event);
                 var message = event.data;
@@ -201,7 +214,8 @@
                     Growl.error({ title: message.title, text: message.text });
                 }
 
-            });
+            });*/
+            
             $("body").on("refresh.publicUpload", function (e, data) {
                 console.log(data);
                 console.log(data.message.url);

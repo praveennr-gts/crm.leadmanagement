@@ -7,12 +7,13 @@
             </div>
 
             <div class="modal-body">
-                <form class="fill-up" enctype="multipart/form-data" >
+                <iframe name="upload_target" src="about:blank" style="display:none; height:0px; width:0px; "></iframe>
+                <form class="fill-up"  method="post" enctype="multipart/form-data" action="{{ServiceUrl}}/uploadCSV" target="upload_target">
                     <div class="row">
                         <div class="col-sm-12">
-							<div class="form-group">
-					            <label>Use a Template:</label>
-								<a href="/includes/download/contact_template.csv" class="label label-blue" style="margin-left:10px">CSV Template</a>
+                            <div class="form-group">
+                                <label>Use a Template:</label>
+                                <a href="/includes/download/contact_template.csv" class="label label-blue" style="margin-left:10px">CSV Template</a>
                             </div>  
 
                             <div class="form-group">
@@ -26,18 +27,20 @@
 							
                             <div class="form-group">
                                 <input type="file" name="filename" accept="text/csv" class="uniform uploader"/>
+                                <input type="hidden" name = "IdFileType" />
+								<input type="hidden" name="Token"  />
                             </div>  
 							
-							<div>
-								<input type="checkbox" class="icheck" name="saveaslead" />
-							    <label class="text-info">Automatically Convert To Lead</label>
-								<span class="status" style="color:red;"></span>
-								<span class="error" style="color:red;"></span>
-							</div> 
+                            <div>
+                                <input type="checkbox" class="icheck" name="saveaslead" />
+                                <label class="text-info">Automatically Convert To Lead</label>
+                                <span class="status" style="color:red;"></span>
+                                <span class="error" style="color:red;"></span>
+                            </div> 
 
                         </div>                                   
                     </div>
-				</form>
+                </form>
             </div>
 
             <div class="modal-footer">

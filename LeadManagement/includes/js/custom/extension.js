@@ -48,7 +48,8 @@ var FileTypeEnum = {
     DEAL:3,
     MEDIA:10,
     DOCUMENT:11,
-    POCKETLISTINGPHOTO:1000
+    POCKETLISTINGPHOTO:1000,
+    CSV:2000
 };
 
 var ActivityTypeEnum = {

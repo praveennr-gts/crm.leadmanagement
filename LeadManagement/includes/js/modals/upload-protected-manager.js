@@ -59,6 +59,7 @@
             var serviceUrl;
             var qs = {};
             qs["idFile"] = id;
+            qs["idFileType"] = fileManagerDefaults.IdFileType;
             var downloadcallback = function (formData, modalComplete) {
                 qs["password"] = formData.password;
                 if ($("#download").length) {
@@ -135,23 +136,16 @@
 
         this.getFiles = getFiles;
 
-        window.addEventListener("message", function (event) {
-            console.log("in window event listener");
-            var message = event.data;
-            var type = message.type;
-            if (type >= 10) return;
+        UIManager.bindMessageEvents(fileManagerDefaults.IdFileType, function (message) {
             if (message.status) {
                 Growl.success({ title: message.title, text: message.text });
                 if (message.refresh) {
                     $("body").trigger("refresh.protectedUpload");
                 }
-
-            }
-            else {
+            } else {
                 console.log(message.error);
                 Growl.error({ title: message.title, text: message.text });
             }
-
         });
 
 

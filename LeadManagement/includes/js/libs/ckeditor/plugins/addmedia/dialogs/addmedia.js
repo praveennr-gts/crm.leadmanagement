@@ -70,7 +70,7 @@ CKEDITOR.dialog.add('mediaDialog', function (editor) {
 				                            element.getDialog().uploaded = false;
 				                        }
 				                    }
-				                   
+
 				                });
 				            });
 				        }
@@ -224,21 +224,35 @@ CKEDITOR.dialog.add('mediaDialog', function (editor) {
 
             }, false);
 
-            window.addEventListener("message", function (event) {
-                var message = event.data;
-                var type = message.type;
-                if (type < 10) return;
-
-                if (message.status) {
-                    dialog.uploaded = true;
-                    dialog.selectPage("tab-lib");
-                    dialog.setupContent();
-                }
-                else {
-                    $dom.find(".upload-bar").append("<span class='error'>" + message.error + "</span>");
-                }
-
+            require(["uimanager"], function (UIManager) {
+                UIManager.bindMessageEvents(FileTypeEnum.MEDIA, function (message) {
+                    if (message.status) {
+                        dialog.uploaded = true;
+                        dialog.selectPage("tab-lib");
+                        dialog.setupContent();
+                    }
+                    else {
+                        $dom.find(".upload-bar").append("<span class='error'>" + message.error + "</span>");
+                    } 
+                });
             });
+            
+            /*
+            window.addEventListener("message", function (event) {
+            var message = event.data;
+            var type = message.type;
+            if (type < 10) return;
+
+            if (message.status) {
+            dialog.uploaded = true;
+            dialog.selectPage("tab-lib");
+            dialog.setupContent();
+            }
+            else {
+            $dom.find(".upload-bar").append("<span class='error'>" + message.error + "</span>");
+            }
+
+            });*/
 
         },
 

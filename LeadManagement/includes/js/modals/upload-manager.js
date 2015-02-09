@@ -69,9 +69,23 @@
         };
 
         this.getFiles = getFiles;
+        
         //TODO: BRIAN - this is something we need to discuss as we have it two files - i think we need to move it to uimanager 
-        //or even global and pass callback to that function....
-        window.addEventListener("message", function (event) {
+        //TODO: or even global and pass callback to that function....
+        
+        UIManager.bindMessageEvents(fileManagerDefaults.IdFileType, function (message) {
+            if (message.status) {
+                Growl.success({ title: message.title, text: message.text });
+                if (message.refresh) {
+                    $("body").trigger("refresh.publicUpload");
+                }
+            } else {
+                console.log(message.error);
+                Growl.error({ title: message.title, text: message.text });
+            }
+        });
+        
+        /*window.addEventListener("message", function (event) {
             console.log("in window event listener");
             console.log(event);
             var message = event.data;
@@ -83,14 +97,13 @@
                 if (message.refresh) {
                     $("body").trigger("refresh.publicUpload");
                 }
-
             }
             else {
                 console.log(message.error);
                 Growl.error({ title: message.title, text: message.text });
             }
 
-        });
+        });*/
 
 
     };

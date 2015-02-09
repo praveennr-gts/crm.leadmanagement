@@ -5,6 +5,18 @@
     var navHistory = [];
     var notificationData = {};
 
+    UIManager.bindMessageEvents = function (eventType, callback) {
+        window.addEventListener("message", function(event) {
+            console.log("UIManager.bindMessageEvents|in window event listener");
+            console.log(event);
+            var message = event.data;
+            if (message.type == eventType) {
+                callback(message);
+            }
+
+        });
+    };
+    
     UIManager.formatView = function (view) {
         view.$(".uniform").uniform();
         view.$(".chzn-select").select2();
