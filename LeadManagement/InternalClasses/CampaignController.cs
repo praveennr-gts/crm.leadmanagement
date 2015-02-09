@@ -678,14 +678,14 @@ namespace Gabriels.CRM.LeadManagement
 
             return userGroups;
         }
-        public static int AddMassEmailCampaign(string CampaignName, string PreviewEmailHTML, string IdUser)
+        public static int AddMassEmailCampaign(string CampaignName, string PreviewEmailHTML, string PreviewEmailSubject,  string IdUser)
         {
             SqlParameter[] parameters = new SqlParameter[]
                                             {
                                                 new SqlParameter("@Name", CampaignName ),
                                                 new SqlParameter("@CreatedBy", IdUser ),
                                                 new SqlParameter("@PreviewEmailHTML", PreviewEmailHTML ),
-                                                
+                                                new SqlParameter("@PreviewEmailSubject", PreviewEmailSubject )
                                             };
             try
             {

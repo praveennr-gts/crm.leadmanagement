@@ -170,7 +170,7 @@ namespace LeadManagement.Includes.ajax
                             string html = Nustache.Core.Render.StringToString(body, contactContext);
 
                             campaignId =
-                            curLoginUser.AddMassEmailCampaign(ActionParameters.GetString("campaignname"), html);
+                            curLoginUser.AddMassEmailCampaign(ActionParameters.GetString("campaignname"), html, subject);
 
 
                         }

@@ -446,9 +446,9 @@ namespace Gabriels.CRM.LeadManagement
         {
             return ListingController.GetInstructions(IdListing);
         }
-        public int AddMassEmailCampaign(string CampaignName, string PreviewEmailHTML = null)
+        public int AddMassEmailCampaign(string CampaignName, string PreviewEmailHTML = null, string PreviewEmailSubject = null)
         {
-            return CampaignController.AddMassEmailCampaign(CampaignName, PreviewEmailHTML, IdUser);
+            return CampaignController.AddMassEmailCampaign(CampaignName, PreviewEmailHTML, PreviewEmailSubject, IdUser);
         }
 
         public List<MassEmailCampaign> GetMassEmails()
@@ -1029,25 +1029,6 @@ namespace Gabriels.CRM.LeadManagement
                         };
 
                     #endregion
-
-                        #region Case GetSearchFilters
-
-                        case PageAction.GetSearchFilters:
-                        EndecaUtility.SetConnection(Website.IdWebsite);
-                        Dictionary<string, List<KeyValuePair<string, string>>> filters =
-                            EndecaUtility.GetWebsiteFilters(Website.IdWebsite);
-                        if (filters != null)
-                        {
-                            status = true;
-                        }
-                        return new ProcessActionResult
-                                   {
-                                       Status = status,
-                                       Message = (status) ? "" : "Error Getting Search Filters",
-                                       Data = new { filters = filters }
-                                   };
-
-                        #endregion  
 
                         #region Case UpdateProfile
 

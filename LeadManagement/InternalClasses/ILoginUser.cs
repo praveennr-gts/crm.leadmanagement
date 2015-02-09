@@ -99,7 +99,7 @@ namespace Gabriels.CRM.LeadManagement
 
         ReportConfig GetReportConfigById(int IdReport);
         int ConvertPortfolioUserToLead(int IdUser);
-        int AddMassEmailCampaign(string Name, string PreviewEmailHTML = null);
+        int AddMassEmailCampaign(string Name, string PreviewEmailHTML = null, string PreviewEmailSubject = null );
     }
 
     
