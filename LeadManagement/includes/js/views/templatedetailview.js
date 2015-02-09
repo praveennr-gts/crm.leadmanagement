@@ -72,6 +72,10 @@
                 var cloneName = params.Name + " - CLONE";
                 params = $.extend({}, params, { Body: api.getViewCache("ckeditor").getData(), Name: cloneName });
 
+                if (api.getUserType() == "Agent") {
+                    params.IsShared = 'N';
+                }
+                console.log(params);
                 api.addTemplate(params, function (response) {
                     if (response.Status) {
                         UIManager.promptResult({ Status: true }, "Cloning template");
