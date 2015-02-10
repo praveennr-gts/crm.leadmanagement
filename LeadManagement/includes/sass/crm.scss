@@ -391,7 +391,7 @@ $backgroundcolor: #002c61;
 
 .sine-chart .xchart .axis text { fill: #999999; stroke: none; font-weight: bold; }
 #mainContentView .title {
-    padding: 5px;
+    padding: 10px 5px;
     .selector { width: auto; }
 } 
 
@@ -874,6 +874,7 @@ $backgroundcolor: #002c61;
     }
 }
 
+
 /* Contact Details */
 #detailContact .address {
     border-bottom: 1px solid #eeeeee; margin-bottom: 5px; padding-bottom: 5px;
@@ -885,29 +886,162 @@ $backgroundcolor: #002c61;
 /* Customer Detail */
 /*#statusChart { text-align: center; }*/
 
+.color-legend_table {
+    width:100%;
+    .remove-date {
+            display:none;
+    }
+    &[state="edit"]{
+        .color-legend__footer {
+            visibility:visible;
+            opacity:1;
+            text-align: right;
+        }
+        .form_datetime { 
+            display:inline-block; 
+        }
+        .color-legend__date { 
+            display: none;
+        }
+        .remove-date { 
+            &[active="true"]{
+                display: inline-block;
+            }
+        }
+        .color-legend_left {
+            .icon-edit { 
+                display:none; 
+            }
+        }
+        .edit-chart {
+            cursor: inherit !important;
+        }
+    }
+    &[state="preview"]{
+        .color-legend__footer {
+            visibility:hidden;
+            opacity:0;
+            text-align: right;
+        }
+        .form_datetime { 
+            display:none; 
+        }
+    }
+    select { width: 100%; } 
+    .form_datetime { 
+        width: 75px;
+        line-height: 11px;
+        height: 15px;
+        font-size: 11px;
+    }
+}
+
+.color-legend_left {
+    text-align: center;
+}
+
+.color-legend_right {
+    width: 260px; 
+}
+
 #statusDocs {
     .box-content { min-height: 120px; }
     .btn-status { padding: 4px 7px; }
-    #countDown { width: 150px; height: 150px; float: left; margin-right: 25px; margin-bottom: 10px; }
+    #countDown { 
+        width: 150px;
+        height: 150px;
+        margin-right: 25px;
+        margin-bottom: 10px; 
+        position: relative;
+        display: inline-block;
+        a {
+            $standard-size: 70px;
+            background-color: #FFF;
+            width: $standard-size;
+            height: $standard-size;
+            display: inline-block;
+            position: absolute;
+            line-height: $standard-size;
+            border-radius: $standard-size;
+            top: 40px;
+            left: 40px;
+            cursor: pointer;
+            text-align: center;
+        }
+    }
 }
 
-#statusSum { 
-    line-height: 20px; float: left; margin-right: 15px; list-style-type: none; 
-    > span { display: inline-block; margin-right: 3px; }
-    .status-label { font-weight: 600; font-size: 10px; }
-    .label { text-transform: uppercase; }
+.statusSum { 
+    float: right;
+    padding: 10px;
+    margin: 0;
+    list-style-type: none;
+    display: inline-block;
+        > span { 
+            display: inline-block;
+            margin-right: 3px;
+        }
+        .status-label { 
+            font-weight: 600;
+            font-size: 11px;
+            display: inline-block;
+            margin-left: 15px;
+        }
+        .label { 
+            text-transform: uppercase; 
+            margin-left: 2px; 
+        }
 }
 
 $status-colors : (1: #E8EEF1, 2: #C6DBEF, 3: #9ECAE1, 4: #6BAED6, 5: #5198CB, 6: #3182BD, 7: #3880aa, 8: #A1D99B, 9: #4da944);
-#colorLegend { 
-    float: left; list-style-type: none; margin-bottom: 0; 
-    li { margin-bottom: 1px; position: relative; font-weight: 600; font-size: 10px; }
-    .palette { width: 10px; height: 10px; display: inline-block; margin-right: 5px; position: relative; top: 2px; 
+.color-legend { 
+    $standard-size: 12px;
+    float: right;
+    list-style-type: none;
+    margin-bottom: 0; 
+    width: 100%;
+    li { 
+        margin-bottom: 5px;
+        position: relative;
+        font-weight: 600;
+        font-size: 11px; 
+    }
+    .palette { 
+        width: $standard-size;
+        height: $standard-size;
+        display: inline-block;
+        margin-right: 10px;
+        line-height: $standard-size;
+        @include box-shadow(0 0 2px rgba(0,0,0,.1));
+        @include border-radius(3px);
+        vertical-align: top;
         @each $status, $color in $status-colors {
             &.pal-#{$status} {
                 background-color: $color;
             }
         }
+    }
+    .color-legend__header {
+        padding-bottom: 6px;
+        border-bottom: 1px solid #999;
+        margin-bottom: 6px;
+        color: #333;
+        .status {
+            margin-left: 25px;
+            width: 52%;
+            display: inline-block;
+        }
+    }
+    .color-legend__status { 
+        line-height: $standard-size;
+        display: inline-block;
+        vertical-align: top;
+        width: 52%; 
+    }
+    .color-legend__date {
+        line-height: $standard-size;
+        display: inline-block;
+        vertical-align: top;
     }
     #activitysummary & { margin-top: 30px; }
 }

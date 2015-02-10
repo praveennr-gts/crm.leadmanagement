@@ -722,23 +722,24 @@ namespace Gabriels.CRM.LeadManagement
        }
 
        public static bool UpdateLaunchStatus(int IdLead, int IdLaunchStatus, string DateCreated)
-        {
+        {            
             List<SqlParameter> parameters = new List<SqlParameter>
                                         {
                                             new SqlParameter("@IdLead", IdLead),
                                             new SqlParameter("@IdLaunchStatus", IdLaunchStatus),
-                                            new SqlParameter("@DateCreated", Convert.ToDateTime(DateCreated))
+                                            new SqlParameter("@DateCreated", string.IsNullOrEmpty(DateCreated) ? null : DateCreated)
                                         };
             try
             {
                 int RowsAffected = 0;
-                DbHelperSQL.RunProcedure("usp_GTS_CreateCustomerLaunchStatus", parameters.ToArray(), out RowsAffected);
+                DbHelperSQL.RunProcedure("usp_GTS_UpdateCustomerLaunchStatus", parameters.ToArray(), out RowsAffected);
                 return (RowsAffected > 0);
             }
             catch (Exception ex)
             {
                 ExceptionLogger.LogException(new CRMException(String.Format("UpdateLaunchStatus for {0} to new status[{1}]",IdLead, IdLaunchStatus), ex));
             }
+
             return false;
         }
        public static int CreateOpenHouseLead(Website Website, 

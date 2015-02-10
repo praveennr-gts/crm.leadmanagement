@@ -76,10 +76,11 @@
             "click .edit-event": "editEvent",
             "click #btn_edit_contact, .toContactDetail": "editContact",
             "click #btn_add_contact": "addContact",
-            "click .btn-status": "updateLaunchStatus"
-
-
+            "click .js-edit-chart": "updateLaunchStatus",
+            "click .js-update-status": "updateStatus",
+            "click .js-cancel-update": "cancelUpdatingStatus"
         },
+
         setCustomerInfo: function () {
             api.getCustomerInfo({ idlead: api.getViewCache("idLead"), forcerefresh: true }, function (info) {
                 var terms = [{ Value: 10, Key: "Standard 2 Yr Auto Renewal" }, { Value: 20, Key: "Standard 3 Yr Auto Renewal"}]; //api call later...
@@ -102,39 +103,75 @@
                 });
             });
         },
+
         manageBilling: function () {
             window.location.href = "/billing/billingmanager.aspx?id=" + api.getViewCache("idLead");
         },
+
         updateLaunchStatus: function () {
-            var showLaunchStatus = this.showLaunchStatus;
-
-            api.getLaunchAllStatus(function (response) {
-                if (response.Status) {
-                    var data = response.Data.lauchAllStatus;
-                    var modal = UIManager.loadModal('modal-launch-status',
-                    { "title": "Edit Status", "status": data },
-                    { "date": "", IdLaunchStatus: 100 },
-                    function (formData, modalComplete) {
-                        var params = $.extend({ IdLead: api.getViewCache("idLead") }, formData);
-                        api.updateLaunchStatus(params, function (result) {
-                            modalComplete(result);
-                            if (result.Status) {
-                                showLaunchStatus();
-                            }
-                        });
+            if ($(".js-color-table").attr("state") == "preview"){
+                
+                //get id of the launch statuses
+                api.getLaunchAllStatus(function (response) {
+                    if (response.Status) {
+                        var data = response.Data.lauchAllStatus;   
+                        for (i=0; i < data.length; i++){
+                            $($(".js-datetime")[i]).attr("status", data[i].Value);
+                        }
+                        //change to editing state
+                        $(".js-color-table").attr("state","edit");
                     }
-                );
-                    if (!modal.loaded) {
-                        $('.form_datetime').datetimepicker('setEndDate', $.fullCalendar.formatDate(new Date(), "M/d/yyyy"));
-                        $('.form_datetime').datetimepicker('setStartDate', null);
-                    }
-                    modal.modal("show");
-                }
+                });
 
+                //set date picker
+                var dateTime = $('.form_datetime')
+                    dateTime.datetimepicker('setEndDate', $.fullCalendar.formatDate(new Date(), "M/d/yyyy"));
+                    dateTime.datetimepicker('setStartDate', null);
 
-            });
+                    // add/remove the "remove button"
+                    dateTime.on('changeDate', function(e){
+                        $(this).parent().find($(".js-remove-date")).attr("active","true");
+                    }).on("focusout", function(){
+                        if ($(this).val() === ""){
+                            $(this).parent().find($(".js-remove-date")).attr("active","false");
+                        };
+                    });
 
+                $(".js-edit-chart").text("Editing");
+
+                //empty input value and remove the "remove button"
+                $(".js-remove-date").bind("click", function(){
+                    $(this).prev().val("");
+                    $(this).attr("active","false");
+                });
+            }
         },
+
+        updateStatus: function(){
+            var showLaunchStatus = this.showLaunchStatus;
+            var i = 0; // the counter 'i' is used to perform the callback only once
+            $(".js-datetime").each(function(){
+                var data = { IdLaunchStatus: $(this).attr("status"), date: $(this).val()};
+                var params = $.extend({ IdLead: api.getViewCache("idLead") }, data);
+                api.updateLaunchStatus(params, function (result) {
+                    i++;
+                    if (i == $(".js-datetime").length){
+                        showLaunchStatus();
+                        console.log(result.Message);
+                        //TODO: Add message when update failed/succeeded
+                        //calling cancelUpdatingStatus
+                        $(".js-cancel-update").trigger("click");
+                    }
+                });
+            })
+        },
+
+        cancelUpdatingStatus: function(){
+            //change to preview state
+            $(".js-color-table").attr("state","preview");
+            this.showLaunchStatus();
+        },
+
         showLaunchStatus: function () {
             var colorArr = api.getViewCache("colorArr");
 
@@ -154,18 +191,24 @@
                         values.forEach(function (ele) {
                             for (var i = 0; i < result.length; i++) {
                                 if (ele == result[i].Duration) tooltipLookup[ele] = result[i].Status + " since " + result[i].Date;
+
+                                //update each date for available statuses
+                                $.each($(".js-status"), function(){
+                                     if (this.textContent.replace(/\s/g, "") == result[i].Status.replace(/\s/g, "")){
+                                        this.nextElementSibling.textContent = result[i].Date; 
+                                    }
+                                })
                             }
                         });
-                        //console.log(tooltipLookup);
 
                         var colors = result.map(function (ele) {
                             for (var i = 0; i < colorArr.length; i++) {
                                 if ($.trim(ele.Status) == $.trim(colorArr[i].Key)) return colorArr[i].Value;
                             }
                         });
-                        //console.log(colors);
 
-                        $("#status").html('<ul id="statusSum"><li class="status-label">Current Status <span class="label label-green current-status">' + result[result.length - 1].Status + '</span></li><li class="status-label">Total Days <span class="label label-green total-days">' + total + '</span></li></ul>');
+                        $(".js-current-status").text(result[result.length - 1].Status);
+                        $(".js-total-days").text(total);
 
                         $("#countDown").sparkline(values, {
                             type: 'pie',
@@ -176,14 +219,38 @@
                             tooltipFormat: '<span style="color: {{color}}">&#9679;</span> {{value}} days for {{value:names}} ({{percent.0}}%)',
                             tooltipValueLookups: { names: tooltipLookup }
                         });
-                    }
-                }
 
+                        $('.form_datetime').datetimepicker({
+                                format: "m/d/yyyy",
+                                autoclose: true,
+                                startView: "month",
+                                minView: "month",
+                                maxView: "month",
+                                todayBtn: true,
+                                minuteStep: 15,
+                                startDate: getTodayDate("yyyy-mm-dd"),
+                                pickerPosition: "bottom-left",
+                                clearBtn: true
+                        });
+
+                        $(".color-legend__date").each(function(){
+                            if ($(this).text() != "Date"){
+                                $(this).next().datetimepicker('update', new Date($(this).text()));
+                                $(this).parent().find($(".js-remove-date")).attr("active","true");
+                            }
+                        });
+                    };
+
+                    //add Edit button
+                    $("#countDown").append('<a class="js-edit-chart edit-chart"><i class="icon-edit"></i>Edit</a>');
+                        $(".js-done-editing").on("click", function(){
+                            $(".js-color-table").attr("state","preview");
+                            $(".js-edit-chart").html('<i class="icon-edit"></i>Edit');
+                        });
+                    };
             });
-
-            $(".btn-status.tip").tooltip("destroy").tooltip();
-
         },
+
         addContact: function (e) {
             var loadLeadData = this.loadLeadData;
             contactManager.showAddContactEditor({ idParentContact: $(e.currentTarget).data("id") }, loadLeadData);

@@ -110,24 +110,73 @@
         <div class="box">
             <div class="box-header">
                 <span class="title">Launch Status</span>
-                <ul class="box-toolbar">
-                    <li><button class="tip btn btn-blue btn-status" title="Edit"><i class="icon-pencil"></i></button></li>
-                </ul>                   
+                <ul class="statusSum">
+                    <li class="status-label">Current Status <span class="label label-green js-current-status"></span></li><li class="status-label">Total Days <span class="label label-green js-total-days"></span></li>
+                </ul>
             </div>
 			<div class="box-content padded clearfix">
-				<div id="countDown"></div> 
-				<div id="status"></div>              
-                <ul id="colorLegend">
-                    <li><span class="palette pal-1"></span>Contract Signed</li>
-                    <li><span class="palette pal-2"></span>Questionnaire Receipt</li>
-					<li><span class="palette pal-3"></span>Kick Off Call Scheduled</li>
-                    <li><span class="palette pal-4"></span>Kick Off Call</li>
-					<li><span class="palette pal-5"></span>Beta Site Deliverables Received</li>
-                    <li><span class="palette pal-6"></span>Beta Site Delivery</li>
-					<li><span class="palette pal-7"></span>Soft Launch Deliverables Received</li>
-                    <li><span class="palette pal-8"></span>Soft Launch</li>
-                    <li><span class="palette pal-9"></span>Launch</li>
-                </ul>
+                    <table class="color-legend_table js-color-table" state="preview">
+                        <tbody><tr>
+                            <td class="color-legend_left">
+                                <span id="countDown"></span> 
+                            </td>
+                            <td class="color-legend_right">
+                                <ul class="color-legend">
+                                    <li class="color-legend__header">
+                                        <span class="status">Status</span>
+                                        <span class="date">Date</span>
+                                    </li>
+                                    <li>
+                                        <span class="palette pal-1"></span>
+                                        <span class="color-legend__status js-status">Contract Signed</span>
+                                        <span class="color-legend__date">Date</span>
+                                        <input type="text" class="form_datetime js-datetime" name="date" id="dt"/>
+                                        <a class="js-remove-date remove-date"><i class="icon-remove"></i></a>
+                                    </li>
+                                    <li>
+                                        <span class="palette pal-2"></span>
+                                        <span class="color-legend__status js-status">Questionnaire Receipt</span>
+                                        <span class="color-legend__date">Date</span>
+                                        <input type="text" class="form_datetime js-datetime" name="date" id="dt"/>
+                                        <a class="js-remove-date remove-date"><i class="icon-remove"></i></a>
+                                    </li>
+                                    <li>
+                                        <span class="palette pal-4"></span>
+                                        <span class="color-legend__status js-status">Kick Off Call</span>
+                                        <span class="color-legend__date">Date</span>
+                                        <input type="text" class="form_datetime js-datetime" name="date" id="dt"/>
+                                        <a class="js-remove-date remove-date"><i class="icon-remove"></i></a>
+                                    </li>
+                                    <li>
+                                        <span class="palette pal-6"></span>
+                                        <span class="color-legend__status js-status">Beta Site Delivery</span>
+                                        <span class="color-legend__date">Date</span>
+                                        <input type="text" class="form_datetime js-datetime" name="date" id="dt"/>
+                                        <a class="js-remove-date remove-date"><i class="icon-remove"></i></a>
+                                    </li>
+                                    <li>
+                                        <span class="palette pal-8"></span>
+                                        <span class="color-legend__status js-status">Soft Launch</span>
+                                        <span class="color-legend__date">Date</span>
+                                        <input type="text" class="form_datetime" name="date" id="dt"/>
+                                        <a class="js-remove-date remove-date"><i class="icon-remove"></i></a>
+                                    </li>
+                                    <li>
+                                        <span class="palette pal-9"></span>
+                                        <span class="color-legend__status js-status">Launch</span>
+                                        <span class="color-legend__date">Date</span>
+                                        <input type="text" class="form_datetime js-datetime" name="date" id="dt"/>
+                                        <a class="js-remove-date remove-date"><i class="icon-remove"></i></a>
+                                    </li>
+                                </ul>
+                                <div class="color-legend__footer">
+                                    <button type="button" class="btn btn-blue js-update-status">Save</button>
+                                    <button type="button" class="btn btn-default js-cancel-update">Cancel</button>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
             </div>
         </div>
     </div>
