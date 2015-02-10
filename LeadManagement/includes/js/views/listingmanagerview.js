@@ -261,17 +261,14 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
                 }
             }
             $("#filters").data("display", display);
-            if (display.length) {
-                //show the saveCampaign button
-                $("#btn_saveCampaign").show();
-                //show Agents for filtered listings
-                $("#btn_showAgentList").show();
 
-            }
-            else {
+            if (display.length == 0 || (display.length == 1 && display[0].indexOf("CUSTOMFILTERS") > -1)) {
                 $("#btn_saveCampaign").hide();
-                $("#btn_showAgentList").hide();
+            } else {
+                $("#btn_saveCampaign").show(); //show campaign button only if other than custom filters selected as well
             }
+
+
 
             var oTable = $("#myListings table").DataTable();
 
@@ -358,14 +355,20 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
                         context,
                         { "idlead": "", "mode": "" },
                         function (formData, modalComplete) {
-                            api.addLeadCampaign($.extend({}, formData, params, { "filters": JSON.stringify(filters) }), function (data) {
+                            //remove customfilters...
+                            var filtersNoCustom = $.extend({}, filters);
+                            delete filtersNoCustom["customfilters"];
+                            api.addLeadCampaign($.extend({}, formData, params, { "filters": JSON.stringify(filtersNoCustom) }), function (data) {
                                 modalComplete(data);
                             });
                         }
                     );
                 modal.modal("show");
+                $("#saveCampaignFilters").html("");
                 $.each(display, function (ind, ele) {
-                    $("#saveCampaignFilters").append($('<span>' + ele + '</span>').addClass("filter label label-blue"));
+                    if (ele.indexOf("CUSTOMFILTERS") == -1) {
+                        $("#saveCampaignFilters").append($('<span>' + ele + '</span>').addClass("filter label label-blue"));
+                    }
                 });
                 $("#frm_saveCampaign input[name='name']").attr("value", arrCampaignNameParts.join(" / "));
             });

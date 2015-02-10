@@ -349,7 +349,7 @@ namespace Gabriels.CRM.LeadManagement
         {
             EndecaUtility.SetConnection(Website.IdWebsite);
             Dictionary<string, List<KeyValuePair<string, string>>> filters =
-                EndecaUtility.GetWebsiteFilters(Website.IdWebsite);
+                EndecaUtility.GetWebsiteFilters(Website.IdWebsite, IdAccount, IdAccountGroup);
             return filters;
         }
 
@@ -468,7 +468,7 @@ namespace Gabriels.CRM.LeadManagement
 
         public List<Listing> GetOpenHouseListings()
         {
-           return ListingController.GetOpenHouseListings(Website);
+            return ListingController.GetOpenHouseListings(Website, IdAccount, IdAccountGroup);
         }
 
         public List<Contact> GetShowingAgents()
@@ -787,7 +787,7 @@ namespace Gabriels.CRM.LeadManagement
 
                         EndecaUtility.SetConnection(Website.IdWebsite);
                         Dictionary<string, List<KeyValuePair<string, string>>> searchlookup =
-                            EndecaUtility.GetWebsiteFilters(Website.IdWebsite);
+                            EndecaUtility.GetWebsiteFilters(Website.IdWebsite,IdAccount, IdAccountGroup);
                         string searchPropertyTypes = "";
                         string searchLifeStyles = "";
                         string searchChannel = "";
@@ -903,7 +903,7 @@ namespace Gabriels.CRM.LeadManagement
                     case PageAction.AddLeadCampaign:
                         EndecaUtility.SetConnection(Website.IdWebsite);
                         Dictionary<string, List<KeyValuePair<string, string>>> lookup =
-                            EndecaUtility.GetWebsiteFilters(Website.IdWebsite);
+                            EndecaUtility.GetWebsiteFilters(Website.IdWebsite, IdAccount, IdAccountGroup);
 
                         string propertyTypes = "";
                         string oHouse = "";

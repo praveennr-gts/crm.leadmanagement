@@ -1,6 +1,7 @@
 ﻿ using System;
  using System.Collections.Generic;
  using System.Configuration;
+ using System.Data;
  using System.Data.SqlClient;
  using System.Linq;
  using Endeca.Navigation;
@@ -8,6 +9,83 @@
 
 namespace Gabriels.CRM.LeadCore.Utilities
 {
+    public static class CustomFilterHelper
+    {
+        private  enum CustomFilters
+        {
+            OpenHousesPlus2Days = 1,
+            NewListingsLast7Days = 2,
+            PriceChangesLast7Days = 3
+        }
+
+        public static List<KeyValuePair<string, string>> GetCustomFilters(int IdAccount, int IdAccountGroup)
+        {
+            List<KeyValuePair<string, string>> filters = new List<KeyValuePair<string, string>>();
+            SqlParameter[] parameters = new SqlParameter[]
+                                            {
+                                              new SqlParameter("@IdAccount", IdAccount),
+                                               new SqlParameter("@IdAccountGroup", IdAccountGroup)
+                                            };
+            try
+            {
+                DataSet custFilters = DbHelperSQL.RunProcedure("usp_Listing_GetCustomFilter", parameters, "filters");
+                if (custFilters != null)
+                {
+                    filters.AddRange(from DataRow record in custFilters.Tables[0].Rows select new KeyValuePair<string, string>(Convert.ToString(record["Name"]), 
+                        Convert.ToString(record["IdFilter"]) + "|" + Convert.ToString(record["Name"])));
+                    //_Filters = new Dictionary<string, List<KeyValuePair<string, string>>> { { "Custom Filters", filters } };
+                }
+               
+
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(
+                    new CRMException(String.Format("Getting custom filters for {0}-{1} Error ", IdAccountGroup, IdAccount), ex));
+                
+            }
+            
+            return filters;
+        }
+        //here we will modify ENEQuery ? ...
+        public static ENEQuery SetCustomFiltersToENEQuery(string IdFilters, ENEQuery EneQuery)
+        {
+            if (String.IsNullOrEmpty(IdFilters)) return EneQuery;
+            List<CustomFilters> filters = IdFilters.Split(',').Select(S => (CustomFilters)Convert.ToInt32(S)).ToList();
+            if (filters.Count == 0) return EneQuery;
+            int ind = EneQuery.NavRangeFilters.Count;
+            foreach(CustomFilters filter in filters)
+            {
+               switch (filter)
+                {
+                    case CustomFilters.OpenHousesPlus2Days:
+                        {
+                            DateTime st = new DateTime(1970, 1, 1);
+                            TimeSpan t = (DateTime.Now.ToUniversalTime() - st);
+                            Int64 now = (Int64)(t.TotalMilliseconds + 0.5);
+
+                            t = (DateTime.Now.AddDays(2).ToUniversalTime() - st);
+                            
+                            Int64 in2Days = (Int64)(t.TotalMilliseconds + 0.5);
+                            EneQuery.NavRangeFilters.Add(ind,
+                                                             new RangeFilter(
+                                                                 String.Format("OpenHouse1Date|BTWN {0} {1}", now, in2Days)));
+                            ind++;
+                            break;
+                        }
+                    case CustomFilters.NewListingsLast7Days:
+                        {
+                            EneQuery.NavRangeFilters.Add(ind, new RangeFilter(String.Format("DaysOnMarket|LTEQ {0}", 7)));
+                            ind += 1;
+                            break;
+                        }
+                }
+            }
+            return EneQuery;
+
+        }
+    }
+
     public static class EndecaUtility
     {
 
@@ -57,6 +135,7 @@ namespace Gabriels.CRM.LeadCore.Utilities
             return lookup;
         }
         #endregion
+       
 
         /// <summary>
         /// Set the underlying connection.
@@ -156,7 +235,7 @@ namespace Gabriels.CRM.LeadCore.Utilities
         /// <param name="IdWebsite"></param>
         /// <param name="Refinements"></param>
         /// <returns></returns>
-        public static Dictionary<string, List<KeyValuePair<string, string>>> GetWebsiteFilters(int IdWebsite)
+        public static Dictionary<string, List<KeyValuePair<string, string>>> GetWebsiteFilters(int IdWebsite, int IdAccount, int IdAccountGroup)
         {
             //we should not pass refinements but define it here. as we are cashing them...
             IEnumerable<string> refinements = new List<string>
@@ -169,7 +248,7 @@ namespace Gabriels.CRM.LeadCore.Utilities
                                                   };
             if (!RefinementsLookup.ContainsKey(IdWebsite) || RefinementsLookup[IdWebsite] == null)
             {
-                Dictionary<string, List<KeyValuePair<string, string>>> filters = GetSearchFilters(IdWebsite, refinements);
+                Dictionary<string, List<KeyValuePair<string, string>>> filters = GetSearchFilters(IdWebsite, IdAccount, IdAccountGroup, refinements);
                 if(filters!=null)
                 {
                     RefinementsLookup.Add(IdWebsite, filters);
@@ -424,9 +503,8 @@ namespace Gabriels.CRM.LeadCore.Utilities
 
         #endregion
         #region Filtered Listings
-        public static IEnumerable<Dictionary<string, string>> GetFilteredListings(int IdWebsite, IEnumerable<long> Refinements, string Keyword, double PriceMin, double PriceMax, List<string> RecordAttributes = null)
+        public static IEnumerable<Dictionary<string, string>> GetFilteredListings(int IdWebsite, IEnumerable<long> Refinements, string Keyword, double PriceMin, double PriceMax, List<string> RecordAttributes = null, string CustomFilters = null)
         {
-
             List<Dictionary<string, string>> recList = new List<Dictionary<string, string>>();
             ENEQuery eneQuery = new ENEQuery
             {
@@ -447,6 +525,7 @@ namespace Gabriels.CRM.LeadCore.Utilities
             eneQuery.NavDescriptors.AddDimValueId(0);
 
             //max value of the price ?
+           
             if (PriceMax != 999000000 || PriceMin != 0)
             {
                 if (PriceMax > PriceMin) //valid filter values
@@ -456,15 +535,19 @@ namespace Gabriels.CRM.LeadCore.Utilities
                                                  new RangeFilter(String.Format("Price|BTWN {0} {1}", PriceMin.ToString(),
                                                                                PriceMax.ToString())));
 
-
                 }
             }
+            
 
             if (!string.IsNullOrEmpty(Keyword))
             {
                 ERecSearchList erecSearchList = new ERecSearchList { { 0, new ERecSearch("SI_AddrSearch", Keyword) } };
                 eneQuery.NavERecSearches = erecSearchList;
             }
+
+
+            //last step - custom filters
+            eneQuery = CustomFilterHelper.SetCustomFiltersToENEQuery(CustomFilters, eneQuery);
 
             try
             {
@@ -529,9 +612,8 @@ namespace Gabriels.CRM.LeadCore.Utilities
             MdexHostName = HostName;
             _httpEneConnection = new HttpENEConnection(MdexHostName, MdexPort);
         }
-        private static Dictionary<string, List<KeyValuePair<string, string>>> GetSearchFilters(int IdWebsite, IEnumerable<string> Refinements)
+        private static Dictionary<string, List<KeyValuePair<string, string>>> GetSearchFilters(int IdWebsite, int IdAccount, int IdAccountGroup, IEnumerable<string> Refinements)
         {
-
 
             Dictionary<string, List<KeyValuePair<string, string>>> filters =
                 new Dictionary<string, List<KeyValuePair<string, string>>>();
@@ -575,11 +657,16 @@ namespace Gabriels.CRM.LeadCore.Utilities
                         DimValList dvl = d.Refinements;
                         refFilter.AddRange(from DimVal dimVal in dvl select new KeyValuePair<string, string>(dimVal.Name, Convert.ToString(dimVal.Id) + "|" + dimVal.Name));
                         filters.Add(refinementName, refFilter);
-                    }
-                    
-
+                    }                   
                 }
-
+                
+                List<KeyValuePair<string, string>> customFilters = CustomFilterHelper.GetCustomFilters(IdAccount,
+                                                                                                       IdAccountGroup);
+                if(customFilters.Count>0)
+                {
+                    filters.Add("Custom Filters", customFilters);
+                }
+               
                 return filters;
 
             }
@@ -619,7 +706,6 @@ namespace Gabriels.CRM.LeadCore.Utilities
             return String.Format(suggestStub, suggestIndex, suggestTerm);
         }
         #endregion
-
     }
 
 

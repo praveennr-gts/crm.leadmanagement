@@ -206,10 +206,10 @@ namespace Gabriels.CRM.LeadManagement
             return agents;
 
         }
-        public static List<Listing> GetOpenHouseListings(Website Website)
+        public static List<Listing> GetOpenHouseListings(Website Website,int IdAccount, int IdAccountGroup)
         {
             EndecaUtility.SetConnection(Website.IdWebsite);
-            Dictionary<string, List<KeyValuePair<string, string>>> filters = EndecaUtility.GetWebsiteFilters(Website.IdWebsite);
+            Dictionary<string, List<KeyValuePair<string, string>>> filters = EndecaUtility.GetWebsiteFilters(Website.IdWebsite, IdAccount, IdAccountGroup);
             if(filters.Count==0)
             {
                 return new List<Listing>();
@@ -265,7 +265,12 @@ namespace Gabriels.CRM.LeadManagement
                 {
                     priceMax = 999000000;
                 }
-                
+                string customFilters = null;
+                if(!String.IsNullOrEmpty(Parameters.GetString("customfilters")))
+                {
+                    customFilters = Parameters.GetString("customfilters");
+                }
+
                 IEnumerable<Dictionary<string, string>> eneResult = EndecaUtility.GetFilteredListings(Website.IdWebsite , refinements, Parameters.GetString("keyword"), priceMin, priceMax, new List<string>
                                                                  {
                                                                      "PropertyThumbnail",
@@ -303,7 +308,7 @@ namespace Gabriels.CRM.LeadManagement
                                                                      "OpenHouse1Time",
                                                                      "OpenHouse2Time",
                                                                      "OpenHouse3Time"
-                                                                 });
+                                                                 }, customFilters);
                 if (!String.IsNullOrEmpty(Parameters.GetString("beds")) && Convert.ToInt32(Parameters.GetString("beds"))>0)
                 {
                     eneResult = eneResult.Where(

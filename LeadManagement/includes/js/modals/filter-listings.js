@@ -21,7 +21,7 @@
         var selectedFilters = {};
         var selectedLocations = []; //temp array that holds the multi-locations array
         var name = "modal-filter-listings";
-
+        
         this.remove = function (filterkey, callback) {
             delete selectedFilters[filterkey];
             if (filterkey == "location") {
@@ -52,8 +52,6 @@
                 $.each(selectedLocations, function (ind, loc) {
                     $("#multilocation").append(locationEle(loc.split("|")[0], loc.split("|")[1]));
                 });
-
-
 
                 var pricemin = selectedFilters["pricemin"];
                 var pricemax = selectedFilters["pricemax"];
@@ -89,6 +87,9 @@
                                 wizardContext[key.replace(" ", "").toLowerCase()] = result.Data.filters[key];
                             }
                         }
+                        //show customfilters if defined only on Listings view...
+                        if (wizardContext["customfilters"] && title.indexOf("Listings")>-1)
+                            wizardContext["showCustomFilters"] = true;
                         initializeModal(callback);
                     }
 
@@ -121,7 +122,7 @@
                             };
                         }));
                     }
-                    
+
                 });
             };
 
