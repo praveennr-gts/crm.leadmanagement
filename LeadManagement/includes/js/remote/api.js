@@ -559,7 +559,7 @@ define(['config'], function (config) {
         //            }, true);
         //        }
         //        return cache.DealStatus;
-        return [{ Value: 10, Key: "Under Contract" }, { Value: 20, Key: "Closed"}];
+        return [{ Value: 10, Key: "Under Contract" }, { Value: 20, Key: "Closed" }, { Value: 30, Key: "Dead"}];
     };
 
     api.getLeadCount = function (formData, callback) {
