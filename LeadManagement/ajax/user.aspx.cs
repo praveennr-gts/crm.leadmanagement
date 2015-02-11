@@ -2,7 +2,9 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Net;
-
+using System.Net.Mail;
+using Gabriels.CRM.LeadCore.Exceptions;
+using Gabriels.CRM.LeadCore.Utilities;
 using Gabriels.CRM.LeadManagement;
 
 namespace LeadManagement.Includes.ajax
@@ -118,6 +120,51 @@ namespace LeadManagement.Includes.ajax
                         ProcessActionResult result = curLoginUser.ProcessAction(Action, ActionParameters);
                         returnValue = LeadManagementHelper.Serialize(result);
                         break;
+                    }
+                case PageAction.SendFeedback:
+                    {
+                        if (!String.IsNullOrEmpty(ActionParameters.GetString("comments")))
+                        {
+                            //lets send the email with either fileurl or/and comments
+                            try
+                            {
+                                Dictionary<string, object> renderData = new Dictionary<string, object>();
+                                renderData.Add("Feedback", true);
+                                renderData.Add("User", curLoginUser.IdUser);
+                                renderData.Add("Email",  curLoginUser.Email);
+                                renderData.Add("Comments", ActionParameters.GetString("comments"));
+                            
+                                 //0 For Reassign, 1/2 for Sign Up/Register, 3 for Support
+                                Template dbtemplate = TemplateController.GetNotificationTemplate(3);
+                                string message =
+                                Nustache.Core.Render.StringToString(dbtemplate.Body, renderData);
+
+                                    SmtpClient smtpClient = MailUtility.GetSmtpClient(BaseConfiguration.SmtpPort, BaseConfiguration.SmtpHost);
+                                    MailMessage mailMessage = MailUtility.GetMailMessage("crm@gabriels.net", BaseConfiguration.GTSSupportEmail, BaseConfiguration.SmtpSenderEmail,dbtemplate.Subject , message);
+                                    smtpClient.Send(mailMessage);
+                                returnValue =
+                                    LeadManagementHelper.Serialize(new ProcessActionResult()
+                                                                       {
+                                                                           Status = true,
+                                                                           Message = "Your feedback has been sent."
+                                                                       });
+
+                            }
+                            catch (Exception ex)
+                            {
+                                ExceptionLogger.LogException(new CRMException(String.Format("Send Feedback account: {0} user:{1}, comments:{2}", curLoginUser.IdAccount, curLoginUser.UserType==UserType.Agent?curLoginUser.IdUser:"", ActionParameters.GetString("comments")), ex));
+                                returnValue =
+                                    LeadManagementHelper.Serialize(new ProcessActionResult()
+                                    {
+                                        Status = false,
+                                        Message = "Error sending feedback."
+                                    });
+
+                            }
+                            
+                        }
+                        break;
+
                     }
 
             }

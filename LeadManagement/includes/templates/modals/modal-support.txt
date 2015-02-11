@@ -9,10 +9,7 @@
                 <form class="form-horizontal fill-up separate-sections" enctype="multipart/form-data" >
                     <label>Please submit your comments, questions and suggestions. </label>
                     <textarea rows="6" name="comments" class="validate[required] textarea" data-prompt-position="topLeft" data-errormessage-value-missing="Your Comments Required!"/>
-					<div style="padding-top:20px">
-					    <input type="file" name="filename" accept="image/jpg, image/gif, image/png, image/bmp" class="uniform uploader"/>
-					    <span class="error" style="color:red;" />
-					</div>
+					
 				</form>
             </div>
             <div class="modal-footer">

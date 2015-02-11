@@ -161,7 +161,8 @@
         ValidateSignature,
         AddPocketListing,
         PocketListingDetail,
-        UpdatePocketListing
+        UpdatePocketListing,
+        SendFeedback
     }
 
     public enum ActivityType

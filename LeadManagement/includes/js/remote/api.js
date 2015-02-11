@@ -607,6 +607,9 @@ define(['config'], function (config) {
     //--------------------------------END STATISTICS----------------------------------------
 
     //--------------------------------USER-FILES, CONTEXT, USERDATA-------------------------
+    api.sendFeedback = function (comments, callback) {
+        apiRequest("/ajax/user.aspx", "SendFeedback", { "comments": comments }, callback);
+    };
     api.getUtilityServiceContext = function (formData, callback) {
         if (!cache.UtilityServiceContext) {
             apiRequest("/ajax/user.aspx", "GetUtilityServiceContext", {}, function (response) {
@@ -880,16 +883,14 @@ define(['config'], function (config) {
 
 
 
-    api.sendFeedback = function (comments, filedata, callback) {
-        apiUpload({ "comments": comments, type: "feedback" }, filedata, callback);
-    };
+   
 
-    api.uploadCSVContact = function (formData, filedata, callback) {
-        //for formData - expected parameter is IdContactGroup - must keep the same case as it is not 
-        //processed in the standard ajax file!!
-        var params = $.extend({ type: "contact" }, formData);
-        apiUpload(params, filedata, callback);
-    };
+    /*api.uploadCSVContact = function (formData, filedata, callback) {
+    //for formData - expected parameter is IdContactGroup - must keep the same case as it is not 
+    //processed in the standard ajax file!!
+    var params = $.extend({ type: "contact" }, formData);
+    apiUpload(params, filedata, callback);
+    };*/
 
 
 
