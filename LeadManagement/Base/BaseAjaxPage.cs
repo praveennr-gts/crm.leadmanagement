@@ -28,7 +28,7 @@ namespace Gabriels.CRM.LeadManagement
                 data.Status = false;
                 try
                 {
-                    bool isValid = LeadManagementHelper.ValidateSignature(signature);
+                    bool isValid = LeadManagementHelper.ValidateSignature(signature, curLoginUser.IdAccount, curLoginUser.IdAccountGroup, curLoginUser.UserType==UserType.Agent?curLoginUser.IdUser:null);
                     data.Status = isValid;
 
                 }catch(Exception ex)

@@ -27,11 +27,14 @@ namespace Gabriels.CRM.LeadManagement
 
         #region ValidateSignature
 
-        public static bool ValidateSignature(string Signature)
+        public static bool ValidateSignature(string Signature, int IdAccount, int IdAccountGroup, string IdAgent=null)
         {
            SqlParameter[] parameters = new SqlParameter[]
                                             {
-                                                new SqlParameter("@Signature", Signature)
+                                                new SqlParameter("@Signature", Signature),
+                                                new SqlParameter("@IdAccount", IdAccount),
+                                                new SqlParameter("@IdAccountGroup", IdAccountGroup),
+                                                new SqlParameter("@IdAgent", IdAgent)
                                             };
             try
             {
