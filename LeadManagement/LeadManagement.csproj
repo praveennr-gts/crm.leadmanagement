@@ -740,9 +740,6 @@
       <DependentUpon>socialshare.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
     </Compile>
-    <Compile Include="UploadHandler.ashx.cs">
-      <DependentUpon>UploadHandler.ashx</DependentUpon>
-    </Compile>
     <Compile Include="InternalClasses\Activity.cs" />
     <Compile Include="InternalClasses\Campaign.cs" />
     <Compile Include="InternalClasses\CampaignController.cs" />
@@ -833,9 +830,6 @@
     <Content Include="Web.Production.config">
       <DependentUpon>Web.config</DependentUpon>
     </Content>
-  </ItemGroup>
-  <ItemGroup>
-    <Content Include="UploadHandler.ashx" />
   </ItemGroup>
   <ItemGroup>
     <Content Include="Includes\templates\js\userconfig.txt" />
