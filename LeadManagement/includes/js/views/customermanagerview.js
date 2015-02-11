@@ -1,4 +1,4 @@
-﻿define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mobile) {
+﻿define(["uimanager", "api","config", "mobile", "backbone"], function (UIManager, api,config, mobile) {
 
     function loadRowData(nRow, aData) {
         //TODO: Refactor Into NavigateManager
