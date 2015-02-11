@@ -1,4 +1,4 @@
-﻿define(["uimanager", "api", "backbone", "ckeditor-jquery"], function (UIManager, api) {
+﻿define(["uimanager", "api", "modals/drip-email-new", "backbone", "ckeditor-jquery"], function (UIManager, api, dripEmail) {
     return Backbone.View.extend({
         el: "#mainContentView",
 
@@ -6,6 +6,8 @@
             this.render(options);
             this.id = options.id;
             api.setViewCache("ckeditor", null);
+
+            this.wizardDripEmail = null;
         },
 
         render: function (options) {
@@ -21,7 +23,8 @@
             "click .btn-update": "updateTemplate",
             "click .btn-preview": "previewTemplate",
             "click .btn-clone": "cloneTemplate",
-            "click .btn-delete": "deleteTemplate"
+            "click .btn-delete": "deleteTemplate",
+            "click #btn_drip": "dripEmailWizard"
         },
 
         renderBrowser: function (options) {
@@ -49,9 +52,22 @@
         renderMobile: function (options) {
             //TODO
         },
-
+        dripEmailWizard: function () {
+            //if button doesnt exists the trigger event will not fire...
+            $(".btn-update").trigger("click");
+            
+            var defaults = {
+                type: EmailTemplateTypeEnum.CUSTOMIZED,
+                template: this.id
+            };
+            //we will add more options maybe cards configuration title and so on 
+            if (!this.wizardDripEmail) this.wizardDripEmail = new dripEmail(defaults);
+            //do we need to pass callback?
+            this.wizardDripEmail.showWizard({ template: this.id }, $("#btn_drip > span"), $("<span/>").append("<i class='icon-spinner icon-spin'></i>"));
+        },
         updateTemplate: function () {
             var templateDetails = $("#templateDetails");
+            console.log("in update...");
             if (templateDetails.validationEngine("validate")) {
                 var params = $.extend({}, templateDetails.serializeObject(), { IdEmailTemplate: this.id, Body: api.getViewCache("ckeditor").getData() });
 

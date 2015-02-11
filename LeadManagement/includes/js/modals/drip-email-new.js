@@ -454,10 +454,13 @@
 
                 });
 
-                objTemplate.val(wizardContext.template || "");
-                objTemplate.uniform.update();
+
                 myEditor.setData(wizardContext.body || "");
 
+                objTemplate.val(wizardContext.template || "");
+                objTemplate.uniform.update();
+                objTemplate.trigger("change");
+                
                 card.el.find("#preview").click(function () {
                     var data = wizardModal.getWizardFormData();
                     var previewWindow = window.open('', 'Previwer', "width=800, height=900, scrollbars=yes");
@@ -574,7 +577,7 @@
                 }, function (response) {
                     //other controls on the wizard ui
                     if (response.Status) {
-                        
+
                         var confirmation = {
                             "showListings": (wizardModal.selectedListings) ? "show" : "",
                             "listings": wizardModal.selectedListings,
@@ -606,7 +609,7 @@
                             data: confirmation
                         }));
                     }
-                    
+
                 });
 
 
