@@ -41,7 +41,6 @@
 
         <div class="box">
             <div class="box-header">
-                <!--div class="title">Lead Summary</div-->
                 <ul class="nav nav-tabs nav-tabs-left">
                     <li class="active">
                         <a href="#leadsummary" data-toggle="tab" class="tab activity">
@@ -59,7 +58,7 @@
                     {{/enableGTS}}
                 </ul>
                 {{#showAgents}}
-                <div class="title">
+                <div class="title" style="padding: 5px;">
                     <label>Agent:</label>
                     <select class="uniform" name="IdAgent">
                         <option value="">All Agents</option>
