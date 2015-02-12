@@ -479,13 +479,13 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
             if (api.getViewCache("selectedListingIds").length > 0) {
                 $(".action-nav-button").removeClass("btn-disabled");
                 $(".sel-counter").removeClass("label-default").addClass("label-blue");
-                $(".btn-generate-template").removeClass("grey").addClass("green");
-                $(".btn-drip-email").removeClass("grey").addClass("gold");
+                $(".btn-generate-template").removeClass("disabled").addClass("green");
+                $(".btn-drip-email").removeClass("disabled").addClass("gold");
             } else {
                 $(".action-nav-button").addClass("btn-disabled");
                 $(".sel-counter").addClass("label-default").removeClass("label-blue");
-                $(".btn-generate-template").addClass("grey").removeClass("green");
-                $(".btn-drip-email").addClass("grey").removeClass("gold");
+                $(".btn-generate-template").addClass("disabled").removeClass("green");
+                $(".btn-drip-email").addClass("disabled").removeClass("gold");
             }
         },
 
