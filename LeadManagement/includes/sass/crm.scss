@@ -535,6 +535,7 @@ $backgroundcolor: #002c61;
 #toolBar .triangle-button {
     i { top: 2px; right: 3px; }
     &.grey:before { border-right-color: #758294; }
+    &.disabled:before { border-right-color: #999999; }
     &.gold:before { border-right-color: #C9922F; }
 } 
 
