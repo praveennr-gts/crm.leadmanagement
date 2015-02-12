@@ -123,6 +123,11 @@
                     }
                 });
 
+                //activate remove buttons for inputs with values
+                $(".js-datetime").each(function(){
+                    if ($(this).val() != '')$(this).next().attr("active","true");
+                });
+
                 //set date picker
                 var dateTime = $('.form_datetime')
                     dateTime.datetimepicker('setEndDate', $.fullCalendar.formatDate(new Date(), "M/d/yyyy"));
@@ -134,7 +139,9 @@
                     }).on("focusout", function(){
                         if ($(this).val() === ""){
                             $(this).parent().find($(".js-remove-date")).attr("active","false");
-                        };
+                        } else {
+                            $(this).parent().find($(".js-remove-date")).attr("active","true");
+                        }
                     });
 
                 $(".js-edit-chart").text("Editing");
@@ -150,17 +157,20 @@
         updateStatus: function(){
             var showLaunchStatus = this.showLaunchStatus;
             var i = 0; // the counter 'i' is used to perform the callback only once
+            //add spinner
+            $(".js-update-status").before("<div class='color-legend__spinner js-spinner'>" +
+                                            "<i class='icon-spinner icon-spin'></i>" +
+                                            "<span> Loading ...</span>" + 
+                                          "</div>");
             $(".js-datetime").each(function(){
                 var data = { IdLaunchStatus: $(this).attr("status"), date: $(this).val()};
                 var params = $.extend({ IdLead: api.getViewCache("idLead") }, data);
                 api.updateLaunchStatus(params, function (result) {
                     i++;
                     if (i == $(".js-datetime").length){
-                        showLaunchStatus();
-                        console.log(result.Message);
-                        //TODO: Add message when update failed/succeeded
-                        //calling cancelUpdatingStatus
-                        $(".js-cancel-update").trigger("click");
+                        showLaunchStatus(true);
+                        $(".js-color-table").attr("state","preview");
+                        $(".js-spinner").remove();
                     }
                 });
             })
@@ -169,11 +179,34 @@
         cancelUpdatingStatus: function(){
             //change to preview state
             $(".js-color-table").attr("state","preview");
-            this.showLaunchStatus();
+            $(".js-edit-chart").html('<i class="icon-edit"></i>Edit');
+            $(".color-legend__date").each(function(){
+                if ($(this).text() != $(this).next().val()){
+                    if ($(this).text() == "Date"){
+                        $(this).next().val("");
+                        $(this).parent().find($(".js-remove-date")).attr("active","false");
+                    } else {
+                        $(this).next().datetimepicker('update', new Date($(this).text()));
+                    }
+                }
+            });
         },
 
-        showLaunchStatus: function () {
+        showLaunchStatus: function (save) {
             var colorArr = api.getViewCache("colorArr");
+
+            $('.form_datetime').datetimepicker({
+                                format: "m/d/yyyy",
+                                autoclose: true,
+                                startView: "month",
+                                minView: "month",
+                                maxView: "month",
+                                todayBtn: true,
+                                minuteStep: 15,
+                                startDate: getTodayDate("yyyy-mm-dd"),
+                                pickerPosition: "bottom-left",
+                                clearBtn: false
+            });
 
             api.getLaunchStatusById({ "IdLead": api.getViewCache("idLead") }, function (response) {
                 if (response.Status) {
@@ -209,36 +242,35 @@
 
                         $(".js-current-status").text(result[result.length - 1].Status);
                         $(".js-total-days").text(total);
+                    };
 
-                        $("#countDown").sparkline(values, {
-                            type: 'pie',
-                            offset: -90,
-                            width: 150,
-                            height: 150,
-                            sliceColors: colors,
-                            tooltipFormat: '<span style="color: {{color}}">&#9679;</span> {{value}} days for {{value:names}} ({{percent.0}}%)',
-                            tooltipValueLookups: { names: tooltipLookup }
-                        });
+                    $("#countDown").sparkline(values, {
+                        type: 'pie',
+                        offset: -90,
+                        width: 150,
+                        height: 150,
+                        sliceColors: colors,
+                        tooltipFormat: '<span style="color: {{color}}">&#9679;</span> {{value}} days for {{value:names}} ({{percent.0}}%)',
+                        tooltipValueLookups: { names: tooltipLookup }
+                    });
 
-                        $('.form_datetime').datetimepicker({
-                                format: "m/d/yyyy",
-                                autoclose: true,
-                                startView: "month",
-                                minView: "month",
-                                maxView: "month",
-                                todayBtn: true,
-                                minuteStep: 15,
-                                startDate: getTodayDate("yyyy-mm-dd"),
-                                pickerPosition: "bottom-left",
-                                clearBtn: true
-                        });
-
+                    if (save){
+                        //update preview state, populate dates with the new updated values
                         $(".color-legend__date").each(function(){
-                            if ($(this).text() != "Date"){
-                                $(this).next().datetimepicker('update', new Date($(this).text()));
-                                $(this).parent().find($(".js-remove-date")).attr("active","true");
-                            }
-                        });
+                            if ($(this).next().val() === ""){
+                                    $(this).text("Date"); 
+                                } else {
+                                    $(this).text($(this).next().val());
+                                }
+                            });
+                        } else {
+                            //update edit state, populate inputs with values
+                            $(".color-legend__date").each(function(){
+                                if ($(this).text() != "Date"){
+                                    $(this).next().datetimepicker('update', new Date($(this).text()));
+                                    $(this).parent().find($(".js-remove-date")).attr("active","true");
+                                }
+                            });
                     };
 
                     //add Edit button

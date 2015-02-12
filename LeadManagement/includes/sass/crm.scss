@@ -944,6 +944,11 @@ $backgroundcolor: #002c61;
     width: 260px; 
 }
 
+.color-legend__spinner {
+    float: left;
+    padding: 5px;
+}
+
 #statusDocs {
     .box-content { min-height: 120px; }
     .btn-status { padding: 4px 7px; }
