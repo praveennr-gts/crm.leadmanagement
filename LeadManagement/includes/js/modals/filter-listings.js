@@ -15,7 +15,8 @@
                 "pricemin": "0|$0",
                 "pricemax": "999000000|$Max",
                 "openhouse": "",
-                "datasourcetype": ""
+                "datasourcetype": "",
+                "customfilters":""
             }, defaults);
 
         var selectedFilters = {};
@@ -130,7 +131,7 @@
 
             $('.autocomplete-location').val(null);
             $("#multilocation").html("");
-            console.log(typeof wizardDefaults["location"]);
+            //console.log(typeof wizardDefaults["location"]);
 
             //this is to make sure that old (single location) filter will open - multilocation saves the filter as array
             //single saved it as flat string value
@@ -205,13 +206,13 @@
 
             modal.one("click", ".remove", function (e) {
                 var ele = $(e.currentTarget).parent();
-                console.log(ele);
+                //console.log(ele);
                 var loc = ele.data("id");
-                console.log(loc);
+                //console.log(loc);
                 selectedLocations = $.grep(selectedLocations, function (ele, ind) {
                     return ele.split("|")[0] != loc;
                 });
-                console.log(selectedLocations);
+                //console.log(selectedLocations);
                 ele.remove();
             });
 

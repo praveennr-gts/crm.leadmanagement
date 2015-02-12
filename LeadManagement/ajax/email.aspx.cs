@@ -203,6 +203,8 @@ namespace LeadManagement.Includes.ajax
                                                String.IsNullOrEmpty(ActionParameters.GetString("idstatusgroups")) &&
                                                String.IsNullOrEmpty(ActionParameters.GetString("idtaggroups")) &&
                                                String.IsNullOrEmpty(ActionParameters.GetString("idgroups")));
+                        
+                        
 
                         if (ActionParameters.Exists("childContactsOnly"))
                             childContactsOnly = ActionParameters.GetBool("childContactsOnly");
@@ -222,6 +224,7 @@ namespace LeadManagement.Includes.ajax
                                 listings = curLoginUser.GetListingsByIds(ActionParameters.GetString("idlistings"));
                             }
                         }
+
                         bool isSingleListingTemplate = ActionParameters.GetInt("type") == 11;
                         listings = (isSingleListingTemplate && listings != null && listings.Count > 0)
                                    ? new List<Listing> { listings[0] }
@@ -272,21 +275,24 @@ namespace LeadManagement.Includes.ajax
                             }
                             contactContext.Add("From", String.IsNullOrEmpty(from)?String.Format("{0} <{1}>", contactContext["AgentName"], contactContext["AgentEmail"]):from);
                            
-                            Dictionary<string, object> headerPreview = new Dictionary<string, object>();
-                            headerPreview.Add("CC", cc);
-                            headerPreview.Add("BCC", bcc);
-                            headerPreview.Add("Subject", subject);
+                           
+                                Dictionary<string, object> headerPreview = new Dictionary<string, object>();
+                                headerPreview.Add("CC", cc);
+                                headerPreview.Add("BCC", bcc);
+                                headerPreview.Add("Subject", subject);
 
-                            //add contact context for header processing
-                            foreach (var item in contactContext.Where(X => !headerPreview.ContainsKey(X.Key)))
-                                headerPreview.Add(item.Key, item.Value);
-                            header = Nustache.Core.Render.FileToString(
-                                   System.Web.HttpContext.Current.Server.MapPath("~/InternalTemplates/PreviewEmailTemplateHeader.nustache"),
-                                   headerPreview);
+                                //add contact context for header processing
+                                foreach (var item in contactContext.Where(X => !headerPreview.ContainsKey(X.Key)))
+                                    headerPreview.Add(item.Key, item.Value);
+                                header = Nustache.Core.Render.FileToString(
+                                       System.Web.HttpContext.Current.Server.MapPath("~/InternalTemplates/PreviewEmailTemplateHeader.nustache"),
+                                       headerPreview);
+
                         }
                         //contact context for body processing
                         foreach (var item in contactContext.Where(X => !renderData.ContainsKey(X.Key)))
                             renderData.Add(item.Key, item.Value);
+
                         try
                         {
                             message = Nustache.Core.Render.StringToString(message, renderData);
@@ -296,6 +302,108 @@ namespace LeadManagement.Includes.ajax
                             ExceptionLogger.LogException(new CRMException("Nustache processing template", ex));
                         }
                         Response.Write(LeadManagementHelper.Serialize(header + message));
+                        break;
+                    }
+                #endregion
+                #region PreviewGeneratedTemplate
+                case PageAction.PreviewGeneratedTemplate:
+                    {
+                        Dictionary<string, object> renderData = new Dictionary<string, object>();
+                        List<Listing> listings = null;
+                        if (!String.IsNullOrEmpty(ActionParameters.GetString("idlistings")))
+                        {
+                            if (ActionParameters.GetString("listingType") == "PocketListing")
+                            {
+                                listings = curLoginUser.GetPocketListings();
+                                List<string> arrIds = ActionParameters.GetString("idlistings").Split(',').ToList<string>();
+                                listings =
+                                    listings.Where(L => arrIds.Contains(L.IdListing)).ToList();
+                            }
+                            else
+                            {
+                                listings = curLoginUser.GetListingsByIds(ActionParameters.GetString("idlistings"));
+                            }
+                        }
+
+                        bool isSingleListingTemplate = ActionParameters.GetInt("type") == 11;
+                        listings = (isSingleListingTemplate && listings != null && listings.Count > 0)
+                                   ? new List<Listing> { listings[0] }
+                                   : listings;
+                        renderData.Add("Listings", listings);
+                        renderData.Add("IdRecords", (listings != null) ? String.Join(",", listings.Select(L => L.IdListing).ToArray()) : "");
+
+                        Template dbtemplate = curLoginUser.GetTemplate(ActionParameters.GetInt("Template"));
+
+                        Dictionary<string, object> contactContext = new Dictionary<string, object>(curLoginUser.RenderContext);
+                        
+                        //contact context for body processing
+                        foreach (var item in contactContext.Where(X => !renderData.ContainsKey(X.Key)))
+                            renderData.Add(item.Key, item.Value);
+                        string message = "";
+                        try
+                        {
+                            message = Nustache.Core.Render.StringToString(dbtemplate.Body, renderData);
+
+                        }
+                        catch (Exception ex)
+                        {
+                            ExceptionLogger.LogException(new CRMException("Nustache processing template", ex));
+                        }
+                        Response.Write(LeadManagementHelper.Serialize(message));
+                        break;
+                    }
+
+                    #endregion
+                #region GenerateTemplate
+                case PageAction.GenerateTemplate:
+                    {
+                        List<string> tokens = TemplateController.GetEmailTemplateTokens(curLoginUser.IdAccount, curLoginUser.IdAccountGroup);
+                        Dictionary<string, object> renderPushData = tokens.ToDictionary<string, string, object>(Token => Token, Token => "{{" + Token + "}}");
+                        List<Listing> listings = null;
+
+                        if (!String.IsNullOrEmpty(ActionParameters.GetString("idlistings")))
+                        {
+                            if (ActionParameters.GetString("listingType") == "PocketListing")
+                            {
+                                listings = curLoginUser.GetPocketListings();
+                                List<string> arrIds = ActionParameters.GetString("idlistings").Split(',').ToList();
+                                listings =
+                                    listings.Where(L => arrIds.Contains(L.IdListing)).ToList();
+                            }
+                            else
+                            {
+                                listings = curLoginUser.GetListingsByIds(ActionParameters.GetString("idlistings"));
+                            }
+
+                        }
+                        // special type - single listing template (type is 11)
+                        Template dbtemplate = curLoginUser.GetTemplate(ActionParameters.GetInt("Template"));
+                        bool isSingleListingTemplate = dbtemplate.IdEmailTemplateType == 11;
+                        listings = (isSingleListingTemplate && listings != null && listings.Count > 0)
+                                   ? new List<Listing> { listings[0] }
+                                   : listings;
+                        // use only one listing for rendering the template body
+
+                        renderPushData.Add("Listings", listings);
+                        renderPushData.Add("IdRecords", (listings != null) ? String.Join(",", listings.Select(L => L.IdListing).ToArray()) : "");
+                        string body = Nustache.Core.Render.StringToString(dbtemplate.Body, renderPushData);
+                        
+                        int idEmailTemlate = TemplateController.AddTemplate(curLoginUser.IdAccount,
+                                                                            curLoginUser.IdAccountGroup,
+                                                                            curLoginUser.UserType==UserType.Agent?curLoginUser.IdUser:"",
+                                                                            String.IsNullOrEmpty(ActionParameters.GetString("Name")) ? dbtemplate.Name : ActionParameters.GetString("Name"),
+                                                                            null,
+                                                                            null,
+                                                                            "N",
+                                                                            dbtemplate.Subject,
+                                                                        body);
+                        bool status = (idEmailTemlate > 0);
+                        Response.Write(LeadManagementHelper.Serialize(new ProcessActionResult
+                                   {
+                                       Status = status,
+                                       Message = (status) ? "New template has been created" : "Error creating template",
+                                       Data = new {IdEmailTemplate = idEmailTemlate}
+                                   })); 
                         break;
                     }
                 #endregion

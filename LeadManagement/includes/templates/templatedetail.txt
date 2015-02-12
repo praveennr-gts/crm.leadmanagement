@@ -32,7 +32,7 @@
 
             <div class="breadcrumb-button">
                 <span class="breadcrumb-label">
-                <i class="icon-book"></i> Edit Template
+                <i class="icon-book"></i> Edit Template : <span id="templateName"></span>
                 </span>
                 <span class="breadcrumb-arrow"><span></span></span>
             </div>
@@ -44,59 +44,63 @@
     <div class="row">
         <div id="toolBar" class="col-md-8 action-nav-normal action-nav-line">
             <div class="row action-nav-row">
+                {{#update}}<div class="col-sm-3 action-nav-button ">
+                    <a href="javascript:void(0);" id="btn_email_settings">                      
+                        <span>Email Settings</span>						
+                    </a>
+					<span class="triangle-button green"><i class="icon-edit"></i></span>
+                </div>{{/update}}
                 <div class="col-sm-3 action-nav-button ">
                     <a href="javascript:void(0);" id="btn_drip">                      
-                        <span>Drip Email</span>
+                        <span>Drip Email</span>						
                     </a>
+                    <span class="triangle-button gold"><i class="icon-envelope"></i></span>
                 </div>
             </div>
         </div>
     </div>
-</div>
-<div class="container padded">
-    <div class="row">
-        
+    <div class="row">        
         <div class="col-lg-12">
             <form id="templateDetails">
+                <div class="hidden" id="templateEmailSettings">
+                    <div class="row">
+                        <div class="col-lg-6">
+                            <div class="form-group">
+                                <label>Name:</label>
+                                <input type="text" placeholder="Template Name" name="Name" class="validate[required]" data-prompt-position="topLeft" data-errormessage-value-missing="Name is required!" />
+                            </div>
+                        </div>
+                        <div class="col-lg-6">
+                            <div class="form-group">
+                                <label>Subject:</label>
+                                <input type="text" placeholder="Subject" name="Subject" class="validate[required]" data-prompt-position="topLeft" data-errormessage-value-missing="Subject is required!" />
+                            </div>
+                        </div>
+                    </div>
 
-                <div class="row">
-                    <div class="col-lg-6">
-                        <div class="form-group">
-                            <label>Name:</label>
-                            <input type="text" placeholder="Template Name" name="Name" class="validate[required]" data-prompt-position="topLeft" data-errormessage-value-missing="Name is required!" />
+                    <div class="divider"><span></span></div>
+
+                    <div class="row">
+                        <div class="col-lg-6">
+                            <div class="form-group">
+                                <label>DefaultCC:</label>
+                                <input type="text" placeholder="DefaultCC" name="DefaultCC" />
+                            </div>
+                        </div>
+                        <div class="col-lg-6">
+                            <div class="form-group">
+                                <label>DefaultBCC:</label>
+                                <input type="text" placeholder="DefaultBCC" name="DefaultBCC" />
+                            </div>
                         </div>
                     </div>
-                    <div class="col-lg-6">
-                        <div class="form-group">
-                            <label>Subject:</label>
-                            <input type="text" placeholder="Subject" name="Subject" class="validate[required]" data-prompt-position="topLeft" data-errormessage-value-missing="Subject is required!" />
-                        </div>
-                    </div>
+
+                    <div class="divider"><span></span></div>     
                 </div>
-
-                <div class="divider"><span></span></div>
-
-                <div class="row">
-                    <div class="col-lg-6">
-                        <div class="form-group">
-                            <label>DefaultCC:</label>
-                            <input type="text" placeholder="DefaultCC" name="DefaultCC" />
-                        </div>
-                    </div>
-                    <div class="col-lg-6">
-                        <div class="form-group">
-                            <label>DefaultBCC:</label>
-                            <input type="text" placeholder="DefaultBCC" name="DefaultBCC" />
-                        </div>
-                    </div>
-                </div>
-
-                <div class="divider"><span></span></div>     
 
                 <div class="row">
                     <div class="col-lg-12">
                         <div class="form-group">
-                            <label>Body:</label>
                             <textarea name="myEditor" id="myEditor"></textarea>
                         </div>
                     </div>
@@ -111,7 +115,7 @@
                             {{#update}}<button type="button" class="btn btn-blue btn-submit btn-update">Update</button>{{/update}}
                             <button type="button" class="btn btn-gold btn-submit btn-clone">Clone</button>
                             <input type="hidden" name="IsShared" />
-							{{#update}}<button type="button" class="btn btn-red btn-submit btn-delete">Delete</button>{{/update}}
+                            {{#update}}<button type="button" class="btn btn-red btn-submit btn-delete">Delete</button>{{/update}}
                         </div>
                     </div>
                 </div>

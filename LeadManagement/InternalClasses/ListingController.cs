@@ -59,9 +59,15 @@ namespace Gabriels.CRM.LeadManagement
         }
         public static List<CSVAgentInfo> GetFitleredAgents(Website Website, string Filters)
         {
+            //TODO: we are not using AT A TIME this function and the code has been refactor to 
+            //TODO: 1. return not more than 100 records 
+            //TODO: 2. beds and baths are range filters...
+            //TODO: please refer to GetFilteredListings function
+                
             List<string> filtersParams = Filters.Split(';').Select(S=>S.ToLower()).ToList();
 
             List<CSVAgentInfo> agents = new List<CSVAgentInfo>();
+            Int64 totalRecords = 0;
             try
             {
                 EndecaUtility.SetConnection(Website.IdWebsite);
@@ -110,8 +116,7 @@ namespace Gabriels.CRM.LeadManagement
                     priceMax = 0;
                 }
                 string keyword = filtersParams.Find(S => S.StartsWith("keyword=")).Split('=')[1];
-              
-                IEnumerable<Dictionary<string, string>> eneResult = EndecaUtility.GetFilteredListings(Website.IdWebsite, refinements, keyword, priceMin, priceMax, new List<string>
+                IEnumerable<Dictionary<string, string>> eneResult = EndecaUtility.GetFilteredListings(Website.IdWebsite, refinements, keyword, priceMin, priceMax, out totalRecords ,  0 , 0, new List<string>
                                                                  {
                                                                      "AdvertiserName",
                                                                      "AgentDirectoryAddress1s",
@@ -124,7 +129,7 @@ namespace Gabriels.CRM.LeadManagement
                                                                      "BathsFull"
                                                                  });
 
-                string beds = filtersParams.Find(S => S.StartsWith("beds="));
+                /*string beds = filtersParams.Find(S => S.StartsWith("beds="));
                 if (!String.IsNullOrEmpty(beds) && Convert.ToInt32(beds.Split('=')[1]) != 0)
                 {
                     eneResult = eneResult.Where(
@@ -137,7 +142,7 @@ namespace Gabriels.CRM.LeadManagement
                     eneResult = eneResult.Where(
                         S => (S.ContainsKey("BathsFull") && Convert.ToInt32(S["BathsFull"]) >= Convert.ToInt32(baths.Split('=')[1]))).ToList();
                 }
-
+                */
                 eneResult = eneResult.Where(ENERecord => ENERecord.ContainsKey("AgentDirectoryEmails"));
                 foreach(Dictionary<string,string> record in eneResult)
                 {
@@ -206,13 +211,13 @@ namespace Gabriels.CRM.LeadManagement
             return agents;
 
         }
-        public static List<Listing> GetOpenHouseListings(Website Website,int IdAccount, int IdAccountGroup)
+        public static KeyValuePair<Int64, List<Listing>> GetOpenHouseListings(Website Website, int IdAccount, int IdAccountGroup)
         {
             EndecaUtility.SetConnection(Website.IdWebsite);
             Dictionary<string, List<KeyValuePair<string, string>>> filters = EndecaUtility.GetWebsiteFilters(Website.IdWebsite, IdAccount, IdAccountGroup);
             if(filters.Count==0)
             {
-                return new List<Listing>();
+                return new KeyValuePair<long, List<Listing>>(0, new List<Listing>());
             }
 
             ActionParams actPar = new ActionParams();
@@ -220,10 +225,10 @@ namespace Gabriels.CRM.LeadManagement
             actPar.Add("openhouse", filters["Open House"][0].Value.Split('|')[0]);
             return GetFilteredListings(Website, actPar);
         }
-        public static List<Listing> GetFilteredListings(Website Website, ActionParams Parameters)
+        public static KeyValuePair<Int64, List<Listing>> GetFilteredListings(Website Website, ActionParams Parameters)
         {
             List<Listing> listings = new List<Listing>();
-           
+            Int64 totalRecords = 0;
             try
             {
                 EndecaUtility.SetConnection(Website.IdWebsite);
@@ -270,8 +275,18 @@ namespace Gabriels.CRM.LeadManagement
                 {
                     customFilters = Parameters.GetString("customfilters");
                 }
-
-                IEnumerable<Dictionary<string, string>> eneResult = EndecaUtility.GetFilteredListings(Website.IdWebsite , refinements, Parameters.GetString("keyword"), priceMin, priceMax, new List<string>
+                int beds = 0;
+                if (!String.IsNullOrEmpty(Parameters.GetString("beds")) && Convert.ToInt32(Parameters.GetString("beds")) > 0)
+                {
+                    beds = Convert.ToInt32(Parameters.GetString("beds"));
+                }
+                int baths = 0;
+                if (!String.IsNullOrEmpty(Parameters.GetString("baths")) && Convert.ToInt32(Parameters.GetString("baths")) > 0)
+                {
+                    baths = Convert.ToInt32(Parameters.GetString("baths"));
+                }
+                
+                IEnumerable<Dictionary<string, string>> eneResult = EndecaUtility.GetFilteredListings(Website.IdWebsite , refinements, Parameters.GetString("keyword"), priceMin, priceMax,out totalRecords,  beds, baths,  new List<string>
                                                                  {
                                                                      "PropertyThumbnail",
                                                                      "Photos",
@@ -309,7 +324,7 @@ namespace Gabriels.CRM.LeadManagement
                                                                      "OpenHouse2Time",
                                                                      "OpenHouse3Time"
                                                                  }, customFilters);
-                if (!String.IsNullOrEmpty(Parameters.GetString("beds")) && Convert.ToInt32(Parameters.GetString("beds"))>0)
+                /*if (!String.IsNullOrEmpty(Parameters.GetString("beds")) && Convert.ToInt32(Parameters.GetString("beds"))>0)
                 {
                     eneResult = eneResult.Where(
                         S => (S.ContainsKey("Bedroom") && Convert.ToInt32(S["Bedroom"]) >= Convert.ToInt32(Parameters.GetString("beds")))).ToList();
@@ -319,7 +334,7 @@ namespace Gabriels.CRM.LeadManagement
                 {
                     eneResult = eneResult.Where(
                         S => (S.ContainsKey("BathsFull") && Convert.ToInt32(S["BathsFull"]) >= Convert.ToInt32(Parameters.GetString("baths")))).ToList();
-                }
+                }*/
 
                 listings.AddRange(eneResult.Select(ENERecord => new Listing(ENERecord, Website.WebsiteUrl)));
 
@@ -330,7 +345,7 @@ namespace Gabriels.CRM.LeadManagement
                     new CRMException(String.Format("ListingController GetFitleredListings {0}", Website.IdWebsite.ToString()), ex));
             }
 
-            return listings;
+            return new KeyValuePair<long, List<Listing>>(totalRecords, listings);
 
 
         }

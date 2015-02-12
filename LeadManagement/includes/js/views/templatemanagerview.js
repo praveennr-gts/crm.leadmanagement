@@ -44,10 +44,17 @@
                                 return function (text, render) {
                                     return render(text).split(" ")[0];
                                 };
+
                             },
                             "checked": function () {
                                 return function (text, render) {
                                     if (render(text) == "Y") return '<span class="label label-green">SHARED</span>';
+                                    else return "";
+                                };
+                            },
+                            "showquickedit": function () {
+                                return function(text, render) {
+                                    if (render(text) == "Y") return '<button class="btn-edit-template btn btn-blue">Quick Edit</button>';
                                     else return "";
                                 };
                             }

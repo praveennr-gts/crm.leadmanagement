@@ -466,7 +466,7 @@ namespace Gabriels.CRM.LeadManagement
             return CampaignController.GetMassEmailUserStatusDetail(IdCampaign, Token);
         }
 
-        public List<Listing> GetOpenHouseListings()
+        public KeyValuePair<Int64, List<Listing>> GetOpenHouseListings()
         {
             return ListingController.GetOpenHouseListings(Website, IdAccount, IdAccountGroup);
         }
@@ -524,7 +524,7 @@ namespace Gabriels.CRM.LeadManagement
         {
             return TemplateController.GetTemplate(ID, Token);
         }
-        public  List<Listing> GetFilteredListings(ActionParams Parameters)
+        public KeyValuePair<Int64, List<Listing>> GetFilteredListings(ActionParams Parameters)
         {
             return ListingController.GetFilteredListings(this.Website, Parameters);
         }

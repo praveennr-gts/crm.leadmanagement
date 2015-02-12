@@ -52,7 +52,7 @@ namespace Gabriels.CRM.LeadManagement
 
         List<Template> GetTemplates(int Type = (int)EmailTemplateType.Customized);
         Template GetTemplate(int ID);
-        List<Listing> GetFilteredListings(ActionParams Parameters);
+        KeyValuePair<Int64, List<Listing>> GetFilteredListings(ActionParams Parameters);
         List<Listing> GetPocketListings();
         List<Listing> GetOfflineListings(ActionParams Parameters);
 
@@ -92,7 +92,7 @@ namespace Gabriels.CRM.LeadManagement
         List<MassEmailCampaign> GetMassEmails();
         List<DripMarketingCampaign> GetDripMarketingCampaigns();
         List<CampaignStats> GetMassEmailUserStatusDetail(int IdCampaign);
-        List<Listing> GetOpenHouseListings();
+        KeyValuePair<Int64, List<Listing>> GetOpenHouseListings();
         List<Contact> GetShowingAgents();
         CustomerInfo GetCustomerInfo(int IdLead);
 

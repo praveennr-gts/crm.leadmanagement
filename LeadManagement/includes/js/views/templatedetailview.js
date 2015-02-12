@@ -24,19 +24,21 @@
             "click .btn-preview": "previewTemplate",
             "click .btn-clone": "cloneTemplate",
             "click .btn-delete": "deleteTemplate",
-            "click #btn_drip": "dripEmailWizard"
+            "click #btn_drip": "dripEmailWizard",
+            "click #btn_email_settings": "editTemplate"
         },
 
         renderBrowser: function (options) {
             var loadTemplateDetail = $.proxy(function (response) {
                 if (response.Status) {
                     var result = response.Data.template;
-                    options = $.extend(options, { "update": (result.AllowUpdate != "N") });
 
+                    options = $.extend(options, { "update": (result.AllowUpdate != "N") });
                     this.$el.html(UIManager.getTemplate({ template: "templatedetail", data: options }));
                     $("#templateDetails").deserializeJSON(result);
                     $("#templateDetails").find(".btn-group .btn input[type='radio']:checked").closest('.btn').addClass("active");
-
+                    
+                    $("#templateName").html(result.Name);
                     api.setViewCache("ckeditor", CKEDITOR.replace("myEditor", {
                         customConfig: '../ckeditor/config_full.js'
                     }));
@@ -52,10 +54,33 @@
         renderMobile: function (options) {
             //TODO
         },
+        editTemplate: function (e) {
+            var id = this.id;
+            api.getTemplate({ IdEmailTemplate: id }, function (response) {
+                var modal = UIManager.loadModal(
+                'modal-template',
+                 {},
+                $.extend({ title: "Edit Template" }, response.Data.template),
+                function (formData, modalComplete) {
+                    var params = $.extend({ IdEmailTemplate: id, IsShared: $('.isShared').prop('checked') ? "Y" : "N" }, formData);
+                    //console.log(params);
+                    api.updateTemplate(params, function (result) {
+                        modalComplete(result);
+                        if (result.Status) {
+                            $("#templateName").html(params.Name);
+                        }
+                    });
+                }, true);
+                modal.find('.icheck').prop('checked', response.Data.template.IsShared == "Y");
+                modal.find('.icheck').iCheck('update');
+                modal.modal("show");
+            });
+
+        },
         dripEmailWizard: function () {
             //if button doesnt exists the trigger event will not fire...
             $(".btn-update").trigger("click");
-            
+
             var defaults = {
                 type: EmailTemplateTypeEnum.CUSTOMIZED,
                 template: this.id
@@ -80,7 +105,9 @@
                 });
             }
         },
+        getTemplate: function () {
 
+        },
         cloneTemplate: function () {
             var templateDetails = $("#templateDetails");
             if (templateDetails.validationEngine("validate")) {

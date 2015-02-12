@@ -457,7 +457,7 @@
 
                 myEditor.setData(wizardContext.body || "");
 
-                objTemplate.val(wizardContext.template || "");
+                objTemplate.val(wizardContext.template || 0);
                 objTemplate.uniform.update();
                 objTemplate.trigger("change");
                 
@@ -688,13 +688,15 @@
                     idstatusgroups: (wizardContext.recipientType == 'statusgroup') ? wizardContext.recipient || "" : "",
                     idtaggroups: (wizardContext.recipientType == 'idtaggroups') ? wizardContext.recipient || "" : "",
                     idleadtypegroups: (wizardContext.recipientType == 'idleadtypegroups') ? wizardContext.recipient || "" : "",
-                    idtemplate: 0
+                    idtemplate: wizardContext.template || 0
                 });
 
                 $.uniform.update();
+                $("select[name='idtemplate']").trigger("change");
                 myEditor.setData(wizardContext.body || "");
 
                 if (wizardContext.recipient) wizardModal.preselectContact();
+                
             });
 
             return wizardModal;

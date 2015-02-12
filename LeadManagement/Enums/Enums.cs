@@ -105,7 +105,6 @@
         AddEvent,
 
         Email,
-        ToCSV,
         GetLeadRouting, 
         UpdateLeadRouting,
         AcknowledgeLeadRouting,
@@ -139,7 +138,6 @@
         AddDeal,
         UpdateDeal,
         GetMassEmailStats,
-        GetOpenHouseListings,
         CreateOpenHouseLead,
         GetActivityType,
         GetActivityCount,
@@ -162,7 +160,10 @@
         AddPocketListing,
         PocketListingDetail,
         UpdatePocketListing,
-        SendFeedback
+        SendFeedback,
+        GenerateTemplate,
+        PreviewGeneratedTemplate,
+        GetTemplates
     }
 
     public enum ActivityType

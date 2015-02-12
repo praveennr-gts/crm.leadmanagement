@@ -38,10 +38,16 @@
         <div id="toolBar" class="col-md-8 action-nav-normal action-nav-line">
             <div class="row action-nav-row">
                 <div class="col-sm-3 action-nav-button ">
+                    <a href="javascript:void(0);" id="btn_generateTemplate">                      
+                        <span>Generate Template</span>
+                    </a>
+                   <span class="triangle-button grey btn-generate-template"><i class="icon-edit"></i></span>
+                </div>
+                <div class="col-sm-3 action-nav-button ">
                     <a href="javascript:void(0);" id="btn_drip">                      
                         <span>Drip Email</span>
                     </a>
-                    <span class="label label-default sel-counter">0</span>
+                    <span class="triangle-button grey btn-drip-email"><i class="icon-envelope"></i></span>
                 </div>
                 <div class="col-sm-3 action-nav-button ">
                     <a href="javascript:void(0);" id="btn_saveCampaign">                      
@@ -62,7 +68,7 @@
         <div class="box-header">
             <span class="title">Active Listings</span>
             <ul class="box-toolbar">
-                <li><span id="lbl_count" class="label label-green">-</span></li>
+                <li><span class="label label-default sel-counter">0</span> / <span id="lbl_count" class="label label-green">-</span></li> 
             </ul>
         </div>
 

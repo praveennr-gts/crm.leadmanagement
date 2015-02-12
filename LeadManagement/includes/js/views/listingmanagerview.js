@@ -7,7 +7,7 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
             api.setViewCache("leads", null);
             api.setViewCache("listingsLookup", []);
             api.setViewCache("filter", null);
-
+            api.setViewCache("totalListingCount", 0);
             this.filter = null;
             this.wizardDripEmail = null;
             this.render(options);
@@ -37,7 +37,8 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
             "click .filter": "removeFilter",
             "click #btn_showAgentList": "showFilteredAgents",
             "click .btn-listing-detail": "navigateToDetail",
-            "click .listingDetail": "navigateToDetail"
+            "click .listingDetail": "navigateToDetail",
+            "click #btn_generateTemplate": "generateTemplate"
         },
 
         renderBrowser: function (options) {
@@ -64,13 +65,17 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
                     "emptyTable": "<span> No records found ...</span>"
                 },
                 "pagingType": "full_numbers",
-                "dom": "<\"table-header\">t<\"table-footer\"ip>",
+                "dom": "<\"table-header\">t<\"table-footer\"p>",
                 "ajax": function (data, callback) {
                     var filters = $("#filters").data("filters");
-                    console.log(filters);
+                    //console.log(filters);
+                    var overlay = $("#myListings").find(".overlay");
                     api.getListings(filters, function (response) {
                         if (response.Status) {
                             var result = response.Data.listings;
+                            api.setViewCache("totalListingCount", response.Data.totalListingCount);
+                            console.log("total count" + api.getViewCache("totalListingCount"));
+                            if (overlay) overlay.remove();
                             loadCallback(result, callback);
                         }
 
@@ -93,12 +98,20 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
                 "rowCallback": function (nRow, aData) {
                     loadRowData(nRow, aData, options.isMobile);
                 },
-                "footerCallback": function (thead, data, start, end, display) {
-                    $("#lbl_count").html(display.length);
+                "footerCallback": function (tfoot, data, start, end, display) {
+                    var totalListingCount = api.getViewCache("totalListingCount") || 0;
+                    $("#lbl_count").html(totalListingCount);
+                    var displayFooter = "Showing " + start + " to " + end + " of " + display.length + " matched listings.";
+                    if (totalListingCount != display.length) {
+                        displayFooter = "Showing " + start + " to " + end + " of " + totalListingCount + " matched listings. (Displaying up to 500)<br/><span style='font-size:0.9em'>* Narrow down filter criteria to display ALL matched listings</span>";
+                    }
+                    //console.log(tfoot); - QUESTION TO BRIAN not sure if I did it correctly...
+                    $(".dataTables_info").html(displayFooter);
                 }
             });
             $("#myListings .table-header").addClass("clearfix").append("<div><button class='btn btn-gold' id='btn_filter'><i class='icon-filter'></i> Filter Listings</button></div>");
             $("#myListings .table-header").append("<span id='filters'/>");
+            $("#myListings .table-footer").prepend("<div class='dataTables_info' style='padding: 5px'></div>");
 
             var onResize = function () { UIManager.resizeTables(myListings, [1, 3, 4, 5, 6]); };
             $(window).bind("resize", onResize);
@@ -122,7 +135,6 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
                 callback({ "data": result });
             }, this);
 
-
             var myListings = $("#myListings table").DataTable({
                 "autoWidth": false,
                 "lengthChange": false,
@@ -134,10 +146,12 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
                 "dom": "<\"table-header\"fl>t<\"table-footer\"ip>",
                 "ajax": function (data, callback) {
                     var filters = $("#filters").data("filters");
-                    //console.log(filters);
+                    var overlay = $("#myListings").find(".overlay");
                     api.getListings(filters, function (response) {
                         if (response.Status) {
                             var result = response.Data.listings;
+                            api.setViewCache("totalListingCount", response.Data.totalListingCount);
+                            if (overlay) overlay.remove();
                             loadCallback(result, callback);
                         }
                     });
@@ -199,15 +213,45 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
 
             }
         },
+        generateTemplate: function () {
+            if (api.getViewCache("selectedListingIds").length === 0) return;
+            api.getTemplates({Type:EmailTemplateTypeEnum.LISTINGS}, function (response) {
+                if (response.Status) {
+                    var modal = UIManager.loadModal('modal-generate-template', { "title": "Generate Listings Template", templates: response.Data.templates }, { Template: "", Name: "" }, function (formData, modalComplete) {
+                        api.generateTemplate($.extend({}, formData, { idlistings: api.getViewCache("selectedListingIds").join(",") }), function (result) {
+                            modalComplete(result);
+                            if (result.Status) {
+                                setTimeout(function () { UIManager.navigateTo("TemplateDetail", { id: result.Data.IdEmailTemplate }); }, 500);
+                            }
+                        });
+                    });
+                    if (!modal.loaded) {
+                        modal.on("click", ".btn-preview", function () {
+                            var previewWindow = window.open('', 'Previwer', "width=800, height=900, scrollbars=yes");
+                            var form = modal.find("form:first");
+                            var data = $.extend({}, { idlistings: api.getViewCache("selectedListingIds").join(",") }, form.serializeObject());
+                            api.previewGeneratedTemplate(data, function (previewResult) {
+                                previewWindow.document.body.innerHTML = previewResult;
+                            });
+                        });
+                    }
+                    modal.modal("show");
+                }
 
+            });
+        },
         filterCallback: function (selectedFilters) {
-            console.log(selectedFilters);
+            //console.log(selectedFilters);
             var formDataFilters = {};
             var displayFilters = {};
 
             var top = $("#myListings .table-header").outerHeight();
             var height = $("#myListings table").outerHeight();
-            $("<div class='overlay'><i class='icon-spinner icon-spin'></i></div>").css({ height: height, top: top }).appendTo($("#myListings table"));
+            var overlay = $("#myListings").find(".overlay");
+
+            if (overlay.length == 0) {
+                $("<div class='overlay'><i class='icon-spinner icon-spin'></i></div>").css({ height: height, top: top }).appendTo($("#myListings table"));
+            }
 
             for (var key in selectedFilters) {
 
@@ -246,7 +290,7 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
             $("#filters").data("filters", formDataFilters); //preserve in span
             $("#filters").data("selectedfilters", selectedFilters);
             $("#filters").data("displayfilters", displayFilters);
-            console.log(displayFilters);
+            //console.log(displayFilters);
             $("#filters").html("");
 
             $("#saveCampaignFilters").html("");
@@ -269,11 +313,9 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
             }
 
 
-
             var oTable = $("#myListings table").DataTable();
-
             setTimeout(function () {
-                $("#myListings").find(".overlay").remove();
+                //$("#myListings").find(".overlay").remove();
                 oTable.ajax.reload();
             }, 500);
 
@@ -286,7 +328,7 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
 
         removeFilter: function (e) {
             var filterkey = $(e.currentTarget).closest(".filter").data("filter");
-            console.log("filterkey-" + filterkey);
+            //console.log("filterkey-" + filterkey);
             this.filter.remove(filterkey, this.filterCallback);
         },
         showFilteredAgents: function () {
@@ -436,10 +478,14 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
             $(".sel-counter").html(api.getViewCache("selectedListingIds").length);
             if (api.getViewCache("selectedListingIds").length > 0) {
                 $(".action-nav-button").removeClass("btn-disabled");
-                $(".sel-counter").removeClass("label-default").addClass("label-success");
+                $(".sel-counter").removeClass("label-default").addClass("label-blue");
+                $(".btn-generate-template").removeClass("grey").addClass("green");
+                $(".btn-drip-email").removeClass("grey").addClass("gold");
             } else {
                 $(".action-nav-button").addClass("btn-disabled");
-                $(".sel-counter").addClass("label-default").removeClass("label-success");
+                $(".sel-counter").addClass("label-default").removeClass("label-blue");
+                $(".btn-generate-template").addClass("grey").removeClass("green");
+                $(".btn-drip-email").addClass("grey").removeClass("gold");
             }
         },
 

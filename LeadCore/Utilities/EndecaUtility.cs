@@ -3,6 +3,7 @@
  using System.Configuration;
  using System.Data;
  using System.Data.SqlClient;
+ using System.Diagnostics;
  using System.Linq;
  using Endeca.Navigation;
  using Gabriels.CRM.LeadCore.Exceptions;
@@ -15,7 +16,7 @@ namespace Gabriels.CRM.LeadCore.Utilities
         {
             OpenHousesPlus2Days = 1,
             NewListingsLast7Days = 2,
-            PriceChangesLast7Days = 3
+            PriceChangesLast60Days = 3
         }
 
         public static List<KeyValuePair<string, string>> GetCustomFilters(int IdAccount, int IdAccountGroup)
@@ -77,6 +78,12 @@ namespace Gabriels.CRM.LeadCore.Utilities
                         {
                             EneQuery.NavRangeFilters.Add(ind, new RangeFilter(String.Format("DaysOnMarket|LTEQ {0}", 7)));
                             ind += 1;
+                            break;
+                        }
+                    case CustomFilters.PriceChangesLast60Days:
+                        {
+                            int searchInd = EneQuery.NavERecSearches.Count;
+                            EneQuery.NavERecSearches.Add(searchInd, new ERecSearch("PriceChangeFlag", "Y"));
                             break;
                         }
                 }
@@ -294,7 +301,8 @@ namespace Gabriels.CRM.LeadCore.Utilities
                 NavRecordStructureExpr = (!string.IsNullOrEmpty(type)) ? String.Format("collection()/record[RecordType=\"{0}\"]", type) : "",
                 NavDescriptors = new DimValIdList(),
                 NavRangeFilters = new RangeFilterList(),
-                NavNumERecs = 500
+                NavNumERecs = 500,
+                NavERecSearches = new ERecSearchList()
             };
             //that will create a navigation query?
             eneQuery.NavDescriptors.AddDimValueId(0);
@@ -503,15 +511,18 @@ namespace Gabriels.CRM.LeadCore.Utilities
 
         #endregion
         #region Filtered Listings
-        public static IEnumerable<Dictionary<string, string>> GetFilteredListings(int IdWebsite, IEnumerable<long> Refinements, string Keyword, double PriceMin, double PriceMax, List<string> RecordAttributes = null, string CustomFilters = null)
+        public static IEnumerable<Dictionary<string, string>> GetFilteredListings(int IdWebsite, IEnumerable<long> Refinements, string Keyword, double PriceMin, double PriceMax, out Int64 TotalRecords, int Bedroom = 0, int BathsFul = 0, List<string> RecordAttributes = null, string CustomFilters = null)
         {
             List<Dictionary<string, string>> recList = new List<Dictionary<string, string>>();
+            TotalRecords = 0;
             ENEQuery eneQuery = new ENEQuery
             {
                 NavRecordStructureExpr = String.Format("collection()/record[RecordType=\"L\" and IdClient={0}]", IdWebsite.ToString()),
                 NavDescriptors = new DimValIdList(),
                 NavRangeFilters = new RangeFilterList(),
-                NavNumERecs = 100
+                NavERecSearches = new ERecSearchList(),
+                NavNumERecs = 500,
+                
             };
             //that will create a navigation query?
             if (Refinements != null && Refinements.Any())
@@ -525,23 +536,37 @@ namespace Gabriels.CRM.LeadCore.Utilities
             eneQuery.NavDescriptors.AddDimValueId(0);
 
             //max value of the price ?
-           
+            int ind = 0;
             if (PriceMax != 999000000 || PriceMin != 0)
             {
                 if (PriceMax > PriceMin) //valid filter values
                 {
 
-                    eneQuery.NavRangeFilters.Add(0,
+                    eneQuery.NavRangeFilters.Add(ind,
                                                  new RangeFilter(String.Format("Price|BTWN {0} {1}", PriceMin.ToString(),
                                                                                PriceMax.ToString())));
+                    ind++;
 
                 }
             }
             
 
+            if(Bedroom > 0)
+            {
+                eneQuery.NavRangeFilters.Add(ind,
+                                                new RangeFilter(String.Format("Bedroom|GTEQ {0}", Bedroom.ToString())));
+                ind++;
+            }
+            if(BathsFul > 0)
+            {
+                eneQuery.NavRangeFilters.Add(ind,
+                                               new RangeFilter(String.Format("BathsFull|GTEQ {0}", BathsFul.ToString())));
+            }
+
             if (!string.IsNullOrEmpty(Keyword))
             {
                 ERecSearchList erecSearchList = new ERecSearchList { { 0, new ERecSearch("SI_AddrSearch", Keyword) } };
+                
                 eneQuery.NavERecSearches = erecSearchList;
             }
 
@@ -555,7 +580,10 @@ namespace Gabriels.CRM.LeadCore.Utilities
                 {
                     eneQuery.Selection = SetIncludedRecordAttributes(RecordAttributes);
                 }
+                var watch1 = Stopwatch.StartNew();
                 ENEQueryResults eneQueryResults = _httpEneConnection.Query(eneQuery);
+                watch1.Stop();
+                var elapsedMs1 = watch1.ElapsedMilliseconds;
                 if (eneQueryResults == null)
                 {
                     return recList;
@@ -566,15 +594,23 @@ namespace Gabriels.CRM.LeadCore.Utilities
                 }
                 if (eneQueryResults.Navigation.ERecs == null) { return recList; }
                 ERecList records = eneQueryResults.Navigation.ERecs;
+                TotalRecords = eneQueryResults.Navigation.TotalNumERecs;
+
+                var watch2 = Stopwatch.StartNew();
                 recList.AddRange(from ERec rec in records
                                  select
                                      rec.Properties.Keys.Cast<string>().ToDictionary(Key => Key, Key => rec.Properties[Key].ToString()));
+                watch2.Stop();
+                var elapsedMs2 = watch2.ElapsedMilliseconds;
+                ExceptionLogger.LogException(new CRMException(String.Format("querying endeca - {0}; casting to return result - {1}", elapsedMs1 , elapsedMs2 )));
+                
                 return recList;
 
             }
             catch (Exception ex)
             {
                 ExceptionLogger.LogException(new CRMException(String.Format("Querying Endeca GetFilteredListings IdWebsite = {0}", IdWebsite)));
+                TotalRecords = 0;
                 return recList;
             }
         }

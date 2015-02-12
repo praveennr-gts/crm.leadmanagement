@@ -52,9 +52,13 @@ namespace LeadManagement.Includes.ajax
                     {
                         int type = ActionParameters.GetInt("type");
                         List<Listing> mylistings = new List<Listing>();
+                        Int64 totalListingCount = 0;
                         if (type == 1) //active listing
                         {
-                            mylistings = curLoginUser.GetFilteredListings(ActionParameters);
+                            KeyValuePair<Int64, List<Listing>> listingWithCount = curLoginUser.GetFilteredListings(ActionParameters);
+                            
+                            mylistings = listingWithCount.Value;
+                            totalListingCount = listingWithCount.Key;
                             //reset comments long - we dont need them on frontend 
 
                             foreach (Listing listing in mylistings)
@@ -65,17 +69,18 @@ namespace LeadManagement.Includes.ajax
                         else if(type == 2) //offline
                         {
                             mylistings = curLoginUser.GetOfflineListings(ActionParameters);
+                            
                         }
                         else if(type==3) //pocket listings
                         {
                             mylistings = curLoginUser.GetPocketListings();
+                            totalListingCount = mylistings.Count;
                         }
 
                         if (ActionParameters.GetInt("count") > 0)
                             mylistings = mylistings.Take(ActionParameters.GetInt("count")).ToList();
 
-                        result = new ProcessActionResult
-                                     {Status = true, Data = new {listings = mylistings.ToArray()}};
+                        result = new ProcessActionResult { Status = true, Data = new { totalListingCount = totalListingCount, listings = mylistings.ToArray() } };
                         returnValue = LeadManagementHelper.Serialize(result);
                         break;
                     }
@@ -179,8 +184,7 @@ namespace LeadManagement.Includes.ajax
                     
 
                     #endregion
-
-            }
+               }
             if (!Response.IsClientConnected) return;
             //Thread.Sleep((int)TimeSpan.FromSeconds(5).TotalMilliseconds);
             returnValue = returnValue.Trim();

@@ -34,7 +34,7 @@ define(['config'], function (config) {
             idCacheType = CacheTypeEnum.CUSTOMERRESULTS;
         }
 
-        var fetchData = function () {            
+        var fetchData = function () {
             apiRequest("/ajax/leads.aspx", "ViewAll", params, function (data) {
                 if (data.Status) {
                     api.saveSessionData(idCacheType, jQuery.extend(true, {}, data));
@@ -50,7 +50,7 @@ define(['config'], function (config) {
         var signature = api.getSessionDataSignature(idCacheType);
         if (signature) {
             apiRequest("/ajax/leads.aspx", "ValidateSignature", { "IdCacheType": idCacheType, Signature: signature }, function (result) {
-                if (result.Status) {                    
+                if (result.Status) {
                     var sessionData = api.loadSessionData(idCacheType);
                     if (sessionData) {
                         sessionData.Data.leads = sessionData.Data.deSerializedObjectArr;
@@ -82,7 +82,7 @@ define(['config'], function (config) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/leads.aspx", "GetChildContacts", params, callback);
     };
-    
+
     api.deleteLead = function (formData, callback) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/leads.aspx", "DeleteLead", params, callback);
@@ -186,7 +186,7 @@ define(['config'], function (config) {
         var params = $.extend({}, formData);
         var refresh = (typeof params.forcerefresh === "undefined") ? false : params.forcerefresh;
 
-        if (api.getViewCache("contactGroups") && !refresh) {            
+        if (api.getViewCache("contactGroups") && !refresh) {
             callback(api.getViewCache("contactGroups"));
         }
         else {
@@ -238,7 +238,7 @@ define(['config'], function (config) {
         var params = $.extend({}, formData);
         var idCacheType = CacheTypeEnum.CONTACTRESULTS;
 
-        var fetchData = function () {        
+        var fetchData = function () {
             apiRequest("/ajax/contacts.aspx", "ViewAll", params, function (data) {
                 if (data.Status) {
                     api.saveSessionData(idCacheType, jQuery.extend(true, {}, data));
@@ -254,7 +254,7 @@ define(['config'], function (config) {
         var signature = api.getSessionDataSignature(idCacheType);
         if (signature) {
             apiRequest("/ajax/contacts.aspx", "ValidateSignature", { "IdCacheType": idCacheType, Signature: signature }, function (result) {
-                if (result.Status) {                    
+                if (result.Status) {
                     var sessionData = api.loadSessionData(idCacheType);
                     if (sessionData) {
                         sessionData.Data.contacts = sessionData.Data.deSerializedObjectArr;
@@ -318,7 +318,7 @@ define(['config'], function (config) {
 
     //------------------------------LISTINGS details showings and instructions-------------------
 
-    api.getInstructions = function (formData, callback) {        
+    api.getInstructions = function (formData, callback) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/listings.aspx", "GetInstructions", params, callback);
     };
@@ -342,21 +342,29 @@ define(['config'], function (config) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/listings.aspx", "DeleteShowing", params, callback);
     };
-    
+
     //this is not used currently but if we will use it we need to move the logic to utility? not sure about this one...
     api.filteredAgentsToCSV = function (filters) {
         return host + 'ajax/listings.aspx?action=FilteredAgentsToCSV&agentfilter=' + $.param(filters).replace(/&/g, ';');
     };
     api.filteredAgents = function (filters, callback) {
-        var params = { "agentfilter": $.param(filters).replace(/&/g, ';') };        
+        var params = { "agentfilter": $.param(filters).replace(/&/g, ';') };
         apiRequest("/ajax/listings.aspx", "FilteredAgents", params, callback);
     };
     api.getListings = function (formData, callback) {
         var params = $.extend({}, { type: ListingTypeEnum.ACTIVE }, formData);
-        apiRequest("/ajax/listings.aspx", "ViewAll", params, callback);
+        if (api.getViewCache("getListingsRequest")) {
+            console.log("aborting previous request");
+            api.getViewCache("getListingsRequest").abort();
+        }
+        api.setViewCache("getListingsRequest", apiRequest("/ajax/listings.aspx", "ViewAll", params,
+        function _callback(data) {
+            api.setViewCache("getListingsRequest", null);
+            callback(data);
+        }));
     };
     api.getOfflineListings = function (formData, callback) {
-        var params = $.extend({}, { type: ListingTypeEnum.OFFLINE }, formData);        
+        var params = $.extend({}, { type: ListingTypeEnum.OFFLINE }, formData);
         apiRequest("/ajax/listings.aspx", "ViewAll", params, callback);
     };
 
@@ -467,8 +475,16 @@ define(['config'], function (config) {
         apiRequest("/ajax/templates.aspx", "GetEventTemplateAssociations", params, callback);
     };
     api.addEventTemplateAssociation = function (formData, callback) {
-        var params = $.extend({}, formData);        
+        var params = $.extend({}, formData);
         apiRequest("/ajax/templates.aspx", "AddEventTemplateAssociation", params, callback);
+    };
+    api.previewGeneratedTemplate = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/email.aspx", "PreviewGeneratedTemplate", params, callback);
+    };
+    api.generateTemplate = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/email.aspx", "GenerateTemplate", params, callback);
     };
     //-----------------------------------END TEMPLATES-------------------------------------
 
@@ -614,7 +630,7 @@ define(['config'], function (config) {
         if (!cache.UtilityServiceContext) {
             apiRequest("/ajax/user.aspx", "GetUtilityServiceContext", {}, function (response) {
                 if (response.Status) {
-                    cache.UtilityServiceContext = response.Data.utilityServiceSettings;                    
+                    cache.UtilityServiceContext = response.Data.utilityServiceSettings;
                     callback(response.Data.utilityServiceSettings);
                 }
 
@@ -680,7 +696,7 @@ define(['config'], function (config) {
         if (!cache.Agents) {
             apiRequest("/ajax/user.aspx", "ViewAll", {}, function (result) {
                 if (result.Status) {
-                    cache.Agents = result.Data.agents;                    
+                    cache.Agents = result.Data.agents;
                     callback(result.Data.agents);
                 }
             });
@@ -692,7 +708,7 @@ define(['config'], function (config) {
         if (!cache.BrokerAgents) {
             apiRequest("/ajax/user.aspx", "GetBrokerAgents", {}, function (result) {
                 if (result.Status) {
-                    cache.BrokerAgents = result.Data.brokerAgents;                    
+                    cache.BrokerAgents = result.Data.brokerAgents;
                     callback(result.Data.brokerAgents);
                 }
             });
@@ -883,7 +899,7 @@ define(['config'], function (config) {
 
 
 
-   
+
 
     /*api.uploadCSVContact = function (formData, filedata, callback) {
     //for formData - expected parameter is IdContactGroup - must keep the same case as it is not 
@@ -992,7 +1008,7 @@ define(['config'], function (config) {
 
         }
         var end = new Date().getTime();
-        var time = end - start;        
+        var time = end - start;
         return result;
     }
 
@@ -1001,7 +1017,7 @@ define(['config'], function (config) {
         if (spinnerTarget && spinnerEl) {
             spinnerTarget.append(spinnerEl);
         }
-        $.ajax({
+        return $.ajax({
             async: (sync) ? false : true,
             url: host + url,
             type: "POST",
@@ -1014,6 +1030,7 @@ define(['config'], function (config) {
         }).success(function (result) {
             callback(result);
         }).error(function (err, ajaxOptions, thrownError) {
+            console.log(err);
             if (isMobile && err.status == 503) {
                 //unauthorized user - the authentication failed
                 api.loginUser(api.loadData("authData"), function (result) {

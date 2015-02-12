@@ -183,7 +183,6 @@
                         <div class="col-lg-12">
                             <div class="form-group channel">
                                 <label>Custom Filters:</label>
-								
                                 <select class="chzn-select" multiple="multiple" name="customfilters" id="customfilters" data-placeholder="Custom filters">
                                     {{#customfilters}}
                                     <option value="{{Value}}">
