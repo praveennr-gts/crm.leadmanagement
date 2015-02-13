@@ -11,5 +11,6 @@ CKEDITOR.editorConfig = function (config) {
     config.removePlugins = "image, flash, preview, about, save, newpage, print";
     config.extraPlugins = "addmedia"; /* Add additional plugin. */
     config.disableNativeSpellChecker = false;
-    config.fillEmptyBlocks = false;   
+    config.fillEmptyBlocks = false;
+    config.readOnly = false;
 };

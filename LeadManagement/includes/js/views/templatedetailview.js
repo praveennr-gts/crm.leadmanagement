@@ -37,11 +37,14 @@
                     this.$el.html(UIManager.getTemplate({ template: "templatedetail", data: options }));
                     $("#templateDetails").deserializeJSON(result);
                     $("#templateDetails").find(".btn-group .btn input[type='radio']:checked").closest('.btn').addClass("active");
-                    
-                    $("#templateName").html(result.Name);
+
                     api.setViewCache("ckeditor", CKEDITOR.replace("myEditor", {
                         customConfig: '../ckeditor/config_full.js'
                     }));
+                    //for some reason if you call setReadOnly not all objects are set (for example editable...)
+                    CKEDITOR.on('instanceReady', function (ev) {
+                        ev.editor.setReadOnly(result.AllowUpdate == "N");
+                    });
 
                     api.getViewCache("ckeditor").setData(result.Body);
                     return this;
