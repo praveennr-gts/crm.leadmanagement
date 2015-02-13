@@ -1152,7 +1152,7 @@ namespace Gabriels.CRM.LeadManagement
                         case PageAction.AddLeadActivity:
                         status = LeadController.AddLeadActivity(Parameters.GetInt("idlead"),
                                                                 Parameters.GetInt("activitytype"),
-                                                                Parameters.GetString("idagent"),
+                                                                UserType == UserType.Agent? IdUser : Parameters.GetString("idagent"),
                                                                 String.IsNullOrEmpty(Parameters.GetString("comments"))
                                                                     ? ""
                                                                     : Parameters.GetString("comments"),
