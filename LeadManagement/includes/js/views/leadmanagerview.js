@@ -65,7 +65,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
                     { "className": "center", "targets": [2, 5, 6] }
                 ],
                 "rowCallback": function (nRow, aData) {
-                    $('td:eq(0)', nRow).html('<a class="btn-lead-detail" data-id="' + aData.IdLead + '">' + aData.Name + '</a>' + (aData.IsRegistered ? ' <icon class="icon-star"></icon>' : ''));
+                    $('td:eq(0)', nRow).html('<a class="btn-lead-detail" data-id="' + aData.IdLead + '">' + (aData.Name ? aData.Name : "[no name]" ) + '</a>' + (aData.IsRegistered ? ' <icon class="icon-star"></icon>' : ''));
                     $('td:eq(1)', nRow).html(displayPhoneFormatter(aData.Phone));
 
                     var actionContext = { row: [{ idlead: aData.IdLead, idagent: aData.IdAgent, isMobile: false}] };

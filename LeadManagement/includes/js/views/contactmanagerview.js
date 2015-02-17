@@ -400,7 +400,7 @@
             }
 
             $('td:eq(0)', nRow).html('<input type="checkbox"' + checked + ' class="icheck" id="' + aData.IdContact + '"/>');
-            $('td:eq(1)', nRow).html('<a href="javascript:void(0);" data-id="' + aData.IdContact + '" class="btn-contact-detail">' + aData.Name + '</a>');
+            $('td:eq(1)', nRow).html('<a href="javascript:void(0);" data-id="' + aData.IdContact + '" class="btn-contact-detail">' + (aData.Name ? aData.Name : "[no name]") + '</a>');
 
             if (aData.ContactGroupName == "Agent Private Group") {
                 aData.ContactGroupName = (api.getUserType() == "Broker") ? aData.ContactGroupName : aData.ContactGroupName.replace("Agent", api.getUserName() + "'s");

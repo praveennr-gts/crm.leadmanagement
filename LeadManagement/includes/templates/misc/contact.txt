@@ -9,7 +9,7 @@
                     <tbody>
                         <tr>
                             <td><div>Name</div></td>
-                            <td><div>{{Name}}</div></td>
+                            <td><div>{{#displayName}}{{Name}}{{/displayName}}</div></td>
                         </tr>
                         <tr>
                             <td><div>Email</div></td>

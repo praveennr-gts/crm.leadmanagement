@@ -190,7 +190,11 @@
                     }
 
                     result.EmailPreference = (result.IdEmailPreference == -1) ? true : false;
-
+                    result.displayName = function () {
+                        return function (val, render) {
+                            return render(val) ? render(val) : "[no name]";
+                        };
+                    };
                     var contacthtml = UIManager.getTemplate({ path: "misc/", template: "contact", data: result });
                     $("#dataContact").html(contacthtml).find(".tip").tooltip();
                 }

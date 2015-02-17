@@ -456,7 +456,11 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
                         }
 
                         result.EmailPreference = (result.IdEmailPreference == -1) ? true : false;
-
+                        result.displayName = function () {
+                            return function (val, render) {
+                                return render(val) ? render(val) : "[no name]";
+                            };
+                        };
                         var leadhtml = UIManager.getTemplate({ path: "misc/", template: "lead", data: $.extend(result, { enableGTS: config.enableGTS, enableDripCampaign: config.enableDripCampaign }) });
                         $("#dataLead").html(leadhtml).find(".tip").tooltip();
 
