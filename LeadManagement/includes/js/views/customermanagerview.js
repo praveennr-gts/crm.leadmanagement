@@ -124,7 +124,7 @@
                 }
             });
 
-            $("#Agents").on('change.toggleAgents', 'select', function () {
+            $("#agents").on('change.toggleAgents', 'select', function () {
                 oTable.column(4).search(this.value).draw();
             });
 
@@ -266,9 +266,9 @@
                 $.each(agents, function (ind, ele) {
                     r += '<option value="' + ele.Value + '">' + ele.Value + '</option>';
                 });
-                $("#Agents").append(r + '<option value="">All</option></select>');
-                $("#Agents").find("select.chzn-select").select2();
-                $("#Agents").find("select.chzn-select").select2("val", "");
+                $("#agents").append(r + '<option value="">All</option></select>');
+                $("#agents").find("select.chzn-select").select2();
+                $("#agents").find("select.chzn-select").select2("val", "");
             });
         },
 

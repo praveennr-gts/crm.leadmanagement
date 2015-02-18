@@ -243,8 +243,77 @@ namespace Gabriels.CRM.LeadManagement
         {
             throw new NotImplementedException();
         }
+        public virtual List<AgentInfo> GetRegisteredAgents()
+        {
+            throw new NotImplementedException();
+        }
 
-        protected List<AgentInfo> GetDBAgents(string IdAgent = null)
+       
+        public virtual Lead GetLead(int IdLead)
+        {
+            throw new NotImplementedException();
+        }
+        public virtual ProcessActionResult GetLeads(int Mode = 1, string IdLeads = null, string IdAgent=null)
+        {
+            throw new NotImplementedException();
+        }
+        public virtual ProcessActionResult GetContacts(int Mode = 1, string IdContacts = null, string IdAgent = null)
+        {
+            throw new NotImplementedException();
+        }
+        public virtual List<MyPortfolioUser> GetPortfolioUsers()
+        {
+            throw new NotSupportedException();
+        }
+        public virtual LeadRouting GetLeadRouting()
+        {
+            throw new NotImplementedException();
+        }
+
+        public virtual Notification GetLeadRoutingList()
+        {
+            throw new NotImplementedException();
+        }
+
+        
+        
+        #endregion
+
+        #region HelperMethods
+        private Dictionary<string, object>  GetRenderContext()
+        {
+            Dictionary<string, object> renderContext = new Dictionary<string, object>();
+            SqlParameter[] parameters = new SqlParameter[]
+                                           {
+                                               new SqlParameter("@AuthenticationToken", this.Token)
+                                           };
+
+            try
+            {
+                DataSet result = DbHelperSQL.RunProcedure("usp_Utility_GetAgentByAuthenticationToken", parameters, "record");
+
+
+                if (result != null)
+                {
+                    renderContext = (result.Tables[0].Rows[0].Table.Columns.Cast<DataColumn>().ToDictionary<DataColumn, string, object>(Column => Column.ColumnName, Column => result.Tables[0].Rows[0][Column.ColumnName]));
+                }
+
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(
+                    new CRMException(String.Format("CRM Get render context for logged in user {0} Error ", IdUser), ex));
+
+            }
+            return renderContext;
+
+
+        }
+
+        #endregion
+
+        #region Methods
+        protected List<AgentInfo> GetDBAgents(string IdAgent = null, bool SetToken = false)
         {
             //TODO: use the procedure not endeca..
             //usp_CRM_GetAgents
@@ -264,7 +333,7 @@ namespace Gabriels.CRM.LeadManagement
                 DataSet agentslist = DbHelperSQL.RunProcedure("usp_CRM_GetAgents", parameters, "agents");
                 if (agentslist != null)
                 {
-                    agents.AddRange(from DataRow record in agentslist.Tables[0].Rows select new AgentInfo(record));
+                    agents.AddRange(from DataRow record in agentslist.Tables[0].Rows select new AgentInfo(record, SetToken));
                 }
 
             }
@@ -279,9 +348,9 @@ namespace Gabriels.CRM.LeadManagement
         }
 
 
-        protected   List<AgentInfo> GetAgentsByBrokerEndecaId(string BrokerEndecaId)
+        protected List<AgentInfo> GetAgentsByBrokerEndecaId(string BrokerEndecaId)
         {
-           
+
             List<AgentInfo> agents = new List<AgentInfo>();
             if (this.Exists())
             {
@@ -352,67 +421,6 @@ namespace Gabriels.CRM.LeadManagement
                 EndecaUtility.GetWebsiteFilters(Website.IdWebsite, IdAccount, IdAccountGroup);
             return filters;
         }
-
-        public virtual Lead GetLead(int IdLead)
-        {
-            throw new NotImplementedException();
-        }
-        public virtual ProcessActionResult GetLeads(int Mode = 1, string IdLeads = null)
-        {
-            throw new NotImplementedException();
-        }
-
-        public virtual List<MyPortfolioUser> GetPortfolioUsers()
-        {
-            throw new NotSupportedException();
-        }
-        public virtual LeadRouting GetLeadRouting()
-        {
-            throw new NotImplementedException();
-        }
-
-        public virtual Notification GetLeadRoutingList()
-        {
-            throw new NotImplementedException();
-        }
-
-        
-        #endregion
-
-        #region HelperMethods
-        private Dictionary<string, object>  GetRenderContext()
-        {
-            Dictionary<string, object> renderContext = new Dictionary<string, object>();
-            SqlParameter[] parameters = new SqlParameter[]
-                                           {
-                                               new SqlParameter("@AuthenticationToken", this.Token)
-                                           };
-
-            try
-            {
-                DataSet result = DbHelperSQL.RunProcedure("usp_Utility_GetAgentByAuthenticationToken", parameters, "record");
-
-
-                if (result != null)
-                {
-                    renderContext = (result.Tables[0].Rows[0].Table.Columns.Cast<DataColumn>().ToDictionary<DataColumn, string, object>(Column => Column.ColumnName, Column => result.Tables[0].Rows[0][Column.ColumnName]));
-                }
-
-            }
-            catch (Exception ex)
-            {
-                ExceptionLogger.LogException(
-                    new CRMException(String.Format("CRM Get render context for logged in user {0} Error ", IdUser), ex));
-
-            }
-            return renderContext;
-
-
-        }
-
-        #endregion
-
-        #region Methods
 
         public List<KeyValuePair<string, string>> GetConfigurationServiceUrls()
         {
@@ -508,6 +516,7 @@ namespace Gabriels.CRM.LeadManagement
         {
             return FileController.GetProtectedFiles(this.Token , IdSource, IdFileType);
         }
+
         public List<CSVAgentInfo> GetFitleredAgents(string Filters)
         {
             return ListingController.GetFitleredAgents(Website, Filters);
@@ -644,10 +653,7 @@ namespace Gabriels.CRM.LeadManagement
         {
             return CampaignController.GetDripMarketingWorkflows(IdAccount, IdAccountGroup);
         }
-        public ProcessActionResult GetContacts(int Mode = 1, string IdContacts = null)
-        {
-            return ContactController.GetContacts(this.UserType, this.IdUser, this.IdAccount, this.IdAccountGroup, Mode, IdContacts);
-        }
+        
 
         public List<EventTemplateAssociation> GetEventTemplateAssociations()
         {

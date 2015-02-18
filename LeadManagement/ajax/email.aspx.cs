@@ -174,14 +174,26 @@ namespace LeadManagement.Includes.ajax
 
 
                         }
-                           
-                            PushDripCampaignQueue(
+                    string auth_token = curLoginUser.Token;
+
+                    if (String.IsNullOrEmpty(ActionParameters.GetString("idcontacts")) && 
+                        !String.IsNullOrEmpty(ActionParameters.GetString("idagent")) &&
+                        curLoginUser.UserType == UserType.Broker )
+                    {
+                        AgentInfo agentSelected =
+                            curLoginUser.GetRegisteredAgents().FirstOrDefault(A => A.AgentId == ActionParameters.GetString("idagent"));
+                        if(agentSelected != null)
+                        {
+                            auth_token = agentSelected.Token; 
+                        }
+                    }
+                    PushDripCampaignQueue(
                                 ActionParameters.GetString("idcontacts"),
                                 ActionParameters.GetString("idstatusgroups"),
                                 ActionParameters.GetString("idgroups"),
                                 ActionParameters.GetString("idtaggroups"),
                                 ActionParameters.GetString("idleadtypegroups"),
-                                curLoginUser.Token,
+                                auth_token,
                                 campaignId,
                                 activityComments,
                                 body,
@@ -417,45 +429,44 @@ namespace LeadManagement.Includes.ajax
             //TODO: pass childContactsOnly parameter to where??? not sure if I know what to do here....
 
             List<Recipient> recipients = new List<Recipient>();
-            ProcessActionResult contactResults = curLoginUser.GetContacts();
+            string idAgent = ActionParameters.GetString("idagent");
+
+            ProcessActionResult contactResults = !String.IsNullOrEmpty(ActionParameters.GetString("idcontacts")) ? curLoginUser.GetContacts() : curLoginUser.GetContacts(IdAgent:idAgent);
             List<BaseContact> contacts = ((List<BaseContact>)contactResults.Data).Where(C => C.IdEmailPreference == 1).ToList();
             List<string> arrGroupIds;
 
+            
             if (!String.IsNullOrEmpty(ActionParameters.GetString("idcontacts")))
             {
-                List<string> arrContactIds = ActionParameters.GetString("idcontacts").Split(',').ToList<string>();
 
+                List<string> arrContactIds = ActionParameters.GetString("idcontacts").Split(',').ToList<string>();
                 recipients =
                    contacts.Where(C => arrContactIds.Contains(C.IdContact.ToString())).ToList().Select(
-                       L => new Recipient { Name = L.Name, Id = L.IdContact, Email = L.Email }).ToList();
+                       L => new Recipient { Name = L.Name, Id = L.IdContact, Email = L.Email}).ToList();
             }
-
+            
             if (!String.IsNullOrEmpty(ActionParameters.GetString("idgroups")))
             {
                 arrGroupIds = ActionParameters.GetString("idgroups").Split(',').ToList<string>();
-
                 recipients =
-                    contacts.Where(C => arrGroupIds.Contains(C.IdContactGroup.ToString())).ToList().Select(
-                        L => new Recipient { Name = L.Name, Id = L.IdContact, Email = L.Email }).ToList();
+                    contacts.Where(C => arrGroupIds.Contains(C.IdContactGroup.ToString()) ).ToList().Select(
+                        L => new Recipient { Name = L.Name, Id = L.IdContact, Email = L.Email}).ToList();
             }
             if (!String.IsNullOrEmpty(ActionParameters.GetString("idtaggroups")))
             {
                 arrGroupIds = ActionParameters.GetString("idtaggroups").Split(',').ToList<string>();
-                for(int i=0; i< arrGroupIds.Count; i++)
+                foreach (string t in arrGroupIds)
                 {
-
-                    recipients.AddRange(contacts.Where(C => C.Tag.Split(',').ToList().IndexOf(arrGroupIds[i]) >= 0).
-                       Select(L => new Recipient { Name = L.Name, Id = L.IdContact, Email = L.Email }).ToList());
+                    recipients.AddRange(contacts.Where(C => C.Tag.Split(',').ToList().IndexOf(t) >= 0).
+                                            Select(L => new Recipient { Name = L.Name, Id = L.IdContact, Email = L.Email }).ToList());
                 }
-                
-                
             }
 
             List<Lead> leads = new List<Lead>();
             if (!String.IsNullOrEmpty(ActionParameters.GetString("idstatusgroups")) ||
                 !String.IsNullOrEmpty(ActionParameters.GetString("idleadtypegroups")))
             {
-                leads = ((List<Lead>)curLoginUser.GetLeads(0).Data).Where(L => L.IdEmailPreference == 1).ToList(); //return all leads whose IdEmailPreference is 1..
+                leads = ((List<Lead>)curLoginUser.GetLeads(0, IdAgent:idAgent).Data).Where(L => L.IdEmailPreference == 1).ToList(); //return all leads whose IdEmailPreference is 1..
             }
 
             if (!String.IsNullOrEmpty(ActionParameters.GetString("idstatusgroups")))
@@ -471,8 +482,8 @@ namespace LeadManagement.Includes.ajax
                 recipients.AddRange(leads.Where(C => arrGroupIds.Contains(C.LeadType.ToString())).
                     Select(L => new Recipient { Name = L.Name, Id = L.IdContact, Email = L.Email }).ToList());
             }
-
             recipients = recipients.GroupBy(p => p.Id).Select(g => g.First()).ToList();
+
             return recipients;
         }
         private void PushDripCampaignQueue( string IdContacts,
@@ -552,6 +563,7 @@ namespace LeadManagement.Includes.ajax
         public String Email { get; set; }
         public String Name { get; set; }
         public int Id { get; set; }
+        public string IdAgent { get; set; }
     }
    
 } 

@@ -40,14 +40,14 @@ namespace Gabriels.CRM.LeadManagement
             }
             return contacts;
         }
-        public static ProcessActionResult GetContacts(UserType UserType, string IdUser, int IdAccount, int IdAccountGroup, int Mode = 1, string IdContacts = null)
+        public static ProcessActionResult GetContacts(string IdAgent, int IdAccount, int IdAccountGroup, int Mode = 1, string IdContacts = null)
         {
 
             List<BaseContact> contacts = new List<BaseContact>();
             string signature = null;
             SqlParameter[] parameters = new SqlParameter[]
                                             {
-                                                new SqlParameter("@IdAgent", (UserType==UserType.Agent)? IdUser:null),
+                                                new SqlParameter("@IdAgent", String.IsNullOrEmpty(IdAgent)?null:IdAgent),
                                                 new SqlParameter("@IdAccountGroup", IdAccountGroup),
                                                 new SqlParameter("@IdAccount", IdAccount),
                                                 new SqlParameter("@Mode", Mode),
@@ -67,7 +67,7 @@ namespace Gabriels.CRM.LeadManagement
             catch (Exception ex)
             {
                 ExceptionLogger.LogException(
-                    new CRMException(String.Format("CRM Agent Retrieving contacts for {0} Error ", IdUser), ex));
+                    new CRMException(String.Format("CRM Agent Retrieving contacts for {0} Error ", String.IsNullOrEmpty(IdAgent) ? IdAccount.ToString() : IdAgent), ex));
 
             }
             return new ProcessActionResult { Data = contacts, Status = false, Message = "", Signature = signature };

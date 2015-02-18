@@ -262,7 +262,7 @@ define(["uimanager", "api", "config", "backbone"], function (UIManager, api, con
                 for (var i = 0; i < agents.length; i++) {
                     data.push({ id: agents[i].Key, text: agents[i].Value });
                 }
-                $("#Agents > input").select2({ data: data });
+                $("#agents > input").select2({ data: data });
 
             });
         },

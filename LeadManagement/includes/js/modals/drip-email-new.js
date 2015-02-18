@@ -63,6 +63,7 @@
                         wizardContext.contacts = result.Data.contacts;
                         wizardContext.groups = result.Data.groups;
                         wizardContext.statusgroups = result.Data.statusgroups;
+                        wizardContext.agents = result.Data.agents;
                         wizardContext.taggroups = result.Data.taggroups;
                         wizardContext.leadtypegroups = result.Data.leadtypegroups;
                         wizardContext.templates = result.Data.templates;
@@ -131,6 +132,7 @@
 
             wizardContext = $.extend({}, wizardDefaults, wizardContext);
             wizardModal.contacts = wizardContext.contacts;
+            wizardModal.agents = wizardContext.agents;
             wizardModal.groups = wizardContext.groups;
             wizardModal.statusgroups = wizardContext.statusgroups;
             wizardModal.taggroups = wizardContext.taggroups;
@@ -244,6 +246,7 @@
                     }
                 });
             };
+            wizardModal.el.find("#agents").hide();
 
             if (wizardContext.recipient) wizardModal.preselectContact();
 
@@ -262,6 +265,18 @@
                     recipientType = $(this).find("input[type='radio']").val();
                     card.el.find('.recipient').hide();
                     card.el.find('div[id="' + recipientType + '"]').show();
+                    console.log(recipientType);
+                    if (recipientType == "group") {
+                        if (wizardModal.agents) {
+                            card.el.find("#agents").show();
+                        }
+                    } else {
+                        card.el.find("select[name=idagent]").val("");
+                        $.uniform.update();
+                        card.el.find("#agents").hide();
+                    }
+
+
                 };
 
                 card.el.find("#childContacts .icheck").on("ifChanged", function () {
@@ -460,7 +475,7 @@
                 objTemplate.val(wizardContext.template || 0);
                 objTemplate.uniform.update();
                 objTemplate.trigger("change");
-                
+
                 card.el.find("#preview").click(function () {
                     var data = wizardModal.getWizardFormData();
                     var previewWindow = window.open('', 'Previwer', "width=800, height=900, scrollbars=yes");
@@ -573,6 +588,7 @@
                     "idgroups": selectedGroupIds.join(","),
                     "idtaggroups": selectedTagIds.join(","),
                     "idleadtypegroups": selectedLeadTypesIds.join(","),
+                    "idagent": wizardModal.el.find("select[name=idagent]").val(),
                     "childContactsOnly": wizardDefaults.childContactsOnly
                 }, function (response) {
                     //other controls on the wizard ui
@@ -688,15 +704,18 @@
                     idstatusgroups: (wizardContext.recipientType == 'statusgroup') ? wizardContext.recipient || "" : "",
                     idtaggroups: (wizardContext.recipientType == 'idtaggroups') ? wizardContext.recipient || "" : "",
                     idleadtypegroups: (wizardContext.recipientType == 'idleadtypegroups') ? wizardContext.recipient || "" : "",
-                    idtemplate: wizardContext.template || 0
+                    idtemplate: wizardContext.template || 0,
+                    idagent: ""
                 });
 
                 $.uniform.update();
-                $("select[name='idtemplate']").trigger("change");
-                myEditor.setData(wizardContext.body || "");
-
-                if (wizardContext.recipient) wizardModal.preselectContact();
                 
+                $("select[name='idtemplate']").trigger("change");
+                //$("select[name='idagent']").trigger("change");
+
+                myEditor.setData(wizardContext.body || "");
+                if (wizardContext.recipient) wizardModal.preselectContact();
+
             });
 
             return wizardModal;

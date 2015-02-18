@@ -37,9 +37,14 @@ namespace Gabriels.CRM.LeadManagement
 
         #region Overrides
 
-        public override ProcessActionResult GetLeads(int Mode = 1, string IdLeads = null)
+        public override ProcessActionResult GetLeads(int Mode = 1, string IdLeads = null, string IdAgent = null)
         {
             return LeadController.GetLeads(this.IdUser, this.IdAccount, this.IdAccountGroup, Mode, IdLeads);
+        }
+
+        public override ProcessActionResult GetContacts(int Mode = 1, string IdContacts = null, string IdAgent = null)
+        {
+            return ContactController.GetContacts(this.IdUser, this.IdAccount, this.IdAccountGroup, Mode, IdContacts);
         }
 
         public override List<MyPortfolioUser> GetPortfolioUsers()
@@ -66,6 +71,12 @@ namespace Gabriels.CRM.LeadManagement
             //return GetAgentsByBrokerEndecaId(String.Format("{0}-b-{1}", this.Website.IdWebsite, IdAccount)); 
             return GetDBAgents();
         }
+
+        public override List<AgentInfo> GetRegisteredAgents()
+        {
+            return GetDBAgents(this.IdUser);
+        }
+
         public override Lead GetLead(int IdLead)
         {
             Lead lead = LeadController.GetLead(IdLead, this.Token );

@@ -91,6 +91,10 @@ namespace LeadManagement.Includes.ajax
                             //List<Lead> myleads = curLoginUser.GetLeads(0, ActionParameters.GetString("idleads"));
                             //var leads = myleads.Select(L => new {Name=L.Name,IdLead=L.IdLead}).ToArray();
                             ProcessActionResult contactsResult = curLoginUser.GetContacts();
+                            if(curLoginUser.UserType==UserType.Broker)
+                            {
+
+                            }
                             List<BaseContact> mycontacts = (List<BaseContact>)contactsResult.Data;
 
                             string strAllTags = String.Join(",", mycontacts.Select(O => O.Tag).ToArray());
@@ -110,6 +114,7 @@ namespace LeadManagement.Includes.ajax
                             //gets the enum values for lead type
                             List<KeyValuePair<string, int>> leadType = curLoginUser.GetLeadType();
                             var lt = leadType.Select(L => new {IdLeadType = L.Value, Name = L.Key});
+
                             actionResult = new ProcessActionResult
                             {
                                 Status = true,
@@ -122,7 +127,10 @@ namespace LeadManagement.Includes.ajax
                                         statusgroups = statusgroup,
                                         templates = temps.ToArray(),
                                         taggroups = allTags.Select(T=> new {IdTag=T, Name=T}).ToArray(),
-                                        leadtypegroups = lt
+                                        leadtypegroups = lt,
+                                        agents = (curLoginUser.UserType == UserType.Broker)
+                                                                   ? curLoginUser.GetRegisteredAgents().Where(A => !String.IsNullOrEmpty(A.Token)).Select(A => new { AgentId = A.AgentId, AgentName = A.AgentName }).ToArray()
+                                                                   : null
                                     }
                             };
                         }

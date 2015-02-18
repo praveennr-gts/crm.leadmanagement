@@ -93,7 +93,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
             $("#leadStatus").append(this.loadSelect()).find(".title").hide();
 
             if (options.UserDetail.UserType !== "Agent") {
-                $("#myLeads .table-header").append('<div id="Agents" class="clearfix"><label>Agent:</label><input type="hidden"/></div>');
+                $("#myLeads .table-header").append('<div id="agents" class="clearfix"><label>Agent:</label><input type="hidden"/></div>');
                 this.loadAgentSelect();
             }
 
@@ -150,7 +150,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
                 }
             });
 
-            $("#Agents").on('change', 'input', function (e) {
+            $("#agents").on('change', 'input', function (e) {
                 var agent = $(this).select2("data").text;
                 if (e.val !== 0) oTable.column(4).search(agent).draw();
                 else oTable.column(4).search("").draw();
@@ -180,7 +180,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
                     });
                     history.pushState('', document.title, window.location.pathname);
                 }
-                if ($("#Agents").find("input").select2("val") !== 0) $("#Agents").find("input").select2("val", 0);
+                if ($("#agents").find("input").select2("val") !== 0) $("#agents").find("input").select2("val", 0);
                 if ($("#contactTags").find("input").select2("val") !== 0) $("#contactTags").find("input").select2("val", 0);
                 if ($("#leadType").find("select").val() !== "") {
                     $("#leadType").find("select").val("");
@@ -642,7 +642,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
                 for (var i = 0; i < agents.length; i++) {
                     data.push({ id: i, text: agents[i].Value });
                 }
-                $("#myLeads .table-header").find("#Agents > input").select2({ data: data });
+                $("#myLeads .table-header").find("#agents > input").select2({ data: data });
 
             });
         },

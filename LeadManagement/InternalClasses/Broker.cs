@@ -40,9 +40,24 @@ namespace Gabriels.CRM.LeadManagement
 
         #region Overrides
 
-        public override ProcessActionResult GetLeads(int Mode, string IdLeads)
+        public override ProcessActionResult GetLeads(int Mode, string IdLeads, string IdAgent)
         {
-            return LeadController.GetLeads(null, this.IdAccount, this.IdAccountGroup, Mode, IdLeads);
+            if(string.IsNullOrEmpty(IdAgent))
+            {
+                //getting all broker leads
+                return LeadController.GetLeads(null, this.IdAccount, this.IdAccountGroup, Mode, IdLeads);
+            }
+            else
+            {
+                //returning selected agent's leads
+                return LeadController.GetLeads(IdAgent, this.IdAccount, this.IdAccountGroup, Mode, IdLeads);
+            }
+            
+        }
+
+        public override ProcessActionResult GetContacts(int Mode = 1, string IdContacts = null, string IdAgent = null)
+        {
+            return ContactController.GetContacts(IdAgent, this.IdAccount, this.IdAccountGroup, Mode, IdContacts);
         }
 
         public override List<MyPortfolioUser> GetPortfolioUsers()
@@ -78,12 +93,20 @@ namespace Gabriels.CRM.LeadManagement
             return GetDBAgents();
             //return GetAgentsByBrokerEndecaId(this.LoginUserEndecaId);
         }
+
         protected override List<AgentInfo> GetBrokerAgents()
         {
             return GetDBAgents();
             //return GetAgentsByBrokerEndecaId(this.LoginUserEndecaId);
         }
+        public override List<AgentInfo> GetRegisteredAgents()
+        {
+            return GetDBAgents(null, true);
+            //return GetAgentsByBrokerEndecaId(this.LoginUserEndecaId);
+        }
 
+
+       
         #endregion
     }
 

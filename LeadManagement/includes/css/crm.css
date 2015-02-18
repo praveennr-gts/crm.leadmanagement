@@ -670,11 +670,11 @@
 }
 
 /* line 450, ../sass/crm.scss */
-#Agents {
+#agents {
   min-width: 238px;
 }
 /* line 452, ../sass/crm.scss */
-#Agents > div {
+#agents > div {
   width: 180px !important;
 }
 

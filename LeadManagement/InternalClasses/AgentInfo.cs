@@ -14,10 +14,12 @@ namespace Gabriels.CRM.LeadManagement
         public string AgentName { get; set; }
         public string AgentId { get; set; }
         public string Email { get; set; }
+        public string Token { get; set; }
+
         public AgentInfo()
         {
         }
-        public AgentInfo(DataRow Record)
+        public AgentInfo(DataRow Record, bool SetToken = false)
         {
                 AgentName = (Record.Table.Columns.Contains("AgentNameFirst")) ? Convert.ToString(Record["AgentNameFirst"]) : "";
                 AgentName +=  (Record.Table.Columns.Contains("AgentNameLast")) ? " " + Convert.ToString(Record["AgentNameLast"]) : "";
@@ -25,6 +27,12 @@ namespace Gabriels.CRM.LeadManagement
 
                 AgentId = (Record.Table.Columns.Contains("IdAgent")) ? Convert.ToString(Record["IdAgent"]) : "";
                 Email = (Record.Table.Columns.Contains("AgentEmail")) ? Convert.ToString(Record["AgentEmail"]) : "";
+                Token = "";
+                if (SetToken)
+                {
+                    Token = (Record.Table.Columns.Contains("AuthenticationToken")) ? Convert.ToString(Record["AuthenticationToken"]) : "";
+                }
+            
         }
     }
 

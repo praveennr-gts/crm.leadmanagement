@@ -33,12 +33,14 @@ namespace Gabriels.CRM.LeadManagement
         Dictionary<string, object> RenderContext { get; }
         List<AgentInfo> Agents { get; }
         List<AgentInfo> BrokerAgents { get; }
+
+        List<AgentInfo> GetRegisteredAgents();
         List<CSVAgentInfo> GetFitleredAgents(string Filters);
         List<MyPortfolioUser> GetPortfolioUsers();
-        
-        ProcessActionResult GetLeads(int Mode = 1, string IdLeads = null);
-        ProcessActionResult GetContacts(int Mode = 1, string IdContacts = null);
 
+        ProcessActionResult GetLeads(int Mode = 1, string IdLeads = null, string IdAgent = null);
+        ProcessActionResult GetContacts(int Mode = 1, string IdContacts = null, string IdAgent = null);
+        
         List<EventTemplateAssociation> GetEventTemplateAssociations();
         List<Dictionary<string, object>> GetContactsContext(string IdContacts, bool IncludeChildrenContactsOnly = false);
         Contact GetContact(int IdContact);
