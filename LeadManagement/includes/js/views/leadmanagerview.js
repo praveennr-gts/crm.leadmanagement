@@ -65,7 +65,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
                     { "className": "center", "targets": [2, 5, 6] }
                 ],
                 "rowCallback": function (nRow, aData) {
-                    $('td:eq(0)', nRow).html('<a class="btn-lead-detail" data-id="' + aData.IdLead + '">' + (aData.Name ? aData.Name : "[no name]" ) + '</a>' + (aData.IsRegistered ? ' <icon class="icon-star"></icon>' : ''));
+                    $('td:eq(0)', nRow).html('<a class="btn-lead-detail" data-id="' + aData.IdLead + '">' + (aData.Name ? aData.Name : "[no name]") + '</a>' + (aData.IsRegistered ? ' <icon class="icon-star"></icon>' : ''));
                     $('td:eq(1)', nRow).html(displayPhoneFormatter(aData.Phone));
 
                     var actionContext = { row: [{ idlead: aData.IdLead, idagent: aData.IdAgent, isMobile: false}] };
@@ -284,7 +284,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
                 });
 
             if (!modal.loaded) {
-
+                modal.find(".btn-convert-all").hide();
                 modal.find(".btn-import").on("click", function () {
                     api.getUtilityServiceContext({}, function (result) {
                         var url = result.ServiceUrl + "/crawl?city=" + modal.find("input[name='city']").val();
@@ -299,23 +299,14 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
                             imported = result; // use local variable instead of api.setViewCache, so that the variable still exists after the view is changed.
                             var html = Mustache.render($("#tpl_imported").html(), { "Imported": result });
                             modal.find("#importedLeads").html(html).find(".tip").tooltip();
+                            modal.find(".btn-convert-all").find('.icon-spinner').hide();
+                            modal.find(".btn-convert-all").show();
                         });
                     });
 
                 });
 
-                modal.on("click", ".btn_lookupSource", function () {
-                    window.open($(this).data("href"), "_blank");
-                    $(this).tooltip("destroy");
-                });
-
-                modal.on("click", ".btn_lookupLead, .btn-lead-detail", function (e) {
-                    navigateToDetail(e);
-                    $(this).tooltip("destroy");
-                });
-
-                modal.on("click", ".btn_convertToLead", function (e) {
-                    var ele = $(this);
+                var handler = function (ele, callback) {
                     var index = parseInt(ele.closest("tr").data("index"));
                     var lead = imported[index];
                     var url = service.ServiceUrl + "/importlead?name=" + lead.name + "&office=" + lead.office + "&url=" + encodeURIComponent(lead.url);
@@ -333,8 +324,48 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
                         } else {
                             ele.parent().html("Error!");
                         }
-
+                        callback(result);
                     });
+                };
+                modal.find(".btn-convert-all").on("click", function (e) {
+                    
+                    var btn = $(this);
+                    btn.find(".icon-spinner").show();
+                    btn.find("span").html("Converting");
+                    btn.prop("disabled", true);
+
+                    var allConvertToLead = modal.find(".btn_convertToLead");
+                    var needtoconvertlength = 0;
+                    var convertedlength = 0;
+                    $.each(allConvertToLead, function (ind, btnConvertToLead) {
+                        if ($(btnConvertToLead).closest("td").find(".btn_lookupLead").length == 0) {
+                            needtoconvertlength++;
+                            handler($(btnConvertToLead), function (result) {
+                                convertedlength++;
+                                if (convertedlength == needtoconvertlength) {
+                                    btn.find(".icon-spinner").hide();
+                                    btn.find("span").html("Convert All");
+                                    btn.prop("disabled", false);
+                                }
+                            });
+                        }
+                    });
+
+                });
+
+                modal.on("click", ".btn_lookupSource", function () {
+                    window.open($(this).data("href"), "_blank");
+                    $(this).tooltip("destroy");
+                });
+
+                modal.on("click", ".btn_lookupLead, .btn-lead-detail", function (e) {
+                    navigateToDetail(e);
+                    $(this).tooltip("destroy");
+                });
+
+                modal.on("click", ".btn_convertToLead", function (e) {
+                    var ele = $(this);
+                    handler(ele);
                 });
             }
             modal.modal("show");
@@ -427,9 +458,9 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
 
                         $(document).on('click', ".remove", function () {
                             $(this).removeClass("remove").addClass("add").find("i").removeClass("icon-remove-sign").addClass("icon-circle-arrow-right").end().parent(".tag").appendTo(".source").hide();
-                            if ($(".routing > span").length == 0){
+                            if ($(".routing > span").length == 0) {
                                 $(".routing").append('<p class="js-no-agents">no agents</p>');
-                                if ($(".iButton-icons").attr("value") != "false" ) {
+                                if ($(".iButton-icons").attr("value") != "false") {
                                     $(".modal[data-title='Lead Routing']").find(".btn-submit").prop("disabled", true);
                                 }
                             }
@@ -719,11 +750,11 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
                             function (formData, modalComplete) {
                                 api.reassignLead(idlead, formData, function (result) {
                                     modalComplete(result);
-                                    if(result.Status) {
+                                    if (result.Status) {
                                         var aData = result.Data.lead;
                                         myTable.row(nRow).data(aData).draw();
                                     }
-                                    
+
                                 });
                             }).modal("show");
                     });
@@ -753,7 +784,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
                         if (data) {
                             showChildContacts = data.length > 0 && activitytype != ActivityTypeEnum.ADDNOTE && config.enableGTS;
                         }
-                        
+
                         context = $.extend(context, { childContacts: data, showChildContacts: showChildContacts });
                         modal = UIManager.loadModal(
                             'modal-activity',
@@ -762,11 +793,11 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
                             function (formData, modalComplete) {
                                 api.addLeadActivity(idlead, idagent, formData, function (result) {
                                     modalComplete(result);
-                                    if(result.Status) {
+                                    if (result.Status) {
                                         var aData = result.Data.lead;
-                                        myTable.row(nRow).data(aData).draw();  
+                                        myTable.row(nRow).data(aData).draw();
                                     }
-                                    
+
                                 });
                             }, true).modal("show");
                     }

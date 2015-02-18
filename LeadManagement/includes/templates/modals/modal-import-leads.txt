@@ -29,6 +29,7 @@
                 </form>
             </div>
             <div class="modal-footer">
+                <button class="btn btn-green btn-convert-all" style="float:left;"><i class='icon-spinner icon-spin' style="margin-right:5px;"></i><span>Convert All</span></button>
                 <button class="btn btn-blue btn-submit">Close</button>
             </div>
         </div>

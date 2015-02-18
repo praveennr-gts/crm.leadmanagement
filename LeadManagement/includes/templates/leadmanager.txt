@@ -172,8 +172,9 @@
 			            </td>
 			         </tr>
 			     {{/Imported}}
+				 
 			     </tbody>
-	    </table>
+	    </table>		
     </div>
 </script>
 <%={{ }}=%>
