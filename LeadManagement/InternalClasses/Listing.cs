@@ -146,6 +146,60 @@ namespace Gabriels.CRM.LeadManagement
             set { }
         }
 
+        public string OpenHouseDate
+        {
+            get
+            {
+                double date1 = ((!_EneListing.ContainsKey("OpenHouse1Date")) ? 0 : Convert.ToDouble(_EneListing["OpenHouse1Date"]));
+                return GetOpenHouseDateTime(date1, "");
+            }
+        }
+        public string OpenHouseDate2
+        {
+            get
+            {
+                double date2 = ((!_EneListing.ContainsKey("OpenHouse2Date")) ? 0 : Convert.ToDouble(_EneListing["OpenHouse2Date"]));
+                return GetOpenHouseDateTime(date2, "");
+            }
+        }
+
+        public string OpenHouseDate3
+        {
+            get
+            {
+                double date3 = ((!_EneListing.ContainsKey("OpenHouse3Date")) ? 0 : Convert.ToDouble(_EneListing["OpenHouse3Date"]));
+                return GetOpenHouseDateTime(date3, "");
+            }
+        }
+        public string OpenHouseTime
+        {
+            get
+            {
+                return ((!_EneListing.ContainsKey("OpenHouse1Time"))
+                            ? ""
+                            : Convert.ToString(_EneListing["OpenHouse1Time"]));
+            }
+        }
+        public string OpenHouseTime2
+        {
+            get
+            {
+                return ((!_EneListing.ContainsKey("OpenHouse2Time"))
+                            ? ""
+                            : Convert.ToString(_EneListing["OpenHouse2Time"]));
+            }
+        }
+
+        public string OpenHouseTime3
+        {
+            get
+            {
+                return ((!_EneListing.ContainsKey("OpenHouse3Time"))
+                            ? ""
+                            : Convert.ToString(_EneListing["OpenHouse3Time"]));
+            }
+        }
+
         public string[] OpenHouse
         {
             get
