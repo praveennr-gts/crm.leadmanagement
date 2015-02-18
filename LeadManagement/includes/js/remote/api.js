@@ -199,6 +199,7 @@ define(['config'], function (config) {
             });
         }
     };
+
     api.moveContactGroup = function (formData, callback) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/contacts.aspx", "MoveContactGroup", params, callback);

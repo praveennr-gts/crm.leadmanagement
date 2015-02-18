@@ -44,6 +44,16 @@
                         <td><div>{{Location}}</div></td>
                     </tr>
                     {{/enableGTS}}
+					{{^enableGTS}}
+                    <tr>
+                        <td class="blue"><div>Contact Group</div></td>
+                        <td><div>{{ContactGroupName}}</div></td> 
+                    </tr>
+                    <tr>                        
+                        <td class="blue"><div class="bold">Tags</div></td>
+                        <td><div>{{Tag}}</div></td>
+                    </tr>
+                    {{/enableGTS}}
 
                     <tr>
                         <td class="blue"><div>Agent Assigned</div></td>
@@ -79,7 +89,14 @@
                         <td><div>{{Location}}</div></td>
                     </tr>
     				{{/enableGTS}}
-
+                    {{^enableGTS}}
+					 <tr>
+                        <td class="blue"><div>Contact Group</div></td>
+                        <td><div>{{ContactGroupName}}</div></td>                         
+                        <td class="blue"><div class="bold">Tags</div></td>
+                        <td><div>{{Tag}}</div></td>
+                    </tr>
+                    {{/enableGTS}}
                     <tr>
                         <td class="blue"><div>Agent Assigned</div></td>
                         <td><div>{{#AgentName}}{{AgentName}}{{/AgentName}}{{^AgentName}}[unassigned]{{/AgentName}}</div></td>                     
