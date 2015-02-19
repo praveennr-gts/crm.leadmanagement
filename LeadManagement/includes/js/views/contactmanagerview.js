@@ -430,87 +430,62 @@
 
             api.getContactGroups({}, function (data) {
                 api.getUtilityServiceContext({}, function (response) {
-                    var modal = UIManager.loadModal('modal-upload-contacts',
-                    { "contactgroup": data, ServiceUrl: response.ServiceUrl },
-                    { IdContactGroup: 0, filename: "", IdFileType: FileTypeEnum.CSV, Token: response.Token   },
-                    function (formData, modalComplete) {
-                        modal.find("form")[0].submit();
-                        modal.find(".modal-footer").append('<i class="icon-spinner icon-spin"></i>');
-                        /*var filedata = new FormData();
-                        var files = $('input[type=file]')[0].files;
-                        $.each(files, function (key, value) {
-                        filedata.append(key, value);
-                        });
+                    api.getAgents(function (agents) {
+                        var modal = UIManager.loadModal('modal-upload-contacts',
+                        { "contactgroup": data, ServiceUrl: response.ServiceUrl, agents: agents },
+                        { IdContactGroup: 0, filename: "", IdFileType: FileTypeEnum.CSV, Token: response.Token },
+                        function (formData, modalComplete) {
+                            modal.find("form")[0].submit();
+                            modal.find(".modal-footer").append('<i class="icon-spinner icon-spin"></i>');
 
-                        
+                        }, true);
 
-                        api.uploadCSVContact(formData, filedata, function (data) {
+                        if (!modal.loaded) {
+                            if (api.getUserType() == "Agent") {
+                                modal.find("#agents").hide();
+                            }
+                            modal.on("change.contactUpload", "input[type='file']", function (e) {
 
-                        console.log(formData["saveaslead"]);
-                        if (!data.Status) {
-                        modal.find(".status").html("Error, uploading contact failed. Please retry.").css("color", "red").show();
-                        } else {
-                        modal.find(".status").html("");
-
-                        $("<div/>").html(data.Data.count + " new contact(s) has been created").appendTo(modal.find(".status"));
-                        modal.find(".status").css("color", "green").show();
-                        if (data.Data.invalid.length) {
-                        $("<div/>").html(data.Data.invalid.length + " errors occured.").css("color", "red").appendTo(modal.find(".status"));
-                        $.each(data.Data.invalid, function (ind, err) {
-                        $("<div/>").html(err).css("color", "red").appendTo(modal.find(".status"));
-                        });
-                        }
-                        myTable.ajax.reload();
-                        }
-
-                        modal.find(".icon-spinner").remove();
-
-                        });*/
-                    }, true);
-
-                    if (!modal.loaded) {
-                        modal.on("change.contactUpload", "input[type='file']", function (e) {
-
-                            var types = ['application/vnd.ms-excel', 'text/csv'];
-                            $.each(e.target.files, function (key, value) {
-                                console.log(value.type);
-                                if ($.inArray(value.type, types) == -1) {
-                                    modal.find(".error").html("* Only text/csv files are allowed").show();
-                                    $("input[type = 'file']").val("");
-                                    $.uniform.update();
-                                } else {
-                                    modal.find(".error").hide();
-                                }
+                                var types = ['application/vnd.ms-excel', 'text/csv'];
+                                $.each(e.target.files, function (key, value) {
+                                    console.log(value.type);
+                                    if ($.inArray(value.type, types) == -1) {
+                                        modal.find(".error").html("* Only text/csv files are allowed").show();
+                                        $("input[type = 'file']").val("");
+                                        $.uniform.update();
+                                    } else {
+                                        modal.find(".error").hide();
+                                    }
+                                });
                             });
-                        });
 
-                        UIManager.bindMessageEvents(FileTypeEnum.CSV, function (message) {
-                            if (message.status) {
-                                modal.find(".status").html("");
+                            UIManager.bindMessageEvents(FileTypeEnum.CSV, function (message) {
+                                if (message.status) {
+                                    modal.find(".status").html("");
 
-                                $("<div/>").html(message.count + " new contact(s) has been created").appendTo(modal.find(".status"));
-                                modal.find(".status").css("color", "green").show();
-                                if (message.invalid.length) {
-                                    $("<div/>").html(message.invalid.length + " errors occured.").css("color", "red").appendTo(modal.find(".status"));
-                                    $.each(message.invalid, function (ind, err) {
-                                        $("<div/>").html(err).css("color", "red").appendTo(modal.find(".status"));
-                                    });
+                                    $("<div/>").html(message.count + " new contact(s) has been created").appendTo(modal.find(".status"));
+                                    modal.find(".status").css("color", "green").show();
+                                    if (message.invalid.length) {
+                                        $("<div/>").html(message.invalid.length + " errors occured.").css("color", "red").appendTo(modal.find(".status"));
+                                        $.each(message.invalid, function (ind, err) {
+                                            $("<div/>").html(err).css("color", "red").appendTo(modal.find(".status"));
+                                        });
+                                    }
+                                    myTable.ajax.reload();
                                 }
-                                myTable.ajax.reload();
-                            }
-                            else {
-                                modal.find(".status").html("Error, uploading contact failed. Please retry.").css("color", "red").show();
-                            }
-                            modal.find(".icon-spinner").remove();
-                        });
+                                else {
+                                    modal.find(".status").html("Error, uploading contact failed. Please retry.").css("color", "red").show();
+                                }
+                                modal.find(".icon-spinner").remove();
+                            });
 
-                    }
+                        }
 
-                    modal.find(".status, .error").hide();
-                    modal.modal("show");
+                        modal.find(".status, .error").hide();
+                        modal.modal("show");
+                    });
+
                 });
-
-
             });
 
         },

@@ -23,12 +23,25 @@
                                     <option value={{Key}}>{{Value}}</option>
                                     {{/contactgroup}}
                                 </select>
+								
                             </div>
+
+							<div class="form-group" id="agents">
+								<label>Agent: </label>
+								<select class="uniform" name="idagent">
+									<option value="">[All Agents]</option>
+									{{#agents}}
+									<option value="{{Key}}">
+										{{Value}}
+									</option>
+									{{/agents}}
+								</select>
+							</div>
 							
                             <div class="form-group">
                                 <input type="file" name="filename" accept="text/csv" class="uniform uploader"/>
                                 <input type="hidden" name = "IdFileType" />
-								<input type="hidden" name="Token"  />
+                                <input type="hidden" name="Token"  />
                             </div>  
 							
                             <div>
