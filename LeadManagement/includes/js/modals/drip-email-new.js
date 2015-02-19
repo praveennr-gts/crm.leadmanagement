@@ -454,13 +454,19 @@
                         api.getTemplate({ IdEmailTemplate: $(this).val() }, function (response) {
                             if (response.Status) {
                                 var result = response.Data.template;
-                                myEditor.setData(result.Body);
-                                myEditor.updateElement();
-                                card.el.find("input[name='Subject']").val(result.Subject);
-                                card.el.find("input[name='DefaultCC']").val(result.DefaultCC);
-                                card.el.find("input[name='DefaultBCC']").val(result.DefaultBCC);
-                                card.el.find("input[name='DefaultFrom']").val(result.DefaultFrom);
-                                wizardDefaults.type = result.IdEmailTemplateType;
+                                CKEDITOR.on('instanceReady', function (ev) {
+                                    ev.editor.setReadOnly(result.AllowUpdate == "N");
+                                    ev.editor.setData(result.Body);
+                                    ev.editor.updateElement();
+                                    //myEditor.setData(result.Body);
+                                    //myEditor.updateElement();
+                                    card.el.find("input[name='Subject']").val(result.Subject);
+                                    card.el.find("input[name='DefaultCC']").val(result.DefaultCC);
+                                    card.el.find("input[name='DefaultBCC']").val(result.DefaultBCC);
+                                    card.el.find("input[name='DefaultFrom']").val(result.DefaultFrom);
+                                    wizardDefaults.type = result.IdEmailTemplateType;
+                                });
+                                
                                 //--- we can add all the properties of the saved template 
                             }
 
@@ -709,7 +715,7 @@
                 });
 
                 $.uniform.update();
-                
+
                 $("select[name='idtemplate']").trigger("change");
                 //$("select[name='idagent']").trigger("change");
 
