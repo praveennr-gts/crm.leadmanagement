@@ -251,6 +251,10 @@
             if (wizardContext.recipient) wizardModal.preselectContact();
 
             wizardModal.cards["type"].on("loaded", function (card) {
+                //initialize the editor as soon as possible - even though we are not using it on the type card...
+                myEditor = CKEDITOR.replace("body", {
+                    customConfig: '../ckeditor/config_simple.js'
+                });
                 var cb = function (e) {
                     var rec = card.el.find('div[id="' + recipientType + '"]');
 
@@ -437,10 +441,6 @@
             wizardModal.cards["templates"].on("loaded", function (card) {
                 var objTemplate = card.el.find("select[name='idtemplate']");
 
-                myEditor = CKEDITOR.replace("body", {
-                    customConfig: '../ckeditor/config_simple.js'
-                });
-
                 objTemplate.on("change", function () {
                     if ($(this).val() == 0) {
                         myEditor.setData("");
@@ -454,18 +454,13 @@
                         api.getTemplate({ IdEmailTemplate: $(this).val() }, function (response) {
                             if (response.Status) {
                                 var result = response.Data.template;
-                                CKEDITOR.on('instanceReady', function (ev) {
-                                    ev.editor.setReadOnly(result.AllowUpdate == "N");
-                                    ev.editor.setData(result.Body);
-                                    ev.editor.updateElement();
-                                    //myEditor.setData(result.Body);
-                                    //myEditor.updateElement();
+                                    myEditor.setData(result.Body);
+                                    myEditor.updateElement();
                                     card.el.find("input[name='Subject']").val(result.Subject);
                                     card.el.find("input[name='DefaultCC']").val(result.DefaultCC);
                                     card.el.find("input[name='DefaultBCC']").val(result.DefaultBCC);
                                     card.el.find("input[name='DefaultFrom']").val(result.DefaultFrom);
                                     wizardDefaults.type = result.IdEmailTemplateType;
-                                });
                                 
                                 //--- we can add all the properties of the saved template 
                             }
