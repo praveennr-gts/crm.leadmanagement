@@ -69,7 +69,7 @@ namespace LeadManagement.Includes.ajax
                             {
                                 foreach (string c in columns)
                                 {
-                                    csv.WriteField(row[c]);
+                                    csv.WriteField(row.ContainsKey(c) ? row[c] : "");
                                 }                               
                                 csv.NextRecord();
                             }
