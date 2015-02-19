@@ -1989,7 +1989,7 @@
   margin-bottom: 10px;
 }
 /* line 1100, ../sass/crm.scss */
-#reportConfig .btn-print {
+#reportConfig .btn-print, .btn-csv {
   display: none;
 }
 

@@ -315,6 +315,13 @@ define(['config'], function (config) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/reports.aspx", "RunReport", params, callback);
     };
+
+    api.reportToCSV = function (data) {
+        var params = $.extend({}, data);
+        console.log(host + 'ajax/reports.aspx?action=ToCSV&' + decodeURIComponent($.param(params)));
+        return host + 'ajax/reports.aspx?action=ToCSV&' + decodeURIComponent($.param(params));
+    };
+
     //-----------------------------END REPORTS---------------------------------------------------
 
     //------------------------------LISTINGS details showings and instructions-------------------

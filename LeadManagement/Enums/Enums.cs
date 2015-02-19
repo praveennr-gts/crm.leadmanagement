@@ -163,7 +163,8 @@
         SendFeedback,
         GenerateTemplate,
         PreviewGeneratedTemplate,
-        GetTemplates
+        GetTemplates,
+        ToCSV
     }
 
     public enum ActivityType

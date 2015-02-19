@@ -1,5 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Collections.Specialized;
+using System.Linq;
 
 namespace Gabriels.CRM.LeadManagement
 {
@@ -8,6 +10,24 @@ namespace Gabriels.CRM.LeadManagement
         #region Fields and Prop
         Dictionary<string, object> parameters = new Dictionary<string, object>();
         #endregion
+        public ActionParams(NameValueCollection NameValueCol)
+        {
+            try
+            {
+                var items = NameValueCol.AllKeys.SelectMany(NameValueCol.GetValues, (k, v) => new { key = k, value = v });
+                foreach (var item in items)
+                {
+                    parameters.Add(item.key.ToLower(), item.value);
+                }
+            }catch(Exception ex)
+            {
+                //do nothing
+            }
+            
+        }
+        public ActionParams()
+        {
+        }
 
         public void Add(string Key, object Value )
         {

@@ -80,7 +80,7 @@
 
 {{=<% %>=}}
 <script type="text/mustache-template" id="tpl_config">
-    <form>
+     <form>
 	    <div class="row">
 	        {{#StartDate}}
             <div class="col-sm-4">			
@@ -110,9 +110,11 @@
 		    <div class="col-sm-11">		
 			    <button class="btn btn-blue btn-report">Run Report</button> 
 			    <button class="btn btn-blue btn-print">Print</button>
+				 <button class="btn btn-green btn-csv">Download</button>
 		    </div>			       
 	    </div>  
 	</form>		
+
 </script>
 <%={{ }}=%>
 

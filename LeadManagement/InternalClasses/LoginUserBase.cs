@@ -1637,6 +1637,7 @@ namespace Gabriels.CRM.LeadManagement
                         #region RunReport
 
                         case PageAction.RunReport:
+                        case PageAction.ToCSV:
                         ReportConfig config = ReportController.GetReportConfigById(Parameters.GetInt("IdReport"));
                         if (config.IdReport > 0)
                         {

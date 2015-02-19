@@ -1,6 +1,11 @@
 ﻿using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Collections.Specialized;
+using System.IO;
+using System.Reflection;
+using System.Web;
+using CsvHelper;
 using Gabriels.CRM.LeadManagement;
 
 
@@ -43,6 +48,35 @@ namespace LeadManagement.Includes.ajax
                         returnValue = LeadManagementHelper.Serialize(actionResult);
                         break;
                     }
+                case PageAction.ToCSV:
+                    {
+                        ActionParams actionParams = new ActionParams(Request.QueryString);
+                        ProcessActionResult actionResult = curLoginUser.ProcessAction(Action, actionParams);
+                            Type t = actionResult.Data.GetType();
+                            PropertyInfo p = t.GetProperty("reportData");
+                            ReportData rd = (ReportData) p.GetValue(actionResult.Data, null);
+                            string[] columns = rd.Columns;
+                            List<Dictionary<string, string>> rows = rd.DataRows;
+                            
+                            StringWriter strWriter = new StringWriter();
+                            var csv = new CsvWriter(strWriter);
+                            foreach(string c in columns)
+                            {
+                                csv.WriteField(c);
+                            }
+                            csv.NextRecord();
+                            foreach(Dictionary<string,string> row in rows)
+                            {
+                                foreach (string c in columns)
+                                {
+                                    csv.WriteField(row[c]);
+                                }                               
+                                csv.NextRecord();
+                            }
+                            returnValue = strWriter.ToString();
+                      
+                        break;
+                    }
                 #endregion
             }
 
@@ -51,16 +85,16 @@ namespace LeadManagement.Includes.ajax
             // Thread.Sleep((int)TimeSpan.FromSeconds(5).TotalMilliseconds);
             returnValue = returnValue.Trim();
 
-            //if (Action == PageAction.ToCSV)
-            //{
-            //    string attachment = String.Format("attachment; filename=report-{0}.csv", DateTime.Now.ToShortDateString());
-            //    Response.Clear();
-            //    Response.ClearHeaders();
-            //    Response.ClearContent();
-            //    Response.AddHeader("content-disposition", attachment);
-            //    Response.ContentType = "text/csv";
-            //    Response.AddHeader("Pragma", "public");
-            //}
+            if (Action == PageAction.ToCSV)
+            {
+                string attachment = String.Format("attachment; filename=report-{0}.csv", DateTime.Now.ToShortDateString());
+                Response.Clear();
+                Response.ClearHeaders();
+                Response.ClearContent();
+                Response.AddHeader("content-disposition", attachment);
+                Response.ContentType = "text/csv";
+                Response.AddHeader("Pragma", "public");
+            }
 
             
             Response.Write(returnValue);

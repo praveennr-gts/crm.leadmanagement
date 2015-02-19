@@ -18,7 +18,8 @@
 
         events: {
             "click .btn-report": "runReport",
-            "click .btn-print": "printReport"
+            "click .btn-print": "printReport",
+            "click .btn-csv": "toCsv"
         },
 
         renderMobile: function (options) {
@@ -93,7 +94,15 @@
             });
 
         },
-
+        toCsv: function (e) {
+            var data = $.extend({}, { IdReport: api.getViewCache("IdReport") }, $("#reportConfig > form").serializeObject());
+            console.log(decodeURIComponent($.param(data)));
+            $("<iframe/>").attr({
+                src: api.reportToCSV(data),
+                style: "visibility:hidden;display:none"
+            }).appendTo('body');
+              return false;
+        },
         runReport: function (e) {
             $("#reportConfig").find(".col-sm-11").append('<i class="icon-spinner icon-spin"></i>');
             var data = $.extend({}, { IdReport: api.getViewCache("IdReport") }, $("#reportConfig > form").serializeObject());
@@ -103,6 +112,7 @@
                     $("#reportData").html(result.Message);
                     $("#reportConfig").find('.icon-spin').remove();
                     if ($(".btn-print").is(":visible")) $(".btn-print").hide();
+                    if ($(".btn-csv").is(":visible")) $(".btn-csv").hide();
                 } else {
                     var data = {};
                     var datarows = result.Data.reportData.DataRows;
@@ -130,6 +140,7 @@
                     $("#reportConfig").find('.icon-spin').remove();
                     $("#reportData").html(html).find("tbody").append(rows);
                     if (!$(".btn-print").is(":visible")) $(".btn-print").show();
+                    if (!$(".btn-csv").is(":visible")) $(".btn-csv").show();
                 }
 
             });
