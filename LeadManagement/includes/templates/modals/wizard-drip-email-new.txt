@@ -123,6 +123,7 @@
             </div>
         </div>
         {{/enableGTS}}
+		{{^enableGTS}}
 		<div class="row">
 		    <div class="col-sm-6" id="agents">
 		        <label>Agent: </label>
@@ -136,7 +137,7 @@
 		        </select>
 		    </div>
         </div>
-		
+		{{/enableGTS}}
 
     </div>
 
