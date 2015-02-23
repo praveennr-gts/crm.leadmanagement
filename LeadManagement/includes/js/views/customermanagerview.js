@@ -84,7 +84,7 @@
             $("#myLeads .dataTables_length").before('<div id="tableFilter" class="clearfix"><label>Search:</label><input type="text" /></div>');
             $("#myLeads .dataTables_length").before('<div id="leadStatus" class="clearfix"><label>Status:</label></div>').addClass("clearfix");
             $("#leadStatus").append(this.loadSelect()).find(".title").hide();
-            $("#myLeads .dataTables_length").before('<div id="Agents" class="clearfix"><label>Agent:</label></div>');
+            $("#myLeads .dataTables_length").before('<div id="agents" class="clearfix"><label>Agent:</label></div>');
             this.loadAgentSelect();
 
             var status = window.location.hash.substr(1);
