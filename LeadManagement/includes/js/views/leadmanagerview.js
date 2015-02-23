@@ -38,6 +38,20 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
             this.$el.html(UIManager.getTemplate({ template: "leadmanager", data: data }));
             UIManager.formatView(this);
 
+            var addRemoveOverlay = function (flag) {
+                var overlay = $("#myLeads").find(".overlay");
+                if (flag) {
+                    var top = $("#myLeads .table-header").outerHeight();
+                    var height = $("#myLeads table").outerHeight();
+                    if (overlay.length == 0) {
+                        $("<div class='overlay'><i class='icon-spinner icon-spin'></i></div>").css({ height: height, top: top }).appendTo($("#myLeads table"));
+                    }
+                } else {
+                    if (overlay) {
+                        overlay.remove();
+                    }
+                }
+            };
             var oTable = this.$("#myLeads table").DataTable({
                 "autoWidth": false,
                 "language": {
@@ -711,7 +725,8 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
 
         navigateToDetail: function (e) {
             var id = $(e.currentTarget).data("id");
-            UIManager.navigateTo("LeadDetail", { id: id }, config.enableGTS);
+            var newWindow = (config.enableGTS || e.ctrlKey);
+            UIManager.navigateTo("LeadDetail", { id: id }, newWindow);
         },
 
         makeCall: function (e) {
