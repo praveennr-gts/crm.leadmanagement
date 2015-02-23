@@ -37,11 +37,18 @@ define(['config'], function (config) {
         var fetchData = function () {
             apiRequest("/ajax/leads.aspx", "ViewAll", params, function (data) {
                 if (data.Status) {
-                    api.saveSessionData(idCacheType, jQuery.extend(true, {}, data));
-                    var sessionData = api.loadSessionData(idCacheType);
-                    if (sessionData) {
-                        sessionData.Data.leads = sessionData.Data.deSerializedObjectArr;
-                        callback(sessionData);
+                    var saved = api.saveSessionData(idCacheType, jQuery.extend(true, {}, data));
+                    console.log(saved);
+                    if (saved) {
+                        var sessionData = api.loadSessionData(idCacheType);
+                        if (sessionData) {
+                            sessionData.Data.leads = sessionData.Data.deSerializedObjectArr;
+                            callback(sessionData);
+                        }
+                    } else {
+                        apiDeserialize(data);
+                        data.Data.leads = data.Data.deSerializedObjectArr;
+                        callback(data);
                     }
                 }
             });
@@ -55,6 +62,8 @@ define(['config'], function (config) {
                     if (sessionData) {
                         sessionData.Data.leads = sessionData.Data.deSerializedObjectArr;
                         callback(sessionData);
+                    } else {
+                        fetchData();
                     }
                 } else {
                     fetchData();
@@ -242,12 +251,20 @@ define(['config'], function (config) {
         var fetchData = function () {
             apiRequest("/ajax/contacts.aspx", "ViewAll", params, function (data) {
                 if (data.Status) {
-                    api.saveSessionData(idCacheType, jQuery.extend(true, {}, data));
-                    var sessionData = api.loadSessionData(idCacheType);
-                    if (sessionData) {
-                        sessionData.Data.contacts = sessionData.Data.deSerializedObjectArr;
-                        callback(sessionData);
+                    var saved = api.saveSessionData(idCacheType, jQuery.extend(true, {}, data));
+                    //console.log(saved);
+                    if (saved) {
+                        var sessionData = api.loadSessionData(idCacheType);
+                        if (sessionData) {
+                            sessionData.Data.contacts = sessionData.Data.deSerializedObjectArr;
+                            callback(sessionData);
+                        }
+                    } else {
+                        apiDeserialize(data);
+                        data.Data.contacts = data.Data.deSerializedObjectArr;
+                        callback(data);
                     }
+
                 }
             });
         };
@@ -260,6 +277,8 @@ define(['config'], function (config) {
                     if (sessionData) {
                         sessionData.Data.contacts = sessionData.Data.deSerializedObjectArr;
                         callback(sessionData);
+                    } else {
+                        fetchData();
                     }
                 } else {
                     fetchData();
@@ -712,6 +731,18 @@ define(['config'], function (config) {
             callback(cache.Agents);
         }
     };
+    api.getTeams = function (callback) {
+        if (!cache.Teams) {
+            apiRequest("/ajax/user.aspx", "GetTeams", {}, function (result) {
+                if (result.Status) {
+                    cache.Teams = result.Data.teams;
+                    callback(result.Data.teams);
+                }
+            });
+        } else {
+            callback(cache.Teams);
+        }
+    };
     api.getBrokerAgents = function (callback) {
         if (!cache.BrokerAgents) {
             apiRequest("/ajax/user.aspx", "GetBrokerAgents", {}, function (result) {
@@ -843,8 +874,11 @@ define(['config'], function (config) {
                 else
                     if (window.sessionStorage)
                         window.sessionStorage.removeItem(k);
+            return true;
         } catch (ex) {
             console.log(ex);
+            return false;
+
         }
     };
     api.loadSessionData = function (k) {
@@ -997,6 +1031,7 @@ define(['config'], function (config) {
     }
 
     function apiDeserialize(result) {
+        console.log(result.Status);
         var start = new Date().getTime();
         try {
             if (result.SerializedProperties) {
@@ -1013,7 +1048,7 @@ define(['config'], function (config) {
                 result.Data.deSerializedObjectArr = parsedData;
             }
         } catch (ex) {
-
+            console.log(ex);
         }
         var end = new Date().getTime();
         var time = end - start;
