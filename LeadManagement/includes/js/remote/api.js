@@ -38,7 +38,7 @@ define(['config'], function (config) {
             apiRequest("/ajax/leads.aspx", "ViewAll", params, function (data) {
                 if (data.Status) {
                     var saved = api.saveSessionData(idCacheType, jQuery.extend(true, {}, data));
-                    console.log(saved);
+                    //console.log(saved);
                     if (saved) {
                         var sessionData = api.loadSessionData(idCacheType);
                         if (sessionData) {
@@ -1031,7 +1031,6 @@ define(['config'], function (config) {
     }
 
     function apiDeserialize(result) {
-        console.log(result.Status);
         var start = new Date().getTime();
         try {
             if (result.SerializedProperties) {
