@@ -47,8 +47,8 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
                 },
                 "initComplete": function (settings) {
                     fullyLoaded = true;
-                    
-                    //remove overlay here...
+
+                    //TODO: remove overlay from table header data is ready here...
                     
 
                     $("#agents").find("input[type='hidden']").trigger("change");
@@ -124,7 +124,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
             this.loadAdvancedSearch();
 
 
-           //add overlay here...
+           //TODO: add overlay on table header up until data is ready to prevent user from interactions...
             $("#tableFilter").on('keyup change', 'input', function () {
                 oTable.column(0).search(this.value).draw();
             });
