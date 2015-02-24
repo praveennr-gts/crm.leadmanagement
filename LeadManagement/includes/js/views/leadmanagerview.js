@@ -37,26 +37,34 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
             var data = $.extend({}, options, { showAllPortfolioUsers: showAllPortfolioUsers, showLeadRouting: showLeadRouting });
             this.$el.html(UIManager.getTemplate({ template: "leadmanager", data: data }));
             UIManager.formatView(this);
+            var fullyLoaded = false;
 
-            var addRemoveOverlay = function (flag) {
-                var overlay = $("#myLeads").find(".overlay");
-                if (flag) {
-                    var top = $("#myLeads .table-header").outerHeight();
-                    var height = $("#myLeads table").outerHeight();
-                    if (overlay.length == 0) {
-                        $("<div class='overlay'><i class='icon-spinner icon-spin'></i></div>").css({ height: height, top: top }).appendTo($("#myLeads table"));
-                    }
-                } else {
-                    if (overlay) {
-                        overlay.remove();
-                    }
-                }
-            };
             var oTable = this.$("#myLeads table").DataTable({
                 "autoWidth": false,
                 "language": {
                     "loadingRecords": "<i class='icon-spinner icon-spin'></i><span> Loading...</span>",
                     "emptyTable": "<span> No records found ...</span>"
+                },
+                "initComplete": function (settings) {
+                    fullyLoaded = true;
+                    
+                    //remove overlay here...
+                    
+
+                    $("#agents").find("input[type='hidden']").trigger("change");
+
+                    var status = window.location.hash.substr(1);
+                    if (status) {
+                        $("#leadStatus").find(".title").text(status).show();
+                        $("#leadStatus").find(".icon-magic").hide();
+                        $("#leadStatus").find("a").each(function () {
+                            if ($(this).data("status") == status) {
+                                $("#leadStatus").find(".icon-check").removeClass("icon-check").addClass("icon-check-empty");
+                                $(this).find("i").removeClass("icon-check-empty").addClass("icon-check");
+                            }
+                        });
+                        oTable.column(2).search(status).draw();
+                    }
                 },
                 "pagingType": "full_numbers",
                 "dom": "<\"table-header\"l>t<\"table-footer\"ip>",
@@ -102,6 +110,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
             });
 
             $(".dataTables_length select").uniform();
+
             $("#myLeads .table-header").append('<div id="tableFilter" class="clearfix"><label>Search:</label><input type="text" /></div>');
             $("#myLeads .table-header").append('<div id="leadStatus" class="clearfix"><label>Status:</label></div>').addClass("clearfix");
             $("#leadStatus").append(this.loadSelect()).find(".title").hide();
@@ -114,25 +123,15 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
             $("#myLeads .table-header").append('<div id="Advanced"><button class="btn btn-sm btn-blue">Advanced</button></div><div id="Reset"><button class="btn btn-sm btn-blue">Reset</button></div>');
             this.loadAdvancedSearch();
 
-            var status = window.location.hash.substr(1);
-            if (status) {
-                $("#leadStatus").find(".title").text(status).show();
-                $("#leadStatus").find(".icon-magic").hide();
-                $("#leadStatus").find("a").each(function () {
-                    if ($(this).data("status") == status) {
-                        $("#leadStatus").find(".icon-check").removeClass("icon-check").addClass("icon-check-empty");
-                        $(this).find("i").removeClass("icon-check-empty").addClass("icon-check");
-                    }
-                });
-                oTable.column(2).search(status).draw();
-            }
 
+           //add overlay here...
             $("#tableFilter").on('keyup change', 'input', function () {
                 oTable.column(0).search(this.value).draw();
             });
 
             var showAdvanced = false;
             $("#Advanced").on("click", function () {
+
                 if (!showAdvanced) {
                     $("#advancedSearch").show();
                     $(this).children(".btn").text("Hide");
@@ -145,6 +144,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
             });
 
             $("#leadStatus").on('click', 'li', function () {
+
                 var title = $.trim($("#leadStatus").find(".title").text());
                 var status = $(this).find("a").data("status");
 
@@ -160,15 +160,20 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
                         $("#leadStatus").find(".icon-magic").show();
                         $("#leadStatus").find(".title").hide();
                     }
-                    oTable.column(2).search(status).draw();
+                    if (fullyLoaded) {
+                        oTable.column(2).search(status).draw();
+                    }
                 }
+
+
             });
 
-            $("#agents").on('change', 'input', function (e) {
-                var agent = $(this).select2("data").text;
-                if (e.val !== 0) oTable.column(4).search(agent).draw();
-                else oTable.column(4).search("").draw();
-
+            $("#agents").on('change', 'input[type=hidden]', function (e) {
+                if (fullyLoaded) {
+                    var agent = $(this).select2("data").text;
+                    if (e.val !== 0) oTable.column(4).search(agent).draw();
+                    else oTable.column(4).search("").draw();
+                }
             });
 
             $("#contactTags").on('change', 'input', function (e) {
@@ -342,7 +347,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
                     });
                 };
                 modal.find(".btn-convert-all").on("click", function (e) {
-                    
+
                     var btn = $(this);
                     btn.find(".icon-spinner").show();
                     btn.find("span").html("Converting");
