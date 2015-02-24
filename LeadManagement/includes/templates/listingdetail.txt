@@ -60,6 +60,12 @@
                     </a>
                     <span class="triangle-button green"><i class="icon-print"></i></span>
                 </div>
+                <div class="col-sm-3 action-nav-button">
+                    <a href="javascript:void(0);" id="btn_generateBrochure">                      
+                        <span>Generate Brochure</span>
+                    </a>
+                    <span class="triangle-button grey"><i class="icon-file"></i></span>
+                </div>
             </div>
         </div>
     </div>

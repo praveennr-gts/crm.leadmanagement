@@ -96,7 +96,7 @@
                     <div class="dropdown-menu"> 
                         <div class="arrow"></div>
                         <ul>
-                            <li class="show-browser"><a href="javascript:void(0);" class="activity" data-type='1'><i class="icon-hand-right"></i>Reassgin</a></li>
+                            <li class="show-browser"><a href="javascript:void(0);" class="activity" data-type='1'><i class="icon-hand-right"></i>Reassign</a></li>
                             <li><a href="javascript:void(0);" class="activity" data-type='30'><i class="icon-plus-sign"></i>Add Note</a></li>
                         </ul>
                     </div>

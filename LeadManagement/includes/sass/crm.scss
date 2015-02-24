@@ -18,9 +18,9 @@ $backgroundcolor: #002c61;
         float: left; 
         height: 33px; 
         line-height: 33px; 
-        margin-right: 20px;
+        margin-right: 12px;
         label { 
-            margin-right: 18px;
+            margin-right: 5px;
         }
         @include respond-to(max-width, 991px) {
             width: 100%; margin-top: 8px; float: none; height: auto; line-height: normal;
@@ -385,6 +385,7 @@ $backgroundcolor: #002c61;
     @include respond-to(max-width, 991px) {
         .col-md-4 { width: 33.33%; float: left; }
     }
+    .list-inline > li { padding-left: 3px; padding-right: 0px;}
 } 
 
 #btnMore { display: block; padding: 10px 0; text-align: center; background-color: #EFEFEF; color: #A2A2A2; text-shadow: 0 1px white; font-weight: 600; }
@@ -1596,6 +1597,255 @@ div[data-toggle=crm-buttons] {
     border-bottom:1px solid #fbfbfb; 
 }
 
+//brochure
+$brochure-width: 1200px;
+.brochure-dialog { 
+    @media screen and (min-width: $brochure-width) {
+        width: $brochure-width;
+    }
+    @media screen and (max-width: $brochure-width) {
+        width: 100%;
+    }
+}
+
+.brochure-dialog__header {
+    border-bottom: none;
+}
+
+.brochure-dialog__error {
+    position: absolute;
+    top: 60px;
+    left: 35%;
+    width: 30%;
+    z-index: 1;
+    background-color: rgba(0,0,0,0.8);
+    color: #FFF;
+    padding: 15px;
+    @include border-radius(10px);
+    text-align: center;
+    visibility: hidden;
+    opacity: 0;
+    @include transition(visibility 0s 0.5s, opacity 0.5s linear);
+    @media screen and (max-width: 700px) {
+        left: 10%;
+        width: 80%;
+    }
+    &[visible="true"] {
+        visibility: visible;
+        opacity: 1;
+        @include transition(opacity 0.5s linear);
+    }
+    span {
+        position: absolute;
+        right: 10px;
+        top: 0;
+        cursor: pointer;
+    }
+}
+
+//TODO:rdumitrescu
+//this following section was inspired by wizard-nav-item on Drip Email modal
+//as a future improvement, modify css and html structure in order to serve both modals
+
+.brochure-dialog__subheader  { 
+    background: #f5f5f5;
+    margin: 0;
+    border-bottom: 1px solid #eaeaea;
+}
+
+.brochure-subheader__item {
+    float: left;
+    @media screen and (max-width: 600px) {
+        width: 100%;
+        text-align: left;
+    }
+    @media screen and (min-width: 600px) {
+        width: 33.33%;
+        text-align: center;
+    }
+    i { 
+        float:right;
+        margin-top:3px;
+        opacity: .5;
+    }
+    >a {
+        @include transition(background-color 0.3s linear);
+    }
+    > a.current { 
+        background-color: #eaeaea;
+        &:hover { 
+            background-color: #eaeaea;
+            cursor: default;
+        }
+        i { opacity: 1; }
+    }
+}
+
+.brochure-dialog__body {
+    min-height: 650px;
+    position:relative;
+}
+
+.brochure-step {
+    &[active="false"]{
+        display: none;
+    }
+}
+
+.step-one__left { 
+    .title {
+        border-bottom: 1px solid #888;
+        font-size: 15px;
+        margin-bottom: 6px;
+        padding-bottom: 6px;
+        color: #222;
+    }
+    .section-title {
+        color: #222;
+    }
+    .section-subtitle {
+        padding-left: 7px;
+    }
+    .list { 
+        list-style: none;
+        li {
+            margin-bottom: 10px;
+            @media screen and (max-width: 992px) {
+                float: left;
+                margin-right: 50px;
+            }
+        }
+    }
+}
+
+    .document-type { 
+        color: #222;
+        .icon-circle-arrow-right { 
+            opacity: 0;
+            @include transition(opacity 0.5s linear);
+            position: relative;
+            top: 1px;
+        }
+        &[active="true"]{  
+            color: #4297C2;
+            cursor:  default;
+            .icon-circle-arrow-right {
+                opacity: 1;
+            }
+        }
+        &:hover {
+            .icon-circle-arrow-right {
+                opacity: 1;
+            }
+        }
+    }
+
+    .document-view { 
+        display:none;
+        &[active="true"]{ 
+            display:block;
+        }
+    }
+
+    //brochure, flyer, newsletter
+    .common-type {
+        display: inline-block;
+        margin: 30px 0 0 30px;
+        text-align: center;
+        .dimensions {
+            @include transition(opacity 0.3s linear);
+            opacity: 0;
+            display: block;
+        }
+        figure {
+            margin-bottom: 5px;
+            background-color: rgba(128, 128, 128, 0.2);
+            @include border-radius(4px);
+            @include transition(background-color 0.3s linear 0s);
+            .inside-object {
+                display: inline-block;
+                width: 77%;
+                background-color: rgba(255, 255, 255, 0.8);
+                @include border-radius(3px);
+            }
+            .image { 
+                height: 40%;
+                margin-top: 10%;
+                margin-bottom: 5%; }
+            .text { 
+                height:4%;
+                margin-top:5%;
+            }
+        }
+        &:hover {
+            figure {
+                background-color: rgba(64, 151, 194, 0.8);
+                @include box-shadow (0px 0px 8px #ddd);
+                .inside-flyer {
+                    background-color: rgba(255, 255, 255, 1);
+                }
+            }
+            .dimensions {
+                opacity: 1;
+                color: rgb(64, 151, 194);
+            }
+        }
+        &[active="true"]{
+            figure {
+                background-color: rgba(64, 151, 194, 0.8);
+                @include box-shadow (0px 0px 8px rgba(64, 151, 194, 0.8));
+                .inside-flyer {
+                    background-color: rgba(255, 255, 255, 1);
+                }
+            }
+            .dimensions {
+                opacity: 1;
+                color: rgb(64, 151, 194);
+            }
+        }
+    }
+
+    //flyer
+    .flyer-type {
+        figure {
+            width: 150px;
+            height: 180px;
+        }
+    }
+
+    //brochure
+    .brochure-type {
+        figure {
+            .inside-brochure { 
+                width: 33%;
+                height: 100%;
+                float: left;
+                &:nth-child(2) { 
+                    border-left:1px dashed #FFF;
+                    border-right:1px dashed #FFF;
+                }
+            }
+            width: 297px;
+            height: 210px;
+        }
+    }
+
+    //newsletter
+    .newsletter-type {
+        figure {
+            width: 160px;
+            height: 240px;
+        }   
+    }
+
+
+.step-one__right {
+    background-color:#FFF;
+    border:1px solid #DDD;
+    height: 580px;
+}
+
+//TODO:rdumitrescu remove and use clearfix instead
 .group{
     &:after{
     clear:both;

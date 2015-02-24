@@ -1,4 +1,5 @@
-define(["mustache", "uimanager", "api", "mobile", "config", "modals/showing-manager", "modals/upload-protected-manager", "modals/deal-manager", "backbone"], function (Mustache, UIManager, api, mobile, config, showingManager, protectedUpload, dealManager) {
+define(["mustache", "uimanager", "api", "mobile", "config", "modals/showing-manager", "modals/generate-brochure", "modals/upload-protected-manager", "modals/deal-manager", "backbone"],
+ function (Mustache, UIManager, api, mobile, config, showingManager, generateBrochure, protectedUpload, dealManager) {
     return Backbone.View.extend({
         el: "#mainContentView",
 
@@ -135,7 +136,8 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/showing-mana
             "click .btn-editShowing": "editShowing",
             "click #btn_editInstruct": "editInstruct",
             "click #btn_addDeal": "addDeal",
-            "click #btn_printShowing": "printShowings"
+            "click #btn_printShowing": "printShowings",
+            "click #btn_generateBrochure": "generateBrochure"
         },
 
         processShowing: function () {
@@ -164,6 +166,10 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/showing-mana
             var content = showingManager.printShowings(api.getViewCache("addressDisplay"), window.document.domain);
             var printShowingWindow = window.open("", 'printShowing', "width=750, height=750, scrollbars=yes");
             printShowingWindow.document.write(content);
+        },
+
+        generateBrochure: function () {
+            generateBrochure.render();
         }
 
     });

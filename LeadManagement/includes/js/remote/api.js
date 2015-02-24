@@ -865,22 +865,23 @@ define(['config'], function (config) {
 
     //--------------------------------SESSION STORAGE--------------------------------------
     api.saveSessionData = function (k, v) {
-        try {
-            v = JSON.stringify(v);
-            if (v)
-                if (window.sessionStorage) {
+        try {                        
+            if (window.sessionStorage)
+            {
+                v = JSON.stringify(v);
+                if (v)                
                     window.sessionStorage.setItem(k, v);
-                }
-                else
-                    if (window.sessionStorage)
-                        window.sessionStorage.removeItem(k);
-            return true;
+                else                    
+                    window.sessionStorage.removeItem(k);
+                return true;
+            }            
         } catch (ex) {
-            console.log(ex);
-            return false;
-
+            console.log(ex);            
         }
+        
+        return false;
     };
+
     api.loadSessionData = function (k) {
         var data = null;
 
