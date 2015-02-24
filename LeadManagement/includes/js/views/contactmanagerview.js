@@ -361,9 +361,8 @@
         },
 
         navigateToDetail: function (e) {
-
             var id = $(e.currentTarget).data("id");
-            UIManager.navigateTo("ContactDetail", { id: id });
+            UIManager.navigateTo("ContactDetail", { id: id }, e.ctrlKey);
         },
 
         clearContact: function (eve, obj) {

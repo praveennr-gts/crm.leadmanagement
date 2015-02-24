@@ -274,8 +274,7 @@
 
         navigateToDetail: function (e) {
             var id = $(e.currentTarget).data("id");
-            var newWindow = (config.enableGTS || e.ctrlKey);
-            UIManager.navigateTo("CustomerDetail", { id: id }, newWindow);
+            UIManager.navigateTo("CustomerDetail", { id: id }, e.ctrlKey);
         },
 
         makeCall: function (e) {

@@ -725,8 +725,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
 
         navigateToDetail: function (e) {
             var id = $(e.currentTarget).data("id");
-            var newWindow = (config.enableGTS || e.ctrlKey);
-            UIManager.navigateTo("LeadDetail", { id: id }, newWindow);
+            UIManager.navigateTo("LeadDetail", { id: id }, e.ctrlKey);
         },
 
         makeCall: function (e) {
