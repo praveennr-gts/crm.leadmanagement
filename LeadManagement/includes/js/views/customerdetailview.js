@@ -15,7 +15,7 @@
 
         render: function (options) {
             this.$el.html(UIManager.getTemplate({ template: "customerdetail", data: options }));
-            if (options.UserDetail.UserType == "Agent") $(".activity[data-type='1']").hide();
+            //if (options.UserDetail.UserType == "Agent") $(".activity[data-type='1']").hide();
             UIManager.formatView(this);
             this.showLaunchStatus();
 
@@ -707,7 +707,7 @@
 
             switch (activitytype) {
                 case ActivityTypeEnum.REASSIGNLEAD:
-                    api.getAgents(function (result) {
+                    api.getBrokerAgents(function (result) {
                         modal = UIManager.loadModal('modal-reassign',
                             { "title": "Reassign Leads", "agents": result },
                             { "idagent": idAgent, Comments: "" }, function (formData, modalComplete) {

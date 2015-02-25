@@ -305,7 +305,7 @@
             switch (activitytype) {
 
                 case ActivityTypeEnum.REASSIGNLEAD:
-                    api.getAgents(function (agents) {
+                    api.getBrokerAgents(function (agents) {
                         modal = UIManager.loadModal(
                             "modal-reassign",
                             { "title": "Reassign Leads", "agents": agents },
