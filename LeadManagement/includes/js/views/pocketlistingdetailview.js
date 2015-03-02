@@ -16,8 +16,8 @@
         },
 
         events: {
-            "click .submit": "processListing",
-            "change .js-select-image": "uploadListingMedia"
+            "click .submit": "processListing"
+           
         },
 
         render: function (options) {
@@ -30,14 +30,7 @@
 
             return this;
         },
-        uploadListingMedia: function (e) {
-            console.log(e.target.files.length);
-            $.each(e.target.files, function () {
-                $(".error").hide();
-                $("#frmListing").submit();
-            });
-
-        },
+       
         processListing: function () {
             var params = {};
             var form = $("#frmListing");
@@ -96,135 +89,151 @@
             api.getPocketListing({ "idlisting": api.getViewCache("idListing"), type: ListingTypeEnum.POCKET }, function (response) {
                 if (response.Status) {
                     var data = response.Data;
-                var filtercontext = { };
-                for (var key in data.Filters) {
-                    if (data.Filters.hasOwnProperty(key)) {
-                        filtercontext[key.replace(" ", "").toLowerCase()] = data.Filters[key];
+                    var filtercontext = {};
+                    for (var key in data.Filters) {
+                        if (data.Filters.hasOwnProperty(key)) {
+                            filtercontext[key.replace(" ", "").toLowerCase()] = data.Filters[key];
+                        }
                     }
-                }
-                var templateData = $.extend({ }, options, { title: title, ServiceUrl: data.ServiceUrl }, filtercontext);
-                api.setViewCache("ServiceUrl", data.ServiceUrl);
-                console.log(templateData);
+                    var templateData = $.extend({}, options, { title: title, ServiceUrl: data.ServiceUrl }, filtercontext);
+                    api.setViewCache("ServiceUrl", data.ServiceUrl);
+                    console.log(templateData);
 
-                $el.html(UIManager.getTemplate({ template: "pocketlistingdetail", data: templateData }));
-                UIManager.formatView(self);
-                $("#frmListing").deserializeJSON(data.Listing);
-                api.setViewCache("photos", data.Listing && data.Listing.Photos ? data.Listing.Photos.split('^') : []);
-                showListingPhotos();
-                $.uniform.update();
-                $(self).find(".btn-group .btn.active").removeClass("active");
+                    $el.html(UIManager.getTemplate({ template: "pocketlistingdetail", data: templateData }));
+                    UIManager.formatView(self);
+                    $("#frmListing").deserializeJSON(data.Listing);
+                    api.setViewCache("photos", data.Listing && data.Listing.Photos ? data.Listing.Photos.split('^') : []);
+                    showListingPhotos();
+                    $.uniform.update();
+                    $(self).find(".btn-group .btn.active").removeClass("active");
 
-                //custom button-group click event for accelerating mobile devices
-                $(self).on('click', '[data-toggle=crm-buttons]', function(e) {
-                    //console.log(e.target);
-                    var $btn = $(e.target);
-                    var $btngroup = $(e.currentTarget);
+                    //custom button-group click event for accelerating mobile devices
+                    $(self).on('click', '[data-toggle=crm-buttons]', function (e) {
+                        //console.log(e.target);
+                        var $btn = $(e.target);
+                        var $btngroup = $(e.currentTarget);
 
-                    if (!$btn.hasClass('btn')) $btn = $btn.closest('.btn');
-                    if ($btn.hasClass("active")) return false;
-                    else {
-                        $btngroup.find("input[type=radio]").prop("checked", false);
-                        $btn.find("input[type=radio]").prop("checked", true);
-                        $btngroup.find(".active").removeClass("active");
-                        $btn.addClass("active");
-                        e.preventDefault();
-                    }
-                });
+                        if (!$btn.hasClass('btn')) $btn = $btn.closest('.btn');
+                        if ($btn.hasClass("active")) return false;
+                        else {
+                            $btngroup.find("input[type=radio]").prop("checked", false);
+                            $btn.find("input[type=radio]").prop("checked", true);
+                            $btngroup.find(".active").removeClass("active");
+                            $btn.addClass("active");
+                            e.preventDefault();
+                        }
+                    });
 
-                //remove and drag & drop   
-                $(".drag-drop").on("click", ".js-remove-photo", function(e) {
-                    //if data("url") is defined this file was uploaded and saved - lets remove it from final photos data arrray...
-                    if ($(e.currentTarget).data("url")) {
-                        var temp = $.grep(api.getViewCache("photos"), function(ele) {
-                            return ele != $(e.currentTarget).data("url");
-                        });
-                        api.setViewCache("photos", temp);
-                    }
-                    $(e.currentTarget).parent().remove();
+                    //remove and drag & drop   
+                    $(".drag-drop").on("click", ".js-remove-photo", function (e) {
+                        //if data("url") is defined this file was uploaded and saved - lets remove it from final photos data arrray...
+                        if ($(e.currentTarget).data("url")) {
+                            var temp = $.grep(api.getViewCache("photos"), function (ele) {
+                                return ele != $(e.currentTarget).data("url");
+                            });
+                            api.setViewCache("photos", temp);
+                        }
+                        $(e.currentTarget).parent().remove();
 
-                    //console.log(api.getViewCache("photos"));
-                });
-                var imageDropZone = $(".js-dotted"),
+                        //console.log(api.getViewCache("photos"));
+                    });
+                    var imageDropZone = $(".js-dotted"),
                     selectImage = $(".js-select-image");
 
-                imageDropZone.on('drop dragdrop', function() {
-                    imageDropZone.removeClass("is-hovered");
-                    event.preventDefault();
-                    var file = event.dataTransfer.files[0];
-                    generateImage(event, file);
-                });
+                    imageDropZone.on('drop dragdrop', function () {
 
-                imageDropZone.on('dragleave', function() {
-                    imageDropZone.removeClass("is-hovered");
-                });
+                        imageDropZone.removeClass("is-hovered");
+                        event.preventDefault();
+                        var file = event.dataTransfer.files[0];
 
-                imageDropZone.on('dragover', function(event) {
-                    imageDropZone.addClass("is-hovered");
-                    event.preventDefault();
-                });
+                        generateImage(event, file);
 
-                imageDropZone.on('ondragend', function(event) {
-                    event.preventDefault();
-                });
+                    });
 
-                imageDropZone.on('click', function(event) {
-                    event.preventDefault();
-                    selectImage.trigger('click');
-                });
+                    imageDropZone.on('dragleave', function () {
+                        imageDropZone.removeClass("is-hovered");
+                    });
 
-                //browse and select image
-                selectImage.on('change', function() {
-                    var file = this.files[0];
-                    generateImage(this, file);
-                });
+                    imageDropZone.on('dragover', function (event) {
+                        imageDropZone.addClass("is-hovered");
+                        event.preventDefault();
+                    });
 
-                loadGoogleMap();
-            }
-            });
+                    imageDropZone.on('ondragend', function (event) {
+                        event.preventDefault();
+                    });
 
-            UIManager.bindMessageEvents(FileTypeEnum.POCKETLISTINGPHOTO, function (message) {
-                if (message.status) {
-                    Growl.success({ title: message.title, text: message.text });
-                    if (message.refresh) {
-                        console.log("triggering body event...");
-                        $("body").trigger("refresh.publicUpload", [{ message: message}]);
-                    }
-                }
-                else {
-                    console.log(message.error);
-                    Growl.error({ title: message.title, text: message.text });
+                    imageDropZone.on('click', function (event) {
+                        event.preventDefault();
+                        selectImage.trigger('click');
+                    });
+
+                    //browse and select image
+                    selectImage.on('change', function () {
+                        var file = this.files[0];
+                        generateImage(this, file);
+                    });
+
+                    loadGoogleMap();
                 }
             });
-            /*window.addEventListener("message", function (event) {
-                console.log("in window event listener");
-                console.log(event);
-                var message = event.data;
-                var type = message.type;
-                if (type != FileTypeEnum.POCKETLISTINGPHOTO) return;
 
-                if (message.status) {
-                    Growl.success({ title: message.title, text: message.text });
-                    if (message.refresh) {
-                        console.log("triggering body event...");
-                        $("body").trigger("refresh.publicUpload", [{ message: message}]);
-                    }
-                }
-                else {
-                    console.log(message.error);
-                    Growl.error({ title: message.title, text: message.text });
-                }
-
-            });*/
-            
-            $("body").on("refresh.publicUpload", function (e, data) {
-                console.log(data);
-                console.log(data.message.url);
-                console.log(api.getViewCache("photos"));
-                api.getViewCache("photos").push(data.message.url);
-            });
+           
 
         },
         generateImage: function (val, file) {
+
+            //first lets try to upload the file data 
+            //if uploaded successfully lets then display it...
+
+            var xmlHttpRequest = new XMLHttpRequest();
+            xmlHttpRequest.onreadystatechange = function (e) {
+                console.log(e);
+                //we cant access status or most of the xmlHttpRequest data...
+
+                if (xmlHttpRequest.readyState == 4 && xmlHttpRequest.status == 200) {
+                    try {
+                        var message = JSON.parse(xmlHttpRequest.responseText);
+                        if (message.status) {
+                            Growl.success({ title: message.title, text: message.text });
+                            api.getViewCache("photos").push(message.url);
+                        }
+                        else {
+                            console.log(message.error);
+                            Growl.error({ title: message.title, text: message.text });
+                        }
+
+                       
+                    } catch (ex) {
+                        console.log("ex");
+                    }
+
+                }
+            };
+
+            var uploadListingUrl = api.getViewCache("ServiceUrl") + "/uploadlisting";
+            xmlHttpRequest.open("POST", uploadListingUrl , true);
+            var dashes = '--';
+            var boundary = 'crmlisting';
+            var crlf = '\r\n';
+            if (file.getAsBinary) { // Firefox
+                var uploadeddata = dashes + boundary + crlf +
+                            "Content-Disposition: form-data;" +
+                            "name=\"" + settings.name + "\";" +
+                            "filename=\"" + unescape(encodeURIComponent(file.name)) + "\"" + crlf +
+                            "Content-Type: application/octet-stream" + crlf + crlf +
+                            file.getAsBinary() + crlf + dashes + boundary + dashes;
+
+                xmlHttpRequest.setRequestHeader("Content-Type", "multipart/form-data;boundary=" + boundary);
+                xmlHttpRequest.sendAsBinary(uploadeddata);
+
+            } else if (window.FormData) { // Chrome
+
+                var formData = new FormData();
+                formData.append("file", file);
+                xmlHttpRequest.send(formData);
+            }
+            
             var reader = new FileReader();
             reader.onload = function (val) {
                 //console.log(val.target);
