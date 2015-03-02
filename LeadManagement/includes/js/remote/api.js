@@ -38,10 +38,9 @@ define(['config'], function (config) {
             apiRequest("/ajax/leads.aspx", "ViewAll", params, function (data) {
                 if (data.Status) {
                     var saved = api.saveSessionData(idCacheType, jQuery.extend(true, {}, data));
-                    //console.log(saved);
                     if (saved) {
                         var sessionData = api.loadSessionData(idCacheType);
-                        if (sessionData) {
+                       if (sessionData) {
                             sessionData.Data.leads = sessionData.Data.deSerializedObjectArr;
                             callback(sessionData);
                         }
@@ -53,7 +52,6 @@ define(['config'], function (config) {
                 }
             });
         };
-
         var signature = api.getSessionDataSignature(idCacheType);
         if (signature) {
             apiRequest("/ajax/leads.aspx", "ValidateSignature", { "IdCacheType": idCacheType, Signature: signature }, function (result) {
@@ -647,6 +645,10 @@ define(['config'], function (config) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/stats.aspx", "GetMassEmailStats", params, callback);
     };
+    api.getCriticalLeadStats = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/stats.aspx", "GetCriticalLeadStats", params, callback);
+    };
     //--------------------------------END STATISTICS----------------------------------------
 
     //--------------------------------USER-FILES, CONTEXT, USERDATA-------------------------
@@ -865,33 +867,34 @@ define(['config'], function (config) {
 
     //--------------------------------SESSION STORAGE--------------------------------------
     api.saveSessionData = function (k, v) {
-        try {                        
-            if (window.sessionStorage)
-            {
+        console.log(typeof (v));
+        try {
+            if (window.sessionStorage) {
                 v = JSON.stringify(v);
-                if (v)                
+                if (v)
                     window.sessionStorage.setItem(k, v);
-                else                    
+                else
                     window.sessionStorage.removeItem(k);
                 return true;
-            }            
+            }
         } catch (ex) {
-            console.log(ex);            
+            console.log(ex);
         }
-        
+
         return false;
     };
 
     api.loadSessionData = function (k) {
-        var data = null;
-
-        try {
-            data = apiDeserialize(JSON.parse(window.sessionStorage.getItem(k)));
-        } catch (ex) {
-
+        var data = JSON.parse(window.sessionStorage.getItem(k));
+        if (data) {
+            try {
+                return apiDeserialize(data);
+            } catch (ex) {
+                console.log(ex);
+            }
         }
 
-        return data;
+        return null;
     };
     api.getSessionDataSignature = function (k) {
         var data = api.loadSessionData(k);
@@ -899,6 +902,7 @@ define(['config'], function (config) {
             console.log(k + " : " + data["Signature"]);
             return data["Signature"] || null;
         }
+        return null;
 
     };
     //--------------------------------END SESSION STORAGE----------------------------------
@@ -1034,7 +1038,7 @@ define(['config'], function (config) {
     function apiDeserialize(result) {
         var start = new Date().getTime();
         try {
-            if (result.SerializedProperties) {
+            if (result["SerializedProperties"]) {
                 var properties = result.SerializedProperties;
                 var parsedData = $.map(result.Data.serializedObjectArr, function (ele, ind) {
                     var list = new Array();

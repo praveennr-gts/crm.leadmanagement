@@ -49,8 +49,6 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
                     fullyLoaded = true;
 
                     //TODO: remove overlay from table header data is ready here...
-                    
-
                     $("#agents").find("input[type='hidden']").trigger("change");
 
                     var status = window.location.hash.substr(1);
@@ -124,7 +122,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
             this.loadAdvancedSearch();
 
 
-           //TODO: add overlay on table header up until data is ready to prevent user from interactions...
+            //TODO: add overlay on table header up until data is ready to prevent user from interactions...
             $("#tableFilter").on('keyup change', 'input', function () {
                 oTable.column(0).search(this.value).draw();
             });
@@ -144,10 +142,6 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
             });
 
             $("#leadStatus").on('click', 'li', function () {
-
-                var title = $.trim($("#leadStatus").find(".title").text());
-                var status = $(this).find("a").data("status");
-
                 if (status !== title) {
                     window.location.hash = status;
                     $("#leadStatus").find(".title").text(status).show();
@@ -168,11 +162,10 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
 
             });
 
-            $("#agents").on('change', 'input[type=hidden]', function (e) {
+            $("#agents").on('change', 'input[type="hidden"]', function () {
                 if (fullyLoaded) {
-                    var agent = $(this).select2("data").text;
-                    if (e.val !== 0) oTable.column(4).search(agent).draw();
-                    else oTable.column(4).search("").draw();
+                    var agent = $("#agents").find("input").select2("data").text;
+                    oTable.column(4).search(agent).draw();                 
                 }
             });
 
