@@ -109,14 +109,13 @@ namespace Gabriels.CRM.LeadManagement
         {
             _loginUsers.RemoveAll(user => user.Token == Token);
         }
-
+        
         public static KeyValuePair< bool, string> FindAppUserByEmail(ActionParams ActionParameters)
         {
             string email = ActionParameters.GetString("email").Trim().ToLower();
             //try to find user - reset his password to a new one and email the same password to user
             //IF WE CANNOT FIND USER - error
-            //TODO: refactoring db permissions
-            if (!DbHelperSQL.Exists(String.Format("SELECT COUNT(*) as RESULT FROM dbo.AppUser WHERE Email = '{0}'", email)))
+            if (!GetUserCountByEmail(email))
                 return new KeyValuePair<bool, string>(false, "The account with the provided email does not exists. Please try again. ");
 
             string tempPwd = Guid.NewGuid().ToString("d").Substring(1, 7);
@@ -171,7 +170,7 @@ namespace Gabriels.CRM.LeadManagement
 
             
             //IF ALREADY REGISTERED
-            if (DbHelperSQL.Exists(String.Format("SELECT COUNT(*) as RESULT FROM dbo.AppUser WHERE Email = '{0}'", email)))
+            if (!GetUserCountByEmail(email))
                 return new KeyValuePair<bool, string>(false, "User has been already registered.");
 
             int idAccount = 0;
@@ -303,7 +302,30 @@ namespace Gabriels.CRM.LeadManagement
 
         }
         #region Helper Methods
-        
+        private static bool GetUserCountByEmail(string Email)
+        {
+
+            SqlParameter[] parameters = new SqlParameter[]
+                                           {
+                                               new SqlParameter("@Email", Email)                
+                                           };
+
+            try
+            {
+                DataSet emailCount = DbHelperSQL.RunProcedure("usp_Utility_GetAppUserCountByEmail", parameters, "count");
+                if (emailCount != null && emailCount.Tables[0] != null && emailCount.Tables[0].Rows.Count > 0)
+                {
+                    return Convert.ToInt32(emailCount.Tables[0].Rows[0]["Result"]) > 0;
+                }
+
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("DB GetEmailCountByEmail "), ex));
+
+            }
+            return false;
+        }
         private static bool SaveAppUser(string Email, string FirstName, string LastName, string PwdEnc, string IdRecord, int IdAccount, int IdAccountGroup)
         {
 
