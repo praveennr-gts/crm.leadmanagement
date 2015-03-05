@@ -132,6 +132,88 @@ namespace Gabriels.CRM.LeadManagement
 
         #endregion
 
+        public static List<WidgetConfig> GetWidgetsConfigurations(int IdAccount, int IdAccountGroup, string IdAgent = null)
+        {
+            List<WidgetConfig> widgets = new List<WidgetConfig>();
+            SqlParameter[] parameters = new SqlParameter[]
+                                           {
+                                               new SqlParameter("@IdAccount", IdAccount),
+                                               new SqlParameter("@IdAccountGroup", IdAccountGroup),
+                                               new SqlParameter("@IdAgent", IdAgent) 
+                                               
+                                           };
+            try
+            {
+                DataSet widgetsConfigs = DbHelperSQL.RunProcedure("usp_CRM_GetChartWidgetConfiguration", parameters, "Widgets");
+                if (widgetsConfigs != null)
+                {
+                    widgets.AddRange(from DataRow record in widgetsConfigs.Tables[0].Rows
+                                     select
+                                         new WidgetConfig(record));
+                }
+
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException("GetReports", ex));
+
+            }
+            return widgets;
+        }
+
+        public static List<KeyValuePair<string, int>> GetWidgetData(ActionParams Parameters, int IdAccount, int IdAccountGroup, string IdAgent = null)
+        {
+            List<KeyValuePair<string, int>> widgetData = new List<KeyValuePair<string, int>>();
+            
+            int idChartWidget = Parameters.GetInt("IdChartWidget");
+            SqlParameter[] parameters = new SqlParameter[]
+                                           {
+                                               new SqlParameter("@IdChartWidget", idChartWidget)
+                                           };
+            try
+            {
+                DataSet widgetProcedure = DbHelperSQL.RunProcedure("usp_CRM_GetChartWidgetConfigurationById", parameters, "widgetProcedure");
+                if (widgetProcedure != null )
+                {
+                    widgetData.Add(new KeyValuePair<string, int>("Dough 91", 91));
+                    widgetData.Add(new KeyValuePair<string, int>("Nicole 84", 84));
+                    widgetData.Add(new KeyValuePair<string, int>("Mitch 201", 201));
+                    widgetData.Add(new KeyValuePair<string, int>("John 58", 58));
+                    widgetData.Add(new KeyValuePair<string, int>("Niraj 15", 15));
+
+                    return widgetData;
+
+                    string procedure = Convert.ToString(widgetProcedure.Tables[0].Rows[0]["StoredProcedureName"]);
+                    List<SqlParameter> sqlParams = (from KeyValuePair<string, object> entry in Parameters
+                                                select
+                                                    new SqlParameter("@" + entry.Key,entry.Value)).ToList();
+
+                    sqlParams.Add(new SqlParameter("@IdAccount", IdAccount));
+                    sqlParams.Add(new SqlParameter("@IdAccountGroup", IdAccountGroup));
+                    sqlParams.Add(new SqlParameter("@IdAgent", IdAgent));
+
+                    
+                    DataSet widgetDs = DbHelperSQL.RunProcedure(procedure, sqlParams.ToArray(), "WidgetData");
+                    if(widgetDs!=null)
+                    {
+                        widgetData.AddRange(from DataRow record in widgetDs.Tables[0].Rows
+                                     select
+                                         new KeyValuePair<string, int>(Convert.ToString(record["DisplayName"]), Convert.ToInt32(record["DisplayValue"])));
+                        return widgetData;
+                        
+
+                    }
+
+                }
+
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException("GetWidgetdata", ex));
+
+            }
+            return null;
+        }
     }
     
 

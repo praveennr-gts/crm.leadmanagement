@@ -25,6 +25,8 @@ namespace Gabriels.CRM.LeadManagement
         private List<AgentInfo> _Agents { get; set; }
         private List<AgentInfo> _BrokerAgents { get; set; }
 
+        private List<Team> _Teams { get; set; }
+
         private Configuration _Configuration = new Configuration();
 
         public Configuration Configuration
@@ -45,6 +47,10 @@ namespace Gabriels.CRM.LeadManagement
             get { return _Agents ?? (_Agents = GetAgents()); }
         }
 
+        public List<Team> Teams
+        {
+            get { return _Teams ?? (_Teams = GetTeams()); }
+        }
         public List<AgentInfo> BrokerAgents
         {
             get { return _BrokerAgents ?? (_BrokerAgents = GetBrokerAgents()); }
@@ -238,7 +244,7 @@ namespace Gabriels.CRM.LeadManagement
         {
             throw new NotImplementedException();
         }
-
+        
         protected virtual List<AgentInfo> GetBrokerAgents()
         {
             throw new NotImplementedException();
@@ -280,6 +286,33 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region HelperMethods
+        private List<Team> GetTeams()
+        {
+            List<Team> teams = new List<Team>();
+            SqlParameter[] parameters = new SqlParameter[]
+                                            {
+                                                new SqlParameter("@IdAgent", UserType==UserType.Broker? null : IdUser),
+                                                new SqlParameter("@IdAccountGroup", IdAccountGroup),
+                                                new SqlParameter("@IdAccount", IdAccount)
+                                            };
+            try
+            {
+                DataSet teamList = DbHelperSQL.RunProcedure("usp_CRM_GetAgentTeams", parameters, "teams");
+                if (teamList != null)
+                {
+                    teams.AddRange(from DataRow record in teamList.Tables[0].Rows select new Team(record));
+                }
+
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(
+                    new CRMException(String.Format("CRM GetTeams  {0} Error ", IdAccount), ex));
+
+            }
+            return teams;
+
+        }
         private Dictionary<string, object>  GetRenderContext()
         {
             Dictionary<string, object> renderContext = new Dictionary<string, object>();
@@ -313,6 +346,8 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region Methods
+       
+
         protected List<AgentInfo> GetDBAgents(string IdAgent = null, bool SetToken = false)
         {
             //TODO: use the procedure not endeca..
@@ -459,6 +494,39 @@ namespace Gabriels.CRM.LeadManagement
             return CampaignController.AddMassEmailCampaign(CampaignName, PreviewEmailHTML, PreviewEmailSubject, IdUser);
         }
 
+        public List<WidgetConfig> GetWidgetsConfigurations()
+        {
+            return ReportController.GetWidgetsConfigurations(IdAccount, IdAccountGroup,
+                                                             UserType == UserType.Broker ? null : IdUser);
+        }
+
+        public List<KeyValuePair<string, int>> GetWidgetData(ActionParams Parameters)
+        {
+            return ReportController.GetWidgetData(Parameters, IdAccount, IdAccountGroup, UserType == UserType.Broker?null:IdUser);
+        }
+
+        public List<KeyValuePair<string, int>> GetCustomerDocumentTypes()
+        {
+            List<KeyValuePair<string, int>> types = new List<KeyValuePair<string, int>>();
+            SqlParameter[] parameters = new SqlParameter[]{};
+            try
+            {
+                DataSet typeList = DbHelperSQL.RunProcedure("usp_GTS_GetCustomerDocumentType", parameters, "types");
+                if (typeList != null)
+                {
+                    types.AddRange(from DataRow record in typeList.Tables[0].Rows select new KeyValuePair<string, int>(Convert.ToString(record["Name"]), Convert.ToInt16(record["IdDocumentType"])));
+                }
+
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(
+                    new CRMException(String.Format("GTS Get Customer Document Type  {0} Error ", IdAccount), ex));
+
+            }
+            return types;
+        }
+
         public List<MassEmailCampaign> GetMassEmails()
         {
             return CampaignController.GetMassEmailCampaign(IdAccountGroup, IdAccount, this.UserType == UserType.Broker? null : this.IdUser);
@@ -567,9 +635,9 @@ namespace Gabriels.CRM.LeadManagement
             string id = (IdAgent ?? ((UserType == UserType.Agent) ? IdUser : null));
             return LeadController.GetLatestActivityCount(IdAccount, IdAccountGroup, Mode, IdActivityType, id);
         }
-        public List<ActivitySummary> GetAgentActivitySummary(int TimeUnit)
+        public List<ActivitySummary> GetAgentActivitySummary(int TimeUnit, string IdTeam)
         {
-            return LeadController.GetAgentActivitySummary(IdAccountGroup, IdAccount,(UserType==UserType.Broker)?null:IdUser, TimeUnit);
+            return LeadController.GetAgentActivitySummary(IdAccountGroup, IdAccount,(UserType==UserType.Broker)?null:IdUser, TimeUnit, IdTeam);
         }
 
         public List<KeyValuePair<string, int>> GetLeadStatusCount(string IdAgent = null)
@@ -1706,6 +1774,18 @@ namespace Gabriels.CRM.LeadManagement
                         };
 
                     #endregion
+                    #region Case DeleteProtectedFile
+
+                    case PageAction.DeleteProtectedFile:
+                        status = FileController.DeleteProtectedFile(Parameters.GetInt("idfile") );
+                        return new ProcessActionResult
+                        {
+                            Status = status,
+                            Message = (status) ? "" : "Error Deleting document"
+                        };
+
+                    #endregion
+                        
 
                         #region Case CreateFolder
 

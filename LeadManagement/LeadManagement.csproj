@@ -484,6 +484,7 @@
     <Content Include="Includes\js\libs\propertyParser.js" />
     <Content Include="Includes\js\libs\require.js" />
     <Content Include="Includes\js\modals\calendar-manager.js" />
+    <Content Include="Includes\js\modals\chartwidget-manager.js" />
     <Content Include="Includes\js\modals\contact-manager.js" />
     <Content Include="Includes\js\modals\deal-manager.js" />
     <Content Include="Includes\js\modals\showing-manager.js" />
@@ -553,6 +554,7 @@
     <Content Include="Includes\templates\campaigndetail.txt" />
     <Content Include="Includes\templates\contactdetail.txt" />
     <Content Include="Includes\templates\campaignmanager.txt" />
+    <Content Include="Includes\templates\misc\chartwidget.txt" />
     <Content Include="Includes\templates\misc\printshowings.txt" />
     <Content Include="Includes\templates\modals\modal-activity.txt" />
     <Content Include="Includes\templates\modals\modal-add-commission.txt" />
@@ -728,11 +730,13 @@
     <Compile Include="InternalClasses\NotificationController.cs" />
     <Compile Include="InternalClasses\ReportController.cs" />
     <Compile Include="InternalClasses\ReportData.cs" />
+    <Compile Include="InternalClasses\Team.cs" />
     <Compile Include="InternalClasses\UploadedProtectedFile.cs" />
     <Compile Include="InternalClasses\UploadedFile.cs" />
     <Compile Include="InternalClasses\ShowingsInstructions.cs" />
     <Compile Include="InternalClasses\Template.cs" />
     <Compile Include="InternalClasses\TemplateController.cs" />
+    <Compile Include="InternalClasses\WidgetConfig.cs" />
     <Compile Include="NotificationConfirmations.aspx.cs">
       <DependentUpon>NotificationConfirmations.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>

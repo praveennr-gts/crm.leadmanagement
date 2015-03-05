@@ -19,10 +19,20 @@
             UIManager.formatView(this);
             this.showLaunchStatus();
 
+            api.getCustomerDocumentTypes({}, function (data) {
+                console.log(data);
+                var file = new protectedUpload({ IdSource: api.getViewCache("idLead"),
+                    IdFileType: FileTypeEnum.LEAD,
+                    displayFilesEle: $("#Docs"),
+                    colNum: 4,
+                    documentTypes: data,
+                    enableDelete: true
+                });
+                api.setViewCache("file", file);
+                api.getViewCache("file").getFiles();
 
-            var file = new protectedUpload({ IdSource: api.getViewCache("idLead"), IdFileType: FileTypeEnum.LEAD, displayFilesEle: $("#Docs"), colNum: 4 });
-            api.setViewCache("file", file);
-            api.getViewCache("file").getFiles();
+            });
+
 
             this.loadLeadData();
 
@@ -35,7 +45,7 @@
                     $("#extraInfo").hide();
                 }
             });
-
+            //upload, add, delete files - event handlers for filemanager
             $("body").on("mouseover", ".doc", function () {
                 $(this).find(".download").show();
             }).on("mouseout", ".doc", function () {
@@ -50,10 +60,33 @@
                 api.getViewCache("file").showFileUpload();
             });
 
+            $("body").on("click", ".deletemode", function () {
+
+                if ($(this).find("i").hasClass("icon-trash")) {
+                    $(this).find(".tip").tooltip("destroy").prop("title", "Disable Delete Mode").tooltip();
+                    $(this).find("i").removeClass("icon-trash").addClass("icon-remove");
+                    $.each($(".delete"), function (ind, ele) {
+                        $(ele).show();
+                    });
+
+                } else {
+                    $(this).find(".tip").tooltip("destroy").prop("title", "Enable Delete Mode").tooltip();
+                    $(this).find("i").removeClass("icon-remove").addClass("icon-trash");
+
+                    $.each($("body").find(".delete"), function (ind, ele) {
+                        $(ele).hide();
+                    });
+                }
+            });
+            $("body").on("click", ".delete", function () {
+                var idlistingfile = $(this).data("id");
+                api.getViewCache("file").deleteFile(idlistingfile, $(this).parent());
+                
+            });
             $("body").on("refresh.protectedUpload", function (e) {
                 api.getViewCache("file").getFiles();
             });
-
+            //upload, add, delete files - event handlers for filemanager
             return this;
         },
 
@@ -109,82 +142,82 @@
         },
 
         updateLaunchStatus: function () {
-            if ($(".js-color-table").attr("state") == "preview"){
-                
+            if ($(".js-color-table").attr("state") == "preview") {
+
                 //get id of the launch statuses
                 api.getLaunchAllStatus(function (response) {
                     if (response.Status) {
-                        var data = response.Data.lauchAllStatus;   
-                        for (i=0; i < data.length; i++){
+                        var data = response.Data.lauchAllStatus;
+                        for (i = 0; i < data.length; i++) {
                             $($(".js-datetime")[i]).attr("status", data[i].Value);
                         }
                         //change to editing state
-                        $(".js-color-table").attr("state","edit");
+                        $(".js-color-table").attr("state", "edit");
                     }
                 });
 
                 //activate remove buttons for inputs with values
-                $(".js-datetime").each(function(){
-                    if ($(this).val() != '')$(this).next().attr("active","true");
+                $(".js-datetime").each(function () {
+                    if ($(this).val() != '') $(this).next().attr("active", "true");
                 });
 
                 //set date picker
                 var dateTime = $('.form_datetime')
-                    dateTime.datetimepicker('setEndDate', $.fullCalendar.formatDate(new Date(), "M/d/yyyy"));
-                    dateTime.datetimepicker('setStartDate', null);
+                dateTime.datetimepicker('setEndDate', $.fullCalendar.formatDate(new Date(), "M/d/yyyy"));
+                dateTime.datetimepicker('setStartDate', null);
 
-                    // add/remove the "remove button"
-                    dateTime.on('changeDate', function(e){
-                        $(this).parent().find($(".js-remove-date")).attr("active","true");
-                    }).on("focusout", function(){
-                        if ($(this).val() === ""){
-                            $(this).parent().find($(".js-remove-date")).attr("active","false");
-                        } else {
-                            $(this).parent().find($(".js-remove-date")).attr("active","true");
-                        }
-                    });
+                // add/remove the "remove button"
+                dateTime.on('changeDate', function (e) {
+                    $(this).parent().find($(".js-remove-date")).attr("active", "true");
+                }).on("focusout", function () {
+                    if ($(this).val() === "") {
+                        $(this).parent().find($(".js-remove-date")).attr("active", "false");
+                    } else {
+                        $(this).parent().find($(".js-remove-date")).attr("active", "true");
+                    }
+                });
 
                 $(".js-edit-chart").text("Editing");
 
                 //empty input value and remove the "remove button"
-                $(".js-remove-date").bind("click", function(){
+                $(".js-remove-date").bind("click", function () {
                     $(this).prev().val("");
-                    $(this).attr("active","false");
+                    $(this).attr("active", "false");
                 });
             }
         },
 
-        updateStatus: function(){
+        updateStatus: function () {
             var showLaunchStatus = this.showLaunchStatus;
             var i = 0; // the counter 'i' is used to perform the callback only once
             //add spinner
             $(".js-update-status").before("<div class='color-legend__spinner js-spinner'>" +
                                             "<i class='icon-spinner icon-spin'></i>" +
-                                            "<span> Loading ...</span>" + 
+                                            "<span> Loading ...</span>" +
                                           "</div>");
-            $(".js-datetime").each(function(){
-                var data = { IdLaunchStatus: $(this).attr("status"), date: $(this).val()};
+            $(".js-datetime").each(function () {
+                var data = { IdLaunchStatus: $(this).attr("status"), date: $(this).val() };
                 var params = $.extend({ IdLead: api.getViewCache("idLead") }, data);
                 api.updateLaunchStatus(params, function (result) {
                     i++;
-                    if (i == $(".js-datetime").length){
+                    if (i == $(".js-datetime").length) {
                         showLaunchStatus(true);
-                        $(".js-color-table").attr("state","preview");
+                        $(".js-color-table").attr("state", "preview");
                         $(".js-spinner").remove();
                     }
                 });
             })
         },
 
-        cancelUpdatingStatus: function(){
+        cancelUpdatingStatus: function () {
             //change to preview state
-            $(".js-color-table").attr("state","preview");
+            $(".js-color-table").attr("state", "preview");
             $(".js-edit-chart").html('<i class="icon-edit"></i>Edit');
-            $(".color-legend__date").each(function(){
-                if ($(this).text() != $(this).next().val()){
-                    if ($(this).text() == "Date"){
+            $(".color-legend__date").each(function () {
+                if ($(this).text() != $(this).next().val()) {
+                    if ($(this).text() == "Date") {
                         $(this).next().val("");
-                        $(this).parent().find($(".js-remove-date")).attr("active","false");
+                        $(this).parent().find($(".js-remove-date")).attr("active", "false");
                     } else {
                         $(this).next().datetimepicker('update', new Date($(this).text()));
                     }
@@ -196,16 +229,16 @@
             var colorArr = api.getViewCache("colorArr");
 
             $('.form_datetime').datetimepicker({
-                                format: "m/d/yyyy",
-                                autoclose: true,
-                                startView: "month",
-                                minView: "month",
-                                maxView: "month",
-                                todayBtn: true,
-                                minuteStep: 15,
-                                startDate: getTodayDate("yyyy-mm-dd"),
-                                pickerPosition: "bottom-left",
-                                clearBtn: false
+                format: "m/d/yyyy",
+                autoclose: true,
+                startView: "month",
+                minView: "month",
+                maxView: "month",
+                todayBtn: true,
+                minuteStep: 15,
+                startDate: getTodayDate("yyyy-mm-dd"),
+                pickerPosition: "bottom-left",
+                clearBtn: false
             });
 
             api.getLaunchStatusById({ "IdLead": api.getViewCache("idLead") }, function (response) {
@@ -226,9 +259,9 @@
                                 if (ele == result[i].Duration) tooltipLookup[ele] = result[i].Status + " since " + result[i].Date;
 
                                 //update each date for available statuses
-                                $.each($(".js-status"), function(){
-                                     if (this.textContent.replace(/\s/g, "") == result[i].Status.replace(/\s/g, "")){
-                                        this.nextElementSibling.textContent = result[i].Date; 
+                                $.each($(".js-status"), function () {
+                                    if (this.textContent.replace(/\s/g, "") == result[i].Status.replace(/\s/g, "")) {
+                                        this.nextElementSibling.textContent = result[i].Date;
                                     }
                                 })
                             }
@@ -254,32 +287,32 @@
                         tooltipValueLookups: { names: tooltipLookup }
                     });
 
-                    if (save){
+                    if (save) {
                         //update preview state, populate dates with the new updated values
-                        $(".color-legend__date").each(function(){
-                            if ($(this).next().val() === ""){
-                                    $(this).text("Date"); 
-                                } else {
-                                    $(this).text($(this).next().val());
-                                }
-                            });
-                        } else {
-                            //update edit state, populate inputs with values
-                            $(".color-legend__date").each(function(){
-                                if ($(this).text() != "Date"){
-                                    $(this).next().datetimepicker('update', new Date($(this).text()));
-                                    $(this).parent().find($(".js-remove-date")).attr("active","true");
-                                }
-                            });
+                        $(".color-legend__date").each(function () {
+                            if ($(this).next().val() === "") {
+                                $(this).text("Date");
+                            } else {
+                                $(this).text($(this).next().val());
+                            }
+                        });
+                    } else {
+                        //update edit state, populate inputs with values
+                        $(".color-legend__date").each(function () {
+                            if ($(this).text() != "Date") {
+                                $(this).next().datetimepicker('update', new Date($(this).text()));
+                                $(this).parent().find($(".js-remove-date")).attr("active", "true");
+                            }
+                        });
                     };
 
                     //add Edit button
                     $("#countDown").append('<a class="js-edit-chart edit-chart"><i class="icon-edit"></i>Edit</a>');
-                        $(".js-done-editing").on("click", function(){
-                            $(".js-color-table").attr("state","preview");
-                            $(".js-edit-chart").html('<i class="icon-edit"></i>Edit');
-                        });
-                    };
+                    $(".js-done-editing").on("click", function () {
+                        $(".js-color-table").attr("state", "preview");
+                        $(".js-edit-chart").html('<i class="icon-edit"></i>Edit');
+                    });
+                };
             });
         },
 
@@ -648,7 +681,7 @@
                     else {
                         $("#dataLead").html("Invalid Lead");
                     }
-                }//end responsedata.Status
+                } //end responsedata.Status
             });
         },
 

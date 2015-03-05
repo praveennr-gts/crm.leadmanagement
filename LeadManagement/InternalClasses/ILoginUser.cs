@@ -33,6 +33,7 @@ namespace Gabriels.CRM.LeadManagement
         Dictionary<string, object> RenderContext { get; }
         List<AgentInfo> Agents { get; }
         List<AgentInfo> BrokerAgents { get; }
+        List<Team> Teams { get; }
 
         List<AgentInfo> GetRegisteredAgents();
         List<CSVAgentInfo> GetFitleredAgents(string Filters);
@@ -70,7 +71,7 @@ namespace Gabriels.CRM.LeadManagement
         List<LatestLeadMessage> GetLatestLeadMessage(int RecordCount);
         List<KeyValuePair<string, int>> GetLatestLeadCount(int Mode, string IdAgent = null);
         List<KeyValuePair<string, int>> GetLatestActivityCount(int Mode, int IdActivityType, string IdAgent = null);
-        List<ActivitySummary> GetAgentActivitySummary(int TimeUnit);
+        List<ActivitySummary> GetAgentActivitySummary(int TimeUnit, string IdTeam);
         List<KeyValuePair<string, int>> GetLeadStatusCount(string IdAgent = null);
         List<KeyValuePair<string, int>> GetLeadStatus();
         List<KeyValuePair<string, int>> GetLeadType();
@@ -102,6 +103,10 @@ namespace Gabriels.CRM.LeadManagement
         ReportConfig GetReportConfigById(int IdReport);
         int ConvertPortfolioUserToLead(int IdUser);
         int AddMassEmailCampaign(string Name, string PreviewEmailHTML = null, string PreviewEmailSubject = null );
+
+        List<WidgetConfig> GetWidgetsConfigurations();
+        List<KeyValuePair<string, int>> GetWidgetData(ActionParams Parameters);
+        List<KeyValuePair<string, int>> GetCustomerDocumentTypes();
     }
 
     

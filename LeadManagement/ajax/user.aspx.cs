@@ -19,8 +19,8 @@ namespace LeadManagement.Includes.ajax
             {
                 case PageAction.ViewAll:
                     {
-                        List<KeyValuePair<string, string>> myagents = curLoginUser.Agents.Select(A => new KeyValuePair<string, string>(A.AgentId , A.AgentName)).ToList();
-                        actionResult = new ProcessActionResult {Status = true, Data = new {agents = myagents.ToArray()}};
+                        
+                        actionResult = new ProcessActionResult {Status = true, Data = new {agents = curLoginUser.Agents.Select(A => new {Key=A.AgentId, Value=A.AgentName, IdTeam=A.IdTeam}).ToArray()}};
                         returnValue = LeadManagementHelper.Serialize(actionResult);
                         break;
                     }
@@ -28,6 +28,14 @@ namespace LeadManagement.Includes.ajax
                     {
                         List<KeyValuePair<string, string>> myagents = curLoginUser.BrokerAgents.Select(A => new KeyValuePair<string, string>(A.AgentId, A.AgentName)).ToList();
                         actionResult = new ProcessActionResult { Status = true, Data = new { brokerAgents = myagents.ToArray() } };
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+                        break;
+                    }
+                case PageAction.GetTeams:
+                    {
+                        List<Team> teams = curLoginUser.Teams;
+                        
+                        actionResult = new ProcessActionResult { Status = true, Data = new { teams = teams.ToArray() } };
                         returnValue = LeadManagementHelper.Serialize(actionResult);
                         break;
                     }
@@ -110,6 +118,7 @@ namespace LeadManagement.Includes.ajax
                     }
                 case PageAction.DeleteFile:
                 case PageAction.UpdateFile:
+                case PageAction.DeleteProtectedFile:
                     {
                         actionResult = curLoginUser.ProcessAction(Action, ActionParameters);
                         returnValue = LeadManagementHelper.Serialize(actionResult);
@@ -166,6 +175,13 @@ namespace LeadManagement.Includes.ajax
                         break;
 
                     }
+                case PageAction.GetCustomerDocumentTypes:
+                    {
+                        List<KeyValuePair<string, int>> types = curLoginUser.GetCustomerDocumentTypes();
+                        returnValue = LeadManagementHelper.Serialize(new ProcessActionResult { Status = true, Data = new { customerDocumentTypes = types.ToArray() } });
+                        break;
+                    }
+                    
 
             }
             if (!Response.IsClientConnected) return;

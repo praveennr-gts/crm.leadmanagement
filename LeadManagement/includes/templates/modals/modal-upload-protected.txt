@@ -14,8 +14,19 @@
                         <input type="file" name="uploadedFile" accept="image/jpg, image/gif, image/png, image/bmp, application/pdf, application/msword, application/vnd.openxmlformats-officedocument.wordprocessingml.document" class="uniform uploader"/>
                         <input type="hidden" name="IdSource" />
                         <input type="hidden" name="IdFileType" />
-						<input type="hidden" name="Token" />
-						
+                        <input type="hidden" name="Token" />
+						{{#showDocumentType}}
+                        <div style="padding-top:20px">
+                            <select class="uniform" name="IdDocumentType" >
+                                <option value=""> -- Select Document Type -- </option>
+                                {{#documentTypes}}
+                                <option value="{{Value}}">
+                                    {{Key}}
+                                </option>
+                                {{/documentTypes}}
+                            </select>
+                        </div>
+						{{/showDocumentType}}
                         <div class="btn-group clearfix" data-toggle="buttons" style="padding-top:20px">
                             <label class="btn btn-default">
                                 <input type="radio" name="isPrivate" value="N"> Public

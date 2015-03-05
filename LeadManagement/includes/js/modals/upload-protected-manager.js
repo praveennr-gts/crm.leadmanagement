@@ -5,7 +5,11 @@
             IdSource: null,
             displayFilesEle: null,
             IdFileType: null,
-            colNum: 4
+            IdDocumentType: null,
+            colNum: 4,
+            //showSize: true,
+            documentTypes: null,
+            enableDelete: false
         }, defaults);
 
         this.showFileUpload = function () {
@@ -13,7 +17,7 @@
 
             var modal;
 
-            var modaldefaults = { isPrivate: "N", password: "", uploadedFile: "" };
+            var modaldefaults = { isPrivate: "N", password: "", uploadedFile: "", IdDocumentType: "" };
             var uploadCallback = function (formData, modalComplete) {
                 modal.find("form")[0].submit();
                 modalComplete({ Status: true }, false);
@@ -27,9 +31,15 @@
             } else {
                 api.getUtilityServiceContext({ IdFileType: fileManagerDefaults.IdFileType }, function (result) {
                     fileManagerContext = $.extend({}, fileManagerDefaults, result);
-
+                    console.log(fileManagerContext);
                     modal = UIManager.loadModal('modal-upload-protected',
-                                                { "ServiceUrl": fileManagerContext.ServiceUrl, IdFileType: fileManagerDefaults.IdFileType, IdSource: fileManagerDefaults.IdSource },
+                                                { "ServiceUrl": fileManagerContext.ServiceUrl,
+                                                    IdFileType: fileManagerDefaults.IdFileType,
+                                                    IdSource: fileManagerDefaults.IdSource,
+                                                    IdDocumentType: fileManagerDefaults.IdDocumentType,
+                                                    showDocumentType: fileManagerDefaults.documentTypes ? true : false,
+                                                    documentTypes: fileManagerDefaults.documentTypes
+                                                },
                                                 $.extend({}, modaldefaults, fileManagerContext),
                                                 uploadCallback);
 
@@ -46,13 +56,22 @@
                             }
                         });
                     });
-
+                    modal.find(".uniform").uniform();
                     modal.modal("show");
 
                 });
             }
 
 
+        };
+
+        this.deleteFile = function (id, container) {
+            api.deleteProtectedFile({ idfile: id }, function (response) {
+                UIManager.promptResult(response, "Delete File");
+                if (response.Status) {
+                    container.hide();
+                }
+            });
         };
 
         this.getFile = function (id, isPasswordProtected) {
@@ -111,21 +130,26 @@
         };
 
         var getFiles = function (callback) {
-
             var params = { IdSource: fileManagerDefaults.IdSource, IdFileType: fileManagerDefaults.IdFileType };
 
             api.getProtectedFiles(params, function (response) {
                 if (response.Status) {
                     var data = response.Data.files;
                     //api.setViewCache("totalUploads", data.length);
-                    console.log("in get files");
-                    //TotalUploads = data.length;
+                    //var totalUploads = data.length;
+                    console.log(data.length);
+                    
                     data.forEach(function (ele) {
                         ele = processData(ele);
                     });
 
-                    var dochtml = UIManager.getTemplate({ path: "misc/", template: "docs", data: { "AdditionalDocs": data, "n": fileManagerDefaults.colNum} });
+                    var dochtml = UIManager.getTemplate({ path: "misc/", template: "docs", data: { "AdditionalDocs": data, "n": fileManagerDefaults.colNum, "enableDelete": fileManagerDefaults.enableDelete} });
                     fileManagerDefaults.displayFilesEle.html(dochtml);
+
+                    fileManagerDefaults.displayFilesEle.find(".tip").tooltip();
+                    
+                    
+
                     if (callback) {
                         callback(data.length);
                     }
@@ -135,6 +159,7 @@
         };
 
         this.getFiles = getFiles;
+        var deleteFile = this.deleteFile;
 
         UIManager.bindMessageEvents(fileManagerDefaults.IdFileType, function (message) {
             if (message.status) {
@@ -162,12 +187,32 @@
                 if (type == types[i].type) ele.Type = types[i].icon;
             }
 
-            if (name.length > 8) ele.FileName = name.slice(0, 7) + "..." + type;
+            var titleLength = 8;
+            if (ele.IdDocumentType > 0)
+                titleLength = 13;
+
+            if (name.length > titleLength) ele.FileName = name.slice(0, titleLength - 1) + "..." + type;
+
+
             if (size >= 1024 * 1024) ele.FileSize = (size / 1024 / 1024).toFixed(2) + "MB";
             else if (size >= 1024) ele.FileSize = (size / 1024).toFixed(2) + "KB";
             else ele.FileSize = size + "Bytes";
 
             //ele.Hide = (index > 3) ? "hide" : "";
+
+            //TODO: BRIAN can we aggree that if document type is passed we will show the document type and not the document size
+
+            if (ele.IdDocumentType > 0) {
+                var documentType = fileManagerDefaults.documentTypes.filter(function (kv) {
+                    return kv.Value == ele.IdDocumentType;
+                });
+
+                if (documentType.length) {
+                    ele.DocumentType = documentType[0].Key;
+                    ele.FileSize = "";
+                }
+            }
+
             ele.n = fileManagerDefaults.colNum;
             return ele;
         }

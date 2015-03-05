@@ -40,13 +40,17 @@ namespace Gabriels.CRM.LeadManagement
         public string Name { get; set; }
         public string Activity { get; set; }
         public int Count { get; set; }
+        public int LeadCount { get; set; }
+
         public ActivitySummary(DataRow Record)
         {
             Name = Convert.ToString(Record["AgentNameFirst"]);
             Activity = Convert.ToString(Record["Description"]);
-           Count = Convert.ToInt32(Record["ActivityCount"]);
+            Count = Convert.ToInt32(Record["ActivityCount"]);
+            LeadCount = 0; //initialize later...
         }
 
-
     }
+
+    
 }

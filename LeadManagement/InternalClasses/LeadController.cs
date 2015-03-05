@@ -110,15 +110,18 @@ namespace Gabriels.CRM.LeadManagement
            return leadcounts;
 
        }
-       public static List<ActivitySummary> GetAgentActivitySummary(int IdAccountGroup, int IdAccount, string IdAgent, int TimeUnit)
+       public static List<ActivitySummary> GetAgentActivitySummary(int IdAccountGroup, int IdAccount, string IdAgent, int TimeUnit, string IdTeam)
        {
            List<ActivitySummary> summary = new List<ActivitySummary>();
+           List<KeyValuePair<string, int>> activityLeadCount = new List<KeyValuePair<string, int>>();
            SqlParameter[]  parameters = new SqlParameter[]
                                            {
                                               new SqlParameter("@IdAccountGroup", IdAccountGroup ) ,
                                               new SqlParameter("@IdAccount", IdAccount ) ,
                                               new SqlParameter("@IdAgent", IdAgent) ,
-                                               new SqlParameter("@TimeUnit", TimeUnit) 
+                                              //new SqlParameter("@IdTeam", IdTeam) ,
+                                              new SqlParameter("@TimeUnit", TimeUnit),
+ 
                                               
                                            };
 
@@ -128,8 +131,24 @@ namespace Gabriels.CRM.LeadManagement
                if (activitySummary != null)
                {
                    summary.AddRange(from DataRow record in activitySummary.Tables[0].Rows select new ActivitySummary( record));
+                   //TODO: will we return same data for all?
+                   activityLeadCount.AddRange(from DataRow record in activitySummary.Tables[1].Rows
+                                              select
+                                                  new KeyValuePair<string, int>(Convert.ToString(record["AgentNameFirst"]),
+                                                                   Convert.ToInt16(record["LeadCount"])));
+
+                   foreach(ActivitySummary A in summary)
+                   {
+                       KeyValuePair<string, int> kvp = activityLeadCount.FindAll(L => L.Key == A.Name).FirstOrDefault();
+                       if (!kvp.Equals(default(KeyValuePair<string, string>)))
+                       {
+                           A.LeadCount = kvp.Value;
+                       }
+                       
+                   }
                }
 
+               
            }
            catch (Exception ex)
            {

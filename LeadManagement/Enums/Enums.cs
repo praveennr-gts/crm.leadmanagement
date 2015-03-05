@@ -164,7 +164,12 @@
         GenerateTemplate,
         PreviewGeneratedTemplate,
         GetTemplates,
-        ToCSV
+        ToCSV,
+        GetTeams,
+        GetCustomerDocumentTypes,
+        DeleteProtectedFile,
+        GetWidgetsConfigurations,
+        GetWidgetData
     }
 
     public enum ActivityType

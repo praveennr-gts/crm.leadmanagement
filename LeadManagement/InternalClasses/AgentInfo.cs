@@ -15,6 +15,8 @@ namespace Gabriels.CRM.LeadManagement
         public string AgentId { get; set; }
         public string Email { get; set; }
         public string Token { get; set; }
+        public int IdTeam { get; set; }
+        public string TeamName { get; set; }
 
         public AgentInfo()
         {
@@ -26,6 +28,8 @@ namespace Gabriels.CRM.LeadManagement
                 AgentName = AgentName.Trim();
 
                 AgentId = (Record.Table.Columns.Contains("IdAgent")) ? Convert.ToString(Record["IdAgent"]) : "";
+                TeamName =  "";
+                IdTeam = (Record.Table.Columns.Contains("IdTeam")) ? Convert.ToInt16(Record["IdTeam"]) : 0;
                 Email = (Record.Table.Columns.Contains("AgentEmail")) ? Convert.ToString(Record["AgentEmail"]) : "";
                 Token = "";
                 if (SetToken)

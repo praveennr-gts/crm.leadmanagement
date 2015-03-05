@@ -1,28 +1,42 @@
 ﻿<div class="box">
     <div class="box-header">
         <span class="title">Additional Docs</span>
+		{{#enableDelete}}
+		<ul class="box-toolbar" >
+			    <li class="toolbar-link deletemode">
+                    <a class="tip" title="Enable Delete Mode"><i class="icon-trash"></i></a>
+                </li>
+		</ul>
+        {{/enableDelete}}                        
     </div>
 
     <div class="box-content padded">
-        <ul class="thumbnails row">      
+        <ul class="thumbnails row ">
             {{#AdditionalDocs}}
             <li class="col-md-{{n}} {{Hide}}">
-                <a class="thumbnail doc" data-id="{{IdFile}}" title="{{FileFullName}}" data-protected = {{PasswordProtected}} href="javascript:void(0);" >
+                {{#enableDelete}} 
+					<a href="javascript:void(0);" class="delete" data-id="{{IdFile}}"><i class="icon-remove-sign"></i></a>
+                {{/enableDelete}} 
+				<a class="thumbnail doc" data-id="{{IdFile}}" title="{{FileFullName}}" data-protected = {{PasswordProtected}} href="javascript:void(0);" >
                     <div class="thumb">
                         <div class="clearfix">
+                            {{^DocumentType}}
                             <i class="icon-{{Type}} icon"></i>
-                            <ul class="fileinfo">
+                            {{/DocumentType}}
+                            <ul class="fileinfo ">
                                 <li class="filename">{{FileName}}</li>
-                                <li class="filesize">{{FileSize}}</li>
-                                <li class="download"><i class="icon-download-alt"></i></li>
+                                {{#FileSize}}<li class="filesize">{{FileSize}}</li>{{/FileSize}}
+                                {{#DocumentType}}<li class="documenttype">{{DocumentType}}</li>{{/DocumentType}}                                
                             </ul>
                         </div>
+                        <div class="download"><i class="icon-download-alt"></i></div>
 						{{#PasswordProtected}}
-                        <i class="icon-lock"></i>
-						{{/PasswordProtected}}
+							<i class="icon-lock"></i>
+                        {{/PasswordProtected}}
                     </div>
                 </a>
             </li>
+			   
             {{/AdditionalDocs}}      
 
             <li class="col-md-{{n}}" id="add_doc">
@@ -33,7 +47,7 @@
                 <a class="thumbnail btn-addDoc">
                     <div class="thumb">
                         <i class="icon-plus-sign icon-2x"></i> 
-					</div>
+                    </div>
                 </a>
             </li>
         </ul>

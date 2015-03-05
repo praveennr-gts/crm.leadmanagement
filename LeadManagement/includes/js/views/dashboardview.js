@@ -1,9 +1,10 @@
-define(["uimanager", "api", "config", "backbone"], function (UIManager, api, config) {
+define(["uimanager", "api", "config", "modals/chartwidget-manager", "backbone"], function (UIManager, api, config, chartWidget) {
     return Backbone.View.extend({
         el: "#mainContentView",
 
         initialize: function (options) {
             this.render(options);
+            api.setViewCache("teams", null);
             api.setViewCache("selectedAgent", null);
             api.setViewCache("selectedActivities", [ActivityTypeEnum.CALLED, ActivityTypeEnum.EMAILSENT]);
         },
@@ -20,35 +21,88 @@ define(["uimanager", "api", "config", "backbone"], function (UIManager, api, con
         },
 
         renderBrowser: function (options) {
-            var showAgents = config.enableGTS && api.getUserType() == "Broker";
+            var gtsAdmin = config.enableGTS && api.getUserType() == "Broker";
             var getUpcomingEvents = $.proxy(this.getUpcomingEvents, this);
             var getLeadMessage = $.proxy(this.getLeadMessage, this);
             var getCountChart = $.proxy(this.getCountChart, this);
             var getActivityChart = $.proxy(this.getActivityChart, this);
             var getLeadStatusCount = $.proxy(this.getLeadStatusCount, this);
+            var initWidgets = $.proxy(this.initWidgets, this);
+
+            //var getCriticalLeadsPieChart = $.proxy(this.getCriticalLeadsPieChart, this);
+            //var getCriticalActivitiesPieChart = $.proxy(this.getCriticalActivitiesPieChart, this);
+            //var getOtherPieChart = $.proxy(this.getOtherPieChart, this);
+
             var $el = this.$el;
+
 
             require(["goog!visualization,1,packages:[corechart]"], function () {
 
                 google.setOnLoadCallback(getActivityChart);
 
                 api.getAgents(function (agents) {
-                    options = $.extend({}, config, options, { showAgents: showAgents, agents: agents });
-                    $el.html(UIManager.getTemplate({ template: "dashboard", data: options }));
-                    $("select[name='IdAgent']").uniform();
+                    api.getTeams(function (teams) {
 
-                    getUpcomingEvents();
-                    getLeadMessage();
-                    getLeadStatusCount();
-                    getCountChart();
+                        options = $.extend({}, config, options, { gtsAdmin: gtsAdmin, agents: agents, teams: teams });
 
-                    // google chart can't be drawn on hidden container, so we attach the event after the tab is shown
-                    $('a[data-toggle="tab"]').on('shown.bs.tab', function (e) {
-                        getActivityChart();
+                        $el.html(UIManager.getTemplate({ template: "dashboard", data: options }));
+                        console.log($("#widgets"));
+                        initWidgets($("#widgets"));
+                        //getCriticalLeadsPieChart();
+                        //getCriticalActivitiesPieChart();
+                        //getOtherPieChart();
+
+                        $("select[name='IdAgent']").uniform();
+                        $("select[name='IdTeam']").uniform();
+                        getUpcomingEvents();
+                        getLeadMessage();
+
+
+                        if ($("#leadsummary").hasClass("active")) {
+                            getLeadStatusCount();
+                            getCountChart();
+                        }
+                        else {
+                            getActivityChart();
+                        }
+
+
+                        // google chart can't be drawn on hidden container, so we attach the event after the tab is shown
+                        $('a[data-toggle="tab"]').on('shown.bs.tab', function (e) {
+                            getActivityChart();
+                        });
                     });
+
                 });
 
                 UIManager.formatView(this);
+
+                $("body").on('change', "select[name='IdTeam']", function (e) {
+                    var idteam = this.value;
+                    if (this.value !== "") {
+                        api.setViewCache("selectedTeam", this.value);
+                    } else {
+                        api.setViewCache("selectedTeam", null);
+                    }
+                    //show all options
+                    $('select[name="IdAgent"] option').show();
+
+                    if (idteam != "") {
+                        $('select[name="IdAgent"] option').not("[data-idteam=" + idteam + "]").hide();
+                        $('select[name="IdAgent"] option[value=""]').show();
+                        api.setViewCache("selectedAgent", null);
+                    }
+                    $('select[name="IdAgent"]').val("");
+                    $.uniform.update();
+
+
+                    if ($("#leadsummary").hasClass("active")) {
+                        getLeadStatusCount();
+                        getCountChart();
+                    } else {
+                        getActivityChart();
+                    }
+                });
 
                 $("body").on('change', "select[name='IdAgent']", function (e) {
                     if (this.value !== "") {
@@ -105,7 +159,7 @@ define(["uimanager", "api", "config", "backbone"], function (UIManager, api, con
         },
 
         renderMobile: function (options) {
-            var showAgents = config.enableGTS && api.getUserType() == "Broker";
+            var gtsAdmin = config.enableGTS && api.getUserType() == "Broker";
             var getUpcomingEvents = $.proxy(this.getUpcomingEvents, this);
             var getLeadMessage = $.proxy(this.getLeadMessage, this);
             var getCountChart = $.proxy(this.getCountChart, this);
@@ -113,14 +167,16 @@ define(["uimanager", "api", "config", "backbone"], function (UIManager, api, con
             var $el = this.$el;
 
             api.getAgents(function (agents) {
-                options = $.extend({}, config, options, { showAgents: showAgents, agents: agents });
-                $el.html(UIManager.getTemplate({ template: "dashboard", data: options }));
-                $("select[name='IdAgent']").uniform();
-
-                getUpcomingEvents();
-                getLeadMessage();
-                getLeadStatusCount();
-                getCountChart();
+                api.getTeams(function (teams) {
+                    options = $.extend({}, config, options, { gtsAdmin: gtsAdmin, agents: agents, teams: teams });
+                    $el.html(UIManager.getTemplate({ template: "dashboard", data: options }));
+                    $("select[name='IdAgent']").uniform();
+                    $("select[name='IdTeam']").uniform();
+                    getUpcomingEvents();
+                    getLeadMessage();
+                    getLeadStatusCount();
+                    getCountChart();
+                });
 
             });
 
@@ -171,8 +227,160 @@ define(["uimanager", "api", "config", "backbone"], function (UIManager, api, con
             "click .events": "loadEvents",
             "click #btnCompleted": "completeEvent"
         },
+        getCriticalActivitiesPieChart: function (activity) {
+            activity = activity || 4;
+            var data;
+            var count = 0;
 
+            if (activity == 1) {
+                data = [
+                    ['Dough 9', 9],
+                    ['Nicole 0', 0],
+                    ['Mitch 6', 6],
+                    ['John 1', 1],
+                    ['Niraj 0', 0]
+                ];
+                count = 16;
+
+            } else if (activity == 2) {
+                data = [
+                    ['Dough 7', 7],
+                    ['Nicole 5', 5],
+                    ['Mitch 6', 6],
+                    ['John 4', 4],
+                    ['Niraj 1', 1]
+
+                ];
+                count = 17;
+            } else {
+                data = [
+                    ['Dough 16', 16],
+                    ['Nicole 5', 5],
+                    ['Mitch 12', 12],
+                    ['John 5', 5],
+                    ['Niraj 1', 1]
+                ];
+                count = 33;
+            }
+
+
+            var activityChartWidgetOptions = { "containerId": "criticalActivities",
+                "title": "Critical Activities",
+                "toolbar": [
+                    { "icon": "icon-time",
+                        options: [{ "icon": "icon-check-empty", "title": "Day" },
+                    { "icon": "icon-check-empty", "title": "Week" },
+                    { "icon": "icon-check-empty", "title": "Month"}]
+                    },
+                    { "icon": "icon-bolt",
+                        options: [{ "icon": (activity == 4) ? "icon-check" : "icon-check-empty", "title": "Proposal & Presentation Delivered", "value": "4", "class": "activity" },
+                    { "icon": (activity == 2) ? "icon-check" : "icon-check-empty", "title": "Presentation Delivered", "value": "2", "class": "activity" },
+                    { "icon": (activity == 1) ? "icon-check" : "icon-check-empty", "title": "Proposal Delivered", "value": "1", "class": "activity"}]
+                    }
+                ],
+                'statsTotalCount': count,
+                'statsTotalLabel': "Proposal Activities",
+                'chart': { "id": "chart_activities",
+                    "data": data,
+                    "options": { "title": "", chartArea: { "width": "250", "height": "200" }, "legend": { position: "bottom"} }
+                }
+            };
+            var activityChartWidget = new chartWidget(activityChartWidgetOptions);
+            activityChartWidget.init();
+
+            var getCriticalActivitiesPieChart = $.proxy(this.getCriticalActivitiesPieChart, this);
+            //reloading itself..
+            $("#criticalActivities").one("click", ".activity", function (e) {
+                var activity = $(this).data("value");
+                getCriticalActivitiesPieChart(activity);
+            });
+
+        },
+        initWidgets: function (parentContainer) {
+            api.getWidgetsConfigurations({}, function (response) {
+                console.log(response);
+                if (response.Status) {
+                    var widgetConfigs = response.Data.widgetConfigs;
+                    if (widgetConfigs.length) {
+                        $.each(widgetConfigs, function (ind, configOptions) {
+                            //doing it here will allow us to see widget even if toolbars are not available
+                            var widget = new chartWidget($.extend({}, { "parentContainer": parentContainer }, configOptions));
+                            widget.init();
+
+                        });
+                    }
+                }
+            });
+        },
+        getOtherPieChart: function (mode) {
+            mode = mode || 1;
+            var data;
+            var count = 0;
+            if (mode == 1) {
+                data = [['Dough 44', 44],
+                ['Nicole 24', 24],
+                ['Mitch 12', 12],
+                ['John 19', 19],
+                ['Niraj 9', 9]];
+                count = 106;
+            } else if (mode == 2) {
+                data = [['Dough 33', 33],
+                ['Nicole 24', 24],
+                ['Mitch 14', 14],
+                ['John 18', 18],
+                ['Niraj 29', 27]];
+                count = 118;
+            } else if (mode == 4) {
+                data = [['Dough 170', 170],
+                ['Nicole 110', 110],
+                ['Mitch 55', 55],
+                ['John 109', 109],
+                ['Niraj 98', 98]];
+                count = 542;
+            } else {
+                data = [['Dough 806', 806],
+                ['Nicole 790', 790],
+                ['Mitch 202', 202],
+                ['John 212', 212],
+                ['Niraj 380', 380]];
+                count = 2390;
+            }
+
+
+            var statsChartWidgetOptions = { "containerId": "otherMetric",
+                "title": "Leads Contacted",
+                "toolbar": { "icon": "icon-time",
+                    options: [{ "icon": (mode == 1) ? "icon-check" : "icon-check-empty", "title": "Today", "value": "1", "class": "mode" },
+                              { "icon": (mode == 2) ? "icon-check" : "icon-check-empty", "title": "Yesterday", "value": "2", "class": "mode" },
+                              { "icon": (mode == 4) ? "icon-check" : "icon-check-empty", "title": "Last Week", "value": "4", "class": "mode" },
+                              { "icon": (mode == 8) ? "icon-check" : "icon-check-empty", "title": "Last Month", "value": "8", "class": "mode"}]
+                },
+                'statsTotalCount': count,
+                'chart': { "id": "chart_other",
+                    "data": data,
+                    "options": { "title": "", "is3D": false,
+                        chartArea: { "width": "250", "height": "200" },
+                        "legend": { position: "bottom" }
+                    }
+                }
+            };
+            var pieChart = new chartWidget(statsChartWidgetOptions);
+            pieChart.init();
+
+            var getOtherPieChart = $.proxy(this.getOtherPieChart, this);
+            //reloading itself..
+            $("#otherMetric").one("click", ".mode", function (e) {
+                var m = $(this).data("value");
+                getOtherPieChart(m);
+            });
+        },
         formatActivityData: function (data) {
+            var nameLeadLookup = {};
+            data.forEach(function (ele) {
+                if (!nameLeadLookup[ele.Name]) {
+                    nameLeadLookup[ele.Name] = ele.LeadCount;
+                }
+            });
             var agentArr = [], activityArr = ['Email Sent', 'Called - Conversation', 'Called - Conversation with Decision Maker', 'Called - Left Message', 'Note Added', 'Presentation Scheduled', 'Presentation Delivered', 'Call - Presentation Follow Up', 'Email - Presentation Follow Up', 'Proposal Delivered', 'Documentation Delivered'];
             var splitByName = function (data) {
                 return data.reduce(function (a, b) {
@@ -183,13 +391,14 @@ define(["uimanager", "api", "config", "backbone"], function (UIManager, api, con
             };
 
             var agentObj = splitByName(data);
-
+            //console.log(agentObj);
             for (var name in agentObj) {
                 var agent = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
 
                 agentObj[name].forEach(function (val, ind) {
                     var activity = val.Activity;
                     var count = val.Count;
+                    //var leadCount = val.LeadCount;
                     for (var i = 0; i < activityArr.length; i++) {
                         if (activity == activityArr[i]) agent[i] = count;
                     }
@@ -197,7 +406,10 @@ define(["uimanager", "api", "config", "backbone"], function (UIManager, api, con
 
                 var activityTotal = agent.reduce(function (a, b) { return a + b });
 
-                agent.unshift(name + " (" + activityTotal + ")");
+                agent.unshift(activityTotal + " [" + nameLeadLookup[name] + "] " + name);
+
+                //agent.unshift(nameLeadLookup[name] + "/" + activityTotal + " " + name);
+                //agent.unshift(nameLeadLookup[name] + "/" + activityTotal + " " + name);
                 agent.push('');
                 agentArr.push(agent);
             }
@@ -245,6 +457,9 @@ define(["uimanager", "api", "config", "backbone"], function (UIManager, api, con
             if (api.getViewCache("selectedAgent")) {
                 data = { IdAgent: api.getViewCache("selectedAgent") };
             }
+            if (api.getViewCache("selectedTeam")) {
+                data = $.extend({}, data, { IdTeam: api.getViewCache("selectedTeam") });
+            }
             api.getLeadStatusCount(data, function (response) {
                 if (response.Status) {
                     var result = response.Data.leadStatusCount;
@@ -267,13 +482,14 @@ define(["uimanager", "api", "config", "backbone"], function (UIManager, api, con
             });
         },
 
+
         getActivityChart: function () {
             var x = $("#chartArea").width();
             var formatActivityData = $.proxy(this.formatActivityData, this);
             var mode = parseInt($("[name='activitymode']:checked").val() || 0);
-
+            var idTeam = $("select[name='IdTeam']").val();
             // 0 for DAY, 1 for Week, 2 for Month
-            api.getAgentActivitySummary({ TimeUnit: mode }, function (response) {
+            api.getAgentActivitySummary({ TimeUnit: mode, IdTeam: idTeam }, function (response) {
                 if (response.Status) {
                     var result = response.Data.activitySummary;
 
@@ -289,9 +505,9 @@ define(["uimanager", "api", "config", "backbone"], function (UIManager, api, con
                             legend: { position: 'right', maxLines: 4, textStyle: { color: '#707070', fontSize: 11} },
                             bar: { groupWidth: '40%' },
                             colors: ['#9ECAE1', '#82B6D5', '#67A4C8', '#85A9BE', '#76A2BE', '#D4EE9F', '#B7D876', '#A5C663', '#89BA28', '#FFB7AA', '#DB735F'],
-                            vAxis: { textStyle: { color: '#707070', fontSize: 12 }, titleTextStyle: { color: '#707070'} },
+                            vAxis: { textStyle: { color: '#707070', fontSize: 11, bold: true }, titleTextStyle: { color: '#707070'} },
                             hAxis: { baselineColor: '#707070', textStyle: { color: '#707070', fontSize: 11 }, minValue: 10 },
-                            chartArea: { width: '65%', height: '80%', left: 100, top: 30, right: 200 },
+                            chartArea: { width: '65%', height: '80%', left: 120, top: 30, right: 180 },
                             annotations: { alwaysOutside: true },
                             //animation: { duration: 1000, easing: 'out' },
                             isStacked: true
@@ -319,11 +535,14 @@ define(["uimanager", "api", "config", "backbone"], function (UIManager, api, con
                                                 newEle[i] = 0;
                                             }
                                         }
-                                        newEle[0] = newEle[0].replace(/(\d+)/g, newTot);
+                                        //TODO: question to Brian
+                                        //newEle[0] = newEle[0].replace(/\[(\d+)\]/g, "[" + newTot + "]");
+                                        var leadcount = newEle[0].match(/\[(\d+)\]/g);
+
+                                        newEle[0] = newEle[0].replace(/(\d+)\s\[(\d+)\]/g, newTot + " " + leadcount);
                                         return newEle;
                                     }
                                 });
-                                //console.log(selectedData);
 
                                 var newData = google.visualization.arrayToDataTable(selectedData);
                                 chart.draw(newData, options);
@@ -350,6 +569,9 @@ define(["uimanager", "api", "config", "backbone"], function (UIManager, api, con
             var data = { "mode": mode };
             if (api.getViewCache("selectedAgent")) {
                 data = $.extend({}, data, { IdAgent: api.getViewCache("selectedAgent") });
+            }
+            if (api.getViewCache("selectedTeam")) {
+                data = $.extend({}, data, { IdTeam: api.getViewCache("selectedTeam") });
             }
             api.getLeadCount(data, function (response) {
                 if (response.Status) {

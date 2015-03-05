@@ -145,6 +145,28 @@ namespace Gabriels.CRM.LeadManagement
             return false;
 
         }
+        public static bool DeleteProtectedFile(int IdFile)
+        {
+            SqlParameter[] parameters = new SqlParameter[]
+                                            {
+                                                new SqlParameter("@IdFile", IdFile)
+                                            };
+            try
+            {
+                int rowsAffected = 0;
+                DbHelperSQL.RunProcedure("usp_File_DeleteProtectedFile", parameters, out rowsAffected);
+                return (rowsAffected > 0);
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("DeleteFile {0}", IdFile), ex));
+            }
+            return false;
+
+        }
+
+
+        
 
         #endregion
 

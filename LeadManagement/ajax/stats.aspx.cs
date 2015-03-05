@@ -29,6 +29,7 @@ namespace LeadManagement.Includes.ajax
                 #region GetLeadCount
                 case PageAction.GetLeadCount:
                     {
+                        //TODO: should we modify here as well to load the data by team - that requires changes from Brians side
                         List<KeyValuePair<string, int>> latestLeadCount = curLoginUser.GetLatestLeadCount(ActionParameters.GetInt("mode"), ActionParameters.GetString("IdAgent"));
                         actionResult = new ProcessActionResult { Status = true, Data = new { leadCount = latestLeadCount.ToArray() } };
                         returnValue = LeadManagementHelper.Serialize(actionResult);
@@ -61,7 +62,8 @@ namespace LeadManagement.Includes.ajax
                 case PageAction.GetAgentActivitySummary:
                     {
                         int timeUnit = ActionParameters.GetInt("TimeUnit");
-                        List<ActivitySummary> summary = curLoginUser.GetAgentActivitySummary(timeUnit);
+                        string idTeam = ActionParameters.GetString("IdTeam");
+                        List<ActivitySummary> summary = curLoginUser.GetAgentActivitySummary(timeUnit, idTeam);
                         actionResult = new ProcessActionResult {Status = true, Data = new {activitySummary = summary}};
                         returnValue = LeadManagementHelper.Serialize(actionResult);
                         break;
@@ -70,6 +72,7 @@ namespace LeadManagement.Includes.ajax
                 #region GetLeadStatusCount
                 case PageAction.GetLeadStatusCount:
                     {
+                        //TODO: should we modify here as well to load the data by team - that requires changes from Brians side
                         List<KeyValuePair<string, int>> leadStatusCount = curLoginUser.GetLeadStatusCount(ActionParameters.GetString("IdAgent"));
                         var result = leadStatusCount.Select(Kvp => new
                                                                                 {
@@ -163,6 +166,8 @@ namespace LeadManagement.Includes.ajax
                         break;
                     }
                 #endregion
+                
+                    
             }
             if (!Response.IsClientConnected) return;
             returnValue = returnValue.Trim();

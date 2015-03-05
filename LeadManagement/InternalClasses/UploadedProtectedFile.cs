@@ -13,6 +13,7 @@ namespace Gabriels.CRM.LeadManagement
 
         public int IdFile { get; set; }
         public string FileName { get; set; }
+        public int IdDocumentType { get; set; }
         public long FileSize { get; set;  }
         public string DateCreated { get; set; }
         public bool PasswordProtected { get; set; }
@@ -29,6 +30,7 @@ namespace Gabriels.CRM.LeadManagement
             DateCreated = (Record.Table.Columns.Contains("DateCreated")) ? Convert.ToString(Record["DateCreated"]) : "";
             PasswordProtected = (Record.Table.Columns.Contains("PasswordProtected") && Convert.ToString(Record["PasswordProtected"]) == "Y") ? true : false;
             Url = (Record.Table.Columns.Contains("Url")) ? Convert.ToString(Record["Url"]) : "";
+            IdDocumentType = (Record.Table.Columns.Contains("IdDocumentType")) ? (Convert.IsDBNull(Record["IdDocumentType"]) ? -1: Convert.ToInt32(Record["IdDocumentType"])) : -1;
         }
         #endregion
     }

@@ -1354,10 +1354,25 @@
   margin-top: 1px;
   color: #B4B4B4;
 }
+
+#Docs .thumbnails .thumbnail .thumb .documenttype {
+    font-size: 0.85em;
+    color: #4F83A5;
+    font-weight: 600;
+}
+
+#Docs .thumbnails .delete {
+   position: absolute; right: 0.4em; top: -0.4em; z-index: 10; display:none;
+}
+
+#Docs .thumbnails .delete i {
+    font-size: 1.5em;color: #aa433a;
+}
+
+
 /* line 773, ../sass/crm.scss */
 #Docs .thumbnails .thumbnail .thumb .download {
-  margin-top: 3px;
-  display: none;
+position: absolute; bottom: -5px; right: 0px; display: none; 
 }
 /* line 774, ../sass/crm.scss */
 #Docs .thumbnails .thumbnail .thumb .icon-plus-sign {

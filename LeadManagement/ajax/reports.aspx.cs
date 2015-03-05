@@ -78,6 +78,21 @@ namespace LeadManagement.Includes.ajax
                         break;
                     }
                 #endregion
+
+                #region GetWidgetsConfigurations
+                case PageAction.GetWidgetsConfigurations:
+                    {
+                        List<WidgetConfig> configs = curLoginUser.GetWidgetsConfigurations();
+                        returnValue = LeadManagementHelper.Serialize(new ProcessActionResult{Status=true, Data=new {widgetConfigs = configs.ToArray()}});
+                        break;
+                    }
+                case PageAction.GetWidgetData:
+                    {
+                        List<KeyValuePair<string, int> > data = curLoginUser.GetWidgetData(ActionParameters);
+                        returnValue = LeadManagementHelper.Serialize(new ProcessActionResult { Status = data != null, Data = data==null? null:new { widgetData = data.ToArray()  } });
+                        break;
+                    }
+                #endregion
             }
 
             if (!Response.IsClientConnected) return;

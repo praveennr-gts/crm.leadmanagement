@@ -104,9 +104,9 @@ namespace Gabriels.CRM.LeadManagement
             return GetDBAgents(null, true);
             //return GetAgentsByBrokerEndecaId(this.LoginUserEndecaId);
         }
+        
 
 
-       
         #endregion
     }
 

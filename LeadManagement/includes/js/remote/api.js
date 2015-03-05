@@ -40,7 +40,7 @@ define(['config'], function (config) {
                     var saved = api.saveSessionData(idCacheType, jQuery.extend(true, {}, data));
                     if (saved) {
                         var sessionData = api.loadSessionData(idCacheType);
-                       if (sessionData) {
+                        if (sessionData) {
                             sessionData.Data.leads = sessionData.Data.deSerializedObjectArr;
                             callback(sessionData);
                         }
@@ -645,13 +645,39 @@ define(['config'], function (config) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/stats.aspx", "GetMassEmailStats", params, callback);
     };
-    api.getCriticalLeadStats = function (formData, callback) {
-        var params = $.extend({}, formData);
-        apiRequest("/ajax/stats.aspx", "GetCriticalLeadStats", params, callback);
+    api.getWidgetsConfigurations = function(formData, callback) {
+        var params = $.extend({ }, formData);
+        apiRequest("/ajax/reports.aspx", "GetWidgetsConfigurations", params, callback);
     };
+    api.getWidgetData = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/reports.aspx", "GetWidgetData", params, callback);
+    };
+    
     //--------------------------------END STATISTICS----------------------------------------
 
     //--------------------------------USER-FILES, CONTEXT, USERDATA-------------------------
+    api.deleteProtectedFile = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/user.aspx", "DeleteProtectedFile", params, callback);
+    };
+    api.getCustomerDocumentTypes = function (formData, callback) {
+
+        if (api.getViewCache("customerDocumentTypes")) {
+            callback(api.getViewCache("customerDocumentTypes"));
+        }
+        else {
+            apiRequest("/ajax/user.aspx", "GetCustomerDocumentTypes", {}, function (response) {
+                console.log(response);
+                if (response.Status) {
+                    var result = response.Data.customerDocumentTypes;
+                    api.setViewCache("customerDocumentTypes", result);
+                    callback(result);
+                }
+
+            });
+        }
+    };
     api.sendFeedback = function (comments, callback) {
         apiRequest("/ajax/user.aspx", "SendFeedback", { "comments": comments }, callback);
     };
