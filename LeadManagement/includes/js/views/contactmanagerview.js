@@ -190,6 +190,7 @@
                     });
                 }
                 if ($("#tableTagFilter").find("input").select2("val") !== []) $("#tableTagFilter").find("input").select2("val", []);
+                if ($("#agents").find("input").select2("val") !== []) $("#agents").find("input").select2("val", []);
                 if ($("#contactType").find(".title").text() !== "") {
                     $("#contactType").find(".title").text("").hide();
                     $("#contactType").find(".icon-sitemap").show();
