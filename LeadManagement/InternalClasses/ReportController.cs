@@ -184,25 +184,24 @@ namespace Gabriels.CRM.LeadManagement
                     return widgetData;
 
                     string procedure = Convert.ToString(widgetProcedure.Tables[0].Rows[0]["StoredProcedureName"]);
-                    List<SqlParameter> sqlParams = (from KeyValuePair<string, object> entry in Parameters
-                                                select
-                                                    new SqlParameter("@" + entry.Key,entry.Value)).ToList();
 
+                    string[] keys = Parameters.GetAllKeys();
+                    List<SqlParameter> sqlParams = new List<SqlParameter>();
                     sqlParams.Add(new SqlParameter("@IdAccount", IdAccount));
                     sqlParams.Add(new SqlParameter("@IdAccountGroup", IdAccountGroup));
                     sqlParams.Add(new SqlParameter("@IdAgent", IdAgent));
+                    sqlParams.AddRange(keys.Select(t => new SqlParameter("@" + t, Parameters.GetString(t))));
 
-                    
                     DataSet widgetDs = DbHelperSQL.RunProcedure(procedure, sqlParams.ToArray(), "WidgetData");
                     if(widgetDs!=null)
                     {
                         widgetData.AddRange(from DataRow record in widgetDs.Tables[0].Rows
                                      select
                                          new KeyValuePair<string, int>(Convert.ToString(record["DisplayName"]), Convert.ToInt32(record["DisplayValue"])));
-                        return widgetData;
-                        
+                      return widgetData;
 
                     }
+                   
 
                 }
 

@@ -1,15 +1,17 @@
 ﻿using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Collections.Specialized;
 using System.Linq;
 
 namespace Gabriels.CRM.LeadManagement
 {
-    public class ActionParams
+    public class ActionParams 
     {
         #region Fields and Prop
         Dictionary<string, object> parameters = new Dictionary<string, object>();
         #endregion
+        
         public ActionParams(NameValueCollection NameValueCol)
         {
             try
@@ -95,6 +97,11 @@ namespace Gabriels.CRM.LeadManagement
                 return null;
             }
         }
+        public string[] GetAllKeys ()
+        {
+            return parameters.Keys.ToArray();
+        }
+
         public bool Exists(string Key)
         {
             return parameters.ContainsKey(Key.ToLower());
