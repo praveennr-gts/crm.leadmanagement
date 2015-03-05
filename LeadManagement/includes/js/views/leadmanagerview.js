@@ -6,6 +6,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
             this.render(options);
             this.portfolioUsers = [];
             this.agents = [];
+            
         },
 
         render: function (options) {

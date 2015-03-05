@@ -72,7 +72,8 @@
                     { "data": "DateCreated", "width": "120px" },
                     { "data": "Tag", "width": "120px" },
                     { "data": "IdLead", "width": "120px" },
-                    { "data": "Phone" }
+                    { "data": "Phone" },
+                    { "data": "IdAgent" }
                 ],
                 "columnDefs": [
                     { "orderable": false, "targets": [0, 5, 6] },
@@ -89,16 +90,31 @@
             oTable.column(7).visible(false);
             oTable.column(8).visible(false);
             oTable.column(9).visible(false);
+            oTable.column(10).visible(false);
+
             $(".dataTables_length select").uniform();
 
             $("#myContacts .dataTables_length").before('<div id="tableFilter" class="clearfix"><label>Search:</label><input type="text" /></div>');
             $("#myContacts .dataTables_length").before('<div id="contactGroups" class="clearfix"><label>Group:</label></div>' +
                '<div id="moveGroup" class="clearfix"><label class="disabled">Move to:</label></div>');
             $("#myContacts .dataTables_length").before('<div id="Advanced"><button class="btn btn-sm btn-blue">Advanced</button></div><div id="Reset"><button class="btn btn-sm btn-blue">Reset</button></div>');
-            $("#myContacts .dataTables_length").after('<div id="advancedSearch" class="clearfix"><div id="tableTagFilter" class="clearfix"><label>Tag:</label><input type="hidden" style="width:200px;" /></div>' +
-                '<div id="tableLeadFilter" class="clearfix"><input type="checkbox"  /> <label> Lead Contact</label></div>' +
-                '</div>');
+            var advancedConrols = '';
+            if (options.UserDetail.UserType !== "Agent") {
+                advancedConrols = '<div id="advancedSearch" class="clearfix">' +
+                '<div id="tableTagFilter" class="clearfix"><label>Tag:</label><input type="hidden" style="width:200px;" /></div>' +
+                    '<div id="agents" class="clearfix"><label>Agent:</label><input type="hidden"/></div>' +
+                        '<div id="tableLeadFilter" class="clearfix"><input type="checkbox"  /> <label> Lead Contact</label></div>' +
+                            '</div>';
+                this.loadAgentSelect();
+            } else {
+                advancedConrols = '<div id="advancedSearch" class="clearfix">' +
+                '<div id="tableTagFilter" class="clearfix"><label>Tag:</label><input type="hidden" style="width:200px;" /></div>' +
+                   '<div id="tableLeadFilter" class="clearfix"><input type="checkbox"  /> <label> Lead Contact</label></div>' +
+                        '</div>';
+            }
 
+            $("#myContacts .dataTables_length").after(advancedConrols);
+            
             $("#tableFilter").on('keyup change', 'input', function () {
                 oTable.search(this.value).draw();
             });
@@ -108,23 +124,6 @@
                 var tagVal = $(this).select2("data").text;
                 if (e.val != 0) oTable.column(7).search("," + tagVal + ",").draw(); //assume column 1 holds the data of contact tag
                 else oTable.column(7).search("").draw();
-
-
-                //                var vals = e.val;
-                //                //console.log(vals);
-                //                var tags = api.getViewCache("tags");
-
-                //                if (vals.length > 0) {
-                //                    var selected = [];
-                //                    for (var i = 0; i < vals.length; i++) {
-                //                        selected.push(tags[vals[i]]);
-                //                    }
-                //                    selected = selected.join(" ");
-                //                    //console.log(selected);
-                //                    oTable.column(7).search(selected).draw();
-                //                } else {
-                //                    oTable.column(7).search("").draw();
-                //                }
             });
 
             $("#tableLeadFilter").on('click', 'input', function (e) {
@@ -202,6 +201,13 @@
                 oTable.columns().search("").draw();
             });
 
+            $("#agents").on('change', 'input[type="hidden"]', function () {
+
+                var agent = $("#agents").find("input").select2("data").id;
+                console.log(agent);
+                oTable.column(10).search(agent).draw();
+            });
+
             /* Filter & Move Groups */
             $("#contactGroups").on('click.filterGroup', 'li', function () {
                 var contactGroups = $("#contactGroups");
@@ -231,6 +237,7 @@
             $("#myContacts").on("page", "table", function (eve, obj) {
                 clearContact(eve, obj);
             });
+
 
         },
 
@@ -357,6 +364,23 @@
             $("#tableTagFilter > input").select2({
                 //multiple: true,
                 data: data
+            });
+        },
+        loadAgentSelect: function () {
+            api.getAgents(function (result) {
+                result.push({ "Key": "unassigned", "Value": "[unassigned]" });
+
+                var agents = $.extend(true, [], result);
+                agents.unshift({ "Key": "", "Value": "" });
+
+                var data = [];
+
+
+                for (var i = 0; i < agents.length; i++) {
+                    data.push({ id: agents[i].Key, text: agents[i].Value });
+                }
+                $("#advancedSearch").find("#agents > input").select2({ data: data });
+
             });
         },
 
