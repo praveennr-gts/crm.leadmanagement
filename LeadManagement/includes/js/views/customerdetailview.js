@@ -81,7 +81,7 @@
             $("body").on("click", ".delete", function () {
                 var idlistingfile = $(this).data("id");
                 api.getViewCache("file").deleteFile(idlistingfile, $(this).parent());
-                
+
             });
             $("body").on("refresh.protectedUpload", function (e) {
                 api.getViewCache("file").getFiles();
@@ -493,6 +493,11 @@
                             } catch (err) {
 
                             }
+                        }
+                        if (ele.Tag) {
+                            ele.Tag = ele.Tag.split(",").filter(function(ele) {
+                                return ele != "";
+                            });
                         }
 
                         return ele;
