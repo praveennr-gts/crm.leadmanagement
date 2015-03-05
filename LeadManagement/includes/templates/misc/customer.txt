@@ -90,7 +90,9 @@
 						{{#ChildContacts}}
 						<tr class="datarow">
 						    <td><div><a href="javascript:void(0);" class="toContactDetail" data-id="{{IdContact}}">{{Name}}</a>
-						        {{#Tag}}<span class="label label-blue">{{.}}</span>{{/Tag}}
+						            {{#Tag}}
+										<span class="label label-blue">{{.}}</span>
+									{{/Tag}}
 								</div></td>						
 							<td><div>{{Email}}</div></td>
 							<td><div>{{Title}}</div></td>
