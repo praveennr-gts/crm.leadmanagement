@@ -118,17 +118,23 @@
                         <div class="row">
                             <div class="col-md-12">
                                 <label>Agent Activity By </label>
-                                <div class="btn-group chart-mode clearfix" data-toggle="crm-buttons" style="width:50%;display:inline-block">
-                                    <div class="btn btn-default active" style="width:25%">
+                                <div class="btn-group chart-mode clearfix" data-toggle="crm-buttons" style="width:80%;display:inline-block">
+                                    <div class="btn btn-default active" style="width:13%">
                                         <input type="radio" name="activitymode"  value="100" checked="checked"> <div>TODAY</div>
                                     </div>
-                                    <div class="btn btn-default" style="width:25%">
+                                    <div class="btn btn-default" style="width:13%">
                                         <input type="radio" name="activitymode"  value="0"> <div>YESTERDAY</div>
                                     </div>
-                                    <div class="btn btn-default" style="width:25%">
+                                    <div class="btn btn-default" style="width:13%">
+                                        <input type="radio" name="activitymode"  value="10"> <div>CURRENT WEEK</div>
+                                    </div>
+                                    <div class="btn btn-default" style="width:13%">
                                         <input type="radio" name="activitymode"  value="1"> <div>LAST WEEK</div>
                                     </div>
-                                    <div class="btn btn-default" style="width:25%">
+									<div class="btn btn-default" style="width:15%">
+                                        <input type="radio" name="activitymode"  value="20"> <div>CURRENT MONTH</div>
+                                    </div>
+                                    <div class="btn btn-default" style="width:13%">
                                         <input type="radio" name="activitymode"  value="2"> <div>LAST MONTH</div>
                                     </div>
                                 </div>
