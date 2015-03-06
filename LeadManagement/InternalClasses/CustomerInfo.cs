@@ -14,6 +14,7 @@ namespace Gabriels.CRM.LeadManagement
         public int IdContractTerm { get; set; }
         public int IdWebsite { get; set; }
         public int ImplementationCycle { get; set; }
+        public int Powering { get; set; }
 
         #endregion
 
@@ -30,6 +31,7 @@ namespace Gabriels.CRM.LeadManagement
             IdContractTerm = Convert.ToInt32(Record["IdContractTerm"]);
             IdWebsite = Convert.ToInt32(Record["IdWebsite"]);
             ImplementationCycle = Convert.ToInt32(Record["ImplementationCycle"]);
+            Powering = Convert.ToInt32(Record["Powering"]);
         }
 
 

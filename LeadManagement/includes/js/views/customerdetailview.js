@@ -125,7 +125,8 @@
                                 "idAgentCsm": info["IdAgentCsm"],
                                 "idContractTerm": info["IdContractTerm"], //question what is the values?
                                 "idWebsite": info["IdWebsite"],
-                                "ImplementationCycle": info["ImplementationCycle"]
+                                "ImplementationCycle": info["ImplementationCycle"],
+                                "Powering": info["Powering"]
                             }, function (formData, modalComplete) {
                                 var params = $.extend(formData, { IdLead: api.getViewCache("idLead") });
                                 api.updateCustomerInfo(formData, function (data) {

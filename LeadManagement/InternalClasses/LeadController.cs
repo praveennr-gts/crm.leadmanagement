@@ -810,7 +810,8 @@ namespace Gabriels.CRM.LeadManagement
                                             string IdAgentCsm, 
                                             int IdContractTerm, 
                                             int IdWebsite,
-                                            int ImplementationCycle)
+                                            int ImplementationCycle,
+                                            int? Powering = null)
         {
             SqlParameter[] parameters = new SqlParameter[]
                                         {
@@ -820,7 +821,8 @@ namespace Gabriels.CRM.LeadManagement
                                             new SqlParameter("@IdAgent_CSM", IdAgentCsm),
                                             new SqlParameter("@IdContractTerm", IdContractTerm),
                                             new SqlParameter("@IdWebsite", IdWebsite),
-                                            new SqlParameter("@ImplementationCycle", ImplementationCycle)
+                                            new SqlParameter("@ImplementationCycle", ImplementationCycle),
+                                            new SqlParameter("@Powering", Powering)
                                         };
             try
             {
