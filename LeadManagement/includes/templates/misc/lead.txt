@@ -2,7 +2,7 @@
 <div class="box">
     <div class="box-header">
         <span class="title">Lead Details {{#EmailPreference}}<a class="tip" data-original-title="Unsubscribed"><i class="icon-warning-sign"></i></a>{{/EmailPreference}}</span>
-		<button class="btn btn-sm btn-gold" id="btn_edit_contact" data-id="144929" style="float: right;margin-top: 5px;margin-right: 8px;">Edit Contact</button>
+		<button class="btn btn-sm btn-blue" id="btn_edit_contact" data-id="144929" style="float: right;margin-top: 5px;margin-right: 8px;">Edit Contact</button>
 	</div>
     <div class="box-content">
         <div id="detailLead">
