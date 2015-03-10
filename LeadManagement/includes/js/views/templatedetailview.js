@@ -71,6 +71,11 @@
                         modalComplete(result);
                         if (result.Status) {
                             $("#templateName").html(params.Name);
+                            $("#templateDetails").find("input[name='Name']").val(params["Name"]);
+                            $("#templateDetails").find("input[name='Subject']").val(params["Subject"]);
+                            $("#templateDetails").find("input[name='DefaultCC']").val(params["DefaultCC"]);
+                            $("#templateDetails").find("input[name='DefaultBCC']").val(params["DefaultBCC"]);
+                            $("#templateDetails").find("input[name='IsShared']").val(params["IsShared"]);
                         }
                     });
                 }, true);
