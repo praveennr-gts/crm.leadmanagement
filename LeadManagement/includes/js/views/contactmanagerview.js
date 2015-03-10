@@ -4,6 +4,7 @@
 
         initialize: function (options) {
             api.setViewCache("selectedContacts", []);
+            api.setViewCache("idagent", "");
             this.render(options);
         },
 
@@ -114,7 +115,7 @@
             }
 
             $("#myContacts .dataTables_length").after(advancedConrols);
-            
+
             $("#tableFilter").on('keyup change', 'input', function () {
                 oTable.search(this.value).draw();
             });
@@ -205,7 +206,7 @@
             $("#agents").on('change', 'input[type="hidden"]', function () {
 
                 var agent = $("#agents").find("input").select2("data").id;
-                console.log(agent);
+                api.setViewCache("idagent", agent);
                 oTable.column(10).search(agent).draw();
             });
 
@@ -324,8 +325,12 @@
                     function (formData, modalComplete) {
                         var format = formData["IdFormat"];
                         api.getUtilityServiceContext({}, function (data) {
+                            var path = '/toCSV?format=' + format + '&type=contact&token=' + data.Token;
+                            if (api.getViewCache("idagent") != "") {
+                                path += "&idagent=" + api.getViewCache("idagent");
+                            }
                             $("<iframe/>").attr({
-                                src: data.ServiceUrl + '/toCSV?format=' + format + '&type=contact&token=' + data.Token,
+                                src: data.ServiceUrl + path,
                                 style: "visibility:hidden;display:none"
                             }).appendTo('body');
                             modal.modal("hide");
