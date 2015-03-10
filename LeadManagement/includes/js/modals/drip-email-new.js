@@ -65,6 +65,7 @@
                         wizardContext.statusgroups = result.Data.statusgroups;
                         wizardContext.agents = result.Data.agents;
                         wizardContext.taggroups = result.Data.taggroups;
+                        wizardContext.predefinedtaggroups = result.Data.predefinedtaggroups;
                         wizardContext.leadtypegroups = result.Data.leadtypegroups;
                         wizardContext.templates = result.Data.templates;
                         wizardContext = $.extend({}, wizardDefaults, wizardContext);
@@ -136,6 +137,7 @@
             wizardModal.groups = wizardContext.groups;
             wizardModal.statusgroups = wizardContext.statusgroups;
             wizardModal.taggroups = wizardContext.taggroups;
+            wizardModal.predefinedtaggroups = wizardContext.predefinedtaggroups;
             wizardModal.leadtypegroups = wizardContext.leadtypegroups;
             wizardModal.templates = wizardContext.templates;
             wizardModal.selectedListings = wizardContext.selectedListings;
@@ -454,14 +456,14 @@
                         api.getTemplate({ IdEmailTemplate: $(this).val() }, function (response) {
                             if (response.Status) {
                                 var result = response.Data.template;
-                                    myEditor.setData(result.Body);
-                                    myEditor.updateElement();
-                                    card.el.find("input[name='Subject']").val(result.Subject);
-                                    card.el.find("input[name='DefaultCC']").val(result.DefaultCC);
-                                    card.el.find("input[name='DefaultBCC']").val(result.DefaultBCC);
-                                    card.el.find("input[name='DefaultFrom']").val(result.DefaultFrom);
-                                    wizardDefaults.type = result.IdEmailTemplateType;
-                                
+                                myEditor.setData(result.Body);
+                                myEditor.updateElement();
+                                card.el.find("input[name='Subject']").val(result.Subject);
+                                card.el.find("input[name='DefaultCC']").val(result.DefaultCC);
+                                card.el.find("input[name='DefaultBCC']").val(result.DefaultBCC);
+                                card.el.find("input[name='DefaultFrom']").val(result.DefaultFrom);
+                                wizardDefaults.type = result.IdEmailTemplateType;
+
                                 //--- we can add all the properties of the saved template 
                             }
 

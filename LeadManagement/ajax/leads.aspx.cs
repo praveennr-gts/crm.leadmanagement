@@ -98,9 +98,11 @@ namespace LeadManagement.Includes.ajax
                             List<BaseContact> mycontacts = (List<BaseContact>)contactsResult.Data;
 
                             string strAllTags = String.Join(",", mycontacts.Select(O => O.Tag).ToArray());
-                            string[] allTags = strAllTags.Split(',').Distinct().ToArray();
-                            allTags = allTags.Where(T => !String.IsNullOrEmpty(T)).ToArray();
 
+                            string[] allTags = strAllTags.Split(',').Distinct().OrderBy(X=>X).ToArray();
+                            List<string> predefinedTags = curLoginUser.GetPredefinedTagValues();
+                            allTags = allTags.Where(T => !String.IsNullOrEmpty(T) && !predefinedTags.Contains(T)).ToArray();
+                            
                             var contacts = mycontacts.Select(C => new {Name=C.Name, IdContact=C.IdContact}).ToArray();
                             List<KeyValuePair<int, string>> groups = curLoginUser.GetContactGroups();
                             var gr = groups.Select(G => new {IdGroup=G.Key, Name=G.Value}).ToArray();
@@ -127,6 +129,7 @@ namespace LeadManagement.Includes.ajax
                                         statusgroups = statusgroup,
                                         templates = temps.ToArray(),
                                         taggroups = allTags.Select(T=> new {IdTag=T, Name=T}).ToArray(),
+                                        predefinedtaggroups = predefinedTags.Select(T => new { IdTag = T, Name = T }).ToArray().ToArray(),
                                         leadtypegroups = lt,
                                         agents = (curLoginUser.UserType == UserType.Broker)
                                                                    ? curLoginUser.GetRegisteredAgents().Where(A => !String.IsNullOrEmpty(A.Token)).Select(A => new { AgentId = A.AgentId, AgentName = A.AgentName }).ToArray()

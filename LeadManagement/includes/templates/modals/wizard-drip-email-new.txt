@@ -83,6 +83,13 @@
 
                                 <div class="tab-pane" id="idtaggroups">
                                     <div class="groupsource tagsinput">
+                                        
+                                        {{#predefinedtaggroups}}
+										<span data-id='{{IdTag}}' class="tag taggroup" style="border: 2px solid #6DA7CB;">
+                                            <span>{{Name}}</span>
+                                            <a class='add' title='Adding tag'><i class='icon-circle-arrow-right'></i></a>
+                                        </span>
+                                        {{/predefinedtaggroups}}
                                         {{#taggroups}}
                                         <span data-id='{{IdTag}}' class="tag taggroup">
                                             <span>{{Name}}</span>
