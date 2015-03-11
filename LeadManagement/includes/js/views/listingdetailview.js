@@ -93,6 +93,11 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/showing-mana
                     api.setViewCache("addressDisplay", listingResult.AddressDisplay);
                     api.setViewCache("propertyThumbnail", listingResult.PropertyThumbnail);
                     api.setViewCache("listingPrice", listingResult.PriceUnformatted);
+                    api.setViewCache("listingPhotos", listingResult.Photos);
+                    //preload images for generate brochure
+                    for (i=0; i<listingResult.Photos.length; i++){
+                        $('<img src="'+ 'http://gimagesr.gabriels.net/RENO/ImageReader.aspx?IDListing=CRM&Option=O&ImageUrl=' + listingResult.Photos[i].Value +'"/>');
+                    }
                 }
             });
             $("body").on("change", "#Start", function () {
@@ -169,7 +174,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/showing-mana
         },
 
         generateBrochure: function () {
-            generateBrochure.render();
+            generateBrochure.render(api.getViewCache("listingPhotos"));
         }
 
     });

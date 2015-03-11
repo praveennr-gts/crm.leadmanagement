@@ -411,6 +411,22 @@ $backgroundcolor: #002c61;
 
 
 /* Leads */
+#myLeads { 
+    position: relative; 
+    .overlay {
+        text-align:center;
+        position: absolute;
+        z-index: 1;
+        background-color: rgba(255,255,255,0.8);
+        width: 100%;
+        height: 100%;
+        top: 0;
+        left: 0;
+    }
+    .wrapper { 
+        padding-top:20px; 
+    }
+}
 #myLeads .dropdown-menu { right: 0; left: auto; text-align: left; }
 #myLeads .btn-group .btn { float: none; }
 
@@ -1704,9 +1720,6 @@ $brochure-width: 1200px;
     &[active="false"]{
         display: none;
     }
-}
-
-.step-one__left { 
     .title {
         border-bottom: 1px solid #888;
         font-size: 15px;
@@ -1714,6 +1727,12 @@ $brochure-width: 1200px;
         padding-bottom: 6px;
         color: #222;
     }
+    ul { 
+        list-style: none; 
+    }
+}
+   
+.step-one__left { 
     .section-title {
         color: #222;
     }
@@ -1721,7 +1740,6 @@ $brochure-width: 1200px;
         padding-left: 7px;
     }
     .list { 
-        list-style: none;
         li {
             margin-bottom: 10px;
             @media screen and (max-width: 992px) {
@@ -1852,11 +1870,415 @@ $brochure-width: 1200px;
         }   
     }
 
-
 .step-one__right {
     background-color:#FFF;
     border:1px solid #DDD;
     height: 580px;
+}
+
+//brochure STEP 2 
+.brochure__step-two { 
+    float: left;
+}
+
+.step-two__left { 
+    width:15%;
+    @include border-radius(0px 5px 5px 0px);
+    @include box-shadow(0 2px 4px #ccc);
+    background-color: #fafafa;
+    margin-left: -5px;
+    border-top: 1px solid #eeeeee;
+    //hide icons based on the selected document type
+    &[hidden-icons="1"]{
+        .document-options {
+            li:first-child, 
+            li:last-child { display:none; }
+        }
+    }
+}
+
+    .document-options {
+        background-color: #eaeaea;
+        width: 60px;
+        margin:0;
+        float:left;
+        text-align: center;
+        li { 
+            a { 
+                padding: 10px 5px;
+                display:block;
+                border-bottom: 1px dashed #CCC;
+                @include transition (background-color 0.5s ease);
+                &[active="true"], &:hover {
+                    background-color: #fafafa;
+                    @include transition (background-color 0.5s ease);
+                }
+            }
+            &:last-child {
+                a {
+                border-bottom: none;
+                }
+            }
+        }
+    }
+
+        .document-option { 
+            background: url("../images/controls.png") center center no-repeat;
+            display:inline-block;
+            width: 32px;
+            height: 32px;
+        }
+
+    .document-suboptions {
+        display: none;
+        padding: 10px 0 0 10px;
+        color: #666;
+        width:110px;
+        float:left;
+        @include border-radius(0 2px 2px 0);
+        &[active="true"]{
+            display:block;
+        }
+    }
+
+        .document-suboption { 
+            display: none;
+            &[active="true"]{
+                display:inline-block;
+            }
+            > li { 
+            margin-bottom: 5px;
+            }
+            a {
+                &:hover, &[active="true"] {
+                    color: #4297C2;
+                }
+            }
+        }
+
+    .option-header { background-position: 0      0; }
+    .option-images { background-position: -32px  0; }
+    .option-text   { background-position: -64px  0; }
+    .option-footer { background-position: -96px  0; }
+    .option-agent  { background-position: -128px 0; }    
+
+.step-two__center { 
+    width:58%;
+    padding: 0 20px;
+    .preview-area { 
+        min-height: 645x;
+        background-color: #FFF;
+        @include box-shadow(0 2px 4px #ccc);
+        display:none;
+        &[active="true"]{
+            display:block;
+        }
+    }
+}
+
+    .flyer-preview {
+        max-height: 685px;
+        .main-table {
+            @include transform(scale(0.62));
+            @include transform-origin(0, 0);
+        }
+    }
+
+    .brochure-preview {
+        overflow: hidden;
+        position:relative;
+        min-height: 660px;
+        .arrow {
+            display:none;
+            cursor: pointer;
+            width: 0;
+            height: 0;
+            border-top: 15px solid transparent;
+            border-bottom: 15px solid transparent;
+            position: absolute;
+            z-index: 3;
+            bottom: 30px;
+            opacity: 0.7;
+            &.next {
+            border-left: 15px solid #666;
+            right: 20px;
+            }
+            &.previous{
+            border-right: 15px solid #666;
+            left: 20px;
+            }
+        }
+
+        &[imageLayout="0"] {
+            .image-placeholder {
+                background-color: #FFF;
+                width: 252px;
+                height: 180px;
+                margin: 14px;
+            }
+        }
+
+        &[imageLayout="1"] {
+            .image-placeholder {
+                background-color: #FFF;
+                width: 252px;
+                height: 180px;
+                margin: 14px;
+            }
+            
+            #exterior-panel__third {
+                .image-placeholder            { @include translate(0,  70px); }
+                .text-placeholder { &.header  { @include translate(0,-185px); }
+                                 &.subheader  { @include translate(0,-200px); }}
+            }
+
+            #exterior-panel__second {
+                .image-placeholder            { @include translate(0,-200px); }
+                .text-placeholder:first-child { @include translate(0, 200px); }
+                .text-placeholder:last-child  { @include translate(0, -10px); }}
+
+            #interior-panel__first { 
+                .image-placeholder            { @include translate(0, 140px); }
+                .text-placeholder:nth-child(2){ @include translate(0,-193px); }}
+        }
+
+        &[textLayout="0"] {
+            $width: 252px;
+            $color: #474C39;
+            $font: 12px;
+            .brochure-preview__sides { 
+                .text-placeholder {
+                    &.header {
+                        width: $width;
+                        margin: 5%;
+                        color: #727A5C;
+                        font-size: 20px;
+                        text-transform: uppercase;
+                        font-weight: bold;
+                    }
+                    &.subheader {
+                        font-size: $font;
+                        width: $width;
+                        color: $color;
+                        margin: 0 5% -3%;
+                        text-transform: capitalize;
+                        font-weight: bold;
+                    }
+                    &.content {
+                        font-size: $font;
+                        width: $width;
+                        color: $color;
+                        margin: 10% 5%;
+                    }
+                }
+                .contact {
+                    display: table-cell;
+                    vertical-align: middle;
+                    .subheader { 
+                        padding-bottom:10px; 
+                    }
+                    p { 
+                        margin: 3% 5% !important; 
+                    }
+                }
+            }
+        }
+
+        &[agentLayout="0"] {
+            .agent { 
+                vertical-align: middle;
+                display: table-cell;
+                font-size: 11px;
+            }
+                .agent__details {
+                    margin: 0 5%;
+                    padding: 4px;
+                    border: 1px solid #666;
+                    .details {
+                        float: left;
+                        width: 160px;
+                    }
+                        .name { 
+                            color: #333;
+                            font-size: 13px;
+                            margin-bottom: 2px;
+                            border-bottom: 1px solid #666;
+                            margin-right: 10px;
+                        }
+                        .office-name {
+                            margin-bottom: 4px;
+                        }
+                        .address {
+                            margin-bottom: 2px;
+                        }
+                    .photo {
+                        float:right;
+                    }
+                }
+                .agent__description {
+                    margin: 0 5%;
+                    margin-top: 11px;
+                }
+        }
+
+        &[agentLayout="1"] {
+            .agent { 
+                margin-top:5%;
+                color: #474C39;
+                font-size: 11px;
+            }
+                .agent__details {
+                    margin: 0 5%;
+                    .details {
+                        float: right;
+                        width: 158px;
+                        text-align: center;
+                    }
+                        .name { 
+                            font-weight: bold;
+                        }
+                        .office-name {
+                            margin-bottom: 3px;
+                        }
+                        .address {
+                            margin-bottom: 2px;
+                        }
+                    .photo {
+                        float: left;
+                        padding: 3px;
+                    }
+                }
+                .agent__description {
+                    margin: 0 5%;
+                    border-top: 1px solid #474C39;
+                    padding-top: 10px;
+                    margin-top: 10px;
+                }
+        }
+    }
+
+    .brochure-preview__sides { 
+        position: absolute;
+        z-index: 0;
+        top: 0;
+        left: 0; 
+        width:100%;
+        margin: 25px 0;
+        padding: 0 20px;
+        &[active="true"] {
+            top: 25px;
+            left: 20px;
+            z-index: 1;
+            .brochure-preview__scale { 
+                @include box-shadow (0px 0px 8px rgba(64, 151, 194, 0.8));
+                cursor: pointer;
+            }
+        }
+    }
+
+    .brochure-preview__title { 
+        text-align: left;
+        font-size: 11px;
+        padding: 5px 25px;
+            > a { 
+            float: left;
+            &:first-child{
+                border-right: 1px solid #999;
+                padding-right: 5px;
+            }
+            &:last-child {
+                padding-left: 5px;
+            }
+            &[active="true"]{
+                color: #4297C2;
+            }
+        }
+    } 
+
+    .brochure-preview__scale { 
+        @include transform(scale(0.68));
+        @include transform-origin(left, top);
+        @include transition(transform 0.5s ease); 
+        display: inline-block;
+        width: 842px; height: 595px; // A4 at 72ppi width: 842px; height: 595px;
+        background-color: #E1E3DB;
+        box-shadow: 0 0 3px #CCC;
+        &[zoom="left"]  { @include transform(translate(   0,  0) scale(1)); }
+        &[zoom="center"]{ @include transform(translate(-15%,  0) scale(1)); }
+        &[zoom="right"] { @include transform(translate(-30%,  0) scale(1)); }
+    }
+
+    .brochure-preview__panel {
+        width: 33.2%;
+        height: 100%;
+        float: left;
+        display: table;
+        &:nth-child(2){ 
+            border-left: 1px dashed #FFF;
+            border-right: 1px dashed #FFF;
+        }
+    }
+
+.step-two__right { 
+    background-color: #ffffff;
+    border: 1px solid #eaeaea;
+    color: #444;
+    padding: 10px;
+    height: 580px;
+    width:26%;
+    ul {
+        overflow: auto;
+        height: 490px;
+    }
+    li { 
+        float:left;
+        margin: 4px;
+        width: 120px;
+        height: 90px;
+        text-align: center;
+    }
+    img { 
+        @include box-shadow(0px 0px 8px #ddd);
+        cursor:pointer;
+        width: 120px;
+        max-height: 90px;
+    }
+}
+
+.step-three__left {
+    input { 
+        width:100%; 
+    }
+    .form-group {
+        margin-bottom:5px;
+    }
+}
+
+.step-three__right {
+    .preview {
+        min-height: 605px;
+        background-color: #FFF;
+        @include box-shadow(0 2px 4px #ccc);
+        &[document-type="flyer"]{
+            height: 605px;
+            .main-table { 
+                @include transform(scale(0.54));
+                @include transform-origin(left, top);
+            }
+        }
+    }
+}
+
+.modal-footer {
+    .brochure-save-template { display:none; }
+    &[step="2"]{
+        .brochure-save-template {
+            display:inline-block; 
+        }
+        .brochure-next-step { 
+            display:none; 
+        }
+    }
 }
 
 //TODO:rdumitrescu remove and use clearfix instead

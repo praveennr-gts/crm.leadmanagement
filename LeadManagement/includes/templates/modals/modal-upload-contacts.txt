@@ -16,27 +16,28 @@
                                 <a href="/includes/download/contact_template.csv" class="label label-blue" style="margin-left:10px">CSV Template</a>
                             </div>  
 
-                            <div class="form-group">
-                                <label>Contact Group:</label>
-                                <select class="uniform" name="IdContactGroup">
-                                    {{#contactgroup}}
-                                    <option value={{Key}}>{{Value}}</option>
-                                    {{/contactgroup}}
-                                </select>
-								
-                            </div>
+                            <div class="form-group row">
+                                <div class="col-sm-6">
+                                    <label>Contact Group:</label>
+                                    <select class="uniform" name="IdContactGroup">
+                                        {{#contactgroup}}
+                                        <option value={{Key}}>{{Value}}</option>
+                                        {{/contactgroup}}
+                                    </select>								
+                                </div>
 
-							<div class="form-group" id="agents">
-								<label>Agent: </label>
-								<select class="uniform" name="idagent">
-									<option value="">[All Agents]</option>
-									{{#agents}}
-									<option value="{{Key}}">
-										{{Value}}
-									</option>
-									{{/agents}}
-								</select>
-							</div>
+    							<div class="col-sm-6">
+    								<label>Agent: </label>
+    								<select class="uniform" name="idagent">
+    									<option value="">[All Agents]</option>
+    									{{#agents}}
+    									<option value="{{Key}}">
+    										{{Value}}
+    									</option>
+    									{{/agents}}
+    								</select>
+    							</div>
+                            </div>
 							
                             <div class="form-group">
                                 <input type="file" name="filename" accept="text/csv" class="uniform uploader"/>

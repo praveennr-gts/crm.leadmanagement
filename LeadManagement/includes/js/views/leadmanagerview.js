@@ -40,6 +40,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
             UIManager.formatView(this);
             var fullyLoaded = false;
 
+            this.$("#myLeads").append('<div class="overlay js-overlay"><div class="wrapper"><i class="icon-spinner icon-spin"></i><span> Loading...</span></div></div>');
             var oTable = this.$("#myLeads table").DataTable({
                 "autoWidth": false,
                 "language": {
@@ -70,6 +71,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
                 "ajax": function (data, callback) {
                     api.getLeads({}, function (result) {
                         callback({ "data": result.Data.leads });
+                        $(".js-overlay").remove();
                     });
                 },
                 "columns": [

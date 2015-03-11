@@ -471,7 +471,7 @@
 
                         if (!modal.loaded) {
                             if (api.getUserType() == "Agent") {
-                                modal.find("#agents").hide();
+                                modal.find("[name='idagent']").closest("div").hide();
                             }
                             modal.on("change.contactUpload", "input[type='file']", function (e) {
 
