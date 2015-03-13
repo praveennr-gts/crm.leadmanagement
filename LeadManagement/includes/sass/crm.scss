@@ -761,6 +761,15 @@ $backgroundcolor: #002c61;
     }
 }
 
+.section-listings > div { 
+	margin-top: 10px;
+	.tagsinput {height:100px;overflow-y: auto;
+	.tag {
+		width:90%
+		}
+	}
+}
+
 .modal .btn-group .btn-default {
     &:hover, &:focus, &:active, &.active { @include active-button; }
 }

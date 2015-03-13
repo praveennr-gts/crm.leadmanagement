@@ -169,7 +169,9 @@
         GetCustomerDocumentTypes,
         DeleteProtectedFile,
         GetWidgetsConfigurations,
-        GetWidgetData
+        GetWidgetData,
+        GetSuggestMLS,
+        GetListingByMLSId
     }
 
     public enum ActivityType

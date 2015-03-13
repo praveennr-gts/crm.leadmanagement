@@ -1309,6 +1309,10 @@
   background: linear-gradient(#6db5d5, #4da5cc);
 }
 
+.section-listings > div { margin-top: 10px;}
+.section-listings > div .tagsinput {height:160px;overflow-y: auto;}
+.section-listings > div .tagsinput .tag {width:90%}
+
 /* Listing Detail */
 /* line 768, ../sass/crm.scss */
 #dataListing .thumbnail img {

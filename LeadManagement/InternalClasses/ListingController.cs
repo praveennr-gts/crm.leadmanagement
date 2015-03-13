@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Data;
 using System.Data.SqlClient;
 using System.Linq;
+using Gabriels.CRM.LeadCore;
 using Gabriels.CRM.LeadCore.Exceptions;
 using Gabriels.CRM.LeadCore.Utilities;
 
@@ -56,6 +57,55 @@ namespace Gabriels.CRM.LeadManagement
 
                                                                  });
             return new Listing(eneListing, Website.WebsiteUrl);
+        }
+        public static Listing GetListingByIdMLS(string IdMLS, Website Website)
+        {
+            EndecaUtility.SetConnection(Website.IdWebsite);
+            List<Dictionary<string, string>> eneListings = EndecaUtility.GetRecordsBySearchTerm(IdMLS, "IdMLS",RecordType.Listing, new List<string>
+                                                                 {
+                                                                     "PropertyThumbnail",
+                                                                     "Photos",
+                                                                     "RecordType",
+                                                                     "Address",
+                                                                     "AddrStateAbbr",
+                                                                     "AddrCity",
+                                                                     "AddrZip",
+                                                                     "AddrCountry",
+                                                                     "SqFeetInteriorDisplay",
+                                                                     "LotSizeDisplay",
+                                                                     "NameCountryISO3",
+                                                                     "BathsFull",
+                                                                     "BathsPartial",
+                                                                     "Bedroom",
+                                                                     "BuiltYear",
+                                                                     "CommentsLong",
+                                                                     "DaysOnMarket",
+                                                                     "DecodePropertyType",
+                                                                     "IdAccount",
+                                                                     "IdAccountGroup",
+                                                                     "IdListing",
+                                                                     "IdClient",
+                                                                     "IdBroker",
+                                                                     "IdAgents",
+                                                                     "AgentDirectoryNames",
+                                                                     "AgentDirectoryEmails",
+                                                                     "AdvertiserName",
+                                                                     "IdMLS",
+                                                                     "Price",
+                                                                     "PriceDisplay",
+                                                                     "OpenHouse1Date",
+                                                                     "OpenHouse2Date",
+                                                                     "OpenHouse3Date",
+                                                                     "OpenHouse1Time",
+                                                                     "OpenHouse2Time",
+                                                                     "OpenHouse3Time"
+
+                                                                                                                 });
+            if (eneListings.Count>0)
+            {
+                return new Listing(eneListings[0], Website.WebsiteUrl);
+            }
+            return null;
         }
         public static List<CSVAgentInfo> GetFitleredAgents(Website Website, string Filters)
         {

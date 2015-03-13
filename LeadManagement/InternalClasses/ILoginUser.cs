@@ -63,6 +63,7 @@ namespace Gabriels.CRM.LeadManagement
         Lead GetLead(int IdLead);
 
         Listing GetListing(string IdListing);
+        Listing GetListingByIdMLS(string IdMls);
         Listing GetPocketListing(int IdListing);
         List<Deal> GetDeals();
         Deal GetDeal(int IdDeal);

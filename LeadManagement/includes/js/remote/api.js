@@ -397,7 +397,10 @@ define(['config'], function (config) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/listings.aspx", "Detail", params, callback);
     };
-
+    api.getListingByMLSId = function(formData, callback) {
+        var params = $.extend({ }, formData);
+        apiRequest("/ajax/listings.aspx", "GetListingByMLSId", params, callback);
+    };
     api.getSearchFilters = function (callback, spinnerTarget, spinnerEle) {
         apiRequest("/ajax/listings.aspx", "GetSearchFilters", {}, callback, false, spinnerTarget, spinnerEle);
     };
@@ -641,19 +644,20 @@ define(['config'], function (config) {
     api.getSuggest = function (term, callback) {
         apiRequest("/ajax/stats.aspx", "GetSuggest", { "keyword": term }, callback);
     };
+
     api.getMassEmailStats = function (formData, callback) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/stats.aspx", "GetMassEmailStats", params, callback);
     };
-    api.getWidgetsConfigurations = function(formData, callback) {
-        var params = $.extend({ }, formData);
+    api.getWidgetsConfigurations = function (formData, callback) {
+        var params = $.extend({}, formData);
         apiRequest("/ajax/reports.aspx", "GetWidgetsConfigurations", params, callback);
     };
     api.getWidgetData = function (formData, callback) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/reports.aspx", "GetWidgetData", params, callback);
     };
-    
+
     //--------------------------------END STATISTICS----------------------------------------
 
     //--------------------------------USER-FILES, CONTEXT, USERDATA-------------------------

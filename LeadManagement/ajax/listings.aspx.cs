@@ -132,6 +132,20 @@ namespace LeadManagement.Includes.ajax
                         break;
                     }
                 #endregion
+                #region Detail
+                case PageAction.GetListingByMLSId:
+                    {
+                        if (!String.IsNullOrEmpty(ActionParameters.GetString("idmls")))
+                        {
+                            Listing listing = curLoginUser.GetListingByIdMLS(ActionParameters.GetString("idmls"));
+                            result = new ProcessActionResult {Status = (listing != null), Data = new {listing=listing}};
+                            returnValue = LeadManagementHelper.Serialize(result);
+                        }
+
+                        break;
+                    }
+                #endregion
+                    
                 #region GetSearchFilters
                 case PageAction.GetSearchFilters:
                     {

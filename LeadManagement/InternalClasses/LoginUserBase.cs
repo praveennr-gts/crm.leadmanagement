@@ -694,6 +694,10 @@ namespace Gabriels.CRM.LeadManagement
             }
             
         }
+        public Listing GetListingByIdMLS(string IdMLS)
+        {
+            return ListingController.GetListingByIdMLS(IdMLS, this._Website);
+        }
         public Listing GetPocketListing(int IdListing)
         {
             

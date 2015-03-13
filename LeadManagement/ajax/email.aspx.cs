@@ -338,9 +338,12 @@ namespace LeadManagement.Includes.ajax
                         }
 
                         bool isSingleListingTemplate = ActionParameters.GetInt("type") == 11;
+                        //TODO: pass type we are not passing type in this request...
+
                         listings = (isSingleListingTemplate && listings != null && listings.Count > 0)
                                    ? new List<Listing> { listings[0] }
                                    : listings;
+                        
                         renderData.Add("Listings", listings);
                         renderData.Add("IdRecords", (listings != null) ? String.Join(",", listings.Select(L => L.IdListing).ToArray()) : "");
 
