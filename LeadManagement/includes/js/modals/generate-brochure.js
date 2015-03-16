@@ -1,0 +1,485 @@
+define(["uimanager", "api", "config"], function (UIManager, api, config) {
+    var generateBrochure = {};
+
+    generateBrochure.DocumentTypes = [{Title: "Property Flyer",    Subtitle: "Flat Print Document"},
+                                      {Title: "Property Brochure", Subtitle: "Folding Print"},
+                                      {Title: "HTML Newsletter",   Subtitle: "Dynamic HTML Content"}];
+    generateBrochure.Options = [{ option: "Header", class: "option-header" },
+                                { option: "Image",  class: "option-images"},
+                                { option: "Text",   class: "option-text"},
+                                { option: "Agent",  class: "option-agent"},
+                                { option: "Footer", class: "option-footer"}];
+    generateBrochure.StepNames = [{ value: "Select document type"}, 
+                                  { value: "Customize document"},
+                                  { value: "Print/Email document"}];
+    generateBrochure.Step = { currentStep: 0 };      //set first step to 0 as default  
+    generateBrochure.StepOne = { currentDocument: 0,
+                                 enableNext: false,  //enableNext is true if user can proceed to the next step
+                                 selectedDocumentType: '' };
+    generateBrochure.StepTwo = { enableNext: false };
+
+    generateBrochure.imgTemp = ''; //store current dragged image
+    generateBrochure.templateContent = '';
+
+    //modal parameters
+    var settings = ''; 
+    var modalDefaults = '';
+    var modalCallback = function (formData, modalComplete) {
+        //TODO add IsShared: $('.isShared').prop('checked') ? "Y" : "N" },
+        var params = $.extend({ "Body": generateBrochure.templateContent, IsShared: "N" }, formData);
+
+        api.addTemplate(params, function (result) {
+            modalComplete(result);
+                if (result.Status) {
+                    setTimeout(function () { UIManager.navigateTo("TemplateDetail", { id: result.Data.IdEmailTemplate }); }, 500);
+                }
+            });
+    };
+
+    generateBrochure.render = function(photos){
+        var modal = UIManager.loadModal('modal-brochure', { title: 'Generate Template', documentTypes: generateBrochure.DocumentTypes, steps: generateBrochure.StepNames, options: generateBrochure.Options, photos: photos }, modalDefaults, modalCallback);
+
+        modal.modal("show");
+        this.selectStep();
+        this.bindEvents();
+        this.selectDocumentType();
+    };
+
+    generateBrochure.selectStep = function(index){
+        var item = $(".js-subheader-item");
+
+        //remove current state 
+        if (index != undefined && index != generateBrochure.Step.currentStep){
+            $(item[generateBrochure.Step.currentStep]).removeClass("current");
+            generateBrochure.Step.currentStep = index;
+
+            //change step
+            this.changeStep();
+        }
+
+        //add current state 
+        $(item[generateBrochure.Step.currentStep]).addClass("current");
+
+        //display available buttons for each step
+        this.buttonSelection();
+    };
+
+    generateBrochure.selectDocumentType = function(index){
+        var item = $(".js-document-type");
+
+        //remove current state 
+        if (index != undefined && index != generateBrochure.StepOne.currentDocument){
+            $(item[generateBrochure.StepOne.currentDocument]).removeAttr("active");
+            generateBrochure.StepOne.currentDocument = index;
+
+            //change document type
+            this.changeDocumentType();
+        }
+
+        $(item[generateBrochure.StepOne.currentDocument]).attr('active','true');
+    };
+
+    generateBrochure.bindEvents = function(){
+        var me = this;
+        var subtype = $(".js-select-type"); //document type subcategory
+        var dropZone = $(".js-drop-zone");
+
+        $(".js-subheader-item").on('click', function(){
+            //test if first step is completed 
+            if (generateBrochure.StepOne.enableNext == true || generateBrochure.StepTwo.enableNext == true){
+                var index = $(".js-brochure-subheader").children().index($(this).parent());
+                me.selectStep(index);
+            } else {
+                //display error message 
+                $(".js-step-error").attr('visible','true');
+            };
+        });
+
+        $(".js-document-type").on('click', function(){
+            me.selectDocumentType($(".js-document-types").children().index($(this).parent().parent()));
+        });
+
+        $(".js-next-step").on('click', function(){
+            if ((generateBrochure.StepOne.enableNext == true && generateBrochure.Step.currentStep == 0) || (generateBrochure.StepTwo.enableNext == true && generateBrochure.Step.currentStep == 1)){
+                $($(".js-subheader-item")[generateBrochure.Step.currentStep + 1]).trigger('click');
+            }
+        });
+
+        //select one document
+        subtype.on('click', function(){
+
+            me.active(subtype, $(this));
+
+            //enable next step    
+            generateBrochure.StepOne.enableNext = true;
+
+            //save name for the next step
+            generateBrochure.StepOne.selectedDocumentType = $(this).attr('type');
+
+            //for the case when you get back and select another document type
+            if ($(".js-preview-area[active='true']").length > 0){
+                me.modifyTarget($(".js-preview-area"), "active", $(this).attr('type') );
+            }
+
+            //remove disabled from the next button
+            $(".js-next-step").removeClass("disabled");
+
+            //remove error message if the user does not close it
+            $(".js-step-error").removeAttr('visible');
+        });
+
+        dropZone.on('dragover',function(event){
+            event.preventDefault();
+        });
+
+        dropZone.on('dragenter',function(event){
+            event.preventDefault();
+        });
+
+        dropZone.on('drop',function(event){
+            event.preventDefault();
+            generateBrochure.drop(event);
+        });
+
+        $(".js-draggable").on('dragstart',function(event){
+            generateBrochure.drag(event)
+        });
+
+        $(".js-close-error").on('click', function(){
+            $(this).parent().removeAttr('visible');
+        });
+    };
+
+    generateBrochure.modifyTarget = function(target, targetAttr, index){
+        target.removeAttr(targetAttr);
+        $(target[index]).attr(targetAttr, true);
+    };
+
+    generateBrochure.modifySource = function(currentSource, source, sourceAttr){
+        source.removeAttr(sourceAttr);
+        currentSource.attr(sourceAttr, true);
+    };
+
+    generateBrochure.changeStep = function(){
+        var step = $(".js-brochure-step");
+
+        //initialize step 3
+        if (generateBrochure.Step.currentStep == 2){
+            this.initializeStepThree(generateBrochure.StepOne.selectedDocumentType);
+        };
+        
+        step.attr('active', 'false');
+        $(step[generateBrochure.Step.currentStep]).attr('active','true');
+
+        if (generateBrochure.Step.currentStep == 1){
+         //initialize step 2
+        this.initializeStepTwo();
+        }
+    };
+
+    generateBrochure.changeDocumentType = function(){
+        var view = $(".js-document-view");
+
+        view.attr('active', 'false');
+        $(view[generateBrochure.StepOne.currentDocument]).attr('active','true');
+    };
+
+    generateBrochure.initializeStepTwo =  function (){
+        var me = this;
+
+        var changeLayer = $(".js-change-layer");
+        var zoom = $(".js-zoom");
+        var prev = $(".js-arrow-previous");
+        var next = $(".js-arrow-next");
+        var suboption = $(".js-document-suboption");
+
+        //enable next step
+        generateBrochure.StepTwo.enableNext = true;
+
+        //display options for selected document type
+        me.modifyTarget($(".js-document-suboptions"), "active", generateBrochure.StepOne.selectedDocumentType);
+
+        var suboptionsActive = $(".js-document-suboptions[active='true']");
+        //hide unavailable options
+        if (generateBrochure.StepOne.selectedDocumentType){
+            $(".js-hide-options").attr('hidden-icons', generateBrochure.StepOne.selectedDocumentType);
+            suboption.removeAttr('active');
+            me.modifyTarget(suboptionsActive.find($(".js-document-suboption:first-child")),"active", 0);
+        };
+
+        //activate first visible options
+        var el = $(".js-document-option:visible");
+        me.modifySource($(el[0]), el, "active");
+
+        //bind to events
+        el.on('click', function(){
+            me.modifySource($(this), el, "active");
+            me.modifyTarget(suboptionsActive.find($(".js-document-suboption")), "active", el.index($(this)));
+        });
+
+        //change layout of each configurable option
+        $(".js-activate-suboption").on('click', function(){
+            var layout = $(this).attr('layout');
+            var element = $(this).attr('element');
+            var suboptionActive = $(".js-document-suboption[active='true']");
+            me.modifySource($(this), suboptionActive.find($(".js-activate-suboption")), "active");
+
+            if (generateBrochure.StepOne.selectedDocumentType == 0){
+                switch (element){
+                    case "header": me.changeHeaderLayout(layout);
+                    break;
+                    case "image": me.changeImageLayout(layout);
+                    break;
+                    case "text": me.changeTextLayout(layout);
+                    break;
+                    case "agent": me.changeAgentLayout(layout);
+                    break;
+                    case "footer": me.changeFooterLayout(layout);
+                    break;
+                }
+            };
+
+            if (generateBrochure.StepOne.selectedDocumentType == 1){
+                var el = $(".js-preview-area[active='true']");
+                if (element == "image") el.attr('imagelayout',layout);
+                if (element == "text") el.attr('textlayout',layout);
+                if (element == "agent") el.attr('agentlayout',layout);
+            };
+        });
+
+        //brochure change layer interior/exterior 
+        changeLayer.on('click', function(){
+            changeLayer.removeAttr('active');
+            $(this).attr('active',true);
+            generateBrochure.modifyTarget($(".js-preview__sides"), "active", changeLayer.index($(this)));
+        })
+
+        //zoom brochure
+        $(".js-zoom").on('click', function(){
+            if ($(this).attr('zoom') == undefined){
+                zoom.attr('zoom','center');
+                next.show();
+                prev.show();
+            } else {
+                zoom.removeAttr('zoom');
+                next.hide();
+                prev.hide();
+            }
+        });
+
+        //zoom previous
+        prev.on('click', function(){
+            if (zoom.attr('zoom') == 'center'){
+                zoom.attr('zoom','left');
+                prev.hide();
+            };
+            if (zoom.attr('zoom') == 'right'){
+                zoom.attr('zoom','center');
+                next.show();
+            };
+        });
+
+        //zoom next
+        next.on('click', function(){
+            if (zoom.attr('zoom') == 'center'){
+                zoom.attr('zoom','right');
+                next.hide();
+            };
+            if (zoom.attr('zoom') == 'left'){
+                zoom.attr('zoom','center');
+                prev.show();
+            };
+        });
+
+        generateBrochure.imageID();
+
+        //show the drop area for the selected document type
+        $($(".js-preview-area")[generateBrochure.StepOne.selectedDocumentType]).attr('active',true);
+    };
+
+    generateBrochure.changeHeaderLayout = function(layout){
+        var text = $(".js-header-address");
+            logo = $(".js-header-logo");
+
+        switch (layout){
+            case "0":
+                logo.before(text).attr("align", "right");;
+                text.attr("align", "left");
+            ;
+            break;
+            case "1": 
+                text.before(logo).attr("align", "right");;
+                logo.attr("align", "left");
+            ;
+            break;
+        }
+    };
+
+    generateBrochure.changeImageLayout = function(layout){
+        var smallImage = $(".js-small-image");
+        var mainContainerWidth = $(".js-main-container").width();
+        var imageSize;
+
+        switch (layout){
+            case "0":
+                smallImage.last().show();
+                smallImage.attr("width", "33.3%");
+                $(smallImage[1]).css("padding", "4px 2px 0 2px");
+                imageSize = (mainContainerWidth - 8) / 3; // 8px total padding of the 3 small images
+                smallImage.find("img").css("max-width", imageSize);
+            ;
+            break;
+            case "1": 
+               smallImage.attr("width", "50%");
+               smallImage.last().hide();
+               $(smallImage[1]).css("padding", "4px 0 0 2px");
+               imageSize = (mainContainerWidth - 4) / 2; // 4px total padding of the 2 small images
+               smallImage.find("img").css("max-width", imageSize);
+            ;
+            break;
+        }
+    };
+
+    generateBrochure.changeTextLayout = function(layout){
+        var text = $(".js-text");
+
+        switch (layout){
+            case "0":
+                text.attr("width", "100%");
+            ;
+            break;
+            case "1": 
+                text.attr("width", "70%");
+            ;
+            break;
+        }
+    };
+
+    generateBrochure.changeAgentLayout = function(layout){
+        var agent = $(".js-agent-layout");
+        var text = $(".js-agent-description");
+        
+
+        switch (layout){
+            case "0":
+                agent.attr("width","100%");
+                text.last().show();
+            ;
+            break;
+            case "1": 
+                agent.attr("width","70%");
+                text.last().hide();
+            ;
+            break;
+        }
+    };
+
+    generateBrochure.changeFooterLayout = function(layout){
+        var footer = $(".js-footer");
+
+        switch (layout){
+            case "0":
+                footer.css("text-align","center");
+            ;
+            break;
+            case "1": 
+                footer.css("text-align","left");
+            ;
+            break;
+        }
+    };
+
+    generateBrochure.initializeStepThree =  function(documentType){
+        var htmlSource = $($(".js-preview-area")[documentType]);
+        var target = $(".js-preview-three");
+        var source = $(".js-main-table:visible").clone();
+
+        target.empty();
+        //if document type is 1 we need to extract the html data from both interior and exterior because we have a brochure document type
+        switch (documentType){
+            case "0": 
+                target.append(source);
+                target.attr("document-type","flyer");
+            break;
+            case "1": console.log(brochure);
+                target.attr("document-type","brochure");
+            break;
+        };
+        this.generateTemplateContent();
+    };
+
+    generateBrochure.generateTemplateContent = function(){
+        var mainTable = $(".js-main-table:visible");
+        mainTable.after('<div class="js-final-template" style="display:none">' + mainTable.parent().clone().html() + '</div>');
+
+        var source = $(".js-final-template");
+
+        //default width for email template is 640
+        source.find($(".js-main-container")).attr("width",640);
+        source.find($(".js-small-image > table")).attr("height",200);
+        if ($(".js-small-image:visible").length == 3){
+            source.find($(".js-small-image img")).css({
+                'max-height': '200px',
+                'max-width': '212px'
+            })
+        } else {
+
+        }
+
+        //TODO strip comments and hidden html elements
+        generateBrochure.templateContent = source.html();
+    };
+
+    generateBrochure.active = function(elements, currentElement, target){
+        var index = elements.parent().parent().children().index($(currentElement).parent());
+        var active = 'active';
+
+        elements.removeAttr(active);
+
+        if (typeof currentElement != undefined) { 
+            currentElement.attr(active, true);
+        };
+
+        if (target != undefined){
+            target.removeAttr(active);
+            $(target[index]).attr(active, true);
+        }
+    };
+
+    generateBrochure.drag =  function(event) {
+        generateBrochure.imgTemp = $(event.currentTarget).attr('src');
+    };
+
+    generateBrochure.drop = function(event) {
+        var target = event.target;
+
+        //avoiding appending inside another image
+        if (target.tagName === "IMG"){
+            target = $(target).parent();
+        };
+
+        //empty placeholder before adding new image
+        $(target).empty();
+
+        var height = $(target).height();
+
+        $(target).append('<img class="js-dropped-image" style="height:'+height+'px" src="' + generateBrochure.imgTemp +'"></img>');
+    };
+
+    generateBrochure.imageID = function(){
+        var i = 0, id = 'js-draggable-';
+        $(".js-draggable").each(function() {
+            $(this).attr({
+                "id": id + i
+            });
+            i++;
+        }); 
+    };
+
+    generateBrochure.buttonSelection = function(){
+        var el = $(".js-brochure-footer");
+        el.attr("step",generateBrochure.Step.currentStep);
+    };
+
+    return generateBrochure;
+});
