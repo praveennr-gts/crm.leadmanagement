@@ -365,6 +365,7 @@ namespace LeadManagement.Includes.ajax
                       
                         //Stopwatch sw = Stopwatch.StartNew();
                         List<MyPortfolioUser> users = new List<MyPortfolioUser>();
+                       
                         if(Session["PortfolioUsers"] != null)
                         {
                             users = (List<MyPortfolioUser>)(Session["PortfolioUsers"]);
@@ -372,6 +373,15 @@ namespace LeadManagement.Includes.ajax
                         else
                         {
                             users = curLoginUser.GetPortfolioUsers();
+                            foreach (MyPortfolioUser u in users)
+                            {
+                                List<AgentInfo> myagents = curLoginUser.BrokerAgents;
+                                
+                                    AgentInfo agentInfo =
+                                    LeadManagementHelper.AgentLookupById(myagents, u.IdAgent);
+                                    u.AgentName = String.IsNullOrEmpty(agentInfo.AgentName) ? "" : agentInfo.AgentName;
+                                
+                            }
                             Session["PortfolioUsers"] = users;
                         }
 

@@ -15,6 +15,8 @@ namespace Gabriels.CRM.LeadManagement
         public int SavedListingsCount { get; set; }
         public int SavedSearchesCount { get; set; }
         public string DateRegistered { get; set; }
+        public string IdAgent { get; set; }
+        public string AgentName { get; set; }
 
         #endregion
 
@@ -29,6 +31,7 @@ namespace Gabriels.CRM.LeadManagement
             SavedListingsCount = (!Record.Table.Columns.Contains("SavedListingsCount") || Record["SavedListingsCount"] is DBNull) ? 0 : Convert.ToInt32(Record["SavedListingsCount"]);
             SavedSearchesCount = (!Record.Table.Columns.Contains("SavedSearchesCount") || Record["SavedSearchesCount"] is DBNull) ? 0 : Convert.ToInt32(Record["SavedSearchesCount"]);
             DateRegistered = (Record["DateCreated"] is DBNull) ? null : Convert.ToDateTime(Record["DateCreated"]).ToShortDateString();
+            IdAgent = (!Record.Table.Columns.Contains("IdAgent") || Record["IdAgent"] is DBNull) ? null : Convert.ToString(Record["IdAgent"]);
         }
         #endregion
     }

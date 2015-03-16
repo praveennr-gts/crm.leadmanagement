@@ -188,6 +188,7 @@
 		    <tr>
 			    <td>Name</td>                                           
 			    <td>Date Registered</td>
+				<td>Agent</td>
 			    <td>My Portfolio</td>
 			    <td width="65">Action</td>
 		    </tr>
@@ -203,7 +204,8 @@
 					    <a id="id_{{IdUser}}">{{Name}}</a>
 				    {{/IdLead}}
 			    </td> 
-			    <td>{{DateRegistered}}</td>                                          
+			    <td>{{DateRegistered}}</td> 
+				 <td>{{AgentName}}</td>                                               
 			    <td style="text-align:center">
 				    <a href="#" class="tip" title="Saved Listings">
 				        <i class="icon-home blue"></i>{{SavedListingsCount}}
