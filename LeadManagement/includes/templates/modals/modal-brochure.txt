@@ -343,7 +343,7 @@
 	            		<ul class="clearfix">
 	            			{{#photos}}
 		            			<li>
-		            				<img class="js-draggable" draggable="true" src="http://gimagesr.gabriels.net/RENO/ImageReader.aspx?IDListing=CRM&Option=O&ImageUrl={{{Value}}}"></img>
+		            				<img class="js-draggable" draggable="true" originalImage="{{{Value}}}" src="http://gimagesr.gabriels.net/RENO/ImageReader.aspx?IDListing=CRM&Option=O&ImageUrl={{{Value}}}"></img>
 		            			</li>
 	            			{{/photos}}
 	            		</ul>

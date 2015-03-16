@@ -410,24 +410,44 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
 
     generateBrochure.generateTemplateContent = function(){
         var mainTable = $(".js-main-table:visible");
+        var me = this;
+
         mainTable.after('<div class="js-final-template" style="display:none">' + mainTable.parent().clone().html() + '</div>');
 
         var source = $(".js-final-template");
 
         //default width for email template is 640
-        source.find($(".js-main-container")).attr("width",640);
-        source.find($(".js-small-image > table")).attr("height",200);
+        var mainImageWidth = 640;
+        var mainImageHeight = 400;
+        var smallImageHeight = 160;
+        var smallImageWidth = 0;
+
+        source.find($(".js-main-container")).attr("width",mainImageWidth);
+        this.generateImage(mainImageWidth, mainImageHeight, source.find($(".js-big-image img")).attr("originalImage"));
+        source.find($(".js-big-image img")).attr("src", url);
+
+
+        source.find($(".js-small-image > table")).attr("height", smallImageHeight);
         if ($(".js-small-image:visible").length == 3){
-            source.find($(".js-small-image img")).css({
-                'max-height': '200px',
-                'max-width': '212px'
-            })
+            //number of small images is 3
+            smallImageWidth = Math.floor((mainImageWidth - 8) / 3);
         } else {
+            //number of small images is 2
+            smallImageWidth = Math.floor((mainImageWidth - 4) / 2);
+        };
 
-        }
+        source.find($(".js-small-image img")).each(function(){
+            me.generateImage(smallImageWidth, smallImageHeight, source.find($(this)).attr("originalImage"));
+            source.find($(this)).attr("src",url);
+        })
 
-        //TODO strip comments and hidden html elements
+        //TODO:rdumitrescu strip comments and hidden html elements
         generateBrochure.templateContent = source.html();
+    };
+
+    generateBrochure.generateImage = function(width, height, src){
+        url = 'http://gimagesr.gabriels.net/RENO/ImageReader.aspx?IDListing=CRM&W='+ width +'&H='+ height +'&ImageUrl='+ src +'&BestFit=true';
+        return url;
     };
 
     generateBrochure.active = function(elements, currentElement, target){
@@ -447,7 +467,7 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
     };
 
     generateBrochure.drag =  function(event) {
-        generateBrochure.imgTemp = $(event.currentTarget).attr('src');
+        generateBrochure.imgTemp = $(event.currentTarget).attr('originalImage');
     };
 
     generateBrochure.drop = function(event) {
@@ -461,9 +481,9 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
         //empty placeholder before adding new image
         $(target).empty();
 
-        var height = $(target).height();
-
-        $(target).append('<img class="js-dropped-image" style="height:'+height+'px" src="' + generateBrochure.imgTemp +'"></img>');
+        //generate new image
+        this.generateImage($(target).width(), $(target).height(), generateBrochure.imgTemp);
+        $(target).append('<img class="js-dropped-image" originalImage="'+ generateBrochure.imgTemp +'" src="' + url +'"></img>');
     };
 
     generateBrochure.imageID = function(){
