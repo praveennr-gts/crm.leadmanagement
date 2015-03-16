@@ -218,7 +218,7 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
 
             var listingTemplateSections = [{ Key: "Listings", Value: "Listings" },
                 { Key: "Open House", Value: "OpenHouse" },
-                { Key: "Price Update", Value: "PriceUpdate" },
+                { Key: "Price Reduced", Value: "PriceReduced" },
                 { Key: "Just Listed", Value: "JustListed" },
                 { Key: "For Rent", Value: "ForRent" }
             ];
@@ -673,12 +673,12 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
             if (api.getViewCache("selectedListingIds").length > 0) {
                 $(".action-nav-button").removeClass("btn-disabled");
                 $(".sel-counter").removeClass("label-default").addClass("label-blue");
-                $(".btn-generate-template").removeClass("disabled").addClass("green");
+                //$(".btn-generate-template").removeClass("disabled").addClass("green");
                 $(".btn-drip-email").removeClass("disabled").addClass("gold");
             } else {
                 $(".action-nav-button").addClass("btn-disabled");
                 $(".sel-counter").addClass("label-default").removeClass("label-blue");
-                $(".btn-generate-template").addClass("disabled").removeClass("green");
+                //$(".btn-generate-template").addClass("disabled").removeClass("green");
                 $(".btn-drip-email").addClass("disabled").removeClass("gold");
             }
         },

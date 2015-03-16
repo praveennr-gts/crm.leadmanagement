@@ -41,7 +41,7 @@
                     <a href="javascript:void(0);" id="btn_generateTemplate">                      
                         <span>Generate Template</span>
                     </a>
-                   <span class="triangle-button disabled btn-generate-template"><i class="icon-edit"></i></span>
+                   <span class="triangle-button btn-generate-template green"><i class="icon-edit"></i></span>
                 </div>
                 <div class="col-sm-3 action-nav-button ">
                     <a href="javascript:void(0);" id="btn_drip">                      
