@@ -189,7 +189,7 @@ namespace Gabriels.CRM.LeadManagement
                     {
                         widgetData.AddRange(from DataRow record in widgetDs.Tables[0].Rows
                                      select
-                                         new KeyValuePair<string, int>(Convert.ToString(record["DisplayName"]), Convert.ToInt32(record["DisplayValue"])));
+                                         new KeyValuePair<string, int>(Convert.ToString(record["DisplayName"]) + " " + Convert.ToString(record["DisplayValue"]), Convert.ToInt32(record["DisplayValue"])));
                       return widgetData;
 
                     }
