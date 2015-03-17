@@ -503,7 +503,8 @@
                                     myTable.ajax.reload();
                                 }
                                 else {
-                                    modal.find(".status").html("Error, uploading contact failed. Please retry.").css("color", "red").show();
+                                    var errorMessage = message.errormessage || "Error, uploading contact failed. Please retry.";
+                                    modal.find(".status").html(errorMessage).css("color", "red").show().css('display', 'block');;
                                 }
                                 modal.find(".icon-spinner").remove();
                             });
