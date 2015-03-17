@@ -63,16 +63,13 @@
             $("body").on("click", ".deletemode", function () {
 
                 if ($(this).find("i").hasClass("icon-trash")) {
-                    $(this).find(".tip").tooltip("destroy").prop("title", "Disable Delete Mode").tooltip();
                     $(this).find("i").removeClass("icon-trash").addClass("icon-remove");
                     $.each($(".delete"), function (ind, ele) {
                         $(ele).show();
                     });
 
                 } else {
-                    $(this).find(".tip").tooltip("destroy").prop("title", "Enable Delete Mode").tooltip();
                     $(this).find("i").removeClass("icon-remove").addClass("icon-trash");
-
                     $.each($("body").find(".delete"), function (ind, ele) {
                         $(ele).hide();
                     });
@@ -420,9 +417,8 @@
                 function (formData, modalComplete) {
                     api.deleteLead($.extend({}, formData, { idlead: api.getViewCache("idLead") }), function (result) {
                         modalComplete(result);
-                        if (result.Status) {
-                            //TODO: is it ok to use setTimeout in the view?
-                            setTimeout(function () { UIManager.navigateTo("leadmanager"); }, 500);
+                        if (result.Status) {                            
+                            setTimeout(function () { UIManager.navigateTo("customermanager"); }, 500);
                         }
                     });
                 });
