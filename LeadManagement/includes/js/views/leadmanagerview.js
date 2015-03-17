@@ -50,9 +50,6 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
                 "initComplete": function (settings) {
                     fullyLoaded = true;
 
-                    //TODO: remove overlay from table header data is ready here...
-                    $("#agents").find("input[type='hidden']").trigger("change");
-
                     var status = window.location.hash.substr(1);
                     if (status) {
                         $("#leadStatus").find(".title").text(status).show();
@@ -166,10 +163,9 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
             });
 
             $("#agents").on('change', 'input[type="hidden"]', function () {
-                if (fullyLoaded) {
-                    var agent = $("#agents").find("input").select2("data").text;
-                    oTable.column(4).search(agent).draw();                 
-                }
+                var agent = $("#agents").find("input").select2("data").text;
+                    oTable.column(4).search(agent).draw();                
+              
             });
 
             $("#contactTags").on('change', 'input', function (e) {

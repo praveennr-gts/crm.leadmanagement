@@ -234,7 +234,7 @@ define(["uimanager", "api", "config", "modals/chartwidget-manager", "backbone"],
 
             if (activity == 1) {
                 data = [
-                    ['Dough 9', 9],
+                    ['Doug 9', 9],
                     ['Nicole 0', 0],
                     ['Mitch 6', 6],
                     ['John 1', 1],
@@ -244,7 +244,7 @@ define(["uimanager", "api", "config", "modals/chartwidget-manager", "backbone"],
 
             } else if (activity == 2) {
                 data = [
-                    ['Dough 7', 7],
+                    ['Doug 7', 7],
                     ['Nicole 5', 5],
                     ['Mitch 6', 6],
                     ['John 4', 4],
@@ -254,7 +254,7 @@ define(["uimanager", "api", "config", "modals/chartwidget-manager", "backbone"],
                 count = 17;
             } else {
                 data = [
-                    ['Dough 16', 16],
+                    ['Doug 16', 16],
                     ['Nicole 5', 5],
                     ['Mitch 12', 12],
                     ['John 5', 5],

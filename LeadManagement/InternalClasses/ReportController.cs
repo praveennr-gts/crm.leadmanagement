@@ -175,14 +175,6 @@ namespace Gabriels.CRM.LeadManagement
                 DataSet widgetProcedure = DbHelperSQL.RunProcedure("usp_CRM_GetChartWidgetConfigurationById", parameters, "widgetProcedure");
                 if (widgetProcedure != null )
                 {
-                    widgetData.Add(new KeyValuePair<string, int>("Dough 91", 91));
-                    widgetData.Add(new KeyValuePair<string, int>("Nicole 84", 84));
-                    widgetData.Add(new KeyValuePair<string, int>("Mitch 201", 201));
-                    widgetData.Add(new KeyValuePair<string, int>("John 58", 58));
-                    widgetData.Add(new KeyValuePair<string, int>("Niraj 15", 15));
-
-                    return widgetData;
-
                     string procedure = Convert.ToString(widgetProcedure.Tables[0].Rows[0]["StoredProcedureName"]);
 
                     string[] keys = Parameters.GetAllKeys();
@@ -190,7 +182,7 @@ namespace Gabriels.CRM.LeadManagement
                     sqlParams.Add(new SqlParameter("@IdAccount", IdAccount));
                     sqlParams.Add(new SqlParameter("@IdAccountGroup", IdAccountGroup));
                     sqlParams.Add(new SqlParameter("@IdAgent", IdAgent));
-                    sqlParams.AddRange(keys.Select(t => new SqlParameter("@" + t, Parameters.GetString(t))));
+                    sqlParams.AddRange(keys.Where(T=>T.ToUpper()!= "IDCHARTWIDGET").Select(T => new SqlParameter("@" + T, Parameters.GetString(T))));
 
                     DataSet widgetDs = DbHelperSQL.RunProcedure(procedure, sqlParams.ToArray(), "WidgetData");
                     if(widgetDs!=null)
