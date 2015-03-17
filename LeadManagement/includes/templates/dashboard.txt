@@ -33,13 +33,13 @@
 </div>
 {{/isMobile}}
 
-
+{{#gtsAdmin}}
 	<div class="container">
 		<div class="row">
 			<div class="col-md-12" id="widgets"></div>
 		</div>
 	</div>
-
+{{/gtsAdmin}}
 
 <div class="container">
    
