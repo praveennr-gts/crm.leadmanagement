@@ -38,7 +38,11 @@
                     {{#enableGTS}}
                     <tr>
                         <td class="blue"><div>URL</div></td>
-                        <td><div><a href="{{URL}}" target="_blank"><i class="icon-link"></i></a></div></td> 
+                        <td><div>
+                                {{#URL}}<a href="{{URL}}" target="_blank"><i class="icon-link"></i></a>{{/URL}}
+                                {{^URL}}<i class="icon-link"></i>{{/URL}}
+                            </div>
+						</td> 
                     </tr>
                     <tr>                        
                         <td class="blue"><div class="bold">Location</div></td>
@@ -85,7 +89,11 @@
     				{{#enableGTS}}
                     <tr>
                         <td class="blue"><div>URL</div></td>
-                        <td><div><a href="{{URL}}" target="_blank"><i class="icon-link"></i></a></div></td>                         
+                        <td><div>
+                            {{#URL}}<a href="{{URL}}" target="_blank"><i class="icon-link"></i></a>{{/URL}}
+                            {{^URL}}<i class="icon-link"></i>{{/URL}}
+							</div>
+                        </td>                         
                         <td class="blue"><div class="bold">Location</div></td>
                         <td><div>{{Location}}</div></td>
                     </tr>

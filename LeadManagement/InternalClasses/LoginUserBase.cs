@@ -1214,7 +1214,7 @@ namespace Gabriels.CRM.LeadManagement
                         #region Case ReassignLead - agent is not authorized
 
                     case PageAction.ReassignLead:
-                        if (UserType == UserType.Agent)
+                        if (UserType == UserType.Agent && !Configuration.GetBool("enableGTS"))
                             return new ProcessActionResult() {Status = false, Message = "ErrorAuthorizingAction"};
 
                         status = LeadController.ReassignAgentLead(Parameters.GetInt("idlead"),

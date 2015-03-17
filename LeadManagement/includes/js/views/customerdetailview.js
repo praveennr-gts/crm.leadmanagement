@@ -36,15 +36,15 @@
 
             this.loadLeadData();
 
-            $("body").on("click", ".arrow", function () {
-                if ($(this).hasClass("arrow-down")) {
-                    $(this).removeClass("arrow-down").addClass("arrow-up");
-                    $("#extraInfo").show();
-                } else {
-                    $(this).removeClass("arrow-up").addClass("arrow-down");
-                    $("#extraInfo").hide();
-                }
-            });
+//            $("body").on("click", ".arrow", function () {
+//                if ($(this).hasClass("arrow-down")) {
+//                    $(this).removeClass("arrow-down").addClass("arrow-up");
+//                    $("#extraInfo").show();
+//                } else {
+//                    $(this).removeClass("arrow-up").addClass("arrow-down");
+//                    $("#extraInfo").hide();
+//                }
+//            });
             //upload, add, delete files - event handlers for filemanager
             $("body").on("mouseover", ".doc", function () {
                 $(this).find(".download").show();

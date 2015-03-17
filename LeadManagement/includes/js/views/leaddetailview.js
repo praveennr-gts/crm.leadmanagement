@@ -32,15 +32,15 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
             UIManager.formatView(this);
             this.loadLeadData();
 
-//            $("body").on("click", ".arrow", function () {
-//                if ($(this).hasClass("arrow-down")) {
-//                    $(this).removeClass("arrow-down").addClass("arrow-up");
-//                    $("#extraInfo").show();
-//                } else {
-//                    $(this).removeClass("arrow-up").addClass("arrow-down");
-//                    $("#extraInfo").hide();
-//                }
-//            });
+            //            $("body").on("click", ".arrow", function () {
+            //                if ($(this).hasClass("arrow-down")) {
+            //                    $(this).removeClass("arrow-down").addClass("arrow-up");
+            //                    $("#extraInfo").show();
+            //                } else {
+            //                    $(this).removeClass("arrow-up").addClass("arrow-down");
+            //                    $("#extraInfo").hide();
+            //                }
+            //            });
         },
 
         renderMobile: function (options) {
@@ -253,273 +253,275 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
                             }
 
 
-                        }
-
-                        api.setViewCache("leadContext", result);
 
 
-                        if (result.LeadStatus) {
-                            result.LeadStatus = getKeyByValue(api.getLeadStatus(), result.LeadStatus);
-                        }
-                        if (result.LeadType) {
-                            result.LeadType = getKeyByValue(api.getLeadType(), result.LeadType);
-                        }
-                        var regexPhoneUsa = /^\(?([0-9]{3})\)?[-. ]?([0-9]{3})[-. ]?([0-9]{4})$/;
-                        if (result.Phone) {
-                            if (regexPhoneUsa.test(result.Phone)) {
-                                result.PhoneDisplay = result.Phone.replace(regexPhoneUsa, "($1) $2-$3");
-                            } else
-                                result.PhoneDisplay = result.Phone;
-                        }
-                        var camp = [];
-                        if (result.ListingSearchCampaigns.length > 0) {
-                            $.each(result.ListingSearchCampaigns, function (ind, ele) {
-                                ele.Active = (ele.Active) ? 'Active' : 'Inactive';
-                                ele.Ratio = ((ele.EmailOpened / ele.EmailSent) * 100).toFixed();
-                                ele.Frequency = getValueByKey([{ Key: 0, Value: "Daily" }, { Key: 1, Value: "Weekly" }, { Key: 2, Value: "Monthly"}], ele.Frequency);
-                                camp.push(ele);
-                            });
-                        }
-                        result.ListingSearchCampaigns = camp;
-                        result.LeadListingSearchCampaignCount = camp.length;
+                            api.setViewCache("leadContext", result);
 
-                        camp = [];
-                        if (result.DripMarketingCampaigns.length > 0) {
-                            $.each(result.DripMarketingCampaigns, function (ind, ele) {
-                                ele.Active = (ele.Active) ? 'Active' : 'Inactive';
-                                camp.push(ele);
-                            });
-                        }
-                        result.DripMarketingCampaigns = camp;
-                        result.LeadDripMarketingCampaignCount = camp.length;
 
-                        result.ActivityCount = result.Activities.length;
-
-                        result.ActivitiesFiltered = result.Activities.filter(function (item) {
-                            return item.Type != ActivityTypeEnum.STATUSCHANGED;
-                        });
-                        result.ContactsCount = result.ChildContacts.length;
-
-                        result.ChildContacts = result.ChildContacts.map(function (ele) {
-                            if (ele.Phone) {
-                                if (regexPhoneUsa.test(ele.Phone)) {
-                                    ele.Phone = ele.Phone.replace(regexPhoneUsa, "($1) $2-$3");
-                                }
+                            if (result.LeadStatus) {
+                                result.LeadStatus = getKeyByValue(api.getLeadStatus(), result.LeadStatus);
                             }
-
-                            if (ele.ExtraInfo) {
-                                try {
-                                    ele.ExtraInfo = JSON.parse(ele.ExtraInfo);
-                                    for (var i = 0; i < ele.ExtraInfo.length; i++) {
-                                        var othername = ele.ExtraInfo[i].othername;
-                                        if (othername) {
-                                            if (othername.toLowerCase() == "title") {
-                                                ele.Title = ele.ExtraInfo[i].othervalue;
-                                            }
-                                        }
-
-
-                                    }
-                                } catch (err) {
-
-                                    //console.log(err);
-                                }
+                            if (result.LeadType) {
+                                console.log(api.getLeadType());
+                                result.LeadType = getKeyByValue(api.getLeadType(), result.LeadType);
                             }
-                            return ele;
-                        });
-
-                        result.CalendarEventsCount = result.CalendarEvents.length;
-                        result.showCalendarEvents = (api.getViewCache("isMobile")) ? api.getViewCache("isMobile") : config.enableGTS;
-
-                        if (result) {
-                            result = $.extend({}, result, config,
-                            {
-                                wrapped: function () {
-                                    return function (text, render) {
-                                        var text = render(text);
-                                        if (text === "") return text;
-                                        var comments = text.split("--");
-                                        if (comments.length > 1) {
-                                            var rendered = '';
-                                            comments.forEach(function (v, i, arr) {
-                                                rendered += ("<span class='space'>" + v + "</span><br/>");
-                                            });
-                                            return rendered;
-                                        } else return text;
-                                    };
-                                },
-                                displayEventStatus: function () {
-                                    return function (text, render) {
-                                        var status = render(text);
-                                        if (status == 10) return "Scheduled";
-                                        if (status == 100) return "Completed";
-                                    };
-                                }
-                            });
-
-                            //console.log(result);
-                            //dummy data for extra info
-                            //var extraInfo = [{ "othername": "ACCOUNTID", "othervalue": "A6UJ9A0012ND", "control": "other" }, { "othername": "Work Time", "othervalue": "9am - 5pm", "control": "other"}];
-                            //ExtraInfo for phone, address and email is having different structure - so, not all have the same structure...
-                            //TODO: discuss with Brian if we need the extraInfo on leaddetail page from CS end
-                            //TODO: **************************************************************************
-//                            var extraInfo = [];
-//                            try {
-//                                if (result.ExtraInfo)
-//                                    extraInfo = JSON.parse(result.ExtraInfo);
-//                            } catch (err) {
-//                                // potential ExtraInfo serialization bug
-//                                // ignore all Extrainfo.
-//                            }
-//                            try {
-//                                $.each(extraInfo, function (ind, control) {
-//                                    switch (control.control) {
-//                                        case "phone":
-//                                            {
-//                                                result.ExtraInfoPhones = $.grep(extraInfo, function (o) {
-//                                                    return o.control == "phone";
-//                                                });
-//                                                $.each(result.ExtraInfoPhones, function (i, ele) {
-//                                                    ele.ptDisplay = function () {
-//                                                        return function (val, render) {
-//                                                            switch (render(val)) {
-//                                                                case "0":
-//                                                                    {
-//                                                                        return "Mobile Phone";
-//                                                                    }
-//                                                                case "1":
-//                                                                    {
-//                                                                        return "Home Phone";
-//                                                                    }
-//                                                                case "2":
-//                                                                    {
-//                                                                        return "Work Phone";
-//                                                                    }
-//                                                            }
-//                                                        };
-//                                                    };
-//                                                });
-//                                            }
-//                                        case "address":
-//                                            {
-//                                                //TODO: add function to render the address nicely 
-//                                                //if some of the address values are missed 
-//                                                result.ExtraInfoAddresses = $.grep(extraInfo, function (o) {
-//                                                    return o.control == "address";
-//                                                });
-
-//                                                $.each(result.ExtraInfoAddresses, function (i, ele) {
-//                                                    ele.displayAddress = "";
-//                                                    var temp = [];
-//                                                    temp.push(ele.address1);
-//                                                    temp.push(ele.address2);
-//                                                    temp.push(ele.city);
-//                                                    temp.push((ele.state + " " + ele.zip).trim());
-//                                                    temp.push(ele.country);
-//                                                    //remove empty or undefined
-//                                                    temp = temp.filter(function (e) {
-//                                                        return e;
-//                                                    });
-//                                                    ele.displayAddress = temp.join(", ");
-//                                                });
-//                                                break;
-//                                            }
-//                                        case "email":
-//                                            {
-//                                                result.ExtraInfoEmails = $.grep(extraInfo, function (o) {
-//                                                    return o.control == "email";
-//                                                });
-
-//                                                break;
-//                                            }
-//                                        case "other":
-//                                            {
-//                                                if (config.enableGTS) {
-//                                                    if (control.othername.toLowerCase() == "url") {
-//                                                        result.URL = control.othervalue;
-//                                                    } else if (control.othername.toLowerCase() == "location") {
-//                                                        result.Location = control.othervalue;
-//                                                    } else {
-//                                                        result.ExtraInfoOther = $.grep(extraInfo, function (o) {
-//                                                            return o.control == "other";
-//                                                        });
-//                                                    }
-//                                                } else {
-//                                                    result.ExtraInfoOther = $.grep(extraInfo, function (o) {
-//                                                        return o.control == "other";
-//                                                    });
-//                                                }
-//                                                break;
-//                                            }
-//                                        default:
-//                                            {
-//                                                //add here user created extra info
-//                                                break;
-//                                            }
-//                                    }
-//                                });
-                                //console.log(result.URL);
-                                //console.log(result.Location);
-//                                //console.log(result.ExtraInfoOther);
-//                            } catch (e) {
-//                                console.log(e);
-//                                console.log(extraInfo);
-//                            }
-
-                            //TODO: **************************************************************************                            result.EmailPreference = (result.IdEmailPreference == -1) ? true : false;
-                            result.displayName = function () {
-                                return function (val, render) {
-                                    return render(val) ? render(val) : "[no name]";
-                                };
-                            };
-                            var leadhtml = UIManager.getTemplate({ path: "misc/", template: "lead", data: $.extend(result, { enableGTS: config.enableGTS, enableDripCampaign: config.enableDripCampaign }) });
-                            $("#dataLead").html(leadhtml).find(".tip").tooltip();
-
-                            /* draw lead activity chart */
-                            var leadChart = new leadchart(result, "#leadChart");
-                            leadChart.drawChart();
-
-                            $(".iButton-icons").iButton({
-                                labelOn: "<i class='icon-table'></i>",
-                                labelOff: "<i class='icon-bar-chart'></i>",
-                                handleWidth: 30,
-                                change: function ($input) {
-                                    var checked = $input.is(":checked") ? true : false;
-                                    if (checked) {
-                                        $("#activityHistory").show();
-                                        $("#leadChart").hide();
-                                    } else {
-                                        $("#activityHistory").hide();
-                                        $("#leadChart").show();
-                                        leadChart.drawChart();
-                                    }
-                                }
-                            });
-
-
-                            if (result.Activities.length <= 10) {
-                                $("#showall").closest("tr").hide();
-                                $(".iButton-icons").iButton("toggle");
-                                $("#activityHistory").show();
-                                $("#leadChart").hide();
+                            var regexPhoneUsa = /^\(?([0-9]{3})\)?[-. ]?([0-9]{3})[-. ]?([0-9]{4})$/;
+                            if (result.Phone) {
+                                if (regexPhoneUsa.test(result.Phone)) {
+                                    result.PhoneDisplay = result.Phone.replace(regexPhoneUsa, "($1) $2-$3");
+                                } else
+                                    result.PhoneDisplay = result.Phone;
                             }
-
-                            $("#activityHistory table").find('tr.datarow:gt(10)').hide();
-                            $("#leadCampaigns table").find(".tip").tooltip("destroy").tooltip();
-
-                        } else {
-                            $("#dataLead").html("Invalid Lead");
-                        }
-                        var verificationcode = api.getViewCache("leadContext")["LeadRoutingVerificationCode"];
-                        console.log(verificationcode);
-                        if (verificationcode != "") {
-                            var modal = UIManager.loadModal('modal-lead-alert', {}, {}, function (formData, modalComplete) {
-                                api.AcknowledgeLeadRouting({ IdLead: api.getViewCache("idLead"), VerificationCode: verificationcode },
-                                function (result) {
-                                    modalComplete(result);
+                            var camp = [];
+                            if (result.ListingSearchCampaigns.length > 0) {
+                                $.each(result.ListingSearchCampaigns, function (ind, ele) {
+                                    ele.Active = (ele.Active) ? 'Active' : 'Inactive';
+                                    ele.Ratio = ((ele.EmailOpened / ele.EmailSent) * 100).toFixed();
+                                    ele.Frequency = getValueByKey([{ Key: 0, Value: "Daily" }, { Key: 1, Value: "Weekly" }, { Key: 2, Value: "Monthly"}], ele.Frequency);
+                                    camp.push(ele);
                                 });
+                            }
+                            result.ListingSearchCampaigns = camp;
+                            result.LeadListingSearchCampaignCount = camp.length;
+
+                            camp = [];
+                            if (result.DripMarketingCampaigns.length > 0) {
+                                $.each(result.DripMarketingCampaigns, function (ind, ele) {
+                                    ele.Active = (ele.Active) ? 'Active' : 'Inactive';
+                                    camp.push(ele);
+                                });
+                            }
+                            result.DripMarketingCampaigns = camp;
+                            result.LeadDripMarketingCampaignCount = camp.length;
+
+                            result.ActivityCount = result.Activities.length;
+
+                            result.ActivitiesFiltered = result.Activities.filter(function (item) {
+                                return item.Type != ActivityTypeEnum.STATUSCHANGED;
                             });
-                            modal.modal("show");
+                            result.ContactsCount = result.ChildContacts.length;
+
+                            result.ChildContacts = result.ChildContacts.map(function (ele) {
+                                if (ele.Phone) {
+                                    if (regexPhoneUsa.test(ele.Phone)) {
+                                        ele.Phone = ele.Phone.replace(regexPhoneUsa, "($1) $2-$3");
+                                    }
+                                }
+
+                                if (ele.ExtraInfo) {
+                                    try {
+                                        ele.ExtraInfo = JSON.parse(ele.ExtraInfo);
+                                        for (var i = 0; i < ele.ExtraInfo.length; i++) {
+                                            var othername = ele.ExtraInfo[i].othername;
+                                            if (othername) {
+                                                if (othername.toLowerCase() == "title") {
+                                                    ele.Title = ele.ExtraInfo[i].othervalue;
+                                                }
+                                            }
+
+
+                                        }
+                                    } catch (err) {
+
+                                        //console.log(err);
+                                    }
+                                }
+                                return ele;
+                            });
+
+                            result.CalendarEventsCount = result.CalendarEvents.length;
+                            result.showCalendarEvents = (api.getViewCache("isMobile")) ? api.getViewCache("isMobile") : config.enableGTS;
+
+                            if (result) {
+                                result = $.extend({}, result, config,
+                                {
+                                    wrapped: function () {
+                                        return function (text, render) {
+                                            var text = render(text);
+                                            if (text === "") return text;
+                                            var comments = text.split("--");
+                                            if (comments.length > 1) {
+                                                var rendered = '';
+                                                comments.forEach(function (v, i, arr) {
+                                                    rendered += ("<span class='space'>" + v + "</span><br/>");
+                                                });
+                                                return rendered;
+                                            } else return text;
+                                        };
+                                    },
+                                    displayEventStatus: function () {
+                                        return function (text, render) {
+                                            var status = render(text);
+                                            if (status == 10) return "Scheduled";
+                                            if (status == 100) return "Completed";
+                                        };
+                                    }
+                                });
+
+                                //console.log(result);
+                                //dummy data for extra info
+                                //var extraInfo = [{ "othername": "ACCOUNTID", "othervalue": "A6UJ9A0012ND", "control": "other" }, { "othername": "Work Time", "othervalue": "9am - 5pm", "control": "other"}];
+                                //ExtraInfo for phone, address and email is having different structure - so, not all have the same structure...
+
+                                var extraInfo = [];
+                                try {
+                                    if (result.ExtraInfo)
+                                        extraInfo = JSON.parse(result.ExtraInfo);
+                                } catch (err) {
+                                    console.log(err);
+                                    // potential ExtraInfo serialization bug
+                                    // ignore all Extrainfo.
+                                }
+                                try {
+                                    $.each(extraInfo, function (ind, control) {
+                                        switch (control.control) {
+                                            case "phone":
+                                                {
+                                                    result.ExtraInfoPhones = $.grep(extraInfo, function (o) {
+                                                        return o.control == "phone";
+                                                    });
+                                                    $.each(result.ExtraInfoPhones, function (i, ele) {
+                                                        ele.ptDisplay = function () {
+                                                            return function (val, render) {
+                                                                switch (render(val)) {
+                                                                    case "0":
+                                                                        {
+                                                                            return "Mobile Phone";
+                                                                        }
+                                                                    case "1":
+                                                                        {
+                                                                            return "Home Phone";
+                                                                        }
+                                                                    case "2":
+                                                                        {
+                                                                            return "Work Phone";
+                                                                        }
+                                                                }
+                                                            };
+                                                        };
+                                                    });
+                                                }
+                                            case "address":
+                                                {
+                                                    //TODO: add function to render the address nicely 
+                                                    //if some of the address values are missed 
+                                                    result.ExtraInfoAddresses = $.grep(extraInfo, function (o) {
+                                                        return o.control == "address";
+                                                    });
+
+                                                    $.each(result.ExtraInfoAddresses, function (i, ele) {
+                                                        ele.displayAddress = "";
+                                                        var temp = [];
+                                                        temp.push(ele.address1);
+                                                        temp.push(ele.address2);
+                                                        temp.push(ele.city);
+                                                        temp.push((ele.state + " " + ele.zip).trim());
+                                                        temp.push(ele.country);
+                                                        //remove empty or undefined
+                                                        temp = temp.filter(function (e) {
+                                                            return e;
+                                                        });
+                                                        ele.displayAddress = temp.join(", ");
+                                                    });
+                                                    break;
+                                                }
+                                            case "email":
+                                                {
+                                                    result.ExtraInfoEmails = $.grep(extraInfo, function (o) {
+                                                        return o.control == "email";
+                                                    });
+
+                                                    break;
+                                                }
+                                            case "other":
+                                                {
+                                                    if (config.enableGTS) {
+                                                        if (control.othername.toLowerCase() == "url") {
+                                                            result.URL = control.othervalue;
+                                                        } else if (control.othername.toLowerCase() == "location") {
+                                                            result.Location = control.othervalue;
+                                                        } else {
+                                                            result.ExtraInfoOther = $.grep(extraInfo, function (o) {
+                                                                return o.control == "other";
+                                                            });
+                                                        }
+                                                    } else {
+                                                        result.ExtraInfoOther = $.grep(extraInfo, function (o) {
+                                                            return o.control == "other";
+                                                        });
+                                                    }
+                                                    break;
+                                                }
+                                            default:
+                                                {
+                                                    //add here user created extra info
+                                                    break;
+                                                }
+                                        }
+                                    });
+                                    console.log(result.URL);
+                                    console.log(result.Location);
+                                    //console.log(result.ExtraInfoOther);
+                                } catch (e) {
+                                    console.log(e);
+                                    console.log(extraInfo);
+                                }
+
+                                result.EmailPreference = (result.IdEmailPreference == -1) ? true : false;
+                                result.displayName = function () {
+                                    return function (val, render) {
+                                        return render(val) ? render(val) : "[no name]";
+                                    };
+                                };
+                                var leadhtml = UIManager.getTemplate({ path: "misc/", template: "lead", data: $.extend(result, { enableGTS: config.enableGTS, enableDripCampaign: config.enableDripCampaign }) });
+                                $("#dataLead").html(leadhtml).find(".tip").tooltip();
+
+                                /* draw lead activity chart */
+                                var leadChart = new leadchart(result, "#leadChart");
+                                leadChart.drawChart();
+
+                                $(".iButton-icons").iButton({
+                                    labelOn: "<i class='icon-table'></i>",
+                                    labelOff: "<i class='icon-bar-chart'></i>",
+                                    handleWidth: 30,
+                                    change: function ($input) {
+                                        var checked = $input.is(":checked") ? true : false;
+                                        if (checked) {
+                                            $("#activityHistory").show();
+                                            $("#leadChart").hide();
+                                        } else {
+                                            $("#activityHistory").hide();
+                                            $("#leadChart").show();
+                                            leadChart.drawChart();
+                                        }
+                                    }
+                                });
+
+
+                                if (result.Activities.length <= 10) {
+                                    $("#showall").closest("tr").hide();
+                                    $(".iButton-icons").iButton("toggle");
+                                    $("#activityHistory").show();
+                                    $("#leadChart").hide();
+                                }
+
+                                $("#activityHistory table").find('tr.datarow:gt(10)').hide();
+                                $("#leadCampaigns table").find(".tip").tooltip("destroy").tooltip();
+
+                            } else {
+                                $("#dataLead").html("Invalid Lead");
+                            }
+                            var verificationcode = api.getViewCache("leadContext")["LeadRoutingVerificationCode"];
+                            console.log(verificationcode);
+                            if (verificationcode != "") {
+                                var modal = UIManager.loadModal('modal-lead-alert', {}, {}, function (formData, modalComplete) {
+                                    api.AcknowledgeLeadRouting({ IdLead: api.getViewCache("idLead"), VerificationCode: verificationcode },
+                                    function (result) {
+                                        modalComplete(result);
+                                    });
+                                });
+                                modal.modal("show");
+                            }
                         }
                     });
                 }
