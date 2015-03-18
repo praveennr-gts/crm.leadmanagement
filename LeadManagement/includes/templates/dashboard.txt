@@ -90,12 +90,12 @@
                 <div class="tab-content">
                     <div class="tab-pane active" id="leadsummary">
                         <div class="row">
-                            <div style="margin-top: 5px;" class="col-md-4 separate-sections">
+                            <div style="margin-top: 5px;" class="col-md-5 separate-sections">
                                 <h6 style="margin-top:0;">Lead Status Subtotal</h6>
                                 <div class="row" id="leadStatusCount">
                                 </div>
                             </div>
-                            <div class="col-md-8">   			        
+                            <div class="col-md-7">   			        
                                 <label>Recent Lead Count By </label>
                                 <div class="btn-group chart-mode clearfix" data-toggle="crm-buttons">
                                     <div class="btn btn-default active" style="width:30%">
