@@ -4,7 +4,6 @@
 
         initialize: function (options) {
             api.setViewCache("selectedContacts", []);
-            api.setViewCache("idagent", "");
             this.render(options);
         },
 
@@ -206,7 +205,6 @@
             $("#agents").on('change', 'input[type="hidden"]', function () {
 
                 var agent = $("#agents").find("input").select2("data").id;
-                api.setViewCache("idagent", agent);
                 oTable.column(10).search(agent).draw();
             });
 
@@ -326,9 +324,18 @@
                         var format = formData["IdFormat"];
                         api.getUtilityServiceContext({}, function (data) {
                             var path = '/toCSV?format=' + format + '&type=contact&token=' + data.Token;
-                            if (api.getViewCache("idagent") != "") {
-                                path += "&idagent=" + api.getViewCache("idagent");
+
+                            var agentid = $("#agents").find("input").select2("data").id;
+                            var tagVal = $("#tableTagFilter").find("input").select2("data").text;
+
+                            if (agentid) {
+                                path += "&idagent=" + agentid;
                             }
+                            if (tagVal) {
+                                path += "&tag=" + tagVal;
+                            }
+                            
+                            console.log(path);
                             $("<iframe/>").attr({
                                 src: data.ServiceUrl + path,
                                 style: "visibility:hidden;display:none"
@@ -504,7 +511,7 @@
                                 }
                                 else {
                                     var errorMessage = message.errormessage || "Error, uploading contact failed. Please retry.";
-                                    modal.find(".status").html(errorMessage).css("color", "red").show().css('display', 'block');;
+                                    modal.find(".status").html(errorMessage).css("color", "red").show().css('display', 'block'); ;
                                 }
                                 modal.find(".icon-spinner").remove();
                             });

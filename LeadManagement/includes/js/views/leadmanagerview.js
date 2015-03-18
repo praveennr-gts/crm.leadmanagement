@@ -6,7 +6,8 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
             this.render(options);
             this.portfolioUsers = [];
             this.agents = [];
-            
+            api.setViewCache("idagent", "");
+            api.setViewCache("tag", "");
         },
 
         render: function (options) {
@@ -164,13 +165,12 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
 
             $("#agents").on('change', 'input[type="hidden"]', function () {
                 var agent = $("#agents").find("input").select2("data").text;
-                    oTable.column(4).search(agent).draw();                
-              
+                oTable.column(4).search(agent).draw();
             });
 
-            $("#contactTags").on('change', 'input', function (e) {
-                var tagVal = $(this).select2("data").text;
-                if (e.val !== 0) oTable.column(1).search("," + tagVal + ",").draw(); //assume column 1 holds the data of contact tag
+            $("#contactTags").on('change', 'input[type="hidden"]', function (e) {
+                var tagVal = $("#contactTags").find("input").select2("data").text;
+                if (e.val != 0) oTable.column(1).search("," + tagVal + ",").draw(); //assume column 1 holds the data of contact tag
                 else oTable.column(1).search("").draw();
             });
 
@@ -631,8 +631,19 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
                     function (formData, modalComplete) {
                         var format = formData["IdFormat"];
                         api.getUtilityServiceContext({}, function (data) {
+                            var path = '/toCSV?format=' + format + '&type=lead&token=' + data.Token;
+                            var agentid = $("#agents").find("input").select2("data").id;
+                            var tagVal = $("#contactTags").find("input").select2("data").text;
+                            if (agentid) {
+                                path += "&idagent=" + agentid;
+                            }
+                            if (tagVal) {
+                                path += "&tag=" + tagVal;
+                            }
+                            console.log(path);
+                            
                             $("<iframe/>").attr({
-                                src: data.ServiceUrl + '/toCSV?format=' + format + '&type=lead&token=' + data.Token,
+                                src: data.ServiceUrl + path,
                                 style: "visibility:hidden;display:none"
                             }).appendTo('body');
                             modal.modal("hide");
@@ -682,7 +693,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
                 var data = [];
 
                 for (var i = 0; i < agents.length; i++) {
-                    data.push({ id: i, text: agents[i].Value });
+                    data.push({ id: agents[i].Key, text: agents[i].Value });
                 }
                 $("#myLeads .table-header").find("#agents > input").select2({ data: data });
 
