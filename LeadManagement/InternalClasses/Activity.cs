@@ -35,6 +35,19 @@ namespace Gabriels.CRM.LeadManagement
         }
     }
 
+    public class ActivityType
+    {
+        public bool AllowLogActivity { get; set; }
+        public string Description { get; set; }
+        public int Type { get; set; }
+        public ActivityType(DataRow Record)
+        {
+            AllowLogActivity = Convert.ToString(Record["AllowLogActivity"])=="Y" ? true: false;
+            Description = Convert.ToString(Record["Description"]);
+            Type = Convert.ToInt32(Record["ActivityType"]);
+        }
+    }
+
     public class ActivitySummary
     {
         public string Name { get; set; }

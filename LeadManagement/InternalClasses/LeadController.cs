@@ -277,6 +277,33 @@ namespace Gabriels.CRM.LeadManagement
 
            return result;
        }
+       public static List<ActivityType> GetAllActivityType(int IdAccountGroup, int IdAccount, string IdAgent = null)
+       {
+           List<ActivityType> result = new List<ActivityType>();
+           SqlParameter[] parameters = new SqlParameter[]
+                                           {
+                                                new SqlParameter("@IdAccountGroup", IdAccountGroup),
+                                                new SqlParameter( "@IdAccount", IdAccount),
+                                                new SqlParameter( "@IdAgent", IdAgent)
+                                           };
+           try
+           {
+               DataSet activity = DbHelperSQL.RunProcedure("usp_Configuration_LeadActivity", parameters, "type");
+               if (activity != null)
+               {
+                   result.AddRange(from DataRow row in activity.Tables[0].Rows
+                                   //where Convert.ToString(row["AllowLogActivity"]) == "Y"
+                                   select new ActivityType(row));
+               }
+
+           }
+           catch (Exception ex)
+           {
+               ExceptionLogger.LogException(new CRMException(String.Format("LeadController GetActivityType Error IdAccount:{0} IdAccountGroup:{1} ", IdAccount, IdAccountGroup), ex));
+           }
+
+           return result;
+       }
        public static List<KeyValuePair<string, int>> GetActivityType(int IdAccountGroup, int IdAccount, string IdAgent=null)
        {
            List<KeyValuePair<string, int>> result = new List<KeyValuePair<string, int>>();

@@ -153,7 +153,7 @@ namespace LeadManagement.Includes.ajax
                     {
 
                         Lead lead = curLoginUser.GetLead(ActionParameters.GetInt("idlead"));
-                        if (lead==null || ActionParameters.GetInt("activitytype") == (int)ActivityType.Undefined)
+                        if (lead==null || ActionParameters.GetInt("activitytype") == 0)
                         {
                             //set error 500
                             HandleError((int)HttpStatusCode.InternalServerError, "Invalid parameters");
@@ -218,14 +218,13 @@ namespace LeadManagement.Includes.ajax
                                 }
 
 
-                                List<KeyValuePair<string, int>> lookup =
-                                    LeadController.GetActivityType(curLoginUser.IdAccountGroup, curLoginUser.IdAccount, curLoginUser.UserType == UserType.Broker?null:curLoginUser.IdUser);
-
+                                List<ActivityType> lookup = curLoginUser.GetAllActivityType();
+                                    
                                 List<Activity> activities = LeadController.GetLeadActivities(lead.IdLead, curLoginUser.Configuration.GetBool("enableGTS"), curLoginUser.Token);
                                 foreach (Activity act in activities)
                                 {
-                                    KeyValuePair<string, int> activity =
-                                      lookup.FirstOrDefault(A => A.Value == Convert.ToInt32(act.Type));
+                                    ActivityType activity =
+                                      lookup.FirstOrDefault(A => A.Type == Convert.ToInt32(act.Type));
                                     //assume there will be valid activity 
                                     
                                     if(act.Type == 1 )
@@ -235,12 +234,12 @@ namespace LeadManagement.Includes.ajax
                                         LeadManagementHelper.AgentLookupById(myagents, act.IdAgent);
 
                                         act.AgentName = String.IsNullOrEmpty(agentInfo.AgentName) ? "[unassigned]" : agentInfo.AgentName;
-                                        act.DisplayType = activity.Key + " to " + act.AgentName;
+                                        act.DisplayType = activity.Description + " to " + act.AgentName;
 
                                     }
                                     else
                                     {
-                                        act.DisplayType = activity.Key + ((act.ContactName != "") ? " - " + act.ContactName : "");
+                                        act.DisplayType = activity.Description + ((act.ContactName != "") ? " - " + act.ContactName : "");
                                     }
                                 }
                                 lead.Activities = activities.ToArray();

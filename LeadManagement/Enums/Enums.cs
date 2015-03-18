@@ -174,17 +174,7 @@
         GetListingByMLSId
     }
 
-    public enum ActivityType
-    {
-        Undefined = 0,
-        Reassigned = 1,
-        EmailSent = 10,
-        Called = 20, 
-        AddNote = 30,
-        StatusChanged = 40,
-        LeadEntered = 1000,
-        LeadUpdated = 1010
-    }
+    
 
 
 
