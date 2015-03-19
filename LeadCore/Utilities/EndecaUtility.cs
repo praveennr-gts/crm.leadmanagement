@@ -112,6 +112,10 @@ namespace Gabriels.CRM.LeadCore.Utilities
         /// </summary>
         private static HttpENEConnection _httpEneConnection;
 
+        /// <summary>
+        /// The underlying HttpENEConnection.
+        /// </summary>
+        private static int _idWebsite { get; set; }
        
 
         /// <summary>
@@ -164,6 +168,7 @@ namespace Gabriels.CRM.LeadCore.Utilities
             string[] pipelineInfo = websitePipeline.Value.Split(':');
             string host = pipelineInfo[0];
             int port = Convert.ToInt32(pipelineInfo[1]);
+            _idWebsite = IdWebsite;
             SetConnection(host, port);
            
         }
@@ -298,7 +303,7 @@ namespace Gabriels.CRM.LeadCore.Utilities
 
             ENEQuery eneQuery = new ENEQuery
             {
-                NavRecordStructureExpr = (!string.IsNullOrEmpty(type)) ? String.Format("collection()/record[RecordType=\"{0}\"]", type) : "",
+                NavRecordStructureExpr = (!string.IsNullOrEmpty(type)) ? String.Format("collection()/record[RecordType=\"{0}\" and IdClient={1}]", type, _idWebsite) : "",
                 NavDescriptors = new DimValIdList(),
                 NavRangeFilters = new RangeFilterList(),
                 NavNumERecs = 500,
@@ -347,7 +352,7 @@ namespace Gabriels.CRM.LeadCore.Utilities
         /// <param name="BrokerId">Endeca Broker Id</param>
         /// <param name="RecordAttributes">Endeca record properties</param>
         /// <returns></returns> 
-        public static IEnumerable<Dictionary<string, string>> GetBrokerAgents(string BrokerId, List<string> RecordAttributes = null)
+        public static IEnumerable<Dictionary<string, string>> GetBrokerAgents(string BrokerId,  List<string> RecordAttributes = null)
         {
             return GetRecordsBySearchTerm(BrokerId, "IdBroker", RecordType.Agent, RecordAttributes);
         }
@@ -616,31 +621,7 @@ namespace Gabriels.CRM.LeadCore.Utilities
         }
         #endregion
 
-        #region Active Listings
-        /// <summary>
-        /// used to get all active listings from endeca by AgentId
-        /// </summary>
-        /// <param name="AgentId">Agent Id</param>
-        /// <param name="RecordAttributes">optional RecordAttributes</param>
-        /// <returns></returns>
-        public static List<Dictionary<string, string>> GetAgentActiveListings(string AgentId, List<string> RecordAttributes = null)
-        {
-            return GetRecordsBySearchTerm(AgentId, "IdAgents", RecordType.Listing, RecordAttributes);
-        }
-        /// <summary>
-        /// uset to get all active listings from endeca by id broker
-        /// </summary>
-        /// <param name="BrokerId"></param>
-        /// <param name="RecordAttributes"></param>
-        /// <returns></returns>
-        public static List<Dictionary<string, string>> GetBrokerActiveListings(string BrokerId, List<string> RecordAttributes = null)
-        {
-            return GetRecordsBySearchTerm(BrokerId, "IdBroker", RecordType.Listing, RecordAttributes);
-        }
-        #endregion
        
-
-
         #region Helper Methods
         public static void SetConnection(string HostName, int Port)
         {
