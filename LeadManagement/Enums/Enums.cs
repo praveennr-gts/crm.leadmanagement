@@ -163,15 +163,15 @@
         SendFeedback,
         GenerateTemplate,
         PreviewGeneratedTemplate,
-        GetTemplates,
         ToCSV,
         GetTeams,
         GetCustomerDocumentTypes,
         DeleteProtectedFile,
         GetWidgetsConfigurations,
         GetWidgetData,
-        GetSuggestMLS,
-        GetListingByMLSId
+        GetListingByMLSId,
+        GetEmailTemplateGroups,
+        MoveEmailTemplateGroup
     }
 
     

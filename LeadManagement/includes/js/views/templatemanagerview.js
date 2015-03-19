@@ -6,6 +6,7 @@
             this.render(options);
             api.setViewCache("upload", new publicUpload({ IdFileType: FileTypeEnum.MEDIA }));
 
+
         },
 
         render: function (options) {
@@ -28,6 +29,7 @@
             "change .filter-temp": "searchTemplate",
             "click #btn_associate": "setAssociation"
         },
+
         getTemplates: function () {
             var el = this.$el;
             api.getTemplates({}, function (response) {
@@ -53,13 +55,21 @@
                                 };
                             },
                             "showquickedit": function () {
-                                return function(text, render) {
+                                return function (text, render) {
                                     if (render(text) == "Y") return '<button class="btn-edit-template btn btn-blue">Quick Edit</button>';
                                     else return "";
                                 };
                             }
                         }
                     }));
+
+                    //TODO: add event handler for groups drop down 
+                    var moveGroup = $.proxy(this.moveGroup, this);
+
+                    //                    $("#moveGroup").on("click.moveGroup", 'li', function () {
+                    //                        //TODO: get selected group dropdown value and pass to moveGroup
+                    //                        moveGroup(idSelectedGroup);
+                    //                    });
                     $(".uniform").uniform();
                 }
 
@@ -67,15 +77,39 @@
         },
         renderBrowser: function (options) {
             this.getTemplates();
-            var modal = UIManager.loadModal('modal-template');
+            api.getEmailTemplateGroups({}, function (response) {
+                if (response.Status) {
+                    api.setViewCache("templateGroups", response.Data.templateGroups);
+                    console.log(api.getViewCache("templateGroups"));
+                    var modal = UIManager.loadModal('modal-template', { templateGroups: api.getViewCache("templateGroups") });
+                    if (!modal.loaded) {
+                        modal.find(".uniform").uniform();
+                    }
+                }
+
+            });
+
             UIManager.formatView(this);
+
+
 
             $("body").on("refresh.publicUpload", function (e) {
                 api.getViewCache("upload").getFiles();
             });
 
         },
+        moveGroup: function (idEmailTemplateGroup) {
+            //TODO: get selected templates to move - selTemplates
+            var testData = [242, 292, 255];
+            var params = $.extend({ "IdEmailTemplates": testData.join(",") }, { "IdEmailTemplateGroup": idEmailTemplateGroup });
 
+            api.moveEmailTemplateGroup(params, function (result) {
+                console.log(result.Status);
+                if (result.Status) {
+                    //TODO: reload  templates...
+                }
+            });
+        },
         dripEmailWizard: function () {
 
             if (!this.wizardDripEmail) {
@@ -106,7 +140,7 @@
         addTemplate: function () {
             var modal = UIManager.getModal(
                 'modal-template',
-                { "title": "Add Template", "Name": "", "DefaultCC": "", "DefaultBCC": "", "Subject": "", IsShared: api.getUserType() == "Broker" ? "Y" : "N" },
+                { "title": "Add Template", "Name": "", "IdEmailTemplateGroup": 0, "DefaultCC": "", "DefaultBCC": "", "Subject": "", IsShared: api.getUserType() == "Broker" ? "Y" : "N" },
                 function (formData, modalComplete) {
                     var params = $.extend({ "Body": "", IsShared: $('.isShared').prop('checked') ? "Y" : "N" }, formData);
 
@@ -132,9 +166,11 @@
             var editTemplate = $.grep(api.getViewCache("tempatesLookup"), function (template) {
                 return template.IdEmailTemplate == id;
             });
-
+            console.log(editTemplate[0]);
+            
             var getTemplates = $.proxy(this.getTemplates, this);
-            var modal = UIManager.getModal(
+           
+                var modal = UIManager.getModal(
                 'modal-template',
                 $.extend({ title: "Edit Template" }, editTemplate[0]),
                 function (formData, modalComplete) {
@@ -147,9 +183,12 @@
                         }
                     });
                 });
-            modal.find('.icheck').prop('checked', editTemplate[0].IsShared == "Y");
-            modal.find('.icheck').iCheck('update');
-            modal.modal("show");
+                modal.find('.icheck').prop('checked', editTemplate[0].IsShared == "Y");
+                modal.find('.icheck').iCheck('update');
+                $.uniform.update();
+                modal.modal("show");
+            
+
         },
 
         cloneTemplate: function (e) {

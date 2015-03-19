@@ -54,6 +54,8 @@ namespace Gabriels.CRM.LeadManagement
         ListingSearchCampaign GetListingSearch(int ID);
 
         List<Template> GetTemplates(int Type = (int)EmailTemplateType.Customized);
+
+        List<KeyValuePair<string, int>> GetEmailTemplateGroups();
         Template GetTemplate(int ID);
         KeyValuePair<Int64, List<Listing>> GetFilteredListings(ActionParams Parameters);
         List<Listing> GetPocketListings();

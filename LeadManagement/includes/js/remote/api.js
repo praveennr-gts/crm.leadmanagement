@@ -397,8 +397,8 @@ define(['config'], function (config) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/listings.aspx", "Detail", params, callback);
     };
-    api.getListingByMLSId = function(formData, callback) {
-        var params = $.extend({ }, formData);
+    api.getListingByMLSId = function (formData, callback) {
+        var params = $.extend({}, formData);
         apiRequest("/ajax/listings.aspx", "GetListingByMLSId", params, callback);
     };
     api.getSearchFilters = function (callback, spinnerTarget, spinnerEle) {
@@ -513,6 +513,14 @@ define(['config'], function (config) {
     api.generateTemplate = function (formData, callback) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/email.aspx", "GenerateTemplate", params, callback);
+    };
+    api.getEmailTemplateGroups = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/templates.aspx", "GetEmailTemplateGroups", params, callback);
+    };
+    api.moveEmailTemplateGroup = function(formData, callback) {
+        var params = $.extend({ }, formData);
+        apiRequest("/ajax/templates.aspx", "MoveEmailTemplateGroup", params, callback);
     };
     //-----------------------------------END TEMPLATES-------------------------------------
 

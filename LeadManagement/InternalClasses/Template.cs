@@ -17,7 +17,7 @@ namespace Gabriels.CRM.LeadManagement
         public string AllowUpdate { get; set; }
         public string PreviewImageUrl { get; set; }
         public int IdEmailTemplateType { get; set; }
-
+        public int IdEmailTemplateGroup { get; set; }
         public Template(DataRow Record)
         {
             IdEmailTemplate = Convert.ToInt32(Record["IdEmailTemplate"]);
@@ -32,6 +32,7 @@ namespace Gabriels.CRM.LeadManagement
             PreviewImageUrl = (Record.Table.Columns.Contains("PreviewImageUrl")) ? Convert.ToString(Record["PreviewImageUrl"]) : null;
             AllowUpdate = (Record.Table.Columns.Contains("AllowUpdate")) ? Convert.ToString(Record["AllowUpdate"]) : null;
             IdEmailTemplateType = (Record.Table.Columns.Contains("IdEmailTemplateType")) ? Convert.ToInt32(Record["IdEmailTemplateType"]) : -1;
+            IdEmailTemplateGroup = (Record.Table.Columns.Contains("IdEmailTemplateGroup")) ? Convert.ToInt32(Record["IdEmailTemplateGroup"]) : 0;
         }
       
     }

@@ -45,9 +45,9 @@
                         return item.ValidationStatus == -1;
                     });
                     statsdata["EmailBounced"] = [];
-                    //                statsdata["EmailBounced"] = result.filter(function (item) {
-                    //                    return item.ValidationStatus == 0;
-                    //                });
+                                    statsdata["EmailBounced"] = result.filter(function (item) {
+                                        return item.ValidationStatus == -100;
+                                    });
 
                     var total = statsdata.EmailSent.length;
                     var opened = statsdata.EmailOpened.length;

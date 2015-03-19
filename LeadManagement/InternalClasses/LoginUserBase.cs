@@ -211,6 +211,7 @@ namespace Gabriels.CRM.LeadManagement
                 this.IdUser = (RecordType == RecordType.Broker) ? String.Format("{0}-{1}", IdUser, "admin") : IdUser;
 
                 EndecaUtility.SetConnection(_Website.IdWebsite);
+                //TODO:ClientId
                 _EneRecord = EndecaUtility.GetRecord(LoginUserEndecaId, "IdListing", RecordType);
             }
 
@@ -408,6 +409,8 @@ namespace Gabriels.CRM.LeadManagement
                                                      "IdClient",
                                                      "IdListing"
                                                  };
+
+                //TODO:ClientId
                 IEnumerable<Dictionary<string, string>> eneResult =
                     Configuration.GetBool("enableSingleAccount") ?
                     EndecaUtility.GetWebsiteAgents(this.Website.IdWebsite.ToString(), eneProperties) :
@@ -597,6 +600,12 @@ namespace Gabriels.CRM.LeadManagement
         {
             return TemplateController.GetTemplates(this.IdAccount, this.IdAccountGroup, IdType, this.UserType == UserType.Agent? this.IdUser:null);
         }
+
+        public List<KeyValuePair<string, int>> GetEmailTemplateGroups()
+        {
+            return TemplateController.GetEmailTemplateGroups(IdAccount, IdAccountGroup, this.UserType == UserType.Agent ? this.IdUser : null);
+        }
+
         public Template GetTemplate(int ID)
         {
             return TemplateController.GetTemplate(ID, Token);
@@ -1491,6 +1500,19 @@ namespace Gabriels.CRM.LeadManagement
 
                         #endregion
 
+                    #region Case MoveEmailTemplateGroup
+
+                    case PageAction.MoveEmailTemplateGroup:
+                        status = TemplateController.MoveEmailTemplateGroup(Parameters.GetString("IdEmailTemplates"),
+                                                                    Parameters.GetInt("IdEmailTemplateGroup"));
+                        return new ProcessActionResult
+                        {
+                            Status = status,
+                            Message =
+                                (status) ? "Success Moving Contact to Group" : "Error Moving Contact to Group"
+                        };
+
+                    #endregion
                         #region Case AddTemplate
 
                     case PageAction.AddTemplate:
@@ -1498,6 +1520,9 @@ namespace Gabriels.CRM.LeadManagement
                                                                             this.IdAccountGroup,
                                                                             UserType==UserType.Agent?IdUser:"", 
                                                                             Parameters.GetString("Name"),
+                                                                            (Parameters.Exists("IdEmailTemplateGroup")
+                                                                                 ? Parameters.GetInt("IdEmailTemplateGroup")
+                                                                                 : 0), //default by default :)
                                                                             (Parameters.Exists("DefaultCC")
                                                                                  ? Parameters.GetString("DefaultCC")
                                                                                  : null),
@@ -1525,7 +1550,8 @@ namespace Gabriels.CRM.LeadManagement
                                                                    (Parameters.Exists("Name")
                                                                         ? Parameters.GetString("Name")
                                                                         : null),
-                                                                   (Parameters.Exists("DefaultCC")
+                                                                    Parameters.GetIntOrNull("IdEmailTemplateGroup"),
+                                                                    (Parameters.Exists("DefaultCC")
                                                                         ? Parameters.GetString("DefaultCC")
                                                                         : null),
                                                                    (Parameters.Exists("DefaultBCC")

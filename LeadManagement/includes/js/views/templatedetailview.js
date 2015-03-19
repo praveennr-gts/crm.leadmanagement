@@ -29,6 +29,12 @@
         },
 
         renderBrowser: function (options) {
+            api.getEmailTemplateGroups({}, function (data) {
+                if (data.Status) {
+                    api.setViewCache("templateGroups", data.Data.templateGroups);
+                }
+            });
+            
             var loadTemplateDetail = $.proxy(function (response) {
                 if (response.Status) {
                     var result = response.Data.template;
@@ -59,30 +65,36 @@
         },
         editTemplate: function (e) {
             var id = this.id;
+
+
             api.getTemplate({ IdEmailTemplate: id }, function (response) {
-                var modal = UIManager.loadModal(
-                'modal-template',
-                 {},
-                $.extend({ title: "Edit Template" }, response.Data.template),
-                function (formData, modalComplete) {
-                    var params = $.extend({ IdEmailTemplate: id, IsShared: $('.isShared').prop('checked') ? "Y" : "N" }, formData);
-                    //console.log(params);
-                    api.updateTemplate(params, function (result) {
-                        modalComplete(result);
-                        if (result.Status) {
-                            $("#templateName").html(params.Name);
-                            $("#templateDetails").find("input[name='Name']").val(params["Name"]);
-                            $("#templateDetails").find("input[name='Subject']").val(params["Subject"]);
-                            $("#templateDetails").find("input[name='DefaultCC']").val(params["DefaultCC"]);
-                            $("#templateDetails").find("input[name='DefaultBCC']").val(params["DefaultBCC"]);
-                            $("#templateDetails").find("input[name='IsShared']").val(params["IsShared"]);
-                        }
-                    });
-                }, true);
+                var modal = UIManager.loadModal('modal-template', { templateGroups: api.getViewCache("templateGroups") }, $.extend({ title: "Edit Template" }, response.Data.template),
+                        function (formData, modalComplete) {
+                            var params = $.extend({ IdEmailTemplate: id, IsShared: $('.isShared').prop('checked') ? "Y" : "N" }, formData);
+                            //console.log(params);
+                            api.updateTemplate(params, function (result) {
+                                modalComplete(result);
+                                if (result.Status) {
+                                    $("#templateName").html(params.Name);
+                                    $("#templateDetails").find("input[name='Name']").val(params["Name"]);
+                                    $("#templateDetails").find("input[name='Subject']").val(params["Subject"]);
+                                    $("#templateDetails").find("input[name='DefaultCC']").val(params["DefaultCC"]);
+                                    $("#templateDetails").find("input[name='DefaultBCC']").val(params["DefaultBCC"]);
+                                    $("#templateDetails").find("input[name='IsShared']").val(params["IsShared"]);
+                                    $("#templateDetails").find("#IdEmailTemplateGroup").val(params["IdEmailTemplateGroup"]);
+                                }
+                            });
+                        }, true);
+                if (!modal.loaded) {
+                    modal.find(".uniform").uniform();
+                }
                 modal.find('.icheck').prop('checked', response.Data.template.IsShared == "Y");
                 modal.find('.icheck').iCheck('update');
+                $.uniform.update();
                 modal.modal("show");
             });
+
+
 
         },
         dripEmailWizard: function () {

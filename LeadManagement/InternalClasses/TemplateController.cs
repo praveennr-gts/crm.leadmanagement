@@ -10,7 +10,30 @@ namespace Gabriels.CRM.LeadManagement
 {
     public static class TemplateController
     {
-        #region Get Templates
+        #region Move EmailTemplate Group
+        public static bool MoveEmailTemplateGroup(string IdEmailTemplates, int IdEmailTemplateGroup)
+        {
+            SqlParameter[] parameters = new SqlParameter[]
+                                            {
+                                                new SqlParameter("@IdEmailTemplateGroup", IdEmailTemplateGroup),
+                                                new SqlParameter("@IdEmailTemplates", IdEmailTemplates)
+                                                
+                                            };
+            try
+            {
+                int rowsAffected = 0;
+                DbHelperSQL.RunProcedure("usp_CRM_MoveEmailTemplateGroup", parameters, out rowsAffected);
+                return (rowsAffected > 0);
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("Update EmailTemplate IdEmailTemplates {0} Move to Group {1} ", IdEmailTemplates, IdEmailTemplateGroup), ex));
+            }
+            return false;
+        }
+        #endregion
+
+        #region Get Templates and Template Groups
 
         public static List<Template> GetTemplates(int IdAccount, int IdAccountGroup, int IdType = 20, string IdAgent = null)
         {
@@ -41,11 +64,40 @@ namespace Gabriels.CRM.LeadManagement
             return templates;
 
         }
+        public static List<KeyValuePair<string, int>> GetEmailTemplateGroups(int IdAccount, int IdAccountGroup, string IdAgent = null)
+        {
+
+            List<KeyValuePair<string, int>> templateGroups = new List<KeyValuePair<string, int>>();
+            SqlParameter[] parameters = new SqlParameter[]
+                                            {
+                                                new SqlParameter("@IdAccountGroup", IdAccountGroup),
+                                                new SqlParameter("@IdAccount", IdAccount),
+                                                new SqlParameter("@IdAgent", IdAgent)
+                                            };
+            try
+            {
+                DataSet tblTemplates = DbHelperSQL.RunProcedure("usp_CRM_GetEmailTemplateGroup", parameters, "Templates");
+                if (tblTemplates != null)
+                {
+                    templateGroups.AddRange(from DataRow record in tblTemplates.Tables[0].Rows 
+                                            select new KeyValuePair<string, int>(Convert.ToString(record["Name"]), Convert.ToInt32(record["IdEmailTemplateGroup"])));
+                }
+
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(
+                    new CRMException(String.Format("CRM User Retrieving template groups for {0} Error ", IdAccount), ex));
+
+            }
+            return templateGroups;
+
+        }
         
         #endregion
 
         #region AddTemplate
-        public static int AddTemplate(int IdAccount, int IdAccountGroup, string IdAgent, string Name, string DefaultCC,
+        public static int AddTemplate(int IdAccount, int IdAccountGroup, string IdAgent, string Name, int IdEmailTemplateGroup, string DefaultCC,
             string DefaultBCC, string IsShared, string Subject, string Body)
         {
             SqlParameter[] parameters = new SqlParameter[]
@@ -54,6 +106,7 @@ namespace Gabriels.CRM.LeadManagement
                                                 new SqlParameter("@IdAccountGroup", IdAccountGroup),
                                                 new SqlParameter("@IdAgent", IdAgent),
                                                 new SqlParameter("@Name", Name),
+                                                new SqlParameter("@IdEmailTemplateGroup", IdEmailTemplateGroup),
                                                 new SqlParameter("@DefaultCC", DefaultCC),
                                                 new SqlParameter("@DefaultBCC", DefaultBCC),
                                                 new SqlParameter("@IsShared", IsShared), 
@@ -109,35 +162,7 @@ namespace Gabriels.CRM.LeadManagement
             return null;
         }
 
-        public static Template GetListingSearchTemplate(int IdListingSearchType)
-        {
-            SqlParameter[] parameters = new SqlParameter[]
-                                            {
-                                                new SqlParameter("@IdListingSearchType", IdListingSearchType)
-                                            };
-            try
-            {
-                DataSet templates = DbHelperSQL.RunProcedure("usp_CRM_GetEmailTemplate_ListingSearch", parameters, "Template");
-                if (templates.Tables.Count > 0)
-                {
-                    DataRowCollection rows = templates.Tables[0].Rows;
-                    //the id is unique identifier we should have one contact
-                    if (rows.Count > 0)
-                    {
-                        DataRow record = rows[0];
-                        return new Template(record);
-                    }
-                }
-            }
-            catch (Exception ex)
-            {
-                ExceptionLogger.LogException(
-                    new CRMException(String.Format("CRM User Retrieving listingsearchtemplate  {0}", IdListingSearchType), ex));
-
-            }
-            return null;
-        }
-        public static Template GetNotificationTemplate(int IdNotificationType)
+       public static Template GetNotificationTemplate(int IdNotificationType)
         {
             SqlParameter[] parameters = new SqlParameter[]
                                             {
@@ -167,10 +192,12 @@ namespace Gabriels.CRM.LeadManagement
         }
         #endregion
        
+        
         #region Update Template
         public static bool UpdateTemplate(string AuthenticationToken,
                                             int ID, 
                                             string Name, 
+                                            int? IdEmailTemplateGroup, 
                                             string DefaultCC, 
                                             string DefaultBCC,
                                             string IsShared,
@@ -182,6 +209,7 @@ namespace Gabriels.CRM.LeadManagement
                                                 new SqlParameter("@AuthenticationToken", AuthenticationToken),
                                                 new SqlParameter("@IdEmailTemplate", ID),
                                                 new SqlParameter("@Name", Name),
+                                               new SqlParameter("@IdEmailTemplateGroup", IdEmailTemplateGroup),
                                                 new SqlParameter("@DefaultCC", DefaultCC),
                                                 new SqlParameter("@DefaultBCC", DefaultBCC),
                                                 new SqlParameter("@IsShared", IsShared),

@@ -317,112 +317,114 @@ namespace LeadManagement.Includes.ajax
                         break;
                     }
                 #endregion
-                #region PreviewGeneratedTemplate
-                case PageAction.PreviewGeneratedTemplate:
-                    {
-                        Dictionary<string, object> renderData = new Dictionary<string, object>();
-                        List<Listing> listings = null;
-                        if (!String.IsNullOrEmpty(ActionParameters.GetString("idlistings")))
-                        {
-                            if (ActionParameters.GetString("listingType") == "PocketListing")
-                            {
-                                listings = curLoginUser.GetPocketListings();
-                                List<string> arrIds = ActionParameters.GetString("idlistings").Split(',').ToList<string>();
-                                listings =
-                                    listings.Where(L => arrIds.Contains(L.IdListing)).ToList();
-                            }
-                            else
-                            {
-                                listings = curLoginUser.GetListingsByIds(ActionParameters.GetString("idlistings"));
-                            }
-                        }
 
-                        bool isSingleListingTemplate = ActionParameters.GetInt("type") == 11;
-                        //TODO: pass type we are not passing type in this request...
+                #region PreviewGeneratedTemplate and GenerateTemplate Login moved to utility
+                //#region PreviewGeneratedTemplate
+                //case PageAction.PreviewGeneratedTemplate:
+                //    {
+                //        Dictionary<string, object> renderData = new Dictionary<string, object>();
+                //        List<Listing> listings = null;
+                //        if (!String.IsNullOrEmpty(ActionParameters.GetString("idlistings")))
+                //        {
+                //            if (ActionParameters.GetString("listingType") == "PocketListing")
+                //            {
+                //                listings = curLoginUser.GetPocketListings();
+                //                List<string> arrIds = ActionParameters.GetString("idlistings").Split(',').ToList<string>();
+                //                listings =
+                //                    listings.Where(L => arrIds.Contains(L.IdListing)).ToList();
+                //            }
+                //            else
+                //            {
+                //                listings = curLoginUser.GetListingsByIds(ActionParameters.GetString("idlistings"));
+                //            }
+                //        }
 
-                        listings = (isSingleListingTemplate && listings != null && listings.Count > 0)
-                                   ? new List<Listing> { listings[0] }
-                                   : listings;
+                //        bool isSingleListingTemplate = ActionParameters.GetInt("type") == 11;
+                //        //TODO: pass type we are not passing type in this request...
+
+                //        listings = (isSingleListingTemplate && listings != null && listings.Count > 0)
+                //                   ? new List<Listing> { listings[0] }
+                //                   : listings;
                         
-                        renderData.Add("Listings", listings);
-                        renderData.Add("IdRecords", (listings != null) ? String.Join(",", listings.Select(L => L.IdListing).ToArray()) : "");
+                //        renderData.Add("Listings", listings);
+                //        renderData.Add("IdRecords", (listings != null) ? String.Join(",", listings.Select(L => L.IdListing).ToArray()) : "");
 
-                        Template dbtemplate = curLoginUser.GetTemplate(ActionParameters.GetInt("Template"));
+                //        Template dbtemplate = curLoginUser.GetTemplate(ActionParameters.GetInt("Template"));
 
-                        Dictionary<string, object> contactContext = new Dictionary<string, object>(curLoginUser.RenderContext);
+                //        Dictionary<string, object> contactContext = new Dictionary<string, object>(curLoginUser.RenderContext);
                         
-                        //contact context for body processing
-                        foreach (var item in contactContext.Where(X => !renderData.ContainsKey(X.Key)))
-                            renderData.Add(item.Key, item.Value);
-                        string message = "";
-                        try
-                        {
-                            message = Nustache.Core.Render.StringToString(dbtemplate.Body, renderData);
+                //        //contact context for body processing
+                //        foreach (var item in contactContext.Where(X => !renderData.ContainsKey(X.Key)))
+                //            renderData.Add(item.Key, item.Value);
+                //        string message = "";
+                //        try
+                //        {
+                //            message = Nustache.Core.Render.StringToString(dbtemplate.Body, renderData);
 
-                        }
-                        catch (Exception ex)
-                        {
-                            ExceptionLogger.LogException(new CRMException("Nustache processing template", ex));
-                        }
-                        Response.Write(LeadManagementHelper.Serialize(message));
-                        break;
-                    }
+                //        }
+                //        catch (Exception ex)
+                //        {
+                //            ExceptionLogger.LogException(new CRMException("Nustache processing template", ex));
+                //        }
+                //        Response.Write(LeadManagementHelper.Serialize(message));
+                //        break;
+                //    }
 
-                    #endregion
-                #region GenerateTemplate
-                case PageAction.GenerateTemplate:
-                    {
-                        List<string> tokens = TemplateController.GetEmailTemplateTokens(curLoginUser.IdAccount, curLoginUser.IdAccountGroup);
-                        Dictionary<string, object> renderPushData = tokens.ToDictionary<string, string, object>(Token => Token, Token => "{{" + Token + "}}");
-                        List<Listing> listings = null;
+                //    #endregion
+                //#region GenerateTemplate
+                //case PageAction.GenerateTemplate:
+                //    {
+                //        List<string> tokens = TemplateController.GetEmailTemplateTokens(curLoginUser.IdAccount, curLoginUser.IdAccountGroup);
+                //        Dictionary<string, object> renderPushData = tokens.ToDictionary<string, string, object>(Token => Token, Token => "{{" + Token + "}}");
+                //        List<Listing> listings = null;
 
-                        if (!String.IsNullOrEmpty(ActionParameters.GetString("idlistings")))
-                        {
-                            if (ActionParameters.GetString("listingType") == "PocketListing")
-                            {
-                                listings = curLoginUser.GetPocketListings();
-                                List<string> arrIds = ActionParameters.GetString("idlistings").Split(',').ToList();
-                                listings =
-                                    listings.Where(L => arrIds.Contains(L.IdListing)).ToList();
-                            }
-                            else
-                            {
-                                listings = curLoginUser.GetListingsByIds(ActionParameters.GetString("idlistings"));
-                            }
+                //        if (!String.IsNullOrEmpty(ActionParameters.GetString("idlistings")))
+                //        {
+                //            if (ActionParameters.GetString("listingType") == "PocketListing")
+                //            {
+                //                listings = curLoginUser.GetPocketListings();
+                //                List<string> arrIds = ActionParameters.GetString("idlistings").Split(',').ToList();
+                //                listings =
+                //                    listings.Where(L => arrIds.Contains(L.IdListing)).ToList();
+                //            }
+                //            else
+                //            {
+                //                listings = curLoginUser.GetListingsByIds(ActionParameters.GetString("idlistings"));
+                //            }
 
-                        }
-                        // special type - single listing template (type is 11)
-                        Template dbtemplate = curLoginUser.GetTemplate(ActionParameters.GetInt("Template"));
-                        bool isSingleListingTemplate = dbtemplate.IdEmailTemplateType == 11;
-                        listings = (isSingleListingTemplate && listings != null && listings.Count > 0)
-                                   ? new List<Listing> { listings[0] }
-                                   : listings;
-                        // use only one listing for rendering the template body
+                //        }
+                //        // special type - single listing template (type is 11)
+                //        Template dbtemplate = curLoginUser.GetTemplate(ActionParameters.GetInt("Template"));
+                //        bool isSingleListingTemplate = dbtemplate.IdEmailTemplateType == 11;
+                //        listings = (isSingleListingTemplate && listings != null && listings.Count > 0)
+                //                   ? new List<Listing> { listings[0] }
+                //                   : listings;
+                //        // use only one listing for rendering the template body
 
-                        renderPushData.Add("Listings", listings);
-                        renderPushData.Add("IdRecords", (listings != null) ? String.Join(",", listings.Select(L => L.IdListing).ToArray()) : "");
-                        string body = Nustache.Core.Render.StringToString(dbtemplate.Body, renderPushData);
+                //        renderPushData.Add("Listings", listings);
+                //        renderPushData.Add("IdRecords", (listings != null) ? String.Join(",", listings.Select(L => L.IdListing).ToArray()) : "");
+                //        string body = Nustache.Core.Render.StringToString(dbtemplate.Body, renderPushData);
                         
-                        int idEmailTemlate = TemplateController.AddTemplate(curLoginUser.IdAccount,
-                                                                            curLoginUser.IdAccountGroup,
-                                                                            curLoginUser.UserType==UserType.Agent?curLoginUser.IdUser:"",
-                                                                            String.IsNullOrEmpty(ActionParameters.GetString("Name")) ? dbtemplate.Name : ActionParameters.GetString("Name"),
-                                                                            null,
-                                                                            null,
-                                                                            "N",
-                                                                            dbtemplate.Subject,
-                                                                        body);
-                        bool status = (idEmailTemlate > 0);
-                        Response.Write(LeadManagementHelper.Serialize(new ProcessActionResult
-                                   {
-                                       Status = status,
-                                       Message = (status) ? "New template has been created" : "Error creating template",
-                                       Data = new {IdEmailTemplate = idEmailTemlate}
-                                   })); 
-                        break;
-                    }
+                //        int idEmailTemlate = TemplateController.AddTemplate(curLoginUser.IdAccount,
+                //                                                            curLoginUser.IdAccountGroup,
+                //                                                            curLoginUser.UserType==UserType.Agent?curLoginUser.IdUser:"",
+                //                                                            String.IsNullOrEmpty(ActionParameters.GetString("Name")) ? dbtemplate.Name : ActionParameters.GetString("Name"),
+                //                                                            null,
+                //                                                            null,
+                //                                                            "N",
+                //                                                            dbtemplate.Subject,
+                //                                                        body);
+                //        bool status = (idEmailTemlate > 0);
+                //        Response.Write(LeadManagementHelper.Serialize(new ProcessActionResult
+                //                   {
+                //                       Status = status,
+                //                       Message = (status) ? "New template has been created" : "Error creating template",
+                //                       Data = new {IdEmailTemplate = idEmailTemlate}
+                //                   })); 
+                //        break;
+                //    }
+                //#endregion
                 #endregion
-               
             }
             
         }

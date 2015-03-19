@@ -87,6 +87,26 @@ namespace LeadManagement.Includes.ajax
                     }
                     break;
                 #endregion
+                #region GetEmailTemplateGroups
+                case PageAction.GetEmailTemplateGroups:
+                    {
+                        
+                        List<KeyValuePair<string, int>> templateGroups  = curLoginUser.GetEmailTemplateGroups();
+                        actionResult = new ProcessActionResult { Status = true, Data = new { templateGroups = templateGroups.ToArray() } };
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+                        break;
+                    }
+                #endregion
+                #region MoveEmailTemplateGroup
+                case PageAction.MoveEmailTemplateGroup:
+                            {
+
+                                actionResult = curLoginUser.ProcessAction(Action, ActionParameters);
+                                returnValue = LeadManagementHelper.Serialize(actionResult);
+
+                                break;
+                            }
+                #endregion
             }
             if (!Response.IsClientConnected) return;
             // TODO: enable for loader testing and then remove it!
