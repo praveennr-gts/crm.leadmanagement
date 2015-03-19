@@ -270,6 +270,22 @@ function displayPhoneFormatter(phone) {
 
 }));
 
+$.extend(jQuery.fn.dataTableExt.oSort, {
+    "currency-pre": function (a) {
+        if (a == "Price Upon Request") return parseFloat(Number.MAX_VALUE);
+        a = (a === "-") ? 0 : a.replace(/[^\d\-\.]/g, "");
+        return parseFloat(a);
+    },
+
+    "currency-asc": function (a, b) {
+        return a - b;
+    },
+
+    "currency-desc": function (a, b) {
+        return b - a;
+    }
+});
+
 $.fn.dataTableExt.oApi.fnReloadAjax = function (oSettings, sNewSource, fnCallback, bStandingRedraw) {
     // DataTables 1.10 compatibility - if 1.10 then versionCheck exists.
     // 1.10s API has ajax reloading built in, so we use those abilities

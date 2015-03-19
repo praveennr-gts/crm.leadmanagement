@@ -93,6 +93,7 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
                     { "data": null, "width": "70px" }
                 ],
                 "columnDefs": [
+                    { "type" : "currency" , "targets":[4]},
                     { "orderable": false, "targets": [7] },
                     { "className": "center", "targets": [7] }
                 ],
@@ -110,6 +111,7 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
                     $(".dataTables_info").html(displayFooter);
                 }
             });
+
             $("#myListings .table-header").addClass("clearfix").append("<div><button class='btn btn-gold' id='btn_filter'><i class='icon-filter'></i> Filter Listings</button></div>");
             $("#myListings .table-header").append("<span id='filters'/>");
             $("#myListings .table-footer").prepend("<div class='dataTables_info' style='padding: 5px'></div>");
@@ -168,8 +170,9 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
             });
 
             $("#myListings .table-header").addClass("clearfix");
-
             //this.initTools();
+
+
             UIManager.formatView(this);
         },
 
