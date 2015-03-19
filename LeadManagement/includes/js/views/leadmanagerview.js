@@ -143,6 +143,10 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
             });
 
             $("#leadStatus").on('click', 'li', function () {
+                
+                var title = $.trim($("#leadStatus").find(".title").text());
+                var status = $(this).find("a").data("status");
+                
                 if (status !== title) {
                     window.location.hash = status;
                     $("#leadStatus").find(".title").text(status).show();
@@ -155,6 +159,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
                         $("#leadStatus").find(".icon-magic").show();
                         $("#leadStatus").find(".title").hide();
                     }
+                    //console.log(fullyLoaded);
                     if (fullyLoaded) {
                         oTable.column(2).search(status).draw();
                     }
@@ -641,7 +646,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
                                 path += "&tag=" + tagVal;
                             }
                             console.log(path);
-                            
+
                             $("<iframe/>").attr({
                                 src: data.ServiceUrl + path,
                                 style: "visibility:hidden;display:none"
