@@ -14,13 +14,6 @@ namespace LeadManagement.Includes.ajax
             ProcessActionResult result;
             switch (Action)
             {
-                #region GetOpenHouseListings
-                //case PageAction.GetOpenHouseListings:
-                //    {
-                //        returnValue = LeadManagementHelper.Serialize(curLoginUser.GetOpenHouseListings());
-                //        break;
-                //    }
-                #endregion
                 //ajax/listings.aspx?action=ToCSV&filters=location=&pricemin=0&pricemax=500000&keyword=&beds=2&baths=3&channel=119604&openhouse=&datasourcetype=119212
                 //The list of agents for filtered listings - if listings are to be downloaded as CSV then we will need more spec. page action definitions
                 #region FilteredAgents and FilteredAgentsToCSV

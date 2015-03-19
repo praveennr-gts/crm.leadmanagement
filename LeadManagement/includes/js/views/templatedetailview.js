@@ -34,16 +34,18 @@
                     api.setViewCache("templateGroups", data.Data.templateGroups);
                 }
             });
-            
+
             var loadTemplateDetail = $.proxy(function (response) {
                 if (response.Status) {
                     var result = response.Data.template;
 
                     options = $.extend(options, { "update": (result.AllowUpdate != "N") });
+                    console.log(options);
                     this.$el.html(UIManager.getTemplate({ template: "templatedetail", data: options }));
+
                     $("#templateDetails").deserializeJSON(result);
                     $("#templateDetails").find(".btn-group .btn input[type='radio']:checked").closest('.btn').addClass("active");
-
+                    $("#templateName").html(result.Name);
                     api.setViewCache("ckeditor", CKEDITOR.replace("myEditor", {
                         customConfig: '../ckeditor/config_full.js'
                     }));
