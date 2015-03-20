@@ -168,7 +168,8 @@
         GetWidgetData,
         GetListingByMLSId,
         GetEmailTemplateGroups,
-        MoveEmailTemplateGroup
+        MoveEmailTemplateGroup,
+        GetAgentContactInfo
     }
 
     

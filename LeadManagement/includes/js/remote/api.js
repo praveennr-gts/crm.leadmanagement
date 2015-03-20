@@ -518,8 +518,8 @@ define(['config'], function (config) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/templates.aspx", "GetEmailTemplateGroups", params, callback);
     };
-    api.moveEmailTemplateGroup = function(formData, callback) {
-        var params = $.extend({ }, formData);
+    api.moveEmailTemplateGroup = function (formData, callback) {
+        var params = $.extend({}, formData);
         apiRequest("/ajax/templates.aspx", "MoveEmailTemplateGroup", params, callback);
     };
     //-----------------------------------END TEMPLATES-------------------------------------
@@ -669,6 +669,10 @@ define(['config'], function (config) {
     //--------------------------------END STATISTICS----------------------------------------
 
     //--------------------------------USER-FILES, CONTEXT, USERDATA-------------------------
+    api.getAgentContactInfo = function(formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/user.aspx", "GetAgentContactInfo", params, callback);
+    };
     api.deleteProtectedFile = function (formData, callback) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/user.aspx", "DeleteProtectedFile", params, callback);

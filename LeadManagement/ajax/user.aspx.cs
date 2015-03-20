@@ -17,6 +17,12 @@ namespace LeadManagement.Includes.ajax
             ProcessActionResult actionResult;
             switch (Action)
             {
+                case PageAction.GetAgentContactInfo:
+                    {
+                        actionResult = new ProcessActionResult { Status = true, Data = new { agentContactInfo = curLoginUser.RenderContext } };
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+                        break;
+                    }
                 case PageAction.ViewAll:
                     {
                         
