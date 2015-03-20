@@ -1,6 +1,6 @@
 /*-------- CRM Custom Stylesheet --------*/ 
 @import "compass";
-
+ 
 /* Define Mixins */
 $linkcolor: #C8C8C8;
 $backgroundcolor: #002c61;
@@ -1208,6 +1208,66 @@ $status-colors : (1: #E8EEF1, 2: #C6DBEF, 3: #9ECAE1, 4: #6BAED6, 5: #5198CB, 6:
 }
 
 /* Templates */
+.icon-gallery:before {
+    content: "\f00a"; 
+}
+
+.icon-clone:before {
+    content: "\f0c5";
+}
+
+.control-viewtype {
+    text-align: right;
+    .btn-group {
+        margin-left: 7px;
+        display:inline-block;
+        .btn { 
+            padding: 4px 7px;
+            &[active="true"] {
+                color: #999;
+                @include box-shadow (inset 0px 0px 5px 1px rgba(0,0,0,0.1));
+            }
+        }
+    }
+}
+
+.template-viewtype {
+    display:none;
+    &[active="true"]{
+        display:block;
+    }
+}
+
+//TODO:rdumitrescu refactor, duplicate 
+.list-viewtype {
+    .table-header {
+        .align { 
+            height: 33px;
+            line-height: 33px;
+            margin-right: 12px;
+        }
+        .left {
+            float:left;
+        }
+        .right {
+            float: right;
+        }
+        .dataTables_length {
+            float: right;
+            margin-right: 0;
+            label {
+                line-height: 33px;
+            }
+        }
+    }
+    .btn-gold {
+        margin-left: 5px;
+    }
+    .control-viewtype {
+        float:right;
+    }
+}
+
 #tempSearch { 
     padding: 15px 15px 5px;
     .col-md-4 {
@@ -2228,6 +2288,10 @@ $brochure-width: 1200px;
         }
     }
 
+    .newsletter-preview {
+        width: 600px;
+    }
+
 .step-two__right { 
     background-color: #ffffff;
     border: 1px solid #eaeaea;
@@ -2265,17 +2329,22 @@ $brochure-width: 1200px;
 
 .step-three__right {
     .preview {
-        min-height: 605px;
         background-color: #FFF;
         @include box-shadow(0 2px 4px #ccc);
         &[document-type="flyer"]{
-            height: 605px;
             .main-table { 
                 @include transform(scale(0.54));
                 @include transform-origin(left, top);
             }
         }
+        &[document-type="newsletter"]{
+            .main-table { 
+                @include transform(scale(0.64));
+                @include transform-origin(left, top);
+            }
+        }
     }
+    .size-wrapper { margin:0 auto; }
 }
 
 .modal-footer {
