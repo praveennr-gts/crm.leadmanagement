@@ -61,7 +61,7 @@
                 };
 
                 var modalOptions = {
-                    title: contact.IdParentContact != 0? "Edit/Delete Contact": "Edit Contact",
+                    title: "Edit Contact",
                     "Name": contact.Name,
                     "Tag": contact.Tag,
                     "Email": contact.Email,
