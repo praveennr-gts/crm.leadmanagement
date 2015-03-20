@@ -42,24 +42,34 @@
                        
                     </div>
                     <div class="row">
-                         <div class="col-lg-6">
+                        <div class="col-lg-6">
                             <label>LinkedInUrl</label>
                             <input type="text" placeholder="LinkedInUrl" value="{{LinkedInUrl}}" name="linkedinurl"  />
-                         </div>	                        
-						<div class="col-lg-6">
-							<label>Calendar Synchronization</label>
-						    <div >
-						        {{^GoogleSyncEnabled}}
-									<button class="btn btn-blue" id="googleSync"><i class="icon-google-plus"></i></button>
-						        {{/GoogleSyncEnabled}}								
+                        </div>	                        
+                        <div class="col-lg-6">
+                            <label>Calendar Synchronization</label>
+                            <div >
+                                {{^GoogleSyncEnabled}}
+                                <button class="btn btn-blue" id="googleSync"><i class="icon-google-plus"></i></button>
+                                {{/GoogleSyncEnabled}}								
 
-						        {{#GoogleSyncEnabled}}
-						        <span class="label label-green">G+ Synced</span>	
-						        {{/GoogleSyncEnabled}}
+                                {{#GoogleSyncEnabled}}
+                                <span class="label label-green">G+ Synced</span>	
+                                {{/GoogleSyncEnabled}}
 																
-						    </div>    
-						</div>						
+                            </div>    
+                        </div>						
                     </div>
+					{{^isAdmin}}
+                    <div class ="row">
+                        <div class="col-lg-6">
+                        </div>
+                        <div class="col-lg-6">
+                            <label>Lead Routing Status:</label>
+                            <input class='iButton' type='checkbox' name="LeadRoutingEnabled" />
+                        </div>
+                    </div> 
+					{{/isAdmin}}     
                 </form>
             </div>
             <div class="modal-footer">

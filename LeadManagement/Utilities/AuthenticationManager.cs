@@ -60,6 +60,7 @@ namespace Gabriels.CRM.LeadManagement
                         string featureConfiguration = Convert.ToString(record["FeatureConfiguration"]);
                         string token = Convert.ToString(record["AuthenticationToken"]);
                         string email = Convert.ToString(record["Email"]);
+                        string leadRoutingEnabled = Convert.ToString(record["LeadRoutingEnabled"]);
                         bool googleSyncEnabled = (record.Table.Columns.Contains("GoogleSyncEnabled")) && Convert.ToString(record["GoogleSyncEnabled"]) != "N";
                         Website website = LeadManagementHelper.GetAccountWebsite(idAccountGroup, idAccount);
                         if (website != null)
@@ -74,12 +75,12 @@ namespace Gabriels.CRM.LeadManagement
                                         user =
                                             (ILoginUser)
                                             new Broker(idAccountGroup, idAccount, email, token, facebookUrl,  twitterUrl,
-                                                       linkedInUrl, website, recordType, featureConfiguration, googleSyncEnabled);
+                                                       linkedInUrl, leadRoutingEnabled, website, recordType, featureConfiguration, googleSyncEnabled);
                                      break; 
                                     }
                                    
                                 case RecordType.Agent:
-                                    user = (ILoginUser)new Agent(idAccountGroup, idRecord, idAccount, token, email, facebookUrl, twitterUrl, linkedInUrl, website,  featureConfiguration, googleSyncEnabled);
+                                    user = (ILoginUser)new Agent(idAccountGroup, idRecord, idAccount, token, email, facebookUrl, twitterUrl, linkedInUrl, leadRoutingEnabled, website,  featureConfiguration, googleSyncEnabled);
                                     break;
                                
 
@@ -231,7 +232,8 @@ namespace Gabriels.CRM.LeadManagement
             string GoogleSyncEnabled = null, 
             string GoogleSyncAccessToken = null,
             string GoogleSyncExpirationDate = null,
-            string GoogleSyncRefreshToken = null)
+            string GoogleSyncRefreshToken = null,
+            string LeadRoutingEnabled = null)
         {
 
             SqlParameter[] parameters = new SqlParameter[]
@@ -248,7 +250,8 @@ namespace Gabriels.CRM.LeadManagement
                                                 new SqlParameter("@GoogleSyncEnabled", GoogleSyncEnabled),
                                                 new SqlParameter("@GoogleSyncAccessToken", GoogleSyncAccessToken),
                                                 new SqlParameter("@GoogleSyncExpirationDate", GoogleSyncExpirationDate),
-                                                new SqlParameter("@GoogleSyncRefreshToken", GoogleSyncRefreshToken)
+                                                new SqlParameter("@GoogleSyncRefreshToken", GoogleSyncRefreshToken),
+                                                new SqlParameter("@LeadRoutingEnabled", LeadRoutingEnabled),
                                                 
                                             };
                                                

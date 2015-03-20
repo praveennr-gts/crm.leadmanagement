@@ -6,7 +6,7 @@
     var notificationData = {};
 
     UIManager.bindMessageEvents = function (eventType, callback) {
-        window.addEventListener("message", function(event) {
+        window.addEventListener("message", function (event) {
             console.log("UIManager.bindMessageEvents|in window event listener");
             console.log(event);
             var message = event.data;
@@ -16,7 +16,7 @@
 
         });
     };
-    
+
     UIManager.formatView = function (view) {
         view.$(".uniform").uniform();
         view.$(".chzn-select").select2();
@@ -69,7 +69,7 @@
             api.getUserDetail(function (result) {
                 var modal = UIManager.loadModal(
                     'modal-profile',
-                    result,
+                    $.extend(result, { isAdmin: result.UserType == "Broker" }),
                     { password: "" },
                     function (formData, modalComplete) {
                         if ($("#txtPassword").val().length > 0 && $("#txtPassword").val().length < 7) {
@@ -86,8 +86,15 @@
                         var consentWindow = window.open('/auth', 'AuthenticateGoogleSync', "width=600, height=600, scrollbars=no");
                         modal.modal('hide');
                     });
-                }
 
+                    modal.find(".iButton").iButton({
+                        change: function ($input) {
+                            $input.val($input.is(":checked") ? "Y" : "N");
+                        }
+                    });
+
+                }
+                modal.find(".iButton").iButton("toggle", result.LeadRoutingEnabled == "Y");
                 modal.modal("show");
             });
         });

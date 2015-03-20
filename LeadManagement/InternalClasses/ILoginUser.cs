@@ -16,6 +16,7 @@ namespace Gabriels.CRM.LeadManagement
         UserType UserType { get; }
         string AgentWebsite { get; }
         string Phone { get; }
+        string LeadRoutingEnabled { get; }
         string Fax { get; }
         string OfficePhone { get; }
         string PhotoUrl { get; }

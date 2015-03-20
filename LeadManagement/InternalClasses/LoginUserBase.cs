@@ -146,6 +146,7 @@ namespace Gabriels.CRM.LeadManagement
         public string TwitterUrl { get; set; }
         public string LinkedInUrl { get; set; }
         public string LoginUserEndecaId { get; set; }
+        public string LeadRoutingEnabled { get; set; }
 
         #endregion
 
@@ -159,6 +160,7 @@ namespace Gabriels.CRM.LeadManagement
                                 string UserFacebookUrl,
                                 string UserTwitterUrl,
                                 string UserLinkedInUrl,
+                                string UserLeadRoutingEnabled,
                                 Website Website,
                                 RecordType RecordType,
                                 string Configuration = null,
@@ -1127,17 +1129,19 @@ namespace Gabriels.CRM.LeadManagement
 
                         #region Case UpdateProfile
 
-                    case PageAction.UpdateProfile:
+                        case PageAction.UpdateProfile:
                         DataRow appUser = AuthenticationManager.UpdateAppUser(Email, Parameters.GetString("password"),
                                                                               Parameters.GetString("facebookurl"),
                                                                               Parameters.GetString("twitterurl"),
-                                                                              Parameters.GetString("linkedinurl"));
+                                                                              Parameters.GetString("linkedinurl"),
+                                                                              LeadRoutingEnabled: Parameters.GetString("LeadRoutingEnabled"));
                         if (appUser != null)
                         {
                             status = true;
                             FacebookUrl = Parameters.GetString("facebookurl");
                             TwitterUrl = Parameters.GetString("twitterurl");
                             LinkedInUrl = Parameters.GetString("linkedinurl");
+                            LeadRoutingEnabled = Parameters.GetString("LeadRoutingEnabled");
                         }
                         message = (status) ? "" : "Error Updating Profile";
                         return new ProcessActionResult() {Status = status, Message = message};

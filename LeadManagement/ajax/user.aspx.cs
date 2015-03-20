@@ -58,7 +58,8 @@ namespace LeadManagement.Includes.ajax
                                 TwitterUrl = curLoginUser.TwitterUrl,
                                 FacebookUrl = curLoginUser.FacebookUrl,
                                 LinkedInUrl = curLoginUser.LinkedInUrl,
-                                GoogleSyncEnabled = curLoginUser.GoogleSyncEnabled
+                                GoogleSyncEnabled = curLoginUser.GoogleSyncEnabled,
+                                LeadRoutingEnabled = curLoginUser.LeadRoutingEnabled
                             };
                         actionResult = new ProcessActionResult { Status = true, Data = new { user = currUserDetailDataObject } };
                         returnValue = LeadManagementHelper.Serialize(actionResult);
@@ -79,7 +80,8 @@ namespace LeadManagement.Includes.ajax
                                 Email = curLoginUser.Email,
                                 TwitterUrl = curLoginUser.TwitterUrl,
                                 FacebookUrl = curLoginUser.FacebookUrl,
-                                LinkedInUrl = curLoginUser.LinkedInUrl
+                                LinkedInUrl = curLoginUser.LinkedInUrl,
+                                LeadRoutingEnabled = curLoginUser.LeadRoutingEnabled
                             };
 
                         actionResult.Data = new {user = currUserDetailDataObject};

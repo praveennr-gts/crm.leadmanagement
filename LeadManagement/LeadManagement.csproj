@@ -564,6 +564,7 @@
     <Content Include="Includes\templates\modals\modal-add-drip.txt" />
     <Content Include="Includes\templates\modals\modal-add-event.txt" />
     <Content Include="Includes\templates\modals\modal-association.txt" />
+    <Content Include="Includes\templates\modals\modal-brochure.txt" />
     <Content Include="Includes\templates\modals\modal-confirm-reset.txt" />
     <Content Include="Includes\templates\modals\modal-contact.txt" />
     <Content Include="Includes\templates\modals\modal-contactgroup.txt" />
