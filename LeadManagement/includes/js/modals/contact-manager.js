@@ -21,7 +21,8 @@
 
     };
 
-    contactManager.showEditContactEditor = function (idContact, callback) {
+    contactManager.showEditContactEditor = function (idContact, callback, options) {
+
         loadExtraInfoTemplates();
 
         api.getContact({ idcontact: idContact }, function (response) {
@@ -39,30 +40,41 @@
                 var modalCallback = function (formData, modalComplete) {
                     var contactDetails = $("#contactDetails");
                     var info = getContactInfo(contactDetails);
+                    if (formData.submittype == "delete") {
+                        api.deleteContact({ "idcontact": idContact }, function (result) {
+                            modalComplete(result);
+                            if (result.Status)
+                                if (callback) callback(formData, event);
+                        });
 
-                    formData = $.extend(formData, { "idcontact": idContact, "extraInfo": JSON.stringify(info) });
-                    api.updateContact(formData, function (result) {
-                        if (result.Status) {
-                            if (callback) callback(formData, result);
-                        }
-                        modalComplete(result);
-                    });
+                    } else {
+                        formData = $.extend(formData, { "idcontact": idContact, "extraInfo": JSON.stringify(info) });
+                        api.updateContact(formData, function (result) {
+                            if (result.Status) {
+                                if (callback) callback(formData, result);
+                            }
+                            modalComplete(result);
+                        }); 
+                    }
+                    
 
                 };
 
                 var modalOptions = {
-                    title: "Edit Contact",
+                    title: contact.IdParentContact != 0? "Edit/Delete Contact": "Edit Contact",
                     "Name": contact.Name,
                     "Tag": contact.Tag,
                     "Email": contact.Email,
                     "Phone": contact.Phone,
                     "IdContactGroup": contact.IdContactGroup,
                     "IdEmailPreference": contact.IdEmailPreference,
-                    "PredefinedTagValues": contact.PredefinedTagValues
+                    "PredefinedTagValues": contact.PredefinedTagValues,
+                    "ChildContact": contact.IdParentContact != 0
+
                 };
                 modalLoad(modalOptions, modalCallback, extraInfo);
             }
-            
+
 
         });
 
@@ -88,9 +100,11 @@
             "title": "Add Contact",
             "Tag": ""
         }, modalOptions);
-
+       
+        
         api.getContactGroups({}, function (data) {
-            var modal = UIManager.loadModal('modal-contact', { "contactgroup": data }, modalOptions, modalCallback);
+            console.log(modalOptions.ChildContact);
+            var modal = UIManager.loadModal('modal-contact', { "contactgroup": data, "ChildContact": modalOptions.ChildContact }, modalOptions, modalCallback, true);
             if (!modal.loaded) {
                 modal.on("click.addMode", ".btn-add", function () {
                     var form = $(this).closest(".form-group");

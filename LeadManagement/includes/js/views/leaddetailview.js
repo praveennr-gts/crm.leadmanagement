@@ -131,9 +131,11 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
         },
 
         editContact: function (e) {
+            var elem = $(e.currentTarget);
+            console.log(elem);
             var loadLeadData = $.proxy(this.loadLeadData, this);
             var callback = function () {
-                $(".arrow").removeClass("arrow-up").addClass("arrow-down");
+                //$(".arrow").removeClass("arrow-up").addClass("arrow-down");
                 $("#extraInfo").hide();
                 loadLeadData();
             };
