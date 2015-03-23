@@ -17,7 +17,7 @@
 
         events: {
             "click .submit": "processListing"
-           
+
         },
 
         render: function (options) {
@@ -30,7 +30,7 @@
 
             return this;
         },
-       
+
         processListing: function () {
             var params = {};
             var form = $("#frmListing");
@@ -42,9 +42,14 @@
             if (form.validationEngine("validate")) {
                 var formData = form.serializeObject();
                 params = $.extend({}, formData, { "Photos": api.getViewCache("photos").length ? api.getViewCache("photos").join('^') : "" });
-                params = { listinginfo: JSON.stringify(params) };
-                console.log(params);
+                
+                if (params["Address"] == "" || params["AddrCity"] == "" || params["AddrCountry"] == "") {
 
+                    $("#AddrDisplay").validationEngine('showPrompt', 'Not all address components are defined. Please add more details to address field.', 'load');
+                    
+                    return false;
+                }
+                params = { listinginfo: JSON.stringify(params) };
                 if (api.getViewCache("action") == "Add") {
                     api.addPocketListing(params, function (data) {
                         if (data.Status) {
@@ -179,7 +184,7 @@
                 }
             });
 
-           
+
 
         },
         generateImage: function (val, file) {
@@ -204,7 +209,7 @@
                             Growl.error({ title: message.title, text: message.text });
                         }
 
-                       
+
                     } catch (ex) {
                         console.log("ex");
                     }
@@ -213,7 +218,7 @@
             };
 
             var uploadListingUrl = api.getViewCache("ServiceUrl") + "/uploadlisting";
-            xmlHttpRequest.open("POST", uploadListingUrl , true);
+            xmlHttpRequest.open("POST", uploadListingUrl, true);
             var dashes = '--';
             var boundary = 'crmlisting';
             var crlf = '\r\n';
@@ -234,7 +239,7 @@
                 formData.append("file", file);
                 xmlHttpRequest.send(formData);
             }
-            
+
             var reader = new FileReader();
             reader.onload = function (val) {
                 var sortable = $(".js-sortable");
@@ -263,7 +268,7 @@
             $(".js-sortable").on("imageDropped", function () {
                 var images = $(this).find('img');
                 var temp = [];
-                for( var i=0; typeof(images[i])!='undefined'; temp.push(images[i++].getAttribute('src')));
+                for (var i = 0; typeof (images[i]) != 'undefined'; temp.push(images[i++].getAttribute('src')));
                 api.setViewCache("photos", temp);
             });
         },
@@ -339,7 +344,6 @@
 
                     marker.setVisible(false);
                     var place = autocomplete.getPlace();
-                    console.log(place);
                     if (!place.geometry) {
                         return;
                     }
@@ -372,7 +376,6 @@
                     }
                     console.log(oAddress);
                     var arrAddress = [];
-
 
                     if (oAddress["street_number"]) {
                         arrAddress.push(oAddress["street_number"]);
