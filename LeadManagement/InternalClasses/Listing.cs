@@ -46,7 +46,7 @@ namespace Gabriels.CRM.LeadManagement
             {
                 return _EneListing.ContainsKey("PriceDisplay")
                            ? Convert.ToString(_EneListing["PriceDisplay"])
-                           : (!_EneListing.ContainsKey("Price"))? "" : String.Format("{0:C}", Convert.ToDouble(_EneListing["Price"]));
+                           : (!_EneListing.ContainsKey("Price") || String.IsNullOrEmpty(Convert.ToString(_EneListing["Price"]))) ? "" : String.Format("{0:C0}", Convert.ToDouble(_EneListing["Price"]));
             }
             set { }
         }
@@ -55,7 +55,7 @@ namespace Gabriels.CRM.LeadManagement
         {
          get
             {
-                return (!_EneListing.ContainsKey("Price")) ? 0 : Convert.ToDouble(_EneListing["Price"]);
+                return (!_EneListing.ContainsKey("Price") || String.IsNullOrEmpty(Convert.ToString(_EneListing["Price"]))) ? 0 : Convert.ToDouble(_EneListing["Price"]);
             }
             set { }
         }
