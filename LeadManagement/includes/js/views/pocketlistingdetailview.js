@@ -138,7 +138,7 @@
                         //console.log(api.getViewCache("photos"));
                     });
                     var imageDropZone = $(".js-dotted"),
-                    selectImage = $(".js-select-image");
+                        selectImage = $(".js-select-image");
 
                     imageDropZone.on('drop dragdrop', function () {
 
@@ -147,7 +147,6 @@
                         var file = event.dataTransfer.files[0];
 
                         generateImage(event, file);
-
                     });
 
                     imageDropZone.on('dragleave', function () {
@@ -173,6 +172,8 @@
                         var file = this.files[0];
                         generateImage(this, file);
                     });
+
+                    $('.js-sortable').sortable();
 
                     loadGoogleMap();
                 }
@@ -236,20 +237,34 @@
             
             var reader = new FileReader();
             reader.onload = function (val) {
-                //console.log(val.target);
-                $(".js-dotted").after('<div class="image">' + '<a class="remove js-remove-photo"></a>' + '<img src="' + val.target.result + '"/>' + '</div>');
+                var sortable = $(".js-sortable");
+                sortable.append('<li class="image">' + '<a class="remove js-remove-photo"></a>' + '<img src="' + val.target.result + '"/>' + '</li>');
+
+                //unbind events and bind them again when new image is added
+                var items = sortable.children();
+                items.off('dragstart.h5s dragend.h5s selectstart.h5s dragover.h5s dragenter.h5s drop.h5s');
+                sortable.sortable();
+
             };
             console.log(file);
             reader.readAsDataURL(file);
             return false;
         },
         appendListingPhoto: function (url) {
-            $(".js-dotted").after('<div class="image">' + '<a class="remove js-remove-photo" data-url="' + url + '"></a>' + '<img src="' + url + '"/>' + '</div>');
+            $(".js-sortable").append('<li class="image">' + '<a class="remove js-remove-photo" data-url="' + url + '"></a>' + '<img src="' + url + '"/>' + '</li>');
         },
         showListingPhotos: function () {
             var appendListingPhoto = $.proxy(this.appendListingPhoto, this);
             $.each(api.getViewCache("photos"), function (ind, url) {
                 appendListingPhoto(url);
+            });
+
+            //bind to the event imageDropped to update the photo array after sorting is done
+            $(".js-sortable").on("imageDropped", function () {
+                var images = $(this).find('img');
+                var temp = [];
+                for( var i=0; typeof(images[i])!='undefined'; temp.push(images[i++].getAttribute('src')));
+                api.setViewCache("photos", temp);
             });
         },
         loadGoogleMap: function () {

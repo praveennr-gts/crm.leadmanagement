@@ -96,19 +96,19 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/showing-mana
 
                      showingManager.render($("#dataListing"), $.extend({}, { Permissions: showingPermissions }, listingData));
 
-                     api.setViewCache("addressDisplay", listingResult.AddressDisplay);
-                     api.setViewCache("propertyThumbnail", listingResult.PropertyThumbnail);
-                     api.setViewCache("listingPrice", listingResult.PriceUnformatted);
-                     api.setViewCache("listingPhotos", listingResult.Photos);
-                     //preload images for generate brochure
-                     for (i = 0; i < listingResult.Photos.length; i++) {
-                         $('<img src="' + 'http://gimagesr.gabriels.net/RENO/ImageReader.aspx?IDListing=CRM&Option=O&ImageUrl=' + listingResult.Photos[i].Value + '"/>');
-                     }
-                 }
-             });
-             $("body").on("change", "#Start", function () {
-                 var value = $(this).val();
-                 var index = timeArr.indexOf(value);
+                    api.setViewCache("addressDisplay", listingResult.AddressDisplay);
+                    api.setViewCache("propertyThumbnail", listingResult.PropertyThumbnail);
+                    api.setViewCache("listingPrice", listingResult.PriceUnformatted);
+                    api.setViewCache("listingData", listingResult);
+                    //preload images for generate brochure
+                    for (i=0; i<listingResult.Photos.length; i++){
+                        $('<img src="'+ 'http://gimagesr.gabriels.net/RENO/ImageReader.aspx?IDListing=CRM&Option=O&ImageUrl=' + listingResult.Photos[i].Value +'"/>');
+                    }
+                }
+            });
+            $("body").on("change", "#Start", function () {
+                var value = $(this).val();
+                var index = timeArr.indexOf(value);
 
                  $("#End option").removeAttr("disabled").removeAttr("selected");
                  for (var i = 0; i < index + 1; i++) {
@@ -179,11 +179,10 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/showing-mana
              printShowingWindow.document.write(content);
          },
 
-         generateBrochure: function () {
-             //TODO: for Radu to pass agent info data for brochure
-             console.log(api.getViewCache("agentContactInfo"));
-             generateBrochure.render(api.getViewCache("listingPhotos"));
-         }
-
+        generateBrochure: function () {
+            //TODO: for Radu to pass agent info data for brochure
+            console.log(api.getViewCache("agentContactInfo"));            
+            generateBrochure.render(api.getViewCache("listingData"));
+        }
      });
  });
