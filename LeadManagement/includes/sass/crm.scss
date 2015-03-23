@@ -1591,11 +1591,25 @@ div[data-toggle=crm-buttons] {
 }
 
 .drag-drop { 
-    > div { 
+    .dotted, .image{ 
         float:left;
         margin:4px;
         width:100px;
         height:100px;
+    }
+    .image { 
+        cursor: move;
+    }
+    .sortable { 
+        list-style: none; 
+        .sortable-placeholder {
+            border: 2px dashed #CCC;
+            background: none;
+            float:left;
+            margin:4px;
+            width:100px;
+            height:100px;
+        }
     }
     background-color:#FFF;
     padding:4px;
@@ -2035,7 +2049,6 @@ $brochure-width: 1200px;
     width:58%;
     padding: 0 20px;
     .preview-area { 
-        min-height: 645x;
         background-color: #FFF;
         @include box-shadow(0 2px 4px #ccc);
         display:none;
@@ -2046,7 +2059,6 @@ $brochure-width: 1200px;
 }
 
     .flyer-preview {
-        max-height: 685px;
         .main-table {
             @include transform(scale(0.62));
             @include transform-origin(0, 0);

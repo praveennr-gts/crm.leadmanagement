@@ -3190,8 +3190,25 @@ div[data-toggle=crm-buttons] .btn input[type=radio] {
   -webkit-border-radius: 2px;
   border-radius: 2px;
 }
-/* line 1594, ../sass/crm.scss */
-.drag-drop > div {
+/* line 1570, ../sass/crm.scss */
+.drag-drop .dotted, .drag-drop .image {
+  float: left;
+  margin: 4px;
+  width: 100px;
+  height: 100px;
+}
+/* line 1576, ../sass/crm.scss */
+.drag-drop .image {
+  cursor: move;
+}
+/* line 1579, ../sass/crm.scss */
+.drag-drop .sortable {
+  list-style: none;
+}
+/* line 1581, ../sass/crm.scss */
+.drag-drop .sortable .sortable-placeholder {
+  border: 2px dashed #CCC;
+  background: none;
   float: left;
   margin: 4px;
   width: 100px;
@@ -3748,7 +3765,6 @@ div[data-toggle=crm-buttons] .btn input[type=radio] {
 }
 /* line 2037, ../sass/crm.scss */
 .step-two__center .preview-area {
-  min-height: 645x;
   background-color: #FFF;
   -moz-box-shadow: 0 2px 4px #ccc;
   -webkit-box-shadow: 0 2px 4px #ccc;
@@ -3760,10 +3776,6 @@ div[data-toggle=crm-buttons] .btn input[type=radio] {
   display: block;
 }
 
-/* line 2048, ../sass/crm.scss */
-.flyer-preview {
-  max-height: 685px;
-}
 /* line 2050, ../sass/crm.scss */
 .flyer-preview .main-table {
   -moz-transform: scale(0.62);

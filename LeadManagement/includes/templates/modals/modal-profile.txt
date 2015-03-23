@@ -63,10 +63,11 @@
 					{{^isAdmin}}
                     <div class ="row">
                         <div class="col-lg-6">
-                        </div>
-                        <div class="col-lg-6">
-                            <label>Lead Routing Status:</label>
-                            <input class='iButton' type='checkbox' name="LeadRoutingEnabled" />
+                            <label>Lead Routing Participation:</label>
+                            <select class="uniform" name="LeadRoutingEnabled">
+                                <option value="Y">Active</option>
+                                <option value="N">Inactive</option>
+                            </select>                            
                         </div>
                     </div> 
 					{{/isAdmin}}     

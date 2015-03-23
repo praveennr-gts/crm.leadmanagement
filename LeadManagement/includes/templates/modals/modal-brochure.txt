@@ -165,115 +165,114 @@
 
 	            		<!-- property flyer -->
 	            		<div class="preview-area flyer-preview js-preview-area">
-	            			<table class="main-table js-main-table" width="100%" border="0" cellspacing="0" cellpadding="0" bgcolor="#FFFFFF">
-		            			<tr>
-		            			<td>
-		            			<table class="js-main-container" width="1024" align="center" border="0" cellpadding="0" cellspacing="0">
+	            			<div class="js-size-wrapper">
+		            			<table class="main-table js-main-table" width="100%" border="0" cellspacing="0" cellpadding="0" bgcolor="#FFFFFF">
+			            			<tr>
+			            			<td>
+			            			<table class="js-main-container" width="1024" align="center" border="0" cellpadding="0" cellspacing="0">
 
-		            			<!--HEADER-->
-		            			<tr class="js-header flyer-header" bgcolor="#002B5E">
-			            			<td valign="top" style="padding: 20px;"> 
-				            			<table width="100%" border="0" cellpadding="0" cellspacing="0">
-					            			<tr style="font-size:14px;">
-						            			<td class="js-header-address" valign="middle" width="50%" align="left" style="color:#FFFFFF;">Douglasville, Georgia 30135 United States</td>
-						            			<td class="js-header-logo" valign="middle" width="50%" align="right" style="color:#FFFFFF;">
-						            			<img src="http://static-sothebys-afhsir-production.gabriels.net/images/v_3_7_0_3/localimagereader.ashx?ImageURL=%2Fsiteresources%2Fmy%20folder%2Flogo%2Fatlanta%20fine%20homes_horzt.png&BypassGlobalProxy=true&W=344&H=50" alt="Logo" width="344" border="0">
+			            			<!--HEADER-->
+			            			<tr class="js-header flyer-header" bgcolor="#002B5E">
+				            			<td valign="top" style="padding: 20px;"> 
+					            			<table width="100%" border="0" cellpadding="0" cellspacing="0">
+						            			<tr style="font-size:14px;">
+							            			<td class="js-header-address" valign="middle" width="50%" align="left" style="color:#FFFFFF;"></td>
+							            			<td class="js-header-logo" valign="middle" width="50%" align="right" style="color:#FFFFFF;">
+							            			<img src="http://static-sothebys-afhsir-production.gabriels.net/images/v_3_7_0_3/localimagereader.ashx?ImageURL=%2Fsiteresources%2Fmy%20folder%2Flogo%2Fatlanta%20fine%20homes_horzt.png&BypassGlobalProxy=true&W=344&H=50" alt="Logo" width="344" border="0">
+							            			</td>
+						            			</tr>
+					            			</table>
+				            			</td>
+			            			</tr>
+
+			            			<!--IMAGES-->
+			            			<tr class="js-images">
+				            			<td valign="top">
+					            			<tr>
+						            			<td class="js-drop-zone js-big-image" height="400" bgcolor="#DDD" align="center" style="color:#FFFFFF; font-size:12px;">
+						            				Drop image here
 						            			</td>
 					            			</tr>
-				            			</table>
-			            			</td>
-		            			</tr>
+					            			<tr>
+						            			<td valign="top">
+							            			<table width="100%" border="0" cellspacing="0" cellpadding="0">
+								            			<tr>
+									            			<td class="js-small-image" width="33.3%" style="padding: 4px 2px 0 0;">
+										            			<table border="0" cellpadding="0" cellspacing="0" bgcolor="#DDD" height="250" width="100%">
+											            			<tr>
+											            				<td class="js-drop-zone" align="center" bgcolor="#DDD" height="100%" width="100%" style="color:#FFFFFF; font-size:12px;">Drop image here</td>
+											            			</tr>
+										            			</table>
+									            			</td>
+									            			<td class="js-small-image" width="33.3%" style="padding: 4px 2px 0 2px;">
+										            			<table border="0" cellpadding="0" cellspacing="0" bgcolor="#DDD" height="250" width="100%">
+											            			<tr>
+											            				<td class="js-drop-zone" align="center" bgcolor="#DDD" height="100%" width="100%" style="color:#FFFFFF; font-size:12px;">Drop image here</td>
+											            			</tr>
+										            			</table>
+									            			</td>
+									            			<td class="js-small-image" width="33.3%" style="padding: 4px 0 0 2px;">
+										            			<table border="0" cellpadding="0" cellspacing="0" bgcolor="#DDD" height="250" width="100%">
+											            			<tr>
+											            				<td class="js-drop-zone" align="center" bgcolor="#DDD" height="100%" width="100%" style="color:#FFFFFF; font-size:12px;">Drop image here</td>
+											            			</tr>
+										            			</table>
+									            			</td>
+								            			</tr>
+							            			</table>
+						            			</td>
+					            			</tr>
+				            			</td>
+			            			</tr>
 
-		            			<!--IMAGES-->
-		            			<tr class="js-images">
-			            			<td valign="top">
+			            			<!--AGENT-->
+			            			<tr class="js-agent" height="300">
+			            			<td valign="top" style="padding:10px 20px 40px; font-size:13px; color: #333">
+			            			<table width="100%" border="0" cellpadding="0" cellspacing="0">
+			            			<tr>
+			            			<td width="50%" valign="top">
+			            			<table width="100%" border="0" cellpadding="0" cellspacing="0">
+			            			<tr>
+			            			<td class="js-agent-name" style="padding:10px 0; font-size:14px; color:#222"></td>
+			            			</tr>
+			            			<tr>
+			            			<td>
+			            			<table class="js-agent-layout" width="100%" border="0" cellpadding="0" cellspacing="0">
 				            			<tr>
-					            			<td class="js-drop-zone js-big-image" height="400" bgcolor="#DDD" align="center" style="color:#FFFFFF; font-size:12px;">
-					            				Drop image here
+					            			<td width="80" valign="top">
+					            			<img src="http://imagescdn.gabriels.net/nova/imagereader.aspx?ImageURL=http%3A%2F%2Fm.sothebysrealty.com%2F4i0%2Fm9yz6m0pgjgfmwjvv2rv8bekh4i&amp;IDClient=180&amp;IDListing=180-a-3357-4034076&amp;W=80&amp;H=102&amp;Option=B&amp;JpgCompressionQuality=90">
 					            			</td>
-				            			</tr>
-				            			<tr>
-					            			<td valign="top">
-						            			<table width="100%" border="0" cellspacing="0" cellpadding="0">
-							            			<tr>
-								            			<td class="js-small-image" width="33.3%" style="padding: 4px 2px 0 0;">
-									            			<table border="0" cellpadding="0" cellspacing="0" bgcolor="#DDD" height="250" width="100%">
-										            			<tr>
-										            				<td class="js-drop-zone" align="center" bgcolor="#DDD" height="100%" width="100%" style="color:#FFFFFF; font-size:12px;">Drop image here</td>
-										            			</tr>
-									            			</table>
-								            			</td>
-								            			<td class="js-small-image" width="33.3%" style="padding: 4px 2px 0 2px;">
-									            			<table border="0" cellpadding="0" cellspacing="0" bgcolor="#DDD" height="250" width="100%">
-										            			<tr>
-										            				<td class="js-drop-zone" align="center" bgcolor="#DDD" height="100%" width="100%" style="color:#FFFFFF; font-size:12px;">Drop image here</td>
-										            			</tr>
-									            			</table>
-								            			</td>
-								            			<td class="js-small-image" width="33.3%" style="padding: 4px 0 0 2px;">
-									            			<table border="0" cellpadding="0" cellspacing="0" bgcolor="#DDD" height="250" width="100%">
-										            			<tr>
-										            				<td class="js-drop-zone" align="center" bgcolor="#DDD" height="100%" width="100%" style="color:#FFFFFF; font-size:12px;">Drop image here</td>
-										            			</tr>
-									            			</table>
-								            			</td>
-							            			</tr>
+					            			<td valign="top" align="left" style="padding:0 10px">
+						            			<table border="0" cellpadding="0" cellspacing="0">
+							            			<tr width="100%"><td class="js-agent-description" style="padding:0 0 5px"></td></tr>
 						            			</table>
 					            			</td>
 				            			</tr>
+			            			</table>
 			            			</td>
-		            			</tr>
+			            			</tr>
+			            			</table>
+			            			</td>
+			            			<td width="50%" valign="top" style="padding:10px">
+				            			<table class="js-text" width="100%" align="right" border="0" cellpadding="0" cellspacing="0">
+					            			<tr><td class="js-property-price" align="right" style="color:#002B5E; font-weight:bold; padding:0 0 10px"></td></tr>
+					            			<tr><td align="right" class="js-property-description"></td></tr>
+				            			</table>
+			            			</td>
+			            			</tr>
+			            			</table>
+			            			</td>
+			            			</tr>
 
-		            			<!--AGENT-->
-		            			<tr class="js-agent" height="300">
-		            			<td valign="top" style="padding:10px 20px 40px; font-size:13px; color: #333">
-		            			<table width="100%" border="0" cellpadding="0" cellspacing="0">
-		            			<tr>
-		            			<td width="50%" valign="top">
-		            			<table width="100%" border="0" cellpadding="0" cellspacing="0">
-		            			<tr>
-		            			<td style="padding:10px 0; font-size:14px; color:#222">Steve Culbreath</td>
-		            			</tr>
-		            			<tr>
-		            			<td>
-		            			<table class="js-agent-layout" width="100%" border="0" cellpadding="0" cellspacing="0">
-			            			<tr>
-				            			<td width="80" valign="top">
-				            			<img src="http://imagescdn.gabriels.net/nova/imagereader.aspx?ImageURL=http%3A%2F%2Fm.sothebysrealty.com%2F4i0%2Fm9yz6m0pgjgfmwjvv2rv8bekh4i&amp;IDClient=180&amp;IDListing=180-a-3357-4034076&amp;W=80&amp;H=102&amp;Option=B&amp;JpgCompressionQuality=90">
-				            			</td>
-				            			<td valign="top" align="left" style="padding:0 10px">
-					            			<table border="0" cellpadding="0" cellspacing="0">
-						            			<tr class="js-agent-description" width="100%"><td style="padding:0 0 5px">Real Estate Professional in St. Petersburg, Florida United States</td></tr>
-						            			<tr class="js-agent-description" width="100%"><td style="padding:0 0 5px">102 2nd Avenue NE St. Petersburg, Florida 33701</td></tr>
-						            			<tr class="js-agent-description" width="100%"><td>Steve Culbreath spent 20 of his formative years in Germany. The son of a U.S. military serviceman and government contractor, he attended and completed school in the German school system, until his graduation with an "Abitur" in 1994.</td></tr>
+					            				<!--FOOTER-->
+						            			<tr bgcolor="#002B5E" style="color:#FFFFFF;">
+						            				<td class="js-footer" valign="top" style="padding: 20px; font-size:13px; text-align:center" ></td>
+						            			</tr>
 					            			</table>
 				            			</td>
 			            			</tr>
 		            			</table>
-		            			</td>
-		            			</tr>
-		            			</table>
-		            			</td>
-		            			<td width="50%" valign="top" style="padding:10px">
-			            			<table class="js-text" width="100%" align="right" border="0" cellpadding="0" cellspacing="0">
-				            			<tr><td align="right" style="color:#002B5E; font-weight:bold; padding:0 0 10px">Price: $219,900 $</td></tr>
-				            			<tr><td align="right">The villa Il Forte was built in 1965 at the beginning of the development of the Costa Smeralda by the Prince Karim Aga Khan. Jacques Couelle was one of the first architects to work thoroughly on incorporating houses in the landscape and to introduce round shapes in houses design.</td></tr>
-				            			<tr><td align="right">The Property is located on the north part of the bay of Porto Cervo, facing the whole bay. </td></tr>
-			            			</table>
-		            			</td>
-		            			</tr>
-		            			</table>
-		            			</td>
-		            			</tr>
-
-				            				<!--FOOTER-->
-					            			<tr bgcolor="#002B5E" style="color:#FFFFFF;">
-					            				<td class="js-footer" valign="top" style="padding: 20px; font-size:13px; text-align:center" >Sotheby's International Realty ® is a registered trademark licensed to Sotheby’s International Realty Affiliates LLC. Each Office Is Independently Owned And Operated.</td>
-					            			</tr>
-				            			</table>
-			            			</td>
-		            			</tr>
-	            			</table>
+	            			</div>
 	            		</div>
 
 	            		<!-- brochure preview area -->
@@ -374,8 +373,8 @@
 							                        		<td>
 							                        			<table border="0" cellpadding="0" cellspacing="0" bgcolor="#FFFFFF" style="margin:10px; background-color: #FFF">
 							                        				<tr>
-							                        					<td class="js-small-image" width="160" height="120" style="padding: 10px;">
-													            			<table border="0" cellpadding="0" cellspacing="0" bgcolor="#DDD" height="100%" width="100%">
+							                        					<td class="js-small-image" width="160" style="padding: 10px;" valign="top">
+													            			<table border="0" cellpadding="0" cellspacing="0" bgcolor="#DDD" height="120" width="160">
 														            			<tr>
 														            				<td class="js-drop-zone" align="center" bgcolor="#DDD" height="100%" width="100%" style="color:#FFFFFF; font-size:12px;">Drop image here</td>
 														            			</tr>
@@ -384,14 +383,10 @@
 							                        					<td class="js-text-content" style="padding:5px 10px" width="420">
 							                        						<table border="0" cellspacing="0" cellpadding="5">
 									                        						<tr>
-							                                                            <td style="color:#4AB4C4; font-size:18px; font-weight:bold; font-family: times new roman,times,serif; padding:5px 0">
-							                                                            Historic Marven Garden!
-							                                                            </td>
+							                                                            <td class="js-short-address" style="color:#4AB4C4; font-size:18px; font-weight:bold; font-family: times new roman,times,serif; padding:5px 0"></td>
 							                                                        </tr>
 							                                                        <tr>
-							                                                            <td style="font-size:14px; color:#666; font-family: times new roman,times,serif; padding:0 10px 10px 0;">
-										                        						Spacious four bedroom home with bonus bedroom on the first floor. Includes a large dining room, sun parlor and backyard! This is your opportunity to reside in Margate's most famed and historic neighborhood.
-							                                                            </td>
+							                                                            <td class="js-property-description" style="font-size:14px; color:#666; font-family: times new roman,times,serif; padding:0 10px 10px 0;"></td>
 							                                                        </tr>
 										                        					<tr>
 							                                                            <td align="right" style="padding:0 10px 10px">
@@ -412,22 +407,8 @@
 							                    <td style="padding:0 10px">
 							                        <table border="0" cellpadding="0" cellspacing="0" bgcolor="#FFF" width="100%" style="color:#FFF; color:#666; background-color: #FFF">
 							                            <tr>
-							                                <td class="js-agent-description" width="390" align="left">
-							                                    <table border="0" cellpadding="0" cellspacing="0" width="100%">
-							                                        <td style="padding:5px 0;">
-							                                            <tr><td style="color:#333; font-size:15px; padding-left:10px; font-weight:bold;"><span style="border-bottom:1px solid #333; padding-right:60px; font-family: times new roman,times,serif;">Charlene and Sarah</span></td></tr>
-							                                            <tr><td style="padding-top:5px; padding-left:10px; font-size:13px; color:#333; font-family: times new roman,times,serif;">Soleil Sotheby's International Realty</td></tr>
-							                                            <tr><td style="padding-left:10px; font-size:13px; font-family: times new roman,times,serif;">8502 Ventnor Avenue</td></tr>
-							                                            <tr><td style="padding-left:10px; font-size:13px; font-family: times new roman,times,serif;">Margate City, NJ 08402</td></tr>
-							                                            <tr><td style="padding-left:10px; font-size:13px; font-family: times new roman,times,serif;">Charlene Polakoff c.609.432.4017</td></tr>
-							                                            <tr><td style="padding-left:10px; font-size:13px; font-family: times new roman,times,serif;">Sarah Rosenthal c.609.513.3485</td></tr>
-							                                            <tr><td style="padding-left:10px; font-size:13px; font-family: times new roman,times,serif;">o. 609.487.8000</td></tr>
-							                                            <tr><td style="padding-left:10px; font-size:13px; font-family: times new roman,times,serif;">charlene.andsarah@sothebysrealty.com</td></tr>
-							                                            <tr><td style="padding-left:10px; font-size:13px; padding-bottom:10px; font-family: times new roman,times,serif;"><a style="color:#002349" target="_blank" href="http://charleneandsarah.com">CHARLENEANDSARAH.COM</a></td></tr>
-							                                        </td>
-							                                    </table>
-							                                </td>
-							                                <td class="js-agent-photo" width="170" align="left" style="text-align:center;">
+							                                <td class="js-agent-description" width="380" align="left" style="padding:10px"></td>
+							                                <td class="js-agent-photo" width="170" align="left" style="text-align:center; padding:5px 0;">
 							                                    <img src="http://gimagesr.gabriels.net/RENO/ImageReader.aspx?W=120&amp;H=0&amp;IDListing=CRM&amp;Option=N&amp;ImageUrl=http://m.sothebysrealty.com/4i0/rr866q65kag843pp65hw3j9gz7i" alt="profile" width="120"/>
 							                                </td>
 							                                
@@ -435,15 +416,9 @@
 							                        </table>
 							                    </td>
 							                </tr>
-							                <tr>
-							                    <td>
-							                        <table class="js-footer" border="0" cellpadding="0" cellspacing="0" bgcolor="#002349" style="color:#FFF; text-align:center; font-size:16px; background-color:#002349" width="100%">
-							                            <tr>
-							                                <td style="padding:10px; font-family: times new roman,times,serif;">Please contact us for all of your SOUTH JERSEY real estate needs</td>
-							                            </tr>
-							                        </table>
-							                    </td>
-							                </tr>
+							                <tr bgcolor="#002349" style="color:#FFFFFF;">
+						            				<td class="js-footer" valign="top" style="padding: 10px; font-size:13px; text-align:center; font-family: times new roman,times,serif;"></td>
+						            			</tr>
 							            </table>
 							        </td>
 							    </tr>

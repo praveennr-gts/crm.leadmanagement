@@ -20,6 +20,8 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
 
     generateBrochure.imgTemp = ''; //store current dragged image
     generateBrochure.templateContent = '';
+    generateBrochure.Data = '';
+
 
     //modal parameters
     var settings = ''; 
@@ -36,8 +38,9 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
             });
     };
 
-    generateBrochure.render = function(photos){
-        var modal = UIManager.loadModal('modal-brochure', { title: 'Generate Template', documentTypes: generateBrochure.DocumentTypes, steps: generateBrochure.StepNames, options: generateBrochure.Options, photos: photos }, modalDefaults, modalCallback);
+    generateBrochure.render = function(listingData){
+        generateBrochure.Data = listingData;
+        var modal = UIManager.loadModal('modal-brochure', { title: 'Generate Template', documentTypes: generateBrochure.DocumentTypes, steps: generateBrochure.StepNames, options: generateBrochure.Options, photos: generateBrochure.Data.Photos }, modalDefaults, modalCallback);
 
         modal.modal("show");
         this.selectStep();
@@ -179,13 +182,7 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
         $(step[generateBrochure.Step.currentStep]).attr('active','true');
 
         if (generateBrochure.Step.currentStep == 2){
-            /* this element "js-size-wrapper" was created with the purpose of keeping 
-               the scaled template center aligned and fit it in the main container */
-            var rectangle = $(".js-main-table:visible")[0].getBoundingClientRect();
-            $(".js-size-wrapper").css({
-                "width": rectangle.width,
-                "height": rectangle.height
-            });
+            this.wrap($(".js-main-table:visible")[0]);
         };
 
         if (generateBrochure.Step.currentStep == 1){
@@ -198,6 +195,16 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
         };
     };
 
+    generateBrochure.wrap = function(element){
+        var rectangle = element.getBoundingClientRect();
+        /* the element "js-size-wrapper" was created with the purpose of keeping 
+           the scaled template center aligned and fit it in the main container */
+        $(".js-size-wrapper:visible").css({
+            "width": rectangle.width,
+            "height": rectangle.height
+        });
+    };
+
     generateBrochure.changeDocumentType = function(){
         var view = $(".js-document-view");
 
@@ -207,7 +214,6 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
 
     generateBrochure.initializeStepTwo =  function (){
         var me = this;
-
         var changeLayer = $(".js-change-layer");
         var zoom = $(".js-zoom");
         var prev = $(".js-arrow-previous");
@@ -271,6 +277,9 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
                 if (element == "text") el.attr('textlayout',layout);
                 if (element == "agent") el.attr('agentlayout',layout);
             };
+
+            //wrap template
+            me.wrap($(".js-main-table:visible")[0]);
         });
 
         //brochure change layer interior/exterior 
@@ -321,6 +330,31 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
 
         //show the drop area for the selected document type
         $($(".js-preview-area")[generateBrochure.StepOne.selectedDocumentType]).attr('active',true);
+
+        //wrap template
+        this.wrap($(".js-main-table:visible")[0]);
+
+        //add exiting listing data to the template
+        this.addData();
+    };
+
+    generateBrochure.addData =  function (){
+        var data = generateBrochure.Data;
+        $(".js-header-address:visible").html(data.AddressDisplay);
+        $(".js-short-address").html(data.Address);
+        $(".js-agent-name:visible").html(data.AgentDirectoryName);
+
+        //the agent description represents the agent email address
+        if (data.AgentDirectoryEmails != '') {
+            //we can have something similar to jose@sothebysrealty.com^john@sothebysrealty.com
+            //we want to display only the first email address
+            var email = (data.AgentDirectoryEmails.indexOf("^") != -1) ? data.AgentDirectoryEmails.substr(0,data.AgentDirectoryEmails.indexOf("^")) : data.AgentDirectoryEmails;
+            $(".js-agent-description:visible").html(email);
+        };
+
+        $(".js-property-price:visible").html('Price: '+ data.Price);
+        $(".js-property-description:visible").html(data.CommentsLong);
+        $(".js-footer:visible").html(data.AdvertiserName);
     };
 
     generateBrochure.changeHeaderLayout = function(layout, documentType){
@@ -356,9 +390,10 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
     };
 
     generateBrochure.changeImageLayout = function(layout, documentType){
+        var source = $(".js-main-container:visible");
         if (documentType == 0){
-            var smallImage = $(".js-small-image:visible");
-            var mainContainerWidth = $(".js-main-container").width();
+            var smallImage = source.find($(".js-small-image"));
+            var mainContainerWidth = source.width();
             var imageSize;
 
             switch (layout){
@@ -426,16 +461,13 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
     generateBrochure.changeAgentLayout = function(layout, documentType){
         if (documentType == 0){
             var agent = $(".js-agent-layout");
-            var text = $(".js-agent-description:visible");
 
             switch (layout){
                 case "0":
                     agent.attr("width","100%");
-                    text.last().show();
                 break;
                 case "1": 
                     agent.attr("width","70%");
-                    text.last().hide();
                 break;
             }
         } else {
