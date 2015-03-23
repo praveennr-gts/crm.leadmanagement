@@ -15,6 +15,8 @@ namespace Gabriels.CRM.LeadManagement
         public int IdWebsite { get; set; }
         public int ImplementationCycle { get; set; }
         public int Powering { get; set; }
+        public string BetaSiteUrl { get; set; }
+        public string ProductionLaunchUrl { get; set; }
 
         #endregion
 
@@ -32,6 +34,8 @@ namespace Gabriels.CRM.LeadManagement
             IdWebsite = Convert.ToInt32(Record["IdWebsite"]);
             ImplementationCycle = Convert.ToInt32(Record["ImplementationCycle"]);
             Powering = Convert.ToInt32(Record["Powering"]);
+            BetaSiteUrl = Convert.ToString(Record["BetaSiteUrl"]);
+            ProductionLaunchUrl = Convert.ToString(Record["ProductionLaunchUrl"]);
         }
 
 

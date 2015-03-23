@@ -1916,7 +1916,9 @@ namespace Gabriels.CRM.LeadManagement
                             Parameters.GetInt("IdContractTerm"),
                             Parameters.GetInt("IdWebsite"),
                             Parameters.GetInt("ImplementationCycle"),
-                            Parameters.GetIntOrNull("Powering"));
+                            Parameters.GetIntOrNull("Powering"),
+                            Parameters.GetString("BetaSiteUrl"),
+                            Parameters.GetString("ProductionLaunchUrl"));
                         return new ProcessActionResult { Status = status, Message = (status) ? "" : "Error saving customer info", Data = null };
                         #endregion
 

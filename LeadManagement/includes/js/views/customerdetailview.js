@@ -123,7 +123,9 @@
                                 "idContractTerm": info["IdContractTerm"], //question what is the values?
                                 "idWebsite": info["IdWebsite"],
                                 "ImplementationCycle": info["ImplementationCycle"],
-                                "Powering": info["Powering"]
+                                "Powering": info["Powering"],
+                                "BetaSiteUrl": info["BetaSiteUrl"],
+                                "ProductionLaunchUrl": info["ProductionLaunchUrl"]
                             }, function (formData, modalComplete) {
                                 var params = $.extend(formData, { IdLead: api.getViewCache("idLead") });
                                 api.updateCustomerInfo(formData, function (data) {
