@@ -67,10 +67,11 @@
         });
         $("#Profile").on("click", function () {
             api.getUserDetail(function (result) {
+                console.log(result);
                 var modal = UIManager.loadModal(
                     'modal-profile',
                     $.extend(result, { isAdmin: result.UserType == "Broker" }),
-                    { password: "" },
+                    { password: "", LeadRoutingEnabled: result.LeadRoutingEnabled },
                     function (formData, modalComplete) {
                         if ($("#txtPassword").val().length > 0 && $("#txtPassword").val().length < 7) {
                             $("#txtPassword").validationEngine('showPrompt', '* Min 7 characters', 'load');
@@ -87,14 +88,10 @@
                         modal.modal('hide');
                     });
 
-                    modal.find(".iButton").iButton({
-                        change: function ($input) {
-                            $input.val($input.is(":checked") ? "Y" : "N");
-                        }
-                    });
-
+                    modal.find(".uniform").uniform();
                 }
-                modal.find(".iButton").iButton("toggle", result.LeadRoutingEnabled == "Y");
+
+                $.uniform.update();
                 modal.modal("show");
             });
         });
