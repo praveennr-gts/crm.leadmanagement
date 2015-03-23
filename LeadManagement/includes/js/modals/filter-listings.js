@@ -16,13 +16,13 @@
                 "pricemax": "999000000|$Max",
                 "openhouse": "",
                 "datasourcetype": "",
-                "customfilters":""
+                "customfilters": ""
             }, defaults);
 
         var selectedFilters = {};
         var selectedLocations = []; //temp array that holds the multi-locations array
         var name = "modal-filter-listings";
-        
+
         this.remove = function (filterkey, callback) {
             delete selectedFilters[filterkey];
             if (filterkey == "location") {
@@ -41,6 +41,12 @@
                     function (formData, modalComplete) {
                         //console.log(formData);
                         modalComplete(formData, false);
+                        //reset filter values if key is not present in the formdata...
+                        for (var key in selectedFilters) {
+                            if (!formData[key]) {
+                                selectedFilters[key] = wizardDefaults[key];
+                            }
+                        }
                         selectedFilters = $.extend({}, wizardDefaults, selectedFilters, formData);
                         selectedFilters.location = JSON.stringify(selectedLocations);
                         callback(selectedFilters);
@@ -89,7 +95,7 @@
                             }
                         }
                         //show customfilters if defined only on Listings view...
-                        if (wizardContext["customfilters"] && title.indexOf("Listings")>-1)
+                        if (wizardContext["customfilters"] && title.indexOf("Listings") > -1)
                             wizardContext["showCustomFilters"] = true;
                         initializeModal(callback);
                     }
@@ -112,6 +118,20 @@
                     callback(selectedFilters);
                 }, true);
 
+
+            if (!modal.loaded) {
+                modal.on("click", ".remove", function (e) {
+                    var ele = $(e.currentTarget).parent();
+                    //console.log(ele);
+                    var loc = ele.data("id");
+                    //console.log(loc);
+                    selectedLocations = $.grep(selectedLocations, function (ele, ind) {
+                        return ele.split("|")[0] != loc;
+                    });
+                    //console.log(selectedLocations);
+                    ele.remove();
+                });
+            }
             var ajaxSource = function (request, response) {
                 api.getSuggest(request.term, function (returndata) {
                     if (returndata.Status) {
@@ -204,17 +224,7 @@
             modal.modal("show");
 
 
-            modal.one("click", ".remove", function (e) {
-                var ele = $(e.currentTarget).parent();
-                //console.log(ele);
-                var loc = ele.data("id");
-                //console.log(loc);
-                selectedLocations = $.grep(selectedLocations, function (ele, ind) {
-                    return ele.split("|")[0] != loc;
-                });
-                //console.log(selectedLocations);
-                ele.remove();
-            });
+            
 
         };
 
