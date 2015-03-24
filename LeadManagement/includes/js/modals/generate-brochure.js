@@ -20,7 +20,8 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
 
     generateBrochure.imgTemp = ''; //store current dragged image
     generateBrochure.templateContent = '';
-    generateBrochure.Data = '';
+    generateBrochure.ListingData = '';
+    generateBrochure.AgentData = '';
 
 
     //modal parameters
@@ -38,9 +39,10 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
             });
     };
 
-    generateBrochure.render = function(listingData){
-        generateBrochure.Data = listingData;
-        var modal = UIManager.loadModal('modal-brochure', { title: 'Generate Template', documentTypes: generateBrochure.DocumentTypes, steps: generateBrochure.StepNames, options: generateBrochure.Options, photos: generateBrochure.Data.Photos }, modalDefaults, modalCallback);
+    generateBrochure.render = function(listingData, agentData){
+        generateBrochure.ListingData = listingData;
+        generateBrochure.AgentData = agentData;
+        var modal = UIManager.loadModal('modal-brochure', { title: 'Generate Template', documentTypes: generateBrochure.DocumentTypes, steps: generateBrochure.StepNames, options: generateBrochure.Options, photos: generateBrochure.ListingData.Photos }, modalDefaults, modalCallback);
 
         modal.modal("show");
         this.selectStep();
@@ -331,30 +333,76 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
         //show the drop area for the selected document type
         $($(".js-preview-area")[generateBrochure.StepOne.selectedDocumentType]).attr('active',true);
 
-        //wrap template
-        this.wrap($(".js-main-table:visible")[0]);
-
         //add exiting listing data to the template
         this.addData();
+
+        //wrap template
+        this.wrap($(".js-main-table:visible")[0]);
     };
 
     generateBrochure.addData =  function (){
-        var data = generateBrochure.Data;
-        $(".js-header-address:visible").html(data.AddressDisplay);
-        $(".js-short-address").html(data.Address);
-        $(".js-agent-name:visible").html(data.AgentDirectoryName);
+        var listingData = generateBrochure.ListingData;
+        var agentData = generateBrochure.AgentData;
+        var main = $(".js-main-table:visible");
+        var el = undefined;
 
-        //the agent description represents the agent email address
-        if (data.AgentDirectoryEmails != '') {
+        //add logo
+        el = main.find($(".js-header-logo"));
+        if (agentData.TemplateHeaderLogo != '' && el != undefined){
+            if (agentData.WebsiteURL != ''){
+                el.find('a').attr("href", 'http://'+agentData.WebsiteURL);
+            };
+            el.find('a').empty().append('<img src="'+ agentData.TemplateHeaderLogo +'" width='+ el.width() +'"/>');
+        }
+
+        main.find($(".js-property-details")).attr('href', listingData.SeoURL);
+        main.find($(".js-header-address")).html(listingData.AddressDisplay);
+        main.find($(".js-short-address")).html(listingData.Address);
+        main.find($(".js-agent-name")).html(listingData.AgentDirectoryName);
+
+        /*if (agentData.AgentEmail != '') {
             //we can have something similar to jose@sothebysrealty.com^john@sothebysrealty.com
             //we want to display only the first email address
-            var email = (data.AgentDirectoryEmails.indexOf("^") != -1) ? data.AgentDirectoryEmails.substr(0,data.AgentDirectoryEmails.indexOf("^")) : data.AgentDirectoryEmails;
-            $(".js-agent-description:visible").html(email);
+            var email = (agentData.AgentEmail.indexOf("^") != -1) ? agentData.AgentEmail.substr(0,agentData.AgentEmail.indexOf("^")) : agentData.AgentEmail;
+            $(".js-agent-email:visible").html(email);
+        };*/
+
+        //add agent photo
+        if (agentData.AgentPhoto != '') {
+            main.find($(".js-agent-photo")).html("<img src='"+ this.generateImage(80, 102, agentData.AgentPhoto) +"'/>");
         };
 
-        $(".js-property-price:visible").html('Price: '+ data.Price);
-        $(".js-property-description:visible").html(data.CommentsLong);
-        $(".js-footer:visible").html(data.AdvertiserName);
+        //add agent name
+        el = main.find($(".js-agent-name"));
+        if (agentData.AgentName != '' && el != undefined){
+            var url = (agentData.AgentUrl != '') ? agentData.AgentUrl : '#';
+            el.empty().append(agentData.AgentName);
+            el.attr("href",url);
+        };
+
+        el = main.find($(".js-agent-email"));
+        if (agentData.AgentEmail != '' && el != undefined){
+            el.empty().append(agentData.AgentEmail);
+        };
+
+        el = main.find($(".js-agent-phoneM"));
+        if (agentData.AgentPhoneMobile != '' && el != undefined){
+            el.empty().append('M:' + agentData.AgentPhoneMobile);
+        };
+
+        el = main.find($(".js-agent-phoneO"));
+        if (agentData.AgentPhoneOffice != '' && el != undefined){
+            el.empty().append('O:' + agentData.AgentPhoneOffice);
+        };
+
+        el = main.find($(".js-agent-description"));
+        if (agentData.AgentProfile != '' && el != undefined){
+            el.empty().append(agentData.AgentProfile);
+        };
+
+        $(".js-property-price:visible").html('Price: '+ listingData.Price);
+        $(".js-property-description:visible").html(listingData.CommentsLong);
+        $(".js-footer:visible").html(listingData.AdvertiserName);
     };
 
     generateBrochure.changeHeaderLayout = function(layout, documentType){
@@ -471,7 +519,7 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
                 break;
             }
         } else {
-            var text = $(".js-agent-description:visible"),
+            var text = $(".js-agent-details:visible"),
                 photo = $(".js-agent-photo:visible");
 
             switch (layout){

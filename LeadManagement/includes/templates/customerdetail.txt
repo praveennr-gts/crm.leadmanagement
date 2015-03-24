@@ -129,42 +129,35 @@
                                     </li>
                                     <li>
                                         <span class="palette pal-1"></span>
-                                        <span class="color-legend__status js-status">Contract Signed</span>
-                                        <span class="color-legend__date">Date</span>
-                                        <input type="text" class="form_datetime js-datetime" name="date"/>
-                                        <a class="js-remove-date remove-date"><i class="icon-remove"></i></a>
-                                    </li>
-                                    <li>
-                                        <span class="palette pal-2"></span>
-                                        <span class="color-legend__status js-status">Questionnaire Receipt</span>
+                                        <span class="color-legend__status js-status">Contract Received</span>
                                         <span class="color-legend__date">Date</span>
                                         <input type="text" class="form_datetime js-datetime" name="date"/>
                                         <a class="js-remove-date remove-date"><i class="icon-remove"></i></a>
                                     </li>
                                     <li>
                                         <span class="palette pal-4"></span>
-                                        <span class="color-legend__status js-status">Kick Off Call</span>
+                                        <span class="color-legend__status js-status">Beta Site Delivered</span>
                                         <span class="color-legend__date">Date</span>
                                         <input type="text" class="form_datetime js-datetime" name="date"/>
                                         <a class="js-remove-date remove-date"><i class="icon-remove"></i></a>
                                     </li>
                                     <li>
-                                        <span class="palette pal-6"></span>
-                                        <span class="color-legend__status js-status">Beta Site Delivery</span>
+                                        <span class="palette pal-5"></span>
+                                        <span class="color-legend__status js-status">Site Implementation Deliverables Received</span>
                                         <span class="color-legend__date">Date</span>
                                         <input type="text" class="form_datetime js-datetime" name="date"/>
                                         <a class="js-remove-date remove-date"><i class="icon-remove"></i></a>
                                     </li>
                                     <li>
                                         <span class="palette pal-8"></span>
-                                        <span class="color-legend__status js-status">Soft Launch</span>
+                                        <span class="color-legend__status js-status">Soft Launch Delivered</span>
                                         <span class="color-legend__date">Date</span>
                                         <input type="text" class="form_datetime js-datetime" name="date"/>
                                         <a class="js-remove-date remove-date"><i class="icon-remove"></i></a>
                                     </li>
                                     <li>
                                         <span class="palette pal-9"></span>
-                                        <span class="color-legend__status js-status">Launch</span>
+                                        <span class="color-legend__status js-status">Site Launched</span>
                                         <span class="color-legend__date">Date</span>
                                         <input type="text" class="form_datetime js-datetime" name="date"/>
                                         <a class="js-remove-date remove-date"><i class="icon-remove"></i></a>

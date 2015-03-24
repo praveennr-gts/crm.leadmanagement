@@ -6,11 +6,9 @@
             api.setViewCache("contactContext", null);
             api.setViewCache("leadContext", null);
             api.setViewCache("idLead", options.id);
-            api.setViewCache("colorArr", [{ Key: "Contract Signed", Value: "#E8EEF1" }, { Key: "Questionnaire Receipt", Value: "#C6DBEF" }, { Key: "Kick Off Call Scheduled", Value: "#9ECAE1" }, { Key: "Kick Off Call", Value: "#6BAED6" }, { Key: "Beta Site Deliverables Received", Value: "#5198CB" }, { Key: "Beta Site Delivery", Value: "#3182BD" }, { Key: "Soft Launch Deliverables Received", Value: "#3880aa" }, { Key: "Soft Launch", Value: "#A1D99B" }, { Key: "Launch", Value: "#4da944"}]);
-
+            api.setViewCache("colorArr", [{ Key: "Contract Received", Value: "#E8EEF1" }, { Key: "Beta Site Delivered", Value: "#6BAED6" }, { Key: "Site Implementation Deliverables Received", Value: "#5198CB" }, { Key: "Soft Launch Delivered", Value: "#A1D99B" }, { Key: "Site Launched", Value: "#4da944"}]);
 
             this.render(options);
-
         },
 
         render: function (options) {

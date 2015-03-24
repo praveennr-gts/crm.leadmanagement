@@ -180,9 +180,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/showing-mana
          },
 
         generateBrochure: function () {
-            //TODO: for Radu to pass agent info data for brochure
-            console.log(api.getViewCache("agentContactInfo"));            
-            generateBrochure.render(api.getViewCache("listingData"));
+            generateBrochure.render(api.getViewCache("listingData"), api.getViewCache("agentContactInfo"));
         }
      });
  });

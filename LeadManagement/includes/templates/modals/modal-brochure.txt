@@ -178,8 +178,8 @@
 						            			<tr style="font-size:14px;">
 							            			<td class="js-header-address" valign="middle" width="50%" align="left" style="color:#FFFFFF;"></td>
 							            			<td class="js-header-logo" valign="middle" width="50%" align="right" style="color:#FFFFFF;">
-							            			<img src="http://static-sothebys-afhsir-production.gabriels.net/images/v_3_7_0_3/localimagereader.ashx?ImageURL=%2Fsiteresources%2Fmy%20folder%2Flogo%2Fatlanta%20fine%20homes_horzt.png&BypassGlobalProxy=true&W=344&H=50" alt="Logo" width="344" border="0">
-							            			</td>
+							                            <a href="#" target="_blank"></a>
+							                        </td>
 						            			</tr>
 					            			</table>
 				            			</td>
@@ -232,21 +232,25 @@
 			            			<tr>
 			            			<td width="50%" valign="top">
 			            			<table width="100%" border="0" cellpadding="0" cellspacing="0">
+
 			            			<tr>
-			            			<td class="js-agent-name" style="padding:10px 0; font-size:14px; color:#222"></td>
+			            			<td style="padding:10px 0; font-size:14px; color:#222"></td>
+			            				<a style="color:#333" class="js-agent-name" target="_blank"></a>
 			            			</tr>
+
 			            			<tr>
 			            			<td>
 			            			<table class="js-agent-layout" width="100%" border="0" cellpadding="0" cellspacing="0">
 				            			<tr>
-					            			<td width="80" valign="top">
-					            			<img src="http://imagescdn.gabriels.net/nova/imagereader.aspx?ImageURL=http%3A%2F%2Fm.sothebysrealty.com%2F4i0%2Fm9yz6m0pgjgfmwjvv2rv8bekh4i&amp;IDClient=180&amp;IDListing=180-a-3357-4034076&amp;W=80&amp;H=102&amp;Option=B&amp;JpgCompressionQuality=90">
-					            			</td>
-					            			<td valign="top" align="left" style="padding:0 10px">
-						            			<table border="0" cellpadding="0" cellspacing="0">
-							            			<tr width="100%"><td class="js-agent-description" style="padding:0 0 5px"></td></tr>
-						            			</table>
-					            			</td>
+					            			<td class="js-agent-photo" width="80" height="102" valign="top"></td>
+					            			<td class="js-agent-details" valign="top" align="left" style="padding:0 10px">
+							                    <table border="0" cellpadding="0" cellspacing="0">
+			                                		<tr><td style="padding-top:5px; padding-left:3px; font-size:13px; color:#333;" class="js-agent-email"></td></tr>
+			                                		<tr><td style="padding-top:2px; padding-left:3px; font-size:13px; color:#333;" class="js-agent-phoneM"></td></tr>
+			                                		<tr><td style="padding-top:2px; padding-left:3px; font-size:13px; color:#333;" class="js-agent-phoneO"></td></tr>
+			                                		<tr><td style="padding-top:2px; padding-left:3px; font-size:13px; color:#333;" class="js-agent-description"></td></tr>
+							                    </table>
+							                </td>
 				            			</tr>
 			            			</table>
 			            			</td>
@@ -352,9 +356,11 @@
 							                    <td>
 							                        <table border="0" cellpadding="0" cellspacing="0" width="100%" bgcolor="#002349" style="background-color:#002349">
 							                            <tr>
-							                                <td class="js-header-logo" style="margin: 0; padding: 0 10px;" width="152"><img src="http://npgimages.gabriels.net/CRM/logos/solelil-logo.png" alt="Soleil Sir" width="172"></td>
+							                                <td class="js-header-logo" style="margin: 0; padding: 10px;" width="302">
+							                                	<a href="#" target="_blank"></a>
+							                                </td>
 
-							                                <td class="js-header-title" align="center" style="padding: 0px 10px; font-family: times new roman,times,serif; font-size: 36px; color:#FFF;" width="420">
+							                                <td class="js-header-title" align="center" style="padding: 10px; font-family: times new roman,times,serif; font-size: 20px; color:#FFF;" width="270">
 							                                	Debuting to the Market
 							                                </td>
 							                            </tr>
@@ -390,7 +396,7 @@
 							                                                        </tr>
 										                        					<tr>
 							                                                            <td align="right" style="padding:0 10px 10px">
-							                                                                <a style="background-color:#4AB4C4; border-radius:5px; color:#FFF; padding:5px 10px 5px 10px; text-decoration:none; text-shadow:0px 2px 2px #3a5606; font-size:14px; margin-right:5px; font-family: times new roman,times,serif;" href="#">Complete Details</a>
+							                                                                <a class="js-property-details" style="background-color:#4AB4C4; border-radius:5px; color:#FFF; padding:5px 10px 5px 10px; text-decoration:none; text-shadow:0px 2px 2px #3a5606; font-size:14px; margin-right:5px; font-family: times new roman,times,serif;" href="#">Complete Details</a>
 							    						                                    <a style="background-color:#4AB4C4; border-radius:5px; color:#FFF; padding:5px 10px 5px 10px; text-decoration:none; text-shadow:0px 2px 2px #3a5606; font-size:14px; font-family: times new roman,times,serif;" href="#">Search More Homes</a>
 							                                                            </td>
 												                                	</tr>
@@ -407,11 +413,15 @@
 							                    <td style="padding:0 10px">
 							                        <table border="0" cellpadding="0" cellspacing="0" bgcolor="#FFF" width="100%" style="color:#FFF; color:#666; background-color: #FFF">
 							                            <tr>
-							                                <td class="js-agent-description" width="380" align="left" style="padding:10px"></td>
-							                                <td class="js-agent-photo" width="170" align="left" style="text-align:center; padding:5px 0;">
-							                                    <img src="http://gimagesr.gabriels.net/RENO/ImageReader.aspx?W=120&amp;H=0&amp;IDListing=CRM&amp;Option=N&amp;ImageUrl=http://m.sothebysrealty.com/4i0/rr866q65kag843pp65hw3j9gz7i" alt="profile" width="120"/>
+							                                <td class="js-agent-details" width="480" align="left" valign="top" style="padding:10px;">
+							                                	<table style="font-family: times new roman,times,serif;" border="0" cellpadding="0" cellspacing="0">
+							                                		<tr><td style="color:#333; font-size:15px; padding:0 0 3px 3px; font-weight:bold; border-bottom:1px solid #333;"><a style="color:#333" class="js-agent-name" target="_blank"></a></td></tr>
+							                                		<tr><td style="padding-top:5px; padding-left:3px; font-size:13px; color:#333;" class="js-agent-email"></td></tr>
+							                                		<tr><td style="padding-top:2px; padding-left:3px; font-size:13px; color:#333;" class="js-agent-phoneM"></td></tr>
+							                                		<tr><td style="padding-top:2px; padding-left:3px; font-size:13px; color:#333;" class="js-agent-phoneO"></td></tr>
+							                                	</table>
 							                                </td>
-							                                
+							                                <td class="js-agent-photo" width="80" align="right" height="102" valign="top"  style="padding:10px"></td>
 							                            </tr>
 							                        </table>
 							                    </td>

@@ -45,7 +45,7 @@
                 
                 if (params["Address"] == "" || params["AddrCity"] == "" || params["AddrCountry"] == "") {
 
-                    $("#AddrDisplay").validationEngine('showPrompt', 'Not all address components are defined. Please add more details to address field.', 'load');
+                    $("#AddrDisplay").validationEngine('showPrompt', 'Incomplete property address. Please provide more details to the address field.', 'load');
                     
                     return false;
                 }
