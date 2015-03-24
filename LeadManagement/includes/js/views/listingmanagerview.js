@@ -93,7 +93,7 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
                     { "data": null, "width": "70px" }
                 ],
                 "columnDefs": [
-                    { "type" : "currency" , "targets":[4]},
+                    { "type": "currency", "targets": [4] },
                     { "orderable": false, "targets": [7] },
                     { "className": "center", "targets": [7] }
                 ],
@@ -221,35 +221,40 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
 
             var listingTemplateSections = [{ Key: "Listings", Value: "Listings" },
                 { Key: "Open House", Value: "OpenHouse" },
-                { Key: "Price Reduced", Value: "PriceReduced" },
+                { Key: "Price Updated", Value: "PriceUpdated" },
                 { Key: "Just Listed", Value: "JustListed" },
-                { Key: "For Rent", Value: "ForRent" }
+                { Key: "For Rent", Value: "ForRent" },
+                { Key: "Status Update: ACS", Value: "StatusUpdateACS" },
+                { Key: "Status Update: Pending", Value: "StatusUpdatePending" },
+                { Key: "Sold", Value: "Sold" }
             ];
-            var showListingTemplateSectionByType = function (type) {
-                type = type || 10; //default is one-section template
+            var showListingTemplateSections = function (sections) {
+                sections = sections || "Listings";
+                var selectedTemplateSections = [];
+
+                if (sections) {
+                    selectedTemplateSections = listingTemplateSections.filter(function (s) {
+                        return $.inArray(s.Value, sections.split(",")) > -1;
+                    });
+                }
+                $(".section-listings > div").hide();
+                $("#listingSection > option").hide();
+                
                 $.each(listingTemplateSections, function (i, templateSection) {
 
                     var section = templateSection.Value;
-                    $("[data-section='" + section + "']").hide();
-                    $("#listingSection option[value='" + section + "']").hide();
-                    if (type != 12) {
-                        if (section == "Listings") {
-                            $("[data-section='" + section + "']").show();
-                            $("#listingSection option[value='" + section + "']").show();
-
-                        }
-                    } else {
-                        if (section != "Listings") {
-                            $("[data-section='" + section + "']").show();
-                            $("#listingSection option[value='" + section + "']").show();
-                            $.uniform.update();
-                        }
+                    if ($.inArray(section, sections.split(",")) > -1) {
+                        $("[data-section='" + section + "']").show();
+                        $("#listingSection option[value='" + section + "']").show();
+                        $.uniform.update();
                     }
+                    
                 });
-                $("#listingSection").val(type != 12 ? "Listings" : "OpenHouse");
-                //console.log($("#listingSection").val());
+                console.log(selectedTemplateSections);
+                $("#listingSection").val(selectedTemplateSections[0].Value);
                 $.uniform.update();
             };
+
             var getids = function () {
 
                 var sections = {};
@@ -334,13 +339,6 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
                     var modal = UIManager.loadModal('modal-generate-template',
                         { "title": "Generate Listings Template", templates: response.Data.templates, sections: listingTemplateSections },
                         { Template: "", Name: "Active Listings - " + getTodayDate() }, function (formData, modalComplete) {
-                            //                            api.generateTemplate($.extend({}, formData, getids()), function (result) {
-                            //                                modalComplete(result);
-                            //                                if (result.Status) {
-                            //                                    setTimeout(function () { UIManager.navigateTo("TemplateDetail", { id: result.Data.IdEmailTemplate }); }, 500);
-                            //                                }
-                            //                            });
-
                             api.getUtilityServiceContext({}, function (result) {
                                 var url = result.ServiceUrl + '/generateTemplate';
                                 $.ajax({
@@ -373,15 +371,19 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
 
                     }
 
-                    showListingTemplateSectionByType();
+                    showListingTemplateSections();
 
 
                     if (!modal.loaded) {
 
+                        /*modal.find("[name='Template']").on("change", function () {
+                        var type = $(this).find("option:selected").data("type");
+                        //console.log("change" + type);
+                        showListingTemplateSectionByType(type);
+                        });*/
                         modal.find("[name='Template']").on("change", function () {
-                            var type = $(this).find("option:selected").data("type");
-                            //console.log("change" + type);
-                            showListingTemplateSectionByType(type);
+                            var sections = $(this).find("option:selected").data("sections");
+                            showListingTemplateSections(sections);
                         });
                         modal.on("click", ".btn-add-listing", function () {
                             lookupListings($("#mls").val());

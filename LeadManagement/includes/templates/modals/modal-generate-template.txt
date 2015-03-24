@@ -10,9 +10,9 @@
                     <div>
                         <label>Templates:</label>
                         <select class="uniform" name="Template">
-                            <option value=""> -- Select Templates -- </option>        	
+                            <option value="" data-sections=""> -- Select Templates -- </option>        	
                             {{#templates}}
-                            <option value="{{IdEmailTemplate}}" data-type="{{IdEmailTemplateType}}">{{Name}}</option>
+                            <option value="{{IdEmailTemplate}}" data-sections="{{ListingSectionList}}">{{Name}}</option>
                             {{/templates}}
                         </select>
                     </div>
@@ -39,7 +39,7 @@
                         <div class="row section-listings">
                             {{#sections}}
                             <div class="col-lg-6" data-section="{{Value}}">
-                                <label>{{Key}}:</label>
+                                <label>{{Key}}</label>
                                 <div class="tagsinput ui-sortable"></div>
                             </div>
 							{{/sections}}
