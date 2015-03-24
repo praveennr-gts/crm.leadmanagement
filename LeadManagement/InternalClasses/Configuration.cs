@@ -32,7 +32,8 @@ namespace Gabriels.CRM.LeadManagement
                     enableSingleAccount = false,
                     enablePocketListing = false,
                     enableReporting = true,
-                    enableDeal = true
+                    enableDeal = true,
+                    enablePropertyWebsite = false
                 };
         #endregion
 

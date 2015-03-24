@@ -78,7 +78,8 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/showing-mana
                      if (api.getViewCache("listingType") == ListingTypeEnum.POCKET) {
                          showingPermissions = PermissionsEnum.NONE;
                      }
-                     var listinghtml = UIManager.getTemplate({ path: "misc/", template: "listing", data: $.extend({}, listingResult) });
+                     console.log(config.enablePropertyWebsite);
+                     var listinghtml = UIManager.getTemplate({ path: "misc/", template: "listing", data: $.extend({}, { enablePropertyWebsite: config.enablePropertyWebsite }, listingResult) });
 
                      $("#dataListing").html(listinghtml);
                      var file = new protectedUpload({ IdSource: api.getViewCache("idListing"), IdFileType: FileTypeEnum.LISTING, "displayFilesEle": $("#dataListing").find("#Docs") });
@@ -148,7 +149,71 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/showing-mana
              "click #btn_editInstruct": "editInstruct",
              "click #btn_addDeal": "addDeal",
              "click #btn_printShowing": "printShowings",
-             "click #btn_generateBrochure": "generateBrochure"
+             "click #btn_generateBrochure": "generateBrochure",
+             "click #btn_propertyWebsite": "getPropertyWebsite"
+         },
+         getPropertyWebsite: function () {
+             var modal = {};
+             var idListing = api.getViewCache("idListing");
+             var dispAddress = api.getViewCache("addressDisplay");
+
+             var showSiteStatusSection = function (siteData) {
+                 modal.find(".website-status").each(function () {
+                     $(this).hide();
+                 });
+                 var processStatus = siteData.ProcessStatus;
+                 modal.find(".btn-create").hide();
+                 switch (processStatus) {
+                     case -10:
+                         {
+                             modal.find("div[data-status='NO_SITE']").show();
+                             modal.find(".btn-create").show();
+                             break;
+                         }
+                     case -1:
+                         {
+                             modal.find("div[data-status='ERROR']").show();
+                             break;
+                         }
+                     case 0:
+                     case 2:
+                         {
+                             modal.find("div[data-status='IN_PROGRESS']").show();
+                             break;
+                         }
+                     case 1:
+                         {
+                             var websiteUrl = modal.find("a[name='WebsiteUrl']").first();
+                             websiteUrl.attr("href", "http://" + siteData.WebsiteUrl);
+                             websiteUrl.text(siteData.WebsiteUrl);
+                             modal.find("[name='Username']").text(siteData.Username);
+                             modal.find("[name='Password']").text(siteData.Password);
+
+                             modal.find("div[data-status='SITE']").show();
+                             break;
+                         }
+                 }
+             };
+
+             api.getPropertyWebsite({ idlisting: idListing }, function (response) {
+                 if (response.Status) {
+                     var siteData = response.Data.propertyWebsite;
+                     modal = UIManager.loadModal(
+                         "modal-property-website",
+                         $.extend({}, { title: "Property Website", IdListing: idListing, DisplayAddress: dispAddress }, siteData),
+                         {},
+                         function (formData, modalComplete) {
+                             showSiteStatusSection({ ProcessStatus: 0 });
+                             api.createPropertyWebsite({ idlisting: idListing }, function (data) {
+                                 if (data.Status) {
+                                     showSiteStatusSection(data.Data.propertyWebsite);
+                                 }
+                             });
+                         });
+                     showSiteStatusSection(siteData);
+                     modal.modal("show");
+                 }
+             });
          },
 
          processShowing: function () {

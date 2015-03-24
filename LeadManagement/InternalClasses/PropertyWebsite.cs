@@ -1,0 +1,48 @@
+﻿using System;
+using System.Data;
+
+namespace Gabriels.CRM.LeadManagement
+{
+    public class PropertyWebsite
+    {
+
+        public int IdPropertyWebsite { get; set; }
+        public int ProcessStatus { get; set; }
+        public String WebsiteUrl { get; set; }
+        public string Username { get; set; }
+        public string Password { get; set; }
+        public string ResponseLog { get; set; }
+
+        
+
+        public PropertyWebsite(DataRow Record)
+        {
+            IdPropertyWebsite = (Record.Table.Columns.Contains("IdPropertyWebsite")) ? Convert.ToInt32(Record["IdPropertyWebsite"]) : -1;
+            ProcessStatus = (Record.Table.Columns.Contains("ProcessStatus")) ? Convert.ToInt32(Record["ProcessStatus"]) : -1;
+            WebsiteUrl = (Record.Table.Columns.Contains("WebsiteUrl")) ? Convert.ToString(Record["WebsiteUrl"]) : "";
+            Username = (Record.Table.Columns.Contains("Username")) ? Convert.ToString(Record["Username"]) : "";
+            Password = (Record.Table.Columns.Contains("Password")) ? Convert.ToString(Record["Password"]) : "";
+            ResponseLog = (Record.Table.Columns.Contains("ResponseLog")) ? Convert.ToString(Record["ResponseLog"]) : "";
+        }
+        public PropertyWebsite(int Status, int IdWebsite = -1, string Url = null, string User = null, string Pwd = null, string Log = null)
+        {
+            ProcessStatus = Status;
+            IdPropertyWebsite = IdWebsite;
+            WebsiteUrl = Url;
+            Username = User;
+            Password = Pwd;
+            ResponseLog = Log;
+        }
+    }
+
+    public class GenerateWebsiteStatusResponse
+    {
+        public bool Status { get; set; }
+        public string Message { get; set; }
+        public string TimeStamp { get; set; }
+        public String WebsiteUrl { get; set; }
+        public string Username { get; set; }
+        public string Password { get; set; }
+
+    }
+}

@@ -169,7 +169,11 @@
         GetListingByMLSId,
         GetEmailTemplateGroups,
         MoveEmailTemplateGroup,
-        GetAgentContactInfo
+        GetAgentContactInfo,
+        GetPropertyWebsite,
+        GeneratePropertyWebsite,
+        CreatePropertyWebsite,
+        UpdatePropertyWebsite
     }
 
     

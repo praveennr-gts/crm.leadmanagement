@@ -587,6 +587,7 @@
     <Content Include="Includes\templates\modals\modal-lead.txt" />
     <Content Include="Includes\templates\modals\modal-portfolio-users.txt" />
     <Content Include="Includes\templates\modals\modal-profile.txt" />
+    <Content Include="Includes\templates\modals\modal-property-website.txt" />
     <Content Include="Includes\templates\modals\modal-reassign.txt" />
     <Content Include="Includes\templates\modals\modal-save-campaign.txt" />
     <Content Include="Includes\templates\modals\modal-showing-instruct.txt" />
@@ -730,6 +731,7 @@
     <Compile Include="InternalClasses\MassEmail.cs" />
     <Compile Include="InternalClasses\MyPortfolioUser.cs" />
     <Compile Include="InternalClasses\NotificationController.cs" />
+    <Compile Include="InternalClasses\PropertyWebsite.cs" />
     <Compile Include="InternalClasses\ReportController.cs" />
     <Compile Include="InternalClasses\ReportData.cs" />
     <Compile Include="InternalClasses\Team.cs" />

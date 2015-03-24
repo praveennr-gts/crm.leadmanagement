@@ -724,8 +724,98 @@ namespace Gabriels.CRM.LeadManagement
             return false;
         }
         #endregion
+        #region Property Website Methods
 
-      
+        public static int CreatePropertyWebsite(string IdListing)
+        {
+            SqlParameter[] parameters = new SqlParameter[]
+                                            {
+                                                new SqlParameter("@IdListing", IdListing )
+                                            };
+
+            try
+            {
+                DataSet propertyWebsiteData = DbHelperSQL.RunProcedure("usp_Listing_CreatePropertyWebsite", parameters, "propertyWebsiteData");
+                if (propertyWebsiteData != null)
+                {
+                    DataRow row = propertyWebsiteData.Tables[0].Rows[0];
+                    return Convert.ToInt32(row["IdPropertyWebsite"]);
+                }
+
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("CRM GetPropertyWebsite IdListing[ {0} ] Error ", IdListing), ex));
+
+            }
+           
+            return -1;
+            
+        }
+        public static bool UpdatePropertyWebsite(int IdPropertyWebsite, int ProcessStatus, string ResponseLog = null, string WebsiteUrl = null, string UserName = null, string Password = null)
+        {
+            SqlParameter[] parameters = new SqlParameter[]
+                                            {
+                                                new SqlParameter("@IdPropertyWebsite", IdPropertyWebsite),
+                                                new SqlParameter("@ProcessStatus", ProcessStatus),
+                                                new SqlParameter("@ResponseLog", ResponseLog),
+                                                new SqlParameter("@WebsiteUrl", WebsiteUrl),
+                                                new SqlParameter("@UserName", UserName),
+                                                new SqlParameter("@Password", Password)
+                                            };
+
+
+            try
+            {
+                int rowsAffected = 0;
+                DbHelperSQL.RunProcedure("usp_Listing_UpdatePropertyWebsite", parameters, out rowsAffected);
+                return (rowsAffected > 0);
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("CRM Update Property Website id[ {0} ] [{1}] Error ", IdPropertyWebsite, ResponseLog), ex));
+
+            }
+            return false;
+            
+        }
+        
+        public static PropertyWebsite GetPropertyWebsite(string IdListing)
+        {
+            SqlParameter[] parameters = new SqlParameter[]
+                                            {
+                                                new SqlParameter("@IdListing", IdListing )
+                                            };
+
+            PropertyWebsite pw = new PropertyWebsite(-1);
+
+            try
+            {
+                DataSet propertyWebsiteData = DbHelperSQL.RunProcedure("usp_Listing_GetPropertyWebsite", parameters, "propertyWebsiteData");
+                if (propertyWebsiteData != null)
+                {
+                    
+                    if(propertyWebsiteData.Tables[0].Rows.Count > 0)
+                    {
+                        DataRow row = propertyWebsiteData.Tables[0].Rows[0];
+                        pw = new PropertyWebsite(row);
+                    }
+                    else
+                    {
+                        pw = new PropertyWebsite(-10);
+                    }                    
+                }
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("CRM GetPropertyWebsite IdListing[ {0} ] Error ", IdListing), ex));
+
+            }
+            return pw;
+        }
+        #endregion
+
+
     }
 
 

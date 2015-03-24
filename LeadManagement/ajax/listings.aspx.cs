@@ -1,7 +1,10 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Data;
+using System.IO;
 using System.Linq;
 using System.Net;
+using Gabriels.CRM.LeadCore.Exceptions;
 using Gabriels.CRM.LeadManagement;
 
 namespace LeadManagement.Includes.ajax
@@ -125,7 +128,7 @@ namespace LeadManagement.Includes.ajax
                         break;
                     }
                 #endregion
-                #region Detail
+                #region GetListingByMLSId
                 case PageAction.GetListingByMLSId:
                     {
                         if (!String.IsNullOrEmpty(ActionParameters.GetString("idmls")))
@@ -191,7 +194,74 @@ namespace LeadManagement.Includes.ajax
                     
 
                     #endregion
-               }
+                #region Property Website Logic
+                case PageAction.GetPropertyWebsite:
+                    {
+                        if (!String.IsNullOrEmpty(ActionParameters.GetString("idlisting")))
+                        {
+                            PropertyWebsite propertWebsite = curLoginUser.GetPropertyWebsite(ActionParameters.GetString("idlisting"));
+                            
+                            returnValue =
+                            LeadManagementHelper.Serialize(new ProcessActionResult { Data = new { propertyWebsite = propertWebsite }, Message = "", Status = (propertWebsite.ProcessStatus != -1) });
+                        }
+                        
+                        break;
+                    }
+                case PageAction.CreatePropertyWebsite:
+                    {
+                        string idListing = ActionParameters.GetString("idlisting");
+                        if (!String.IsNullOrEmpty(idListing))
+                        {
+                            int idPropertyWebsite =  curLoginUser.CreatePropertyWebsite(idListing);
+                            //IdPropertyWebsite
+
+                            if (idPropertyWebsite > 0)
+                            {
+                                //create webrequest http://172.20.5.50:13000/GeneratePropertyWebsite?IdListing=[IdListing]
+                                HttpWebRequest httpWReq = (HttpWebRequest)WebRequest.Create("http://172.20.5.50:13000/GeneratePropertyWebsite?IdListing=" + idListing);
+                                httpWReq.Method = "GET";
+                                try
+                                {
+
+                                    HttpWebResponse response = (HttpWebResponse)httpWReq.GetResponse();
+                                    Stream streamTxt = response.GetResponseStream();
+
+                                    if (streamTxt != null)
+                                    {
+                                        string responseString = new StreamReader(streamTxt).ReadToEnd();
+                                        GenerateWebsiteStatusResponse obj = (GenerateWebsiteStatusResponse)LeadManagementHelper.Deserialize(responseString, typeof(GenerateWebsiteStatusResponse));
+                                        if (!obj.Equals(default(GenerateWebsiteStatusResponse)))
+                                        {
+                                            bool dbStatus = curLoginUser.UpdatePropertyWebsite(idPropertyWebsite, obj.Status ? 1 : -1, responseString,obj.WebsiteUrl,obj.Username, obj.Password );
+                                            returnValue = LeadManagementHelper.Serialize(obj.Status ? new ProcessActionResult { Data = new { propertyWebsite = curLoginUser.GetPropertyWebsite(idListing) }, Message = "", Status = true } :
+                                                new ProcessActionResult { Data = new { propertyWebsite = new PropertyWebsite(-1) }, Message = obj.Message + "[" + obj.TimeStamp + "]", Status = false });
+                                        }
+                                    }
+                                    
+                                }
+                                catch (Exception ex)
+                                {
+                                    ExceptionLogger.LogException(new CRMException(String.Format("CRM GetHTTPResponse to generate PropertyWebsite  IdListing[ {0} ] Error ", idListing), ex));
+                                    returnValue =
+                                    LeadManagementHelper.Serialize(new ProcessActionResult { Data = new { propertyWebsite = new PropertyWebsite(-1) }, Message = "Service Error Setting Up Website", Status = false });
+                                }
+
+                            }
+                            else
+                            {
+                                returnValue =
+                                   LeadManagementHelper.Serialize(new ProcessActionResult { Data = new { propertyWebsite = new PropertyWebsite(-1) }, Message = "Service Error Setting Up Website", Status = false });
+                            }
+                        }
+                        else
+                        returnValue =
+                                   LeadManagementHelper.Serialize(new ProcessActionResult { Data = new { propertyWebsite = new PropertyWebsite(-1) }, Message = "IdListing is expected", Status = false });
+                   
+                        break;
+                    }
+                
+                #endregion
+            }
             if (!Response.IsClientConnected) return;
             //Thread.Sleep((int)TimeSpan.FromSeconds(5).TotalMilliseconds);
             returnValue = returnValue.Trim();

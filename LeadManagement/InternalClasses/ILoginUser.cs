@@ -112,6 +112,12 @@ namespace Gabriels.CRM.LeadManagement
         List<WidgetConfig> GetWidgetsConfigurations();
         List<KeyValuePair<string, int>> GetWidgetData(ActionParams Parameters);
         List<KeyValuePair<string, int>> GetCustomerDocumentTypes();
+
+        PropertyWebsite GetPropertyWebsite(string IdListing);
+        int CreatePropertyWebsite(string IdListing);
+
+        bool UpdatePropertyWebsite(int IdPropertyWebsite, int ProcessStatus, string ResponseLog = null,
+                                   string WebsiteUrl = null, string Username = null, string Password = null);
     }
 
     

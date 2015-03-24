@@ -532,6 +532,21 @@ namespace Gabriels.CRM.LeadManagement
             return types;
         }
 
+        public PropertyWebsite GetPropertyWebsite(string IdListing)
+        {
+            return ListingController.GetPropertyWebsite(IdListing);
+        }
+
+        public int CreatePropertyWebsite(string IdListing)
+        {
+            return ListingController.CreatePropertyWebsite(IdListing);
+        }
+
+        public bool UpdatePropertyWebsite(int IdPropertyWebsite, int ProcessStatus, string ResponseLog = null, string WebsiteUrl = null, string UserName = null, string Password = null)
+        {
+            return ListingController.UpdatePropertyWebsite(IdPropertyWebsite, ProcessStatus, ResponseLog, WebsiteUrl, UserName, Password);
+        }
+
         public List<MassEmailCampaign> GetMassEmails()
         {
             return CampaignController.GetMassEmailCampaign(IdAccountGroup, IdAccount, this.UserType == UserType.Broker? null : this.IdUser);
@@ -792,7 +807,7 @@ namespace Gabriels.CRM.LeadManagement
                 switch (Action)
                 {
 
-                        #region Case AddPocketListing
+                    #region Case AddPocketListing
 
                     case PageAction.AddPocketListing:
                         int idListing = ListingController.AddPocketListing(Parameters.GetString("listinginfo"),

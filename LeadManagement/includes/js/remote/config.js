@@ -6,7 +6,8 @@
         'allowChildContactsPerAccount': false,
         'enableGTS': false,
         'enableDripMarketing' : false,
-        'enableSingleAccount' : false
+        'enableSingleAccount' : false,
+        'enablePropertyWebsite':false
     };
     return config;
 });
