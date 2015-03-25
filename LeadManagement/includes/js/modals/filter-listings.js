@@ -42,8 +42,9 @@
                         //console.log(formData);
                         modalComplete(formData, false);
                         //reset filter values if key is not present in the formdata...
+
                         for (var key in selectedFilters) {
-                            if (!formData[key]) {
+                            if (!formData[key] && !(key == "pricemin" || key == "pricemax")) {
                                 selectedFilters[key] = wizardDefaults[key];
                             }
                         }
@@ -224,7 +225,7 @@
             modal.modal("show");
 
 
-            
+
 
         };
 
