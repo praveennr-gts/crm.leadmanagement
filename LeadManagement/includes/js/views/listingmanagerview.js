@@ -239,7 +239,7 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
                 }
                 $(".section-listings > div").hide();
                 $("#listingSection > option").hide();
-                
+
                 $.each(listingTemplateSections, function (i, templateSection) {
 
                     var section = templateSection.Value;
@@ -248,7 +248,7 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
                         $("#listingSection option[value='" + section + "']").show();
                         $.uniform.update();
                     }
-                    
+
                 });
                 console.log(selectedTemplateSections);
                 $("#listingSection").val(selectedTemplateSections[0].Value);
@@ -382,6 +382,7 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
                         showListingTemplateSectionByType(type);
                         });*/
                         modal.find("[name='Template']").on("change", function () {
+                            $("#Template").validationEngine('hide');
                             var sections = $(this).find("option:selected").data("sections");
                             showListingTemplateSections(sections);
                         });
@@ -401,11 +402,16 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
                         });
 
                         modal.on("click", ".btn-preview", function () {
-                            var form = modal.find("form:first");
+                            var form = modal.find("form:first").serializeObject();
+                            if (form["Template"] == "") {
+                                $("#Template").validationEngine('showPrompt', 'Please select template.', 'load');
+                                return false;
+                            }
+
                             var previewWindow = window.open('', 'Previwer', "width=800, height=900, scrollbars=yes");
                             api.getUtilityServiceContext({}, function (result) {
                                 var url = result.ServiceUrl + '/previewGeneratedTemplate';
-                                var data = $.extend({}, getids(), { token: result.Token }, form.serializeObject());
+                                var data = $.extend({}, getids(), { token: result.Token }, form);
                                 $.ajax({
                                     url: url,
                                     type: "POST",
@@ -416,6 +422,8 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
                                 });
 
                             });
+
+
                         });
 
                         //                        modal.on("click", ".btn-preview", function () {

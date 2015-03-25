@@ -8,8 +8,8 @@
             <div class="modal-body">
                 <form class="form-horizontal fill-up separate-sections">
                     <div>
-                        <label>Templates:</label>
-                        <select class="uniform" name="Template">
+                        <label id="Template" data-prompt-position="topLeft">Templates:</label>
+                        <select class="uniform" name="Template"  >
                             <option value="" data-sections=""> -- Select Templates -- </option>        	
                             {{#templates}}
                             <option value="{{IdEmailTemplate}}" data-sections="{{ListingSectionList}}">{{Name}}</option>

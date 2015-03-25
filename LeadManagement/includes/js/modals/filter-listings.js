@@ -20,15 +20,11 @@
             }, defaults);
 
         var selectedFilters = {};
-        var selectedLocations = []; //temp array that holds the multi-locations array
         var name = "modal-filter-listings";
 
         this.remove = function (filterkey, callback) {
             delete selectedFilters[filterkey];
-            if (filterkey == "location") {
-                selectedLocations = [];
-            }
-            selectedFilters.location = JSON.stringify(selectedLocations);
+            selectedFilters.location = JSON.stringify((filterkey == "location") ? [] : selectedFilters.location);
             callback(selectedFilters);
         };
 
@@ -41,15 +37,7 @@
                     function (formData, modalComplete) {
                         //console.log(formData);
                         modalComplete(formData, false);
-                        //reset filter values if key is not present in the formdata...
-
-                        for (var key in selectedFilters) {
-                            if (!formData[key] && !(key == "pricemin" || key == "pricemax")) {
-                                selectedFilters[key] = wizardDefaults[key];
-                            }
-                        }
-                        selectedFilters = $.extend({}, wizardDefaults, selectedFilters, formData);
-                        selectedFilters.location = JSON.stringify(selectedLocations);
+                        selectedFilters = getSelectedFilters(formData);
                         callback(selectedFilters);
                     });
                 modal.modal("show");
@@ -57,8 +45,8 @@
                 $('.autocomplete-location').val(null);
                 $("#multilocation").html("");
 
-                $.each(selectedLocations, function (ind, loc) {
-                    $("#multilocation").append(locationEle(loc.split("|")[0], loc.split("|")[1]));
+                $.each(selectedFilters.location, function (ind, loc) {
+                    $("#multilocation").append(locationEle(loc, loc.split("|")[1]));
                 });
 
                 var pricemin = selectedFilters["pricemin"];
@@ -114,8 +102,7 @@
                 wizardDefaults,
                 function (formData, modalComplete) {
                     modalComplete(formData, false);
-                    $.extend(selectedFilters, formData);
-                    selectedFilters.location = JSON.stringify(selectedLocations);
+                    selectedFilters = getSelectedFilters(formData);
                     callback(selectedFilters);
                 }, true);
 
@@ -123,13 +110,6 @@
             if (!modal.loaded) {
                 modal.on("click", ".remove", function (e) {
                     var ele = $(e.currentTarget).parent();
-                    //console.log(ele);
-                    var loc = ele.data("id");
-                    //console.log(loc);
-                    selectedLocations = $.grep(selectedLocations, function (ele, ind) {
-                        return ele.split("|")[0] != loc;
-                    });
-                    //console.log(selectedLocations);
                     ele.remove();
                 });
             }
@@ -148,27 +128,22 @@
                 });
             };
 
-
-
             $('.autocomplete-location').val(null);
             $("#multilocation").html("");
             //console.log(typeof wizardDefaults["location"]);
 
             //this is to make sure that old (single location) filter will open - multilocation saves the filter as array
             //single saved it as flat string value
-            if (typeof wizardDefaults["location"] == "string" && wizardDefaults["location"] != "") {
-                selectedLocations.push(wizardDefaults["location"]);
+
+            var locations = wizardDefaults["location"] || [];
+            if (typeof locations == "string" && locations != "") {
+                //single location
+                $("#multilocation").append(locationEle(locations, locations.split("|")[1]));
             } else {
-                selectedLocations = wizardDefaults["location"] ? wizardDefaults["location"] : [];
+                $.each(locations, function (ind, loc) {
+                    $("#multilocation").append(locationEle(loc, loc.split("|")[1]));
+                });
             }
-
-
-            $.each(selectedLocations, function (ind, loc) {
-                //console.log(loc.split("|")[0]);
-                //console.log(loc.split("|")[1]);
-                $("#multilocation").append(locationEle(loc.split("|")[0], loc.split("|")[1]));
-            });
-
 
             $(".autocomplete-location").one("keydown", function () {
 
@@ -176,12 +151,9 @@
                     source: ajaxSource,
                     minLength: 3,
                     select: function (e, ui) {
-
-                        selectedLocations.push(ui.item.id);
                         $("#multilocation").append(locationEle(ui.item.id, ui.item.value));
                         $(this).val(null);
                         return false;
-
                     },
                     appendTo: "#suggestBox"
                 });
@@ -198,9 +170,6 @@
             var min = $.inArray(defaultPriceMin, priceLookup);
             var max = $.inArray(defaultPriceMax, priceLookup);
 
-            selectedFilters.pricemin = wizardDefaults["pricemin"];
-            selectedFilters.pricemax = wizardDefaults["pricemax"];
-
             $(".ranged-slider-ui.normal").slider({
                 range: true,
                 min: 0,
@@ -209,28 +178,16 @@
                 values: [min, max],
                 slide: function (event, ui) {
                     updateSliderLabel(ui.values[0], ui.values[1]);
-                },
-                stop: function (event, ui) {
-                    selectedFilters.pricemin = priceLookup[ui.values[0]] + "|" + nFormatter(priceLookup[ui.values[0]]);
-                    selectedFilters.pricemax = priceLookup[ui.values[1]] + "|" + nFormatter(priceLookup[ui.values[1]]);
                 }
             });
 
             updateSliderLabel(min, max);
-
-            //            $(".btn-group").each(function () {
-            //                $(this).children(":first").button("toggle");
-            //            });
-
             modal.modal("show");
-
-
-
-
         };
 
         function updateSliderLabel(min, max) {
-            $(".ranged-slider-label").html(nFormatter(priceLookup[min]) + "-" + nFormatter(priceLookup[max]));
+            var sliderLabel = $(".ranged-slider-label");
+            sliderLabel.html(nFormatter(priceLookup[min]) + "-" + nFormatter(priceLookup[max]));
         };
 
         function locationEle(id, displayValue) {
@@ -238,14 +195,37 @@
             remove.addClass("remove");
             remove.html("<span><i class='icon-remove-sign'></i></span>");
 
-            var ele = $("<span/>").data("id", id);
-            ele.addClass("tag location"); //YAN?
+            var ele = $("<span/>");
+            ele.data("id", id);
+            ele.addClass("tag location");
             ele.html(displayValue);
             ele.append(remove);
 
             return ele;
 
         };
+
+        function getSelectedFilters(formData) {
+            //locations
+            var locations = [];
+            $.each($("#multilocation .location"), function (ind, ele) {
+                locations.push($(ele).data("id"));
+            });
+            //pricemin, pricemax
+
+            var priceRangeArr = $(".ranged-slider-ui.normal").slider("values");
+            var pricemin = priceLookup[priceRangeArr[0]];
+            pricemin = pricemin + "|" + nFormatter(pricemin);
+            var pricemax = priceLookup[priceRangeArr[1]];
+            pricemax = pricemax + "|" + nFormatter(pricemax);
+
+            //take care of form controls that are not on the form (select dropdowns removed last option)
+            var sel = $.extend({}, wizardDefaults, { pricemin: pricemin, pricemax: pricemax, location: JSON.stringify(locations) }, formData);
+
+            return sel;
+        };
+
+
 
     };
 });

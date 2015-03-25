@@ -544,7 +544,7 @@ namespace Gabriels.CRM.LeadCore.Utilities
             int ind = 0;
             if (PriceMax != 999000000 || PriceMin != 0)
             {
-                if (PriceMax > PriceMin) //valid filter values
+                if (PriceMax >= PriceMin) //valid filter values
                 {
 
                     eneQuery.NavRangeFilters.Add(ind,

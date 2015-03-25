@@ -487,6 +487,7 @@
     <Content Include="Includes\js\modals\chartwidget-manager.js" />
     <Content Include="Includes\js\modals\contact-manager.js" />
     <Content Include="Includes\js\modals\deal-manager.js" />
+    <Content Include="Includes\js\modals\filter-listings-original.js" />
     <Content Include="Includes\js\modals\generate-brochure.js" />
     <Content Include="Includes\js\modals\showing-manager.js" />
     <Content Include="Includes\js\modals\drip-email-new.js" />
