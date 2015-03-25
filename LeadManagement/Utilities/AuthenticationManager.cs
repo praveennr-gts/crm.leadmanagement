@@ -171,7 +171,7 @@ namespace Gabriels.CRM.LeadManagement
 
             
             //IF ALREADY REGISTERED
-            if (!GetUserCountByEmail(email))
+            if (GetUserCountByEmail(email))
                 return new KeyValuePair<bool, string>(false, "User has been already registered.");
 
             int idAccount = 0;
@@ -315,12 +315,8 @@ namespace Gabriels.CRM.LeadManagement
 
             try
             {
-                DataSet emailCount = DbHelperSQL.RunProcedure("usp_Utility_GetAppUserCountByEmail", parameters, "count");
-                if (emailCount != null && emailCount.Tables[0] != null && emailCount.Tables[0].Rows.Count > 0)
-                {
-                    return Convert.ToInt32(emailCount.Tables[0].Rows[0]["Result"]) > 0;
-                }
-
+                DataSet ds = DbHelperSQL.RunProcedure("usp_Utility_GetAppUserCountByEmail", parameters, "Count");
+                return Convert.ToInt32(ds.Tables[0].Rows[0]["Result"]) > 0;
             }
             catch (Exception ex)
             {

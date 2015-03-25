@@ -78,7 +78,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/showing-mana
                      if (api.getViewCache("listingType") == ListingTypeEnum.POCKET) {
                          showingPermissions = PermissionsEnum.NONE;
                      }
-                     console.log(config.enablePropertyWebsite);
+
                      var listinghtml = UIManager.getTemplate({ path: "misc/", template: "listing", data: $.extend({}, { enablePropertyWebsite: config.enablePropertyWebsite }, listingResult) });
 
                      $("#dataListing").html(listinghtml);

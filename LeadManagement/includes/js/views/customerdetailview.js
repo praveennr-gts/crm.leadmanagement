@@ -480,13 +480,12 @@
                                     try {
                                         ele.ExtraInfo = JSON.parse(ele.ExtraInfo);
                                         for (var i = 0; i < ele.ExtraInfo.length; i++) {
-
-                                            if (ele.ExtraInfo[i].othername.toLowerCase() == "title") {
-                                                ele.Title = ele.ExtraInfo[i].othervalue;
-                                            }
+                                            if ((ele.ExtraInfo[i].control == "other") && (ele.ExtraInfo[i].othername.toLowerCase() == "title"))
+                                                    ele.Title = ele.ExtraInfo[i].othervalue;
                                         }
                                     } catch (err) {
-
+                                        console.log("ExtraInfo Parse Error.");
+                                        console.log(err);
                                     }
                                 }
                                 if (ele.Tag) {
