@@ -3,10 +3,9 @@
         el: "#mainContentView",
 
         initialize: function (options) {
+            api.setViewCache("selectedTemplates", []);
             this.render(options);
             api.setViewCache("upload", new publicUpload({ IdFileType: FileTypeEnum.MEDIA }));
-
-
         },
 
         render: function (options) {
@@ -21,17 +20,20 @@
         events: {
             "click #toolBar #btnAdd": "addTemplate",
             "click .btn-edit-template": "editTemplate",
+            "click #groupAdd": "processTemplateGroup",
+            "change .icheck": "inputCheck",
+            "click .js-move-to": "moveGroup",
             "click .btn-clone-template": "cloneTemplate",
             //"click .btn-template-detail, .btn-edit-template": "navigateToDetail",
             "click .btn-template-detail": "navigateToDetail",
             "click #btn_drip": "dripEmailWizard",
             "keyup .search-temp": "searchTemplate",
-            "change .filter-temp": "searchTemplate",
             "click #btn_associate": "setAssociation"
         },
 
         getTemplates: function () {
             var el = this.$el;
+            var initGroups = $.proxy(this.initGroups, this);
             api.getTemplates({}, function (response) {
                 if (response.Status) {
                     var result = response.Data.templates;
@@ -62,25 +64,18 @@
                             }
                         }
                     }));
-
-                    //TODO: add event handler for groups drop down 
-                    var moveGroup = $.proxy(this.moveGroup, this);
-
-                    //                    $("#moveGroup").on("click.moveGroup", 'li', function () {
-                    //                        //TODO: get selected group dropdown value and pass to moveGroup
-                    //                        moveGroup(idSelectedGroup);
-                    //                    });
-                    $(".uniform").uniform();
+                    initGroups();
                 }
-
             });
         },
+
         renderBrowser: function (options) {
             this.getTemplates();
+            var initGroups = $.proxy(this.initGroups, this);
             api.getEmailTemplateGroups({}, function (response) {
                 if (response.Status) {
                     api.setViewCache("templateGroups", response.Data.templateGroups);
-                    console.log(api.getViewCache("templateGroups"));
+                    initGroups();
                     var modal = UIManager.loadModal('modal-template', { templateGroups: api.getViewCache("templateGroups") });
                     if (!modal.loaded) {
                         modal.find(".uniform").uniform();
@@ -88,28 +83,30 @@
                 }
 
             });
-
             UIManager.formatView(this);
-
-
-
             $("body").on("refresh.publicUpload", function (e) {
                 api.getViewCache("upload").getFiles();
             });
 
         },
-        moveGroup: function (idEmailTemplateGroup) {
-            //TODO: get selected templates to move - selTemplates
-            var testData = [242, 292, 255];
-            var params = $.extend({ "IdEmailTemplates": testData.join(",") }, { "IdEmailTemplateGroup": idEmailTemplateGroup });
+
+        moveGroup: function (e) {
+            var idEmailTemplateGroup = $(e.currentTarget).data("status");
+            var data = api.getViewCache("selectedTemplates"); // ex [242, 292, 255]
+            var params = $.extend({ "IdEmailTemplates": data.join(",") }, { "IdEmailTemplateGroup": idEmailTemplateGroup });
+            var updateCount = $.proxy(this.updateCount, this);
+            var getTemplates = $.proxy(this.getTemplates, this);
 
             api.moveEmailTemplateGroup(params, function (result) {
                 console.log(result.Status);
                 if (result.Status) {
-                    //TODO: reload  templates...
+                    api.setViewCache("selectedTemplates", []);
+                    updateCount();
+                    getTemplates();
                 }
             });
         },
+
         dripEmailWizard: function () {
 
             if (!this.wizardDripEmail) {
@@ -156,8 +153,6 @@
             modal.find('.icheck').prop('checked', (api.getUserType() == "Broker"));
             modal.find('.icheck').iCheck('update');
             modal.modal("show");
-
-
         },
 
         editTemplate: function (e) {
@@ -187,8 +182,6 @@
                 modal.find('.icheck').iCheck('update');
                 $.uniform.update();
                 modal.modal("show");
-            
-
         },
 
         cloneTemplate: function (e) {
@@ -245,22 +238,31 @@
 
         searchTemplate: function () {
             var Name = $(".search-temp").val().toLowerCase();
-            var IsShared = $(".filter-temp").val();
+            var IsShared = $(".js-filter-shared").find(".icon-check").attr("value");
+            var GroupNumber = $(".js-filter-group").find(".icon-check").parent().data("status");
             //console.log(Name + "," + IsShared);
 
             api.getViewCache("tempatesLookup").forEach(function (ele, ind) {
                 var name = ele.Name.toLowerCase();
                 var isShared = (ele.IsShared == "Y") ? "Y" : "N";
                 var id = ele.IdEmailTemplate;
+                var element = $("#myTemplates").find(".template[data-id=" + id + "]").parent();
 
-                if (name.indexOf(Name) !== -1 && (isShared == IsShared || IsShared == "")) {
-                    $("#myTemplates").find(".template[data-id=" + id + "]").parent().css("display", "inline-block");
-                } else {
-                    $("#myTemplates").find(".template[data-id=" + id + "]").parent().css("display", "none");
-                }
+                // filter by share status
+                (name.indexOf(Name) !== -1 && (isShared == IsShared || IsShared == "")) ?
+                    element.attr("shared-visible", true) : 
+                    element.attr("shared-visible", false);
 
+                // filter by group
+                (GroupNumber != undefined) ? 
+                    ((ele.IdEmailTemplateGroup == GroupNumber) ? 
+                        element.attr("group-visible", true) : 
+                        element.attr("group-visible", false)) : 
+                    ( element.attr("group-visible", true));
+
+                // show no results message
+                $(".js-template-thumb:visible").length === 0 ? $(".js-no-result").show() : $(".js-no-result").hide();
             });
-
         },
 
         setAssociation: function () {
@@ -291,6 +293,95 @@
                 }
 
             });
+        },
+
+        inputCheck: function(e){
+            var eleCheck = e.currentTarget;
+            var id = $(eleCheck).data("id");
+
+            if (eleCheck.checked) {
+                api.getViewCache("selectedTemplates").push(id);
+            }
+            else {
+                api.setViewCache("selectedTemplates", $.grep(api.getViewCache("selectedTemplates"), function (value) {
+                    return value != id;
+                }));
+
+            }
+            this.updateCount();
+        },
+
+        updateCount: function () {
+            var element = $(".js-filter-move");
+            if (api.getViewCache("selectedTemplates").length > 0) {
+                element.find(".disabled").removeClass("disabled");
+            } else {
+                element.children("label").addClass("disabled");
+                element.find(".dropdown-toggle").addClass("disabled");
+            }
+        },
+
+        initGroups: function(){
+            var searchTemplate = $.proxy(this.searchTemplate, this);
+            var data = api.getViewCache("templateGroups"),
+                groupItems ='',
+                moveToItems = '';
+
+            if (data !== undefined){
+                $(".js-remove-groups").empty();
+
+                $.each(data, function (ind, ele) {
+                    groupItems += '<li><a data-statusdisplay= "' + ele.Key + '" data-status="' + ele.Value + '"><i class="icon-check-empty"></i>' + ele.Key + '</a></li>';
+                    moveToItems += '<li><a class="js-move-to" data-status="'+ ele.Value +'">' + ele.Key + '</a></li>';
+                });
+
+                groupItems += '<li class="divider"></li><li><a data-status=""><i class="icon-check"></i>All</a></li>';
+
+                //adding list items for "Group"
+                $(".js-templates-group").append(groupItems);
+
+                //adding list items for "Move to"
+                $(".js-templates-move").append(moveToItems);
+
+                //TODO:rdumitrescu see if both events functions can be written as one function
+                //select template group
+                $(".js-filter-group").on('click.filterGroup', 'li', function () {
+                    var contactGroups = $(".js-filter-group");
+                    var title = $.trim(contactGroups.find(".title").text());
+                    var status = $(this).find("a").data("status");
+                    var statusDisplay = $(this).find("a").data("statusdisplay");
+
+                    if (statusDisplay !== title) {
+                        contactGroups.find(".title").text(statusDisplay).show();
+                        contactGroups.find(".icon-group").hide();
+                        contactGroups.find(".icon-check").removeClass("icon-check").addClass("icon-check-empty");
+                        $(this).find("i").removeClass("icon-check-empty").addClass("icon-check");
+
+                        if (status === "") {
+                            contactGroups.find(".title").text("All");
+                        }
+                    };
+
+                    searchTemplate();
+                });
+
+                //select template shared status
+                $(".js-filter-shared").on('click.filterGroup', 'li', function () {
+                    var filterGroups = $(".js-filter-shared");
+                    var title = $.trim(filterGroups.find(".title").text());
+                    var status = $(this).text();
+
+                    if (status !== title) {
+                        filterGroups.find(".title").text(status);
+                        filterGroups.find(".icon-group").hide();
+                        filterGroups.find(".icon-check").removeClass("icon-check").addClass("icon-check-empty");
+                        $(this).find("i").removeClass("icon-check-empty").addClass("icon-check");
+                    };
+
+                    searchTemplate();
+                });
+            }
         }
+
     });
 });

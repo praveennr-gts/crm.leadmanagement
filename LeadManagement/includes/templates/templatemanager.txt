@@ -75,27 +75,55 @@
 				</div>
 
 				<div class="box-content">
-					<form id="tempSearch" class="fill-up">
-						<div class="row">
-							<div class="col-md-4">
-								<label>Search:</label>
-								<input type="text" class="search-temp">
-							</div>
-							<div class="col-md-4">
-								<label>Filter:</label>
-								<select class="uniform filter-temp">
-									<option value="">All</option>
-									<option value="Y">Shared</option>
-									<option value="N">Private</option>
-								</select>
-							</div>
-						</div>
+					<form class="templates-options">
+                        <div class="table-header clearfix">
+                                <div class="templates-options__search templates-group">
+    								<label>Search:</label>
+    								<input type="text" class="search-temp">
+                                </div>
+    							<div class="templates-options__filter templates-group js-filter-shared">
+    								<label>Filter:</label>
+                                    <div class="btn-group">
+                                        <button class="btn btn-default dropdown-toggle" data-toggle="dropdown">
+                                            <span class="title">All</span>
+                                            <span class="caret"></span>
+                                        </button>
+                                        <ul class="dropdown-menu">
+                                            <li><a><i class="icon-check-empty" value="Y"></i>Shared</a></li>
+                                            <li><a><i class="icon-check-empty" value="N"></i>Private</a></li>
+                                            <li class="divider"></li>
+                                            <li><a><i class="icon-check" value=""></i>All</a></li>
+                                        </ul>
+                                    </div>
+    							</div>
+                                <div class="templates-options__group templates-group js-filter-group">
+                                    <label>Group:</label>
+                                    <div class="btn-group">
+                                        <button class="btn btn-default dropdown-toggle" data-toggle="dropdown">
+                                            <span class="title">All</span>
+                                            <span class="caret"></span>
+                                        </button>
+                                        <ul class="js-templates-group js-remove-groups dropdown-menu"></ul>
+                                    </div>
+                                </div>
+                                <div class="templates-options__move templates-group js-filter-move">
+                                    <label>Move to:</label>
+                                    <div class="btn-group">
+                                        <button class="btn btn-default dropdown-toggle disabled" data-toggle="dropdown">
+                                            <i class="icon-folder-open"></i>
+                                            <span class="caret"></span>
+                                        </button>
+                                        <ul class="js-templates-move js-remove-groups dropdown-menu"></ul>
+                                    </div>
+                                </div>
+    						</div>
+                        </div>
 					</form>
 
-					<div id="myTemplates" class="row">
+					<div id="myTemplates" class="row templates-grouping">
 						<div class="col-md-12">
 						{{#templates}}
-						<div class="col-md-3">
+						<div class="col-md-3 js-template-thumb">
 							<div class="template" data-id="{{IdEmailTemplate}}">
 								<div class="template-screenshot">
 									{{#PreviewImageUrl}}<img src="{{{PreviewImageUrl}}}" alt="{{Name}}"/>{{/PreviewImageUrl}}
@@ -110,7 +138,8 @@
 										Modified on {{#wrapped}}{{DateModified}}{{/wrapped}}
 									</span>
 								</h5>
-								<div class="template-actions" >
+								<div class="template-actions">
+                                    <input type="checkbox" class="icheck js-select-move" data-id="{{IdEmailTemplate}}">
 									{{#showquickedit}}{{AllowUpdate}}{{/showquickedit}}
 									<button class="btn-clone-template btn btn-gold">Clone</button>
 								</div>
@@ -118,6 +147,7 @@
 						</div>
 						{{/templates}}
 						</div>
+                        <div class="js-no-result no-results">No matching records found</div>
 					</div>
 
 				</div>
