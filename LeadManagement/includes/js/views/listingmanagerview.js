@@ -339,6 +339,7 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
                     var modal = UIManager.loadModal('modal-generate-template',
                         { "title": "Generate Listings Template", templates: response.Data.templates, sections: listingTemplateSections },
                         { Template: "", Name: "Active Listings - " + getTodayDate() }, function (formData, modalComplete) {
+                            
                             api.getUtilityServiceContext({}, function (result) {
                                 var url = result.ServiceUrl + '/generateTemplate';
                                 $.ajax({

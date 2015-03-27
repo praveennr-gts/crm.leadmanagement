@@ -487,7 +487,10 @@ namespace LeadManagement.Includes.ajax
                 recipients.AddRange(leads.Where(C => arrGroupIds.Contains(C.LeadType.ToString())).
                     Select(L => new Recipient { Name = L.Name, Id = L.IdContact, Email = L.Email }).ToList());
             }
+            
             recipients = recipients.GroupBy(p => p.Id).Select(g => g.First()).ToList();
+            recipients = recipients.Where(R => !String.IsNullOrEmpty(R.Email)).ToList();
+            recipients = recipients.GroupBy(p => p.Email).Select(g => g.First()).ToList();
 
             return recipients;
         }
