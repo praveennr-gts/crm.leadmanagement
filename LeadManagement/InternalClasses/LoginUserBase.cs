@@ -170,51 +170,76 @@ namespace Gabriels.CRM.LeadManagement
             _idAccount = IdAccount;
             _idAccountGroup = IdAccountGroup;
             _EneRecord = new Dictionary<string, string>();
-            if (RecordType == RecordType.Virtual)
+
+            switch (RecordType)
             {
-
-
-                SqlParameter[] parameters = new SqlParameter[]
-                                                {
-                                                    new SqlParameter("@IdAccount", IdAccount),
-                                                    new SqlParameter("@IdAccountGroup", IdAccountGroup),
-                                                };
-
-                try
-                {
-                    DataSet result = DbHelperSQL.RunProcedure("usp_CRM_GetVirtualAccount", parameters, "record");
-                    if (result != null)
+                case RecordType.Virtual:
                     {
-                        _EneRecord.Add("BrokerName", result.Tables[0].Rows[0]["BrokerName"].ToString());
-                        _EneRecord.Add("Agent1Phone2", result.Tables[0].Rows[0]["Agent1Phone2"].ToString());
-                        _EneRecord.Add("BrokerPhonePrimary", result.Tables[0].Rows[0]["BrokerPhonePrimary"].ToString());
-                        _EneRecord.Add("AddrCountry", result.Tables[0].Rows[0]["AddrCountry"].ToString());
-                        _EneRecord.Add("AgentFax", result.Tables[0].Rows[0]["AgentFax"].ToString());
-                        _EneRecord.Add("IdAccountGroup", result.Tables[0].Rows[0]["IdAccountGroup"].ToString());
-                        _EneRecord.Add("Agent1Photo", result.Tables[0].Rows[0]["Agent1Photo"].ToString());
+                        SqlParameter[] parameters = new SqlParameter[]
+                                                        {
+                                                            new SqlParameter("@IdAccount", IdAccount),
+                                                            new SqlParameter("@IdAccountGroup", IdAccountGroup),
+                                                        };
+
+                        try
+                        {
+                            DataSet ds = DbHelperSQL.RunProcedure("usp_CRM_GetVirtualAccount", parameters, "record");
+                            if (ds.Tables[0].Rows.Count > 0)
+                            {
+                                _EneRecord.Add("BrokerName", ds.Tables[0].Rows[0]["BrokerName"].ToString());
+                                _EneRecord.Add("Agent1Phone2", ds.Tables[0].Rows[0]["Agent1Phone2"].ToString());
+                                _EneRecord.Add("BrokerPhonePrimary", ds.Tables[0].Rows[0]["BrokerPhonePrimary"].ToString());
+                                _EneRecord.Add("AddrCountry", ds.Tables[0].Rows[0]["AddrCountry"].ToString());
+                                _EneRecord.Add("AgentFax", ds.Tables[0].Rows[0]["AgentFax"].ToString());
+                                _EneRecord.Add("IdAccountGroup", ds.Tables[0].Rows[0]["IdAccountGroup"].ToString());
+                                _EneRecord.Add("Agent1Photo", ds.Tables[0].Rows[0]["Agent1Photo"].ToString());
+                            }
+                        }
+                        catch (Exception ex)
+                        {
+                            //log the error
+                        }
+
+                        this.IdUser = String.Format("{0}-{1}", IdUser, "virtual");
+                        break;
                     }
+                case RecordType.Agent:
+                    {
+                        DataSet ds = DbHelperSQL.RunProcedure("usp_Utility_GetAgentByAuthenticationToken", new SqlParameter[]
+                                                    {
+                                                        new SqlParameter("@AuthenticationToken", Token)
+                                                    }, "record");
 
+                        if (ds.Tables[0].Rows.Count > 0)
+                        {
+                            DataRow row = ds.Tables[0].Rows[0];
+                            _EneRecord.Add("Agent1Name", row["AgentName"].ToString());
+                            _EneRecord.Add("Agent1Email", row["AgentEmail"].ToString());
+                            _EneRecord.Add("Agent1Photo", row["AgentPhoto"].ToString());
+                            _EneRecord.Add("AgentProfile", row["AgentProfile"].ToString());
+                            _EneRecord.Add("AgentPhonePrimary", row["AgentPhonePrimary"].ToString());
+                            _EneRecord.Add("AgentPhoneOffice", row["AgentPhoneOffice"].ToString());
+                            _EneRecord.Add("AgentPhoneMobile", row["AgentPhoneMobile"].ToString());
+                        }
 
-                }
-                catch (Exception ex)
-                {
-                    //log the error
-                }
+                        this.IdUser = IdUser;
 
-                this.IdUser = String.Format("{0}-{1}", IdUser, "virtual");
+                        break;
+                    }
+                case RecordType.Broker:
+                    {
+                        LoginUserEndecaId = String.Format("{0}-b-{1}", this.Website.IdWebsite, IdUser);
 
+                        this.IdUser = String.Format("{0}-{1}", IdUser, "admin");
 
-            }
-            else
-            {
-                LoginUserEndecaId = (RecordType == RecordType.Broker)
-                                        ? String.Format("{0}-b-{1}", this.Website.IdWebsite, IdUser)
-                                        : String.Format("{0}-a-{1}", this.Website.IdWebsite, IdUser);
-                this.IdUser = (RecordType == RecordType.Broker) ? String.Format("{0}-{1}", IdUser, "admin") : IdUser;
+                        EndecaUtility.SetConnection(_Website.IdWebsite);
 
-                EndecaUtility.SetConnection(_Website.IdWebsite);
-                //TODO:ClientId
-                _EneRecord = EndecaUtility.GetRecord(LoginUserEndecaId, "IdListing", RecordType);
+                        _EneRecord = EndecaUtility.GetRecord(LoginUserEndecaId, "IdListing", RecordType);
+
+                        break;
+                    }
+                default:
+                    break;
             }
 
             if (_EneRecord.Count > 0)
