@@ -87,6 +87,7 @@
     <Content Include="ajax\stats.aspx" />
     <Content Include="ajax\subscribe.aspx" />
     <Content Include="ajax\templates.aspx" />
+    <Content Include="ajax\utility.aspx" />
     <Content Include="authenticate.aspx" />
     <Content Include="Billing\ajax\billing.aspx" />
     <Content Include="Billing\billingmanager.aspx" />
@@ -685,6 +686,10 @@
     </Compile>
     <Compile Include="ajax\templates.aspx.cs">
       <DependentUpon>templates.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="ajax\utility.aspx.cs">
+      <DependentUpon>utility.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
     </Compile>
     <Compile Include="authenticate.aspx.cs">

@@ -173,7 +173,9 @@
         GetPropertyWebsite,
         GeneratePropertyWebsite,
         CreatePropertyWebsite,
-        UpdatePropertyWebsite
+        UpdatePropertyWebsite,
+        PreviewGeneratedTemplate,
+        GenerateTemplate
     }
 
     

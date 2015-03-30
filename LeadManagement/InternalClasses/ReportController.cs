@@ -178,10 +178,12 @@ namespace Gabriels.CRM.LeadManagement
                     string procedure = Convert.ToString(widgetProcedure.Tables[0].Rows[0]["StoredProcedureName"]);
 
                     string[] keys = Parameters.GetAllKeys();
-                    List<SqlParameter> sqlParams = new List<SqlParameter>();
-                    sqlParams.Add(new SqlParameter("@IdAccount", IdAccount));
-                    sqlParams.Add(new SqlParameter("@IdAccountGroup", IdAccountGroup));
-                    sqlParams.Add(new SqlParameter("@IdAgent", IdAgent));
+                    List<SqlParameter> sqlParams = new List<SqlParameter>
+                                                       {
+                                                           new SqlParameter("@IdAccount", IdAccount),
+                                                           new SqlParameter("@IdAccountGroup", IdAccountGroup),
+                                                           new SqlParameter("@IdAgent", IdAgent)
+                                                       };
                     sqlParams.AddRange(keys.Where(T=>T.ToUpper()!= "IDCHARTWIDGET").Select(T => new SqlParameter("@" + T, Parameters.GetString(T))));
 
                     DataSet widgetDs = DbHelperSQL.RunProcedure(procedure, sqlParams.ToArray(), "WidgetData");

@@ -518,14 +518,7 @@ define(['config'], function (config) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/templates.aspx", "AddEventTemplateAssociation", params, callback);
     };
-    api.previewGeneratedTemplate = function (formData, callback) {
-        var params = $.extend({}, formData);
-        apiRequest("/ajax/email.aspx", "PreviewGeneratedTemplate", params, callback);
-    };
-    api.generateTemplate = function (formData, callback) {
-        var params = $.extend({}, formData);
-        apiRequest("/ajax/email.aspx", "GenerateTemplate", params, callback);
-    };
+   
     api.getEmailTemplateGroups = function (formData, callback) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/templates.aspx", "GetEmailTemplateGroups", params, callback);
@@ -1016,16 +1009,25 @@ define(['config'], function (config) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/email.aspx", "Email", params, callback);
     };
+    //-----------------------END EMAIL-----------------------------------------------
+    //---------------------------UTILITY-----------------------------------------------
     api.getEmailRecipientsCount = function (formData, callback) {
         var params = $.extend({}, formData);
-        apiRequest("/ajax/email.aspx", "GetEmailRecipientsCount", params, callback);
+        apiRequest("/ajax/utility.aspx", "GetEmailRecipientsCount", params, callback);
     };
     api.previewTemplate = function (formData, callback) {
         var params = $.extend({}, formData);
-        apiRequest("/ajax/email.aspx", "PreviewEmailTemplate", params, callback);
+        apiRequest("/ajax/utility.aspx", "PreviewEmailTemplate", params, callback);
     };
-    //-----------------------END EMAIL-----------------------------------------------
-
+    api.previewGeneratedTemplate = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/utility.aspx", "PreviewGeneratedTemplate", params, callback);
+    };
+    api.generateTemplate = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/utility.aspx", "GenerateTemplate", params, callback);
+    };
+    //-----------------------END UTILITY-----------------------------------------------
     //-----------------------REALPLUS------------------------------------------------
 
     api.getRealplusCustomerCounts = function (formData, callback) {
@@ -1112,7 +1114,6 @@ define(['config'], function (config) {
         var time = end - start;
         return result;
     }
-
     function apiRequest(url, action, params, callback, sync, spinnerTarget, spinnerEl) {
         // Add UI Loading Logic -- e.g. Add Spinning
         if (spinnerTarget && spinnerEl) {

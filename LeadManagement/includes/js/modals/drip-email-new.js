@@ -482,32 +482,40 @@
                 card.el.find("#preview").click(function () {
                     var data = wizardModal.getWizardFormData();
                     var previewWindow = window.open('', 'Previwer', "width=800, height=900, scrollbars=yes");
+                    //TODO: Brian should we add Loading... 
+                    previewWindow.document.body.innerHTML = "Loading...";
+                    //PreviewDripTemplate direct call to utility
+                    /*api.getUtilityServiceContext({}, function (result) {
+                    var url = result.ServiceUrl + '/previewDripTemplate';
+                    var params = $.extend({}, { "token": result.Token,
+                    "type": wizardDefaults.type,
+                    "childContactsOnly": wizardDefaults.childContactsOnly
+                    }, data, { "body": myEditor.getData() });
+                    console.log(params);
+                    $.ajax({
+                    url: url,
+                    type: "POST",
+                    data: params,
+                    dataType: "html"
+                    }).success(function (previewResult) {
+                    previewWindow.document.body.innerHTML = previewResult;
+                    });
 
-                    api.getUtilityServiceContext({}, function (result   ) {
-                        var url = result.ServiceUrl + '/previewTemplate';
-                        var params = $.extend({}, { "token": result.Token,
-                                                    "type": wizardDefaults.type,
-                                                    "childContactsOnly": wizardDefaults.childContactsOnly
-                                                   }, data, { "body": myEditor.getData() });
-                        
-                        console.log(params);
-                        
-                        $.ajax({
-                            url: url,
-                            type: "POST",
-                            data: params,
-                            dataType: "html"
-                        }).success(function (previewResult) {
-                            previewWindow.document.body.innerHTML = previewResult;
-                        });
+                    });*/
+
+                    api.previewTemplate($.extend({ "type": wizardDefaults.type,
+                        "childContactsOnly": wizardDefaults.childContactsOnly
+                    }, data, { "body": myEditor.getData() }), function (result) {
+
+                        console.log(result.Data.html);
+                        if (result.Status) {
+                            previewWindow.document.body.innerHTML = result.Data.html;
+                        } else {
+                            previewWindow.document.body.innerHTML = "Error";
+                        }
+                        //previewWindow.document.body.innerHTML = result;
 
                     });
-                    
-                    /*api.previewTemplate($.extend({ "type": wizardDefaults.type,
-                    "childContactsOnly": wizardDefaults.childContactsOnly
-                    }, data, { "body": myEditor.getData() }), function (result) {
-                    previewWindow.document.body.innerHTML = result;
-                    });*/
 
                 });
 
@@ -610,23 +618,68 @@
                 var selectedTemplate = $.grep(wizardModal.templates, function (item) { return item.id == $("select[name='idtemplate']").val(); });
                 // adding logic to check the total count of recipients...
 
-                //getEmailRecipientsCount
-                api.getUtilityServiceContext({}, function (result) {
-                    var url = result.ServiceUrl + '/getEmailRecipientsCount';
-                    $.ajax({
-                        url: url,
-                        type: "POST",
-                        data: $.extend({}, { "idcontacts": selectedIds.join(","),
-                            "idstatusgroups": selectedStatusIds.join(","),
-                            "idgroups": selectedGroupIds.join(","),
-                            "idtaggroups": selectedTagIds.join(","),
-                            "idleadtypegroups": selectedLeadTypesIds.join(","),
-                            "idagent": wizardModal.el.find("select[name=idagent]").val(),
-                            "childContactsOnly": wizardDefaults.childContactsOnly,
-                            "token": result.Token
-                        }),
-                        dataType: "json"
-                    }).success(function (response) {
+                //getEmailRecipientsCount direct call to utility service
+
+                /*api.getUtilityServiceContext({}, function (result) {
+                var url = result.ServiceUrl + '/getEmailRecipientsCount';
+                $.ajax({
+                url: url,
+                type: "POST",
+                data: $.extend({}, { "idcontacts": selectedIds.join(","),
+                "idstatusgroups": selectedStatusIds.join(","),
+                "idgroups": selectedGroupIds.join(","),
+                "idtaggroups": selectedTagIds.join(","),
+                "idleadtypegroups": selectedLeadTypesIds.join(","),
+                "idagent": wizardModal.el.find("select[name=idagent]").val(),
+                "childContactsOnly": wizardDefaults.childContactsOnly,
+                "token": result.Token
+                }),
+                dataType: "json"
+                }).success(function (response) {
+                console.log(response);
+                var confirmation = {
+                "showListings": (wizardModal.selectedListings) ? "show" : "",
+                "listings": wizardModal.selectedListings,
+                "contacts": selectedContacts,
+                "groups": selectedGroups,
+                "leadtypegroups": selectedLeadTypes,
+                "statusgroups": selectedStatusGroups,
+                "taggroups": selectedTagGroups,
+                "title": arrTitle[recipientType],
+                "templates": selectedTemplate,
+                "type": wizardModal.Type,
+                "numberofrecipients": response.Data.count
+                };
+
+                confirmation.recipientConfirmation = function () {
+                return function (val, render) {
+                if (render(val) == 0) {
+                return "Warning <span class='error'>Total number of recipients is 0</span> ";
+                }
+                else {
+                return "<span class='error'>Total number of recipients is " + render(val) + "</span>";
+                }
+                };
+                };
+
+                $("#confirm").html(UIManager.getTemplate({
+                path: "misc/",
+                template: "confirmselected",
+                data: confirmation
+                }));
+                });
+                });*/
+
+                api.getEmailRecipientsCount({ "idcontacts": selectedIds.join(","),
+                    "idstatusgroups": selectedStatusIds.join(","),
+                    "idgroups": selectedGroupIds.join(","),
+                    "idtaggroups": selectedTagIds.join(","),
+                    "idleadtypegroups": selectedLeadTypesIds.join(","),
+                    "idagent": wizardModal.el.find("select[name=idagent]").val(),
+                    "childContactsOnly": wizardDefaults.childContactsOnly
+                }, function (response) {
+                    //other controls on the wizard ui
+                    if (response.Status) {
                         console.log(response);
                         var confirmation = {
                             "showListings": (wizardModal.selectedListings) ? "show" : "",
@@ -658,53 +711,9 @@
                             template: "confirmselected",
                             data: confirmation
                         }));
-                    });
+                    }
+
                 });
-
-                /*api.getEmailRecipientsCount({ "idcontacts": selectedIds.join(","),
-                "idstatusgroups": selectedStatusIds.join(","),
-                "idgroups": selectedGroupIds.join(","),
-                "idtaggroups": selectedTagIds.join(","),
-                "idleadtypegroups": selectedLeadTypesIds.join(","),
-                "idagent": wizardModal.el.find("select[name=idagent]").val(),
-                "childContactsOnly": wizardDefaults.childContactsOnly
-                }, function (response) {
-                //other controls on the wizard ui
-                if (response.Status) {
-
-                var confirmation = {
-                "showListings": (wizardModal.selectedListings) ? "show" : "",
-                "listings": wizardModal.selectedListings,
-                "contacts": selectedContacts,
-                "groups": selectedGroups,
-                "leadtypegroups": selectedLeadTypes,
-                "statusgroups": selectedStatusGroups,
-                "taggroups": selectedTagGroups,
-                "title": arrTitle[recipientType],
-                "templates": selectedTemplate,
-                "type": wizardModal.Type,
-                "numberofrecipients": response.Data.count
-                };
-
-                confirmation.recipientConfirmation = function () {
-                return function (val, render) {
-                if (render(val) == 0) {
-                return "Warning <span class='error'>Total number of recipients is 0</span> ";
-                }
-                else {
-                return "<span class='error'>Total number of recipients is " + render(val) + "</span>";
-                }
-                };
-                };
-
-                $("#confirm").html(UIManager.getTemplate({
-                path: "misc/",
-                template: "confirmselected",
-                data: confirmation
-                }));
-                }
-
-                });*/
 
 
             });

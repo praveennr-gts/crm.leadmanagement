@@ -250,6 +250,7 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
                     }
 
                 });
+                console.log("selectedTemplateSections");
                 console.log(selectedTemplateSections);
                 $("#listingSection").val(selectedTemplateSections[0].Value);
                 $.uniform.update();
@@ -260,11 +261,13 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
                 var sections = {};
                 var uniqueIds = [];
                 $.each(listingTemplateSections, function (ind, templateSection) {
+
                     var ids = [];
                     var section = templateSection.Value;
-                    var sectionEle = $("[data-section='" + section + "']");
+                    var sectionEle = $("div[data-section='" + section + "']");
 
                     if (sectionEle.is(':visible')) {
+                        //console.log(section);
                         //console.log(sectionEle.find(".tagsinput > span").length);
                         //if control is visible
                         $.each(sectionEle.find(".tagsinput > span"), function (i, listing) {
@@ -282,6 +285,7 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
                     }
                 });
                 sections["idlistings"] = uniqueIds.join("|");
+                //console.log(sections);
                 return sections;
             };
 
@@ -339,22 +343,30 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
                     var modal = UIManager.loadModal('modal-generate-template',
                         { "title": "Generate Listings Template", templates: response.Data.templates, sections: listingTemplateSections },
                         { Template: "", Name: "Active Listings - " + getTodayDate() }, function (formData, modalComplete) {
-                            
-                            api.getUtilityServiceContext({}, function (result) {
-                                var url = result.ServiceUrl + '/generateTemplate';
-                                $.ajax({
-                                    url: url,
-                                    type: "POST",
-                                    data: $.extend({}, getids(), { token: result.Token }, formData),
-                                    dataType: "json"
-                                }).success(function (message) {
-                                    modalComplete(message);
-                                    console.log(message.Data);
-                                    if (message.Status) {
-                                        setTimeout(function () { UIManager.navigateTo("TemplateDetail", { id: message.Data }); }, 700);
-                                    }
+                            //direct request to utility
+                            //                            api.getUtilityServiceContext({}, function (result) {
+                            //                                var url = result.ServiceUrl + '/generateTemplate';
+                            //                                $.ajax({
+                            //                                    url: url,
+                            //                                    type: "POST",
+                            //                                    data: $.extend({}, getids(), { token: result.Token }, formData),
+                            //                                    dataType: "json"
+                            //                                }).success(function (message) {
+                            //                                    modalComplete(message);
+                            //                                    console.log(message.Data);
+                            //                                    if (message.Status) {
+                            //                                        setTimeout(function () { UIManager.navigateTo("TemplateDetail", { id: message.Data }); }, 700);
+                            //                                    }
 
-                                });
+                            //                                });
+                            //                            });
+                            var params = $.extend({}, getids(), formData);
+                            api.generateTemplate(params, function (message) {
+                                modalComplete(message);
+                                console.log(message.Data);
+                                if (message.Status) {
+                                    setTimeout(function () { UIManager.navigateTo("TemplateDetail", { id: message.Data }); }, 700);
+                                }
                             });
 
                         });
@@ -382,6 +394,7 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
                         //console.log("change" + type);
                         showListingTemplateSectionByType(type);
                         });*/
+
                         modal.find("[name='Template']").on("change", function () {
                             $("#Template").validationEngine('hide');
                             var sections = $(this).find("option:selected").data("sections");
@@ -408,34 +421,35 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
                                 $("#Template").validationEngine('showPrompt', 'Please select template.', 'load');
                                 return false;
                             }
-
                             var previewWindow = window.open('', 'Previwer', "width=800, height=900, scrollbars=yes");
-                            api.getUtilityServiceContext({}, function (result) {
-                                var url = result.ServiceUrl + '/previewGeneratedTemplate';
-                                var data = $.extend({}, getids(), { token: result.Token }, form);
-                                $.ajax({
-                                    url: url,
-                                    type: "POST",
-                                    data: data,
-                                    dataType: "html"
-                                }).success(function (previewResult) {
-                                    previewWindow.document.body.innerHTML = previewResult;
-                                });
+                            var data = $.extend({}, getids(), form);
+
+                            api.previewGeneratedTemplate(data, function (previewResponse) {
+                                console.log("here");
+                                if (previewResponse.Status) {
+                                    previewWindow.document.body.innerHTML = previewResponse.Data.html;
+                                }
 
                             });
+                            //direct call to Utility Service
+                            //                            api.getUtilityServiceContext({}, function (result) {
+                            //                                var url = result.ServiceUrl + '/previewGeneratedTemplate';
+                            //                                var data = $.extend({}, getids(), { token: result.Token }, form);
+                            //                                //console.log(data);
+                            //                                $.ajax({
+                            //                                    url: url,
+                            //                                    type: "POST",
+                            //                                    data: data,
+                            //                                    dataType: "html"
+                            //                                }).success(function (previewResult) {
+                            //                                    previewWindow.document.body.innerHTML = previewResult;
+                            //                                });
+
+                            //                            });
 
 
                         });
 
-                        //                        modal.on("click", ".btn-preview", function () {
-                        //                            var previewWindow = window.open('', 'Previwer', "width=800, height=900, scrollbars=yes");
-                        //                            var form = modal.find("form:first");
-                        //                            var params = getids();
-                        //                            var data = $.extend({}, { idlistings: getids() }, form.serializeObject());
-                        //                            api.previewGeneratedTemplate(data, function (previewResult) {
-                        //                                previewWindow.document.body.innerHTML = previewResult;
-                        //                            });
-                        //                        });
 
 
                     }
