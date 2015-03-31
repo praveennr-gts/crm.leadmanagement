@@ -116,8 +116,12 @@ namespace Gabriels.CRM.LeadCore.Utilities
         /// The underlying HttpENEConnection.
         /// </summary>
         private static int _idWebsite { get; set; }
-       
 
+        /// <summary>
+        /// The underlying HttpENEConnection.
+        /// </summary>
+        private static bool _Status { get; set; }
+       
         /// <summary>
         /// the lookup to get Pipeline info by idwebsite
         /// </summary>
@@ -146,7 +150,6 @@ namespace Gabriels.CRM.LeadCore.Utilities
             return lookup;
         }
         #endregion
-       
 
         /// <summary>
         /// Set the underlying connection.
@@ -170,7 +173,8 @@ namespace Gabriels.CRM.LeadCore.Utilities
             int port = Convert.ToInt32(pipelineInfo[1]);
             _idWebsite = IdWebsite;
             SetConnection(host, port);
-           
+            
+
         }
         /// <summary>
         /// Set the offline listings  connection.

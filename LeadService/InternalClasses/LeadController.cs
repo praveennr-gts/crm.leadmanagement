@@ -54,10 +54,7 @@ namespace Gabriels.CRM.LeadService
                         result.Success = true;
                         result.Message = "Success";
 
-                        //we should make sure a new thread is being used to send email
-
-                        //ConfirmEmailLead(Lead);
-
+                        
                     }
                     else
                     {

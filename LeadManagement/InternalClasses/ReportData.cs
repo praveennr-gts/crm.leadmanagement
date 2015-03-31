@@ -51,7 +51,7 @@ namespace Gabriels.CRM.LeadManagement
 
             Columns = (from DataColumn column in DataTable.Columns
                        where (!column.ColumnName.Contains("_PRIVATE"))
-                       select (column.ColumnName.Contains( "_TBP")? column.ColumnName.Split('_')[0] : column.ColumnName)).ToArray();
+                       select (column.ColumnName.Contains("_TBP") ? column.ColumnName.Split('_')[0] : column.ColumnName)).ToArray();
 
             var eneIdProperty = (from DataColumn column in DataTable.Columns
                                where (column.ColumnName.Contains("_PRIVATE"))

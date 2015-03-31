@@ -13,7 +13,9 @@ namespace Gabriels.CRM.LeadCore.Exceptions
         #region Fields
         private static readonly ILog Log;
         #endregion
-
+        #region Fields
+        private static readonly ILog LeadLog;
+        #endregion
 
         #region Constructor
         /// <summary>
@@ -23,6 +25,7 @@ namespace Gabriels.CRM.LeadCore.Exceptions
         {
             // initialize the logger
             Log = LogManager.GetLogger("CRMExceptionLogger");
+            LeadLog = LogManager.GetLogger("CRMFailedLeadLogger");
         }
         #endregion
 
@@ -57,8 +60,9 @@ namespace Gabriels.CRM.LeadCore.Exceptions
         /// Static method used to write exception details to the log file.
         /// </summary>
         /// <param name="CRMException">The exception to write error details about.</param>
+        /// <param name="AddToFailedLeadLog">If True logs the exception into separate log</param>
         /// <returns>Returns a unique identifier for this errors</returns>
-        public static String LogException(LeadCore.Exceptions.CRMException CRMException)
+        public static String LogException(LeadCore.Exceptions.CRMException CRMException, bool AddToFailedLeadLog = false)
         {
             // create a new GUID for this exceptions
             String guid;
@@ -66,6 +70,14 @@ namespace Gabriels.CRM.LeadCore.Exceptions
 
             // write the error data
             Log.Error(message);
+
+
+            //if AddToFailedLeadLog writes the error data to separate log for ease of processing
+            if (AddToFailedLeadLog)
+            {
+                LeadLog.Error(message);
+            }
+            
 
             // return the GUID
             return guid;
@@ -88,8 +100,10 @@ namespace Gabriels.CRM.LeadCore.Exceptions
             // return the GUID
             return guid;
         }
-        #endregion
 
+        
+        
+        #endregion
 
         #region FormatExceptionDetails
         /// <summary>
@@ -115,5 +129,7 @@ namespace Gabriels.CRM.LeadCore.Exceptions
         }
         #endregion
     }
+
+    
 
 }
