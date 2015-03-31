@@ -48,17 +48,21 @@ namespace Gabriels.CRM.LeadManagement
                                                                            "ListingPropertyThumbnail_TBP",
                                                                            "PropertyThumbnail")
                                                                    };
-
+            //display columns
             Columns = (from DataColumn column in DataTable.Columns
-                       where (!column.ColumnName.Contains("_PRIVATE"))
-                       select (column.ColumnName.Contains("_TBP") ? column.ColumnName.Split('_')[0] : column.ColumnName)).ToArray();
+                       where (!column.ColumnName.EndsWith("_PRIVATE") && !column.ColumnName.StartsWith("TOTAL_") && !column.ColumnName.StartsWith("AVERAGE_"))
+                       select (column.ColumnName.EndsWith("_TBP") ? column.ColumnName.Split('_')[0] : column.ColumnName)).Union
+                       (from DataColumn column in DataTable.Columns
+                        where (column.ColumnName.StartsWith("TOTAL_") || column.ColumnName.StartsWith("AVERAGE_"))
+                        select (column.ColumnName.Split('_')[1])).ToArray();
+            
 
             var eneIdProperty = (from DataColumn column in DataTable.Columns
-                               where (column.ColumnName.Contains("_PRIVATE"))
+                                 where (column.ColumnName.EndsWith("_PRIVATE"))
                                select column.ColumnName).FirstOrDefault();
             
             var eneProperties = (from DataColumn column in DataTable.Columns
-                               where (column.ColumnName.Contains("_TBP"))
+                                 where (column.ColumnName.EndsWith("_TBP"))
                                select enePropLookup.Where(Kvp => Kvp.Key == column.ColumnName).Select(Kvp => Kvp.Value).FirstOrDefault()).ToList();
 
 
@@ -85,7 +89,7 @@ namespace Gabriels.CRM.LeadManagement
                                    string eneproperty =
                                        enePropLookup.Where(Kvp => Kvp.Key == c.ColumnName).Select(Kvp => Kvp.Value).
                                            FirstOrDefault();
-                                   if (c.ColumnName.Contains("_TBP"))
+                                   if (c.ColumnName.EndsWith("_TBP"))
                                    {
                                        Dictionary<string, string> enerec =
                                            lookup.FirstOrDefault(R => R["IdListing"] == dr["IdListing_PRIVATE"].ToString());
@@ -95,7 +99,7 @@ namespace Gabriels.CRM.LeadManagement
                                    }
                                    else
                                    {
-                                       if (!c.ColumnName.Contains("_PRIVATE"))
+                                       if (!c.ColumnName.EndsWith("_PRIVATE"))
                                        {
                                            record.Add(c.ColumnName, dr[c.ColumnName].ToString());
                                        }
@@ -110,16 +114,66 @@ namespace Gabriels.CRM.LeadManagement
             }
             else
             {
+                var temp = new Dictionary<string, double>();
+                bool createSummaryRecord = 
+                     (from DataColumn column in DataTable.Columns
+                      where (column.ColumnName.StartsWith("TOTAL_") || column.ColumnName.StartsWith("AVERAGE_"))
+                      select (column)).ToArray().Length > 0;
+
+                if (createSummaryRecord)
+                {
+
+                    foreach (DataColumn c in (from DataColumn column in DataTable.Columns where (!column.ColumnName.EndsWith("_PRIVATE")) select column))
+                    {
+                        temp.Add(c.ColumnName, 0);
+                    } 
+                }
+                
+
                 foreach (DataRow dr in DataTable.Rows)
                 {
                     var record = new Dictionary<string, string>();
-
-                    foreach (DataColumn c in (from DataColumn column in DataTable.Columns where (!column.ColumnName.Contains("_PRIVATE")) select column))
+                    foreach (DataColumn c in (from DataColumn column in DataTable.Columns where (!column.ColumnName.EndsWith("_PRIVATE")) select column))
                     {
-                        record.Add(c.ColumnName, dr[c.ColumnName].ToString());
+                        string name = c.ColumnName.StartsWith("AVERAGE_") || c.ColumnName.StartsWith("TOTAL_")?c.ColumnName.Split('_')[1]:c.ColumnName;
+                        record.Add(name, dr[c.ColumnName].ToString());
+                       if (createSummaryRecord)
+                        {
+                            
+                            if (c.ColumnName.StartsWith("TOTAL_") || c.ColumnName.StartsWith("AVERAGE_")) 
+                            {
+                                double result;
+                                if(Double.TryParse(dr[c.ColumnName].ToString(), out result))
+                                {
+                                    temp[c.ColumnName] += result;
+                                }
+                            }
+                            else
+                            {
+                                temp[c.ColumnName] = -1;
+                            }
+
+                        }
                     }
+
                     DataRows.Add(record);
-                }              
+                   
+                    
+                } 
+                if(createSummaryRecord)
+                {
+                    foreach (string key in temp.Keys)
+                    {
+                        if (key.StartsWith("AVERAGE_"))
+                        {
+                            temp[key] = temp[key] / DataTable.Rows.Count;
+                        }
+                    }
+                    Dictionary<string, string> summaryRow = temp.Keys.ToDictionary(Key => (Key.StartsWith("AVERAGE_")||Key.StartsWith("TOTAL_"))? Key.Split('_')[1]:Key, Key => temp[Key] == -1 ? "" : temp[Key] + String.Format("({0})", Key.StartsWith("TOTAL_") ? "Sum" : "Avg"));
+                    DataRows.Add(summaryRow);
+                }
+                
+
                 
             }
 
