@@ -62,14 +62,14 @@ namespace Gabriels.CRM.LeadService
                         result.Success = false;
                         result.Message = "DBError";
                         errorId = ExceptionLogger.LogException(new CRMException(String.Format("CRM LeadController DB handled Error - no result for : [{0}]", strSqlProcedureLog)), true);
-                        SendErrorNotification(errorId, strSqlProcedureLog);
+                        //SendErrorNotification(errorId, strSqlProcedureLog);
                     }
                 }
             }
             catch(Exception ex)
             {
                 errorId = ExceptionLogger.LogException(new CRMException(String.Format("CRM LeadController DB Error: [{0}]", strSqlProcedureLog), ex), true);
-                SendErrorNotification(errorId, strSqlProcedureLog);
+                //SendErrorNotification(errorId, strSqlProcedureLog);
                 
                 result.IdLead = -1;
                 result.Success = false;
