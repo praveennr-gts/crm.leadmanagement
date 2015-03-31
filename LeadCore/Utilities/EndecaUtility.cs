@@ -118,11 +118,6 @@ namespace Gabriels.CRM.LeadCore.Utilities
         private static int _idWebsite { get; set; }
 
         /// <summary>
-        /// The underlying HttpENEConnection.
-        /// </summary>
-        private static bool _Status { get; set; }
-       
-        /// <summary>
         /// the lookup to get Pipeline info by idwebsite
         /// </summary>
         private static List<KeyValuePair<int, string>> PipelineInfoLookup { get; set; }
