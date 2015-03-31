@@ -421,12 +421,13 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
                                 $("#Template").validationEngine('showPrompt', 'Please select template.', 'load');
                                 return false;
                             }
-                            var previewWindow = window.open('', 'Previwer', "width=800, height=900, scrollbars=yes");
+                            
                             var data = $.extend({}, getids(), form);
 
-                            api.previewGeneratedTemplate(data, function (previewResponse) {
-                                console.log("here");
+                            api.previewGeneratedTemplate(data, $(".btn-preview > span"), $("<span/>").append("<i class='icon-spinner icon-spin'></i>"), function (previewResponse) {
+                                
                                 if (previewResponse.Status) {
+                                    var previewWindow = window.open('', 'Previwer', "width=800, height=900, scrollbars=yes");
                                     previewWindow.document.body.innerHTML = previewResponse.Data.html;
                                 }
 

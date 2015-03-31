@@ -49,7 +49,7 @@
                 
             </div>
             <div class="modal-footer">
-                <button class="btn btn-gold btn-preview" >Preview</button>
+                <button class="btn btn-gold btn-preview" >Preview<span/></button>
                 <button class="btn btn-default" data-dismiss="modal">Cancel</button>
                 <button class="btn btn-blue btn-submit btn-once">Generate</button>
             </div>

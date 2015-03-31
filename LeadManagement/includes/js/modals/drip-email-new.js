@@ -481,9 +481,6 @@
 
                 card.el.find("#preview").click(function () {
                     var data = wizardModal.getWizardFormData();
-                    var previewWindow = window.open('', 'Previwer', "width=800, height=900, scrollbars=yes");
-                    //TODO: Brian should we add Loading... 
-                    previewWindow.document.body.innerHTML = "Loading...";
                     //PreviewDripTemplate direct call to utility
                     /*api.getUtilityServiceContext({}, function (result) {
                     var url = result.ServiceUrl + '/previewDripTemplate';
@@ -502,18 +499,16 @@
                     });
 
                     });*/
-
+                    
                     api.previewTemplate($.extend({ "type": wizardDefaults.type,
                         "childContactsOnly": wizardDefaults.childContactsOnly
-                    }, data, { "body": myEditor.getData() }), function (result) {
+                    }, data, { "body": myEditor.getData() }), $("#preview > span"), $("<span/>").append("<i class='icon-spinner icon-spin'></i>"), function (result) {
 
-                        console.log(result.Data.html);
+                        //console.log(result.Data.html);
                         if (result.Status) {
+                            var previewWindow = window.open('', 'Previwer', "width=800, height=900, scrollbars=yes");
                             previewWindow.document.body.innerHTML = result.Data.html;
-                        } else {
-                            previewWindow.document.body.innerHTML = "Error";
                         }
-                        //previewWindow.document.body.innerHTML = result;
 
                     });
 

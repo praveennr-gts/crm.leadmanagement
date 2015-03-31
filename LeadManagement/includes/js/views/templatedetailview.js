@@ -153,10 +153,9 @@
 
         previewTemplate: function () {
             // Initialize new window before ajax in order to fix the bug "window.open(...) is null" in firefox
-            var previewWindow = window.open('', 'Previwer', "width=800, height=900, scrollbars=yes");
-            previewWindow.document.body.innerHTML = "Loading...";
-            api.previewTemplate({ "body": api.getViewCache("ckeditor").getData() }, function (result) {
+            api.previewTemplate({ "body": api.getViewCache("ckeditor").getData() }, $(".btn-preview > span"), $("<span/>").append("<i class='icon-spinner icon-spin'></i>"), function (result) {
                 if (result.Status) {
+                    var previewWindow = window.open('', 'Previwer', "width=800, height=900, scrollbars=yes");
                     previewWindow.document.body.innerHTML = result.Data.html;
                 }
             });

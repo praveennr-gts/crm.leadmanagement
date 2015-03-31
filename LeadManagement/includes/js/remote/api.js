@@ -1015,13 +1015,13 @@ define(['config'], function (config) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/utility.aspx", "GetEmailRecipientsCount", params, callback);
     };
-    api.previewTemplate = function (formData, callback) {
+    api.previewTemplate = function (formData, spinnerTarget, spinnerEl, callback) {
         var params = $.extend({}, formData);
-        apiRequest("/ajax/utility.aspx", "PreviewEmailTemplate", params, callback);
+        apiRequest("/ajax/utility.aspx", "PreviewEmailTemplate", params, callback, false, spinnerTarget, spinnerEl);
     };
-    api.previewGeneratedTemplate = function (formData, callback) {
+    api.previewGeneratedTemplate = function (formData, spinnerTarget, spinnerEl, callback) {
         var params = $.extend({}, formData);
-        apiRequest("/ajax/utility.aspx", "PreviewGeneratedTemplate", params, callback);
+        apiRequest("/ajax/utility.aspx", "PreviewGeneratedTemplate", params, callback, false, spinnerTarget, spinnerEl);
     };
     api.generateTemplate = function (formData, callback) {
         var params = $.extend({}, formData);
