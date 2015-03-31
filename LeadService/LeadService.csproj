@@ -136,6 +136,7 @@
   <ItemGroup>
     <Folder Include="App_Data\" />
     <Folder Include="ErrorLog\" />
+    <Folder Include="LeadErrorLog\" />
   </ItemGroup>
   <ItemGroup>
     <Content Include="InternalTemplates\LeadConfirmation.nustache">

@@ -68,9 +68,9 @@ namespace Gabriels.CRM.LeadService
             get { return ConfigurationManager.AppSettings["SmtpPort"]; }
         }
 
-        public static string LocalTestEmail
+        public static string ErrorInfoEmail
         {
-            get { return ConfigurationManager.AppSettings["LocalTestEmail"]; }
+            get { return ConfigurationManager.AppSettings["ErrorInfoEmail"]; }
         }
     }
 }

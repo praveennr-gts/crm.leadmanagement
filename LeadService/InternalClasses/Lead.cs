@@ -96,8 +96,12 @@ namespace Gabriels.CRM.LeadService
         /// either ContactAgentId (for listing) or IdRecord for agent or broker
         /// </summary>
         public string EneContactId { get; set; }
-
-        #endregion
+        
+        /// <summary>
+        /// raw qs lead data.
+        /// </summary>
+        public string LeadDataRaw { get; set; }
+       #endregion
 
        /// <summary>
        /// Checks the validity of the lead 
@@ -105,11 +109,11 @@ namespace Gabriels.CRM.LeadService
        /// <param name="LeadInfo"></param>
        /// <returns></returns>
        public bool Valid(System.Collections.Specialized.NameValueCollection  LeadInfo)
-        {
-            
+       {
+           
             if (!LeadInfo.HasKeys())
                 return false;
-
+            
             try
             {
                 if (!LeadInfo.AllKeys.Contains(RequestKeys.IdRecord) ||
@@ -129,7 +133,7 @@ namespace Gabriels.CRM.LeadService
             }
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(new CRMException(String.Format("{0} - Lead Valid() Invalid LeadInfo", LeadInfo), ex));
+                ExceptionLogger.LogException(new CRMException(String.Format("{0} - Lead:Valid() function error", LeadDataRaw), ex), true);
             }
             return true;
         }
@@ -146,9 +150,10 @@ namespace Gabriels.CRM.LeadService
             IdWebsite = Convert.ToInt32(data[RequestKeys.IdWebsite]);
             IdRecord = data[RequestKeys.IdRecord];
             EndecaUtility.SetConnection(IdWebsite);
+            
             Dictionary<string, string> eneRecord = EndecaUtility.GetRecord(data[RequestKeys.IdRecord]);
             //querying endeca to get title (for agent and broker as well)
-            if(RecordType == RecordType.Listing)
+            if (RecordType == RecordType.Listing)
             {
                 Title = GetTitle(eneRecord);
                 PropertyThumbnail = GetPropertyThumbnail(eneRecord);
@@ -156,7 +161,7 @@ namespace Gabriels.CRM.LeadService
                 EneContactId = ContactIdAgent = (data[RequestKeys.ContactAgentId].Contains("^")) ? data[RequestKeys.ContactAgentId].Split('^')[0] : data[RequestKeys.ContactAgentId];
                 ContactIdAgent = RemoveSiteAndRecordTypePrefix(ContactIdAgent);
             }
-            else if(RecordType == RecordType.Agent)
+            else if (RecordType == RecordType.Agent)
             {
                 EneContactId = data[RequestKeys.IdRecord];
                 Title = eneRecord.ContainsKey("Agent1Name") ? Convert.ToString(eneRecord["Agent1Name"]) : "";
@@ -174,14 +179,16 @@ namespace Gabriels.CRM.LeadService
             IdAccount = GetIdAccount(data[RequestKeys.IdRecord]);
             Email = data[RequestKeys.Email];
             Name = data[RequestKeys.Name];
-            Phone = (data.AllKeys.Contains(RequestKeys.Phone))?data[RequestKeys.Phone]:"";
-            IdUser = (data.AllKeys.Contains(RequestKeys.IdUser)) ? Convert.ToInt32(data[RequestKeys.IdUser]) : 0; 
+            Phone = (data.AllKeys.Contains(RequestKeys.Phone)) ? data[RequestKeys.Phone] : "";
+            IdUser = (data.AllKeys.Contains(RequestKeys.IdUser)) ? Convert.ToInt32(data[RequestKeys.IdUser]) : 0;
             Message = data[RequestKeys.Message];
             SEOUrl = data[RequestKeys.SEOUrl];
-            
+
             //lets put all dates into dictionary
 
             this.RequestDateTime = SetContactDateTime(data, "|", "^");
+            
+
 
         }
 
@@ -224,34 +231,34 @@ namespace Gabriels.CRM.LeadService
         }
         private string GetTitle(Dictionary<string, string> Rec )
         {
-            List<string> titleParts = new List<string>
-                                          {
-                                              Rec.ContainsKey("Address") ? Convert.ToString(Rec["Address"]) : "",
-                                              Rec.ContainsKey("AddrCity")
-                                                  ? Convert.ToString(Rec["AddrCity"]).Split(':')[0]
-                                                  : "",
-                                              Rec.ContainsKey("AddrStateAbbr")
-                                                  ? Convert.ToString(Rec["AddrStateAbbr"])
-                                                  : "",
-                                              Rec.ContainsKey("AddrZip") ? Convert.ToString(Rec["AddrZip"]) : ""
-                                          };
-            
-            titleParts.RemoveAll(String.IsNullOrEmpty);
-
-            var r = string.Join(", ", titleParts);
-
             try
             {
-                r += String.Format(" {0:C} ", Convert.ToDecimal(Rec["Price"]));
+                List<string> titleParts = new List<string>
+                                              {
+                                                  Rec.ContainsKey("Address") ? Convert.ToString(Rec["Address"]) : "",
+                                                  Rec.ContainsKey("AddrCity")
+                                                      ? Convert.ToString(Rec["AddrCity"]).Split(':')[0]
+                                                      : "",
+                                                  Rec.ContainsKey("AddrStateAbbr")
+                                                      ? Convert.ToString(Rec["AddrStateAbbr"])
+                                                      : "",
+                                                  Rec.ContainsKey("AddrZip") ? Convert.ToString(Rec["AddrZip"]) : ""
+                                              };
+            
+                titleParts.RemoveAll(String.IsNullOrEmpty);
+
+                var r = string.Join(", ", titleParts);
+                r += Rec.ContainsKey("Price") ? String.Format(" {0:C} ", Convert.ToDecimal(Rec["Price"])):"";
                 r += String.Format(" {0} BD / {1} BA", Convert.ToString(Rec["Bedroom"]), Convert.ToString(Rec["BathsFull"]));
+                return r;
             }
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(new CRMException(ex));
+                ExceptionLogger.LogException(new CRMException(String.Format("GetTitle for [{0}]", LeadDataRaw), ex), true);
             }
 
+            return "";
 
-            return r;
         }
         private string GetPropertyThumbnail(Dictionary<string, string> Rec)
         {
