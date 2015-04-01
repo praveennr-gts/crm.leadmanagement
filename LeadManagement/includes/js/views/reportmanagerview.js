@@ -101,7 +101,7 @@
                 src: api.reportToCSV(data),
                 style: "visibility:hidden;display:none"
             }).appendTo('body');
-              return false;
+            return false;
         },
         runReport: function (e) {
             $("#reportConfig").find(".col-sm-11").append('<i class="icon-spinner icon-spin"></i>');
@@ -126,13 +126,38 @@
                     var rows = "";
 
                     datarows.forEach(function (ele, ind) {
-                        rows += "<tr>";
+                        var isSummaryRow = (ele["DataRowType"] == "SUMMARY");
+
+                        var tablerow = "<tr>";
+                        if (isSummaryRow) {
+                            tablerow = "<tr class='report-summary'>";
+                        }
+                        rows += tablerow;
+
                         for (var i = 0; i < datacolumns.length; i++) {
                             if (ele[datacolumns[i]] == null) {
-                                rows += "<td></td>"; 
-                            } else if (datacolumns[i] == "ListingPropertyThumbnail") { 
-                                rows += "<td><img src='" + ele[datacolumns[i]] + "' class='thumb'/></td>";                               
-                            } else { rows += "<td>" + ele[datacolumns[i]] + "</td>"; }
+                                rows += "<td></td>";
+                            } else if (datacolumns[i] == "ListingPropertyThumbnail") {
+                                rows += "<td><img src='" + ele[datacolumns[i]] + "' class='thumb'/></td>";
+                            } else {
+                                var tabledata = ele[datacolumns[i]];
+
+                                if (!isSummaryRow) {
+                                    rows += "<td>" + tabledata + "</td>";
+                                } else {
+                                    if (tabledata.indexOf("|") > -1) {
+                                        var arrParts = tabledata.split("|");
+
+                                        rows += "<td><span class='report-summary-label'>" + arrParts[0] + "</span>";
+                                        rows += "<span class='report-summary-data'>" + arrParts[1] + "</span></td>";
+                                    }
+                                    else {
+                                        rows += "<td></td>";
+                                    }
+
+                                }
+
+                            }
                         }
                         rows += "</tr>";
                     });

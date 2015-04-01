@@ -193,19 +193,20 @@ namespace Gabriels.CRM.LeadManagement
                     
                 }
 
-            } 
+            }
+ 
             foreach (string key in temp.Keys)
             {
                 if (key.StartsWith("AVERAGE_"))
                 {
-                    temp[key] = temp[key] / DataTableRows.Count;
+                    temp[key] = Math.Round(temp[key] / DataTableRows.Count, 2); 
                 }
             }
 
             Dictionary<string, string> summaryRow = temp.Keys.ToDictionary(Key => 
                 (Key.StartsWith("AVERAGE_") || Key.StartsWith("TOTAL_")) ?  Key.Split('_')[1] : Key, 
-                                                                            Key => temp[Key] == -1 ? "" :  String.Format("{0}: ", Key.StartsWith("TOTAL_") ? "Total" : "Avg") + temp[Key]);
-            
+                                                                            Key => temp[Key] == -1 ? "" :  String.Format("{0}|{1}", Key.StartsWith("TOTAL_") ? "TOTAL" : "AVG", temp[Key]));
+            summaryRow.Add("DataRowType", "SUMMARY");
             return summaryRow;
         }
 
