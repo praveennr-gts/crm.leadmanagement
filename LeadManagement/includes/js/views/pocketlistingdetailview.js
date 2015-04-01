@@ -111,6 +111,7 @@
                     showListingPhotos();
                     $.uniform.update();
                     $(self).find(".btn-group .btn.active").removeClass("active");
+                    $el.find('.tip').tooltip();
 
                     //custom button-group click event for accelerating mobile devices
                     $(self).on('click', '[data-toggle=crm-buttons]', function (e) {

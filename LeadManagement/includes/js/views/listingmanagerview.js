@@ -250,8 +250,6 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
                     }
 
                 });
-                console.log("selectedTemplateSections");
-                console.log(selectedTemplateSections);
                 $("#listingSection").val(selectedTemplateSections[0].Value);
                 $.uniform.update();
             };
@@ -397,8 +395,9 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
 
                         modal.find("[name='Template']").on("change", function () {
                             $("#Template").validationEngine('hide');
-                            var sections = $(this).find("option:selected").data("sections");
-                            showListingTemplateSections(sections);
+                            var selected = $(this).find("option:selected");
+                            modal.find("[name='Name']").val(selected.text() + " - " + getTodayDate());
+                            showListingTemplateSections(selected.data("sections"));
                         });
                         modal.on("click", ".btn-add-listing", function () {
                             lookupListings($("#mls").val());

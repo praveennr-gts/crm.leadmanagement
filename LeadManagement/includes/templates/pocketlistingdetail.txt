@@ -225,7 +225,11 @@
 							<input class="js-select-image" name="file" type="file" accept="image/jpeg, image/gif, image/png, image/bmp" style="display:none"/>
 							<input type="hidden" name="IdFileType" value="1000"/>
 						</div>
-						<div class="drag-drop__description">JPG, GIF, BMP or PNG image</div>
+						<div class="drag-drop__description">JPG, GIF, BMP or PNG image
+							<a class="tip" data-original-title="Please drag and drop to change images order">
+					            <i class="icon-info-sign"></i>
+					        </a>
+				        </div>
 					</div>
 
 				    <div class="form-group">

@@ -65,6 +65,11 @@
                         }
                     }));
                     initGroups();
+                    UIManager.formatView(this);
+                    //trigger change event on the real input
+                    $(".js-template-thumb .iCheck-helper").on('click', function(){
+                        $(this).prev().trigger("change");
+                    });
                 }
             });
         },
@@ -76,14 +81,17 @@
                 if (response.Status) {
                     api.setViewCache("templateGroups", response.Data.templateGroups);
                     initGroups();
+                    UIManager.formatView(this);
                     var modal = UIManager.loadModal('modal-template', { templateGroups: api.getViewCache("templateGroups") });
                     if (!modal.loaded) {
                         modal.find(".uniform").uniform();
-                    }
+                    };
+                    //trigger change event on the real input
+                    $(".js-template-thumb .iCheck-helper").on('click', function(){
+                        $(this).prev().trigger("change");
+                    });
                 }
-
             });
-            UIManager.formatView(this);
             $("body").on("refresh.publicUpload", function (e) {
                 api.getViewCache("upload").getFiles();
             });
@@ -103,7 +111,8 @@
                     api.setViewCache("selectedTemplates", []);
                     updateCount();
                     getTemplates();
-                }
+                    UIManager.promptResult({ Status: true }, "Templates move");
+                } 
             });
         },
 
