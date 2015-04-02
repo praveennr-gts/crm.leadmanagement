@@ -74,7 +74,7 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region Run Procedure
-        public static ReportData RunReport(string Procedure, IEnumerable<SqlParameter> SQLParams)
+        public static ReportData RunReport(int IdWebsite, string Procedure, IEnumerable<SqlParameter> SQLParams)
          {
              ReportData report = new ReportData();
              
@@ -85,7 +85,7 @@ namespace Gabriels.CRM.LeadManagement
                  {
                      DataTable dt = reportData.Tables[0];
                      //DataRow row = reportData.Tables[0].Rows[0];
-                     return new ReportData(dt);
+                     return new ReportData(dt, IdWebsite);
                  }
 
              }

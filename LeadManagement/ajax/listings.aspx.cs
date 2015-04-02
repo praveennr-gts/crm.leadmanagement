@@ -5,6 +5,7 @@ using System.IO;
 using System.Linq;
 using System.Net;
 using Gabriels.CRM.LeadCore.Exceptions;
+using Gabriels.CRM.LeadCore.Utilities;
 using Gabriels.CRM.LeadManagement;
 
 namespace LeadManagement.Includes.ajax
@@ -133,7 +134,7 @@ namespace LeadManagement.Includes.ajax
                     {
                         if (!String.IsNullOrEmpty(ActionParameters.GetString("idmls")))
                         {
-                            Listing listing = curLoginUser.GetListingByIdMLS(ActionParameters.GetString("idmls"));
+                            Listing listing = curLoginUser.GetListingByIdMLS(ActionParameters.GetString("idmls"), (Pipeline)ActionParameters.GetInt("pipeline"));
                             result = new ProcessActionResult {Status = (listing != null), Data = new {listing=listing}};
                             returnValue = LeadManagementHelper.Serialize(result);
                         }

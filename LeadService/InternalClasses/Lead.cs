@@ -149,9 +149,7 @@ namespace Gabriels.CRM.LeadService
             //only if this is SharedListing(idclient 10)
             IdWebsite = Convert.ToInt32(data[RequestKeys.IdWebsite]);
             IdRecord = data[RequestKeys.IdRecord];
-            EndecaUtility.SetConnection(IdWebsite);
-            
-            Dictionary<string, string> eneRecord = EndecaUtility.GetRecord(data[RequestKeys.IdRecord]);
+            Dictionary<string, string> eneRecord = EndecaUtility.GetRecord(IdWebsite, data[RequestKeys.IdRecord]);
             //querying endeca to get title (for agent and broker as well)
             if (RecordType == RecordType.Listing)
             {

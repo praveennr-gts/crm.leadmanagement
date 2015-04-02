@@ -10,6 +10,43 @@
 
 namespace Gabriels.CRM.LeadCore.Utilities
 {
+    
+    public enum Pipeline
+    {
+        ActiveListings = 1,
+        ExpiredListings = 2,
+        OfflineListings = 4
+    }
+    public class ConnectionInfo
+    {
+        private Pipeline _type = Pipeline.ActiveListings; //default;
+        public Pipeline Type
+        {
+            get { return _type; }
+        }
+        private string _host = ""; //default;
+        public string Host
+        {
+            get { return _host; }
+        }
+        private int _port = 0;
+        public int Port
+        {
+            get { return _port; }
+        }
+        public ConnectionInfo(Pipeline ConnectionType, String Connection)
+        {
+            _type = ConnectionType;
+            if (Connection.Contains(":"))
+            {
+                string[] arr = Connection.Split(':');
+                _host = arr[0];
+                _port = Convert.ToInt32(arr[1]);
+            }
+
+        }
+
+    }
     public static class CustomFilterHelper
     {
         private  enum CustomFilters
@@ -92,104 +129,57 @@ namespace Gabriels.CRM.LeadCore.Utilities
 
         }
     }
-
     public static class EndecaUtility
     {
 
         #region Private Members
-        /// <summary>
-        /// Gets the underlying connection's MdexPort
-        /// </summary>
-        private static int MdexPort { get; set; }
-
-        /// <summary>
-        /// Gets the underlying connection's MdexHostName
-        /// </summary>
-        private static string MdexHostName { get; set; }
-
-        /// <summary>
-        /// The underlying HttpENEConnection.
-        /// </summary>
-        private static HttpENEConnection _httpEneConnection;
-
-        /// <summary>
-        /// The underlying HttpENEConnection.
-        /// </summary>
-        private static int _idWebsite { get; set; }
+        
 
         /// <summary>
         /// the lookup to get Pipeline info by idwebsite
         /// </summary>
-        private static List<KeyValuePair<int, string>> PipelineInfoLookup { get; set; }
+        private static List<KeyValuePair<int, List<ConnectionInfo>>>  PipelinesInfoLookup { get; set; }
 
         private static Dictionary<int, Dictionary<string, List<KeyValuePair<string, string>>>> RefinementsLookup = new Dictionary<int, Dictionary<string, List<KeyValuePair<string, string>>>>();
 
 
-        private static List<KeyValuePair<int, string>> GetPipelineLookup()
+        private static List<KeyValuePair<int, List<ConnectionInfo>>> GetPipelinesLookup()
         {
-            List<KeyValuePair<int, string>> lookup = new List<KeyValuePair<int, string>>();
+            List<KeyValuePair<int, List<ConnectionInfo>>> lookup = new List<KeyValuePair<int, List<ConnectionInfo>>>();
             try
             {
                 SqlDataReader dataReader = DbHelperSQL.ExecuteReader("usp_CRM_GetPipelineConnectionString");
                 while (dataReader.Read())
                 {
-                    lookup.Add(new KeyValuePair<int, string>(Convert.ToInt32(dataReader["IdWebSite"]), dataReader["ConnectionString"].ToString()));
+                    List<ConnectionInfo> temp = new List<ConnectionInfo>();
+                    temp.Add(new ConnectionInfo(Pipeline.ActiveListings, dataReader["ConnectionString"].ToString()));
+                    temp.Add(new ConnectionInfo(Pipeline.ExpiredListings, dataReader["ConnectionString_ExpiredListings"].ToString()));
+                    temp.Add(new ConnectionInfo(Pipeline.OfflineListings, dataReader["ConnectionString_OfflineListings"].ToString()));
+                    lookup.Add(new KeyValuePair<int, List<ConnectionInfo>>(Convert.ToInt32(dataReader["IdWebsite"]), temp));
                 }
 
             }
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(new CRMException("EndecaUtility Initialization GetPipelineLookup error", ex));
+                ExceptionLogger.LogException(new CRMException("EndecaUtility Initialization GetPipelinesLookup error", ex));
             }
 
             return lookup;
         }
         #endregion
 
+        
         /// <summary>
-        /// Set the underlying connection.
+        /// 
         /// </summary>
-        /// <param name="IdWebsite">Pass IdWebsite to get Pipeline info</param>
-        public static void SetConnection(int IdWebsite)
-        {
-            if(PipelineInfoLookup == null)
-            {
-                PipelineInfoLookup = GetPipelineLookup();
-            }
-
-            KeyValuePair <int, string> websitePipeline = PipelineInfoLookup.FindAll(A => A.Key == IdWebsite).FirstOrDefault();
-            if(websitePipeline.Equals(default(KeyValuePair<int, string>)))
-            {
-                ExceptionLogger.LogException(new CRMException(String.Format("EneConnection data is not available for IdWebsite {0}", IdWebsite)));
-                return;
-            }
-            string[] pipelineInfo = websitePipeline.Value.Split(':');
-            string host = pipelineInfo[0];
-            int port = Convert.ToInt32(pipelineInfo[1]);
-            _idWebsite = IdWebsite;
-            SetConnection(host, port);
-            
-
-        }
-        /// <summary>
-        /// Set the expired listings  connection.
-        /// </summary>
-        /// <param name="host">expired host - see config file</param>
-        /// <param name="port">expired port - see config file</param>
-       
-        public static void SetExpiredListingsConnection(string host, int port)
-        {
-            SetConnection(host, port);
-
-        }
-        /// <summary>
-        /// queries DX for regions
-        /// </summary>
-        /// <param name="Term"> Searched Term passed from ajax</param>
-        /// <param name="Levels"> List of searched levels - as state, city, neighboorhood, etc </param>
-        /// <param name="CountryRegionId">The addrcountry of login user endeca record </param>
-        /// <param name="Language"> </param>
-        public static List<KeyValuePair<string, string>> GetSuggestList(string Term, IEnumerable<int> Levels, string CountryRegionId, string Language = "ENG")
+        /// <param name="IdWebsite"></param>
+        /// <param name="Term"></param>
+        /// <param name="Levels"></param>
+        /// <param name="CountryRegionId"></param>
+        /// <param name="Language"></param>
+        /// <param name="PipelineType"></param>
+        /// <returns></returns>
+        public static List<KeyValuePair<string, string>> GetSuggestList(int IdWebsite, string Term, IEnumerable<int> Levels, string CountryRegionId, string Language = "ENG", Pipeline PipelineType = Pipeline.ActiveListings)
         {
             List<KeyValuePair<string, string>> recList = new List<KeyValuePair<string, string>>();
             string eqlLevels = String.Format("({0})",
@@ -216,8 +206,8 @@ namespace Gabriels.CRM.LeadCore.Utilities
 
                         eneQuery.NavDescriptors.AddDimValueId(0);
                         eneQuery.Selection = SetIncludedRecordAttributes(new List<string> { "SuggestFull", "Level", "DimValId", "IdRegion" });
-
-                        ENEQueryResults eneQueryResults = _httpEneConnection.Query(eneQuery);
+                        HttpENEConnection httpEneConnection = SetConnection(IdWebsite, PipelineType);
+                        ENEQueryResults eneQueryResults = httpEneConnection.Query(eneQuery);
                             if (eneQueryResults == null)
                             {
                                 return recList;
@@ -279,7 +269,7 @@ namespace Gabriels.CRM.LeadCore.Utilities
         /// <param name="RecordType"></param>
         /// <param name="RecordAttributes"></param>
         /// <returns></returns>
-        public static List<Dictionary<string, string>> GetRecordsBySearchTerm(string SearchId, string Term, RecordType RecordType = RecordType.Undefined, List<string> RecordAttributes = null)
+        public static List<Dictionary<string, string>> GetRecordsBySearchTerm(int IdWebsite, string SearchId, string Term, RecordType RecordType = RecordType.Undefined, List<string> RecordAttributes = null, Pipeline PipelineType = Pipeline.ActiveListings)
         {
             List<Dictionary<string, string>> recList = new List<Dictionary<string, string>>();
             if (String.IsNullOrEmpty(SearchId))
@@ -302,7 +292,7 @@ namespace Gabriels.CRM.LeadCore.Utilities
 
             ENEQuery eneQuery = new ENEQuery
             {
-                NavRecordStructureExpr = (!string.IsNullOrEmpty(type)) ? String.Format("collection()/record[RecordType=\"{0}\" and IdClient={1}]", type, _idWebsite) : "",
+                NavRecordStructureExpr = (!string.IsNullOrEmpty(type)) ? String.Format("collection()/record[RecordType=\"{0}\" and IdClient={1}]", type, IdWebsite) : "",
                 NavDescriptors = new DimValIdList(),
                 NavRangeFilters = new RangeFilterList(),
                 NavNumERecs = 500,
@@ -319,7 +309,8 @@ namespace Gabriels.CRM.LeadCore.Utilities
                 {
                     eneQuery.Selection = SetIncludedRecordAttributes(RecordAttributes);
                 }
-                ENEQueryResults eneQueryResults = _httpEneConnection.Query(eneQuery);
+                HttpENEConnection httpEneConnection = SetConnection(IdWebsite, PipelineType);
+                ENEQueryResults eneQueryResults = httpEneConnection.Query(eneQuery);
                 if (eneQueryResults == null)
                 {
                     return recList;
@@ -351,9 +342,9 @@ namespace Gabriels.CRM.LeadCore.Utilities
         /// <param name="BrokerId">Endeca Broker Id</param>
         /// <param name="RecordAttributes">Endeca record properties</param>
         /// <returns></returns> 
-        public static IEnumerable<Dictionary<string, string>> GetBrokerAgents(string BrokerId,  List<string> RecordAttributes = null)
+        public static IEnumerable<Dictionary<string, string>> GetBrokerAgents(int IdWebsite, string BrokerId,  List<string> RecordAttributes = null)
         {
-            return GetRecordsBySearchTerm(BrokerId, "IdBroker", RecordType.Agent, RecordAttributes);
+            return GetRecordsBySearchTerm(IdWebsite, BrokerId, "IdBroker", RecordType.Agent, RecordAttributes);
         }
 
 
@@ -363,9 +354,9 @@ namespace Gabriels.CRM.LeadCore.Utilities
         /// <param name="IdWebsite">Endeca Broker Id</param>
         /// <param name="RecordAttributes">Endeca record properties</param>
         /// <returns></returns> 
-        public static IEnumerable<Dictionary<string, string>> GetWebsiteAgents(string IdWebsite, List<string> RecordAttributes = null)
+        public static IEnumerable<Dictionary<string, string>> GetWebsiteAgents(int IdWebsite, List<string> RecordAttributes = null)
         {
-            return GetRecordsBySearchTerm(IdWebsite, "Client", RecordType.Agent, RecordAttributes);
+            return GetRecordsBySearchTerm(IdWebsite, IdWebsite.ToString(),  "Client", RecordType.Agent, RecordAttributes);
         }
 
         #region GetRecord and GetRecords
@@ -375,7 +366,7 @@ namespace Gabriels.CRM.LeadCore.Utilities
         /// <param name="Ids"></param>
         /// <param name="RecordAttributes"></param>
         /// <returns></returns>
-        public static List<Dictionary<string, string>> GetRecords(List<string> Ids, List<string> RecordAttributes = null)
+        public static List<Dictionary<string, string>> GetRecords(int IdWebsite, List<string> Ids, List<string> RecordAttributes = null)
         {
             List<Dictionary<string, string>> recList = new List<Dictionary<string, string>>();
             if (Ids.Count == 0)
@@ -383,15 +374,17 @@ namespace Gabriels.CRM.LeadCore.Utilities
                 return recList;
             }
             string erecsIds = String.Join(" ", Ids.ToArray());
-            return GetRecords(erecsIds, RecordAttributes);
+            return GetRecords(IdWebsite, erecsIds, RecordAttributes);
         }
         /// <summary>
-        /// used to get the list of enerecords as Dictionary from Endeca
+        /// 
         /// </summary>
-        /// <param name="ErecsIds">space separated list of strings</param>
-        /// <param name="RecordAttributes"> </param>
+        /// <param name="IdWebsite"></param>
+        /// <param name="ErecsIds"></param>
+        /// <param name="RecordAttributes"></param>
+        /// <param name="PipelineType"></param>
         /// <returns></returns>
-        public static List<Dictionary<string, string>> GetRecords(string ErecsIds, List<string> RecordAttributes = null)
+        public static List<Dictionary<string, string>> GetRecords(int IdWebsite, string ErecsIds, List<string> RecordAttributes = null, Pipeline PipelineType = Pipeline.ActiveListings)
         {
             // TODO: lets think of property list that we are not bringing heavy data
             List<Dictionary<string, string>> recList = new List<Dictionary<string, string>>();
@@ -403,7 +396,8 @@ namespace Gabriels.CRM.LeadCore.Utilities
                 {
                     eneQuery.Selection = SetIncludedRecordAttributes(RecordAttributes);
                 }
-                eneQueryResults = _httpEneConnection.Query(eneQuery);
+                HttpENEConnection httpEneConnection = SetConnection(IdWebsite, PipelineType);
+                eneQueryResults = httpEneConnection.Query(eneQuery);
             }
             catch (Exception ex)
             {
@@ -425,34 +419,36 @@ namespace Gabriels.CRM.LeadCore.Utilities
             return recList;
         }
         /// <summary>
-        /// used to get a Dictionary Record from Endeca
+        /// 
         /// </summary>
+        /// <param name="IdWebsite"></param>
         /// <param name="Id"></param>
         /// <param name="RecordAttributes"></param>
         /// <returns></returns>
-        public static Dictionary<string, string> GetRecord(string Id, List<string> RecordAttributes = null)
+        public static Dictionary<string, string> GetRecord(int IdWebsite, string Id, List<string> RecordAttributes = null, Pipeline  PipelineType = Pipeline.ActiveListings)
         {
             if(String.IsNullOrEmpty(Id))
             {
                 return new Dictionary<string, string>();
             }
-            List<Dictionary<string, string>> records = GetRecords(Id, RecordAttributes);
+            List<Dictionary<string, string>> records = GetRecords(IdWebsite, Id, RecordAttributes, PipelineType);
 
             if (records.Count == 0) return new Dictionary<string, string>();
             return records[0];
         }
         /// <summary>
-        /// used to return the record if the search uniquely defines the result
+        /// 
         /// </summary>
+        /// <param name="IdWebsite"></param>
         /// <param name="SearchId"></param>
         /// <param name="Term"></param>
         /// <param name="RecordType"></param>
         /// <param name="RecordAttributes"></param>
         /// <returns></returns>
-        public static Dictionary<string, string> GetRecord(string SearchId, string Term, RecordType RecordType = RecordType.Undefined, List<string> RecordAttributes = null)
+        public static Dictionary<string, string> GetRecord(int IdWebsite, string SearchId, string Term, RecordType RecordType = RecordType.Undefined, List<string> RecordAttributes = null, Pipeline PipelineInfo = Pipeline.ActiveListings)
         {
             Dictionary<string, string> result = new Dictionary<string, string>();
-            List<Dictionary<string, string>> recList = GetRecordsBySearchTerm(SearchId, Term, RecordType, RecordAttributes);
+            List<Dictionary<string, string>> recList = GetRecordsBySearchTerm(IdWebsite, SearchId, Term, RecordType, RecordAttributes);
 
             if (recList.Count == 1)
                 result = recList[0];
@@ -461,8 +457,16 @@ namespace Gabriels.CRM.LeadCore.Utilities
         }
         #endregion
         #region Expired Listings
-
-        public static List<Dictionary<string, string>> GetExpiredListingsBySearchTerm(string SearchId, string Term, string IdWebsite, List<string> RecordAttributes = null)
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="IdWebsite"></param>
+        /// <param name="SearchId"></param>
+        /// <param name="Term"></param>
+        /// <param name="RecordAttributes"></param>
+        /// <param name="PipelineType"></param>
+        /// <returns></returns>
+        public static List<Dictionary<string, string>> GetExpiredListingsBySearchTerm(int IdWebsite, string SearchId, string Term, List<string> RecordAttributes = null)
         {
             List<Dictionary<string, string>> recList = new List<Dictionary<string, string>>();
             if (String.IsNullOrEmpty(SearchId))
@@ -480,7 +484,7 @@ namespace Gabriels.CRM.LeadCore.Utilities
             //that will create a navigation query?
             eneQuery.NavDescriptors.AddDimValueId(0);
 
-            ERecSearchList erecSearchList = new ERecSearchList { { 0, new ERecSearch(Term, SearchId) }, { 1, new ERecSearch("IdWebsite", IdWebsite) } };
+            ERecSearchList erecSearchList = new ERecSearchList { { 0, new ERecSearch(Term, SearchId) }, { 1, new ERecSearch("IdWebsite", IdWebsite.ToString()) } };
             eneQuery.NavERecSearches = erecSearchList;
             try
             {
@@ -488,7 +492,8 @@ namespace Gabriels.CRM.LeadCore.Utilities
                 {
                     eneQuery.Selection = SetIncludedRecordAttributes(RecordAttributes);
                 }
-                ENEQueryResults eneQueryResults = _httpEneConnection.Query(eneQuery);
+                HttpENEConnection httpEneConnection = SetConnection(IdWebsite, Pipeline.ExpiredListings);
+                ENEQueryResults eneQueryResults = httpEneConnection.Query(eneQuery);
                 if (eneQueryResults == null)
                 {
                     return recList;
@@ -515,7 +520,7 @@ namespace Gabriels.CRM.LeadCore.Utilities
 
         #endregion
         #region Filtered Listings
-        public static IEnumerable<Dictionary<string, string>> GetFilteredListings(int IdWebsite, IEnumerable<long> Refinements, string Keyword, double PriceMin, double PriceMax, out Int64 TotalRecords, int Bedroom = 0, int BathsFul = 0, List<string> RecordAttributes = null, string CustomFilters = null)
+        public static IEnumerable<Dictionary<string, string>> GetFilteredListings(int IdWebsite, IEnumerable<long> Refinements, string Keyword, double PriceMin, double PriceMax, out Int64 TotalRecords, int Bedroom = 0, int BathsFul = 0, List<string> RecordAttributes = null, string CustomFilters = null, Pipeline PipelineType = Pipeline.ActiveListings)
         {
             List<Dictionary<string, string>> recList = new List<Dictionary<string, string>>();
             TotalRecords = 0;
@@ -585,7 +590,8 @@ namespace Gabriels.CRM.LeadCore.Utilities
                     eneQuery.Selection = SetIncludedRecordAttributes(RecordAttributes);
                 }
                 var watch1 = Stopwatch.StartNew();
-                ENEQueryResults eneQueryResults = _httpEneConnection.Query(eneQuery);
+                HttpENEConnection httpEneConnection = SetConnection(IdWebsite, PipelineType);
+                ENEQueryResults eneQueryResults = httpEneConnection.Query(eneQuery);
                 watch1.Stop();
                 var elapsedMs1 = watch1.ElapsedMilliseconds;
                 if (eneQueryResults == null)
@@ -622,13 +628,35 @@ namespace Gabriels.CRM.LeadCore.Utilities
 
        
         #region Helper Methods
-        public static void SetConnection(string HostName, int Port)
+        /// <summary>
+        /// 
+        /// 
+        /// </summary>
+        /// <param name="IdWebsite"></param>
+        /// <param name="PipelineType"></param>
+        /// <returns></returns>
+        private static HttpENEConnection SetConnection(int IdWebsite, Pipeline PipelineType)
         {
-            MdexPort = Port;
-            MdexHostName = HostName;
-            _httpEneConnection = new HttpENEConnection(MdexHostName, MdexPort);
+            if (PipelinesInfoLookup == null)
+            {
+                PipelinesInfoLookup = GetPipelinesLookup();
+            }
+
+            KeyValuePair<int, List<ConnectionInfo>> websitePipeline = PipelinesInfoLookup.FindAll(A => A.Key == IdWebsite).FirstOrDefault();
+            if (websitePipeline.Equals(default(KeyValuePair<int, List<ConnectionInfo>>)))
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("EneConnection data is not available for IdWebsite {0}", IdWebsite)));
+                return null;
+            }
+            List<ConnectionInfo> listConnectionInfo = websitePipeline.Value;
+            ConnectionInfo connectionInfo = listConnectionInfo.FindAll(C => C.Type == PipelineType).FirstOrDefault();
+            if (connectionInfo != null && !String.IsNullOrEmpty(connectionInfo.Host))
+            {
+                return new HttpENEConnection(connectionInfo.Host, connectionInfo.Port);
+            }
+            return null;
         }
-        private static Dictionary<string, List<KeyValuePair<string, string>>> GetSearchFilters(int IdWebsite, int IdAccount, int IdAccountGroup, IEnumerable<string> Refinements)
+        private static Dictionary<string, List<KeyValuePair<string, string>>> GetSearchFilters(int IdWebsite, int IdAccount, int IdAccountGroup, IEnumerable<string> Refinements = null, Pipeline PipelineType = Pipeline.ActiveListings )
         {
 
             Dictionary<string, List<KeyValuePair<string, string>>> filters =
@@ -649,7 +677,8 @@ namespace Gabriels.CRM.LeadCore.Utilities
             eneQuery.NavERecSearches = erecSearchList;
             try
             {
-                ENEQueryResults eneQueryResults = _httpEneConnection.Query(eneQuery);
+                HttpENEConnection httpEneConnection = SetConnection(IdWebsite, PipelineType);
+                ENEQueryResults eneQueryResults = httpEneConnection.Query(eneQuery);
                 if (eneQueryResults == null)
                 {
                     return null;

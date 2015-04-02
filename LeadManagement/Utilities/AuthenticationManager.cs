@@ -180,9 +180,8 @@ namespace Gabriels.CRM.LeadManagement
             string tempPwd = Guid.NewGuid().ToString("d").Substring(1, 7);
             string tempPwdEncrypted = GenerateMD5Hash(tempPwd);
 
-            //TODO: IdWebsite 
-            EndecaUtility.SetConnection(idWebsite); 
-            List<Dictionary<string, string>> foundAgents = EndecaUtility.GetRecordsBySearchTerm(username ,"SI_AgentName", RecordType.Agent,
+            
+            List<Dictionary<string, string>> foundAgents = EndecaUtility.GetRecordsBySearchTerm(idWebsite, username, "SI_AgentName", RecordType.Agent,
                                                     new List<string>
                                                      {
                                                          "IdClient, IdListing, Agent1Email, Agent1Email2, Agent1Name, Agent1NameLast"

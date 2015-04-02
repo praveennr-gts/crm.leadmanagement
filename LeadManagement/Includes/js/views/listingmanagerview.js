@@ -219,14 +219,15 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
         },
         generateTemplate: function () {
 
-            var listingTemplateSections = [{ Key: "Listings", Value: "Listings" },
-                { Key: "Open House", Value: "OpenHouse" },
-                { Key: "Price Updated", Value: "PriceUpdated" },
-                { Key: "Just Listed", Value: "JustListed" },
-                { Key: "For Rent", Value: "ForRent" },
-                { Key: "Status Update: ACS", Value: "StatusUpdateACS" },
-                { Key: "Status Update: Pending", Value: "StatusUpdatePending" },
-                { Key: "Sold", Value: "Sold" }
+            var PipelineTypeEnum = { "ACTIVE": 1, "OFFLINE": 4 };
+            var listingTemplateSections = [{ Key: "Listings", Value: "Listings", Type: PipelineTypeEnum.ACTIVE },
+                { Key: "Open House", Value: "OpenHouse", Type: PipelineTypeEnum.ACTIVE },
+                { Key: "Price Updated", Value: "PriceUpdated", Type: PipelineTypeEnum.ACTIVE },
+                { Key: "Just Listed", Value: "JustListed", Type: PipelineTypeEnum.ACTIVE },
+                { Key: "For Rent", Value: "ForRent", Type: PipelineTypeEnum.ACTIVE },
+                { Key: "Status Update: ACS", Value: "StatusUpdateACS", Type: PipelineTypeEnum.ACTIVE },
+                { Key: "Status Update: Pending", Value: "StatusUpdatePending", Type: PipelineTypeEnum.ACTIVE },
+                { Key: "Sold", Value: "Sold", Type: PipelineTypeEnum.OFFLINE }
             ];
             var showListingTemplateSections = function (sections) {
                 sections = sections || "Listings";
@@ -263,7 +264,7 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
                     var ids = [];
                     var section = templateSection.Value;
                     var sectionEle = $("div[data-section='" + section + "']");
-
+                    var type = sectionEle.data("type");
                     if (sectionEle.is(':visible')) {
                         //console.log(section);
                         //console.log(sectionEle.find(".tagsinput > span").length);
@@ -273,8 +274,11 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
                             var idListing = $(listing).data("id");
 
                             ids.push($(listing).data("id"));
-                            if (uniqueIds.indexOf(idListing) == -1)
-                                uniqueIds.push(idListing);
+                            if (type != PipelineTypeEnum.OFFLINE) {
+                                if (uniqueIds.indexOf(idListing) == -1)
+                                    uniqueIds.push(idListing);
+                            }
+
                         });
 
                         if (ids.length) sections[section] = ids.join(",");
@@ -283,7 +287,7 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
                     }
                 });
                 sections["idlistings"] = uniqueIds.join("|");
-                //console.log(sections);
+                console.log(sections);
                 return sections;
             };
 
@@ -294,7 +298,8 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
 
                 var ele = $("<span/>").attr("data-id", listing.IdListing);
                 ele.addClass("tag mls");
-                var displayValue = listing.IdMLS + ": " + listing.AddressFormatted;
+                //TODO: what is this on the record...
+                var displayValue = listing.IdMLS + ": " + (listing.AddressFormatted ? listing.AddressFormatted : listing.AddrDisplay);
                 ele.html(displayValue);
                 ele.append(remove);
                 return ele;
@@ -308,9 +313,13 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
                 } else
                     values.push(mlsIds);
 
-                $.each(values, function (ind, v) {
+                var section = $("#listingSection").val();
+                var sectionEle = $("div[data-section='" + section + "']");
+                var type = sectionEle.data("type");
 
-                    api.getListingByMLSId({ idmls: v }, function (data) {
+                $.each(values, function (ind, v) {
+                    //TODO: should we use some kind of enum?
+                    api.getListingByMLSId({ idmls: v, pipeline: type }, function (data) {
                         if (data.Status) {
                             var listing = data.Data.listing;
                             var txt = $("#mls").val();
@@ -321,7 +330,6 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
                             } else {
                                 $("#mls").val('');
                             }
-                            var section = $("#listingSection").val();
 
                             listing["TemplateSection"] = $("#listingSection").val();
                             var sectionListings = $("[data-section='" + section + "']").find(".tagsinput");
@@ -420,11 +428,11 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
                                 $("#Template").validationEngine('showPrompt', 'Please select template.', 'load');
                                 return false;
                             }
-                            
+
                             var data = $.extend({}, getids(), form);
 
                             api.previewGeneratedTemplate(data, $(".btn-preview > span"), $("<span/>").append("<i class='icon-spinner icon-spin'></i>"), function (previewResponse) {
-                                
+
                                 if (previewResponse.Status) {
                                     var previewWindow = window.open('', 'Previwer', "width=800, height=900, scrollbars=yes");
                                     previewWindow.document.body.innerHTML = previewResponse.Data.html;

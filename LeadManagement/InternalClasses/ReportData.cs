@@ -37,7 +37,7 @@ namespace Gabriels.CRM.LeadManagement
         public string[] Columns { get; set; }
         public List<Dictionary<string, string>> DataRows { get; set; }
        
-        public ReportData (DataTable DataTable)
+        public ReportData (DataTable DataTable, int IdWebsite)
         {
             DataRows = new List<Dictionary<string, string>>();
             List<KeyValuePair<string, string>> enePropLookup = new List<KeyValuePair<string, string>>
@@ -99,7 +99,7 @@ namespace Gabriels.CRM.LeadManagement
                            List<string> ids = (from DataRow record in DataTable.Rows
                                                select record[eneIdProperty].ToString()).Distinct().ToList();
                             eneProperties.Add("IdListing");
-                           List<Dictionary<string, string>> lookup = EndecaUtility.GetRecords(ids, eneProperties);
+                           List<Dictionary<string, string>> lookup = EndecaUtility.GetRecords(IdWebsite,ids, eneProperties);
                            
                             //now I need to build the data from either the datatable or from lookup
 

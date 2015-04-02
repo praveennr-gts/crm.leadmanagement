@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections;
 using System.Collections.Generic;
+using Gabriels.CRM.LeadCore.Utilities;
 
 namespace Gabriels.CRM.LeadManagement
 {
@@ -66,7 +67,7 @@ namespace Gabriels.CRM.LeadManagement
         Lead GetLead(int IdLead);
 
         Listing GetListing(string IdListing);
-        Listing GetListingByIdMLS(string IdMls);
+        Listing GetListingByIdMLS(string IdMls, Pipeline PipelineInfo = Pipeline.ActiveListings);
         Listing GetPocketListing(int IdListing);
         List<Deal> GetDeals();
         Deal GetDeal(int IdDeal);

@@ -15,8 +15,7 @@ namespace Gabriels.CRM.LeadManagement
         #region Endeca Related Methods
         public static Listing GetListing(string IdListing, Website Website)
         {
-            EndecaUtility.SetConnection(Website.IdWebsite);
-            Dictionary<string, string> eneListing = EndecaUtility.GetRecord(IdListing, new List<string>
+            Dictionary<string, string> eneListing = EndecaUtility.GetRecord(Website.IdWebsite, IdListing, new List<string>
                                                                  {
                                                                      "PropertyThumbnail",
                                                                      "Photos",
@@ -58,15 +57,15 @@ namespace Gabriels.CRM.LeadManagement
                                                                  });
             return new Listing(eneListing, Website.WebsiteUrl);
         }
-        public static Listing GetListingByIdMLS(string IdMLS, Website Website)
+        public static Listing GetListingByIdMLS(string IdMLS, Website Website, Pipeline PipelineInfo = Pipeline.ActiveListings)
         {
-            EndecaUtility.SetConnection(Website.IdWebsite);
-            List<Dictionary<string, string>> eneListings = EndecaUtility.GetRecordsBySearchTerm(IdMLS, "IdMLS",RecordType.Listing, new List<string>
+            List<Dictionary<string, string>> eneListings = EndecaUtility.GetRecordsBySearchTerm(Website.IdWebsite, IdMLS, "IdMLS", RecordType.Listing, new List<string>
                                                                  {
                                                                      "PropertyThumbnail",
                                                                      "Photos",
                                                                      "RecordType",
                                                                      "Address",
+                                                                     "AddrDisplay",
                                                                      "AddrStateAbbr",
                                                                      "AddrCity",
                                                                      "AddrZip",
@@ -100,7 +99,7 @@ namespace Gabriels.CRM.LeadManagement
                                                                      "OpenHouse2Time",
                                                                      "OpenHouse3Time"
 
-                                                                                                                 });
+                                                                                                                 }, PipelineInfo);
             if (eneListings.Count>0)
             {
                 return new Listing(eneListings[0], Website.WebsiteUrl);
@@ -120,8 +119,6 @@ namespace Gabriels.CRM.LeadManagement
             Int64 totalRecords = 0;
             try
             {
-                EndecaUtility.SetConnection(Website.IdWebsite);
-
                 List<long> refinements = new List<long>();
                 string openhouse = filtersParams.Find(S => S.StartsWith("openhouse="));
                 if (!String.IsNullOrEmpty(openhouse))
@@ -263,7 +260,6 @@ namespace Gabriels.CRM.LeadManagement
         }
         public static KeyValuePair<Int64, List<Listing>> GetOpenHouseListings(Website Website, int IdAccount, int IdAccountGroup)
         {
-            EndecaUtility.SetConnection(Website.IdWebsite);
             Dictionary<string, List<KeyValuePair<string, string>>> filters = EndecaUtility.GetWebsiteFilters(Website.IdWebsite, IdAccount, IdAccountGroup);
             if(filters.Count==0)
             {
@@ -281,8 +277,6 @@ namespace Gabriels.CRM.LeadManagement
             Int64 totalRecords = 0;
             try
             {
-                EndecaUtility.SetConnection(Website.IdWebsite);
-
                 List<long> refinements = new List<long>();
                 if (!String.IsNullOrEmpty(Parameters.GetString("openhouse")))
                 {
@@ -405,8 +399,7 @@ namespace Gabriels.CRM.LeadManagement
             idListingParts.Remove("expired");
             IdListing = String.Join("-", idListingParts.ToArray());
 
-            EndecaUtility.SetExpiredListingsConnection(BaseConfiguration.ExpiredListingsEneHost, BaseConfiguration.ExpiredListingsEnePort);
-            Dictionary<string, string> eneListing = EndecaUtility.GetRecord(IdListing);
+            Dictionary<string, string> eneListing = EndecaUtility.GetRecord(Website.IdWebsite, IdListing, PipelineType:Pipeline.ExpiredListings);
             return new Listing(eneListing, Website.WebsiteUrl);
         }
         public static List<Listing> GetExpiredListings(Website Website, string AddressDisplay)
@@ -416,10 +409,8 @@ namespace Gabriels.CRM.LeadManagement
             try
             {
                 //TODO: switch back to private - temp solution
-                EndecaUtility.SetExpiredListingsConnection(BaseConfiguration.ExpiredListingsEneHost, BaseConfiguration.ExpiredListingsEnePort);
                 IEnumerable<Dictionary<string, string>> eneResult =
-                    EndecaUtility.GetExpiredListingsBySearchTerm(AddressDisplay, "AddrDisplay",
-                                                                 Convert.ToString(Website.IdWebsite));
+                    EndecaUtility.GetExpiredListingsBySearchTerm(Website.IdWebsite, AddressDisplay, "AddrDisplay");
                 listings.AddRange(eneResult.Select(ENERecord => new Listing(ENERecord, Website.WebsiteUrl)));
             }
             catch (Exception ex)
@@ -431,13 +422,13 @@ namespace Gabriels.CRM.LeadManagement
             return listings;
 
         }
-        public static List<Listing> GetListingsByIds(string IDs, string WebsiteUrl)
+        public static List<Listing> GetListingsByIds(string IDs, Website Website)
         {
             List<Listing> listingsByIds = new List<Listing>();
-            List<Dictionary<string, string>> eneRecords =  EndecaUtility.GetRecords(IDs.Replace(",", " "));
+            List<Dictionary<string, string>> eneRecords =  EndecaUtility.GetRecords(Website.IdWebsite, IDs.Replace(",", " "));
             if(eneRecords.Count > 0)
             {
-                listingsByIds.AddRange(eneRecords.Select(ENERecord => new Listing(ENERecord, WebsiteUrl)));
+                listingsByIds.AddRange(eneRecords.Select(ENERecord => new Listing(ENERecord, Website.WebsiteUrl)));
             }
             return listingsByIds;
         }

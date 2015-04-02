@@ -48,6 +48,8 @@ namespace LeadManagement.Includes.ajax
                         returnValue = GetUtilityActionResult(url, postData);
                         break;
                     }
+                #endregion
+                #region PreviewEmailTemplate
                 case PageAction.PreviewEmailTemplate:
                     {
 
@@ -90,6 +92,8 @@ namespace LeadManagement.Includes.ajax
                         returnValue = GetUtilityActionResult(url, postData);
                         break;
                     }
+                #endregion
+                #region PreviewGeneratedTemplate
                 case PageAction.PreviewGeneratedTemplate:
                     {
 
@@ -109,6 +113,8 @@ namespace LeadManagement.Includes.ajax
                         returnValue = GetUtilityActionResult(url, postData);
                         break;
                     }
+                #endregion
+                #region GenerateTemplate
                 case PageAction.GenerateTemplate:
                     {
 

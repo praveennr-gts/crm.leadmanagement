@@ -232,9 +232,7 @@ namespace Gabriels.CRM.LeadManagement
 
                         this.IdUser = String.Format("{0}-{1}", IdUser, "admin");
 
-                        EndecaUtility.SetConnection(_Website.IdWebsite);
-
-                        _EneRecord = EndecaUtility.GetRecord(LoginUserEndecaId, "IdListing", RecordType);
+                        _EneRecord = EndecaUtility.GetRecord(_Website.IdWebsite,LoginUserEndecaId, "IdListing", RecordType);
 
                         break;
                     }
@@ -417,7 +415,6 @@ namespace Gabriels.CRM.LeadManagement
             List<AgentInfo> agents = new List<AgentInfo>();
             if (this.Exists())
             {
-                EndecaUtility.SetConnection(Website.IdWebsite);
                 List<string> eneProperties = new List<string>
                                                  {
                                                      //"AdvertiserListingURL", -- Not available on 172.20.55.38:10980
@@ -440,8 +437,8 @@ namespace Gabriels.CRM.LeadManagement
                 //TODO:ClientId
                 IEnumerable<Dictionary<string, string>> eneResult =
                     Configuration.GetBool("enableSingleAccount") ?
-                    EndecaUtility.GetWebsiteAgents(this.Website.IdWebsite.ToString(), eneProperties) :
-                    EndecaUtility.GetBrokerAgents(BrokerEndecaId, eneProperties);
+                    EndecaUtility.GetWebsiteAgents(this.Website.IdWebsite, eneProperties) :
+                    EndecaUtility.GetBrokerAgents(Website.IdWebsite, BrokerEndecaId, eneProperties);
 
                 foreach (Dictionary<string, string> record in eneResult)
                 {
@@ -481,7 +478,6 @@ namespace Gabriels.CRM.LeadManagement
 
         public Dictionary<string, List<KeyValuePair<string, string>>> GetSearchFilters()
         {
-            EndecaUtility.SetConnection(Website.IdWebsite);
             Dictionary<string, List<KeyValuePair<string, string>>> filters =
                 EndecaUtility.GetWebsiteFilters(Website.IdWebsite, IdAccount, IdAccountGroup);
             return filters;
@@ -753,9 +749,9 @@ namespace Gabriels.CRM.LeadManagement
             }
             
         }
-        public Listing GetListingByIdMLS(string IdMLS)
+        public Listing GetListingByIdMLS(string IdMLS, Pipeline PipelineInfo = Pipeline.ActiveListings)
         {
-            return ListingController.GetListingByIdMLS(IdMLS, this._Website);
+            return ListingController.GetListingByIdMLS(IdMLS, this._Website, PipelineInfo);
         }
         public Listing GetPocketListing(int IdListing)
         {
@@ -764,7 +760,7 @@ namespace Gabriels.CRM.LeadManagement
         }
         public List<Listing> GetListingsByIds(string Ids)
         {
-            return ListingController.GetListingsByIds(Ids, this._Website.WebsiteUrl);
+            return ListingController.GetListingsByIds(Ids, this._Website);
         }
         public List<ListingSearchCampaign> GetListingSearches()
         {
@@ -922,7 +918,6 @@ namespace Gabriels.CRM.LeadManagement
                                    };
                     case PageAction.UpdateCampaignFilters:
 
-                        EndecaUtility.SetConnection(Website.IdWebsite);
                         Dictionary<string, List<KeyValuePair<string, string>>> searchlookup =
                             EndecaUtility.GetWebsiteFilters(Website.IdWebsite,IdAccount, IdAccountGroup);
                         string searchPropertyTypes = "";
@@ -1038,7 +1033,6 @@ namespace Gabriels.CRM.LeadManagement
                         #region Case AddLeadCampaign
 
                     case PageAction.AddLeadCampaign:
-                        EndecaUtility.SetConnection(Website.IdWebsite);
                         Dictionary<string, List<KeyValuePair<string, string>>> lookup =
                             EndecaUtility.GetWebsiteFilters(Website.IdWebsite, IdAccount, IdAccountGroup);
 
@@ -1808,7 +1802,7 @@ namespace Gabriels.CRM.LeadManagement
                             sqlParams.Add(new SqlParameter("IdUser", null));
                                 //TODO: create another property IdAppUser (IdUser ref. to login id of the user) assuming the application user 
 
-                            ReportData rd = ReportController.RunReport(procedure, sqlParams);
+                            ReportData rd = ReportController.RunReport(Website.IdWebsite, procedure, sqlParams);
                             if (rd.DataRows.Count > 0)
                             {
                                 return new ProcessActionResult {Data = new {reportData=rd}, Message = "", Status = true};
