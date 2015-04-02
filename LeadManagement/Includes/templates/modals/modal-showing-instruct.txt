@@ -1,0 +1,74 @@
+﻿<div class="modal fade" data-title="{{title}}">
+    <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header">
+            <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
+            <h6 class="modal-title">Edit Showing Instruction</h6>
+          </div>
+
+            <div class="modal-body">
+                <form id="userDetails" class="fill-up">
+                    <div class="form-group">
+                        <div class="row">
+                            <div class="col-lg-6">
+                                    <input type="checkbox" name="ifActive" value="Yes" class="icheck ifactive">
+                                    <label>Actively shown</label>
+                            </div>
+                            <div class="col-lg-6">
+                                    <input type="checkbox" name="ifVacant" value="Yes" class="icheck ifvacant">
+                                    <label>Vacant</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-lg-12">
+                            <div class="form-group">
+                                <label>Showing Instructions:</label>
+                                <select class="uniform" name="showingInstruct">
+                                    {{#DisplayShowingInstructions}}
+										<option value="{{Value}}">{{Key}}</option>
+									{{/DisplayShowingInstructions}}
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-lg-12">
+                            <div class="form-group">
+                                <label>Entry Instructions:</label>
+                                <select class="uniform" name="entryInstruct">
+                                     {{#DisplayEntryInstructions}}
+										<option value="{{Value}}">{{Key}}</option>
+									 {{/DisplayEntryInstructions}}
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-lg-6">
+                            <div class="form-group">
+                                <label>Instruction Details:</label>
+                                <textarea name="instructDetails" placeholder=""></textarea>
+                            </div>                 
+                        </div>
+                        <div class="col-lg-6">
+                            <div class="form-group">
+                                <label>Special Notes:</label>
+                                <textarea name="note" placeholder=""></textarea>
+                            </div>                 
+                        </div>
+                    </div>
+                  
+                </form>
+            </div>
+          
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-blue btn-submit">Save changes</button>
+            </div>
+        </div>
+    </div>
+</div>

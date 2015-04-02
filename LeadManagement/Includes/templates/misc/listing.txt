@@ -1,0 +1,57 @@
+﻿<!--Listing Info -->
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="box">
+            <div class="box-header">
+                <span class="title">Listing Details</span>
+
+                <ul class="box-toolbar clearfix">
+                    <li>
+                        <a href="{{{SeoURL}}}" target="_blank"><button class="btn btn-xs btn-green"><i class="icon-link icon"></i></button></a>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="box-content">
+                <div id="detailLead" class="row padded">
+                    <div class="col-md-4">
+                        <div class="thumbnail">
+                            
+								<img src="http://gimagesr.gabriels.net/RENO/ImageReader.aspx?IDListing=CRM&W=160&H=120&ImageUrl={{{PropertyThumbnail}}}" />
+							
+                        </div>
+                    </div>
+                    <div class="col-md-8">
+                        <dl class="info">
+                            <dt>Address:</dt>
+                            <dd>{{Address}}</dd>
+                            <dt>Price:</dt>
+                            <dd>{{Price}}</dd>
+                            <dt>Bedrooms:</dt>
+                            <dd>{{Bedroom}}</dd>
+                            <dt>Full Baths:</dt>
+                            <dd>{{BathsFull}}</dd>
+                            <dt>Property Type:</dt>
+                            <dd>{{DecodePropertyType}}</dd>
+                            <dt>MLS Id:</dt>
+                            <dd>{{IdMLS}}</dd>
+                            <dt>Lisitng Agent:</dt>
+                            <dd>{{AgentDirectoryName}}</dd>
+                        </dl>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6" id="Docs"></div>
+</div>
+
+
+<!--Showing Info -->
+
+<div class="row">
+    <div class="col-md-4" id="Instructs"></div>
+    <div class="col-md-8" id="Showings"></div>
+</div>

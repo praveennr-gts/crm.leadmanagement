@@ -1,0 +1,54 @@
+﻿<div class="wizard" id="wizard-listing-picker"  data-title="FilterListings">
+	<div class="wizard-card" data-cardname="keyword_propertytype" >
+	    <h3>Filter Listings</h3>		
+	    <div>
+	        
+	        <p>Search by Keyword or Property Type</p>
+	        Select Locations:<input type="text" class="autocomplete-location" value="" allowdefault="false"></input>
+	        <input type="text" name="keyword" id="keyword" placeholder="Keyword"  >
+			
+	        <select class="chzn-select" multiple = "multiple" name="propertytype" id="propertytype" data-placeholder="Enter property type">
+	            {{#propertytype}}
+	            <option value="{{Value}}">
+	                {{Key}}
+	            </option>
+	            {{/propertytype}}
+	        </select>
+			
+			
+	        Channel: <select class="uniform"  name="channel" id="channel" >
+	                     <option value="">All</option>
+	                     {{#channel}}
+	                     <option value="{{Value}}">
+	                         {{Key}}
+	                     </option>
+	                     {{/channel}}
+	                 </select>
+			
+	        Bedrooms: <select class="uniform"  name="beds" id="beds" >
+	                      <option value="">All</option>
+	                      <option value="0|0+">0+</option>			
+	                      <option value="1|1+">1+</option>			
+	                      <option value="2|2+">2+</option>			
+	                      <option value="3|3+">3+</option>			
+	                      <option value="4|4+">4+</option>
+	                      <option value="5|5+">5+</option>		
+	                      <option value="6|6+">6+</option>	
+	                  </select>
+			
+	        Bathrooms:<select class="uniform"  name="baths" id="baths" >
+	                      <option value="">All</option>
+	                      <option value="0|0+">0+</option>			
+	                      <option value="1|1+">1+</option>			
+	                      <option value="2|2+">2+</option>			
+	                      <option value="3|3+">3+</option>			
+	                      <option value="4|4+">4+</option>
+	                      <option value="5|5+">5+</option>		
+	                      <option value="6|6+">6+</option>	
+	                  </select>
+
+	        <span class="ranged-slider-label"></span>
+	        <div name="price" class="ranged-slider-ui normal"></div>
+	    </div>
+	</div>
+</div>

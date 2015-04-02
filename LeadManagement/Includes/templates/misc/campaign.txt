@@ -1,0 +1,39 @@
+﻿<!--Campaign Info -->
+<div class="box">
+            <div class="box-header">
+            <span class="title">Campaign Details</span>
+            <ul class="box-toolbar clearfix">
+                <li>Status:</li>
+                <li><input class='iButton-icons' type='checkbox' {{#wrapped}}{{Active}}{{/wrapped}}/></li>
+		    </ul>
+            </div>
+            <div class="box-content">
+                <div id="detailLead">
+                <table cellpadding="0" cellspacing="0" border="0" class="dataTable">
+                    <tbody>
+                        <tr>
+                            <td width="200"><div>Lead</div></td>
+                            <td><div><a href="javascript:void(0);" id="btn-leadDetail">{{LeadName}}</a></div></td>
+                        </tr>
+                        <tr>
+                            <td><div>Campaign Name</div></td>
+                            <td><div>{{Name}}</div></td>
+                        </tr>
+                        <tr>
+                            <td><div>Frequency</div></td>
+                            <td><div>{{Frequency}}</div></td>
+                        </tr>
+                        <tr>
+                            <td><div>Date Created</div></td>
+                            <td><div>{{DateCreated}}</div></td>
+                        </tr>
+                        <tr>
+                            <td><div>Filters</div></td>
+                            <td><div id="campaignFilters"></div></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            </div>
+</div>
+  

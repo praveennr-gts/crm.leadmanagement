@@ -1,0 +1,45 @@
+﻿<ul class="action-nav-normal">
+	{{#newMatches}}
+    <li class="action-nav-button">
+        <a class="tip" title="{{newMatches}} New Matches for Customer">
+            <i class="icon-flag blue"></i>
+        </a>
+    </li>
+	{{/newMatches}}
+	{{#agentPicks}}
+    <li class="action-nav-button">
+        <a class="tip" title="{{agentPicks}} Agent Picks">
+            <i class="icon-shopping-cart blue"></i>
+        </a>
+    </li>
+	{{/agentPicks}}
+	{{#favorites}}
+    <li class="action-nav-button">
+        <a class="tip" title="{{favorites}} Customer Favorites">
+            <i class="icon-thumbs-up blue"></i>
+        </a>
+    </li>
+	{{/favorites}}
+	{{#rejected}}
+    <li class="action-nav-button">
+        <a class="tip" title="{{rejected}} Rejected by Customer">
+            <i class="icon-thumbs-down blue"></i>
+        </a>
+    </li>
+	{{/rejected}}
+	{{#shown}}
+    <li class="action-nav-button">
+        <a class="tip" title="{{shown}} Shown to Customer">
+            <i class="icon-eye-open blue"></i>
+        </a>
+    </li>
+	{{/shown}}
+	{{#emailed}}
+    <li class="action-nav-button">
+        <a class="tip" title="{{emailed}} Emailed to Customer">
+            <i class="icon-envelope-alt blue"></i>
+        </a>
+    </li>
+	{{/emailed}}
+</ul>
+

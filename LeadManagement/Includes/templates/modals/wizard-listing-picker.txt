@@ -1,0 +1,43 @@
+﻿<div class="wizard" id="wizard-listing-picker"  data-title="Listings">
+	<div class="wizard-card" data-cardname="leads" >
+	    <h3>Lead</h3>
+	    <div>
+	        <span class="error" data-prompt="Please select lead" data-placement="top"></span>
+	        <p>select the lead that you want to send email to</p>
+	        <select class="uniform" name="idleads" id="idleads" data-placeholder="enter lead names">
+	            <option value="">--Select Lead--</option>
+	            {{#leads}}
+	            <option value="{{IdLead}}">
+	                {{Name}}
+	            </option>
+	            {{/leads}}
+	        </select>
+	    </div>
+	</div>
+	<div class="wizard-card" data-cardname="templates">
+		<h3>Template</h3>
+		<div>
+			<span class="error" data-prompt="Please select template" data-placement="top"></span>
+			<p>select the email template you want to use</p>
+			<select class="uniform"  name="idtemplate" >        	
+				{{#templates}}
+				<option value="{{id}}">{{name}}</option>
+				{{/templates}}
+			</select>
+		</div>
+	</div>
+
+	<div class="wizard-card" data-cardname="message">
+		<h3>Message</h3>
+		 <p>Customize email message</p>
+			<div>
+				<textarea name="Comments" rows="6">&nbsp;</textarea>
+			</div>
+	</div>
+
+    <div class="wizard-card" data-cardname="confirm">
+        <h3>Confirm</h3>
+        <div id="confirm"></div>
+    </div>
+
+</div>

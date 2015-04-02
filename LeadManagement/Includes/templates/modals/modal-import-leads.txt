@@ -1,0 +1,37 @@
+﻿<div class="modal fade" data-title="Convert to Lead" >
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
+                <h6 id="modal-formLabel">Import and Convert to Lead</h6>
+            </div>
+            <div class="modal-body">
+                <form class="fill-up" enctype="multipart/form-data" >
+                    <div class="row">
+                        <div class="col-lg-10">
+                            <div class="form-group">
+                                <label>City:</label>
+                                <input type="text" name="city" value="Seattle_WA">
+                            </div>
+                        </div>
+                        <div class="col-lg-2">
+                            <div class="form-group">
+                                <label>&nbsp;</label>
+                                <button class="btn btn-blue btn-import" style="display:block;">Import</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class ="row">
+                        <div class="col-lg-12">
+                            <div id="importedLeads"></div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-green btn-convert-all" style="float:left;"><i class='icon-spinner icon-spin' style="margin-right:5px;"></i><span>Convert All</span></button>
+                <button class="btn btn-blue btn-submit">Close</button>
+            </div>
+        </div>
+    </div>
+</div>

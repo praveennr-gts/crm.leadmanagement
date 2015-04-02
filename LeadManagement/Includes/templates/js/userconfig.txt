@@ -1,0 +1,16 @@
+﻿define(function() {
+    var config = {
+        'host': '',
+        'isMobile': false,
+        'tplBaseUrl': '/includes/templates/',
+        'allowChildContactsPerAccount': false,
+		'enableGTS' : false,
+		'enableDeal':true,
+		'enableReporting':true
+    };
+    
+	
+	config = $.extend({ }, config, {{{options}}});
+	return config;
+});
+

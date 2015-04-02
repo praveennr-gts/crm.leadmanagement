@@ -172,12 +172,12 @@ namespace Gabriels.CRM.LeadCore.Utilities
 
         }
         /// <summary>
-        /// Set the offline listings  connection.
+        /// Set the expired listings  connection.
         /// </summary>
-        /// <param name="host">offline host - see config file</param>
-        /// <param name="port">offline port - see config file</param>
+        /// <param name="host">expired host - see config file</param>
+        /// <param name="port">expired port - see config file</param>
        
-        public static void SetOfflineListingsConnection(string host, int port)
+        public static void SetExpiredListingsConnection(string host, int port)
         {
             SetConnection(host, port);
 
@@ -460,9 +460,9 @@ namespace Gabriels.CRM.LeadCore.Utilities
             return result;
         }
         #endregion
-        #region Offline Listings
+        #region Expired Listings
 
-        public static List<Dictionary<string, string>> GetOfflineListingsBySearchTerm(string SearchId, string Term, string IdWebsite, List<string> RecordAttributes = null)
+        public static List<Dictionary<string, string>> GetExpiredListingsBySearchTerm(string SearchId, string Term, string IdWebsite, List<string> RecordAttributes = null)
         {
             List<Dictionary<string, string>> recList = new List<Dictionary<string, string>>();
             if (String.IsNullOrEmpty(SearchId))
@@ -507,7 +507,7 @@ namespace Gabriels.CRM.LeadCore.Utilities
             }
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(new CRMException(String.Format("Querying Endeca GetOfflineListingsBySearchTerm {0}{1}", SearchId, Term)));
+                ExceptionLogger.LogException(new CRMException(String.Format("Querying Endeca GetExpiredListingsBySearchTerm {0}{1}", SearchId, Term)));
                 return recList;
             }
 

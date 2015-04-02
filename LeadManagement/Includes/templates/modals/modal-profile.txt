@@ -1,0 +1,83 @@
+﻿<div class="modal fade" data-title="Update Profile">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
+                <h6 id="modal-formLabel">Update Profile</h6>
+            </div>
+            <div class="modal-body">
+                <form class="form-horizontal fill-up separate-sections" >
+                    
+                    <div  class="row">
+                        <div class="col-lg-6">
+                            <label>Name</label>
+                            <div >{{Name}}</div>
+                        </div>
+						 <div class="col-lg-6">
+                            <label>Email</label>
+                            <div >{{Email}}</div>
+                        </div>
+                    
+                    </div>
+					<div class="row">
+                        <div class="col-lg-6">
+                            <label>Password</label>
+                            <input type="password" placeholder="password" name="password" id="txtPassword"  />
+                        </div>
+                        <div class="col-lg-6">
+                            <label>Re-type Password</label>
+                            <input type="password" placeholder="password" name="repassword" class="validate[equals[txtPassword]]" data-prompt-position="topLeft"  />
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-lg-6">
+                            <label>TwitterUrl</label>
+                            <input type="text" placeholder="TwitterUrl" value="{{TwitterUrl}}" name="twitterurl" />
+                        </div>
+                        <div class="col-lg-6">
+                            <label>FacebookUrl</label>
+                            <input type="text" placeholder="FacebookUrl" value="{{FacebookUrl}}" name="facebookurl" />
+                        </div>
+                       
+                    </div>
+                    <div class="row">
+                        <div class="col-lg-6">
+                            <label>LinkedInUrl</label>
+                            <input type="text" placeholder="LinkedInUrl" value="{{LinkedInUrl}}" name="linkedinurl"  />
+                        </div>	                        
+                        <div class="col-lg-6">
+                            <label>Calendar Synchronization</label>
+                            <div >
+                                {{^GoogleSyncEnabled}}
+                                <button class="btn btn-blue" id="googleSync"><i class="icon-google-plus"></i></button>
+                                {{/GoogleSyncEnabled}}								
+
+                                {{#GoogleSyncEnabled}}
+                                <span class="label label-green">G+ Synced</span>	
+                                {{/GoogleSyncEnabled}}
+																
+                            </div>    
+                        </div>						
+                    </div>
+					{{^isAdmin}}
+                    <div class ="row">
+                        <div class="col-lg-6">
+                            <label>Lead Routing Participation:</label>
+                            <select class="uniform" name="LeadRoutingEnabled">
+                                <option value="Y">Active</option>
+                                <option value="N">Inactive</option>
+                            </select>                            
+                        </div>
+                    </div> 
+					{{/isAdmin}}     
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-default" data-dismiss="modal">Cancel</button>
+                <button class="btn btn-blue btn-submit btn-once">Update</button>
+            </div>
+        </div>
+    </div>
+</div>
+

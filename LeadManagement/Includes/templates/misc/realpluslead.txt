@@ -1,0 +1,588 @@
+﻿<!--User Info -->
+<div class="box">
+    <div class="box-header">
+        <span class="title">Lead Details</span>
+    </div>
+    <div class="box-content">
+        <div id="detailLead">
+            <table cellpadding="0" cellspacing="0" border="0" class="dataTable">
+                <thead><div class="arrow arrow-down"></div></thead>
+                <tbody>
+                {{#isMobile}}
+                    <tr>
+                        <td class="blue"><div>Name</div></td>
+                        <td><div>{{Name}}</div></td>
+                    </tr>
+                    <tr>
+                        <td class="blue"><div>Email</div></td>
+                        <td><div>{{Email}}</div></td>
+                    </tr>
+                    <tr>
+                        <td class="blue"><div>Phone</div></td>
+                        <td><div>{{PhoneDisplay}}</div></td>
+                    </tr>
+                    <tr>
+                        <td class="blue"><div>Last Active</div></td>
+                        <td><div>{{LastActive}}</div></td>
+                    </tr>
+                    <tr>
+                        <td class="blue"><div>Status</div></td>
+                        <td><div>{{LeadStatus}}</div></td>
+                    </tr>
+                    <tr>
+                        <td class="blue"><div class="bold">Lead Type</div></td>
+                        <td><div>{{LeadType}}</div></td>
+                    </tr>
+
+                    {{#enableGTS}}
+                    <tr>
+                        <td class="blue"><div>URL</div></td>
+                        <td><div><a href="{{URL}}" target="_blank"><i class="icon-link"></i></a></div></td> 
+                    </tr>
+                    <tr>                        
+                        <td class="blue"><div class="bold">Location</div></td>
+                        <td><div>{{Location}}</div></td>
+                    </tr>
+                    {{/enableGTS}}
+
+                    <tr>
+                        <td class="blue"><div>Agent Assigned</div></td>
+                        <td><div>{{#AgentName}}{{AgentName}}{{/AgentName}}{{^AgentName}}[unassigned]{{/AgentName}}</div></td>                        
+                    </tr>    
+                {{/isMobile}}
+
+                {{^isMobile}}
+                    <tr>
+                        <td class="blue"><div>Name</div></td>
+                        <td><div>{{Name}}</div></td>
+                        <td class="blue"><div>Email</div></td>
+                        <td><div>{{Email}}</div></td>
+                    </tr>
+                    <tr>
+                        <td class="blue"><div>Phone</div></td>
+                        <td><div>{{PhoneDisplay}}</div></td>
+                        <td class="blue"><div>Last Active</div></td>
+                        <td><div>{{LastActive}}</div></td>
+                    </tr>
+                    <tr>
+                        <td class="blue"><div>Status</div></td>
+                        <td><div>{{LeadStatus}}</div></td>
+                        <td class="blue"><div class="bold">Lead Type</div></td>
+                        <td><div>{{LeadType}}</div></td>
+                    </tr>
+
+    				{{#enableGTS}}
+                    <tr>
+                        <td class="blue"><div>URL</div></td>
+                        <td><div><a href="{{URL}}" target="_blank"><i class="icon-link"></i></a></div></td>                         
+                        <td class="blue"><div class="bold">Location</div></td>
+                        <td><div>{{Location}}</div></td>
+                    </tr>
+    				{{/enableGTS}}
+
+                    <tr>
+                        <td class="blue"><div>Agent Assigned</div></td>
+                        <td><div>{{#AgentName}}{{AgentName}}{{/AgentName}}{{^AgentName}}[unassigned]{{/AgentName}}</div></td>                        
+                    </tr>
+                {{/isMobile}}
+                </tbody>
+            </table>
+
+            <div id="extraInfo" class="clearfix">
+                {{#ExtraInfoOther}}
+                    <p><span class="other">{{othername}}:</span>{{othervalue}}</p>
+                {{/ExtraInfoOther}}
+				{{#ExtraInfoAddresses}}
+                    <p><span class="other">Address:</span>{{displayAddress}}</p>
+                {{/ExtraInfoAddresses}}
+                {{#ExtraInfoPhones}}
+					<p><span class="other">{{#ptDisplay}}{{phonetype}}{{/ptDisplay}}:</span>{{phonenumber}}</p>
+                {{/ExtraInfoPhones}}
+				{{#ExtraInfoEmails}}
+					<p><span class="other">Email:</span>{{email}}</p>
+                {{/ExtraInfoEmails}}
+
+				<button class="btn btn-sm btn-blue" id="btn_edit_contact" data-id="{{IdContact}}">Edit Contact</button> 
+                <button class="btn btn-sm btn-blue extra-info " data-id="{{IdContact}}">Contact Detail</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!--Lead Child Contacts-->
+{{#allowChildContactsPerAccount}}
+    <div class="box">
+		<div class="box-header">
+			<span class="title">Contacts</span>
+			<ul class="box-toolbar">
+			    <li><span class="label label-green">{{ContactsCount}}</span></li>
+				<li class="toolbar-link">
+                    <a id="btn_add_contact" class="tip" data-id='{{IdContact}}' title="Add Contact"><i class="icon-plus-sign"></i></a>
+                </li>
+			</ul>
+		</div>
+		<div class="box-content">
+			<div id="childContacts" >
+				<table class="dataTable table-normal">
+					<thead>
+						<tr>
+							<th><div>Name</div></th>                                           
+							<th><div>Email</div></th>
+							<th><div>Phone</div></th>
+						</tr>
+					</thead>
+					<tbody>
+						{{#ChildContacts}}
+						<tr class="datarow">
+							<td><div><a href="javascript:void(0);" class="toContactDetail" data-id="{{IdContact}}">{{Name}}</a></div></td>                                           
+							<td><div>{{Email}}</div></td>
+							<td><div>{{Phone}}</div></td>
+						</tr>
+						{{/ChildContacts}}
+					</tbody>
+				</table>    
+		    </div>
+		</div>  
+	</div>
+{{/allowChildContactsPerAccount}}  
+
+{{#showCalendarEvents}}
+<div class="box">
+    <div class="box-header">
+        <span class="title">Calendar Events</span>
+		<ul class="box-toolbar clearfix">
+           <li><span class="label label-green">{{CalendarEventsCount}}</span></li>
+		</ul>
+    </div>
+    <div class="box-content">
+       <div id="calendarEvents">
+            <table class="dataTable table-normal">
+                <thead>
+                    <tr>
+                        <th><div>Date</div></th>                                           
+                        <th><div>Title</div></th>
+                        <th><div>Description</div></th>
+                        <th><div>Status</div></th>
+						<th width="50"><div>Action</div></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{#CalendarEvents}}
+                    <tr class="datarow" data-id="{{IdCalendarEvent}}">
+                        <td><div>{{StartDate}}</div></td>                                           
+                        <td><div>{{Title}}</div></td>
+						<td><div>{{Description}}</div></td>
+                        <td><div>{{#displayEventStatus}}{{IdEventStatus}}{{/displayEventStatus}}</div></td>
+						<td><div><button class="tip btn btn-blue edit-event" data-original-title="Edit Event"><i class="icon-edit"></i></button></div></td>
+                    </tr>
+                    {{/CalendarEvents}}
+                </tbody>
+            </table>    
+        </div>
+    </div>  
+</div>
+{{/showCalendarEvents}}
+
+
+<!--Activity History -->
+<div class="box">
+    <div class="box-header">
+        <span class="title">Activity History</span>
+		<ul class="box-toolbar clearfix">
+		    <li><span class="label label-green">{{ActivityCount}}</span></li>
+            <li style="width:1px; background-color: #cecece;padding: 0;">&nbsp;</li>
+            <li class="toolbar-link"><input class='iButton-icons' type='checkbox' /></li>
+		</ul>
+    </div>
+    <div class="box-content">
+        <div id="leadChart"></div>
+
+        <div id="activityHistory">
+            <table class="dataTable table-normal">
+                {{#isMobile}}
+                <thead>
+                    <tr>
+                        <th><div>Activity</div></th>                                           
+                        <th><div>Comments</div></th>
+                    </tr>
+                </thead>
+                <tfoot>
+                    <tr>
+                        <td colspan="2" align="center">
+                        <button id="showall" class="btn btn-default" data-action="show">Show All <i class="icon-sort-down"></i></button>
+                        </td>
+                    </tr>
+                </tfoot>
+                <tbody>
+                    {{#ActivitiesFiltered}}
+                    <tr class="datarow">
+                        <td><div>{{DisplayType}}</div></td>                                           
+                        <td>
+                            <div class="status">{{DateCreated}}{{#ValidationStatus}}<span class="label label-blue">{{ValidationStatus}}</span>{{/ValidationStatus}}</div>
+                            <div>{{#wrapped}}{{Comments}}{{/wrapped}}</div>
+                        </td>
+                    </tr>
+                    {{/ActivitiesFiltered}}
+                </tbody>
+                {{/isMobile}}
+
+                {{^isMobile}}
+                <thead>
+                    <tr>
+                        <th><div>Activity Type</div></th>                                           
+                        <th><div>Date Created</div></th>
+                        <th><div>Comments</div></th>
+                    </tr>
+                </thead>
+                <tfoot>
+                    <tr>
+                        <td colspan="3" align="center">
+                        <button id="showall" class="btn btn-default" data-action="show">Show All <i class="icon-sort-down"></i></button>
+                        </td>
+                    </tr>
+                </tfoot>
+                <tbody>
+                    {{#ActivitiesFiltered}}
+                    <tr class="datarow">
+                        <td><div>{{DisplayType}}</div></td>                                           
+                        <td><div class="status">{{DateCreated}}{{#ValidationStatus}}<span class="label label-blue">{{ValidationStatus}}</span>{{/ValidationStatus}}</div></td>
+                        <td><div>{{#wrapped}}{{Comments}}{{/wrapped}}</div></td>
+                    </tr>
+                    {{/ActivitiesFiltered}}
+                </tbody>
+                {{/isMobile}}
+            </table>    
+        </div>
+    </div>  
+</div>
+
+{{#enableDripMarketing}}
+<!-- Drip Marketing -->
+<div class="box">
+    <div class="box-header">
+        <span class="title">Drip Marketing</span>
+        <ul class="box-toolbar clearfix">
+            <li><span class="label label-green">{{LeadDripMarketingCampaignCount}}</span></li>
+        </ul>
+    </div>
+    <div class="box-content">
+        <div id="dripMarketing">
+			{{^isMobile}}
+                  <table class="dataTable table-normal">
+                      <thead>
+                          <tr>
+                              <th><div>Campaign Name</div></th>
+                              <th><div>Date Created</div></th>
+                              <th><div>Start Date</div></th>
+                              <th><div>Task(s) Completed</div></th>
+                              <th><div>Status</div></th>                       
+                          </tr>
+                      </thead>
+                      <tbody>
+                          {{#DripMarketingCampaigns}}
+                          <tr class="datarow">
+                              <td><div><a href="javascript:void(0);" data-id="{{Id}}" class="btn_detailDripMarketingCampaign">{{Name}}</a></div></td>                                   
+                              <td><div>{{DateCreated}}</div></td>
+                              <td><div>{{StartDate}}</div></td>
+                              <td><div>{{Sequence}} out of {{MaxSequence}}</div></td>
+                              <td><div>{{Active}}</div></td>                        
+                          </tr>
+                          {{/DripMarketingCampaigns}}
+                          {{^DripMarketingCampaigns}}
+                          <tr><td>No record.</td></tr>
+                          {{/DripMarketingCampaigns}}
+                      </tbody>
+                  </table> 
+                  {{/isMobile}}
+
+                  {{#isMobile}}
+                  <table class="dataTable table-normal">
+                      <thead>
+                          <tr>
+                              <th><div>Campaign Name</div></th>
+                          </tr>
+                      </thead>
+                      <tbody>
+                          {{#DripMarketingCampaigns}}
+                          <tr class="datarow">
+                              <td>
+                                  <div><a href="javascript:void(0);" data-id="{{Id}}" class="btn_detailDripMarketingCampaign">{{Name}}</a></div>
+                              </td>
+                          </tr>
+                          {{/DripMarketingCampaigns}}
+                          {{^DripMarketingCampaigns}}
+                          <tr><td>No record.</td></tr>
+                          {{/DripMarketingCampaigns}}
+                      </tbody>
+                  </table>    
+                  {{/isMobile}}   
+        </div>
+    </div>  
+</div>
+{{/enableDripMarketing}}
+
+<div class="box">
+  <div class="box-header">
+      <ul class="nav nav-tabs nav-tabs-left">
+         <li class="active">
+              <a href="#newmatches" data-toggle="tab">
+                  <i class="icon-flag"></i>
+                  <span>New</span>
+                  <span class="label label-green">{{NewMatchesforCustomerCount}}</span>   
+              </a>
+          </li>
+          <li>
+              <a href="#agentpicks" data-toggle="tab">
+                  <i class="icon-shopping-cart"></i>
+                  <span>Agent Picks</span>
+                  <span class="label label-green">{{AgentPicksCount}}</span> 
+              </a>
+          </li>
+          <li>
+              <a href="#favoritelistings" data-toggle="tab">
+                  <i class="icon-thumbs-up"></i>
+                  <span>Favorite</span>
+                  <span class="label label-green">{{CustomerFavoritesCount}}</span>
+              </a>
+          </li>
+          <li>
+              <a href="#rejectedlistings" data-toggle="tab">
+                  <i class="icon-thumbs-down"></i>
+                  <span>Rejected</span>
+                  <span class="label label-green">{{RejectedbyCustomerCount}}</span> 
+              </a>
+          </li>
+          <li>
+              <a href="#shownlistings" data-toggle="tab">
+                  <i class="icon-eye-open"></i>
+                  <span>Shown</span>
+                  <span class="label label-green">{{ShowntoCustomerCount}}</span> 
+              </a>
+          </li>
+          <li>
+              <a href="#emailedlistings" data-toggle="tab">
+                  <i class="icon-envelope-alt"></i>
+                  <span>Emailed</span>
+                  <span class="label label-green">{{EmailedtoCustomerCount}}</span> 
+              </a>
+          </li>
+      </ul>
+  </div>
+
+  <div class="box-content">
+      <div class="tab-content">
+         <div class="tab-pane active" id="newmatches">
+              {{^isMobile}}
+              <table class="dataTable table-normal">
+                  <thead>
+                      <tr>
+                          <th><div>Address</div></th>
+                          <th><div>Source</div></th>
+                          <th><div>Price</div></th>  
+                          <th><div>Date</div></th>                                           
+                      </tr>
+                  </thead>
+                  <tbody>
+                      {{#NewMatchesforCustomer}}
+                      <tr class="datarow">
+                          <td><div>
+                                  {{#id}}
+									<a href="http://home.realplusonline.com/Default.aspx?tabid=3483&cpid=15381&qs=0&lid=newmatch_{{id}}&vw=dtl&ctrl=5&cm_st=2&h=1&pi=0&qrycustlstst=5&digest=fStYrMo9DbNZWzkkIHtK6w" target="_blank" class="text-info">{{address}}</a>
+                                  {{/id}}
+                                  {{^id}}
+                                  {{address}}
+                                  {{/id}}
+                              </div></td>                                    
+                          <td><div>{{source}}</div></td>
+                          <td><div>{{price}}</div></td>
+                          <td><div>{{date}}</div></td>
+                      </tr>
+                      {{/NewMatchesforCustomer}}
+                      {{^NewMatchesforCustomer}}
+                      <tr><td>No record.</td></tr>
+                      {{/NewMatchesforCustomer}}
+                  </tbody>
+              </table> 
+              {{/isMobile}}
+          </div>
+
+          <div class="tab-pane" id="agentpicks">
+              {{^isMobile}}
+              <table class="dataTable table-normal">
+                  <thead>
+                      <tr>
+                          <th><div>Address</div></th>
+                          <th><div>Source</div></th>
+                          <th><div>Price</div></th>  
+                          <th><div>Date</div></th>                                           
+                      </tr>
+                  </thead>
+                  <tbody>
+                      {{#AgentPicks}}
+                      <tr class="datarow">
+                          <td><div>
+                                  {{#id}}
+                                  <a href="https://bhs.realpluspro.com/Default.aspx?tabid=330&vw=dtl&lid=newmatch_{{id}}&qs=4&clrssn=1" target="_blank" class="text-info">{{address}}</a>
+                                  {{/id}}
+                                  {{^id}}
+                                  {{address}}
+                                  {{/id}}
+                              </div></td>                                
+                          <td><div>{{source}}</div></td>
+                          <td><div>{{price}}</div></td>
+                          <td><div>{{date}}</div></td>
+                      </tr>
+                      {{/AgentPicks}}
+                      {{^AgentPicks}}
+                      <tr><td>No record.</td></tr>
+                      {{/AgentPicks}}
+                  </tbody>
+              </table>  
+              {{/isMobile}}
+          </div>
+
+          <div class="tab-pane" id="favoritelistings">
+              {{^isMobile}}
+              <table class="dataTable table-normal">
+                  <thead>
+                      <tr>
+                          <th><div>Address</div></th>
+                          <th><div>Source</div></th>
+                          <th><div>Price</div></th>  
+                          <th><div>Date</div></th>                                           
+                      </tr>
+                  </thead>
+                  <tbody>
+                      {{#CustomerFavorites}}
+                      <tr class="datarow">
+                          <td><div>
+                                  {{#id}}
+                                  <a href="https://bhs.realpluspro.com/Default.aspx?tabid=330&vw=dtl&lid=newmatch_{{id}}&qs=4&clrssn=1" target="_blank" class="text-info">{{address}}</a>
+                                  {{/id}}
+                                  {{^id}}
+                                  {{address}}
+                                  {{/id}}
+                              </div></td>                              
+                          <td><div>{{source}}</div></td>
+                          <td><div>{{price}}</div></td>
+                          <td><div>{{date}}</div></td>
+                      </tr>
+                      {{/CustomerFavorites}}
+                      {{^CustomerFavorites}}
+                      <tr><td>No record.</td></tr>
+                      {{/CustomerFavorites}}
+                  </tbody>
+              </table>    
+              {{/isMobile}}
+          </div>
+
+          <div class="tab-pane" id="rejectedlistings">
+              {{^isMobile}}
+              <table class="dataTable table-normal">
+                  <thead>
+                      <tr>
+                          <th><div>Address</div></th>
+                          <th><div>Source</div></th>
+                          <th><div>Price</div></th>  
+                          <th><div>Date</div></th>                                           
+                      </tr>
+                  </thead>
+                  <tbody>
+                      {{#RejectedbyCustomer}}
+                      <tr class="datarow">
+                          <td><div>
+                                  {{#id}}
+                                  <a href="https://bhs.realpluspro.com/Default.aspx?tabid=330&vw=dtl&lid=newmatch_{{id}}&qs=4&clrssn=1" target="_blank" class="text-info">{{address}}</a>
+                                  {{/id}}
+                                  {{^id}}
+                                  {{address}}
+                                  {{/id}}
+                              </div></td>                               
+                          <td><div>{{source}}</div></td>
+                          <td><div>{{price}}</div></td>
+                          <td><div>{{date}}</div></td>
+                      </tr>
+                      {{/RejectedbyCustomer}}
+                      {{^RejectedbyCustomer}}
+                      <tr><td>No record.</td></tr>
+                      {{/RejectedbyCustomer}}
+                  </tbody>
+              </table>  
+              {{/isMobile}}
+          </div>
+
+          <div class="tab-pane" id="shownlistings">
+              {{^isMobile}}
+              <table class="dataTable table-normal">
+                  <thead>
+                      <tr>
+                          <th><div>Address</div></th>
+                          <th><div>Source</div></th>
+                          <th><div>Price</div></th>  
+                          <th><div>Date</div></th>                                           
+                      </tr>
+                  </thead>
+                  <tbody>
+                      {{#ShowntoCustomer}}
+                      <tr class="datarow">
+                          <td><div>
+                                  {{#id}}
+                                  <a href="https://bhs.realpluspro.com/Default.aspx?tabid=330&vw=dtl&lid=newmatch_{{id}}&qs=4&clrssn=1" target="_blank" class="text-info">{{address}}</a>
+                                  {{/id}}
+                                  {{^id}}
+                                  {{address}}
+                                  {{/id}}
+                              </div></td>                               
+                          <td><div>{{source}}</div></td>
+                          <td><div>{{price}}</div></td>
+                          <td><div>{{date}}</div></td>
+                      </tr>
+                      {{/ShowntoCustomer}}
+                      {{^ShowntoCustomer}}
+                      <tr><td>No record.</td></tr>
+                      {{/ShowntoCustomer}}
+                  </tbody>
+              </table>  
+              {{/isMobile}}
+          </div>
+
+          <div class="tab-pane" id="emailedlistings">
+              {{^isMobile}}
+              <table class="dataTable table-normal">
+                  <thead>
+                      <tr>
+                          <th><div>Address</div></th>
+                          <th><div>Source</div></th>
+                          <th><div>Price</div></th>  
+                          <th><div>Date</div></th>                                           
+                      </tr>
+                  </thead>
+                  <tbody>
+                      {{#EmailedtoCustomer}}
+                      <tr class="datarow">
+                          <td><div>
+                                  {{#id}}
+                                  <a href="https://bhs.realpluspro.com/Default.aspx?tabid=330&vw=dtl&lid=newmatch_{{id}}&qs=4&clrssn=1" target="_blank" class="text-info">{{address}}</a>
+                                  {{/id}}
+                                  {{^id}}
+                                  {{address}}
+                                  {{/id}}
+                              </div></td>                                  
+                          <td><div>{{source}}</div></td>
+                          <td><div>{{price}}</div></td>
+                          <td><div>{{date}}</div></td>
+                      </tr>
+                      {{/EmailedtoCustomer}}
+                      {{^EmailedtoCustomer}}
+                      <tr><td>No record.</td></tr>
+                      {{/EmailedtoCustomer}}
+                  </tbody>
+              </table>  
+              {{/isMobile}}
+          </div>
+
+      </div>
+
+  </div>
+
+</div>

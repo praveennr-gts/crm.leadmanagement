@@ -1,0 +1,35 @@
+﻿{{#row}}
+	{{#isMobile}}
+		<div>
+            <button class="btn btn-green btn-call-mobile" data-phone="{{phone}}" data-id="{{idlead}}" data-idagent="{{idagent}}" ><i class="icon-phone"></i> Call</button>
+            <button class="btn btn-black btn-lead-detail" data-id="{{idlead}}" ><i class="icon-book"></i> Detail</button>
+		</div>
+	{{/isMobile}}
+    
+	{{^isMobile}}
+    <div class="btn-group" data-idagent="{{idagent}}" data-idlead="{{idlead}}">
+        <button class="btn btn-default dropdown-toggle" data-toggle="dropdown">
+            <i class="icon-cog"></i> <span class="caret"></span>
+        </button>
+        <ul class="dropdown-menu">
+             <li>
+                <a href="javascript:void(0)" class="activity" data-type='0'>Log Activity</a>
+            </li>        
+            <li class="divider"></li>
+            <li>
+                <a href="javascript:void(0)" class="activity" data-type='1' >Reassign</a>
+            </li>
+            <li>
+                <a href="javascript:void(0)" class="activity" data-type='30'>Add Note</a>
+            </li>
+    		
+            {{#ActivityType}}
+            <li>
+                <a href="javascript:void(0)" class="activity" data-type='{{Key}}'>{{Value}}</a>
+            </li>
+            {{/ActivityType}}
+        </ul>
+    </div>
+	{{/isMobile}}
+{{/row}}
+

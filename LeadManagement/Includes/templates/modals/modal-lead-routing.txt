@@ -1,0 +1,59 @@
+﻿<div class="modal fade" data-title="Lead Routing">
+    <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header">
+            <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
+            <h6 class="modal-title">Lead Routing</h6>
+          </div>
+
+            <div class="modal-body">
+                <form id="leadRouting" class="fill-up">
+                    <div class ="row">
+                        <div class="col-lg-6">
+                            <div id="activeStatus" class="form-group">
+                                <label>Active:</label>
+                                <input class='iButton-icons' type='checkbox' name="Active" />
+                            </div>
+                        </div>
+						<div class="col-lg-6">
+                            <div class="form-group">
+                                <label>Mode:</label>
+								<select class="uniform" name="RoutingMode">
+                                    <option value="0">Round Robin</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>             
+			
+                    <div class ="row">
+                        <div class="col-lg-6">
+                            <div class="form-group">
+                                <label>Add agents to routing agent list:<span class="search">(Search by name, then drag and drop or click to add)</span></label>
+                                <input type="text" id="filter" />
+							    <div class="source tagsinput">
+							        <!--{{#Agents}}
+                                    <span data-id="{{Key}}" class="tag">
+                                        <span>{{Value}}</span>
+                                        <a class="add" title="Adding tag"><i class="icon-circle-arrow-right"></i></a>
+                                    </span>
+                                    {{/Agents}}-->
+							    </div>
+                            </div>
+                        </div>
+					    <div class="col-lg-6">
+                            <div class="form-group">
+                                <label>Routing Agent List:</label>
+                                <div class="routing tagsinput" id="routingAgents"></div>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+          
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-blue btn-submit">Save changes</button>
+            </div>
+        </div>
+    </div>
+</div>

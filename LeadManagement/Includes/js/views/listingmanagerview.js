@@ -1,0 +1,721 @@
+define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-email-new", "backbone", "ckeditor-jquery"], function (UIManager, Mustache, api, filter, dripEmail) {
+    return Backbone.View.extend({
+        el: "#mainContentView",
+
+        initialize: function (options) {
+            api.setViewCache("selectedListingIds", []);
+            api.setViewCache("leads", null);
+            api.setViewCache("listingsLookup", []);
+            api.setViewCache("filter", null);
+            api.setViewCache("totalListingCount", 0);
+            api.setViewCache("selectedMLSListings", []);
+            this.filter = null;
+            this.wizardDripEmail = null;
+            this.render(options);
+        },
+
+        render: function (options) {
+            ///TODO: Brian this is easy test in browswer for select settings - remove after done
+            //config.isMobile = false;
+            if (options.isMobile) {
+                this.renderMobile(options);
+            }
+            else {
+                this.renderBrowser(options);
+            }
+            $("#btn_saveCampaign").hide();
+            $("#btn_showAgentList").hide();
+            return this;
+        },
+
+        events: {
+            "click .icheck": "toggleCheck",
+            "click .checkRow": "toggleCheckRow",
+            "click #btn_drip": "dripEmailWizard",
+            "click #btn_saveCampaign": "addLeadCampaign",
+            "click #btn_checkAll": "toggleCheckAll",
+            "click #btn_filter": "showFilterListingsWizard",
+            "click .filter": "removeFilter",
+            "click #btn_showAgentList": "showFilteredAgents",
+            "click .btn-listing-detail": "navigateToDetail",
+            "click .listingDetail": "navigateToDetail",
+            "click #btn_generateTemplate": "generateTemplate"
+        },
+
+        renderBrowser: function (options) {
+
+            this.$el.html(UIManager.getTemplate({ template: "listingmanager", data: options }));
+
+            UIManager.formatView(this);
+            $('#myListings tr').click(function () {
+                $(this).toggleClass('row_selected');
+            });
+
+            var loadRowData = $.proxy(this.loadRowData, this);
+            var loadCallback = $.proxy(function (result, callback) {
+                this.clearListingSelections();
+                api.setViewCache("listingsLookup", result);
+                callback({ "data": result });
+            }, this);
+
+            var myListings = $("#myListings table").DataTable({
+                "autoWidth": false,
+                "lengthChange": false,
+                "language": {
+                    "loadingRecords": "<i class='icon-spinner icon-spin'></i><span> Loading...</span>",
+                    "emptyTable": "<span> No records found ...</span>"
+                },
+                "pagingType": "full_numbers",
+                "dom": "<\"table-header\">t<\"table-footer\"p>",
+                "ajax": function (data, callback) {
+                    var filters = $("#filters").data("filters");
+                    //console.log(filters);
+                    var overlay = $("#myListings").find(".overlay");
+                    api.getListings(filters, function (response) {
+                        if (response.Status) {
+                            var result = response.Data.listings;
+                            api.setViewCache("totalListingCount", response.Data.totalListingCount);
+                            console.log("total count" + api.getViewCache("totalListingCount"));
+                            if (overlay) overlay.remove();
+                            loadCallback(result, callback);
+                        }
+
+                    });
+                },
+                "columns": [
+                    { "data": null, "width": "40px" },
+                    { "data": "PropertyThumbnail", "width": "84px" },
+                    { "data": "AddressDisplay" },
+                    { "data": "DecodePropertyType", "width": "150px" },
+                    { "data": "Price", "width": "150px" },
+                    { "data": "Bedroom", "width": "70px" },
+                    { "data": "BathsFull", "width": "80px" },
+                    { "data": null, "width": "70px" }
+                ],
+                "columnDefs": [
+                    { "type": "currency", "targets": [4] },
+                    { "orderable": false, "targets": [7] },
+                    { "className": "center", "targets": [7] }
+                ],
+                "rowCallback": function (nRow, aData) {
+                    loadRowData(nRow, aData, options.isMobile);
+                },
+                "footerCallback": function (tfoot, data, start, end, display) {
+                    var totalListingCount = api.getViewCache("totalListingCount") || 0;
+                    $("#lbl_count").html(totalListingCount);
+                    var displayFooter = "Showing " + start + " to " + end + " of " + display.length + " matched listings.";
+                    if (totalListingCount != display.length) {
+                        displayFooter = "Showing " + start + " to " + end + " of " + totalListingCount + " matched listings. (Displaying up to 500)<br/><span style='font-size:0.9em'>* Narrow down filter criteria to display ALL matched listings</span>";
+                    }
+                    //console.log(tfoot); - QUESTION TO BRIAN not sure if I did it correctly...
+                    $(".dataTables_info").html(displayFooter);
+                }
+            });
+
+            $("#myListings .table-header").addClass("clearfix").append("<div><button class='btn btn-gold' id='btn_filter'><i class='icon-filter'></i> Filter Listings</button></div>");
+            $("#myListings .table-header").append("<span id='filters'/>");
+            $("#myListings .table-footer").prepend("<div class='dataTables_info' style='padding: 5px'></div>");
+
+            var onResize = function () { UIManager.resizeTables(myListings, [1, 3, 4, 5, 6]); };
+            $(window).bind("resize", onResize);
+
+            UIManager.formatView(this);
+        },
+
+        renderMobile: function (options) {
+
+            this.$el.html(UIManager.getTemplate({ template: "listingmanager", data: options }));
+
+            UIManager.formatView(this);
+            $('#myListings tr').click(function () {
+                $(this).toggleClass('row_selected');
+            });
+
+            var loadRowData = $.proxy(this.loadRowData, this);
+            var loadCallback = $.proxy(function (result, callback) {
+                api.setViewCache("listingsLookup", result);
+                this.clearListingSelections();
+                callback({ "data": result });
+            }, this);
+
+            var myListings = $("#myListings table").DataTable({
+                "autoWidth": false,
+                "lengthChange": false,
+                "language": {
+                    "loadingRecords": "<i class='icon-spinner icon-spin'></i><span> Loading...</span>",
+                    "emptyTable": "<span> No records found ...</span>"
+                },
+                "pagingType": "full_numbers",
+                "dom": "<\"table-header\"fl>t<\"table-footer\"ip>",
+                "ajax": function (data, callback) {
+                    var filters = $("#filters").data("filters");
+                    var overlay = $("#myListings").find(".overlay");
+                    api.getListings(filters, function (response) {
+                        if (response.Status) {
+                            var result = response.Data.listings;
+                            api.setViewCache("totalListingCount", response.Data.totalListingCount);
+                            if (overlay) overlay.remove();
+                            loadCallback(result, callback);
+                        }
+                    });
+                },
+                "columns": [
+                    { "data": null, "width": "40px" },
+                    { "data": "AddressDisplay" },
+                    { "data": null, "width": "70px" }
+                ],
+                "rowCallback": function (nRow, aData) {
+                    loadRowData(nRow, aData, options.isMobile);
+                }
+            });
+
+            $("#myListings .table-header").addClass("clearfix");
+            //this.initTools();
+
+
+            UIManager.formatView(this);
+        },
+
+        loadRowData: function (nRow, aData, isMobile) {
+            var checked = "";
+
+            var match = $.grep(api.getViewCache("selectedListingIds"), function (e) { return e == aData.IdListing; });
+            if (match.length > 0) {
+                checked = " checked ";
+            }
+
+            $('td:eq(0)', nRow).html('<input type="checkbox" ' + checked + ' class="icheck" id="' + aData.IdListing + '" data-address="' + aData.AddressDisplay + '"/>');
+
+            if (isMobile) {
+                $(nRow).addClass("checkRow");
+                $('td:eq(1)', nRow).html(aData.AddressDisplay);
+                var actionhtml = "<button class='tip btn btn-blue btn-listing-detail' title='Details' data-id='" + aData.IdListing + "'><i class='icon-book'></i></button>";
+                $('td:eq(2)', nRow).html(actionhtml);
+                $(nRow).find(".tip").tooltip("destroy").tooltip();
+            } else {
+
+                if ($('td', nRow).length == 2) {
+                    $('td:eq(1)', nRow).html('<a style="text-decoration:underline" class="text-info" href="' + aData.SeoURL + '" target="_blank">' + aData.AddressDisplay + '</a>');
+                }
+                else {
+
+                    if (aData.PropertyThumbnail === "") {
+                        $('td:eq(1)', nRow).html('<a  href="' + aData.SeoURL + '" target="_blank"><div class="no-image"><i class="icon-picture icon-4x"></i></div></a>');
+                    } else {
+                        $('td:eq(1)', nRow).html('<a  href="' + aData.SeoURL + '" target="_blank"><img src="http://gimagesr.gabriels.net/RENO/ImageReader.aspx?IDListing=CRM&W=160&H=120&ImageUrl=' + aData.PropertyThumbnail + '" class="thumb"></a>');
+                    }
+                    $('td:eq(2)', nRow).html('<a style="text-decoration:underline" class="text-info" href="' + aData.SeoURL + '" target="_blank">' + aData.AddressDisplay + '</a>');
+                    $('td:eq(3)', nRow).html(aData.DecodePropertyType);
+                    $('td:eq(4)', nRow).html(aData.Price);
+                    $('td:eq(5)', nRow).html(aData.Bedroom);
+                    $('td:eq(6)', nRow).html(aData.BathsFull);
+
+                    var actionhtml = "<button class='tip btn btn-blue btn-listing-detail' title='Details' data-id='" + aData.IdListing + "'><i class='icon-book'></i></button>";
+                    $('td:eq(7)', nRow).html(actionhtml);
+                    $(nRow).find(".tip").tooltip("destroy").tooltip();
+                }
+
+            }
+        },
+        generateTemplate: function () {
+
+            var listingTemplateSections = [{ Key: "Listings", Value: "Listings" },
+                { Key: "Open House", Value: "OpenHouse" },
+                { Key: "Price Updated", Value: "PriceUpdated" },
+                { Key: "Just Listed", Value: "JustListed" },
+                { Key: "For Rent", Value: "ForRent" },
+                { Key: "Status Update: ACS", Value: "StatusUpdateACS" },
+                { Key: "Status Update: Pending", Value: "StatusUpdatePending" },
+                { Key: "Sold", Value: "Sold" }
+            ];
+            var showListingTemplateSections = function (sections) {
+                sections = sections || "Listings";
+                var selectedTemplateSections = [];
+
+                if (sections) {
+                    selectedTemplateSections = listingTemplateSections.filter(function (s) {
+                        return $.inArray(s.Value, sections.split(",")) > -1;
+                    });
+                }
+                $(".section-listings > div").hide();
+                $("#listingSection > option").hide();
+
+                $.each(listingTemplateSections, function (i, templateSection) {
+
+                    var section = templateSection.Value;
+                    if ($.inArray(section, sections.split(",")) > -1) {
+                        $("[data-section='" + section + "']").show();
+                        $("#listingSection option[value='" + section + "']").show();
+                        $.uniform.update();
+                    }
+
+                });
+                $("#listingSection").val(selectedTemplateSections[0].Value);
+                $.uniform.update();
+            };
+
+            var getids = function () {
+
+                var sections = {};
+                var uniqueIds = [];
+                $.each(listingTemplateSections, function (ind, templateSection) {
+
+                    var ids = [];
+                    var section = templateSection.Value;
+                    var sectionEle = $("div[data-section='" + section + "']");
+
+                    if (sectionEle.is(':visible')) {
+                        //console.log(section);
+                        //console.log(sectionEle.find(".tagsinput > span").length);
+                        //if control is visible
+                        $.each(sectionEle.find(".tagsinput > span"), function (i, listing) {
+                            //console.log(listing);
+                            var idListing = $(listing).data("id");
+
+                            ids.push($(listing).data("id"));
+                            if (uniqueIds.indexOf(idListing) == -1)
+                                uniqueIds.push(idListing);
+                        });
+
+                        if (ids.length) sections[section] = ids.join(",");
+
+
+                    }
+                });
+                sections["idlistings"] = uniqueIds.join("|");
+                //console.log(sections);
+                return sections;
+            };
+
+            var listingEle = function (listing) {
+                var remove = $("<a/>");
+                remove.addClass("remove");
+                remove.html(" <span><i class='icon-remove-sign'></i></span>");
+
+                var ele = $("<span/>").attr("data-id", listing.IdListing);
+                ele.addClass("tag mls");
+                var displayValue = listing.IdMLS + ": " + listing.AddressFormatted;
+                ele.html(displayValue);
+                ele.append(remove);
+                return ele;
+
+            };
+
+            var lookupListings = function (mlsIds) {
+                var values = [];
+                if (mlsIds.indexOf(",") > 0) {
+                    values = mlsIds.split(",");
+                } else
+                    values.push(mlsIds);
+
+                $.each(values, function (ind, v) {
+
+                    api.getListingByMLSId({ idmls: v }, function (data) {
+                        if (data.Status) {
+                            var listing = data.Data.listing;
+                            var txt = $("#mls").val();
+                            if (txt.indexOf(",") > 0) {
+                                $("#mls").val(txt.split(",").filter(function (t) {
+                                    return t != v;
+                                }).join(","));
+                            } else {
+                                $("#mls").val('');
+                            }
+                            var section = $("#listingSection").val();
+
+                            listing["TemplateSection"] = $("#listingSection").val();
+                            var sectionListings = $("[data-section='" + section + "']").find(".tagsinput");
+                            sectionListings.append(listingEle(listing));
+                        } else {
+                            $("#mls").val('');
+                        }
+                    });
+
+
+                });
+            };
+
+            api.getTemplates({ Type: EmailTemplateTypeEnum.LISTINGS }, function (response) {
+
+                if (response.Status) {
+                    var modal = UIManager.loadModal('modal-generate-template',
+                        { "title": "Generate Listings Template", templates: response.Data.templates, sections: listingTemplateSections },
+                        { Template: "", Name: "Active Listings - " + getTodayDate() }, function (formData, modalComplete) {
+                            //direct request to utility
+                            //                            api.getUtilityServiceContext({}, function (result) {
+                            //                                var url = result.ServiceUrl + '/generateTemplate';
+                            //                                $.ajax({
+                            //                                    url: url,
+                            //                                    type: "POST",
+                            //                                    data: $.extend({}, getids(), { token: result.Token }, formData),
+                            //                                    dataType: "json"
+                            //                                }).success(function (message) {
+                            //                                    modalComplete(message);
+                            //                                    console.log(message.Data);
+                            //                                    if (message.Status) {
+                            //                                        setTimeout(function () { UIManager.navigateTo("TemplateDetail", { id: message.Data }); }, 700);
+                            //                                    }
+
+                            //                                });
+                            //                            });
+                            var params = $.extend({}, getids(), formData);
+                            api.generateTemplate(params, function (message) {
+                                modalComplete(message);
+                                console.log(message.Data);
+                                if (message.Status) {
+                                    setTimeout(function () { UIManager.navigateTo("TemplateDetail", { id: message.Data }); }, 700);
+                                }
+                            });
+
+                        });
+                    if (api.getViewCache("selectedListingIds").length) {
+                        $.each(api.getViewCache("selectedListingIds"), function (ind, id) {
+                            api.getListing({ idlisting: id }, function (data) {
+
+                                if (data.Status) {
+                                    var listing = data.Data.listing;
+                                    listing["TemplateSection"] = $("#listingSection").val();
+                                    modal.find("[data-section='Listings']").find(".tagsinput").append(listingEle(listing));
+                                }
+                            });
+                        });
+
+                    }
+
+                    showListingTemplateSections();
+
+
+                    if (!modal.loaded) {
+
+                        /*modal.find("[name='Template']").on("change", function () {
+                        var type = $(this).find("option:selected").data("type");
+                        //console.log("change" + type);
+                        showListingTemplateSectionByType(type);
+                        });*/
+
+                        modal.find("[name='Template']").on("change", function () {
+                            $("#Template").validationEngine('hide');
+                            var selected = $(this).find("option:selected");
+                            modal.find("[name='Name']").val(selected.text() + " - " + getTodayDate());
+                            showListingTemplateSections(selected.data("sections"));
+                        });
+                        modal.on("click", ".btn-add-listing", function () {
+                            lookupListings($("#mls").val());
+                        });
+                        modal.on("keypress", "#mls", function (e) {
+                            if (e.which == 13 || e.keyCode == 13) {
+                                lookupListings(this.value);
+                                e.preventDefault();
+                                return false;
+                            }
+                        });
+                        modal.on("click", ".remove", function (e) {
+                            var ele = $(e.currentTarget).parent();
+                            ele.remove();
+                        });
+
+                        modal.on("click", ".btn-preview", function () {
+                            var form = modal.find("form:first").serializeObject();
+                            if (form["Template"] == "") {
+                                $("#Template").validationEngine('showPrompt', 'Please select template.', 'load');
+                                return false;
+                            }
+                            
+                            var data = $.extend({}, getids(), form);
+
+                            api.previewGeneratedTemplate(data, $(".btn-preview > span"), $("<span/>").append("<i class='icon-spinner icon-spin'></i>"), function (previewResponse) {
+                                
+                                if (previewResponse.Status) {
+                                    var previewWindow = window.open('', 'Previwer', "width=800, height=900, scrollbars=yes");
+                                    previewWindow.document.body.innerHTML = previewResponse.Data.html;
+                                }
+
+                            });
+                            //direct call to Utility Service
+                            //                            api.getUtilityServiceContext({}, function (result) {
+                            //                                var url = result.ServiceUrl + '/previewGeneratedTemplate';
+                            //                                var data = $.extend({}, getids(), { token: result.Token }, form);
+                            //                                //console.log(data);
+                            //                                $.ajax({
+                            //                                    url: url,
+                            //                                    type: "POST",
+                            //                                    data: data,
+                            //                                    dataType: "html"
+                            //                                }).success(function (previewResult) {
+                            //                                    previewWindow.document.body.innerHTML = previewResult;
+                            //                                });
+
+                            //                            });
+
+
+                        });
+
+
+
+                    }
+                    modal.find(".tagsinput").html("");
+                    modal.find(".tagsinput").sortable({ items: "> span" });
+                    modal.find(".tagsinput").disableSelection();
+                    modal.find("#mls").val("");
+                    modal.modal("show");
+                }
+
+            });
+        },
+        filterCallback: function (selectedFilters) {
+            //console.log(selectedFilters);
+            var formDataFilters = {};
+            var displayFilters = {};
+
+            var top = $("#myListings .table-header").outerHeight();
+            var height = $("#myListings table").outerHeight();
+            var overlay = $("#myListings").find(".overlay");
+
+            if (overlay.length == 0) {
+                $("<div class='overlay'><i class='icon-spinner icon-spin'></i></div>").css({ height: height, top: top }).appendTo($("#myListings table"));
+            }
+
+            for (var key in selectedFilters) {
+
+                var arrKeyValues = [];
+                var arrKeyNames = [];
+
+                if (key == "location") {
+                    try {
+                        selectedFilters["location"] = JSON.parse(selectedFilters["location"]);
+                    } catch (ex) {
+                        selectedFilters["location"] = [];
+                    }
+                }
+
+                if (typeof selectedFilters[key] == "object") {
+                    //for multiselect 
+                    $.each(selectedFilters[key], function (ind, o) {
+                        arrKeyValues.push(o.split("|")[0]);
+                        arrKeyNames.push(o.split("|")[1]);
+                    });
+                    formDataFilters[key] = arrKeyValues.join(",");
+                    displayFilters[key] = arrKeyNames.join(";");
+                } else {
+
+                    if (selectedFilters[key].indexOf("|") > 0) {
+                        formDataFilters[key] = selectedFilters[key].split("|")[0];
+                        displayFilters[key] = selectedFilters[key].split("|")[1];
+                    }
+                    else {
+                        //keyword  doesnt have the value|display value 
+                        formDataFilters[key] = selectedFilters[key];
+                        displayFilters[key] = selectedFilters[key];
+                    }
+                }
+            }
+            $("#filters").data("filters", formDataFilters); //preserve in span
+            $("#filters").data("selectedfilters", selectedFilters);
+            $("#filters").data("displayfilters", displayFilters);
+            //console.log(displayFilters);
+            $("#filters").html("");
+
+            $("#saveCampaignFilters").html("");
+            var display = [];
+            for (key in displayFilters) {
+                if (displayFilters[key] !== "" && displayFilters[key] !== "$0" && displayFilters[key] !== "$Max" && displayFilters[key] !== "0+") {
+
+                    var ele = $("<a/>").data("filter", key).addClass("filter label label-blue").attr("href", "javascript:void(0)").html("<i class='icon-remove'></i>");
+                    ele.append($('<span>' + (key.toUpperCase() == "DATASOURCETYPE" ? "LISTINGS" : key.toUpperCase()) + ":" + displayFilters[key] + '</span>'));
+                    $("#filters").append(ele);
+                    display.push((key.toUpperCase() == "DATASOURCETYPE" ? "LISTINGS" : key.toUpperCase()) + ":" + displayFilters[key]);
+                }
+            }
+            $("#filters").data("display", display);
+
+            if (display.length == 0 || (display.length == 1 && display[0].indexOf("CUSTOMFILTERS") > -1)) {
+                $("#btn_saveCampaign").hide();
+            } else {
+                $("#btn_saveCampaign").show(); //show campaign button only if other than custom filters selected as well
+            }
+
+
+            var oTable = $("#myListings table").DataTable();
+            setTimeout(function () {
+                //$("#myListings").find(".overlay").remove();
+                oTable.ajax.reload();
+            }, 500);
+
+        },
+
+        showFilterListingsWizard: function () {
+            if (!this.filter) this.filter = new filter("Filter Listings", {}, $("#filters"), $("<div/>").append("<i class='icon-spinner icon-spin'></i><span> Loading Filters...</span>"));
+            this.filter.showModal(this.filterCallback);
+        },
+
+        removeFilter: function (e) {
+            var filterkey = $(e.currentTarget).closest(".filter").data("filter");
+            //console.log("filterkey-" + filterkey);
+            this.filter.remove(filterkey, this.filterCallback);
+        },
+        showFilteredAgents: function () {
+            var modal = UIManager.loadModal(
+                "modal-generate-agents",
+                {},
+                {},
+                function (formData, modalComplete) {
+                    //TODO: what happens with the savecontactgroup button...
+                    modal.modal("hide");
+                });
+
+            if (!modal.loaded) {
+                var downloadAgents = $.proxy(this.downloadAgents, this);
+                modal.on("click", "#btn_download", function () {
+                    downloadAgents();
+                });
+                modal.modal("show");
+            }
+
+            this.getFilteredAgents(modal);
+        },
+        getFilteredAgents: function (modal) {
+            var filters = $("#filters").data("filters");
+            api.filteredAgents(filters, function (result) {
+                if (response.Status) {
+                    var agents = response.Data.filteredAgents || [];
+                    var template = "#tpl_filtered_agents";
+                    var html = Mustache.render($(template).html(), { Agent: agents });
+                    modal.find("#filteredAgents").html(html);
+                }
+
+            });
+        },
+        downloadAgents: function () {
+            var filters = $("#filters").data("filters");
+            $("<iframe/>").attr({
+                src: api.filteredAgentsToCSV(filters),
+                style: "visibility:hidden;display:none"
+            }).appendTo('body');
+        },
+        addLeadCampaign: function () {
+            var filters = $("#filters").data("selectedfilters");
+            var params = $("#filters").data("filters");
+            var displayFilters = $("#filters").data("displayfilters");
+            var display = $("#filters").data("display");
+
+            var arrCampaignNameParts = [];
+            if (displayFilters.keyword !== "")
+                arrCampaignNameParts.push("Keyword:" + displayFilters.keyword.toUpperCase());
+            if (displayFilters.location.length != 0)
+                arrCampaignNameParts.push(displayFilters.location);
+            if (displayFilters.pricemin !== "$0" || displayFilters.pricemax != "$Max")
+                arrCampaignNameParts.push(displayFilters.pricemin + "-" + displayFilters.pricemax);
+            if (displayFilters.channel !== "")
+                arrCampaignNameParts.push(displayFilters.channel);
+            if (displayFilters.openhouse !== "")
+                arrCampaignNameParts.push("Open House");
+            if (displayFilters.datasourcetype !== "")
+                arrCampaignNameParts.push(displayFilters.datasourcetype);
+
+            api.getLeads({ "mode": 0 }, function (result) {
+                var context = { "leads": result.Data.leads, "title": "Save Campaign", showFilters: true };
+                var modal = UIManager.loadModal(
+                        'modal-save-campaign',
+                        context,
+                        { "idlead": "", "mode": "" },
+                        function (formData, modalComplete) {
+                            //remove customfilters...
+                            var filtersNoCustom = $.extend({}, filters);
+                            delete filtersNoCustom["customfilters"];
+                            api.addLeadCampaign($.extend({}, formData, params, { "filters": JSON.stringify(filtersNoCustom) }), function (data) {
+                                modalComplete(data);
+                            });
+                        }
+                    );
+                modal.modal("show");
+                $("#saveCampaignFilters").html("");
+                $.each(display, function (ind, ele) {
+                    if (ele.indexOf("CUSTOMFILTERS") == -1) {
+                        $("#saveCampaignFilters").append($('<span>' + ele + '</span>').addClass("filter label label-blue"));
+                    }
+                });
+                $("#frm_saveCampaign input[name='name']").attr("value", arrCampaignNameParts.join(" / "));
+            });
+        },
+
+        dripEmailWizard: function () {
+            if (api.getViewCache("selectedListingIds").length === 0) return;
+
+            var listingsLookup = api.getViewCache("listingsLookup");
+            var selectedListingIds = api.getViewCache("selectedListingIds");
+            var selectedListings = $.grep(listingsLookup, function (listing) { return ($.inArray(listing.IdListing, selectedListingIds) > -1); });
+
+            var defaults = {
+                selectedListings: selectedListings,
+                type: EmailTemplateTypeEnum.LISTINGS
+            };
+            //we will add more options maybe cards configuration title and so on 
+            if (!this.wizardDripEmail) this.wizardDripEmail = new dripEmail(defaults);
+            //do we need to pass callback?
+            this.wizardDripEmail.showWizard({ selectedListings: selectedListings }, $("#btn_drip > span"), $("<span/>").append("<i class='icon-spinner icon-spin'></i>"));
+        },
+
+        clearListingSelections: function () {
+            $(".icheck").prop('checked', false);
+            $(".icheck").iCheck('update');
+            api.setViewCache("selectedListingIds", []);
+            this.updateCount();
+        },
+
+        toggleCheckAll: function (e) {
+            var eleCheck = e.currentTarget;
+            api.setViewCache("selectedListingIds", []);
+            if (eleCheck.checked) {
+                $.each(api.getViewCache("listingsLookup"), function (ind, ele) {
+                    api.getViewCache("selectedListingIds").push(ele.IdListing);
+                });
+                $("#myListings .icheck").prop('checked', true);
+            }
+            else
+                $("#myListings .icheck").prop('checked', false);
+
+            $("#myListings .icheck").iCheck('update');
+            this.updateCount();
+        },
+
+        toggleCheck: function (e) {
+            var eleCheck = e.currentTarget;
+            var id = eleCheck.id;
+
+            eleCheck.checked ? api.getViewCache("selectedListingIds").push(id) :
+                api.setViewCache("selectedListingIds", $.grep(api.getViewCache("selectedListingIds"), function (value) {
+                    return value != id;
+                }));
+            this.updateCount();
+            e.stopPropagation();
+        },
+
+        toggleCheckRow: function (e) {
+            var nRow = $(e.currentTarget).closest("tr")[0];
+            var eleCheck = $(nRow).find(".icheck");
+            eleCheck.trigger("click");
+        },
+
+        updateCount: function () {
+            $(".sel-counter").html(api.getViewCache("selectedListingIds").length);
+            if (api.getViewCache("selectedListingIds").length > 0) {
+                $(".action-nav-button").removeClass("btn-disabled");
+                $(".sel-counter").removeClass("label-default").addClass("label-blue");
+                //$(".btn-generate-template").removeClass("disabled").addClass("green");
+                $(".btn-drip-email").removeClass("disabled").addClass("gold");
+            } else {
+                $(".action-nav-button").addClass("btn-disabled");
+                $(".sel-counter").addClass("label-default").removeClass("label-blue");
+                //$(".btn-generate-template").addClass("disabled").removeClass("green");
+                $(".btn-drip-email").addClass("disabled").removeClass("gold");
+            }
+        },
+
+        navigateToDetail: function (e) {
+            var id = $(e.currentTarget).closest(".btn-listing-detail").data("id");
+            UIManager.navigateTo("ListingDetail", { id: id });
+        }
+    });
+
+
+});

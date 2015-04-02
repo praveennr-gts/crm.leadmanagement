@@ -1,0 +1,491 @@
+<div class="modal fade" data-title="{{title}}">
+    <div class="modal-dialog brochure-dialog">
+        <div class="modal-content">
+
+            <div class="modal-header brochure-dialog__header">
+                <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
+                <h5 class="modal-title">{{title}}</h5>
+            </div>
+
+            <ul class="brochure-dialog__subheader nav nav-list js-brochure-subheader">
+                {{#steps}}
+                    <li class="brochure-subheader__item">
+                    	<a class="js-subheader-item">
+                    		<i class="icon-chevron-right"></i>{{value}}
+                    	</a>
+                    </li>
+                {{/steps}}
+            </ul>
+
+            <div class="modal-body brochure-dialog__body">
+            	<div class="brochure-dialog__error js-step-error">Please select the desired document type before proceeding<span class="js-close-error">x</span></div>
+
+	            <!-- STEP 1 -->
+				<div class="brochure-step-one brochure-step js-brochure-step row" active="true">
+
+				  <div class="col-md-4">
+				  	<div class="step-one__left">
+	            		<div class="title">Document types:</div>
+		            		<ul class="list clearfix js-document-types">
+				                {{#documentTypes}}
+				                <li>
+				                	<div class="section-title"><a class="js-document-type document-type">- {{Title}} <i class="icon-circle-arrow-right"></i></a></div>
+				                	<div class="section-subtitle">{{Subtitle}}</div>
+				                </li>
+				                {{/documentTypes}}
+			                </ul>
+			            </div>    
+				  </div>
+				  <div class="col-md-8">
+				  	<div class="step-one__right">
+
+				  		<!-- Property Flyer Section-->
+				  		<div class="document-view js-document-view" active="true">
+				  			<a class="flyer-type common-type js-select-type" type="0">
+				  				<figure>
+				  					<span class="inside-object image"></span>
+				  					<span class="inside-object text"></span>
+				  					<span class="inside-object text"></span>
+				  					<span class="inside-object text"></span>
+				  				</figure> Real Estate Flyer 
+				  				<div class="dimensions">8.5" × 11"</div>
+				  			</a>
+				  		</div>
+
+				  		<!-- Property Brochure Section-->
+				  		<div class="document-view js-document-view">
+				  			<a class="brochure-type common-type js-select-type" type="1">
+				  				<figure>
+				  					<div class="inside-brochure"></div>
+				  					<div class="inside-brochure"></div>
+				  					<div class="inside-brochure"></div>
+				  				</figure> Real Estate Brochure 
+				  				<div class="dimensions">29.7cm x 21cm</div>
+				  			</a>
+				  		</div>
+
+				  		<!-- HTML Newsletter Section-->
+				  		<div class="document-view js-document-view">
+				  			<a class="newsletter-type common-type js-select-type" type="2">
+				  				<figure>
+				  					<span class="inside-object image"></span>
+				  					<span class="inside-object text"></span>
+				  					<span class="inside-object text"></span>
+				  					<span class="inside-object text"></span>
+				  				</figure> Newsletter 
+				  				<div class="dimensions">800px × 1200px</div>
+				  			</a>
+				  		</div>
+
+				  	</div>
+				  	<div class="note">* please select your option from the list above</div>
+				  </div>
+				</div>
+
+	            <!-- STEP 2 -->
+	            <div class="brochure-step-two brochure-step js-brochure-step row" active="false">
+
+	            	<div class="step-two__left brochure__step-two js-hide-options">
+		            	<ul class="document-options">
+		            		{{#options}}
+		            			<li>
+		            				<a class="js-document-option">
+			            				<span class="document-option {{class}}"></span>
+			            				<div>{{option}}</div>
+		            				</a>
+		            			</li>
+		            		{{/options}}
+		            	</ul>
+
+		            	<!-- flyer suboptions -->
+		            	<div class="document-suboptions js-document-suboptions">
+		            		<ul class="document-suboption js-document-suboption" active="true">
+		            			<li><a class="js-activate-suboption" layout="0" element="header" active="true">Logo Right</a></li>
+		            			<li><a class="js-activate-suboption" layout="1" element="header">Logo Left</a></li>
+		            		</ul>
+		            		<ul class="document-suboption js-document-suboption">
+		            			<li><a class="js-activate-suboption" layout="0" element="image" active="true">4 Images</a></li>
+		            			<li><a class="js-activate-suboption" layout="1" element="image">3 Images</a></li>
+		            		</ul>
+		            		<ul class="document-suboption js-document-suboption">
+		            			<li><a class="js-activate-suboption" layout="0" element="text" active="true">Wide</a></li>
+		            			<li><a class="js-activate-suboption" layout="1" element="text">Narrow</a></li>
+		            		</ul>
+		            		<ul class="document-suboption js-document-suboption">
+		            			<li><a class="js-activate-suboption" layout="0" element="agent" active="true">Agent Default</a></li>
+		            			<li><a class="js-activate-suboption" layout="1" element="agent">Agent Custom</a></li>
+		            		</ul>
+		            		<ul class="document-suboption js-document-suboption">
+		            		 	<li><a class="js-activate-suboption" layout="0" element="footer" active="true">Centered</a></li>
+		            		 	<li><a class="js-activate-suboption" layout="1" element="footer">Left Aligned</a></li>
+		            		</ul>
+		            	</div>
+
+						<!-- brochure suboptions -->
+		            	<div class="document-suboptions js-document-suboptions">
+		            		<ul class="document-suboption js-document-suboption" active="true">
+		            			<li><a class="js-activate-suboption" layout="0" element="image" active="true">Top</a></li>
+		            			<li><a class="js-activate-suboption" layout="1" element="image">Middle</a></li>
+		            		</ul>
+		            		<ul class="document-suboption js-document-suboption">
+		            			<li><a class="js-activate-suboption" layout="0" element="text" active="true">Left Aligned</a></li>
+		            		</ul>
+		            		<ul class="document-suboption js-document-suboption">
+		            		 	<li><a class="js-activate-suboption" layout="0" element="agent" active="true">Agent Default</a></li>
+		            			<li><a class="js-activate-suboption" layout="1" element="agent">Agent Custom</a></li>
+		            		</ul>
+		            	</div>
+
+		            	<!-- newsletter suboptions -->
+		            	<div class="document-suboptions js-document-suboptions">
+		            		<ul class="document-suboption js-document-suboption" active="true">
+		            			<li><a class="js-activate-suboption" layout="0" element="header" active="true">Logo Left</a></li>
+		            			<li><a class="js-activate-suboption" layout="1" element="header">Logo Right</a></li>
+		            		</ul>
+		            		<ul class="document-suboption js-document-suboption">
+		            			<li><a class="js-activate-suboption" layout="0" element="image" active="true">Big Image</a></li>
+		            			<li><a class="js-activate-suboption" layout="1" element="image">Small Image</a></li>
+		            		</ul>
+		            		<ul class="document-suboption js-document-suboption">
+		            			<li><a class="js-activate-suboption" layout="0" element="text" active="true">Right</a></li>
+		            			<li><a class="js-activate-suboption" layout="1" element="text">Left</a></li>
+		            		</ul>
+		            		<ul class="document-suboption js-document-suboption">
+		            			<li><a class="js-activate-suboption" layout="0" element="agent" active="true">Agent Default</a></li>
+		            			<li><a class="js-activate-suboption" layout="1" element="agent">Agent Custom</a></li>
+		            		</ul>
+		            		<ul class="document-suboption js-document-suboption">
+		            		 	<li><a class="js-activate-suboption" layout="0" element="footer" active="true">Centered</a></li>
+		            		 	<li><a class="js-activate-suboption" layout="1" element="footer">Left Aligned</a></li>
+		            		</ul>
+		            	</div>
+	            	</div>
+
+	            	<div class="step-two__center brochure__step-two">
+
+	            		<!-- property flyer -->
+	            		<div class="preview-area flyer-preview js-preview-area">
+	            			<div class="js-size-wrapper">
+		            			<table class="main-table js-main-table" width="100%" border="0" cellspacing="0" cellpadding="0" bgcolor="#FFFFFF">
+			            			<tr>
+			            			<td>
+			            			<table class="js-main-container" width="1024" align="center" border="0" cellpadding="0" cellspacing="0">
+
+			            			<!--HEADER-->
+			            			<tr class="js-header flyer-header" bgcolor="#002B5E">
+				            			<td valign="top" style="padding: 20px;"> 
+					            			<table width="100%" border="0" cellpadding="0" cellspacing="0">
+						            			<tr style="font-size:14px;">
+							            			<td class="js-header-address" valign="middle" width="50%" align="left" style="color:#FFFFFF;"></td>
+							            			<td class="js-header-logo" valign="middle" width="50%" align="right" style="color:#FFFFFF;">
+							                            <a href="#" target="_blank"></a>
+							                        </td>
+						            			</tr>
+					            			</table>
+				            			</td>
+			            			</tr>
+
+			            			<!--IMAGES-->
+			            			<tr class="js-images">
+				            			<td valign="top">
+					            			<tr>
+						            			<td class="js-drop-zone js-big-image" height="400" bgcolor="#DDD" align="center" style="color:#FFFFFF; font-size:12px;">
+						            				Drop image here
+						            			</td>
+					            			</tr>
+					            			<tr>
+						            			<td valign="top">
+							            			<table width="100%" border="0" cellspacing="0" cellpadding="0">
+								            			<tr>
+									            			<td class="js-small-image" width="33.3%" style="padding: 4px 2px 0 0;">
+										            			<table border="0" cellpadding="0" cellspacing="0" bgcolor="#DDD" height="250" width="100%">
+											            			<tr>
+											            				<td class="js-drop-zone" align="center" bgcolor="#DDD" height="100%" width="100%" style="color:#FFFFFF; font-size:12px;">Drop image here</td>
+											            			</tr>
+										            			</table>
+									            			</td>
+									            			<td class="js-small-image" width="33.3%" style="padding: 4px 2px 0 2px;">
+										            			<table border="0" cellpadding="0" cellspacing="0" bgcolor="#DDD" height="250" width="100%">
+											            			<tr>
+											            				<td class="js-drop-zone" align="center" bgcolor="#DDD" height="100%" width="100%" style="color:#FFFFFF; font-size:12px;">Drop image here</td>
+											            			</tr>
+										            			</table>
+									            			</td>
+									            			<td class="js-small-image" width="33.3%" style="padding: 4px 0 0 2px;">
+										            			<table border="0" cellpadding="0" cellspacing="0" bgcolor="#DDD" height="250" width="100%">
+											            			<tr>
+											            				<td class="js-drop-zone" align="center" bgcolor="#DDD" height="100%" width="100%" style="color:#FFFFFF; font-size:12px;">Drop image here</td>
+											            			</tr>
+										            			</table>
+									            			</td>
+								            			</tr>
+							            			</table>
+						            			</td>
+					            			</tr>
+				            			</td>
+			            			</tr>
+
+			            			<!--AGENT-->
+			            			<tr class="js-agent" height="300">
+			            			<td valign="top" style="padding:10px 20px 40px; font-size:13px; color: #333">
+			            			<table width="100%" border="0" cellpadding="0" cellspacing="0">
+			            			<tr>
+			            			<td width="50%" valign="top">
+			            			<table width="100%" border="0" cellpadding="0" cellspacing="0">
+
+			            			<tr>
+			            			<td style="padding:10px 0; font-size:14px; color:#222"></td>
+			            				<a style="color:#333" class="js-agent-name" target="_blank"></a>
+			            			</tr>
+
+			            			<tr>
+			            			<td>
+			            			<table class="js-agent-layout" width="100%" border="0" cellpadding="0" cellspacing="0">
+				            			<tr>
+					            			<td class="js-agent-photo" width="80" height="102" valign="top"></td>
+					            			<td class="js-agent-details" valign="top" align="left" style="padding:0 10px">
+							                    <table border="0" cellpadding="0" cellspacing="0">
+			                                		<tr><td style="padding-top:5px; padding-left:3px; font-size:13px; color:#333;" class="js-agent-email"></td></tr>
+			                                		<tr><td style="padding-top:2px; padding-left:3px; font-size:13px; color:#333;" class="js-agent-phoneM"></td></tr>
+			                                		<tr><td style="padding-top:2px; padding-left:3px; font-size:13px; color:#333;" class="js-agent-phoneO"></td></tr>
+			                                		<tr><td style="padding-top:2px; padding-left:3px; font-size:13px; color:#333;" class="js-agent-description"></td></tr>
+							                    </table>
+							                </td>
+				            			</tr>
+			            			</table>
+			            			</td>
+			            			</tr>
+			            			</table>
+			            			</td>
+			            			<td width="50%" valign="top" style="padding:10px">
+				            			<table class="js-text" width="100%" align="right" border="0" cellpadding="0" cellspacing="0">
+					            			<tr><td class="js-property-price" align="right" style="color:#002B5E; font-weight:bold; padding:0 0 10px"></td></tr>
+					            			<tr><td align="right" class="js-property-description"></td></tr>
+				            			</table>
+			            			</td>
+			            			</tr>
+			            			</table>
+			            			</td>
+			            			</tr>
+
+					            				<!--FOOTER-->
+						            			<tr bgcolor="#002B5E" style="color:#FFFFFF;">
+						            				<td class="js-footer" valign="top" style="padding: 20px; font-size:13px; text-align:center" ></td>
+						            			</tr>
+					            			</table>
+				            			</td>
+			            			</tr>
+		            			</table>
+	            			</div>
+	            		</div>
+
+	            		<!-- brochure preview area -->
+	            		<div class="preview-area brochure-preview js-preview-area" imageLayout="0" textLayout="0" agentLayout="0">
+	            			<div class="brochure-preview__title clearfix">
+		            			<a class="js-change-layer" active="true">Exterior</a>
+		            			<a class="js-change-layer">Interior</a>
+	            			</div>
+
+	            			<a class="arrow previous js-arrow-previous"></a>
+	            			<a class="arrow next js-arrow-next"></a>
+
+	            			<!-- exterior -->
+	            			<div class="brochure-preview__exterior brochure-preview__sides js-preview__sides" active="true">
+		            			<div class="brochure-preview__scale js-zoom">
+		            				<div id="exterior-panel__first" class="brochure-preview__panel">
+		            					<div class="contact">
+			            					<p class="text-placeholder subheader">Contact</p>
+			            					<p class="text-placeholder content"><b>Phone:</b>212-741-0700 x186</p>
+			            					<p class="text-placeholder content"><b>Address:</b>Porto Cervo Marina Costa Smeralda Porto Cervo, Olbia Tempio 07021 Italy </p>
+		            					</div>
+		            				</div>
+		            				<div id="exterior-panel__second" class="brochure-preview__panel">
+		            					<p class="text-placeholder content">The villa Il Forte is located in Porto Cervo, on the north shore of the Italian island of Sardinia. Porto Cervo represents the heart of the Costa Smeralda, one of the most exclusive place of the Mediterranean Sea. Porto Cervo has its own helipad and is 40 minutes by car from Olbia International Airport, which is 30 minutes by plane from Rome, or 2 hours and a half from London and Paris, and 4 hours from Moscow. </p>
+		            					<div class="image-placeholder js-drop-zone"></div>
+		            					<p class="text-placeholder content">The Property is located on the north part of the bay of Porto Cervo, facing the whole bay. The villa is built on a 23 000 sqm land, on which the housing part represents 1 100 sqm including the main house of 820 sqm, the guardian house, garages and the pool house. The main house consists of three floors. </p>
+		            				</div>
+		            				<div id="exterior-panel__third" class="brochure-preview__panel">
+		            					<div class="image-placeholder js-drop-zone"></div>
+		            					<p class="text-placeholder header">A bit of country</p>
+		            					<p class="text-placeholder subheader">A modest home in the country</p>
+		            					<p class="text-placeholder content">The villa Il Forte was built in 1965 at the beginning of the development of the Costa Smeralda by the Prince Karim Aga Khan. Jacques Couelle was one of the first architects to work thoroughly on incorporating houses in the landscape and to introduce round shapes in houses design.</p>
+		            				</div>
+		            			</div>
+	            			</div>
+
+	            			<!-- interior -->
+	            			<div class="brochure-preview__interior brochure-preview__sides js-preview__sides">
+		            			<div class="brochure-preview__scale js-zoom">
+		            				<div id="interior-panel__first" class="brochure-preview__panel">
+		            					<div class="image-placeholder js-drop-zone"></div>
+		            					<p class="text-placeholder content">The fully equipped kitchen was done by BOFFI, the best Italian kitchen designer. It includes air conditioning and semi professional equipment. The property includes a heated swimming pool with a view on the bay of Porto Cervo and a tennis court. </p>
+		            					<p class="text-placeholder content">According to a recent law enforced in Italy, an extension of 100 sqm can be built on the property. Summary: • 820 sqm main house; • 7 guests bedrooms with independent bathroom; • 1 master suite bedroom; • Air conditioning in all bedrooms and kitchen; • Fully equipped gourmet kitchen; • Swimming pool; • Tennis court; • Private beach and deck; • Guardian's house and garages; • 5 service bedrooms.</p>
+		            				</div>
+		            				<div id="interior-panel__second" class="brochure-preview__panel">
+		            					<p class="text-placeholder content">The villa is built on a 23 000 sqm land, on which the housing part represents 1 100 sqm including the main house of 820 sqm, the guardian house, garages and the pool house. The main house consists of three floors. The main ground floor includes the living area and two bedrooms on the patio. The first floor includes Three bedrooms on the patio and a master suite bedroom with a direct view on the bay. The main ground floor includes the living area and two bedrooms on the patio. The first floor includes Three bedrooms on the patio and a master suite bedroom with a direct view on the bay. </p>
+		            					<p class="text-placeholder content">The main ground floor includes the living area and two bedrooms on the patio. The first floor includes Three bedrooms on the patio and a master suite bedroom with a direct view on the bay. The main ground floor includes the living area and two bedrooms on the patio. The first floor includes Three bedrooms on the patio and a master suite bedroom with a direct view on the bay. The lower floor (side of hill beneath the terrace) consists of two guest bedrooms, two service bedrooms, cellar, laundry and living area for the staff.</p>
+		            				</div>
+		            				<div id="interior-panel__third" class="brochure-preview__panel">
+
+			            				<div class="agent">
+											<div class="agent__details clearfix">
+												<div class="details">
+													<p class="name">Steven A. Culbreath</p>
+													<p class="office-name">Real Estate Professional in St. Petersburg, Florida United States</p>
+													<p class="address">102 2nd Avenue NE St. Petersburg, Florida 33701</p>
+												</div>
+												<div class="photo">
+													<img src="http://imagescdn.gabriels.net/nova/imagereader.aspx?ImageURL=http%3A%2F%2Fm.sothebysrealty.com%2F4i0%2Fm9yz6m0pgjgfmwjvv2rv8bekh4i&IDClient=180&IDListing=180-a-3357-4034076&W=80&H=102&Option=B&JpgCompressionQuality=90"/>
+												</div>
+											</div>
+										    <div class="agent__description">Steve Culbreath spent 20 of his formative years in Germany. The son of a U.S. military serviceman and government contractor, he attended and completed school in the German school system, until his graduation with an "Abitur" in 1994. He immediately relocated to St. Petersburg thereafter and attended St. Petersburg College, followed by the University of South Florida (St. Petersburg), and finally, Stetson University College of Law, earning his Juris Doctorate law degree. </div>
+										</div>
+		            				</div>
+		            			</div>
+	            			</div>
+	            		</div>
+
+	            		<!-- newsletter preview area -->
+	            		<div class="preview-area newsletter-preview js-preview-area">
+	            			<table class="js-main-table main-table" bgcolor="#FFFFFF" border="0" cellpadding="0" cellspacing="0" width="100%">
+							    <tr>
+							        <td>
+							            <table align="center" border="0" cellpadding="0" cellspacing="0" width="600" bgcolor="#E6F0EF" style="background-color:#E6F0EF; margin:auto;">
+
+							                <tr>
+							                    <td>
+							                        <table border="0" cellpadding="0" cellspacing="0" width="100%" bgcolor="#002349" style="background-color:#002349">
+							                            <tr>
+							                                <td class="js-header-logo" style="margin: 0; padding: 10px;" width="302">
+							                                	<a href="#" target="_blank"></a>
+							                                </td>
+
+							                                <td class="js-header-title" align="center" style="padding: 10px; font-family: times new roman,times,serif; font-size: 20px; color:#FFF;" width="270">
+							                                	Debuting to the Market
+							                                </td>
+							                            </tr>
+							                        </table>
+							                    </td>
+							                </tr>
+							                <tr>
+							                    <td class="js-drop-zone js-big-image" height="400" width="600" bgcolor="#DDD" align="center" style="color:#FFFFFF; font-size:12px;">
+					            				Drop image here
+					            				</td>
+							                </tr>
+							                <tr>
+							                    <td>
+							                        <table border="0" cellpadding="0" cellspacing="0" width="100%">
+							                        	<tr>
+							                        		<td>
+							                        			<table border="0" cellpadding="0" cellspacing="0" bgcolor="#FFFFFF" style="margin:10px; background-color: #FFF">
+							                        				<tr>
+							                        					<td class="js-small-image" width="160" style="padding: 10px;" valign="top">
+													            			<table border="0" cellpadding="0" cellspacing="0" bgcolor="#DDD" height="120" width="160">
+														            			<tr>
+														            				<td class="js-drop-zone" align="center" bgcolor="#DDD" height="100%" width="100%" style="color:#FFFFFF; font-size:12px;">Drop image here</td>
+														            			</tr>
+													            			</table>
+												            			</td>
+							                        					<td class="js-text-content" style="padding:5px 10px" width="420">
+							                        						<table border="0" cellspacing="0" cellpadding="5">
+									                        						<tr>
+							                                                            <td class="js-short-address" style="color:#4AB4C4; font-size:18px; font-weight:bold; font-family: times new roman,times,serif; padding:5px 0"></td>
+							                                                        </tr>
+							                                                        <tr>
+							                                                            <td class="js-property-description" style="font-size:14px; color:#666; font-family: times new roman,times,serif; padding:0 10px 10px 0;"></td>
+							                                                        </tr>
+										                        					<tr>
+							                                                            <td align="right" style="padding:0 10px 10px">
+							                                                                <a class="js-property-details" style="background-color:#4AB4C4; border-radius:5px; color:#FFF; padding:5px 10px 5px 10px; text-decoration:none; text-shadow:0px 2px 2px #3a5606; font-size:14px; margin-right:5px; font-family: times new roman,times,serif;" href="#">Complete Details</a>
+							    						                                    <a style="background-color:#4AB4C4; border-radius:5px; color:#FFF; padding:5px 10px 5px 10px; text-decoration:none; text-shadow:0px 2px 2px #3a5606; font-size:14px; font-family: times new roman,times,serif;" href="#">Search More Homes</a>
+							                                                            </td>
+												                                	</tr>
+										                                     </table>
+							                        					</td>
+							                        				</tr>
+							                        			</table>
+							                        		</td>
+							                        	</tr>
+							                        </table>
+							                    </td>
+							                </tr>
+							                <tr>
+							                    <td style="padding:0 10px">
+							                        <table border="0" cellpadding="0" cellspacing="0" bgcolor="#FFF" width="100%" style="color:#FFF; color:#666; background-color: #FFF">
+							                            <tr>
+							                                <td class="js-agent-details" width="480" align="left" valign="top" style="padding:10px;">
+							                                	<table style="font-family: times new roman,times,serif;" border="0" cellpadding="0" cellspacing="0">
+							                                		<tr><td style="color:#333; font-size:15px; padding:0 0 3px 3px; font-weight:bold; border-bottom:1px solid #333;"><a style="color:#333" class="js-agent-name" target="_blank"></a></td></tr>
+							                                		<tr><td style="padding-top:5px; padding-left:3px; font-size:13px; color:#333;" class="js-agent-email"></td></tr>
+							                                		<tr><td style="padding-top:2px; padding-left:3px; font-size:13px; color:#333;" class="js-agent-phoneM"></td></tr>
+							                                		<tr><td style="padding-top:2px; padding-left:3px; font-size:13px; color:#333;" class="js-agent-phoneO"></td></tr>
+							                                	</table>
+							                                </td>
+							                                <td class="js-agent-photo" width="80" align="right" height="102" valign="top"  style="padding:10px"></td>
+							                            </tr>
+							                        </table>
+							                    </td>
+							                </tr>
+							                <tr bgcolor="#002349" style="color:#FFFFFF;">
+						            				<td class="js-footer" valign="top" style="padding: 10px; font-size:13px; text-align:center; font-family: times new roman,times,serif;"></td>
+						            			</tr>
+							            </table>
+							        </td>
+							    </tr>
+							</table>
+	            		</div>
+	            	</div>
+
+	            	<div class="step-two__right brochure__step-two js-drag-zone">
+	            		<div class="title">Property images:</div>
+	            		<ul class="clearfix">
+	            			{{#photos}}
+		            			<li>
+		            				<img class="js-draggable" draggable="true" originalImage="{{{Value}}}" src="http://gimagesr.gabriels.net/RENO/ImageReader.aspx?IDListing=CRM&Option=O&ImageUrl={{{Value}}}"></img>
+		            			</li>
+	            			{{/photos}}
+	            		</ul>
+	            		<div class="note">* drag and drop images to the preview area</div>
+	            	</div>
+	            </div>
+
+	            <!-- STEP 3 -->
+	            <div class="brochure-step-three brochure-step js-brochure-step row" active="false">
+	            	<div class="col-md-6 step-three__left">
+	            		<div class="title">Template details:</div>
+
+						<form id="templateDetails">
+							<div id="templateEmailSettings">
+		                        <div class="row">
+			                        <div class="col-lg-6">
+			                            <div class="form-group">
+			                                <label>Name:</label>
+			                                <input type="text" placeholder="Template Name" name="Name" class="validate[required]" data-prompt-position="topLeft" data-errormessage-value-missing="Name is required!" />
+			                            </div>
+			                        </div>
+			                        <div class="col-lg-6">
+			                            <div class="form-group">
+			                                <label>Subject:</label>
+			                                <input type="text" placeholder="Subject" name="Subject" class="validate[required]" data-prompt-position="topLeft" data-errormessage-value-missing="Subject is required!" />
+			                            </div>
+			                        </div>
+		                    	</div>    
+	                    	</div>
+                    	</form>
+
+	            	</div>
+	            	<div class="col-md-6 step-three__right">
+	            		<div class="preview js-preview-three"></div>
+	            	</div>
+	            </div>
+            </div>
+
+
+            <div class="modal-footer js-brochure-footer">
+                <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-blue disabled brochure-next-step js-next-step">Next Step</button>
+                <button type="button" class="btn btn-blue btn-submit brochure-save-template js-save-template">Save as template</button>
+            </div>
+        </div>
+    </div>
+</div>

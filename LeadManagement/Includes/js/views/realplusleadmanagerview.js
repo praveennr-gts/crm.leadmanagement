@@ -1,0 +1,717 @@
+define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], function (Mustache, UIManager, api, mobile, config) {
+    return Backbone.View.extend({
+        el: "#mainContentView",
+
+        initialize: function (options) {
+            this.render(options);
+            this.portfolioUsers = [];
+            this.agents = [];
+        },
+
+        render: function (options) {
+            if (options.isMobile) {
+                this.renderMobile(options);
+            }
+            else {
+                this.renderBrowser(options);
+            }
+
+            return this;
+        },
+
+        events: {
+            "click #toolBar #btnAdd": "processLead",
+            "click #myLeads .activity": "processActivity",
+            "click .btn-lead-detail": "navigateToDetail",
+            "click .btn-call-mobile": "makeCall",
+            "click #btnToCSV": "leadsToCSV",
+            "click #toolBar #btnShowPortfolioUsers": "showMyPortfolioUsers",
+            "click #btnLeadRouting": "setLeadRouting",
+            "click #btnImportLeads": "importLeads"
+        },
+
+        renderBrowser: function (options) {
+            var showLeadRouting = !config.enableGTS && api.getUserType() == "Broker";
+            var showAllPortfolioUsers = !config.enableGTS && api.getUserType() == "Broker";
+
+            var data = $.extend({}, options, { showAllPortfolioUsers: showAllPortfolioUsers, showLeadRouting: showLeadRouting });
+            this.$el.html(UIManager.getTemplate({ template: "realplusleadmanager", data: data }));
+            UIManager.formatView(this);
+
+            var oTable = this.$("#myLeads table").DataTable({
+                "autoWidth": false,
+                "lengthChange": false,
+                "language": {
+                    "loadingRecords": "<i class='icon-spinner icon-spin'></i><span> Loading...</span>",
+                    "emptyTable": "<span> No records found ...</span>"
+                },
+                "pagingType": "full_numbers",
+                "dom": "<\"table-header\">t<\"table-footer\"ip>",
+                "ajax": function (data, callback) {
+                    api.getLeads({}, function (result) {
+                        var leads = result.Data.leads;
+                        api.getRealplusCustomerCounts({ forcerefresh: true }, function (rpresult) {
+                            rpresult.forEach(function (ele, ind) {
+                                for (var i = 0; i < leads.length; i++) {
+                                    if (ele.customerId == leads[i].IdUser) {
+                                        result[i] = $.extend({}, leads[i], ele);
+                                    }
+                                }
+                            });
+                            console.log(leads);
+                            callback({ "data": leads });
+                        });
+                    });
+                },
+                "deferRender": true,
+                "columns": [
+                    { "data": "Name" },
+                    { "data": "Phone", "width": "146px" },
+                    { "data": "LeadStatusName", "width": "78px" },
+                    { "data": "LastActive", "width": "103px" },
+                    { "data": "AgentName" },
+                    { "data": null },
+                    { "data": null }
+                ],
+                "columnDefs": [
+                    { "orderable": false, "targets": [1, 5, 6] },
+                    { "className": "center", "targets": [2, 5, 6] }
+                ],
+                "rowCallback": function (nRow, aData) {
+                    $('td:eq(0)', nRow).html('<a class="btn-lead-detail" data-id="' + aData.IdLead + '">' + aData.Name + '</a>' + (aData.IsRegistered ? ' <icon class="icon-star"></icon>' : ''));
+                    $('td:eq(1)', nRow).html(displayPhoneFormatter(aData.Phone));
+
+                    var actionContext = { row: [{ idlead: aData.IdLead, idagent: aData.IdAgent, isMobile: false}] };
+                    var actionhtml = UIManager.getTemplate({ path: "misc/", template: "action", data: actionContext });
+
+                    if (!config.enableGTS) {
+                        var infoContext = {};
+                        ["newMatches", "agentPicks", "favorites", "rejected", "shown", "emailed"].forEach(function (ele, ind) {
+                            if (aData[ele] !== 0) {
+                                infoContext[ele] = aData[ele];
+                            }
+                        });
+                        //console.log(infoContext);
+                        var infohtml = UIManager.getTemplate({ path: "misc/", template: "realpluslistings", data: infoContext });
+                        $('td:eq(5)', nRow).html(infohtml).find('.tip').tooltip();
+                        $('td:eq(6)', nRow).html(actionhtml);
+                    } else {
+                        $('td:eq(5)', nRow).html(actionhtml);
+                        $('td:eq(6)', nRow).remove();
+                    }
+                },
+                "footerCallback": function (thead, data, start, end, display) {
+                    $("#lbl_count").html(display.length);
+                }
+            });
+
+            $("#myLeads .table-header").append('<div id="tableFilter" class="clearfix"><label>Search:</label><input type="text" /></div>');
+            $("#myLeads .table-header").append('<div id="leadStatus" class="clearfix"><label>Status:</label></div>').addClass("clearfix");
+            $("#leadStatus").append(this.loadSelect()).find(".title").hide();
+
+            if (options.UserDetail.UserType !== "Agent") {
+                $("#myLeads .table-header").append('<div id="Agents" class="clearfix"><label>Agent:</label><input type="hidden"/></div>');
+                this.loadAgentSelect();
+            }
+
+            $("#myLeads .table-header").append('<div id="Advanced"><button class="btn btn-sm btn-blue">Advanced</button></div><div id="Reset"><button class="btn btn-sm btn-blue">Reset</button></div>');
+            this.loadAdvancedSearch();
+
+            var status = window.location.hash.substr(1);
+            if (status) {
+                $("#leadStatus").find(".title").text(status).show();
+                $("#leadStatus").find(".icon-magic").hide();
+                $("#leadStatus").find("a").each(function () {
+                    if ($(this).data("status") == status) {
+                        $("#leadStatus").find(".icon-check").removeClass("icon-check").addClass("icon-check-empty");
+                        $(this).find("i").removeClass("icon-check-empty").addClass("icon-check");
+                    }
+                });
+                oTable.column(2).search(status).draw();
+            }
+
+            $("#tableFilter").on('keyup change', 'input', function () {
+                oTable.column(0).search(this.value).draw();
+            });
+
+            var showAdvanced = false;
+            $("#Advanced").on("click", function () {
+                if (!showAdvanced) {
+                    $("#advancedSearch").show();
+                    $(this).children(".btn").text("Hide");
+                    showAdvanced = true;
+                } else {
+                    $("#advancedSearch").hide();
+                    $(this).children(".btn").text("Advanced");
+                    showAdvanced = false;
+                }
+            });
+
+            $("#leadStatus").on('click', 'li', function () {
+                var title = $.trim($("#leadStatus").find(".title").text());
+                var status = $(this).find("a").data("status");
+
+                if (status !== title) {
+                    window.location.hash = status;
+                    $("#leadStatus").find(".title").text(status).show();
+                    $("#leadStatus").find(".icon-magic").hide();
+                    $("#leadStatus").find(".icon-check").removeClass("icon-check").addClass("icon-check-empty");
+                    $(this).find("i").removeClass("icon-check-empty").addClass("icon-check");
+
+                    if (status === "") {
+                        history.pushState('', document.title, window.location.pathname);
+                        $("#leadStatus").find(".icon-magic").show();
+                        $("#leadStatus").find(".title").hide();
+                    }
+                    oTable.column(2).search(status).draw();
+                }
+            });
+
+            $("#agents").on('change', 'input', function (e) {
+                var agent = $(this).select2("data").text;
+                if (e.val !== 0) oTable.column(4).search(agent).draw();
+                else oTable.column(4).search("").draw();
+
+            });
+
+            $("#contactTags").on('change', 'input', function (e) {
+                var tagVal = $(this).select2("data").text;
+                if (e.val !== 0) oTable.column(1).search(tagVal).draw(); //assume column 1 holds the data of contact tag
+                else oTable.column(1).search("").draw();
+            });
+
+            $("#leadType").on('change', 'select', function () {
+                var typeVal = $(this).find("option:selected").val();
+                if (typeVal !== "") oTable.column(5).search(typeVal).draw(); //assume column 5 holds the data of lead type
+                else oTable.column(5).search("").draw();
+            });
+
+            $("#Reset").on('click', function () {
+                if ($("#tableFilter").find("input").val() !== "") $("#tableFilter").find("input").val("");
+                if ($("#leadStatus").find(".title").text() !== "") {
+                    $("#leadStatus").find(".title").text("").hide();
+                    $("#leadStatus").find(".icon-magic").show();
+                    $("#leadStatus").find(".icon-check").removeClass("icon-check").addClass("icon-check-empty");
+                    $("#leadStatus").find("li").each(function (ind, ele) {
+                        if ($(this).text() == "All") $(this).find("i").removeClass("icon-check-empty").addClass("icon-check");
+                    });
+                    history.pushState('', document.title, window.location.pathname);
+                }
+                if ($("#agents").find("input").select2("val") !== 0) $("#agents").find("input").select2("val", 0);
+                if ($("#contactTags").find("input").select2("val") !== 0) $("#contactTags").find("input").select2("val", 0);
+                if ($("#leadType").find("select").val() !== "") {
+                    $("#leadType").find("select").val("");
+                    $.uniform.update();
+                }
+                oTable.columns().search("").draw();
+            });
+
+            var onResize = function () { UIManager.resizeTables(oTable, [3, 4, 5, 6]); };
+            $(window).bind("resize", onResize);
+        },
+
+        renderMobile: function (options) {
+        },
+
+        importLeads: function () {
+            var service = {};
+            var imported = {};
+            var oTable = this.$("#myLeads table").DataTable();
+            var navigateToDetail = $.proxy(this.navigateToDetail, this);
+            var modal = UIManager.loadModal('modal-import-leads', {}, {},
+                function (formData, modalComplete) {
+                    modal.modal("hide");
+                    oTable.ajax.reload();
+                });
+
+            if (!modal.loaded) {
+
+                modal.find(".btn-import").on("click", function () {
+                    api.getUtilityServiceContext({}, function (result) {
+                        var url = result.ServiceUrl + "/crawl?city=" + modal.find("input[name='city']").val();
+                        modal.find("#importedLeads").html("<i class='icon-spinner icon-spin'></i>");
+                        service = result;
+
+                        $.ajax({
+                            url: url,
+                            dataType: 'jsonp'
+                        }).success(function (result) {
+                            //api.setViewCache("imported", result); 
+                            imported = result; // use local variable instead of api.setViewCache, so that the variable still exists after the view is changed.
+                            var html = Mustache.render($("#tpl_imported").html(), { "Imported": result });
+                            modal.find("#importedLeads").html(html).find(".tip").tooltip();
+                        });
+                    });
+
+                });
+
+                modal.on("click", ".btn_lookupSource", function () {
+                    window.open($(this).data("href"), "_blank");
+                    $(this).tooltip("destroy");
+                });
+
+                modal.on("click", ".btn_lookupLead, .btn-lead-detail", function (e) {
+                    navigateToDetail(e);
+                    $(this).tooltip("destroy");
+                });
+
+                modal.on("click", ".btn_convertToLead", function (e) {
+                    var ele = $(this);
+                    var index = parseInt(ele.closest("tr").data("index"));
+                    var lead = imported[index];
+                    var url = service.ServiceUrl + "/importlead?name=" + lead.name + "&office=" + lead.office + "&url=" + encodeURIComponent(lead.url);
+
+                    $.ajax({
+                        url: url,
+                        dataType: 'jsonp'
+                    }).success(function (result) {
+                        if (result.Status) {
+                            var idlead = result.IdLead;
+                            $("#id_" + index).addClass("btn-lead-detail").data("id", idlead);
+                            $("<i class='icon-star'></i>").insertAfter("#id_" + index).hide().fadeIn(600);
+                            ele.tooltip("destroy");
+                            ele.remove();
+                        } else {
+                            ele.parent().html("Error!");
+                        }
+
+                    });
+                });
+            }
+            modal.modal("show");
+
+        },
+
+        setLeadRouting: function () {
+            api.getLeadRouting({ forcerefresh: true }, function (data) {
+                api.getAgents(function (agents) {
+                    var defaults = $.extend({}, { Agents: agents }, data);
+                    var modal = UIManager.loadModal(
+                        "modal-lead-routing",
+                        { "RoutingMode": 0 },
+                        defaults,
+                        function (formData, modalComplete) {
+                            var arrAgentNames = $('#routingAgents > span').map(function (i, el) {
+                                return $(el).data("id");
+                            }).get();
+                            var params = $.extend({}, { "RoutingAgentList": arrAgentNames.join(",") }, formData);
+                            api.updateLeadRouting(params, function (result) {
+                                modalComplete(result);
+                            });
+                        });
+
+                    if (!modal.loaded) {
+                        //all the event handlers are only bound once
+
+                        modal.find(".iButton-icons").iButton({
+                            change: function ($input) {
+                                $input.val($input.is(":checked") ? true : false);
+                            }
+                        });
+
+                        $("#filter").keyup(function () {
+                            var valThis = $(this).val();
+                            var source = $(".source");
+
+                            if (valThis.length >= 3) {
+                                var tags = source.children(".tag").filter(function () {
+                                    var text = $(this).text().toLowerCase();
+                                    return text.indexOf(valThis.toLowerCase()) > -1;
+                                });
+                                if (tags.length > 0) {
+                                    tags.css("display", "block");
+                                    source.show();
+                                } else { source.hide().children(".tag").hide(); }
+                            } else { source.hide().children(".tag").hide(); }
+                        });
+
+                        $("#filter").keypress(function (e) {
+                            if (e.which == 13) {
+                                var tags = $(".source > span:visible");
+                                if (tags.length > 0) {
+                                    tags.eq(0).find("a").removeClass("add").addClass("remove").find("i").removeClass("icon-circle-arrow-right").addClass("icon-remove-sign").end().parent(".tag").appendTo("#routingAgents");
+                                    if ($(".source > span:visible").length == 0) {
+                                        $(".source").hide();
+                                        $("#filter").val("");
+                                    }
+                                    modal.find(".btn-submit").prop("disabled", false);
+                                }
+                            }
+                        });
+
+                        modal.find(".source").sortable({
+                            connectWith: ".routing",
+                            dropOnEmpty: true,
+                            update: function (event, ui) {
+                                ui.item.find("a").replaceWith("<a class='remove' title='Removing tag'><i class='icon-remove-sign'></i></a>");
+                                if ($(".source > span:visible").length == 0) {
+                                    $(".source").hide();
+                                    $("#filter").val("");
+                                }
+                                modal.find(".btn-submit").prop("disabled", false);
+                            }
+                        });
+
+                        modal.find(".routing").droppable({ accept: ".source" }).sortable({ items: "> span" });
+                        modal.find(".tagsinput, .tag").disableSelection();
+
+
+                        $(document).on('click', ".add", function () {
+                            $(this).removeClass("add").addClass("remove").find("i").removeClass("icon-circle-arrow-right").addClass("icon-remove-sign").end().parent(".tag").appendTo("#routingAgents");
+                            if ($(".source > span:visible").length == 0) {
+                                $(".source").hide();
+                                $("#filter").val("");
+                            }
+                            $(".modal[data-title='Lead Routing']").find(".btn-submit").prop("disabled", false);
+                        });
+
+                        $(document).on('click', ".remove", function () {
+                            $(this).removeClass("remove").addClass("add").find("i").removeClass("icon-remove-sign").addClass("icon-circle-arrow-right").end().parent(".tag").appendTo(".source").hide();
+                            if ($(".routing > span").length == 0) {
+                                $(".modal[data-title='Lead Routing']").find(".btn-submit").prop("disabled", true);
+                            }
+                        });
+
+                    } //end event bindings
+
+                    var sourceListItems = modal.find("div.source");
+                    var routingList = modal.find("#routingAgents");
+                    sourceListItems.hide();
+                    routingList.empty();
+                    modal.find("#filter").val("");
+
+                    var sourceContent = "";
+                    var routingContent = "";
+                    var agentList = [];
+
+                    for (var i = 0; i < data.Agents.length; i++) {
+                        var agent = data.Agents[i];
+                        agentList.push(agent.AgentId);
+                        routingContent += "<span data-id='" + agent.AgentId + "' class='tag'><span>" + agent.AgentName + "</span><a class='remove' title='Removing tag'><i class='icon-remove-sign'></i></a></span>";
+                    }
+                    routingList.html(routingContent);
+
+                    for (var i = 0; i < agents.length; i++) {
+                        var agent = agents[i];
+
+                        if (agentList.indexOf(agent.Key) < 0) {
+                            sourceContent += "<span data-id='" + agent.Key + "' class='tag'><span>" + agent.Value + "</span><a class='add' title='Adding tag'><i class='icon-circle-arrow-right'></i></a></span>";
+                        }
+                    }
+                    sourceListItems.html(sourceContent);
+
+                    if (data.Agents.length == 0) {
+                        modal.find(".btn-submit").prop("disabled", true);
+                    }
+                    modal.modal("show");
+                });
+            });
+        },
+
+        loadPortfolioUsers: function (modal, offset) {
+            //TODO: need to pass pagination calculation and use it in template
+            api.getPortfolioUsers({ recordoffset: offset }, function (result) {
+                var users = result.Data.Users || [];
+                var showUsers = result.Data.TotalCount.length === 0 ? false : true;
+
+                var template = "#tpl_portfolio_users";
+                var html = Mustache.render($(template).html(), { User: users, showUsers: showUsers });
+                modal.find("#myPortfolioUsers").html(html);
+                modal.find(".tip").tooltip();
+                //make sure the pagination is disabled for first and last pages 
+
+                if (result.Data.FirstPage) {
+                    modal.find(".pagination-prev").addClass("disabled");
+                } else {
+                    modal.find(".pagination-prev").removeClass("disabled");
+                }
+
+                if (result.Data.LastPage) {
+                    modal.find(".pagination-next").addClass("disabled");
+                } else {
+                    modal.find(".pagination-next").removeClass("disabled");
+                }
+            });
+        },
+
+        showMyPortfolioUsers: function () {
+            var oTable = this.$("#myLeads table").DataTable();
+            var modal = UIManager.loadModal(
+                        "modal-portfolio-users",
+                        {},
+                        {},
+                        function (formData, modalComplete) {
+                            modal.modal("hide");
+                            oTable.ajax.reload();
+                        });
+            //binding events for the first time
+            if (!modal.loaded) {
+
+                var pagination = function () {
+                    var pageoffset = 0;
+                    function nextPage() {
+                        pageoffset += 10;
+                        return pageoffset;
+                    }
+
+                    function prevPage() {
+                        pageoffset -= 10;
+                        return pageoffset;
+                    }
+
+                    function reset() {
+                        pageoffset = 0;
+                        return pageoffset;
+                    }
+
+                    return {
+                        nextPage: nextPage,
+                        prevPage: prevPage,
+                        reset: reset
+                    };
+                } ();
+
+                modal.pagination = pagination;
+
+                modal.on("click", ".btn-lead-detail", this.navigateToDetail);
+                modal.on("click", ".btn_convertToLead", function (e) {
+                    var targetEle = $(this);
+                    var iduser = targetEle.data("user");
+                    targetEle.tooltip("destroy");
+                    api.convertToLead({ iduser: iduser }, function (result) {
+                        if (result.Status) {
+                            var idlead = result.Data.IdLead;
+                            //console.log(idlead);
+                            //we need to disable button,
+                            targetEle.parent().remove();
+                            $("#id_" + iduser).addClass("btn-lead-detail").data("id", idlead);
+                            $("<i class='icon-star'></i>").insertAfter("#id_" + iduser).hide().fadeIn(600);
+                        } else {
+                            //ERROR - must handle properly
+                            targetEle.parent().html("Error!");
+                        }
+                    });
+                });
+
+                var fnLoadPortfolioUsers = $.proxy(this.loadPortfolioUsers, this);
+
+                modal.on("click", ".pagination-prev", function () {
+                    fnLoadPortfolioUsers(modal, pagination.prevPage());
+                    if (modal.pagination.firstPage) {
+                        //disable the button
+                        $(this).attr("disabled", true);
+                    }
+                });
+
+                modal.on("click", ".pagination-next", function () {
+                    fnLoadPortfolioUsers(modal, pagination.nextPage());
+                    if (modal.pagination.lastPage) {
+                        //disable the button
+                        $(this).attr("disabled", true);
+                    }
+                });
+
+            } //end binding events
+            modal.modal("show");
+            this.loadPortfolioUsers(modal, modal.pagination.reset());
+        },
+
+        leadsToCSV: function () {
+            //TODO - how to make sure its only one iframe appended (for iphone)
+            $("<iframe/>").attr({
+                src: api.leadsToCSV(1),
+                style: "visibility:hidden;display:none"
+            }).appendTo('body');
+            /*            
+            api.leadsToCSV({}, function (result) {
+            if (result != "") {
+            var uri = 'data:application/csv;charset=UTF-8,' + encodeURIComponent(result);
+            var iframe = 
+            }
+            });
+            */
+        },
+
+        loadSelect: function () {
+            var r = '<div class="btn-group"><button class="btn btn-default dropdown-toggle" data-toggle="dropdown"><span class="title">All</span><i class="icon-magic"></i>  <span class="caret"></span></button><ul class="dropdown-menu">';
+            $.each(api.getLeadStatus(), function (ind, ele) {
+                r += '<li><a data-status="' + ele.Key + '"><i class="icon-check-empty"></i>' + ele.Key + '</a></li>';
+            });
+            return r + '<li class="divider"></li><li><a data-status=""><i class="icon-check"></i>All</a></li></ul></div>';
+        },
+
+        loadAgentSelect: function () {
+            api.getAgents(function (result) {
+                result.push({ "Key": "unassigned", "Value": "[unassigned]" });
+
+                var agents = $.extend(true, [], result);
+                agents.unshift({ "Key": "", "Value": "" });
+
+                var data = [];
+
+                for (var i = 0; i < agents.length; i++) {
+                    data.push({ id: i, text: agents[i].Value });
+                }
+                $("#myLeads .table-header").find("#agents > input").select2({ data: data });
+
+            });
+        },
+
+        loadAdvancedSearch: function () {
+
+            $("#Reset").after(Mustache.render($("#tpl_advanced").html(), { "leadtype": api.getLeadType() }));
+            $("#myLeads .table-header").find(".uniform").uniform();
+            //dummy data for contact tags
+            //@Brian - should we cache them or load every time?
+            if (api.getViewCache("tags")) {
+                $("#myLeads .table-header").find("#contactTags > input").select2({
+                    //multiple: true,
+                    data: api.getViewCache("tags")
+                });
+            } else {
+                api.getTags(function (result) {
+                    var tags = result.Data.tags; // ["", "Las Vegas", "NV", "Seattle", "WA", "Bellevue", "Kent", "Burien", "Beaverton", "OR", "Mercer Island", "Vashon", "new jersery"];
+                    tags.unshift("");
+                    var data = [];
+                    for (var i = 0; i < tags.length; i++) {
+                        data.push({ id: i, text: tags[i] });
+                    }
+
+                    api.setViewCache("tags", data);
+                    $("#myLeads .table-header").find("#contactTags > input").select2({
+                        //multiple: true,
+                        data: data
+                    });
+                });
+
+            }
+
+        },
+
+        navigateToDetail: function (e) {
+            var id = $(e.currentTarget).data("id");
+            UIManager.navigateTo("RealPlusLeadDetail", { id: id }, config.enableGTS);
+        },
+
+        makeCall: function (e) {
+            var phone = $(e.currentTarget).data("phone");
+            var idlead = $(e.currentTarget).data("id");
+            var idagent = $(e.currentTarget).data("idagent");
+
+            api.logCall(idlead, idagent, function (result) {
+                UIManager.promptResult(result, "Add Acctivity");
+            });
+
+            mobile.makeCall(phone);
+        },
+
+        processActivity: function (e) {
+            // to pass the parameters we use we must find out the target of the event 
+            // only then we will be able to look for the associated with that target object
+            // data         
+            var ele = e.currentTarget;
+            var idlead = $(ele).closest(".btn-group").data("idlead");
+            var activitytype = $(ele).data("type");
+            var idagent = $(ele).closest(".btn-group").data("idagent");
+            var nRow = $(ele).closest("tr")[0];
+            var context = {};
+            var modal = null;
+            var myTable = $("#myLeads table").DataTable();
+
+            switch (activitytype) {
+
+                case ActivityTypeEnum.REASSIGNLEAD:
+                    api.getAgents(function (agents) {
+                        modal = UIManager.loadModal(
+                            "modal-reassign",
+                            { "title": "Reassign Leads", "agents": agents },
+                            { "idagent": idagent, Comments: "" },
+                            function (formData, modalComplete) {
+                                api.reassignLead(idlead, formData, function (result) {
+                                    modalComplete(result);
+                                    if(result.Status) {
+                                        var aData = result.Data.lead;
+                                        myTable.row(nRow).data(aData).draw(); 
+                                    }
+                                    
+                                });
+                            }).modal("show");
+                    });
+                    break;
+                case ActivityTypeEnum.ADDNOTE:
+                    context = { title: 'Add Notes', commentsLabel: "Notes", showActivityTypeDropdown: false };
+                    break;
+                default:
+                    context = { title: 'Add Activity',
+                        commentsLabel: "Comments",
+                        showActivityTypeDropdown: { ActivityTypeList: api.getActivityType().filter(function (activity) {
+                            return (activity.Value != ActivityTypeEnum.REASSIGNLEAD &&
+                                    activity.Value != ActivityTypeEnum.ADDNOTE &&
+                                    activity.Value != ActivityTypeEnum.STATUSCHANGED &&
+                                    activity.Value < 1000);
+                        })
+                        }
+                    };
+                    break;
+            }
+            if (activitytype != ActivityTypeEnum.REASSIGNLEAD) {
+                api.getLeadChildContacts({ idlead: idlead }, function (response) {
+                    var showChildContacts = false;
+                    if (response.Status) {
+                        var data = response.Data.childContacts;
+                        if (data) {
+                            showChildContacts = (data.length > 0) && (activitytype != ActivityTypeEnum.ADDNOTE ) && config.enableGTS;
+                        }
+                        context = $.extend(context, { childContacts: data, showChildContacts: showChildContacts });
+                        modal = UIManager.loadModal(
+                        'modal-activity',
+                        context,
+                        { "activitytype": activitytype },
+                        function (formData, modalComplete) {
+                            api.addLeadActivity(idlead, idagent, formData, function (result) {
+                                modalComplete(result);
+                                if(result.Status) {
+                                    var aData = result.Data.lead;
+                                    myTable.row(nRow).data(aData).draw();
+                                }
+                                
+                            });
+                        }, true).modal("show");
+                    }
+                });
+            }
+
+        },
+
+        processLead: function () {
+            var myTable = $("#myLeads table").DataTable();
+            api.getAgents(function (result) {
+                var modal = UIManager.loadModal(
+                    'modal-lead',
+                    { "title": "Add Lead", "leadstatus": api.getLeadStatus(), "leadtype": api.getLeadType(), showAgents: { agents: result} },
+                    { "Name": "",
+                        "Email": "",
+                        "Phone": "",
+                        "Comments": "",
+                        "LastActive": getTodayDate(),
+                        "LeadStatus": api.getLeadStatus()[0].Value,
+                        "LeadType": api.getLeadType()[0].Value,
+                        "idagent": ""
+                    },
+                    function (formData, modalComplete) {
+                        api.createLead(formData, function (result) {
+                            modalComplete(result);
+                            if (result.Status) {
+                                setTimeout(function () { UIManager.navigateTo("LeadDetail", { id: result.Data.IdLead }); }, 500);
+                            }
+                        });
+                    });
+
+                modal.modal("show");
+            });
+
+        }
+
+    });
+
+});

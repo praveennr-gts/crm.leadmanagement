@@ -1,0 +1,848 @@
+﻿define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart", "modals/drip-email-new", "modals/upload-protected-manager", "modals/calendar-manager", "modals/contact-manager", "backbone", "ckeditor-jquery"], function (Mustache, UIManager, api, mobile, config, leadchart, dripEmail, protectedUpload, calendarManager, contactManager) {
+    return Backbone.View.extend({
+        el: "#mainContentView",
+
+        initialize: function (options) {
+            api.setViewCache("contactContext", null);
+            api.setViewCache("leadContext", null);
+            api.setViewCache("idLead", options.id);
+            api.setViewCache("colorArr", [{ Key: "Contract Received", Value: "#E8EEF1" }, { Key: "Beta Site Delivered", Value: "#6BAED6" }, { Key: "Site Implementation Deliverables Received", Value: "#5198CB" }, { Key: "Soft Launch Delivered", Value: "#A1D99B" }, { Key: "Site Launched", Value: "#4da944"}]);
+
+            this.render(options);
+        },
+
+        render: function (options) {
+            this.$el.html(UIManager.getTemplate({ template: "customerdetail", data: options }));
+            //if (options.UserDetail.UserType == "Agent") $(".activity[data-type='1']").hide();
+            UIManager.formatView(this);
+            this.showLaunchStatus();
+
+            api.getCustomerDocumentTypes({}, function (data) {
+                console.log(data);
+                var file = new protectedUpload({ IdSource: api.getViewCache("idLead"),
+                    IdFileType: FileTypeEnum.LEAD,
+                    displayFilesEle: $("#Docs"),
+                    colNum: 4,
+                    documentTypes: data,
+                    enableDelete: true
+                });
+                api.setViewCache("file", file);
+                api.getViewCache("file").getFiles();
+
+            });
+
+
+            this.loadLeadData();
+
+//            $("body").on("click", ".arrow", function () {
+//                if ($(this).hasClass("arrow-down")) {
+//                    $(this).removeClass("arrow-down").addClass("arrow-up");
+//                    $("#extraInfo").show();
+//                } else {
+//                    $(this).removeClass("arrow-up").addClass("arrow-down");
+//                    $("#extraInfo").hide();
+//                }
+//            });
+            //upload, add, delete files - event handlers for filemanager
+            $("body").on("mouseover", ".doc", function () {
+                $(this).find(".download").show();
+            }).on("mouseout", ".doc", function () {
+                $(this).find(".download").hide();
+            }).on("click", ".doc", function () {
+                var idlistingfile = $(this).data("id");
+                var passwordProtected = $(this).data("protected");
+                api.getViewCache("file").getFile(idlistingfile, passwordProtected);
+            });
+
+            $("body").on("click", ".btn-addDoc", function () {
+                api.getViewCache("file").showFileUpload();
+            });
+
+            $("body").on("click", ".deletemode", function () {
+
+                if ($(this).find("i").hasClass("icon-trash")) {
+                    $(this).find("i").removeClass("icon-trash").addClass("icon-remove");
+                    $.each($(".delete"), function (ind, ele) {
+                        $(ele).show();
+                    });
+
+                } else {
+                    $(this).find("i").removeClass("icon-remove").addClass("icon-trash");
+                    $.each($("body").find(".delete"), function (ind, ele) {
+                        $(ele).hide();
+                    });
+                }
+            });
+            $("body").on("click", ".delete", function () {
+                var idlistingfile = $(this).data("id");
+                api.getViewCache("file").deleteFile(idlistingfile, $(this).parent());
+
+            });
+            $("body").on("refresh.protectedUpload", function (e) {
+                api.getViewCache("file").getFiles();
+            });
+            //upload, add, delete files - event handlers for filemanager
+            return this;
+        },
+
+        events: {
+            "click #toolBar #btn_edit": "processLead",
+            "click #toolBar #btn_info": "setCustomerInfo",
+            "click #toolBar .activity": "processActivity",
+            "click #toolBar #btn_managebilling": "manageBilling",
+            "click .navLink": "onNavLink",
+            "click #btn_addContact": "addToContacts",
+            "click #btn_call": "makeCall",
+            "click #btn_delete": "deleteLead",
+            "click .listing-picker": "showListingPicker",
+            "click #showall": "toggleShowAll",
+            "click .btn_detailCampaign": "navigateToCampaignDetail",
+            "click #btn_drip": "dripEmailWizzard",
+            "click #btn_toCustomer": "convertToCustomer",
+            "click .extra-info": "navigageToContactDetail",
+            "click #btn_addEvent": "addEvent",
+            "click .edit-event": "editEvent",
+            "click #btn_edit_contact, .toContactDetail": "editContact",
+            "click #btn_add_contact": "addContact",
+            "click .js-edit-chart": "updateLaunchStatus",
+            "click .js-update-status": "updateStatus",
+            "click .js-cancel-update": "cancelUpdatingStatus"
+        },
+
+        setCustomerInfo: function () {
+            api.getCustomerInfo({ idlead: api.getViewCache("idLead"), forcerefresh: true }, function (info) {
+                var terms = [{ Value: 10, Key: "Standard 2 Yr Auto Renewal" }, { Value: 20, Key: "Standard 3 Yr Auto Renewal"}]; //api call later...
+                api.getBrokerAgents(function (result) {
+                    var modal = UIManager.loadModal('modal-customer-info',
+                            { "title": "Set Customer Info", "agents": result, terms: terms },
+                            { "idAgentSales": info["IdAgentSales"],
+                                "idAgentSim": info["IdAgentSim"],
+                                "idAgentCsm": info["IdAgentCsm"],
+                                "idContractTerm": info["IdContractTerm"], //question what is the values?
+                                "idWebsite": info["IdWebsite"],
+                                "ImplementationCycle": info["ImplementationCycle"],
+                                "Powering": info["Powering"],
+                                "BetaSiteUrl": info["BetaSiteUrl"],
+                                "ProductionLaunchUrl": info["ProductionLaunchUrl"]
+                            }, function (formData, modalComplete) {
+                                var params = $.extend(formData, { IdLead: api.getViewCache("idLead") });
+                                api.updateCustomerInfo(formData, function (data) {
+                                    modalComplete(data);
+                                });
+                            }, true);
+                    modal.modal("show");
+                });
+            });
+        },
+
+        manageBilling: function () {
+            window.location.href = "/billing/billingmanager.aspx?id=" + api.getViewCache("idLead");
+        },
+
+        updateLaunchStatus: function () {
+            if ($(".js-color-table").attr("state") == "preview") {
+
+                //get id of the launch statuses
+                api.getLaunchAllStatus(function (response) {
+                    if (response.Status) {
+                        var data = response.Data.lauchAllStatus;
+                        for (i = 0; i < data.length; i++) {
+                            $($(".js-datetime")[i]).attr("status", data[i].Value);
+                        }
+                        //change to editing state
+                        $(".js-color-table").attr("state", "edit");
+                    }
+                });
+
+                //activate remove buttons for inputs with values
+                $(".js-datetime").each(function () {
+                    if ($(this).val() != '') $(this).next().attr("active", "true");
+                });
+
+                //set date picker
+                var dateTime = $('.form_datetime')
+                dateTime.datetimepicker('setEndDate', $.fullCalendar.formatDate(new Date(), "M/d/yyyy"));
+                dateTime.datetimepicker('setStartDate', null);
+
+                // add/remove the "remove button"
+                dateTime.on('changeDate', function (e) {
+                    $(this).parent().find($(".js-remove-date")).attr("active", "true");
+                }).on("focusout", function () {
+                    if ($(this).val() === "") {
+                        $(this).parent().find($(".js-remove-date")).attr("active", "false");
+                    } else {
+                        $(this).parent().find($(".js-remove-date")).attr("active", "true");
+                    }
+                });
+
+                $(".js-edit-chart").text("Editing");
+
+                //empty input value and remove the "remove button"
+                $(".js-remove-date").bind("click", function () {
+                    $(this).prev().val("");
+                    $(this).attr("active", "false");
+                });
+            }
+        },
+
+        updateStatus: function () {
+            var showLaunchStatus = this.showLaunchStatus;
+            var i = 0; // the counter 'i' is used to perform the callback only once
+            //add spinner
+            $(".js-update-status").before("<div class='color-legend__spinner js-spinner'>" +
+                                            "<i class='icon-spinner icon-spin'></i>" +
+                                            "<span> Loading ...</span>" +
+                                          "</div>");
+            $(".js-datetime").each(function () {
+                var data = { IdLaunchStatus: $(this).attr("status"), date: $(this).val() };
+                var params = $.extend({ IdLead: api.getViewCache("idLead") }, data);
+                api.updateLaunchStatus(params, function (result) {
+                    i++;
+                    if (i == $(".js-datetime").length) {
+                        showLaunchStatus(true);
+                        $(".js-color-table").attr("state", "preview");
+                        $(".js-spinner").remove();
+                    }
+                });
+            })
+        },
+
+        cancelUpdatingStatus: function () {
+            //change to preview state
+            $(".js-color-table").attr("state", "preview");
+            $(".js-edit-chart").html('<i class="icon-edit"></i>Edit');
+            $(".color-legend__date").each(function () {
+                if ($(this).text() != $(this).next().val()) {
+                    if ($(this).text() == "Date") {
+                        $(this).next().val("");
+                        $(this).parent().find($(".js-remove-date")).attr("active", "false");
+                    } else {
+                        $(this).next().datetimepicker('update', new Date($(this).text()));
+                    }
+                }
+            });
+        },
+
+        showLaunchStatus: function (save) {
+            var colorArr = api.getViewCache("colorArr");
+
+            $('.form_datetime').datetimepicker({
+                format: "m/d/yyyy",
+                autoclose: true,
+                startView: "month",
+                minView: "month",
+                maxView: "month",
+                todayBtn: true,
+                minuteStep: 15,
+                startDate: getTodayDate("yyyy-mm-dd"),
+                pickerPosition: "bottom-left",
+                clearBtn: false
+            });
+
+            api.getLaunchStatusById({ "IdLead": api.getViewCache("idLead") }, function (response) {
+                if (response.Status) {
+                    var result = response.Data.customerStatus;
+                    if (result.length > 0) {
+                        var values = result.map(function (ele) {
+                            return ele.Duration;
+                        });
+
+                        var total = values.reduce(function (a, b) {
+                            return a + b;
+                        });
+
+                        var tooltipLookup = {};
+                        values.forEach(function (ele) {
+                            for (var i = 0; i < result.length; i++) {
+                                if (ele == result[i].Duration) tooltipLookup[ele] = result[i].Status + " since " + result[i].Date;
+
+                                //update each date for available statuses
+                                $.each($(".js-status"), function () {
+                                    if (this.textContent.replace(/\s/g, "") == result[i].Status.replace(/\s/g, "")) {
+                                        this.nextElementSibling.textContent = result[i].Date;
+                                    }
+                                })
+                            }
+                        });
+
+                        var colors = result.map(function (ele) {
+                            for (var i = 0; i < colorArr.length; i++) {
+                                if ($.trim(ele.Status) == $.trim(colorArr[i].Key)) return colorArr[i].Value;
+                            }
+                        });
+
+                        $(".js-current-status").text(result[result.length - 1].Status);
+                        $(".js-total-days").text(total);
+                    };
+
+                    $("#countDown").sparkline(values, {
+                        type: 'pie',
+                        offset: -90,
+                        width: 150,
+                        height: 150,
+                        sliceColors: colors,
+                        tooltipFormat: '<span style="color: {{color}}">&#9679;</span> {{value}} days for {{value:names}} ({{percent.0}}%)',
+                        tooltipValueLookups: { names: tooltipLookup }
+                    });
+
+                    if (save) {
+                        //update preview state, populate dates with the new updated values
+                        $(".color-legend__date").each(function () {
+                            if ($(this).next().val() === "") {
+                                $(this).text("Date");
+                            } else {
+                                $(this).text($(this).next().val());
+                            }
+                        });
+                    } else {
+                        //update edit state, populate inputs with values
+                        $(".color-legend__date").each(function () {
+                            if ($(this).text() != "Date") {
+                                $(this).next().datetimepicker('update', new Date($(this).text()));
+                                $(this).parent().find($(".js-remove-date")).attr("active", "true");
+                            }
+                        });
+                    };
+
+                    //add Edit button
+                    $("#countDown").append('<a class="js-edit-chart edit-chart"><i class="icon-edit"></i>Edit</a>');
+                    $(".js-done-editing").on("click", function () {
+                        $(".js-color-table").attr("state", "preview");
+                        $(".js-edit-chart").html('<i class="icon-edit"></i>Edit');
+                    });
+                };
+            });
+        },
+
+        addContact: function (e) {
+            var loadLeadData = this.loadLeadData;
+            contactManager.showAddContactEditor({ idParentContact: $(e.currentTarget).data("id") }, loadLeadData);
+        },
+
+        editContact: function (e) {
+            var loadLeadData = $.proxy(this.loadLeadData, this);
+            var callback = function () {
+                $(".arrow").removeClass("arrow-up").addClass("arrow-down");
+                $("#extraInfo").hide();
+                loadLeadData();
+            };
+            contactManager.showEditContactEditor($(e.currentTarget).data("id"), callback);
+
+        },
+
+        convertToCustomer: function () {
+            //we will update the lead status to convert to customer
+            //and redirect to customer detail page
+            var idLead = api.getViewCache("idLead");
+            var status = getValueByKey(api.getLeadStatus(2), "Active Customer");
+            var name = api.getViewCache("leadContext").Name;
+            var email = api.getViewCache("leadContext").Email;
+            var phone = api.getViewCache("leadContext").Phone;
+
+            modal = UIManager.loadModal('modal-convert-customer', { "title": "Convert To Customer" }, {}, function (formData, modalComplete) {
+                api.updateLead(idLead,
+                    $.extend({
+                        "LeadStatus": status,
+                        "LeadType": "10",
+                        "Name": name,
+                        "Email": email,
+                        "Phone": phone
+                    }, formData),
+                    function (result) {
+                        modalComplete(result);
+                        if (result.Status) {
+                            setTimeout(function () { UIManager.navigateTo("customerdetail", { id: idLead }); }, 500);
+                        }
+                    });
+            });
+            modal.modal("show");
+        },
+
+        dripEmailWizzard: function () {
+
+            if (!this.wizardDripEmail)
+                this.wizardDripEmail = new dripEmail(
+                                            { recipientType: "contact",
+                                                childcontacts: (config.allowChildContactsPerAccount) ? api.getViewCache("leadContext").ChildContacts : [],
+                                                recipient: api.getViewCache("leadContext").IdContact,
+                                                type: EmailTemplateTypeEnum.CUSTOMIZED,
+                                                childContactsOnly: false,
+                                                comments: ""
+                                            });
+
+
+            this.wizardDripEmail.showWizard({ callback: this.loadLeadData }, $("#btn_drip > span"), $("<span/>").append("<i class='icon-spinner icon-spin'></i>"));
+
+        },
+
+        navigateToCampaignDetail: function (e) {
+            var idCampaign = $(e.currentTarget).data("id");
+            UIManager.navigateTo("CampaignDetail", { id: idCampaign });
+        },
+
+        navigageToContactDetail: function (e) {
+            var idContact = $(e.currentTarget).data("id");
+            UIManager.navigateTo("ContactDetail", { id: idContact });
+        },
+
+        toggleShowAll: function (e) {
+            var ele = $(e.currentTarget);
+            if (ele.data("action") == "show") {
+                //show all the records
+                $("#activityHistory table").find('tr.datarow').show();
+                ele.html("Hide <i class='icon-sort-up'></i>");
+                ele.data("action", "hide");
+            } else {
+                $("#activityHistory table").find('tr.datarow:gt(10)').hide();
+                ele.html("Show All <i class='icon-sort-down'></i>");
+                ele.data("action", "show");
+            }
+        },
+
+        makeCall: function () {
+            var phone = api.getViewCache("leadContext").Phone;
+            var idLead = api.getViewCache("idLead");
+            var idAgent = api.getViewCache("leadContext").IdAgent;
+            var me = this;
+
+            api.logCall(idLead, idAgent, function (result) {
+                UIManager.promptResult(result, "Add Acctivity", function () { me.loadLeadData(); });
+            });
+
+            mobile.makeCall(phone);
+        },
+
+        deleteLead: function () {
+            modal = UIManager.loadModal('modal-delete-lead', { "title": "Delete Lead", idcontact: api.getViewCache("leadContext").IdContact }, {},
+                function (formData, modalComplete) {
+                    api.deleteLead($.extend({}, formData, { idlead: api.getViewCache("idLead") }), function (result) {
+                        modalComplete(result);
+                        if (result.Status) {                            
+                            setTimeout(function () { UIManager.navigateTo("customermanager"); }, 500);
+                        }
+                    });
+                });
+            modal.modal("show");
+        },
+
+        loadLeadData: function () {
+            var idLead = api.getViewCache("idLead");
+
+            api.getLeadDetail(idLead, function (responsedata) {
+                if (responsedata.Status) {
+                    var result = responsedata.Data.lead;
+                    api.getContact({ idcontact: result.IdContact }, function (response) {
+                        if (response.Status) {
+                            var data = response.Data.contact;
+                            //we keep the original data for lookup
+                            api.setViewCache("contactContext", data);
+
+                            api.setViewCache("leadContext", result);
+
+                            if (result.LeadStatus) {
+                                result.LeadStatus = getKeyByValue(api.getLeadStatus(2), result.LeadStatus);
+                            }
+                            if (result.LeadType) {
+                                result.LeadType = getKeyByValue(api.getLeadType(), result.LeadType);
+                            }
+                            var regexPhoneUsa = /^\(?([0-9]{3})\)?[-. ]?([0-9]{3})[-. ]?([0-9]{4})$/;
+                            if (result.Phone) {
+                                if (regexPhoneUsa.test(result.Phone)) {
+                                    result.PhoneDisplay = result.Phone.replace(regexPhoneUsa, "($1) $2-$3");
+                                } else
+                                    result.PhoneDisplay = result.Phone;
+                            }
+                            var camp = [];
+                            if (result.ListingSearchCampaigns.length > 0) {
+                                $.each(result.ListingSearchCampaigns, function (ind, ele) {
+                                    ele.Active = (ele.Active) ? 'Active' : 'Inactive';
+                                    ele.Ratio = ((ele.EmailSentValidated / (ele.EmailSentValidated + ele.EmailSentPending)) * 100).toFixed();
+                                    ele.EmailsSent = ele.EmailSentValidated + ele.EmailSentPending;
+                                    ele.Frequency = getValueByKey([{ Key: 0, Value: "Daily" }, { Key: 1, Value: "Weekly" }, { Key: 2, Value: "Monthly"}], ele.Frequency);
+                                    camp.push(ele);
+                                });
+                            }
+                            result.ListingSearchCampaigns = camp;
+                            result.LeadListingSearchCampaignCount = camp.length;
+                            result.ActivityCount = result.Activities.length;
+
+                            result.ActivitiesFiltered = result.Activities.filter(function (item) {
+                                return item.Type != ActivityTypeEnum.STATUSCHANGED;
+                            });
+                            result.ContactsCount = result.ChildContacts.length;
+                            result.ChildContacts = result.ChildContacts.map(function (ele) {
+                                if (ele.Phone) {
+                                    if (regexPhoneUsa.test(ele.Phone)) {
+                                        ele.Phone = ele.Phone.replace(regexPhoneUsa, "($1) $2-$3");
+                                    }
+                                }
+                                if (ele.ExtraInfo) {
+                                    try {
+                                        ele.ExtraInfo = JSON.parse(ele.ExtraInfo);
+                                        for (var i = 0; i < ele.ExtraInfo.length; i++) {
+                                            if ((ele.ExtraInfo[i].control == "other") && (ele.ExtraInfo[i].othername.toLowerCase() == "title"))
+                                                    ele.Title = ele.ExtraInfo[i].othervalue;
+                                        }
+                                    } catch (err) {
+                                        console.log("ExtraInfo Parse Error.");
+                                        console.log(err);
+                                    }
+                                }
+                                if (ele.Tag) {
+                                    ele.Tag = ele.Tag.split(",").filter(function (ele) {
+                                        return ele != "" && api.getViewCache("contactContext").PredefinedTagValues.indexOf(ele) > -1;
+                                    });
+                                }
+
+                                return ele;
+                            });
+
+                            result.CalendarEventsCount = result.CalendarEvents.length;
+                            result.showCalendarEvents = config.enableGTS;
+                            if (result) {
+
+                                result = $.extend({}, result, config,
+                            { wrapped: function () {
+                                return function (text, render) {
+                                    var text = render(text);
+                                    if (text === "") return text;
+                                    var comments = text.split("--");
+                                    if (comments.length > 1) {
+                                        var rendered = '';
+                                        comments.forEach(function (v, i, arr) {
+                                            v = v.split(":");
+                                            if (i == (arr.length - 1)) rendered += ($.trim(v[0]) + ":<span class='space'>" + $.trim(v[1]) + "</span>");
+                                            else rendered += ($.trim(v[0]) + ":<span class='space'>" + $.trim(v[1]) + "</span><br />");
+                                        });
+                                        return rendered;
+                                    } else return text;
+                                };
+                            },
+                                displayEventStatus: function () {
+                                    return function (text, render) {
+                                        var status = render(text);
+                                        if (status == 10) return "Scheduled";
+                                        if (status == 100) return "Completed";
+                                    };
+                                }
+
+                            });
+
+
+
+                                //console.log(result);
+                                //dummy data for extra info
+                                //var extraInfo = [{ "othername": "ACCOUNTID", "othervalue": "A6UJ9A0012ND", "control": "other" }, { "othername": "Work Time", "othervalue": "9am - 5pm", "control": "other"}];
+                                //ExtraInfo for phone, address and email is having different structure - so, not all have the same structure...
+                                var extraInfo = [];
+                                try {
+                                    if (result.ExtraInfo)
+                                        extraInfo = JSON.parse(result.ExtraInfo);
+                                } catch (err) {
+                                    // potential ExtraInfo serialization bug
+                                    // ignore all Extrainfo.
+                                }
+                                try {
+                                    $.each(extraInfo, function (ind, control) {
+                                        switch (control.control) {
+                                            case "phone":
+                                                {
+                                                    result.ExtraInfoPhones = $.grep(extraInfo, function (o) {
+                                                        return o.control == "phone";
+                                                    });
+                                                    $.each(result.ExtraInfoPhones, function (i, ele) {
+                                                        ele.ptDisplay = function () {
+                                                            return function (val, render) {
+                                                                switch (render(val)) {
+                                                                    case "0":
+                                                                        {
+                                                                            return "Mobile Phone";
+                                                                        }
+                                                                    case "1":
+                                                                        {
+                                                                            return "Home Phone";
+                                                                        }
+                                                                    case "2":
+                                                                        {
+                                                                            return "Work Phone";
+                                                                        }
+
+                                                                }
+                                                            };
+                                                        };
+                                                    });
+                                                }
+                                            case "address":
+                                                {
+                                                    //TODO: add function to render the address nicely 
+                                                    //if some of the address values are missed 
+                                                    result.ExtraInfoAddresses = $.grep(extraInfo, function (o) {
+                                                        return o.control == "address";
+                                                    });
+                                                    $.each(result.ExtraInfoAddresses, function (i, ele) {
+                                                        ele.displayAddress = "";
+                                                        var temp = [];
+                                                        temp.push(ele.address1);
+                                                        temp.push(ele.address2);
+                                                        temp.push(ele.city);
+                                                        temp.push(ele.state + " " + ele.zip);
+                                                        temp.push(ele.country);
+                                                        //remove empty or undefined
+                                                        temp = temp.filter(function (e) {
+                                                            return e.trim();
+                                                        });
+                                                        ele.displayAddress = temp.join(", ");
+                                                    });
+
+                                                    break;
+                                                }
+                                            case "email":
+                                                {
+                                                    result.ExtraInfoEmails = $.grep(extraInfo, function (o) {
+                                                        return o.control == "email";
+                                                    });
+
+                                                    break;
+                                                }
+                                            case "other":
+                                                {
+                                                    if (config.enableGTS) {
+                                                        if (control.othername.toLowerCase() == "url") {
+                                                            result.URL = control.othervalue;
+                                                        } else if (control.othername.toLowerCase() == "location") {
+                                                            result.Location = control.othervalue;
+                                                        } else {
+                                                            result.ExtraInfoOther = $.grep(extraInfo, function (o) {
+                                                                return o.control == "other";
+                                                            });
+                                                        }
+                                                    } else {
+                                                        result.ExtraInfoOther = $.grep(extraInfo, function (o) {
+                                                            return o.control == "other";
+                                                        });
+                                                    }
+                                                    break;
+                                                }
+                                            default:
+                                                {
+                                                    //add here user created extra info
+                                                    break;
+                                                }
+                                        }
+                                    });
+                                    //console.log(result.URL);
+                                    //console.log(result.Location);
+                                    //console.log(result.ExtraInfoOther);
+                                } catch (e) {
+                                    console.log(e);
+                                    console.log(extraInfo);
+                                }
+
+                                var leadhtml = UIManager.getTemplate({ path: "misc/", template: "customer", data: $.extend(result, { enableGTS: config.enableGTS }) });
+                                $("#dataLead").html(leadhtml).find(".tip").tooltip();
+
+                                if ($("#leadChart").length > 0) {
+                                    /* draw lead activity chart */
+                                    var leadChart = new leadchart(result, "#leadChart");
+                                    leadChart.drawChart();
+                                }
+
+                                $(".iButton-icons").iButton({
+                                    labelOn: "<i class='icon-table'></i>",
+                                    labelOff: "<i class='icon-bar-chart'></i>",
+                                    handleWidth: 30,
+                                    change: function ($input) {
+                                        var checked = $input.is(":checked") ? true : false;
+                                        if (checked) {
+                                            $("#activityHistory").show();
+                                            $("#leadChart").hide();
+                                        }
+                                        else {
+                                            $("#activityHistory").hide();
+                                            $("#leadChart").show();
+                                            leadChart.drawChart();
+                                        }
+                                    }
+                                });
+
+
+                                if (result.Activities.length <= 10) {
+                                    $("#showall").closest("tr").hide();
+                                    $(".iButton-icons").iButton("toggle");
+                                    $("#activityHistory").show();
+                                    $("#leadChart").hide();
+                                }
+
+                                $("#activityHistory table").find('tr.datarow:gt(10)').hide();
+                                $("#leadCampaigns table").find(".tip").tooltip("destroy").tooltip();
+
+                            }
+                            else {
+                                $("#dataLead").html("Invalid Lead");
+                            }
+                        }
+
+                    });
+                    
+                } //end responsedata.Status
+
+            });
+        },
+
+        processLead: function () {
+            var name = api.getViewCache("leadContext").Name;
+            var email = api.getViewCache("leadContext").Email;
+            var phone = api.getViewCache("leadContext").Phone;
+            var lastActive = api.getViewCache("leadContext").LastActive;
+            var leadStatus = getValueByKey(api.getLeadStatus(2), api.getViewCache("leadContext").LeadStatus);
+            var leadType = getValueByKey(api.getLeadType(), api.getViewCache("leadContext").LeadType);
+
+            loadLeadData = $.proxy(this.loadLeadData, this);
+
+            var modal = UIManager.loadModal(
+                    'modal-lead',
+                    { "title": "Edit Details", "customerstatus": api.getLeadStatus(2), "leadtype": api.getLeadType(), showAgents: null },
+                    { idagent: "", "Name": name, "Email": email, "Phone": phone, "Comments": "", "LastActive": lastActive, "LeadStatus": leadStatus, "LeadType": leadType },
+                    function (formData, modalComplete) {
+                        api.updateLead(api.getViewCache("idLead"), formData, function (result) {
+                            modalComplete(result);
+                            loadLeadData();
+                        });
+                    },
+                    true
+                );
+            modal.modal("show");
+
+
+        },
+
+        addToContacts: function () {
+
+            //TODO:Ask Brian about btn-submit and modal.load
+            var modal = UIManager.loadModal('modal-add-contact', { "title": "Add To PhoneBook",
+                "name": api.getViewCache("leadContext").Name,
+                "phone": api.getViewCache("leadContext").Phone,
+                "email": api.getViewCache("leadContext").Email
+            }, {}, null);
+
+            modal.on("click.modalManager", ".btn-submit", function () {
+                modal.modal('hide');
+                mobile.addToContact(params);
+            });
+
+            modal.modal("show");
+
+        },
+
+        processActivity: function (e) {
+            var context = {};
+            var modal = null;
+            var activitytype = $(e.currentTarget).closest(".activity").data("type");
+            var idLead = api.getViewCache("idLead");
+            var idAgent = api.getViewCache("leadContext").IdAgent;
+            loadLeadData = $.proxy(this.loadLeadData, this);
+
+            switch (activitytype) {
+                case ActivityTypeEnum.REASSIGNLEAD:
+                    api.getBrokerAgents(function (result) {
+                        modal = UIManager.loadModal('modal-reassign',
+                            { "title": "Reassign Leads", "agents": result },
+                            { "idagent": idAgent, Comments: "" }, function (formData, modalComplete) {
+                                api.reassignLead(idLead, formData, function (result) {
+                                    modalComplete(result);
+                                    loadLeadData();
+                                });
+                            });
+                        modal.modal("show");
+                    });
+                    break;
+                case ActivityTypeEnum.ADDNOTE:
+                    context = { title: 'Add Notes', commentsLabel: "Notes", showActivityTypeDropdown: false };
+                    break;
+                default:
+                    context = { title: 'Add Activity',
+                        commentsLabel: "Comments",
+                        showActivityTypeDropdown: { ActivityTypeList: api.getActivityType().filter(function (activity) {
+                            return (activity.Value != ActivityTypeEnum.REASSIGNLEAD &&
+                                    activity.Value != ActivityTypeEnum.ADDNOTE &&
+                                    activity.Value != ActivityTypeEnum.STATUSCHANGED &&
+                                    ((activity.Value <= 3000 && activity.Value >= 2000) || (activity.Value<1000)));
+                        })
+                        }
+                    };
+
+                    if (api.getViewCache("leadContext").ChildContacts.length > 0) {
+                        context = $.extend(context, { childContacts: api.getViewCache("leadContext").ChildContacts, showChildContacts: config.enableGTS });
+                    }
+                    break;
+            }
+
+            if (activitytype != ActivityTypeEnum.REASSIGNLEAD) {
+
+                modal = UIManager.loadModal(
+                    'modal-activity',
+                    context,
+                    { "activitytype": activitytype },
+                    function (formData, modalComplete) {
+                        api.addLeadActivity(idLead, idAgent, formData, function (result) {
+                            modalComplete(result);
+                            loadLeadData();
+                        });
+                    }, true);
+
+                modal.modal("show");
+            }
+
+
+        },
+
+        onNavLink: function (e) {
+            var view = $(e.currentTarget).data("ref");
+            UIManager.navigateTo(view);
+        },
+
+        addEvent: function () {
+            calendarManager.addEvent(
+                $.proxy(this.loadLeadData, this),
+                { idLead: api.getViewCache("idLead"), "leadName": api.getViewCache("leadContext").Name }
+            );
+
+        },
+
+        editEvent: function (e) {
+            var idevent = $(e.currentTarget).closest(".datarow").data("id");
+            var event = api.getViewCache("leadContext").CalendarEvents.filter(function (ele) { return ele.IdCalendarEvent == idevent });
+            //console.log(event[0]);
+            var title = event[0].Title;
+            var status = event[0].IdEventStatus;
+            var description = event[0].Description;
+            var idlead = event[0].IdLead;
+            var isprivate = event[0].IsPrivate;
+            var isallday = event[0].IsAllDay;
+            var date = event[0].StartDate.split(" ")[0];
+            var starttime = calendarManager.formatTime(event[0].StartDate);
+            var endtime = calendarManager.formatTime(event[0].EndDate);
+            //console.log(date + ", " + starttime + ", " + endtime);
+
+            var loadLeadData = $.proxy(this.loadLeadData, this);
+
+            var modalOptions = {
+                "title": "Edit/Delete Event",
+                "eventTitle": title,
+                "description": description,
+                "date": date, "idLead": idlead,
+                "isPrivate": isprivate,
+                "startTime": starttime,
+                "endTime": endtime,
+                "status": status,
+                "isallday": isallday,
+                "idevent": idevent,
+                "leadName": api.getViewCache("leadContext").Name,
+                "idLead": idlead
+            };
+
+            var modal = calendarManager.editEvent(event, modalOptions, loadLeadData);
+        }
+
+    });
+});

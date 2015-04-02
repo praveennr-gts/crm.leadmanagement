@@ -1,0 +1,114 @@
+﻿<div class="modal fade" data-title="{{title}}">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
+                <h6 class="modal-title">{{title}}</h6>
+            </div>
+
+            <div class="modal-body">
+                <form id="dealDetails" class="fill-up">
+                    <div class="row current-listing">
+                        <div class="col-lg-12">
+                            <label>Search Address:</label>
+                            <div class="row">
+                                <div class="col-sm-8">
+                                    <div class="form-group">
+                                        <input type="text" name="address" class="address addrgroup validate[groupRequired[addrgroup]]" data-prompt-position="topLeft" />
+                                        <input type="hidden" name="IdListing" />
+										<input type="hidden" name="PropertyThumbnail" />
+                                    </div>
+                                </div>
+                                <div class="col-sm-4">
+                                    <div class="form-group">
+                                        <button class="btn btn-blue btn-search">Search</button>
+                                        <label style="padding:0 5px">or</label>
+                                        <button class="btn btn-blue btn-new"><i class="icon-plus"></i></button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>                      
+                    </div>
+
+                    <div class="row search-listing">
+                        <div class="col-lg-12">
+                            <div class="form-group">
+                            </div>
+                       </div>
+                    </div>
+
+                    <div class="row add-listing">
+                        <div class="col-lg-12">
+                            <div class="form-group">
+                                <label>Address:</label>
+                                <input type="text" name="DisplayAddress" class="addrgroup validate[groupRequired[addrgroup]]" data-prompt-position="topLeft" />
+                            </div>
+                       </div>
+                       <div class="col-lg-6">
+                            <div class="form-group">
+                                <label>Listing Price: ($)</label>
+                                <input type="text" name="ListingPrice" class="validate[required] formatMoney" data-prompt-position="topLeft" />
+                            </div>
+                       </div>
+                       <div class="col-lg-6">
+                            <div class="form-group">
+                                <label>MLS ID:</label>
+                                <input type="text" name="MLSId" class="validate[required]" data-prompt-position="topLeft" />
+                            </div>
+                       </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-lg-6">
+                            <div class="form-group">
+                                <label>Lead:</label>
+                                <select class="uniform validate[required]" name="idlead" data-prompt-position="topLeft">
+                                    <option value="">--Select Lead--</option>
+                                    {{#leads}}
+                                    <option value="{{IdLead}}">
+                                        {{Name}}
+                                    </option>
+                                    {{/leads}}
+                                </select>
+                            </div>
+                        </div>
+						<div class="col-lg-6">
+                            <div class="form-group">
+                                <label>Deal Status:</label>
+                               <select class="uniform validate[required]" name="iddealstatus" data-prompt-position="topLeft">
+                                    <option value="">--Select Deal Status--</option>
+                                    {{#status}}
+                                    <option value="{{Value}}">
+                                        {{Key}}
+                                    </option>
+                                    {{/status}}
+                                </select>
+                            </div>
+                       </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-lg-6">
+                            <div class="form-group">
+                                <label>Contract Price: ($)</label>
+                                <input type="text" name="ContractPrice" class="validate[required] formatMoney" data-prompt-position="topLeft" />
+                            </div>
+                        </div>
+                        <div class="col-lg-6">
+                            <div class="form-group">
+                                <label>Closing Date:</label>
+                                <input type="text" name="ClosingDate" class="form_datetime validate[required]" data-prompt-position="topLeft" />
+                            </div>
+                        </div>
+                    </div>
+
+                </form>
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn btn-default" data-dismiss="modal">Cancel</button>
+                <button class="btn btn-blue btn-submit">Submit</button>
+            </div>
+        </div>
+    </div>
+</div>
