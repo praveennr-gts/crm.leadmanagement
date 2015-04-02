@@ -399,26 +399,26 @@ namespace Gabriels.CRM.LeadManagement
 
 
         }
-        public static Listing GetOfflineListing(string IdListing, Website Website)
+        public static Listing GetExpiredListing(string IdListing, Website Website)
         {
             List<string> idListingParts = IdListing.Split('-').ToList();
-            idListingParts.Remove("offline");
+            idListingParts.Remove("expired");
             IdListing = String.Join("-", idListingParts.ToArray());
 
-            EndecaUtility.SetOfflineListingsConnection(BaseConfiguration.OfflineListingsEneHost, BaseConfiguration.OfflineListingsEnePort);
+            EndecaUtility.SetExpiredListingsConnection(BaseConfiguration.ExpiredListingsEneHost, BaseConfiguration.ExpiredListingsEnePort);
             Dictionary<string, string> eneListing = EndecaUtility.GetRecord(IdListing);
             return new Listing(eneListing, Website.WebsiteUrl);
         }
-        public static List<Listing> GetOfflineListings(Website Website, string AddressDisplay)
+        public static List<Listing> GetExpiredListings(Website Website, string AddressDisplay)
         {
             List<Listing> listings = new List<Listing>();
 
             try
             {
                 //TODO: switch back to private - temp solution
-                EndecaUtility.SetOfflineListingsConnection(BaseConfiguration.OfflineListingsEneHost, BaseConfiguration.OfflineListingsEnePort);
+                EndecaUtility.SetExpiredListingsConnection(BaseConfiguration.ExpiredListingsEneHost, BaseConfiguration.ExpiredListingsEnePort);
                 IEnumerable<Dictionary<string, string>> eneResult =
-                    EndecaUtility.GetOfflineListingsBySearchTerm(AddressDisplay, "AddrDisplay",
+                    EndecaUtility.GetExpiredListingsBySearchTerm(AddressDisplay, "AddrDisplay",
                                                                  Convert.ToString(Website.IdWebsite));
                 listings.AddRange(eneResult.Select(ENERecord => new Listing(ENERecord, Website.WebsiteUrl)));
             }

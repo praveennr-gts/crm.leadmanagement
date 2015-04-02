@@ -24,13 +24,13 @@ namespace Gabriels.CRM.LeadManagement
             get { return ConfigurationManager.AppSettings["GTSSupportEmail"]; }
         }
 
-        public static string OfflineListingsEneHost
+        public static string ExpiredListingsEneHost
         {
-            get { return ConfigurationManager.AppSettings["OfflineListingsEneHost"]; }
+            get { return ConfigurationManager.AppSettings["ExpiredListingsEneHost"]; }
         }
-        public static int OfflineListingsEnePort
+        public static int ExpiredListingsEnePort
         {
-            get { return Convert.ToInt32(ConfigurationManager.AppSettings["OfflineListingsEnePort"]); }
+            get { return Convert.ToInt32(ConfigurationManager.AppSettings["ExpiredListingsEnePort"]); }
         }
         public static string SmtpPort
         {

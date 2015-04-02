@@ -62,9 +62,9 @@ namespace LeadManagement.Includes.ajax
                                 listing.CommentsLong = "";
                             }  
                         }
-                        else if(type == 2) //offline
+                        else if(type == 2) //expired listings
                         {
-                            mylistings = curLoginUser.GetOfflineListings(ActionParameters);
+                            mylistings = curLoginUser.GetExpiredListings(ActionParameters);
                             
                         }
                         else if(type==3) //pocket listings

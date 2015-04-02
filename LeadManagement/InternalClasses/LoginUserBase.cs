@@ -657,7 +657,7 @@ namespace Gabriels.CRM.LeadManagement
             return ListingController.GetFilteredListings(this.Website, Parameters);
         }
 
-        public List<Listing> GetOfflineListings(ActionParams Parameters)
+        public List<Listing> GetExpiredListings(ActionParams Parameters)
         {
             string addressDisplay = Parameters.GetString("addressDisplay");
             if(String.IsNullOrEmpty(addressDisplay))
@@ -665,7 +665,7 @@ namespace Gabriels.CRM.LeadManagement
                 return new List<Listing>();
             }
             
-            return ListingController.GetOfflineListings(this.Website, addressDisplay);            
+            return ListingController.GetExpiredListings(this.Website, addressDisplay);            
         }
         public List<Listing> GetPocketListings()
         {
@@ -742,9 +742,9 @@ namespace Gabriels.CRM.LeadManagement
         }
         public Listing GetListing(string IdListing)
         {
-            if(IdListing.IndexOf("offline")>-1)
+            if (IdListing.IndexOf("expired") > -1)
             {
-                return ListingController.GetOfflineListing(IdListing, this._Website);
+                return ListingController.GetExpiredListing(IdListing, this._Website);
                 //return null;
             }
             else

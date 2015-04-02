@@ -505,6 +505,7 @@
     <Content Include="Includes\js\views\campaignmanagerview.js" />
     <Content Include="Includes\js\views\contactdetailview.js" />
     <Content Include="Includes\js\views\contactmanagerview.js" />
+    <Content Include="Includes\js\views\expiredlistingmanagerview.js" />
     <Content Include="Includes\js\views\pocketlistingdetailview.js" />
     <Content Include="Includes\js\views\pocketlistingmanagerview.js" />
     <Content Include="Includes\js\views\realplusleadmanagerview.js" />
@@ -516,7 +517,6 @@
     <Content Include="Includes\js\views\massemailmanagerview.js" />
     <Content Include="Includes\js\views\documentmanagerview.js" />
     <Content Include="Includes\js\views\listingdetailview.js" />
-    <Content Include="Includes\js\views\offlinelistingmanagerview.js" />
     <Content Include="Includes\js\views\reportmanagerview.js" />
     <Content Include="Includes\js\views\templatedetailview.js" />
     <Content Include="Includes\js\views\customerdetailview.js" />
@@ -556,6 +556,7 @@
     <Content Include="Includes\templates\campaigndetail.txt" />
     <Content Include="Includes\templates\contactdetail.txt" />
     <Content Include="Includes\templates\campaignmanager.txt" />
+    <Content Include="Includes\templates\expiredlistingmanager.txt" />
     <Content Include="Includes\templates\misc\chartwidget.txt" />
     <Content Include="Includes\templates\misc\printshowings.txt" />
     <Content Include="Includes\templates\modals\modal-activity.txt" />
@@ -632,7 +633,6 @@
     <Content Include="Includes\templates\misc\leadstatuscount.txt" />
     <Content Include="Includes\templates\misc\confirmselected.txt" />
     <Content Include="Includes\templates\contactmanager.txt" />
-    <Content Include="Includes\templates\offlinelistingmanager.txt" />
     <Content Include="Includes\templates\reportmanager.txt" />
     <Content Include="Includes\templates\signup.txt" />
     <Content Include="Includes\templates\templatedetail.txt" />
