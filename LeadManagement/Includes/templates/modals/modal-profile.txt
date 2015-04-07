@@ -45,7 +45,8 @@
                         <div class="col-lg-6">
                             <label>LinkedInUrl</label>
                             <input type="text" placeholder="LinkedInUrl" value="{{LinkedInUrl}}" name="linkedinurl"  />
-                        </div>	                        
+                        </div>
+						{{#allowGoogleSync}}                        
                         <div class="col-lg-6">
                             <label>Calendar Synchronization</label>
                             <div >
@@ -58,7 +59,8 @@
                                 {{/GoogleSyncEnabled}}
 																
                             </div>    
-                        </div>						
+                        </div>
+						{{/allowGoogleSync}}            						
                     </div>
 					{{^isAdmin}}
                     <div class ="row">

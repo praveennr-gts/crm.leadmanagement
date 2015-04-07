@@ -7,7 +7,8 @@
         'enableGTS': false,
         'enableDripMarketing' : false,
         'enableSingleAccount' : false,
-        'enablePropertyWebsite':false
+        'enablePropertyWebsite':false,
+        'allowGoogleSync':false
     };
     return config;
 });

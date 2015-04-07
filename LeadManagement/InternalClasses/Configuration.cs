@@ -33,7 +33,8 @@ namespace Gabriels.CRM.LeadManagement
                     enablePocketListing = false,
                     enableReporting = true,
                     enableDeal = true,
-                    enablePropertyWebsite = false
+                    enablePropertyWebsite = false,
+                    allowGoogleSync = false
                 };
         #endregion
 

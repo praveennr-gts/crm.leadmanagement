@@ -70,7 +70,7 @@
                 console.log(result);
                 var modal = UIManager.loadModal(
                     'modal-profile',
-                    $.extend(result, { isAdmin: result.UserType == "Broker" }),
+                    $.extend(result, { isAdmin: result.UserType == "Broker" }, config),
                     { password: "", LeadRoutingEnabled: result.LeadRoutingEnabled },
                     function (formData, modalComplete) {
                         if ($("#txtPassword").val().length > 0 && $("#txtPassword").val().length < 7) {
