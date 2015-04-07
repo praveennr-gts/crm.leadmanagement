@@ -15,7 +15,11 @@
 
         {{#taggroups}}
         <li>{{Name}}</li>
-	    {{/taggroups}}
+        {{/taggroups}}
+
+		{{#leadtypegroups}}
+        <li>{{Name}}</li>
+	    {{/leadtypegroups}}
     </ul>
     <h6 class="text-info" style="margin-bottom: 0px;">Total Recipients : {{numberofrecipients}}</h6>  
 	<p class="text-info" style="font-size: 0.85em;">* Excluding unsubscribed from the email marketing service</p>
