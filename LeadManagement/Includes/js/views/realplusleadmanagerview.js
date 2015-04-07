@@ -561,31 +561,10 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
 
             $("#Reset").after(Mustache.render($("#tpl_advanced").html(), { "leadtype": api.getLeadType() }));
             $("#myLeads .table-header").find(".uniform").uniform();
-            //dummy data for contact tags
-            //@Brian - should we cache them or load every time?
-            if (api.getViewCache("tags")) {
-                $("#myLeads .table-header").find("#contactTags > input").select2({
-                    //multiple: true,
-                    data: api.getViewCache("tags")
-                });
-            } else {
-                api.getTags(function (result) {
-                    var tags = result.Data.tags; // ["", "Las Vegas", "NV", "Seattle", "WA", "Bellevue", "Kent", "Burien", "Beaverton", "OR", "Mercer Island", "Vashon", "new jersery"];
-                    tags.unshift("");
-                    var data = [];
-                    for (var i = 0; i < tags.length; i++) {
-                        data.push({ id: i, text: tags[i] });
-                    }
 
-                    api.setViewCache("tags", data);
-                    $("#myLeads .table-header").find("#contactTags > input").select2({
-                        //multiple: true,
-                        data: data
-                    });
-                });
-
-            }
-
+            api.getTags(function (data) {
+                $("#contactTags").select2({data: data});
+            });
         },
 
         navigateToDetail: function (e) {

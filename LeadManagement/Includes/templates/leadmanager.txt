@@ -243,9 +243,9 @@
 {{=<% %>=}}
 <script type="text/mustache-template" id="tpl_advanced">
     <div id="advancedSearch" class="clearfix">
-        <div id="contactTags">
+        <div>
             <label>Contact Tag: </label>
-            <input type="hidden"/>
+            <input id="contactTags"/>
         </div>
         <div id="leadType">
             <label>Lead Type: </label>

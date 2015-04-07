@@ -62,7 +62,7 @@ namespace LeadManagement.Includes.ajax{
                             List<BaseContact> contacts = (List<BaseContact>)contactsResult.Data;
                             string strAllTags = String.Join(",", contacts.Select(O => O.Tag).ToArray());
 
-                            string[] allTags = strAllTags.Split(',').Distinct().ToArray();
+                            string[] allTags = strAllTags.Split(',').Distinct().OrderBy(o => o).ToArray();
                             
                             actionResult = new ProcessActionResult
                             {

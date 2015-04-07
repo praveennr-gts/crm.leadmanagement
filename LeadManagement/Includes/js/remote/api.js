@@ -187,8 +187,26 @@ define(['config'], function (config) {
 
     //---------------------------CONTACTS----------------------------------------------------
     api.getTags = function (callback) {
-        apiRequest("/ajax/contacts.aspx", "GetTags", {}, callback);
+        if (api.getViewCache("tags")) {
+            callback(api.getViewCache("tags"));
+        }
+        else {
+            apiRequest("/ajax/contacts.aspx", "GetTags", {}, function (response) {
+                if (response.Status) {
+                    var tags = response.Data.tags;
+
+                    var data = [];
+                    for (var i = 0; i < tags.length; i++) {
+                        data.push({ id: i, text: tags[i] });
+                    }
+
+                    api.setViewCache("tags", data);
+                    callback(data);
+                }
+            });
+        }
     };
+
     api.getContactGroups = function (formData, callback) {
         var params = $.extend({}, formData);
         var refresh = (typeof params.forcerefresh === "undefined") ? false : params.forcerefresh;
@@ -379,7 +397,7 @@ define(['config'], function (config) {
     api.getListings = function (formData, callback) {
         var params = $.extend({}, { type: ListingTypeEnum.ACTIVE }, formData);
         if (api.getViewCache("getListingsRequest")) {
-            console.log("aborting previous request");
+            //console.log("aborting previous request");
             api.getViewCache("getListingsRequest").abort();
         }
         api.setViewCache("getListingsRequest", apiRequest("/ajax/listings.aspx", "ViewAll", params,
@@ -858,7 +876,7 @@ define(['config'], function (config) {
             (register) ? "RegisterPushNotification" : "UnRegisterPushNotification",
             params,
             function (result) {
-                console.log("registerPushNotification result : " + result.Status);
+                //console.log("registerPushNotification result : " + result.Status);
             }
         );
     };
@@ -914,7 +932,7 @@ define(['config'], function (config) {
 
     //--------------------------------SESSION STORAGE--------------------------------------
     api.saveSessionData = function (k, v) {
-        console.log(typeof (v));
+        //console.log(typeof (v));
         try {
             if (window.sessionStorage) {
                 v = JSON.stringify(v);
@@ -946,7 +964,7 @@ define(['config'], function (config) {
     api.getSessionDataSignature = function (k) {
         var data = api.loadSessionData(k);
         if (data) {
-            console.log(k + " : " + data["Signature"]);
+            //console.log(k + " : " + data["Signature"]);
             return data["Signature"] || null;
         }
         return null;

@@ -389,6 +389,8 @@
 
                     searchTemplate();
                 });
+
+                $(".js-filter-group li:first").click();
             }
         }
 
