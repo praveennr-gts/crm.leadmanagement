@@ -61,7 +61,7 @@ namespace Gabriels.CRM.LeadManagement
                         string token = Convert.ToString(record["AuthenticationToken"]);
                         string email = Convert.ToString(record["Email"]);
                         string leadRoutingEnabled = Convert.ToString(record["LeadRoutingEnabled"]);
-                        bool googleSyncEnabled = (record.Table.Columns.Contains("GoogleSyncEnabled")) && Convert.ToString(record["GoogleSyncEnabled"]) != "N";
+                        bool googleSyncEnabled = Convert.ToString(record["GoogleSyncEnabled"]) == "Y";
                         Website website = LeadManagementHelper.GetAccountWebsite(idAccountGroup, idAccount);
                         if (website != null)
                         {

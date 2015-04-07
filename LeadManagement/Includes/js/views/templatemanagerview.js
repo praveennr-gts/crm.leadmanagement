@@ -263,11 +263,11 @@
                     element.attr("shared-visible", false);
 
                 // filter by group
-                (GroupNumber != undefined) ? 
+                (GroupNumber !== "") ? 
                     ((ele.IdEmailTemplateGroup == GroupNumber) ? 
                         element.attr("group-visible", true) : 
                         element.attr("group-visible", false)) : 
-                    ( element.attr("group-visible", true));
+                    (element.attr("group-visible", true));
 
                 // show no results message
                 $(".js-template-thumb:visible").length === 0 ? $(".js-no-result").show() : $(".js-no-result").hide();
