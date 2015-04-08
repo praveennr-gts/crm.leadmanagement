@@ -127,7 +127,7 @@
             $(".wizard-modal-footer").on("click", ".wizard-back", function (e) {
                 wizardModal.changeNextButton("Next", "btn wizard-next btn-blue");
             });
-            $(".wizard-nav-container").on("click", ".already-visited", function(e) {
+            $(".wizard-nav-container").on("click", ".already-visited", function (e) {
                 console.log(e);
                 wizardModal.changeNextButton("Next", "btn wizard-next btn-blue");
             });
@@ -571,7 +571,7 @@
                 //TODO: discuss if we need to make sure we are looking for controls in context of card.wizard
                 //TODO: removed card from event params as it is not used.
                 //var selectedIds = $("select[name='idcontacts']").val();
-
+                wizard.disableNextButton();
                 card.el.find("#confirm").html("<i class='icon-spinner icon-spin'></i>");
                 card.el.find("input[name='campaignname'], input[name='calendardate'], select[name='calendartime']").val("");
                 card.el.find("#campaign .col-sm-6, #calendar .col-sm-4").hide();
@@ -623,59 +623,7 @@
                     return ($.inArray(group.IdLeadType, selectedLeadTypesIds) > -1);
                 });
                 var selectedTemplate = $.grep(wizardModal.templates, function (item) { return item.id == $("select[name='idtemplate']").val(); });
-                // adding logic to check the total count of recipients...
 
-                //getEmailRecipientsCount direct call to utility service
-
-                /*api.getUtilityServiceContext({}, function (result) {
-                var url = result.ServiceUrl + '/getEmailRecipientsCount';
-                $.ajax({
-                url: url,
-                type: "POST",
-                data: $.extend({}, { "idcontacts": selectedIds.join(","),
-                "idstatusgroups": selectedStatusIds.join(","),
-                "idgroups": selectedGroupIds.join(","),
-                "idtaggroups": selectedTagIds.join(","),
-                "idleadtypegroups": selectedLeadTypesIds.join(","),
-                "idagent": wizardModal.el.find("select[name=idagent]").val(),
-                "childContactsOnly": wizardDefaults.childContactsOnly,
-                "token": result.Token
-                }),
-                dataType: "json"
-                }).success(function (response) {
-                console.log(response);
-                var confirmation = {
-                "showListings": (wizardModal.selectedListings) ? "show" : "",
-                "listings": wizardModal.selectedListings,
-                "contacts": selectedContacts,
-                "groups": selectedGroups,
-                "leadtypegroups": selectedLeadTypes,
-                "statusgroups": selectedStatusGroups,
-                "taggroups": selectedTagGroups,
-                "title": arrTitle[recipientType],
-                "templates": selectedTemplate,
-                "type": wizardModal.Type,
-                "numberofrecipients": response.Data.count
-                };
-
-                confirmation.recipientConfirmation = function () {
-                return function (val, render) {
-                if (render(val) == 0) {
-                return "Warning <span class='error'>Total number of recipients is 0</span> ";
-                }
-                else {
-                return "<span class='error'>Total number of recipients is " + render(val) + "</span>";
-                }
-                };
-                };
-
-                $("#confirm").html(UIManager.getTemplate({
-                path: "misc/",
-                template: "confirmselected",
-                data: confirmation
-                }));
-                });
-                });*/
 
                 api.getEmailRecipientsCount({ "idcontacts": selectedIds.join(","),
                     "idstatusgroups": selectedStatusIds.join(","),
@@ -687,6 +635,7 @@
                 }, function (response) {
                     //other controls on the wizard ui
                     if (response.Status) {
+                        wizard.enableNextButton();
                         console.log(response);
                         var confirmation = {
                             "showListings": (wizardModal.selectedListings) ? "show" : "",
