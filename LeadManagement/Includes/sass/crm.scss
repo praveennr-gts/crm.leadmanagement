@@ -1566,7 +1566,7 @@ $status-colors : (1: #E8EEF1, 2: #C6DBEF, 3: #9ECAE1, 4: #6BAED6, 5: #5198CB, 6:
         height: 100% !important; 
         .nav { padding-bottom: 0px !important; }
         .wizard-nav-item { 
-            display: inline-block; width: 33%; line-height: inherit; 
+            display: inline-block; width: 25%; line-height: inherit; 
             &.active .wizard-nav-link { background-color: #eaeaea; }
         }
         .wizard-nav-link { text-align: center; }
@@ -1627,8 +1627,8 @@ $status-colors : (1: #E8EEF1, 2: #C6DBEF, 3: #9ECAE1, 4: #6BAED6, 5: #5198CB, 6:
         a { float: right; }
     }
     .message { display: none; } 
-    @include respond-to(min-width, 768px) {
-        width: 800px;
+    @include respond-to(min-width, 1023px) {
+        width: 960px;
     }
 } 
 /* End of Wizard Modal Overwrite */

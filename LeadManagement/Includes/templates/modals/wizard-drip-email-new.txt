@@ -157,7 +157,7 @@
         <div class="row">
             <div class="col-lg-6">    
                 <div class="form-group">
-                    <label>Choose a template:</label>
+                    <label id="validatetemplate">Choose a template:</label>
                     <select class="uniform" name="idtemplate">        	
                         {{#templates}}
                         <option value="{{id}}">{{name}}</option>
@@ -192,8 +192,9 @@
         <div class="row">
             <div class="col-lg-12">
                 <div class="form-group">
-                    <button type="button" class="btn btn-blue" id="preview">Preview<span></span></button>
-                    <button type="button" class="btn btn-gold" id="advanced">Advanced</button>
+                    <!-- <button type="button" class="btn btn-blue" id="preview">Preview<span></span></button> -->
+                    <button type="button" class="btn btn-gold" id="advanced">Show Editor</button>
+					
                 </div>
             </div>
         </div>
@@ -209,7 +210,13 @@
             </div>
         </div>
     </div>
-
+    <div class="wizard-card" data-cardname="preview">
+        <h3 style="display: none">Preview:</h3>
+        <div id="preview-loader" style="position: absolute; top: 20px; left: 20px; text-align: center;">            
+        </div>
+        <iframe id="previewer" height="400" width="855" seamless="true" scrolling="auto" style="border:none;">
+        </iframe>
+    </div>
     <div class="wizard-card" data-cardname="confirm">
         <div class="row">
             <div class="col-sm-12">

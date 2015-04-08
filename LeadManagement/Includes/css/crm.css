@@ -3026,7 +3026,7 @@
 /* line 1568, ../sass/crm.scss */
 .wizard-modal .wizard-nav-container .wizard-nav-item {
   display: inline-block;
-  width: 33%;
+  width: 25%;
   line-height: inherit;
 }
 /* line 1570, ../sass/crm.scss */
@@ -3161,7 +3161,7 @@
 @media (min-width: 768px) {
   /* line 1624, ../sass/crm.scss */
   .dripemail {
-    width: 800px;
+    width: 960px;
   }
 }
 

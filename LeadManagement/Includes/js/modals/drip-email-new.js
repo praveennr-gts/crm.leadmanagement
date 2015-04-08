@@ -127,6 +127,10 @@
             $(".wizard-modal-footer").on("click", ".wizard-back", function (e) {
                 wizardModal.changeNextButton("Next", "btn wizard-next btn-blue");
             });
+            $(".wizard-nav-container").on("click", ".already-visited", function(e) {
+                console.log(e);
+                wizardModal.changeNextButton("Next", "btn wizard-next btn-blue");
+            });
             var recipientType = wizardContext.recipientType || 'contact';
             var arrTitle = { "contact": "Contacts", "group": "Groups" };
 
@@ -438,11 +442,20 @@
                 card.el.find('.recipient').hide();
                 card.el.find('div[id="' + recipientType + '"]').show();
             });
-
+            wizardModal.cards["templates"].on("selected", function (card) {
+                if (myEditor.getBody() == "") {
+                    wizard.disableNextButton();
+                } else {
+                    wizard.enableNextButton();
+                }
+            });
             wizardModal.cards["templates"].on("loaded", function (card) {
+
+                //$(".wizard-modal-footer").find(".wizard-next").addClass("disabled");
                 var objTemplate = card.el.find("select[name='idtemplate']");
 
                 objTemplate.on("change", function () {
+                    card.el.find(".popover").remove();
                     if ($(this).val() == 0) {
                         myEditor.setData("");
                         myEditor.updateElement();
@@ -451,11 +464,13 @@
                         card.el.find("input[name='DefaultBCC']").val("");
                         card.el.find("input[name='DefaultFrom']").val("");
                         wizardDefaults.type = templateType;
+
                     } else {
                         api.getTemplate({ IdEmailTemplate: $(this).val() }, function (response) {
                             if (response.Status) {
                                 var result = response.Data.template;
                                 myEditor.setData(result.Body);
+
                                 myEditor.updateElement();
                                 card.el.find("input[name='Subject']").val(result.Subject);
                                 card.el.find("input[name='DefaultCC']").val(result.DefaultCC);
@@ -478,45 +493,11 @@
                 objTemplate.uniform.update();
                 objTemplate.trigger("change");
 
-                card.el.find("#preview").click(function () {
-                    var data = wizardModal.getWizardFormData();
-                    //PreviewDripTemplate direct call to utility
-                    /*api.getUtilityServiceContext({}, function (result) {
-                    var url = result.ServiceUrl + '/previewDripTemplate';
-                    var params = $.extend({}, { "token": result.Token,
-                    "type": wizardDefaults.type,
-                    "childContactsOnly": wizardDefaults.childContactsOnly
-                    }, data, { "body": myEditor.getData() });
-                    console.log(params);
-                    $.ajax({
-                    url: url,
-                    type: "POST",
-                    data: params,
-                    dataType: "html"
-                    }).success(function (previewResult) {
-                    previewWindow.document.body.innerHTML = previewResult;
-                    });
-
-                    });*/
-                    
-                    api.previewTemplate($.extend({ "type": wizardDefaults.type,
-                        "childContactsOnly": wizardDefaults.childContactsOnly
-                    }, data, { "body": myEditor.getData() }), $("#preview > span"), $("<span/>").append("<i class='icon-spinner icon-spin'></i>"), function (result) {
-
-                        //console.log(result.Data.html);
-                        if (result.Status) {
-                            var previewWindow = window.open('', 'Previwer', "width=800, height=900, scrollbars=yes");
-                            previewWindow.document.body.innerHTML = result.Data.html;
-                        }
-
-                    });
-
-                });
-
                 card.el.find("#advanced").click(function () {
+                    card.el.find(".popover").remove();
                     if ($(this).hasClass("btn-hide")) {
                         card.el.find(".message").hide();
-                        $(this).text("Advanced").removeClass("btn-hide");
+                        $(this).text("Show Editor").removeClass("btn-hide");
                     } else {
                         card.el.find(".message").show();
                         $(this).text("Hide").addClass("btn-hide");
@@ -524,7 +505,19 @@
                 });
 
             });
+            wizardModal.cards["templates"].on("validate", function (card) {
+                //console.log("validating");
+                var valid = true;
+                card.el.find(".popover").remove();
 
+                if (myEditor.getData() == "") {
+                    //$(".wizard-modal-footer").find(".wizard-next").addClass("disabled");
+                    card.wizard.errorPopover($("#advanced"), "Template content is empty. Please use  editor to update the template or choose another template.");
+                    valid = false;
+                }
+                //console.log(valid);
+                return valid;
+            });
             wizardModal.cards["confirm"].on("loaded", function (card) {
                 card.el.find("input[name='campaignname'], input[name='calendardate'], select[name='calendartime']").val("");
                 card.el.find("#campaign .col-sm-6, #calendar .col-sm-4").hide();
@@ -552,6 +545,26 @@
                     $(this).remove();
                 });
 
+            });
+
+            wizardModal.cards["preview"].on("selected", function (card) {
+                var data = wizardModal.getWizardFormData();
+                document.getElementById('previewer').contentWindow.document.body.innerHTML = "";
+                wizard.disableNextButton();
+                $("#preview-loader").html("<h3>Generating Preview <i class='icon-spinner icon-spin icon-large'></i></h3>");
+                $("#preview-loader").show();
+                api.previewTemplate($.extend({ "type": wizardDefaults.type,
+                    "childContactsOnly": wizardDefaults.childContactsOnly
+                }, data, { "body": myEditor.getData() }), null, null, function (result) {
+                    //console.log(result.Data.html);
+                    if (result.Status) {
+                        $("#preview-loader").fadeOut();
+                        document.getElementById('previewer').contentWindow.document.body.innerHTML = result.Data.html;
+                        wizard.enableNextButton();
+                    } else {
+                        $("#preview-loader").html("<h3 style='color:red'>Error generating preview. Please contact technical support.</h3>");
+                    }
+                });
             });
 
             wizardModal.cards["confirm"].on("selected", function (card) {
