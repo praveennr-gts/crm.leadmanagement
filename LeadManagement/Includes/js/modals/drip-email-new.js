@@ -39,7 +39,6 @@
                 childContactsOnly: false,
                 enableGTS: config.enableGTS
             }, defaults);
-        console.log(wizardDefaults);
         var templateType = wizardDefaults.type;
 
         this.showWizard = function (options, spinnerTarget, spinnerEle) {

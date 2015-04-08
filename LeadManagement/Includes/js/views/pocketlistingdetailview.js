@@ -179,7 +179,7 @@
                         generateImage(this, file);
                     });
 
-                    $('.js-sortable').sortable();
+                    $('.js-sortable').sortable({ items: ".image" });
 
                     loadGoogleMap();
                 }
@@ -245,12 +245,7 @@
             reader.onload = function (val) {
                 var sortable = $(".js-sortable");
                 sortable.append('<li class="image">' + '<a class="remove js-remove-photo"></a>' + '<img src="' + val.target.result + '"/>' + '</li>');
-
-                //unbind events and bind them again when new image is added
-                var items = sortable.children();
-                items.off('dragstart.h5s dragend.h5s selectstart.h5s dragover.h5s dragenter.h5s drop.h5s');
-                sortable.sortable();
-
+                sortable.sortable({ items: ".image" });
             };
             console.log(file);
             reader.readAsDataURL(file);

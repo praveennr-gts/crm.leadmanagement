@@ -72,7 +72,8 @@ namespace Gabriels.CRM.LeadManagement
             {
                 foreach(string id in lRouting.RoutingAgentList)
                 {
-                    lRouting.Agents.Add(Agents.FirstOrDefault(A => id == A.AgentId));
+                    var a = Agents.FirstOrDefault(A => id == A.AgentId);
+                    if (a != null) lRouting.Agents.Add(a);
                 }
             }
             return lRouting;

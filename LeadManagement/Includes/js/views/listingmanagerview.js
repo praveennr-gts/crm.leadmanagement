@@ -256,18 +256,14 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
             };
 
             var getids = function () {
-
                 var sections = {};
                 var uniqueIds = [];
                 $.each(listingTemplateSections, function (ind, templateSection) {
-
                     var ids = [];
                     var section = templateSection.Value;
                     var sectionEle = $("div[data-section='" + section + "']");
                     var type = sectionEle.data("type");
                     if (sectionEle.is(':visible')) {
-                        //console.log(section);
-                        //console.log(sectionEle.find(".tagsinput > span").length);
                         //if control is visible
                         $.each(sectionEle.find(".tagsinput > span"), function (i, listing) {
                             //console.log(listing);
@@ -280,14 +276,10 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
                             }
 
                         });
-
                         if (ids.length) sections[section] = ids.join(",");
-
-
                     }
                 });
                 sections["idlistings"] = uniqueIds.join("|");
-                console.log(sections);
                 return sections;
             };
 
@@ -296,14 +288,12 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
                 remove.addClass("remove");
                 remove.html(" <span><i class='icon-remove-sign'></i></span>");
 
-                var ele = $("<span/>").attr("data-id", listing.IdListing);
+                var ele = $("<span/>").data("id", listing.IdListing);
                 ele.addClass("tag mls");
-                //TODO: what is this on the record...
                 var displayValue = listing.IdMLS + ": " + (listing.AddressFormatted ? listing.AddressFormatted : listing.AddrDisplay);
                 ele.html(displayValue);
                 ele.append(remove);
                 return ele;
-
             };
 
             var lookupListings = function (mlsIds) {
@@ -333,7 +323,7 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
 
                             listing["TemplateSection"] = $("#listingSection").val();
                             var sectionListings = $("[data-section='" + section + "']").find(".tagsinput");
-                            sectionListings.append(listingEle(listing));
+                            sectionListings.append(listingEle(listing));                            
                         } else {
                             $("#mls").val('');
                         }
@@ -349,41 +339,22 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
                     var modal = UIManager.loadModal('modal-generate-template',
                         { "title": "Generate Listings Template", templates: response.Data.templates, sections: listingTemplateSections },
                         { Template: "", Name: "Active Listings - " + getTodayDate() }, function (formData, modalComplete) {
-                            //direct request to utility
-                            //                            api.getUtilityServiceContext({}, function (result) {
-                            //                                var url = result.ServiceUrl + '/generateTemplate';
-                            //                                $.ajax({
-                            //                                    url: url,
-                            //                                    type: "POST",
-                            //                                    data: $.extend({}, getids(), { token: result.Token }, formData),
-                            //                                    dataType: "json"
-                            //                                }).success(function (message) {
-                            //                                    modalComplete(message);
-                            //                                    console.log(message.Data);
-                            //                                    if (message.Status) {
-                            //                                        setTimeout(function () { UIManager.navigateTo("TemplateDetail", { id: message.Data }); }, 700);
-                            //                                    }
-
-                            //                                });
-                            //                            });
                             var params = $.extend({}, getids(), formData);
                             api.generateTemplate(params, function (message) {
                                 modalComplete(message);
-                                console.log(message.Data);
                                 if (message.Status) {
                                     setTimeout(function () { UIManager.navigateTo("TemplateDetail", { id: message.Data }); }, 700);
                                 }
                             });
-
                         });
                     if (api.getViewCache("selectedListingIds").length) {
                         $.each(api.getViewCache("selectedListingIds"), function (ind, id) {
                             api.getListing({ idlisting: id }, function (data) {
-
                                 if (data.Status) {
                                     var listing = data.Data.listing;
                                     listing["TemplateSection"] = $("#listingSection").val();
-                                    modal.find("[data-section='Listings']").find(".tagsinput").append(listingEle(listing));
+                                    var sectionListings = modal.find("[data-section='Listings'] .tagsinput");
+                                    sectionListings.append(listingEle(listing));                                    
                                 }
                             });
                         });
@@ -394,13 +365,6 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
 
 
                     if (!modal.loaded) {
-
-                        /*modal.find("[name='Template']").on("change", function () {
-                        var type = $(this).find("option:selected").data("type");
-                        //console.log("change" + type);
-                        showListingTemplateSectionByType(type);
-                        });*/
-
                         modal.find("[name='Template']").on("change", function () {
                             $("#Template").validationEngine('hide');
                             var selected = $(this).find("option:selected");
@@ -439,31 +403,10 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
                                 }
 
                             });
-                            //direct call to Utility Service
-                            //                            api.getUtilityServiceContext({}, function (result) {
-                            //                                var url = result.ServiceUrl + '/previewGeneratedTemplate';
-                            //                                var data = $.extend({}, getids(), { token: result.Token }, form);
-                            //                                //console.log(data);
-                            //                                $.ajax({
-                            //                                    url: url,
-                            //                                    type: "POST",
-                            //                                    data: data,
-                            //                                    dataType: "html"
-                            //                                }).success(function (previewResult) {
-                            //                                    previewWindow.document.body.innerHTML = previewResult;
-                            //                                });
-
-                            //                            });
-
-
                         });
-
-
-
                     }
-                    modal.find(".tagsinput").html("");
-                    modal.find(".tagsinput").sortable({ items: "> span" });
-                    modal.find(".tagsinput").disableSelection();
+
+                    modal.find(".tagsinput").html("").sortable({forcePlaceholderSize: true}).disableSelection();
                     modal.find("#mls").val("");
                     modal.modal("show");
                 }
@@ -520,7 +463,6 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
             $("#filters").data("filters", formDataFilters); //preserve in span
             $("#filters").data("selectedfilters", selectedFilters);
             $("#filters").data("displayfilters", displayFilters);
-            //console.log(displayFilters);
             $("#filters").html("");
 
             $("#saveCampaignFilters").html("");

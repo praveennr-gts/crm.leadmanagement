@@ -1667,13 +1667,14 @@ div[data-toggle=crm-buttons] {
     }
     .sortable { 
         list-style: none; 
-        .sortable-placeholder {
+        .ui-sortable-placeholder {
             border: 2px dashed #CCC;
             background: none;
             float:left;
             margin:4px;
             width:100px;
             height:100px;
+            visibility: visible !important;
         }
     }
 
@@ -2115,9 +2116,42 @@ $brochure-width: 1200px;
     .option-agent  { background-position: -128px 0; }    
 
 .step-two__center { 
+    $boxSize: 60px;
+    .edit-text {
+        position: relative;
+        .placeholder { 
+            position:absolute;
+            top: 0;
+            left: 0;
+            text-align: center; 
+            width: 100%;
+            height: 100%;
+            padding: 20px;
+            .text {
+                cursor: pointer;
+                background-color: rgba(66, 151, 194, 0.5);
+                @include transition (background-color 0.5s ease);
+                color: #FFF;
+                display: inline-block;
+                line-height: $boxSize;
+                border-radius: $boxSize;
+                width: $boxSize;
+                height: $boxSize;
+                i {
+                    font-size: 1.9em;
+                    line-height: $boxSize;
+                }
+                &:hover {
+                    background-color: rgba(66, 151, 194, 1);
+                    @include transition (background-color 0.5s ease);
+                }
+            }
+        }
+    }
     width:58%;
     padding: 0 20px;
     .preview-area { 
+        position:relative;
         background-color: #FFF;
         @include box-shadow(0 2px 4px #ccc);
         display:none;
@@ -2127,9 +2161,30 @@ $brochure-width: 1200px;
     }
 }
 
+.edit-box {
+    position: absolute;
+    bottom: 36%;
+    height: initial;
+    left: 10%;
+    background-color: #FFF;
+    padding: 10px;
+    @include box-shadow(0px 0px 7px #333);
+    textarea {
+        width: 500px;
+        height: 200px;
+    }
+    .wrap-btn {
+        padding: 10px 0 0;
+        text-align: right;
+        .btn {
+            margin-left:5px;
+        }
+    }
+}
+
     .flyer-preview {
         .main-table {
-            @include transform(scale(0.62));
+            @include transform(scale(0.565));
             @include transform-origin(0, 0);
         }
     }
@@ -2414,7 +2469,7 @@ $brochure-width: 1200px;
         @include box-shadow(0 2px 4px #ccc);
         &[document-type="flyer"]{
             .main-table { 
-                @include transform(scale(0.54));
+                @include transform(scale(0.491));
                 @include transform-origin(left, top);
             }
         }
@@ -2429,13 +2484,21 @@ $brochure-width: 1200px;
 }
 
 .modal-footer {
-    .brochure-save-template { display:none; }
+    .brochure-save-template,
+    .brochure-preview-print { 
+        display:none; 
+    }
     &[step="2"]{
         .brochure-save-template {
             display:inline-block; 
         }
         .brochure-next-step { 
             display:none; 
+        }
+        &[document-type="0"]{
+            .brochure-preview-print { 
+                display:inline-block; 
+            }
         }
     }
 }

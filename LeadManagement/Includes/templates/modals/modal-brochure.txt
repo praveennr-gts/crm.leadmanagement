@@ -169,11 +169,11 @@
 		            			<table class="main-table js-main-table" width="100%" border="0" cellspacing="0" cellpadding="0" bgcolor="#FFFFFF">
 			            			<tr>
 			            			<td>
-			            			<table class="js-main-container" width="1024" align="center" border="0" cellpadding="0" cellspacing="0">
+			            			<table bgcolor="#FFF" class="js-main-container" width="1124" align="center" border="0" cellpadding="0" cellspacing="0">
 
 			            			<!--HEADER-->
 			            			<tr class="js-header flyer-header" bgcolor="#002B5E">
-				            			<td valign="top" style="padding: 20px;"> 
+				            			<td valign="middle" style="padding: 20px;"> 
 					            			<table width="100%" border="0" cellpadding="0" cellspacing="0">
 						            			<tr style="font-size:14px;">
 							            			<td class="js-header-address" valign="middle" width="50%" align="left" style="color:#FFFFFF;"></td>
@@ -188,89 +188,90 @@
 			            			<!--IMAGES-->
 			            			<tr class="js-images">
 				            			<td valign="top">
+				            				<table width="100%" border="0" cellpadding="0" cellspacing="0">
+						            			<tr>
+							            			<td class="js-drop-zone js-big-image" height="600" bgcolor="#DDD" align="center" style="color:#FFFFFF; font-size:12px;">
+							            				Drop image here
+							            			</td>
+						            			</tr>
+						            			<tr>
+							            			<td valign="top">
+								            			<table width="100%" border="0" cellspacing="0" cellpadding="0">
+									            			<tr>
+										            			<td class="js-small-image" width="33.3%" style="padding: 4px 2px 0 0;">
+											            			<table border="0" cellpadding="0" cellspacing="0" bgcolor="#DDD" height="280" width="100%">
+												            			<tr>
+												            				<td class="js-drop-zone" align="center" bgcolor="#DDD" height="100%" width="100%" style="color:#FFFFFF; font-size:12px;">Drop image here</td>
+												            			</tr>
+											            			</table>
+										            			</td>
+										            			<td class="js-small-image" width="33.3%" style="padding: 4px 2px 0 2px;">
+											            			<table border="0" cellpadding="0" cellspacing="0" bgcolor="#DDD" height="280" width="100%">
+												            			<tr>
+												            				<td class="js-drop-zone" align="center" bgcolor="#DDD" height="100%" width="100%" style="color:#FFFFFF; font-size:12px;">Drop image here</td>
+												            			</tr>
+											            			</table>
+										            			</td>
+										            			<td class="js-small-image" width="33.3%" style="padding: 4px 0 0 2px;">
+											            			<table border="0" cellpadding="0" cellspacing="0" bgcolor="#DDD" height="280" width="100%">
+												            			<tr>
+												            				<td class="js-drop-zone" align="center" bgcolor="#DDD" height="100%" width="100%" style="color:#FFFFFF; font-size:12px;">Drop image here</td>
+												            			</tr>
+											            			</table>
+										            			</td>
+									            			</tr>
+								            			</table>
+							            			</td>
+						            			</tr>
+					            			</table>
+				            			</td>
+			            			</tr>
+
+			            			<!--AGENT-->
+			            			<tr class="js-agent" height="350">
+				            			<td valign="top" style="padding:10px 20px 40px; font-size:16px; color: #333">
+					            			<table width="100%" border="0" cellpadding="0" cellspacing="0">
 					            			<tr>
-						            			<td class="js-drop-zone js-big-image" height="400" bgcolor="#DDD" align="center" style="color:#FFFFFF; font-size:12px;">
-						            				Drop image here
-						            			</td>
-					            			</tr>
-					            			<tr>
-						            			<td valign="top">
-							            			<table width="100%" border="0" cellspacing="0" cellpadding="0">
+						            			<td width="50%" valign="top" style="padding:10px">
+							            			<table width="100%" border="0" cellpadding="0" cellspacing="0">
 								            			<tr>
-									            			<td class="js-small-image" width="33.3%" style="padding: 4px 2px 0 0;">
-										            			<table border="0" cellpadding="0" cellspacing="0" bgcolor="#DDD" height="250" width="100%">
+								            				<td style="padding:10px 0; font-size:14px; color:#222"></td>
+								            				<a style="color:#002B5E; font-weight:bold; text-decoration:none;" class="js-agent-name" target="_blank"></a>
+								            			</tr>
+
+								            			<tr>
+									            			<td>
+										            			<table class="js-agent-layout" width="100%" border="0" cellpadding="0" cellspacing="0">
 											            			<tr>
-											            				<td class="js-drop-zone" align="center" bgcolor="#DDD" height="100%" width="100%" style="color:#FFFFFF; font-size:12px;">Drop image here</td>
-											            			</tr>
-										            			</table>
-									            			</td>
-									            			<td class="js-small-image" width="33.3%" style="padding: 4px 2px 0 2px;">
-										            			<table border="0" cellpadding="0" cellspacing="0" bgcolor="#DDD" height="250" width="100%">
-											            			<tr>
-											            				<td class="js-drop-zone" align="center" bgcolor="#DDD" height="100%" width="100%" style="color:#FFFFFF; font-size:12px;">Drop image here</td>
-											            			</tr>
-										            			</table>
-									            			</td>
-									            			<td class="js-small-image" width="33.3%" style="padding: 4px 0 0 2px;">
-										            			<table border="0" cellpadding="0" cellspacing="0" bgcolor="#DDD" height="250" width="100%">
-											            			<tr>
-											            				<td class="js-drop-zone" align="center" bgcolor="#DDD" height="100%" width="100%" style="color:#FFFFFF; font-size:12px;">Drop image here</td>
+												            			<td class="js-agent-photo" width="80" height="102" style="padding:0 10px 0 0" valign="top"></td>
+												            			<td class="js-agent-details" valign="top" align="left">
+														                    <table border="0" cellpadding="0" cellspacing="0">
+										                                		<tr><td style="padding-top:5px; padding-left:3px; font-size:15px; color:#333;" class="js-agent-email"></td></tr>
+										                                		<tr><td style="padding-top:2px; padding-left:3px; font-size:15px; color:#333;" class="js-agent-phoneM"></td></tr>
+										                                		<tr><td style="padding-top:2px; padding-left:3px; font-size:15px; color:#333;" class="js-agent-phoneO"></td></tr>
+										                                		<tr><td style="padding-top:2px; padding-left:3px; font-size:15px; color:#333;" class="js-agent-description"></td></tr>
+														                    </table>
+														                </td>
 											            			</tr>
 										            			</table>
 									            			</td>
 								            			</tr>
 							            			</table>
 						            			</td>
+						            			<td width="50%" valign="top" style="padding:10px">
+							            			<table class="js-text" width="100%" align="right" border="0" cellpadding="0" cellspacing="0">
+								            			<tr><td class="js-property-price" align="right" style="color:#002B5E; font-weight:bold; padding:0 0 10px"></td></tr>
+								            			<tr><td align="right" class="js-property-description" style="font-size:15px"></td></tr>
+							            			</table>
+						            			</td>
 					            			</tr>
+					            			</table>
 				            			</td>
-			            			</tr>
-
-			            			<!--AGENT-->
-			            			<tr class="js-agent" height="300">
-			            			<td valign="top" style="padding:10px 20px 40px; font-size:13px; color: #333">
-			            			<table width="100%" border="0" cellpadding="0" cellspacing="0">
-			            			<tr>
-			            			<td width="50%" valign="top">
-			            			<table width="100%" border="0" cellpadding="0" cellspacing="0">
-
-			            			<tr>
-			            			<td style="padding:10px 0; font-size:14px; color:#222"></td>
-			            				<a style="color:#333" class="js-agent-name" target="_blank"></a>
-			            			</tr>
-
-			            			<tr>
-			            			<td>
-			            			<table class="js-agent-layout" width="100%" border="0" cellpadding="0" cellspacing="0">
-				            			<tr>
-					            			<td class="js-agent-photo" width="80" height="102" valign="top"></td>
-					            			<td class="js-agent-details" valign="top" align="left" style="padding:0 10px">
-							                    <table border="0" cellpadding="0" cellspacing="0">
-			                                		<tr><td style="padding-top:5px; padding-left:3px; font-size:13px; color:#333;" class="js-agent-email"></td></tr>
-			                                		<tr><td style="padding-top:2px; padding-left:3px; font-size:13px; color:#333;" class="js-agent-phoneM"></td></tr>
-			                                		<tr><td style="padding-top:2px; padding-left:3px; font-size:13px; color:#333;" class="js-agent-phoneO"></td></tr>
-			                                		<tr><td style="padding-top:2px; padding-left:3px; font-size:13px; color:#333;" class="js-agent-description"></td></tr>
-							                    </table>
-							                </td>
-				            			</tr>
-			            			</table>
-			            			</td>
-			            			</tr>
-			            			</table>
-			            			</td>
-			            			<td width="50%" valign="top" style="padding:10px">
-				            			<table class="js-text" width="100%" align="right" border="0" cellpadding="0" cellspacing="0">
-					            			<tr><td class="js-property-price" align="right" style="color:#002B5E; font-weight:bold; padding:0 0 10px"></td></tr>
-					            			<tr><td align="right" class="js-property-description"></td></tr>
-				            			</table>
-			            			</td>
-			            			</tr>
-			            			</table>
-			            			</td>
 			            			</tr>
 
 					            				<!--FOOTER-->
 						            			<tr bgcolor="#002B5E" style="color:#FFFFFF;">
-						            				<td class="js-footer" valign="top" style="padding: 20px; font-size:13px; text-align:center" ></td>
+						            				<td class="js-footer" valign="top" style="padding: 20px; font-size:15px; text-align:center" ></td>
 						            			</tr>
 					            			</table>
 				            			</td>
@@ -484,6 +485,7 @@
             <div class="modal-footer js-brochure-footer">
                 <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
                 <button type="button" class="btn btn-blue disabled brochure-next-step js-next-step">Next Step</button>
+                <button type="button" class="btn btn-blue brochure-preview-print js-preview-print">Preview Print</button>
                 <button type="button" class="btn btn-blue btn-submit brochure-save-template js-save-template">Save as template</button>
             </div>
         </div>
