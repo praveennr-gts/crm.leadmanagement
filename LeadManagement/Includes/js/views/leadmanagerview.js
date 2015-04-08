@@ -40,29 +40,23 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
             this.$el.html(UIManager.getTemplate({ template: "leadmanager", data: data }));
             UIManager.formatView(this);
 
-            var onLeadStatusChange = function(status)
-            {
+            var onLeadStatusChange = function (status) {
                 // special handling                
-                if (status.split("_")[0] == "Unassigned")
-                {
+                if (status.split("_")[0] == "Unassigned") {
                     var arr = status.split("_");
                     $("#agents").find("input").select2("val", "unassigned");
                     $("#agents").find("input[type=hidden]").trigger("change");
 
-                    if (arr.length > 1)
-                    {                        
-                        try
-                        {
+                    if (arr.length > 1) {
+                        try {
                             var tag = arr[1];
-                            var id = api.getViewCache("tags").filter(function(d){return d.text.toUpperCase() == tag.toUpperCase();})[0].id;
+                            var id = api.getViewCache("tags").filter(function (d) { return d.text.toUpperCase() == tag.toUpperCase(); })[0].id;
                             $("#contactTags").select2("val", id).trigger("change");
-                        }catch(ex)
-                        {
+                        } catch (ex) {
                             console.log(ex);
                         }
                     }
-                }else
-                {
+                } else {
                     var title = $.trim($("#leadStatus").find(".title").text());
                     if (status !== title) {
                         window.location.hash = status;
@@ -79,12 +73,15 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
 
                         oTable.column(2).search(status).draw();
                     }
-                }                
+                }
             }
 
             var fullyLoaded = false;
 
             this.$("#myLeads").append('<div class="overlay js-overlay"><div class="wrapper"><i class="icon-spinner icon-spin"></i><span> Loading...</span></div></div>');
+            var paddingWithZeros = function (value) {
+                return ("1000000" + value).slice(-5);
+            };
             var oTable = this.$("#myLeads table").DataTable({
                 "autoWidth": false,
                 "language": {
@@ -93,7 +90,6 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
                 },
                 "initComplete": function (settings) {
                     fullyLoaded = true;
-
                     var status = window.location.hash.substr(1);
                     if (status) onLeadStatusChange(status);
                 },
@@ -101,7 +97,10 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
                 "dom": "<\"table-header\"l>t<\"table-footer\"ip>",
                 "ajax": function (data, callback) {
                     api.getLeads({}, function (result) {
-                        callback({ "data": result.Data.leads });
+                        var leads = $.each(result.Data.leads, function (ind, ele) {
+                            ele.LeadType = paddingWithZeros(ele.LeadType);
+                        });
+                        callback({ "data": leads });
                         $(".js-overlay").remove();
                     });
                 },
@@ -175,8 +174,8 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
                 }
             });
 
-            $("#leadStatus").on('click', 'li', function () {                                
-                var status = $(this).find("a").data("status");    
+            $("#leadStatus").on('click', 'li', function () {
+                var status = $(this).find("a").data("status");
                 onLeadStatusChange(status);
             });
 
@@ -188,15 +187,16 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
             $("#contactTags").on('change', function () {
                 var tagVal = $(this).select2("data").text;
 
-                if(typeof tagVal !== "undefined") {
+                if (typeof tagVal !== "undefined") {
                     oTable.column(1).search((tagVal) ? "," + tagVal + "," : "").draw();
                 }
             });
 
             $("#leadType").on('change', 'select', function () {
                 var typeVal = $(this).find("option:selected").val();
-                if (typeVal !== "") oTable.column(5).search(typeVal).draw(); //assume column 5 holds the data of lead type
+                if (typeVal !== "") oTable.column(5).search(paddingWithZeros(typeVal)).draw(); //assume column 5 holds the data of lead type
                 else oTable.column(5).search("").draw();
+                
             });
 
             $("#Reset").on('click', function () {
@@ -724,7 +724,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
             $("#myLeads .table-header").find(".uniform").uniform();
 
             api.getTags(function (data) {
-                $("#contactTags").select2({data: data});
+                $("#contactTags").select2({ data: data });
             });
         },
 
