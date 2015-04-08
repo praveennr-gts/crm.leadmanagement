@@ -47,7 +47,7 @@ define(["uimanager", "api", "config", "modals/chartwidget-manager", "backbone"],
 
                         $el.html(UIManager.getTemplate({ template: "dashboard", data: options }));
                         console.log($("#widgets"));
-                        initWidgets($("#widgets"));
+                        if (gtsAdmin) initWidgets($("#widgets"));
                         //getCriticalLeadsPieChart();
                         //getCriticalActivitiesPieChart();
                         //getOtherPieChart();
@@ -66,9 +66,8 @@ define(["uimanager", "api", "config", "modals/chartwidget-manager", "backbone"],
                             getActivityChart();
                         }
 
-
                         // google chart can't be drawn on hidden container, so we attach the event after the tab is shown
-                        $('a[data-toggle="tab"]').on('shown.bs.tab', function (e) {
+                        $('a.activity').on('shown.bs.tab', function (e) {
                             getActivityChart();
                         });
                     });
@@ -297,6 +296,7 @@ define(["uimanager", "api", "config", "modals/chartwidget-manager", "backbone"],
 
         },
         initWidgets: function (parentContainer) {
+            
             api.getWidgetsConfigurations({}, function (response) {
                 console.log(response);
                 if (response.Status) {
@@ -650,7 +650,7 @@ define(["uimanager", "api", "config", "modals/chartwidget-manager", "backbone"],
         },
 
         getUpcomingEvents: function () {
-            this.getEvents(1); //for past due
+            this.getEvents(1); //for upcoming events
         },
 
         getEvents: function (status) {
@@ -694,7 +694,12 @@ define(["uimanager", "api", "config", "modals/chartwidget-manager", "backbone"],
                     result.sort(function (a, b) {
                         var x = new Date(a.StartDate);
                         var y = new Date(b.StartDate);
-                        return (x >= y) ? 1 : -1;
+                        if(status==0) {
+                            return (x <= y) ? 1 : -1;  
+                        }else {
+                            return (x >= y) ? 1 : -1;  
+                        }
+                        
                     });
 
                     var eventsData = "";
