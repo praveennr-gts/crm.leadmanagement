@@ -164,6 +164,15 @@
                 <span>Contacts</span>
             </a>
         </li>
+        {{#enableServiceProvider}}
+        <li>
+            <span class="glow"></span>
+            <a data-ref="serviceprovidermanager">
+                <i class="icon-truck icon-2x"></i>
+                <span>Service Provider</span>
+            </a>
+        </li>      
+        {{/enableServiceProvider}}  
 		<li>
             <span class="glow"></span>
             <a data-ref="templatemanager">

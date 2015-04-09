@@ -305,6 +305,37 @@ define(['config'], function (config) {
         }
     };
 
+    api.getServiceCategories = function (formData, callback) {
+        // TODO: Irina Update
+        var params = $.extend({}, formData);
+        var refresh = (typeof params.forcerefresh === "undefined") ? false : params.forcerefresh;
+
+        if (api.getViewCache("contactGroups") && !refresh) {
+            callback(api.getViewCache("contactGroups"));
+        }
+        else {
+            apiRequest("/ajax/contacts.aspx", "ViewAllGroups", params, function (response) {
+                if (response.Status) {
+                    var result = response.Data.groups;
+                    api.setViewCache("contactGroups", result);
+                    callback(result);
+                }
+            });
+        }
+    };
+
+    api.getServiceProviders = function (formData, callback) {
+        // TODO: Irina Update
+        var params = $.extend({}, formData);
+
+        apiRequest("/ajax/contacts.aspx", "ViewAll", params, function (data) {
+            if (data.Status) {
+                apiDeserialize(data);
+                data.Data.contacts = data.Data.deSerializedObjectArr;
+                callback(data);
+            }
+        });
+    };    
     //--------------------------------END CONTACTS------------------------------------------------
 
     //--------------------------------DEALS-------------------------------------------------------

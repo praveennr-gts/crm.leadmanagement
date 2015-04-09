@@ -177,7 +177,7 @@
             e.preventDefault();
             var reportName = $(".report-name.active").text();
             var reportDate = $(".form_datetime[name=StartDate]").val() + " - " + $(".form_datetime[name=EndDate]").val();
-            var content = '<head><link href="http://crm-dev.gabriels.net/includes/css/application.css" type="text/css" rel="stylesheet" /><style>.thumb {width:78px;height:58px;} table {font-size:12px;}</style></head><body><div class="container"><div class="row"><div class="col-md-8 col-md-offset-2"><h3>' + reportName + '</h3><h5>' + reportDate + '</h5>' + $("#reportData").html() + '</div></div></div></body>';
+            var content = '<head><link href="http://crm-dev.gabriels.net/includes/css/application.css" type="text/css" rel="stylesheet" /><style>span.report-summary-label { float: left; color: rgb(130, 179, 70); font-size: 0.4em; font-weight: bold;} span.report-summary-data {float: right;font-weight: bold;color: rgb(102, 102, 102);} .thumb {width:78px;height:58px;} table {font-size:12px;}</style></head><body><div class="container"><div class="row"><div class="col-md-8 col-md-offset-2"><h3>' + reportName + '</h3><h5>' + reportDate + '</h5>' + $("#reportData").html() + '</div></div></div></body>';
             var myReport = window.open('', 'myReport');
 
             myReport.document.write(content);

@@ -1144,7 +1144,21 @@ $status-colors : (1: #E8EEF1, 2: #C6DBEF, 3: #9ECAE1, 4: #6BAED6, 5: #5198CB, 6:
 #reportData table {
     table-layout: fixed;
     td { word-wrap: break-word; }
-    } 
+    
+    span.report-summary-label {
+      float: left;
+      color: rgb(130, 179, 70);
+      font-size: 0.4em;
+      font-weight: bold;
+    }    
+
+    span.report-summary-data {
+      float: right;
+      font-weight: bold;
+      color: rgb(102, 102, 102);
+    }    
+} 
+
 
 /* Deals */
 #myDeals {
