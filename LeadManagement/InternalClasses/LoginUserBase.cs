@@ -618,13 +618,9 @@ namespace Gabriels.CRM.LeadManagement
             return FileController.GetFiles(IdFileType,this.IdAccount, this.IdAccountGroup, this.UserType == UserType.Agent ? IdUser: null);
         }
 
-        //public List<KeyValuePair<string, int>> GetReports()
-        //{
-        //   return ReportController.GetReports(this.IdAccount, this.IdAccountGroup);
-        //}
         public List<ReportConfig> GetReports()
         {
-            return ReportController.GetReports(this.IdAccount, this.IdAccountGroup);
+            return ReportController.GetReports(this.IdAccount, this.IdAccountGroup, UserType==UserType.Agent ? IdUser : null);
         }
 
         public ReportConfig GetReportConfigById(int IdReport)
