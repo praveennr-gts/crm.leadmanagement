@@ -320,9 +320,38 @@ namespace Gabriels.CRM.LeadManagement
             set { } 
         }
 
-       
-        
+        public string Channel {
+            get
+            {
+                string displaychannel = "";
 
+                if (!_EneListing.ContainsKey("CodeListingType"))
+                {
+                    displaychannel = "";
+                }
+                else
+                {
+                    switch (Convert.ToString(_EneListing["CodeListingType"]).ToLower())
+                    {
+                        case "a":
+                           displaychannel =  "Rental Apartments";
+                            break;
+                        case "c":
+                            displaychannel = "Sales Communities";
+                            break;
+                        case "s":
+                            displaychannel = "Sales";
+                            break;
+                        case "r":
+                             displaychannel = "Rentals";
+                            break;
+                    }
+                }
+                return displaychannel;
+            }
+
+           
+        }
         private string WebsiteUrl { get; set; }
 
         #endregion

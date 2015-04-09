@@ -1889,6 +1889,7 @@ namespace Gabriels.CRM.LeadManagement
                                                         Parameters.GetIntOrNull("IdDealStatus"),
                                                         Parameters.GetString("DisplayAddress"),
                                                         Parameters.GetString("PropertyThumbnail"),
+                                                        Parameters.GetString("Channel"),
                                                         Parameters.GetDouble("ListingPrice"),
                                                         Parameters.GetString("MLSID"),
                                                         Parameters.GetDouble("ContractPrice"),

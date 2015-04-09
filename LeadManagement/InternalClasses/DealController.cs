@@ -19,6 +19,7 @@ namespace Gabriels.CRM.LeadManagement
                             int? IdDealStatus,
                             string DisplayAddress,
                             string PropertyThumbnail,
+                            string Channel,
                             double ListingPrice,
                             string MLSId,
                             double ContractPrice,
@@ -37,6 +38,7 @@ namespace Gabriels.CRM.LeadManagement
                                                 {
                                                     new SqlParameter("@IdRecord", IdListing),
                                                     new SqlParameter("@PropertyThumbnail", PropertyThumbnail),
+                                                    new SqlParameter("@Channel", Channel),
                                                     new SqlParameter("@Title", DisplayAddress )
                                                 };
                 int rowsAffected = 0;

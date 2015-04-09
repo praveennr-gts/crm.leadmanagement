@@ -14,6 +14,7 @@
             });
         };
         var modalDefaults = {
+            Channel:"Sales",
             DisplayAddress: "",
             address: "",
             IdListing: "",
@@ -45,6 +46,7 @@
             });
         };
         var modalDefaults = {
+            Channel:"Sales",
             DisplayAddress: "",
             address: "",
             IdListing: "",
@@ -70,7 +72,7 @@
 
     function loadModal(leads, settings, modalDefaults, modalCallback) {
         var modal = UIManager.loadModal('modal-add-deal', { leads: leads, status: dealStatus }, modalDefaults, modalCallback);
-
+        modal.find(".uniform").uniform();
         if (!modal.loaded) {
             $('.form_datetime').datetimepicker('setStartDate', null);
 
@@ -86,7 +88,7 @@
                             else {
                                 var listingdata = "";
                                 $.each(listings, function (ind, listing) {
-                                    listingdata += ("<li class='listing' data-idlisting='" + listing.IdListing + "' data-mlsid='" + listing.IdMLS + "' data-listingprice='" + listing.PriceUnformatted + "'><a>" + listing.AddressDisplay + "</a></li>");
+                                    listingdata += ("<li class='listing' data-idlisting='" + listing.IdListing + "' data-channel='" + listing.Channel + "'  data-mlsid='" + listing.IdMLS + "' data-listingprice='" + listing.PriceUnformatted + "'><a>" + listing.AddressDisplay + "</a></li>");
                                 });
                                 if (listingdata.length > 0) {
                                     $(".add-listing").find("input").val("").end().hide();
@@ -103,12 +105,14 @@
                 $(".address").val($(this).text());
                 $(".search-listing").find(".form-group").empty().end().hide();
 
-
+                $("select[name=Channel]").removeAttr('disabled');
                 $("input[name=IdListing]").removeAttr('disabled');
                 $("input[name=DisplayAddress]").removeAttr('disabled');
                 $("input[name=ListingPrice]").removeAttr('disabled');
                 $("input[name=MLSId]").removeAttr('disabled');
 
+                $("select[name=Channel]").val($(this).data("channel"));
+                $.uniform.update();
                 $("input[name=IdListing]").val($(this).data("idlisting"));
                 $("input[name=DisplayAddress]").val($(this).text());
                 $("input[name=ListingPrice]").val($(this).data("listingprice"));
@@ -118,11 +122,14 @@
             modal.on("click", ".btn-new", function () {
                 $(".address").val("");
 
+                $("select[name=Channel]").removeAttr('disabled');
                 $("input[name=IdListing]").removeAttr('disabled');
                 $("input[name=DisplayAddress]").removeAttr('disabled');
                 $("input[name=ListingPrice]").removeAttr('disabled');
                 $("input[name=MLSId]").removeAttr('disabled');
 
+                $("select[name=Channel]").val("Sales");
+                $.uniform.update();
                 $("input[name=IdListing]").val("");
                 $("input[name=DisplayAddress]").val("");
                 $("input[name=ListingPrice]").val("");
@@ -149,7 +156,8 @@
         } else if (settings.source == "dealdetailview") {
 
             modal.find(".add-listing").show();
-
+            
+            $("select[name=Channel]").attr('disabled', 'disabled');
             $("input[name=IdListing]").attr('disabled', 'disabled');
             $("input[name=DisplayAddress]").attr('disabled', 'disabled');
             $("input[name=ListingPrice]").attr('disabled', 'disabled');

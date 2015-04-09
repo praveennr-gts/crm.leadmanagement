@@ -8,6 +8,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/showing-mana
 
              api.setViewCache("view", options["view"]);
              api.setViewCache("addressDisplay", null);
+             api.setViewCache("channel", null);
              api.setViewCache("sumDoc", 0);
              api.setViewCache("agentContactInfo", null);
              this.render(options);
@@ -96,7 +97,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/showing-mana
                      }
 
                      showingManager.render($("#dataListing"), $.extend({}, { Permissions: showingPermissions }, listingData));
-
+                    api.setViewCache("channel", listingResult.Channel);
                     api.setViewCache("addressDisplay", listingResult.AddressDisplay);
                     api.setViewCache("propertyThumbnail", listingResult.PropertyThumbnail);
                     api.setViewCache("listingPrice", listingResult.PriceUnformatted);
@@ -230,7 +231,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/showing-mana
          },
 
          addDeal: function () {
-             dealManager.addDeal({ DisplayAddress: api.getViewCache("addressDisplay"),
+             dealManager.addDeal({ Channel: api.getViewCache("channel"), DisplayAddress: api.getViewCache("addressDisplay"),
                  IdListing: api.getViewCache("idListing"),
                  PropertyThumbnail: api.getViewCache("propertyThumbnail"),
                  ListingPrice: api.getViewCache("listingPrice"),

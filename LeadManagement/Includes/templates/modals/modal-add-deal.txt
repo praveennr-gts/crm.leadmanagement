@@ -16,7 +16,7 @@
                                     <div class="form-group">
                                         <input type="text" name="address" class="address addrgroup validate[groupRequired[addrgroup]]" data-prompt-position="topLeft" />
                                         <input type="hidden" name="IdListing" />
-										<input type="hidden" name="PropertyThumbnail" />
+                                        <input type="hidden" name="PropertyThumbnail" />
                                     </div>
                                 </div>
                                 <div class="col-sm-4">
@@ -38,10 +38,19 @@
                     </div>
 
                     <div class="row add-listing">
-                        <div class="col-lg-12">
+                        <div class="col-lg-6">
                             <div class="form-group">
                                 <label>Address:</label>
                                 <input type="text" name="DisplayAddress" class="addrgroup validate[groupRequired[addrgroup]]" data-prompt-position="topLeft" />
+                            </div>
+                        </div>
+						<div class="col-lg-6">
+                            <div class="form-group">
+                                <label>Channel:</label>
+                                <select name="Channel" class="uniform">
+                                    <option value="Sales">Sales</option>
+									<option value="Rentals">Rentals</option>
+                                </select>
                             </div>
                        </div>
                        <div class="col-lg-6">
