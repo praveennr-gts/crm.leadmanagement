@@ -43,13 +43,16 @@ namespace Gabriels.CRM.LeadManagement
 
         ProcessActionResult GetLeads(int Mode = 1, string IdLeads = null, string IdAgent = null);
         ProcessActionResult GetContacts(int Mode = 1, string IdContacts = null, string IdAgent = null);
-        
+
+        List<ServiceProvider> GetServiceProviders(int? IdServiceProviderCategory = null);
         List<EventTemplateAssociation> GetEventTemplateAssociations();
         List<Dictionary<string, object>> GetContactsContext(string IdContacts, bool IncludeChildrenContactsOnly = false);
         Contact GetContact(int IdContact);
 
+        ServiceProvider GetServiceProvider(int IdServiceProvider);
         List<string> GetPredefinedTagValues();
         List<KeyValuePair<int, string>> GetContactGroups();
+        List<KeyValuePair<int, string>> GetServiceProviderCategories();
         List<DripMarketingWorkflow> GetDripMarketingWorkflows();
         List<ListingSearchCampaign> GetListingSearches();
         //Campaign GetCampaign(int ID);

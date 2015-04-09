@@ -305,37 +305,33 @@ define(['config'], function (config) {
         }
     };
 
-    api.getServiceCategories = function (formData, callback) {
-        // TODO: Irina Update
+    api.getServiceProviderCategories = function (formData, callback) {
         var params = $.extend({}, formData);
         var refresh = (typeof params.forcerefresh === "undefined") ? false : params.forcerefresh;
-
-        if (api.getViewCache("contactGroups") && !refresh) {
-            callback(api.getViewCache("contactGroups"));
+        if (api.getViewCache("serviceProviderCategories") && !refresh) {
+            callback(api.getViewCache("serviceProviderCategories"));
         }
         else {
-            apiRequest("/ajax/contacts.aspx", "ViewAllGroups", params, function (response) {
+            apiRequest("/ajax/serviceproviders.aspx", "ViewAllCategories", params, function (response) {
                 if (response.Status) {
-                    var result = response.Data.groups;
-                    api.setViewCache("contactGroups", result);
+                    var result = response.Data.serviceProviderCategories;
+                    api.setViewCache("serviceProviderCategories", result);
                     callback(result);
                 }
             });
         }
+
+    };
+    api.getServiceProvider = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/serviceproviders.aspx", "Detail", params, callback);
+    };
+    api.getServiceProviders = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/serviceproviders.aspx", "ViewAll", params, callback);
     };
 
-    api.getServiceProviders = function (formData, callback) {
-        // TODO: Irina Update
-        var params = $.extend({}, formData);
 
-        apiRequest("/ajax/contacts.aspx", "ViewAll", params, function (data) {
-            if (data.Status) {
-                apiDeserialize(data);
-                data.Data.contacts = data.Data.deSerializedObjectArr;
-                callback(data);
-            }
-        });
-    };    
     //--------------------------------END CONTACTS------------------------------------------------
 
     //--------------------------------DEALS-------------------------------------------------------
@@ -487,8 +483,8 @@ define(['config'], function (config) {
     //end pocketListings
 
     //PropertyWebsite
-    
-    api.getPropertyWebsite = function(formData, callback) {
+
+    api.getPropertyWebsite = function (formData, callback) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/listings.aspx", "GetPropertyWebsite", params, callback);
     };
@@ -496,7 +492,7 @@ define(['config'], function (config) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/listings.aspx", "CreatePropertyWebsite", params, callback);
     };
-  
+
     //------------------------------end LISTINGS details showings and instructions------------
 
     //---------------------------------CAMPAIGNS-------------------------------------------
@@ -567,7 +563,7 @@ define(['config'], function (config) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/templates.aspx", "AddEventTemplateAssociation", params, callback);
     };
-   
+
     api.getEmailTemplateGroups = function (formData, callback) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/templates.aspx", "GetEmailTemplateGroups", params, callback);
@@ -1181,7 +1177,7 @@ define(['config'], function (config) {
         }).success(function (result) {
             callback(result);
         }).error(function (err, ajaxOptions, thrownError) {
-            console.log(err);
+            console.log(thrownError);
             if (isMobile && err.status == 503) {
                 //unauthorized user - the authentication failed
                 api.loginUser(api.loadData("authData"), function (result) {

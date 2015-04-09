@@ -175,7 +175,8 @@
         CreatePropertyWebsite,
         UpdatePropertyWebsite,
         PreviewGeneratedTemplate,
-        GenerateTemplate
+        GenerateTemplate,
+        ViewAllCategories
     }
 
     

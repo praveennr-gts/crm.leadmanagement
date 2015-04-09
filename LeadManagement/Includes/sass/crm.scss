@@ -852,6 +852,15 @@ $backgroundcolor: #002c61;
         #contactGroups .btn-group, #moveGroup .btn-group { 
             display: inline-block;
         }
+
+		#serviceCategory {
+			width:272px;
+			> div {
+				width:210px;
+				display: inline-block;
+			}
+		}
+
         .dataTables_length { 
             float: right; margin-right: 0;
             label { height: 33px; line-height: 33px; margin-right: 0; }

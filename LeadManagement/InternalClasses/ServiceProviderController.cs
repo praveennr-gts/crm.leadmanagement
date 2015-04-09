@@ -1,0 +1,178 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Data;
+using System.Data.SqlClient;
+using System.Linq;
+using Gabriels.CRM.LeadCore.Exceptions;
+using Gabriels.CRM.LeadCore.Utilities;
+
+namespace Gabriels.CRM.LeadManagement
+{
+    public static class ServiceProviderController
+    {
+        #region Get ServiceProviders/ ServiceProvider Categories
+        public static ServiceProvider GetServiceProvider(int IdServiceProvider, string AuthenticationToken)
+        {
+            SqlParameter[] parameters = new SqlParameter[]
+                                            {
+                                               new SqlParameter("@IdServiceProvider", IdServiceProvider),
+                                               new SqlParameter("@AuthenticationToken", AuthenticationToken)
+                                            };
+            try
+            {
+                DataSet serviceProviders = DbHelperSQL.RunProcedure("usp_CRM_GetServiceProviderById", parameters, "providers");
+                if (serviceProviders != null)
+                {
+                    if (serviceProviders.Tables[0].Rows.Count > 0)
+                    {
+                        return new ServiceProvider(serviceProviders.Tables[0].Rows[0]);
+                    }
+                    
+                }
+
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(
+                    new CRMException(String.Format("CRM Retrieving service provider id {0} Error ", IdServiceProvider), ex));
+
+            }
+            return null;
+        }
+        public static List<ServiceProvider> GetServiceProviders(int IdAccount, int IdAccountGroup, int? IdServiceProviderCategory = null)
+        {
+
+            List<ServiceProvider> providers = new List<ServiceProvider>();
+            string signature = null;
+            SqlParameter[] parameters = new SqlParameter[]
+                                            {
+                                                new SqlParameter("@IdAccountGroup", IdAccountGroup),
+                                                new SqlParameter("@IdAccount", IdAccount),
+                                                new SqlParameter("@IdServiceProviderCategory", IdServiceProviderCategory)
+                                            };
+            try
+            {
+                DataSet serviceProviders = DbHelperSQL.RunProcedure("usp_CRM_GetServiceProvider", parameters, "providers");
+                if (serviceProviders != null)
+                {
+                    providers.AddRange(from DataRow record in serviceProviders.Tables[0].Rows select new ServiceProvider(record));
+                    return providers;
+                }
+
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(
+                    new CRMException(String.Format("CRM Retrieving service providers for {0}-{1} Error ",  IdAccount.ToString(), IdAccountGroup.ToString()), ex));
+
+            }
+            return providers;
+
+        }
+        public static List<KeyValuePair<int, string>> GetServiceProviderCategories(int IdAccount, int IdAccountGroup)
+        {
+            List<KeyValuePair<int, string>> categories = new List<KeyValuePair<int, string>>();
+            SqlParameter[] parameters = new SqlParameter[]
+                                            {
+                                                new SqlParameter("@IdAccountGroup", IdAccountGroup),
+                                                new SqlParameter("@IdAccount", IdAccount)
+                                            };
+            try
+            {
+                DataSet serviceCategories = DbHelperSQL.RunProcedure("usp_CRM_GetServiceProviderCategory", parameters, "serviceprovidercategories");
+                if (serviceCategories != null)
+                {
+                    categories.AddRange(from DataRow record in serviceCategories.Tables[0].Rows select new KeyValuePair<int, string>(Convert.ToInt32(record["IdServiceProviderCategory"]), Convert.ToString(record["Description"])));
+                    
+                }
+
+
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(
+                    new CRMException(String.Format("usp_CRM_GetServiceProviderCategory for {0}",IdAccount.ToString()), ex));
+
+            }
+            return categories;
+
+        }
+        #endregion
+
+        #region Add Contact / Add Review
+        public static KeyValuePair<int, string> AddServiceProvider()
+        {
+            
+            return new KeyValuePair<int, string>(-1, "Add ServiceProvider failed. Please retry.");
+        }
+
+        
+        #endregion
+
+        #region Get Contact
+        public static ServiceProvider GetContact(int IdServiceProvider)
+        {
+            
+            return null;
+        }
+        #endregion
+
+        #region Update ServiceProvider
+        public static bool UpdateServiceProvider(int IdContact, int IdContactGroup, string Name, string Email, string Phone, string ExtraInfo,
+            string Tag = null, string Active = null)
+        {
+            if (!String.IsNullOrEmpty(Tag))
+            {
+                string[] tags = Tag.Split(new char[] { ',' }, StringSplitOptions.RemoveEmptyEntries).Select(T => T.Trim()).ToArray();
+                Tag = String.Join(",", tags);
+            }
+            SqlParameter[] parameters = new SqlParameter[]
+                                            {
+                                                new SqlParameter("@IdContactGroup", IdContactGroup),
+                                                new SqlParameter("@IdContact", IdContact),
+                                                new SqlParameter("@Name", Name),
+                                                new SqlParameter("@Email", Email),
+                                                new SqlParameter("@Phone", Phone),
+                                                new SqlParameter("@ExtraInfo", ExtraInfo),
+                                                new SqlParameter("@Tag", Tag),
+                                                new SqlParameter("@ACTIVE", String.IsNullOrEmpty(Active) ? null : Convert.ToBoolean(Active) ? "Y" : "N")
+                                            };
+            try
+            {
+                int rowsAffected = 0;
+                DbHelperSQL.RunProcedure("usp_CRM_UpdateContact", parameters, out rowsAffected);
+                return (rowsAffected > 0);
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("UpdateContact IdContact {0}", IdContact), ex));
+            }
+            return false;
+        }
+        #endregion
+
+        #region Delete Contact / Contact Group
+        public static bool DeleteServiceProvider(int IdServiceProvider)
+        {
+            SqlParameter[] parameters = new SqlParameter[]
+                                            {
+                                                new SqlParameter("@IdServiceProvider", IdServiceProvider)
+                                            };
+            try
+            {
+                int rowsAffected = 0;
+                DbHelperSQL.RunProcedure("usp_CRM_DeleteServiceProvider", parameters, out rowsAffected);
+                return (rowsAffected > 0);
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("DeleteServiceProvider IdServiceProvider {0}", IdServiceProvider), ex));
+            }
+            return false;
+        }
+
+
+       #endregion
+
+    }
+}

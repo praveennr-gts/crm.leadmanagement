@@ -293,6 +293,9 @@ namespace Gabriels.CRM.LeadManagement
         {
             throw new NotImplementedException();
         }
+
+       
+
         public virtual List<MyPortfolioUser> GetPortfolioUsers()
         {
             throw new NotSupportedException();
@@ -372,7 +375,14 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region Methods
-       
+        public List<ServiceProvider> GetServiceProviders(int? IdServiceProviderCategory = null)
+        {
+            return ServiceProviderController.GetServiceProviders(IdAccount, IdAccountGroup, IdServiceProviderCategory);
+        }
+         public List<KeyValuePair<int, string>> GetServiceProviderCategories()
+         {
+             return ServiceProviderController.GetServiceProviderCategories(IdAccount, IdAccountGroup);
+         } 
 
         protected List<AgentInfo> GetDBAgents(string IdAgent = null, bool SetToken = false)
         {
@@ -776,6 +786,9 @@ namespace Gabriels.CRM.LeadManagement
             ListingSearchCampaign lSearch = CampaignController.GetListingSearchById(ID, Token);
             return lSearch;
         }
+
+        
+
         public List<DripMarketingWorkflow> GetDripMarketingWorkflows()
         {
             return CampaignController.GetDripMarketingWorkflows(IdAccount, IdAccountGroup);
@@ -794,6 +807,11 @@ namespace Gabriels.CRM.LeadManagement
         public Contact GetContact(int IdContact)
         {
             return ContactController.GetContact(IdContact, Token);
+        }
+
+        public ServiceProvider GetServiceProvider(int IdServiceProvider)
+        {
+            return ServiceProviderController.GetServiceProvider(IdServiceProvider, Token);
         }
 
         public List<string> GetPredefinedTagValues()

@@ -1554,6 +1554,10 @@
 #myContacts .table-header #contactGroups .btn-group, #myContacts .table-header #moveGroup .btn-group {
   display: inline-block;
 }
+
+#serviceCategory {width:272px;}
+#serviceCategory > div {width:210px;display: inline-block;}
+
 /* line 855, ../sass/crm.scss */
 #myContacts .table-header .dataTables_length {
   float: right;

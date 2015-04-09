@@ -1,16 +1,16 @@
 ﻿define(["mustache", "uimanager", "api"], function (Mustache, UIManager, api) {
-    var contactManager = {};
+    var serviceManager = {};
     var templatesLoaded = false;
 
 
-    contactManager.showAddServiceProviderEditor = function (modalOptions, callback) {
+    serviceManager.showAddServiceProviderEditor = function (modalOptions, callback) {
         loadExtraInfoTemplates();
 
         var modalCallback = function (formData, modalComplete) {
-            var newContact = $("#contactDetails");
-            var info = getContactInfo(newContact);
-            formData = $.extend(formData, { "extraInfo": JSON.stringify(info), "idparentcontact": modalOptions.idParentContact });
-            api.addContact(formData, function (result) {
+            var newServiceProvider = $("#contactDetails");
+            var info = getContactInfo(newServiceProvider);
+            formData = $.extend(formData, { "extraInfo": JSON.stringify(info) });
+            api.addServiceProvider(formData, function (result) {
                 modalComplete(result);
                 console.log(result);
                 if (callback) callback(formData, result);
@@ -21,17 +21,17 @@
 
     };
 
-    contactManager.showEditServiceProviderEditor = function (idContact, callback, options) {
+    serviceManager.showEditServiceProviderEditor = function (id, callback, options) {
 
         loadExtraInfoTemplates();
 
-        api.getContact({ idcontact: idContact }, function (response) {
+        api.getServiceProvider({ idServiceProvider: id }, function (response) {
             if (response.Status) {
-                var contact = response.Data.contact;
+                var serviceProvider = response.Data.serviceProvider;
                 var extraInfo = [];
                 try {
-                    if (contact.ExtraInfo)
-                        extraInfo = JSON.parse(contact.ExtraInfo);
+                    if (serviceProvider.ExtraInfo)
+                        extraInfo = JSON.parse(serviceProvider.ExtraInfo);
                 } catch (err) {
                     // potential ExtraInfo serialization bug
                     // ignore all Extrainfo.
@@ -41,37 +41,33 @@
                     var contactDetails = $("#contactDetails");
                     var info = getContactInfo(contactDetails);
                     if (formData.submittype == "delete") {
-                        api.deleteContact({ "idcontact": idContact }, function (result) {
+                        api.deleteServiceProvider({ "idServiceProvider": id }, function (result) {
                             modalComplete(result);
                             if (result.Status)
                                 if (callback) callback(formData, event);
                         });
 
                     } else {
-                        formData = $.extend(formData, { "idcontact": idContact, "extraInfo": JSON.stringify(info) });
-                        api.updateContact(formData, function (result) {
+                        formData = $.extend(formData, { "idserviceprovider": id, "extraInfo": JSON.stringify(info) });
+                        api.updateServiceProvider(formData, function (result) {
                             if (result.Status) {
                                 if (callback) callback(formData, result);
                             }
                             modalComplete(result);
-                        }); 
+                        });
                     }
-                    
+
 
                 };
 
                 var modalOptions = {
-                    title: "Edit Contact",
-                    "Name": contact.Name,
-                    "Tag": contact.Tag,
-                    "Email": contact.Email,
-                    "Phone": contact.Phone,
-                    "IdContactGroup": contact.IdContactGroup,
-                    "IdEmailPreference": contact.IdEmailPreference,
-                    "PredefinedTagValues": contact.PredefinedTagValues,
-                    "ChildContact": contact.IdParentContact != 0
-
+                    title: "Edit Service Provider",
+                    "Name": serviceProvider.Name,
+                    "Email": serviceProvider.Email,
+                    "Phone": serviceProvider.Phone,
+                    "IdServiceProviderCategory": serviceProvider.IdServiceProviderCategory
                 };
+
                 modalLoad(modalOptions, modalCallback, extraInfo);
             }
 
@@ -96,15 +92,13 @@
             "Name": "",
             "Email": "",
             "Phone": "",
-            "IdContactGroup": 0,
-            "title": "Add Contact",
-            "Tag": ""
+            "IdServiceProviderCategory": 0,
+            "title": "Add Service Provider"
         }, modalOptions);
-       
-        
-        api.getContactGroups({}, function (data) {
-            console.log(modalOptions.ChildContact);
-            var modal = UIManager.loadModal('modal-serviceprovider', { "contactgroup": data }, modalOptions, modalCallback, true);
+
+
+        api.getServiceProviderCategories({ forcerefresh: true }, function (data) {
+            var modal = UIManager.loadModal('modal-serviceprovider', { "serviceprovidercategory": data }, modalOptions, modalCallback, true);
             if (!modal.loaded) {
                 modal.on("click.addMode", ".btn-add", function () {
                     var form = $(this).closest(".form-group");
@@ -135,10 +129,8 @@
                     $(this).closest(".extra").remove();
                 });
             }
-            modalInit(modal, extraInfo);
 
-            if (modalOptions.IdEmailPreference == -1) modal.find(".unsubscribed").show();
-            else modal.find(".unsubscribed").hide();
+            modalInit(modal, extraInfo);
 
             modal.modal("show");
         });
@@ -159,7 +151,6 @@
                 var template = $("#tpl_" + ele.control).text();
                 var html = Mustache.render(template, ele);
                 modal.find(".btn-add[data-field='" + ele.control + "']").closest(".form-group").append(html).find(".uniform").uniform().end().find(".btn-delete").show();
-
             });
 
         }
@@ -219,5 +210,5 @@
         return info;
     };
 
-    return contactManager;
+    return serviceManager;
 });

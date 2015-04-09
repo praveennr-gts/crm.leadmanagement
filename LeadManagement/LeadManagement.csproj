@@ -84,6 +84,7 @@
     <Content Include="ajax\mobile.aspx" />
     <Content Include="ajax\notifications.aspx" />
     <Content Include="ajax\reports.aspx" />
+    <Content Include="ajax\serviceproviders.aspx" />
     <Content Include="ajax\stats.aspx" />
     <Content Include="ajax\subscribe.aspx" />
     <Content Include="ajax\templates.aspx" />
@@ -489,6 +490,7 @@
     <Content Include="Includes\js\modals\contact-manager.js" />
     <Content Include="Includes\js\modals\deal-manager.js" />
     <Content Include="Includes\js\modals\generate-brochure.js" />
+    <Content Include="Includes\js\modals\serviceprovider-manager.js" />
     <Content Include="Includes\js\modals\showing-manager.js" />
     <Content Include="Includes\js\modals\drip-email-new.js" />
     <Content Include="Includes\js\modals\filter-listings.js" />
@@ -518,6 +520,8 @@
     <Content Include="Includes\js\views\documentmanagerview.js" />
     <Content Include="Includes\js\views\listingdetailview.js" />
     <Content Include="Includes\js\views\reportmanagerview.js" />
+    <Content Include="Includes\js\views\serviceproviderdetailview.js" />
+    <Content Include="Includes\js\views\serviceprovidermanagerview.js" />
     <Content Include="Includes\js\views\templatedetailview.js" />
     <Content Include="Includes\js\views\customerdetailview.js" />
     <Content Include="Includes\js\views\customermanagerview.js" />
@@ -559,6 +563,7 @@
     <Content Include="Includes\templates\expiredlistingmanager.txt" />
     <Content Include="Includes\templates\misc\chartwidget.txt" />
     <Content Include="Includes\templates\misc\printshowings.txt" />
+    <Content Include="Includes\templates\misc\serviceprovider.txt" />
     <Content Include="Includes\templates\modals\modal-activity.txt" />
     <Content Include="Includes\templates\modals\modal-add-commission.txt" />
     <Content Include="Includes\templates\modals\modal-add-contact.txt" />
@@ -592,6 +597,7 @@
     <Content Include="Includes\templates\modals\modal-property-website.txt" />
     <Content Include="Includes\templates\modals\modal-reassign.txt" />
     <Content Include="Includes\templates\modals\modal-save-campaign.txt" />
+    <Content Include="Includes\templates\modals\modal-serviceprovider.txt" />
     <Content Include="Includes\templates\modals\modal-showing-instruct.txt" />
     <Content Include="Includes\templates\modals\modal-showing.txt" />
     <Content Include="Includes\templates\modals\modal-support.txt" />
@@ -634,6 +640,8 @@
     <Content Include="Includes\templates\misc\confirmselected.txt" />
     <Content Include="Includes\templates\contactmanager.txt" />
     <Content Include="Includes\templates\reportmanager.txt" />
+    <Content Include="Includes\templates\serviceproviderdetail.txt" />
+    <Content Include="Includes\templates\serviceprovidermanager.txt" />
     <Content Include="Includes\templates\signup.txt" />
     <Content Include="Includes\templates\templatedetail.txt" />
     <Content Include="Includes\templates\templatemanager.txt" />
@@ -678,6 +686,10 @@
     </Compile>
     <Compile Include="ajax\reports.aspx.cs">
       <DependentUpon>reports.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="ajax\serviceproviders.aspx.cs">
+      <DependentUpon>serviceproviders.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
     </Compile>
     <Compile Include="ajax\subscribe.aspx.cs">
@@ -739,6 +751,8 @@
     <Compile Include="InternalClasses\PropertyWebsite.cs" />
     <Compile Include="InternalClasses\ReportController.cs" />
     <Compile Include="InternalClasses\ReportData.cs" />
+    <Compile Include="InternalClasses\ServiceProvider.cs" />
+    <Compile Include="InternalClasses\ServiceProviderController.cs" />
     <Compile Include="InternalClasses\Team.cs" />
     <Compile Include="InternalClasses\UploadedProtectedFile.cs" />
     <Compile Include="InternalClasses\UploadedFile.cs" />

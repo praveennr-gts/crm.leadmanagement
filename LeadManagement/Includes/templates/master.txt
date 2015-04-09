@@ -169,7 +169,7 @@
             <span class="glow"></span>
             <a data-ref="serviceprovidermanager">
                 <i class="icon-truck icon-2x"></i>
-                <span>Service Provider</span>
+                <span>Service Providers</span>
             </a>
         </li>      
         {{/enableServiceProvider}}  

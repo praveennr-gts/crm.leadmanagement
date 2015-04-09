@@ -1,0 +1,65 @@
+﻿<!--User Info -->
+        <div class="box">
+            <div class="box-header">
+            <span class="title">Contact Details {{#EmailPreference}}<span class="tip" data-original-title="Unsubscribed"><i class="icon-warning-sign"></i></span>{{/EmailPreference}}</span>
+            </div>
+            <div class="box-content">
+                <div id="detailContact">
+                <table cellpadding="0" cellspacing="0" border="0" class="dataTable">
+                    <tbody>
+                        <tr>
+                            <td><div>Name</div></td>
+                            <td><div>{{#displayName}}{{Name}}{{/displayName}}</div></td>
+                        </tr>
+                        <tr>
+                            <td><div>Email</div></td>
+                            <td><div>{{Email}}</div>
+							{{#ExtraInfoEmails}}
+								<div>{{email}}</div>
+                            {{/ExtraInfoEmails}}
+							</td>
+                        </tr>
+                        <tr>
+                            <td><div>Phone</div></td>
+                            <td><div>{{Phone}}</div>
+                            {{#ExtraInfoPhones}}
+								<div>{{#ptDisplay}}{{phonetype}}{{/ptDisplay}}: {{phonenumber}}</div>
+                            {{/ExtraInfoPhones}}
+							</td>
+                        </tr>
+                        <tr>
+                            <td><div>Date Created</div></td>
+                            <td><div>{{DateCreated}}</div></td>
+                        </tr>
+                        <tr>
+                            <td><div>Status</div></td>
+                            <td><div>{{#Active}}Active{{/Active}}{{^Active}}Inactive{{/Active}}</div></td>
+                        </tr>
+                        <tr>
+                            <td><div>Category</div></td>
+                            <td><div>{{Category}}</div></td>
+                        </tr> 
+						<tr>
+                            <td><div>Address</div></td>
+                            <td>
+                            {{#ExtraInfoAddresses}}
+                                <div class="address">
+                                    {{#address1}}<p>{{address1}}</p>{{/address1}}
+                                    {{#address2}}<p>{{address2}}</p>{{/address2}}
+                                    <p>{{#city}}<span>{{city}},</span>{{/city}}{{#state}}<span>{{state}}</span>{{/state}}{{#zip}}{{zip}}{{/zip}}</p>
+                                    {{#country}}<p>{{country}}</p>{{/country}}
+                                </div>
+                            {{/ExtraInfoAddresses}}
+							</td>     
+                        </tr>
+						{{#ExtraInfoOther}}
+						<tr>
+                            <td><div>{{othername}}</div></td>
+                            <td><div>{{othervalue}}</div></td>
+                        </tr>
+						{{/ExtraInfoOther}}
+                    </tbody>
+                </table>
+            </div>
+            </div>
+    </div>

@@ -18,10 +18,10 @@
                         <div class="col-lg-6">
                             <div class="form-group">
                                 <label>Contact Group:</label>
-                                <select class="uniform" name="IdContactGroup">
-                                    {{#contactgroup}}
+                                <select class="uniform" name="IdServiceProviderCategory">
+                                    {{#serviceprovidercategory}}
                                     <option value={{Key}}>{{Value}}</option>
-                                    {{/contactgroup}}
+                                    {{/serviceprovidercategory}}
                                 </select>
                             </div>
                         </div>
@@ -79,16 +79,12 @@
                         </div>
                     </div>    
 					
-					<div class="row">
-						<div class="col-lg-12 unsubscribed">
-							<i class="icon-warning-sign"></i> The contact has unsubscribed from the email marketing service.
-						</div>
-					</div>         
+					        
                 </form>
             </div>
           
             <div class="modal-footer">
-                {{#ChildContact}}<button type="button" class="btn btn-red btn-submit" data-submittype="delete" style="float:left;" >Delete</button>{{/ChildContact}}
+                
                 <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
                 <button type="button" class="btn btn-blue btn-submit">Save changes</button>
             </div>

@@ -2,7 +2,7 @@
     <div class="row">
       <div class="area-top clearfix">
         <div class="pull-left header">
-          <h3 class="title"><i class="icon-book"></i>Customer Detail</h3>
+          <h3 class="title"><i class="icon-truck"></i>Service Provider Detail</h3>
         </div>
       </div>
     </div>
@@ -22,16 +22,13 @@
             </div>
       
             <div class="breadcrumb-button">
-                <a class="nav-link" data-ref="customer">
-                    <span class="breadcrumb-label"><i class="icon-user"></i> Customers</span>
-                </a>
+                <a class="nav-link" data-ref="serviceprovidermanager"><span class="breadcrumb-label"><i class="icon-truck"></i> Service Providers</span></a>
                 <span class="breadcrumb-arrow"><span></span></span>
-                
             </div>
 
             <div class="breadcrumb-button">
                 <span class="breadcrumb-label">
-                <i class="icon-book"></i> Customer Detail
+                <i class="icon-book"></i> Service Provider Details
                 </span>
                 <span class="breadcrumb-arrow"><span></span></span>
             </div>
@@ -42,145 +39,21 @@
 
 <div class="container">
     <div class="row">
-        <div id="toolBar" class="col-md-12 action-nav-normal action-nav-line">
+        <div id="toolBar" class="col-md-8 action-nav-normal action-nav-line">
             <div class="row action-nav-row">
-                <div class="col-sm-2 action-nav-button show-mobile">
-                    <a href="javascript:void(0);" id="btn_call" data-type='30'>
-                        <span>Call</span>
-                    </a>
-                    <span class="triangle-button green"><i class="icon-phone"></i></span>
-                </div>
-
-                <div class="col-sm-2 action-nav-button">
+                <div class="col-sm-4 action-nav-button">
                     <a href="javascript:void(0);" id="btn_edit">                      
                         <span>Edit Details</span>
                     </a>
                     <span class="triangle-button red"><i class="icon-pencil"></i></span>
                 </div>
-
-                <div class="col-sm-2 action-nav-button">
-                    <a href="javascript:void(0);" id="btn_info" data-type='40'>
-                        <span>Customer Info</span>
-                    </a>
-                    <span class="triangle-button blue"><i class="icon-user"></i></span>
-                </div>                                 
-
-                <div class="col-sm-2 action-nav-button">
-                    <a href="javascript:void(0);" class="activity" data-type='0'>
-                        <span>Log Activity</span>
-                    </a>
-                    <span class="triangle-button orange"><i class="icon-table"></i></span>
-                </div>          
                 
-                <div class="col-sm-2 action-nav-button ">
-                    <a href="javascript:void(0);" id="btn_drip">                      
-                        <span>Drip Email</span>
-                    </a>
-                    <span class="triangle-button gold"><i class="icon-envelope"></i></span>
-                </div>
-
-                <div class="col-sm-2 action-nav-button">
-                    <a href="javascript:void(0);" id="btn_managebilling" data-type='40'>
-                        <span>Manage Billing </span>
-                    </a>
-                    <span class="triangle-button green"><i class="icon-money"></i></span>
-                </div>
-
-                <div class="col-sm-2 action-nav-button">
-                    <div class="dropdown-toggle" data-toggle="dropdown">
-                        <a href="javascript:void(0);">
-                            <span>More</span>
-                        </a>
-                        <span class="triangle-button grey"><i class="icon-link"></i></span>
-                    </div>
-                    <div class="dropdown-menu"> 
-                        <div class="arrow"></div>
-                        <ul>
-                            <li class="show-browser"><a href="javascript:void(0);" class="activity" data-type='1'><i class="icon-hand-right"></i>Reassign</a></li>
-                            <li><a href="javascript:void(0);" class="activity" data-type='30'><i class="icon-plus-sign"></i>Add Note</a></li>
-                            <li><a href="javascript:void(0);" id="btn_delete" data-type='40'><i class="icon-remove-sign"></i>Delete Customer</a></li>                            
-                        </ul>
-                    </div>
-                </div>
+            </div>
         </div>
     </div>
 </div>
 
-<div class="row">
-    <div class="col-md-6" id="statusDocs">
-        <div class="box">
-            <div class="box-header">
-                <span class="title">Launch Status</span>
-                <ul class="statusSum">
-                    <li class="status-label">Current Status <span class="label label-green js-current-status"></span></li><li class="status-label">Total Days <span class="label label-green js-total-days"></span></li>
-                </ul>
-            </div>
-			<div class="box-content padded clearfix">
-                    <table class="color-legend_table js-color-table" state="preview">
-                        <tbody><tr>
-                            <td class="color-legend_left">
-                                <span id="countDown"></span> 
-                            </td>
-                            <td class="color-legend_right">
-                                <ul class="color-legend">
-                                    <li class="color-legend__header">
-                                        <span class="status">Status</span>
-                                        <span class="date">Date</span>
-                                    </li>
-                                    <li>
-                                        <span class="palette pal-1"></span>
-                                        <span class="color-legend__status js-status">Contract Received</span>
-                                        <span class="color-legend__date">Date</span>
-                                        <input type="text" class="form_datetime js-datetime" name="date"/>
-                                        <a class="js-remove-date remove-date"><i class="icon-remove"></i></a>
-                                    </li>
-                                    <li>
-                                        <span class="palette pal-4"></span>
-                                        <span class="color-legend__status js-status">Beta Site Delivered</span>
-                                        <span class="color-legend__date">Date</span>
-                                        <input type="text" class="form_datetime js-datetime" name="date"/>
-                                        <a class="js-remove-date remove-date"><i class="icon-remove"></i></a>
-                                    </li>
-                                    <li>
-                                        <span class="palette pal-5"></span>
-                                        <span class="color-legend__status js-status">Site Implementation Deliverables Received</span>
-                                        <span class="color-legend__date">Date</span>
-                                        <input type="text" class="form_datetime js-datetime" name="date"/>
-                                        <a class="js-remove-date remove-date"><i class="icon-remove"></i></a>
-                                    </li>
-                                    <li>
-                                        <span class="palette pal-8"></span>
-                                        <span class="color-legend__status js-status">Soft Launch Delivered</span>
-                                        <span class="color-legend__date">Date</span>
-                                        <input type="text" class="form_datetime js-datetime" name="date"/>
-                                        <a class="js-remove-date remove-date"><i class="icon-remove"></i></a>
-                                    </li>
-                                    <li>
-                                        <span class="palette pal-9"></span>
-                                        <span class="color-legend__status js-status">Site Launched</span>
-                                        <span class="color-legend__date">Date</span>
-                                        <input type="text" class="form_datetime js-datetime" name="date"/>
-                                        <a class="js-remove-date remove-date"><i class="icon-remove"></i></a>
-                                    </li>
-                                </ul>
-                                <div class="color-legend__footer">
-                                    <button type="button" class="btn btn-blue js-update-status">Save</button>
-                                    <button type="button" class="btn btn-default js-cancel-update">Cancel</button>
-                                </div>
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-        </div>
-    </div>
-
-    <div class="col-md-6" id="Docs"></div>
-</div>
-
-<div id="dataLead"></div><!--end container-->
-
-
+<div class="container" id="dataProvider"></div><!--end container-->
 
 {{=<% %>=}}
     <script type="text/mustache-template" id="tpl_phone">
@@ -232,5 +105,3 @@
     </div>
 </script>
 <%={{ }}=%>
-
-
