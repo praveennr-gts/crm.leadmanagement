@@ -207,19 +207,17 @@ namespace Gabriels.CRM.LeadManagement
 
             //IF PROVIDED EMAIL IS NOT MATCHING WITH THE ONE ON THE ENDECA RECORD FOUND BY A NAME
             if(string.IsNullOrEmpty( idRecord)) return new KeyValuePair<bool, string>(false, "Email does not match");
-
-            if (SaveAppUser(email, ActionParameters.GetString("firstname"), ActionParameters.GetString("lastname"), tempPwdEncrypted, idRecord, idAccount, idAccountGroup))
+            KeyValuePair<bool, string> appUserCreateStatus = SaveAppUser(email, ActionParameters.GetString("firstname"),
+                                                                         ActionParameters.GetString("lastname"),
+                                                                         tempPwdEncrypted, idRecord, idAccount,
+                                                                         idAccountGroup);
+            if (appUserCreateStatus.Key)
             {
                 SendUserConfirmationEmail(username, email, tempPwd);
-                return new KeyValuePair<bool, string>(true, "");
             }
-            
-            return new KeyValuePair<bool, string>(false, "Error");
+            return  appUserCreateStatus;
 
-
-            
-       
-    }
+        }
 
         public static DataRow UpdateAppUser(
             string Email = null, 
@@ -324,7 +322,7 @@ namespace Gabriels.CRM.LeadManagement
             }
             return false;
         }
-        private static bool SaveAppUser(string Email, string FirstName, string LastName, string PwdEnc, string IdRecord, int IdAccount, int IdAccountGroup)
+        private static KeyValuePair<bool, string> SaveAppUser(string Email, string FirstName, string LastName, string PwdEnc, string IdRecord, int IdAccount, int IdAccountGroup)
         {
 
             SqlParameter[] parameters = new SqlParameter[]
@@ -339,17 +337,21 @@ namespace Gabriels.CRM.LeadManagement
                                            };
             try
             {
+                //IdAppUser = -1 (failed) or newly created ID (success)
+                //ErrorMessage = Error details (failed) or empty (success)
 
-                int rowsAffected = 0;
-                DbHelperSQL.RunProcedure("usp_CRM_CreateAppUser", parameters, out rowsAffected);
+                DataSet ds = DbHelperSQL.RunProcedure("usp_CRM_CreateAppUser", parameters, "user");
+                DataRow record = ds.Tables[0].Rows[0];
+                return new KeyValuePair<bool, string>((Convert.ToInt32(record["IdAppUser"]) > -1),
+                                                      Convert.ToString(record["ErrorMessage"]));
 
-                return (rowsAffected > 0);
+
             }
             catch (Exception ex)
             {
 
                 ExceptionLogger.LogException(new CRMException(String.Format("DB Create AppUser "), ex));
-                return false;
+                return new KeyValuePair<bool, string>(false,"DB Error - please contact technical support");
 
             }
            
