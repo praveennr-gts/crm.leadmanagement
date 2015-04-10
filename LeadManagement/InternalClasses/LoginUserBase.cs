@@ -841,7 +841,53 @@ namespace Gabriels.CRM.LeadManagement
 
                 switch (Action)
                 {
+                    #region Case AddServiceProvider
+                    case PageAction.AddServiceProvider:
+                        string strerror = "";
+                        KeyValuePair<int, string> kvpStatus = ServiceProviderController.AddServiceProvider(Parameters.GetInt("IdServiceProviderCategory"),
+                                                              this.IdAccount,
+                                                              this.IdAccountGroup,
+                                                              Parameters.GetString("Name"),
+                                                              Parameters.GetString("Email"),
+                                                              Parameters.GetString("Phone"),
+                                                              Parameters.GetString("Company"),
+                                                              Parameters.GetString("ExtraInfo"),
+                                                              Parameters.GetString("Tag"));
+                        if(kvpStatus.Key > -1)
+                        {
+                            status = true;
+                            strerror = "";
 
+                        }else
+                        {
+                            status = false;
+                            strerror = kvpStatus.Value;
+                        }
+                        return new ProcessActionResult
+                                   {
+                                       Status = status,
+                                       Message = strerror
+                                   };
+
+                    #endregion
+                    #region Case UpdateServiceProvider
+                    case PageAction.UpdateServiceProvider:
+                        status = ServiceProviderController.UpdateServiceProvider(Parameters.GetInt("IdServiceProvider"),Parameters.GetInt("IdServiceProviderCategory"),
+                                                              Parameters.GetString("Name"),
+                                                              Parameters.GetString("Email"),
+                                                              Parameters.GetString("Phone"),
+                                                              Parameters.GetString("Company"),
+                                                              Parameters.GetString("ExtraInfo"),
+                                                              Parameters.GetString("Tag"));
+
+                        return new ProcessActionResult
+                                   {
+                                       Status = status,
+                                       Message = (status) ? "Success Updating Service Provider" : "Error Updating Service Provider",
+                                       Data = new { serviceProvider = (status) ? GetServiceProvider(Parameters.GetInt("IdServiceProvider")) : null }
+                                   };
+
+                    #endregion
                     #region Case AddPocketListing
 
                     case PageAction.AddPocketListing:

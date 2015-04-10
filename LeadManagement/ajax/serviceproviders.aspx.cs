@@ -19,7 +19,7 @@ namespace LeadManagement.Includes.ajax
             ProcessActionResult actionResult;
             switch (Action)
             {
-                #region ViewAll, ToCSV
+                #region ViewAll
                 case PageAction.ViewAll:
                 {
                     List<ServiceProvider> providers = curLoginUser.GetServiceProviders(ActionParameters.GetIntOrNull("IdServiceProviderCategory"));
@@ -59,35 +59,24 @@ namespace LeadManagement.Includes.ajax
                         returnValue = LeadManagementHelper.Serialize(actionResult);
                         break;
                 #endregion
-                #region AddContact,MoveContactGroup,UpdateContact,DeleteContact,DeleteContactGroup,AddContactGroup,ConvertContactToLead
-                case PageAction.AddContact:
-                    case PageAction.MoveContactGroup:
-                    case PageAction.UpdateContact:
-                    case PageAction.DeleteContact:
-                    case PageAction.DeleteContactGroup:
-                    case PageAction.AddContactGroup:
-                    case PageAction.ConvertContactToLead:
-                        {
-                            
-                            if((Action == PageAction.AddContactGroup || 
-                                Action == PageAction.DeleteContactGroup) &&
-                                curLoginUser.UserType == UserType.Agent)
-                            {
-                                //agents are not allowed to modify groups
-                                HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized action - cannot delete or edit group");
-                            }
+                #region AddServiceProvider,UpdateServiceProvider
+                case PageAction.AddServiceProvider:
+                    case PageAction.UpdateServiceProvider:
 
-                            if(ActionParameters.GetInt("idcontact") > 0)
+                    {
+                        int id = ActionParameters.GetInt("idserviceprovider");
+                            if(id > 0)
                             {
-                                Contact contact = curLoginUser.GetContact(ActionParameters.GetInt("idcontact"));
-                                if (contact==null)
+                                //TODO: should we do something here to prevent unauthorized view of details?
+                                //get users provider by id and see if it is actually his provider?
+                                ServiceProvider provider = curLoginUser.GetServiceProvider(id);
+                                if(provider==null)
                                 {
-                                    HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized contact");
+                                    HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized");
                                 }
                             }
                             actionResult = curLoginUser.ProcessAction(Action, ActionParameters);
                             returnValue = LeadManagementHelper.Serialize(actionResult);
-                           
                             break;
                         }
                 #endregion

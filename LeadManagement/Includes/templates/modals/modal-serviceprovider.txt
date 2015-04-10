@@ -17,7 +17,7 @@
                         </div>
                         <div class="col-lg-6">
                             <div class="form-group">
-                                <label>Contact Group:</label>
+                                <label>Category:</label>
                                 <select class="uniform" name="IdServiceProviderCategory">
                                     {{#serviceprovidercategory}}
                                     <option value={{Key}}>{{Value}}</option>
@@ -28,7 +28,15 @@
                     </div>
 
                     <div class="divider"><span></span></div>
-
+					<div class="row">
+                        <div class="col-lg-12">
+                            <div class="form-group">
+                                <label>Company:</label>
+                                <input type="text" placeholder="Company" name="Company" />
+                            </div>
+                        </div>
+                    </div>
+					<div class="divider"><span></span></div>
                     <div class="row">
                         <div class="col-lg-6">
                             <div class="form-group">

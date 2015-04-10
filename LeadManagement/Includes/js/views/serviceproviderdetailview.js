@@ -10,7 +10,6 @@
 
         render: function (options) {
             this.$el.html(UIManager.getTemplate({ template: "serviceproviderdetail", data: options }));
-
             this.loadServiceProviderData();
             UIManager.formatView(this);
 

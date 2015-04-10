@@ -99,13 +99,43 @@ namespace Gabriels.CRM.LeadManagement
         }
         #endregion
 
-        #region Add Contact / Add Review
-        public static KeyValuePair<int, string> AddServiceProvider()
+        #region Add Service Provider / Add Review
+        public static KeyValuePair<int, string> AddServiceProvider(int IdServiceProviderCategory,
+                                        int IdAccount,
+                                        int IdAccountGroup,
+                                        string Name,
+                                        string Email,
+                                        string Phone,
+                                        string Company,
+                                        string ExtraInfo,
+                                        string Tag = null
+                                       )
         {
-            
-            return new KeyValuePair<int, string>(-1, "Add ServiceProvider failed. Please retry.");
+            SqlParameter[] parameters = new SqlParameter[]
+                                            {
+                                                new SqlParameter("@IdServiceProviderCategory", IdServiceProviderCategory),
+                                                new SqlParameter("@IdAccount", IdAccount),
+                                                new SqlParameter("@IdAccountGroup", IdAccountGroup),
+                                                new SqlParameter("@Email", Email),
+                                                new SqlParameter("@Phone", Phone),
+                                                new SqlParameter("@Name", Name),
+                                                new SqlParameter("@Company", Company),
+                                                new SqlParameter("@ExtraInfo", String.IsNullOrEmpty(ExtraInfo)?"{}":ExtraInfo),
+                                                new SqlParameter("@Tag", Tag)
+                                            };
+ 
+	        try
+            {
+                DataSet ds = DbHelperSQL.RunProcedure("usp_CRM_CreateServiceProvider", parameters, "provider");
+                int idServiceProvider = Convert.ToInt32(ds.Tables[0].Rows[0]["IdServiceProvider"]);
+                return new KeyValuePair<int, string>(idServiceProvider, idServiceProvider > -1 ? "" : Convert.ToString(ds.Tables[0].Rows[0]["ErrorMessage"]));
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("AddServiceProvider IdAccount {0}", IdAccount), ex));
+            }
+            return new KeyValuePair<int, string>(-1, "Add Service Provider failed. Please retry.");
         }
-
         
         #endregion
 
@@ -118,8 +148,14 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region Update ServiceProvider
-        public static bool UpdateServiceProvider(int IdContact, int IdContactGroup, string Name, string Email, string Phone, string ExtraInfo,
-            string Tag = null, string Active = null)
+        public static bool UpdateServiceProvider(int IdServiceProvider, 
+                                        int IdServiceProviderCategory,
+                                        string Name,
+                                        string Email,
+                                        string Phone,
+                                        string Company,
+                                        string ExtraInfo,
+                                        string Tag = null)
         {
             if (!String.IsNullOrEmpty(Tag))
             {
@@ -128,24 +164,27 @@ namespace Gabriels.CRM.LeadManagement
             }
             SqlParameter[] parameters = new SqlParameter[]
                                             {
-                                                new SqlParameter("@IdContactGroup", IdContactGroup),
-                                                new SqlParameter("@IdContact", IdContact),
-                                                new SqlParameter("@Name", Name),
+                                                new SqlParameter("@IdServiceProvider", IdServiceProvider),
+                                                new SqlParameter("@IdServiceProviderCategory", IdServiceProviderCategory),
                                                 new SqlParameter("@Email", Email),
                                                 new SqlParameter("@Phone", Phone),
-                                                new SqlParameter("@ExtraInfo", ExtraInfo),
-                                                new SqlParameter("@Tag", Tag),
-                                                new SqlParameter("@ACTIVE", String.IsNullOrEmpty(Active) ? null : Convert.ToBoolean(Active) ? "Y" : "N")
+                                                new SqlParameter("@Name", Name),
+                                                new SqlParameter("@Company", Company),
+                                                new SqlParameter("@ExtraInfo", String.IsNullOrEmpty(ExtraInfo)?"{}":ExtraInfo),
+                                                new SqlParameter("@Tag", Tag)
                                             };
             try
             {
                 int rowsAffected = 0;
-                DbHelperSQL.RunProcedure("usp_CRM_UpdateContact", parameters, out rowsAffected);
+                //string temp =
+                //    String.Format("usp_CRM_UpdateServiceProvider " +
+                //                  String.Join(", ", parameters.Select(P => P.ParameterName + "=" + P.Value).ToArray()));
+                DbHelperSQL.RunProcedure("usp_CRM_UpdateServiceProvider", parameters, out rowsAffected);
                 return (rowsAffected > 0);
             }
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(new CRMException(String.Format("UpdateContact IdContact {0}", IdContact), ex));
+                ExceptionLogger.LogException(new CRMException(String.Format("UpdateServiceProvider IdContact {0}", IdServiceProvider), ex));
             }
             return false;
         }

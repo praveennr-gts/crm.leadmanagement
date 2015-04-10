@@ -40,14 +40,14 @@
                 var modalCallback = function (formData, modalComplete) {
                     var contactDetails = $("#contactDetails");
                     var info = getContactInfo(contactDetails);
-                    if (formData.submittype == "delete") {
-                        api.deleteServiceProvider({ "idServiceProvider": id }, function (result) {
-                            modalComplete(result);
-                            if (result.Status)
-                                if (callback) callback(formData, event);
-                        });
+                    //if (formData.submittype == "delete") {
+                    //    api.deleteServiceProvider({ "idServiceProvider": id }, function (result) {
+                    //        modalComplete(result);
+                    //        if (result.Status)
+                    //            if (callback) callback(formData, event);
+                    //    });
 
-                    } else {
+                    //} else {
                         formData = $.extend(formData, { "idserviceprovider": id, "extraInfo": JSON.stringify(info) });
                         api.updateServiceProvider(formData, function (result) {
                             if (result.Status) {
@@ -55,7 +55,7 @@
                             }
                             modalComplete(result);
                         });
-                    }
+                    //}
 
 
                 };
@@ -65,6 +65,7 @@
                     "Name": serviceProvider.Name,
                     "Email": serviceProvider.Email,
                     "Phone": serviceProvider.Phone,
+                    "Company":serviceProvider.Company,
                     "IdServiceProviderCategory": serviceProvider.IdServiceProviderCategory
                 };
 
@@ -93,6 +94,7 @@
             "Email": "",
             "Phone": "",
             "IdServiceProviderCategory": 0,
+            "Company": "",
             "title": "Add Service Provider"
         }, modalOptions);
 

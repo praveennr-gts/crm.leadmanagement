@@ -85,6 +85,7 @@
         AddContactGroup,
         AddContact,
         AddTemplate,
+        AddServiceProvider,
 
     
         MoveContactGroup,
@@ -176,7 +177,8 @@
         UpdatePropertyWebsite,
         PreviewGeneratedTemplate,
         GenerateTemplate,
-        ViewAllCategories
+        ViewAllCategories,
+        UpdateServiceProvider
     }
 
     
