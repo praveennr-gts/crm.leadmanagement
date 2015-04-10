@@ -338,6 +338,14 @@ define(['config'], function (config) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/serviceproviders.aspx", "AddServiceProvider", params, callback);
     };
+    api.getServiceProviderReviews = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/serviceproviders.aspx", "GetServiceProviderReviews", params, callback);
+    };
+    api.reviewServiceProvider = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/serviceproviders.aspx", "ReviewServiceProvider", params, callback);
+    };
 
     //--------------------------------END CONTACTS------------------------------------------------
 
