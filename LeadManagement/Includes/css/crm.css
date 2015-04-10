@@ -4323,3 +4323,13 @@ div[data-toggle=crm-buttons] .btn input[type=radio] {
   height: 0;
   visibility: hidden;
 }
+
+/*TODO test code to see rating*/
+.rating span {
+  font-size: 25px;
+  cursor: pointer;
+  float: right; 
+}
+.rating span:hover, .rating span:hover ~ span{
+  color: red; 
+}

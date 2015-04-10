@@ -753,6 +753,7 @@
     <Compile Include="InternalClasses\ReportData.cs" />
     <Compile Include="InternalClasses\ServiceProvider.cs" />
     <Compile Include="InternalClasses\ServiceProviderController.cs" />
+    <Compile Include="InternalClasses\ServiceProviderReview.cs" />
     <Compile Include="InternalClasses\Team.cs" />
     <Compile Include="InternalClasses\UploadedProtectedFile.cs" />
     <Compile Include="InternalClasses\UploadedFile.cs" />

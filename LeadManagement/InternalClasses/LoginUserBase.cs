@@ -379,7 +379,13 @@ namespace Gabriels.CRM.LeadManagement
         {
             return ServiceProviderController.GetServiceProviders(IdAccount, IdAccountGroup, IdServiceProviderCategory);
         }
-         public List<KeyValuePair<int, string>> GetServiceProviderCategories()
+
+        public List<ServiceProviderReview> GetServiceProviderReviews(int IdServiceProvider)
+        {
+            return ServiceProviderController.GetServiceProviderReviews(IdServiceProvider);
+        }
+
+        public List<KeyValuePair<int, string>> GetServiceProviderCategories()
          {
              return ServiceProviderController.GetServiceProviderCategories(IdAccount, IdAccountGroup);
          } 
@@ -868,6 +874,20 @@ namespace Gabriels.CRM.LeadManagement
                                        Status = status,
                                        Message = strerror
                                    };
+
+                    #endregion
+                    #region Case ReviewServiceProvider
+                    case PageAction.ReviewServiceProvider:
+                        status = ServiceProviderController.ReviewServiceProvider(
+                            Parameters.GetInt("IdServiceProvider"), 
+                            IdUser, 
+                            Parameters.GetInt("Rating"),
+                            Parameters.GetString("Comments"));
+                        return new ProcessActionResult
+                        {
+                            Status = status,
+                            Message = status?"":"Error Reviewing Service Provider"
+                        };
 
                     #endregion
                     #region Case UpdateServiceProvider

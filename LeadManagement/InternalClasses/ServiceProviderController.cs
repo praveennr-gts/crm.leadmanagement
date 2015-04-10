@@ -99,7 +99,7 @@ namespace Gabriels.CRM.LeadManagement
         }
         #endregion
 
-        #region Add Service Provider / Add Review
+        #region Add Service Provider 
         public static KeyValuePair<int, string> AddServiceProvider(int IdServiceProviderCategory,
                                         int IdAccount,
                                         int IdAccountGroup,
@@ -137,14 +137,6 @@ namespace Gabriels.CRM.LeadManagement
             return new KeyValuePair<int, string>(-1, "Add Service Provider failed. Please retry.");
         }
         
-        #endregion
-
-        #region Get Contact
-        public static ServiceProvider GetContact(int IdServiceProvider)
-        {
-            
-            return null;
-        }
         #endregion
 
         #region Update ServiceProvider
@@ -190,28 +182,58 @@ namespace Gabriels.CRM.LeadManagement
         }
         #endregion
 
-        #region Delete Contact / Contact Group
-        public static bool DeleteServiceProvider(int IdServiceProvider)
+        #region Review
+        public static bool ReviewServiceProvider(int IdServiceProvider, string IdAgent, int Rating, string Comments)
         {
+            SqlParameter[] parameters = new SqlParameter[]
+                                            {
+                                                new SqlParameter("@IdServiceProvider", IdServiceProvider),
+                                                new SqlParameter("@IdAgent", IdAgent),
+                                                new SqlParameter("@Rating", Rating),
+                                                new SqlParameter("@Comments", Comments)
+                                            };
+            try
+            {
+                int rowsAffected = 0;
+                //string temp =
+                //    String.Format("usp_CRM_AppendServiceProviderReview " +
+                //                  String.Join(", ", parameters.Select(P => String.Format("{0}='{1}'", P.ParameterName,P.Value)).ToArray()));
+                DbHelperSQL.RunProcedure("usp_CRM_AppendServiceProviderReview", parameters, out rowsAffected);
+                return (rowsAffected > 0);
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("ReviewServiceProvider IdContact {0}", IdServiceProvider), ex));
+            }
+            return false;
+        }
+        public static List<ServiceProviderReview> GetServiceProviderReviews(int IdServiceProvider)
+        {
+            List<ServiceProviderReview> providerReviews = new List<ServiceProviderReview>();
             SqlParameter[] parameters = new SqlParameter[]
                                             {
                                                 new SqlParameter("@IdServiceProvider", IdServiceProvider)
                                             };
             try
             {
-                int rowsAffected = 0;
-                DbHelperSQL.RunProcedure("usp_CRM_DeleteServiceProvider", parameters, out rowsAffected);
-                return (rowsAffected > 0);
+                DataSet reviews = DbHelperSQL.RunProcedure("usp_CRM_GetServiceProviderReview", parameters, "reviews");
+                if (reviews != null)
+                {
+                    providerReviews.AddRange(from DataRow record in reviews.Tables[0].Rows select new ServiceProviderReview(record));
+                    return providerReviews;
+                }
+
             }
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(new CRMException(String.Format("DeleteServiceProvider IdServiceProvider {0}", IdServiceProvider), ex));
+                ExceptionLogger.LogException(
+                    new CRMException(String.Format("CRM GetServiceProviderReviews {0} Error ", IdServiceProvider.ToString()), ex));
+
             }
-            return false;
+            return providerReviews;
         }
-
-
-       #endregion
+       
+        #endregion
 
     }
 }

@@ -39,6 +39,23 @@ namespace LeadManagement.Includes.ajax
                     break;
                 }
                 #endregion
+                #region ViewAllReviews
+                case PageAction.ViewAllReviews:
+                {
+                    List<ServiceProviderReview> reviews = curLoginUser.GetServiceProviderReviews(ActionParameters.GetInt("IdServiceProvider"));
+                    actionResult = new ProcessActionResult
+                    {
+                        Message = "",
+                        Status = true,
+                        Data = new
+                        {
+                            serviceProviderReviews = reviews
+                        }
+                    };
+                    returnValue = LeadManagementHelper.Serialize(actionResult);
+                    break;
+                }
+                #endregion
                 #region Detail
                 case PageAction.Detail:
                         {
@@ -59,10 +76,10 @@ namespace LeadManagement.Includes.ajax
                         returnValue = LeadManagementHelper.Serialize(actionResult);
                         break;
                 #endregion
-                #region AddServiceProvider,UpdateServiceProvider
+                #region AddServiceProvider,UpdateServiceProvider,ReviewServiceProvider:
                 case PageAction.AddServiceProvider:
-                    case PageAction.UpdateServiceProvider:
-
+                case PageAction.UpdateServiceProvider:
+                case PageAction.ReviewServiceProvider:
                     {
                         int id = ActionParameters.GetInt("idserviceprovider");
                             if(id > 0)
@@ -75,6 +92,10 @@ namespace LeadManagement.Includes.ajax
                                     HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized");
                                 }
                             }
+                        if(Action == PageAction.ReviewServiceProvider && curLoginUser.UserType == UserType.Broker)
+                        {
+                            HandleError((int)HttpStatusCode.InternalServerError, "Only agents can review?"); //TODO ask Brian
+                        }
                             actionResult = curLoginUser.ProcessAction(Action, ActionParameters);
                             returnValue = LeadManagementHelper.Serialize(actionResult);
                             break;

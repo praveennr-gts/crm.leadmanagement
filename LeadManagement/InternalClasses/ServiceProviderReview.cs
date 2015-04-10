@@ -1,0 +1,33 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Data;
+
+
+namespace Gabriels.CRM.LeadManagement
+{
+    public class ServiceProviderReview
+    {
+        #region Fields and Properties
+        public int IdServiceProviderReview { get; set; }
+        public int IdServiceProvider { get; set; }
+        public string IdAgent { get; set; }
+        public int Rating { get; set; }
+        public string Comments { get; set; }
+        public string DateCreated { get; set; }
+        #endregion
+        #region constructor
+        public ServiceProviderReview(DataRow Record)
+        {
+            IdServiceProviderReview = (Record.Table.Columns.Contains("IdServiceProviderReview")) ? Convert.ToInt32(Record["IdServiceProviderReview"]) : 0;
+            IdServiceProvider = (Record.Table.Columns.Contains("IdServiceProvider")) ? Convert.ToInt32(Record["IdServiceProvider"]) : 0;
+            IdAgent = (Record.Table.Columns.Contains("IdAgent")) ? Convert.ToString(Record["IdAgent"]) : "";
+            Rating = (Record.Table.Columns.Contains("Rating")) ? Convert.ToInt32(Record["Name"]) : 0;
+            Comments = (Record.Table.Columns.Contains("Comments")) ? Convert.ToString(Record["Comments"]) : "";
+            DateCreated = (Record.Table.Columns.Contains("DateCreated")) ? Convert.ToString(Record["DateCreated"]) : "";
+     
+        }
+
+        #endregion
+
+    }
+}

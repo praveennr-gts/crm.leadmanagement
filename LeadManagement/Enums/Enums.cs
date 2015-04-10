@@ -178,7 +178,9 @@
         PreviewGeneratedTemplate,
         GenerateTemplate,
         ViewAllCategories,
-        UpdateServiceProvider
+        UpdateServiceProvider,
+        ViewAllReviews,
+        ReviewServiceProvider
     }
 
     
