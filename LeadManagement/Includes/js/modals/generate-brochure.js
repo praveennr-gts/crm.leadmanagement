@@ -19,12 +19,16 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
     generateBrochure.StepTwo = { enableNext: false,
                                  visited: false }; //use this to load listing and agent data only once
 
+    generateBrochure.templateInformation =  { documenttype: "flyer",
+                                              agentlayout: [{ id: 0, name: "default", wordsnumber: 70}, { id:1, name: "custom",  wordsnumber: 60}], 
+                                              textlayout: [{ id: 0, name: "wide", wordsnumber: 120}, { id: 1, name: "narrow",  wordsnumber: 75}] } 
+    generateBrochure.templateInformation.temp = { agentlayout: 0, textlayout: 0 }
+
     generateBrochure.imgTemp = ''; //store current dragged image
     generateBrochure.templateContent = '';
     generateBrochure.ListingData = '';
     generateBrochure.AgentData = '';
-    generateBrochure.FlyerContent = { agentDetail: '',
-                                      propertyDetail: ''};
+    generateBrochure.FlyerContent = { agentDetail: '', propertyDetail: ''};
     generateBrochure.editTextButton = '<div class="js-button-edit placeholder"><span class="text" title="Edit Text"><i class="icon-pencil"></i></span></div>';
 
     //modal parameters
@@ -429,13 +433,20 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
             el.empty().append('O:' + agentData.AgentPhoneOffice);
         };
 
+        //TODO replace the harcoded values with the one from the objects
         el = main.find($(".js-agent-description"));
         if (agentData.AgentProfile != '' && el != undefined && agentData.AgentProfile != null){
-            el.empty().append('<div class="js-edit-text edit-text" data-type="agent-description">' + this.limitWords(agentData.AgentProfile.replace(/<\/?[^>]+(>|$)/g, ""), 70) + '</div>');
+            var data = agentData.AgentProfile.replace(/<\/?[^>]+(>|$)/g, "");
+            this.FlyerContent.agentDetail = data;
+            el.empty().append('<div class="js-edit-text edit-text" data-type="agentlayout">' + this.limitWords(data, 70) + '</div>');
         };
 
         $(".js-property-price:visible").html('Price: '+ listingData.Price);
-        $(".js-property-description:visible").html('<div class="js-edit-text edit-text" data-type="property-information">' + this.limitWords(listingData.CommentsLong.replace(/<\/?[^>]+(>|$)/g, ""), 120) + '</div>');
+
+        var data = listingData.CommentsLong.replace(/<\/?[^>]+(>|$)/g, "");
+        this.FlyerContent.propertyDetail = data;
+        $(".js-property-description:visible").html('<div class="js-edit-text edit-text" data-type="textlayout">' + this.limitWords(data, 120) + '</div>');
+
         $(".js-footer:visible").html(listingData.AdvertiserName);
     };
 
@@ -455,7 +466,7 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
                 me.FlyerContent.propertyDetail.replace(reg2, "\n") : 
                 this.ListingData.CommentsLong.replace(reg1, ""),
 
-            content = (el.attr("data-type") == "agent-description") ? agentDetail : propertyDetail;
+            content = (el.attr("data-type") == "agentlayout") ? agentDetail : propertyDetail;
 
         var html = '' +
             '<div class="js-edit-box edit-box">' + '<textarea class="js-editing-textarea">' + content + '</textarea>' +
@@ -479,21 +490,24 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
         });
 
         $('.js-done-editing').on('click', function(){
-            var wordNumber = (el.attr("data-type") == "agent-description") ? 70 : 100;
+            var type = el.attr("data-type");
+            var wordNumber = me.templateInformation[type][me.templateInformation.temp[type]].wordsnumber;
+
             //add br tags to the html 
             var content = $('.js-editing-textarea').val().replace(reg3, "<br/>");
-            (el.attr("data-type") == "agent-description") ? 
+            (type == "agentlayout") ? 
                 me.FlyerContent.agentDetail = content : 
                 me.FlyerContent.propertyDetail = content;
-            //TODO:rdumitrescu explanation for occurrences and the number 6
-            el.empty().html(me.limitWords(content, wordNumber - (me.occurrences(content, '<br/><br/>', false) * 6)) + me.editTextButton);
+            //TODO:rdumitrescu add description
+            el.empty().html(me.limitWords(content, wordNumber - (me.occurrences(content, '<br/>', false) * 6)) + me.editTextButton);
             $(".js-edit-box").remove();
         });
     };
 
     generateBrochure.occurrences =  function(string, subString, allowOverlapping){
         string += ""; subString += "";
-        if (subString.length <= 0) return string.length+1;
+
+        if (subString.length <= 0) return string.length + 1;
 
         var n = 0, pos = 0;
         var step = (allowOverlapping) ? (1) : (subString.length);
@@ -501,8 +515,21 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
         while(true){
             pos=string.indexOf(subString,pos);
             if (pos >= 0) { n++; pos += step; } else break;
-        }
+        };
+
         return(n);
+    };
+
+    //avoid text overlapping on layout change
+    generateBrochure.informer =  function(type, layout){
+        var me = this;
+
+        //add data e.g. current selected layouts to a temporary object
+        me.templateInformation.temp[type] = layout;
+        
+        //based on the layout change make sure the text doesn't go out of bounds
+        var content = (type == "agentlayout") ? me.FlyerContent.agentDetail : me.FlyerContent.propertyDetail; 
+        $('.js-edit-text[data-type='+type+']').html(me.limitWords(content, me.templateInformation[type][layout].wordsnumber - (me.occurrences(content, '<br/>', false) * 6)) + me.editTextButton);
     };
 
     generateBrochure.limitWords = function(textToLimit, wordLimit){
@@ -511,6 +538,7 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
         var text3 = text2.split(' ');
         var numberOfWords = text3.length;
         var i=0;
+
         if(numberOfWords > wordLimit){
             for(i=0; i< wordLimit; i++)
             finalText = finalText+" "+ text3[i]+" ";
@@ -609,19 +637,21 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
     };
 
     generateBrochure.changeTextLayout = function(layout, documentType){
+        //flyer
         if (documentType == 0){
             var text = $(".js-text");
+            var type = "textlayout"; 
 
             switch (layout){
                 case "0":
                     text.attr("width", "100%");
-                ;
+                    this.informer(type, layout);
                 break;
                 case "1": 
                     text.attr("width", "70%");
-                ;
+                    this.informer(type, layout);
                 break;
-            }
+            };
         } else {
             //newsletter 
             var image = $(".js-small-image:visible"),
@@ -639,17 +669,21 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
     };
 
     generateBrochure.changeAgentLayout = function(layout, documentType){
+        //flyer
         if (documentType == 0){
             var agent = $(".js-agent-layout");
+             var type = "agentlayout"; 
 
             switch (layout){
                 case "0":
                     agent.attr("width","100%");
+                    this.informer(type, layout);
                 break;
                 case "1": 
                     agent.attr("width","70%");
+                    this.informer(type, layout);
                 break;
-            }
+            };
         } else {
             var text = $(".js-agent-details:visible"),
                 photo = $(".js-agent-photo:visible");

@@ -20,6 +20,7 @@
                                 <label>Mode:</label>
 								<select class="uniform" name="RoutingMode">
                                     <option value="0">Round Robin</option>
+                                    <option value="1">Pool Round Robin</option>
                                 </select>
                             </div>
                         </div>

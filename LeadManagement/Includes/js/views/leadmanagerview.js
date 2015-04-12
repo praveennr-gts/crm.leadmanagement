@@ -475,7 +475,6 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
                         modal.find(".routing").droppable({ accept: ".source" }).sortable({ items: "> span" });
                         modal.find(".tagsinput, .tag").disableSelection();
 
-
                         $(document).on('click', ".add", function () {
                             $(".js-no-agents").remove();
                             $(this).removeClass("add").addClass("remove").find("i").removeClass("icon-circle-arrow-right").addClass("icon-remove-sign").end().parent(".tag").appendTo("#routingAgents");
