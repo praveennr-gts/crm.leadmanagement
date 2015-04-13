@@ -66,7 +66,7 @@
                     { "data": null, "width": "40px" },
                     { "data": "Name", "width": "160px" },
                     { "data": "ParentContactName", "width": "160px" },
-                    { "data": "IdContactGroup", "width": "130px" },
+                    { "data": "ContactGroupName", "width": "130px" },
                     { "data": "Email" },
                     { "data": "ContactType", "width": "170px" },
                     { "data": "DateCreated", "width": "120px" },
@@ -225,7 +225,7 @@
                         contactGroups.find(".icon-group").show();
                         contactGroups.find(".title").hide();
                     }
-                    oTable.column(3).search(status).draw();
+                    oTable.column(3).search(statusDisplay).draw();
                 }
             });
 
@@ -265,7 +265,7 @@
                 },
                 "columns": [
                     { "data": "Name" },
-                    { "data": "IdContactGroup", "width": "164px" }
+                    { "data": "ContactGroupName", "width": "164px" }
                 ],
                 "columnDefs": [
                     { "orderable": false, "targets": [1] },
@@ -308,7 +308,7 @@
                         contactGroups.find(".icon-group").show();
                         contactGroups.find(".title").hide();
                     }
-                    oTable.column(1).search(status).draw();
+                    oTable.column(1).search(statusDisplay).draw();
                 }
             });
 
