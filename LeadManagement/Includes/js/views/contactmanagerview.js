@@ -43,6 +43,9 @@
             this.initGroups();
 
             var contactProperties = [];
+            var paddingWithZeros = function (value) {
+                return ("1000000" + value).slice(-5);
+            };
             var oTable = this.$("#myContacts table").DataTable({
                 "autoWidth": false,
                 "language": {
@@ -58,7 +61,10 @@
                             tags.unshift(""); //one empty tag to make sure we have initial value
                             api.setViewCache("tags", tags);
                             populateTags();
-                            callback({ "data": result.Data.contacts });
+                            var contacts = $.each(result.Data.contacts, function (ind, ele) {
+                                ele.IdContactGroup = paddingWithZeros(ele.IdContactGroup);
+                            });
+                            callback({ "data": contacts });
                         }
                     });
                 },
@@ -66,7 +72,7 @@
                     { "data": null, "width": "40px" },
                     { "data": "Name", "width": "160px" },
                     { "data": "ParentContactName", "width": "160px" },
-                    { "data": "ContactGroupName", "width": "130px" },
+                    { "data": "IdContactGroup", "width": "130px" },
                     { "data": "Email" },
                     { "data": "ContactType", "width": "170px" },
                     { "data": "DateCreated", "width": "120px" },
@@ -225,7 +231,7 @@
                         contactGroups.find(".icon-group").show();
                         contactGroups.find(".title").hide();
                     }
-                    oTable.column(3).search(statusDisplay).draw();
+                    oTable.column(3).search(paddingWithZeros(status)).draw();
                 }
             });
 
@@ -246,7 +252,9 @@
             this.$el.html(UIManager.getTemplate({ template: "contactmanager", data: data }));
             this.initGroups();
             UIManager.formatView(this);
-
+            var paddingWithZeros = function (value) {
+                return ("1000000" + value).slice(-5);
+            };
             var oTable = this.$("#myContacts table").DataTable({
                 "autoWidth": false,
                 "lengthChange": false,
@@ -259,13 +267,16 @@
                 "ajax": function (data, callback) {
                     api.getContacts({}, function (result) {
                         if (result.Status) {
-                            callback({ "data": result.Data.contacts });
+                            var contacts = $.each(result.Data.contacts, function (ind, ele) {
+                                ele.IdContactGroup = paddingWithZeros(ele.IdContactGroup);
+                            });
+                            callback({ "data": contacts });
                         }
                     });
                 },
                 "columns": [
                     { "data": "Name" },
-                    { "data": "ContactGroupName", "width": "164px" }
+                    { "data": "IdContactGroup", "width": "164px" }
                 ],
                 "columnDefs": [
                     { "orderable": false, "targets": [1] },
@@ -308,7 +319,7 @@
                         contactGroups.find(".icon-group").show();
                         contactGroups.find(".title").hide();
                     }
-                    oTable.column(1).search(statusDisplay).draw();
+                    oTable.column(1).search(paddingWithZeros(status)).draw();
                 }
             });
 
