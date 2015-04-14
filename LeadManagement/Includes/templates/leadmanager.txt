@@ -46,12 +46,14 @@
                 </div>
                 
                 {{^isMobile}}
+				{{#showDownload}}
                 <div class="col-sm-3 action-nav-button">
                     <a href="javascript:void(0);" id="btnToCSV">                      
                         <span>Download</span>
                     </a>
                     <span class="triangle-button green"><i class="icon-download"></i></span>
                 </div>
+				{{/showDownload}}
 				{{#showAllPortfolioUsers}}
                 <div class="col-sm-3 action-nav-button">
                     <a href="javascript:void(0);" id="btnShowPortfolioUsers">                      

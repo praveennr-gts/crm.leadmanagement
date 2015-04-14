@@ -8,7 +8,8 @@
         'enableDripMarketing' : false,
         'enableSingleAccount' : false,
         'enablePropertyWebsite':false,
-        'allowGoogleSync':false
+        'allowGoogleSync':false,
+        'allowAgentAccessBrokerContacts':false
     };
     return config;
 });

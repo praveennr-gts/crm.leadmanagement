@@ -81,7 +81,8 @@ namespace Gabriels.CRM.LeadManagement
 
         public override Lead GetLead(int IdLead)
         {
-            Lead lead = LeadController.GetLead(IdLead, Token);
+            bool createSickOfficeEnvironment = Configuration.GetBool("allowAgentAccessBrokerContacts");
+            Lead lead = LeadController.GetLead(IdLead, this.Token, createSickOfficeEnvironment ? "Y":"N") ;
             if(lead!=null)
             {
                 AgentInfo agentInfo = LeadManagementHelper.AgentLookupById(this.Agents, lead.IdAgent);

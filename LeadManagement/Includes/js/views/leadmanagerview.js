@@ -36,7 +36,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
             var showLeadRouting = !config.enableGTS && api.getUserType() == "Broker";
             var showAllPortfolioUsers = !config.enableGTS && api.getUserType() == "Broker";
 
-            var data = $.extend({}, options, { showAllPortfolioUsers: showAllPortfolioUsers, showLeadRouting: showLeadRouting });
+            var data = $.extend({}, options, { showAllPortfolioUsers: showAllPortfolioUsers, showLeadRouting: showLeadRouting, showDownload: !config.allowAgentAccessBrokerContacts });
             this.$el.html(UIManager.getTemplate({ template: "leadmanager", data: data }));
             UIManager.formatView(this);
 
@@ -146,9 +146,9 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
             $("#myLeads .table-header").append('<div id="leadStatus" class="clearfix"><label>Status:</label></div>').addClass("clearfix");
             $("#leadStatus").append(this.loadSelect()).find(".title").hide();
 
-            if (options.UserDetail.UserType !== "Agent") {
+            if (options.UserDetail.UserType !== "Agent" || config.allowAgentAccessBrokerContacts==true) {
                 $("#myLeads .table-header").append('<div id="agents" class="clearfix"><label>Agent:</label><input type="hidden"/></div>');
-                this.loadAgentSelect();
+                this.loadAgentSelect(options.UserDetail.UserType);
             }
 
             $("#myLeads .table-header").append('<div id="Advanced"><button class="btn btn-sm btn-blue">Advanced</button></div><div id="Reset"><button class="btn btn-sm btn-blue">Reset</button></div>');
@@ -196,7 +196,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
                 var typeVal = $(this).find("option:selected").val();
                 if (typeVal !== "") oTable.column(5).search(paddingWithZeros(typeVal)).draw(); //assume column 5 holds the data of lead type
                 else oTable.column(5).search("").draw();
-                
+
             });
 
             $("#Reset").on('click', function () {
@@ -701,10 +701,10 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
             return r + '<li class="divider"></li><li><a data-status=""><i class="icon-check"></i>All</a></li></ul></div>';
         },
 
-        loadAgentSelect: function () {
-            api.getAgents(function (result) {
-                result.unshift({ "Key": "unassigned", "Value": "[unassigned]" });
+        loadAgentSelect: function (usertype) {
 
+            var callback = function (result) {
+                result.unshift({ "Key": "unassigned", "Value": "[unassigned]" });
                 var agents = $.extend(true, [], result);
                 agents.unshift({ "Key": "", "Value": "" });
 
@@ -715,7 +715,15 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
                 }
                 $("#myLeads .table-header").find("#agents > input").select2({ data: data });
 
-            });
+            };
+            if (usertype=="Agent" && config.allowAgentAccessBrokerContacts) {
+                api.getBrokerAgents(callback);
+            } else {
+                api.getAgents(callback);
+            }
+            
+
+
         },
 
         loadAdvancedSearch: function () {

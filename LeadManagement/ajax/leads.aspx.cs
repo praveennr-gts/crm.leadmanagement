@@ -35,7 +35,7 @@ namespace LeadManagement.Includes.ajax
                         if (mode > 0)
                         {
                             List<AgentInfo> myagents = curLoginUser.Agents;
-                            if (mode==2)
+                            if (mode == 2 || curLoginUser.Configuration.GetBool("allowAgentAccessBrokerContacts"))
                             {
                                 myagents = curLoginUser.BrokerAgents;
                             } 
@@ -91,10 +91,6 @@ namespace LeadManagement.Includes.ajax
                             //List<Lead> myleads = curLoginUser.GetLeads(0, ActionParameters.GetString("idleads"));
                             //var leads = myleads.Select(L => new {Name=L.Name,IdLead=L.IdLead}).ToArray();
                             ProcessActionResult contactsResult = curLoginUser.GetContacts();
-                            if(curLoginUser.UserType==UserType.Broker)
-                            {
-
-                            }
                             List<BaseContact> mycontacts = (List<BaseContact>)contactsResult.Data;
 
                             string strAllTags = String.Join(",", mycontacts.Select(O => O.Tag).ToArray());
@@ -226,20 +222,20 @@ namespace LeadManagement.Includes.ajax
                                     ActivityType activity =
                                       lookup.FirstOrDefault(A => A.Type == Convert.ToInt32(act.Type));
                                     //assume there will be valid activity 
-                                    
+                                    List<AgentInfo> myagents = curLoginUser.BrokerAgents;
+                                    AgentInfo agentInfo =
+                                    LeadManagementHelper.AgentLookupById(myagents, act.IdAgent);
                                     if(act.Type == 1 )
                                     {
-                                        List<AgentInfo> myagents = curLoginUser.BrokerAgents;
-                                        AgentInfo agentInfo =
-                                        LeadManagementHelper.AgentLookupById(myagents, act.IdAgent);
-
                                         act.AgentName = String.IsNullOrEmpty(agentInfo.AgentName) ? "[unassigned]" : agentInfo.AgentName;
                                         act.DisplayType = activity.Description + " to " + act.AgentName;
 
                                     }
                                     else
                                     {
-                                        act.DisplayType = activity.Description + ((act.ContactName != "") ? " - " + act.ContactName : "");
+                                        act.AgentName = String.IsNullOrEmpty(agentInfo.AgentName) ? "Admin" : agentInfo.AgentName;
+                                        act.DisplayType = String.Format("[{0}] {1} {2}", act.AgentName, activity.Description,(act.ContactName != "") ? " - " + act.ContactName : "" );
+                                        
                                     }
                                 }
                                 lead.Activities = activities.ToArray();

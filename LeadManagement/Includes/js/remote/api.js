@@ -52,25 +52,28 @@ define(['config'], function (config) {
                 }
             });
         };
-        var signature = api.getSessionDataSignature(idCacheType);
-        if (signature) {
-            apiRequest("/ajax/leads.aspx", "ValidateSignature", { "IdCacheType": idCacheType, Signature: signature }, function (result) {
-                if (result.Status) {
-                    var sessionData = api.loadSessionData(idCacheType);
-                    if (sessionData) {
-                        sessionData.Data.leads = sessionData.Data.deSerializedObjectArr;
-                        callback(sessionData);
+        if (config.allowAgentAccessBrokerContacts) {
+            fetchData();
+        } else {
+            var signature = api.getSessionDataSignature(idCacheType);
+            if (signature) {
+                apiRequest("/ajax/leads.aspx", "ValidateSignature", { "IdCacheType": idCacheType, Signature: signature }, function (result) {
+                    if (result.Status) {
+                        var sessionData = api.loadSessionData(idCacheType);
+                        if (sessionData) {
+                            sessionData.Data.leads = sessionData.Data.deSerializedObjectArr;
+                            callback(sessionData);
+                        } else {
+                            fetchData();
+                        }
                     } else {
                         fetchData();
                     }
-                } else {
-                    fetchData();
-                }
-            });
-        } else { //first time
-            fetchData();
+                });
+            } else { //first time
+                fetchData();
+            }
         }
-
     };
 
     api.getPortfolioUsers = function (formData, callback) {
@@ -284,24 +287,27 @@ define(['config'], function (config) {
                 }
             });
         };
-
-        var signature = api.getSessionDataSignature(idCacheType);
-        if (signature) {
-            apiRequest("/ajax/contacts.aspx", "ValidateSignature", { "IdCacheType": idCacheType, Signature: signature }, function (result) {
-                if (result.Status) {
-                    var sessionData = api.loadSessionData(idCacheType);
-                    if (sessionData) {
-                        sessionData.Data.contacts = sessionData.Data.deSerializedObjectArr;
-                        callback(sessionData);
+        if (config.allowAgentAccessBrokerContacts) {
+            fetchData();
+        } else {
+            var signature = api.getSessionDataSignature(idCacheType);
+            if (signature) {
+                apiRequest("/ajax/contacts.aspx", "ValidateSignature", { "IdCacheType": idCacheType, Signature: signature }, function(result) {
+                    if (result.Status) {
+                        var sessionData = api.loadSessionData(idCacheType);
+                        if (sessionData) {
+                            sessionData.Data.contacts = sessionData.Data.deSerializedObjectArr;
+                            callback(sessionData);
+                        } else {
+                            fetchData();
+                        }
                     } else {
                         fetchData();
                     }
-                } else {
-                    fetchData();
-                }
-            });
-        } else { //first time
-            fetchData();
+                });
+            } else { //first time
+                fetchData();
+            }
         }
     };
 
@@ -330,7 +336,7 @@ define(['config'], function (config) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/serviceproviders.aspx", "ViewAll", params, callback);
     };
-    api.updateServiceProvider = function(formData, callback) {
+    api.updateServiceProvider = function (formData, callback) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/serviceproviders.aspx", "UpdateServiceProvider", params, callback);
     };
@@ -864,6 +870,21 @@ define(['config'], function (config) {
             callback(cache.BrokerAgents);
         }
     };
+
+    api.getAgents = function (callback) {
+        //apiRequest("/ajax/user.aspx", "ViewAll", { }, callback);
+        if (!cache.Agents) {
+            apiRequest("/ajax/user.aspx", "ViewAll", {}, function (result) {
+                if (result.Status) {
+                    cache.Agents = result.Data.agents;
+                    callback(result.Data.agents);
+                }
+            });
+        } else {
+            callback(cache.Agents);
+        }
+    };
+    
     api.getUserToken = function () {
 
     };

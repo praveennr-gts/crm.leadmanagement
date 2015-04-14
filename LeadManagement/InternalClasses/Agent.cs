@@ -39,12 +39,12 @@ namespace Gabriels.CRM.LeadManagement
 
         public override ProcessActionResult GetLeads(int Mode = 1, string IdLeads = null, string IdAgent = null)
         {
-            return LeadController.GetLeads(this.IdUser, this.IdAccount, this.IdAccountGroup, Mode, IdLeads);
+            return LeadController.GetLeads(Configuration.GetBool("allowAgentAccessBrokerContacts") ? null:this.IdUser, this.IdAccount, this.IdAccountGroup, Mode, IdLeads);
         }
 
         public override ProcessActionResult GetContacts(int Mode = 1, string IdContacts = null, string IdAgent = null)
         {
-            return ContactController.GetContacts(this.IdUser, this.IdAccount, this.IdAccountGroup, Mode, IdContacts);
+            return ContactController.GetContacts(Configuration.GetBool("allowAgentAccessBrokerContacts") ? null : this.IdUser, this.IdAccount, this.IdAccountGroup, Mode, IdContacts);
         }
 
         public override List<MyPortfolioUser> GetPortfolioUsers()
@@ -79,11 +79,12 @@ namespace Gabriels.CRM.LeadManagement
 
         public override Lead GetLead(int IdLead)
         {
-            Lead lead = LeadController.GetLead(IdLead, this.Token );
+            bool allowAgentMindOtherPeopleBusiness = Configuration.GetBool("allowAgentAccessBrokerContacts");
+            Lead lead = LeadController.GetLead(IdLead, this.Token, allowAgentMindOtherPeopleBusiness ? "Y":"N") ;
 
             if(lead!=null)
             {
-                if(this.Configuration.GetBool("enableGTS"))
+                if (this.Configuration.GetBool("enableGTS") || allowAgentMindOtherPeopleBusiness)
                 {
                     AgentInfo agentInfo = LeadManagementHelper.AgentLookupById(this.BrokerAgents, lead.IdAgent);
                     lead.AgentName = String.IsNullOrEmpty(agentInfo.AgentName) ? "[unassigned]" : agentInfo.AgentName;

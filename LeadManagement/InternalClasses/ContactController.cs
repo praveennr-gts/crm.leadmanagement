@@ -203,12 +203,13 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region Get Contact
-            public static Contact GetContact(int IdContact, string AuthenticationToken)
+        public static Contact GetContact(int IdContact, string AuthenticationToken, string AllowAgentAccessBrokerContacts = "N")
             {
                 SqlParameter[] parameters = new SqlParameter[]
                                         {
                                             new SqlParameter("@IdContact", IdContact),
-                                            new SqlParameter( "@AuthenticationToken", AuthenticationToken)
+                                            new SqlParameter( "@AuthenticationToken", AuthenticationToken),
+                                            new SqlParameter( "@AllowAgentAccessBrokerContacts", AllowAgentAccessBrokerContacts)
                                         };
                 try
                 {

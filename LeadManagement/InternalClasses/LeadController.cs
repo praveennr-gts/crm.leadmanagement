@@ -386,7 +386,7 @@ namespace Gabriels.CRM.LeadManagement
 
         #endregion
        #region GetUserLead
-       public static Lead GetLead(int LeadId, string AuthenticationToken)
+       public static Lead GetLead(int LeadId, string AuthenticationToken, string AllowAccessBrokerContacts = "N")
        {
            //get the lead by idlead
            //set it and call get savedentries for searches and listings
@@ -394,7 +394,8 @@ namespace Gabriels.CRM.LeadManagement
            SqlParameter[] parameters = new SqlParameter[]
                                         {
                                             new SqlParameter("@IdLead", LeadId),
-                                            new SqlParameter("@AuthenticationToken", AuthenticationToken)
+                                            new SqlParameter("@AuthenticationToken", AuthenticationToken),
+                                            new SqlParameter("@AllowAgentAccessBrokerContacts", AllowAccessBrokerContacts)
                                         };
            try
            {
@@ -474,10 +475,11 @@ namespace Gabriels.CRM.LeadManagement
        }
        #endregion
 
-       public static bool UpdateLead(int IdLead, string Name, string Email, string Phone, string Comments, int LStatus, int LType)
+       public static bool UpdateLead(string AuthenticationToken, int IdLead, string Name, string Email, string Phone, string Comments, int LStatus, int LType)
        {
            SqlParameter[] parameters = new SqlParameter[]
                                         {
+                                            new SqlParameter("@AuthenticationToken", AuthenticationToken),
                                             new SqlParameter("@IdLead", IdLead),
                                             new SqlParameter("@Name", Name),
                                             new SqlParameter("@Email", Email),
@@ -494,7 +496,7 @@ namespace Gabriels.CRM.LeadManagement
            }
            catch (Exception ex)
            {
-               ExceptionLogger.LogException(new CRMException(String.Format("Update Lead {0}{1}{2}{3}", IdLead, Name, Email, Phone), ex));
+               ExceptionLogger.LogException(new CRMException(String.Format("Update Lead {0}{1}{2}{3} by {4}", IdLead, Name, Email, Phone, AuthenticationToken), ex));
            }
            return false;
        }
@@ -564,11 +566,13 @@ namespace Gabriels.CRM.LeadManagement
 
        }//TODO: end 
 
-       public static int CreateLead(int IdAccount, int IdAccountGroup, string Name, string Email, string Phone, string IdAgent, string Comments, int LStatus, int LType)
+       public static int CreateLead(string AuthenticationToken, int IdAccount, int IdAccountGroup, string Name, string Email, string Phone, string IdAgent, string Comments, int LStatus, int LType)
        {
            int idLead = -1;
            SqlParameter[] parameters = new SqlParameter[]
                                         {
+
+                                            new SqlParameter("@AuthenticationToken", AuthenticationToken),
                                             new SqlParameter("@IdAccount", IdAccount),
                                             new SqlParameter("@IdAccountGroup", IdAccountGroup),
                                             new SqlParameter("@Name", Name),
@@ -589,7 +593,7 @@ namespace Gabriels.CRM.LeadManagement
            }
            catch (Exception ex)
            {
-               ExceptionLogger.LogException(new CRMException(String.Format("Update Lead {0}{1}{2}{3}", IdAccount, Name, Email, Phone), ex));
+               ExceptionLogger.LogException(new CRMException(String.Format("Update Lead {0}{1}{2}{3} by {4}", IdAccount, Name, Email, Phone, AuthenticationToken), ex));
            }
            return idLead; 
        }

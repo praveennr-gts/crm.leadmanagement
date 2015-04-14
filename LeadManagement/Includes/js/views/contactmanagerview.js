@@ -29,7 +29,7 @@
         },
 
         renderBrowser: function (options) {
-            var data = $.extend({}, options, { showEditGroupButton: api.getUserType() == "Agent" ? false : true });
+            var data = $.extend({}, options, { showEditGroupButton: api.getUserType() == "Agent" ? false : true, showDownload: !config.allowAgentAccessBrokerContacts });
             this.$el.html(UIManager.getTemplate({ template: "contactmanager", data: data }));
             UIManager.formatView(this);
 
@@ -102,16 +102,16 @@
 
             $("#myContacts .dataTables_length").before('<div id="tableFilter" class="clearfix"><label>Search:</label><input type="text" /></div>');
             $("#myContacts .dataTables_length").before('<div id="contactGroups" class="clearfix"><label>Group:</label></div>' +
-               '<div id="moveGroup" class="clearfix"><label class="disabled">Move to:</label></div>');
+                '<div id="moveGroup" class="clearfix"><label class="disabled">Move to:</label></div>');
             $("#myContacts .dataTables_length").before('<div id="Advanced"><button class="btn btn-sm btn-blue">Advanced</button></div><div id="Reset"><button class="btn btn-sm btn-blue">Reset</button></div>');
             var advancedConrols = '';
-            if (options.UserDetail.UserType !== "Agent") {
+            if (options.UserDetail.UserType !== "Agent" || config.allowAgentAccessBrokerContacts == true) {
                 advancedConrols = '<div id="advancedSearch" class="clearfix">' +
                 '<div id="tableTagFilter" class="clearfix"><label>Tag:</label><input type="hidden" style="width:200px;" /></div>' +
                     '<div id="agents" class="clearfix"><label>Agent:</label><input type="hidden"/></div>' +
                         '<div id="tableLeadFilter" class="clearfix"><input type="checkbox"  /> <label> Lead Contact</label></div>' +
                             '</div>';
-                this.loadAgentSelect();
+                this.loadAgentSelect(options.UserDetail.UserType);
             } else {
                 advancedConrols = '<div id="advancedSearch" class="clearfix">' +
                 '<div id="tableTagFilter" class="clearfix"><label>Tag:</label><input type="hidden" style="width:200px;" /></div>' +
@@ -345,7 +345,7 @@
                             if (tagVal) {
                                 path += "&tag=" + tagVal;
                             }
-                            
+
                             console.log(path);
                             $("<iframe/>").attr({
                                 src: data.ServiceUrl + path,
@@ -390,22 +390,26 @@
                 data: data
             });
         },
-        loadAgentSelect: function () {
-            api.getAgents(function (result) {
-                result.push({ "Key": "unassigned", "Value": "[unassigned]" });
-
+        loadAgentSelect: function (usertype) {
+            var callback = function (result) {
+                result.unshift({ "Key": "unassigned", "Value": "[unassigned]" });
                 var agents = $.extend(true, [], result);
                 agents.unshift({ "Key": "", "Value": "" });
 
                 var data = [];
-
 
                 for (var i = 0; i < agents.length; i++) {
                     data.push({ id: agents[i].Key, text: agents[i].Value });
                 }
                 $("#advancedSearch").find("#agents > input").select2({ data: data });
 
-            });
+            };
+            if (usertype=="Agent" && config.allowAgentAccessBrokerContacts) {
+                api.getBrokerAgents(callback);
+            } else {
+                api.getAgents(callback);
+            }
+
         },
 
         navigateToDetail: function (e) {

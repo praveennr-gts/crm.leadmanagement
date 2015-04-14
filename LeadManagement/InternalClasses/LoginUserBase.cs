@@ -808,7 +808,7 @@ namespace Gabriels.CRM.LeadManagement
         }
         public Contact GetContact(int IdContact)
         {
-            return ContactController.GetContact(IdContact, Token);
+            return ContactController.GetContact(IdContact, Token, Configuration.GetBool("AllowAgentAccessBrokerContacts")?"Y":"N");
         }
 
         public ServiceProvider GetServiceProvider(int IdServiceProvider)
@@ -1265,7 +1265,7 @@ namespace Gabriels.CRM.LeadManagement
                         #region Case CreateLead - No IdUser is passed for Broker
 
                     case PageAction.CreateLead:
-                        int idLead = LeadController.CreateLead(IdAccount, IdAccountGroup, Parameters.GetString("name"),
+                        int idLead = LeadController.CreateLead(this.Token, IdAccount, IdAccountGroup, Parameters.GetString("name"),
                                                                Parameters.GetString("email"),
                                                                Parameters.GetString("phone"),
                                                                (UserType == UserType.Agent)
@@ -1328,7 +1328,7 @@ namespace Gabriels.CRM.LeadManagement
                         #region Case Update
 
                     case PageAction.Update:
-                        status = LeadController.UpdateLead(Parameters.GetInt("idlead"), Parameters.GetString("name"),
+                        status = LeadController.UpdateLead(this.Token, Parameters.GetInt("idlead"), Parameters.GetString("name"),
                                                            Parameters.GetString("email"), Parameters.GetString("phone"),
                                                            Parameters.GetString("comments"),
                                                            Parameters.GetInt("leadstatus"),
