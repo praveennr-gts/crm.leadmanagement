@@ -574,7 +574,7 @@ namespace Gabriels.CRM.LeadCore.Utilities
 
             if (!string.IsNullOrEmpty(Keyword))
             {
-                ERecSearchList erecSearchList = new ERecSearchList { { 0, new ERecSearch("SI_AddrSearch", Keyword) } };
+                ERecSearchList erecSearchList = new ERecSearchList { { 0, new ERecSearch("SI_Keyword", Keyword) } };
                 
                 eneQuery.NavERecSearches = erecSearchList;
             }
