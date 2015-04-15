@@ -308,9 +308,9 @@ namespace Gabriels.CRM.LeadManagement
                 if(_EneListing.ContainsKey("Photos") ){
                 
                    string[] temp =  Convert.ToString(_EneListing["Photos"]).Split('^');
-                        if(temp.Length >= 6)
+                   if (temp.Length >= _NumberOfPhotos)
                         {
-                            temp = temp.Take(6).ToArray();
+                            temp = temp.Take(_NumberOfPhotos).ToArray();
                         }
                     _photos.AddRange(temp.Select((T, J) => new KeyValuePair<int, string>(J + 1, T)));
                 }
@@ -373,14 +373,19 @@ namespace Gabriels.CRM.LeadManagement
         {
             return _EneListing.Count > 0;
         }
-        public Listing(Dictionary<string, string> EneListingRecord, string WebsiteUrl = "")
+
+        private int _NumberOfPhotos = 6;
+        public Listing(Dictionary<string, string> EneListingRecord, string WebsiteUrl = "", int NOfPhotos = 6)
         {
             this._EneListing = EneListingRecord;
             this._Source = EneListingRecord;
             this.WebsiteUrl  = WebsiteUrl;
+            _NumberOfPhotos = NOfPhotos;
         }
-        public Listing(string JsonListingInfo, string IdPocketListing, string Type)
+
+        public Listing(string JsonListingInfo, string IdPocketListing, string Type, int NOfPhotos = 6)
         {
+            _NumberOfPhotos = NOfPhotos;
             try
             {
                 Dictionary<string, string> data =

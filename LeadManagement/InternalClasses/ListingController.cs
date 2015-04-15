@@ -56,7 +56,7 @@ namespace Gabriels.CRM.LeadManagement
                                                                      "OpenHouse3Time"
 
                                                                  });
-            return new Listing(eneListing, Website.WebsiteUrl);
+            return new Listing(eneListing, Website.WebsiteUrl, int.MaxValue);
         }
         public static Listing GetListingByIdMLS(string IdMLS, Website Website, Pipeline PipelineInfo = Pipeline.ActiveListings)
         {
@@ -403,7 +403,7 @@ namespace Gabriels.CRM.LeadManagement
             IdListing = String.Join("-", idListingParts.ToArray());
 
             Dictionary<string, string> eneListing = EndecaUtility.GetRecord(Website.IdWebsite, IdListing, PipelineType:Pipeline.ExpiredListings);
-            return new Listing(eneListing, Website.WebsiteUrl);
+            return new Listing(eneListing, Website.WebsiteUrl, int.MaxValue);
         }
         public static List<Listing> GetExpiredListings(Website Website, string AddressDisplay)
         {
@@ -452,7 +452,7 @@ namespace Gabriels.CRM.LeadManagement
                 {
                     DataRow record = pListings.Tables[0].Rows[0];
                     Listing l = new Listing(Convert.ToString(record["ListingInfo"]),
-                                            Convert.ToString(record["IdPocketListing"]), "PocketListing");
+                                            Convert.ToString(record["IdPocketListing"]), "PocketListing", int.MaxValue);
                     return l;
                 }
 
