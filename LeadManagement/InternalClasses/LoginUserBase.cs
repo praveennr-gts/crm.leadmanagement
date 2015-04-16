@@ -47,10 +47,6 @@ namespace Gabriels.CRM.LeadManagement
             get { return _Agents ?? (_Agents = GetAgents()); }
         }
 
-        public List<Team> Teams
-        {
-            get { return _Teams ?? (_Teams = GetTeams()); }
-        }
         public List<AgentInfo> BrokerAgents
         {
             get { return _BrokerAgents ?? (_BrokerAgents = GetBrokerAgents()); }
@@ -135,6 +131,11 @@ namespace Gabriels.CRM.LeadManagement
         }
 
         private Dictionary<string, object> _renderContext = new Dictionary<string, object>();
+
+        public List<AgentInfo> GetTeamAgentsByTeamId(int IdTeam)
+        {
+            return TeamController.GetTeamAgentsByTeamId(IdTeam);
+        }
 
         public Dictionary<string, object> RenderContext
         {
@@ -260,17 +261,12 @@ namespace Gabriels.CRM.LeadManagement
 
         public virtual string Name { get; set; }
         public virtual UserType UserType { get; set; }
-
-
-
         public virtual string Phone { get; set; }
         public virtual string OfficePhone { get; set; }
-
         protected virtual List<AgentInfo> GetAgents()
         {
             throw new NotImplementedException();
         }
-        
         protected virtual List<AgentInfo> GetBrokerAgents()
         {
             throw new NotImplementedException();
@@ -279,8 +275,6 @@ namespace Gabriels.CRM.LeadManagement
         {
             throw new NotImplementedException();
         }
-
-       
         public virtual Lead GetLead(int IdLead)
         {
             throw new NotImplementedException();
@@ -293,9 +287,6 @@ namespace Gabriels.CRM.LeadManagement
         {
             throw new NotImplementedException();
         }
-
-       
-
         public virtual List<MyPortfolioUser> GetPortfolioUsers()
         {
             throw new NotSupportedException();
@@ -304,7 +295,6 @@ namespace Gabriels.CRM.LeadManagement
         {
             throw new NotImplementedException();
         }
-
         public virtual Notification GetLeadRoutingList()
         {
             throw new NotImplementedException();
@@ -315,33 +305,6 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region HelperMethods
-        private List<Team> GetTeams()
-        {
-            List<Team> teams = new List<Team>();
-            SqlParameter[] parameters = new SqlParameter[]
-                                            {
-                                                new SqlParameter("@IdAgent", UserType==UserType.Broker? null : IdUser),
-                                                new SqlParameter("@IdAccountGroup", IdAccountGroup),
-                                                new SqlParameter("@IdAccount", IdAccount)
-                                            };
-            try
-            {
-                DataSet teamList = DbHelperSQL.RunProcedure("usp_CRM_GetAgentTeams", parameters, "teams");
-                if (teamList != null)
-                {
-                    teams.AddRange(from DataRow record in teamList.Tables[0].Rows select new Team(record));
-                }
-
-            }
-            catch (Exception ex)
-            {
-                ExceptionLogger.LogException(
-                    new CRMException(String.Format("CRM GetTeams  {0} Error ", IdAccount), ex));
-
-            }
-            return teams;
-
-        }
         private Dictionary<string, object>  GetRenderContext()
         {
             Dictionary<string, object> renderContext = new Dictionary<string, object>();
@@ -375,21 +338,26 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region Methods
+        public List<Team> GetAgentTeams()
+        {
+            return TeamController.GetAgentTeams(IdAccountGroup, IdAccount, UserType == UserType.Agent ? IdUser : null);
+        }
+        public List<KeyValuePair<int, string>> GetLeadRoutingType()
+        {
+            return LeadController.GetLeadRoutingType(IdAccountGroup, IdAccount);
+        }
         public List<ServiceProvider> GetServiceProviders(int? IdServiceProviderCategory = null)
         {
             return ServiceProviderController.GetServiceProviders(IdAccount, IdAccountGroup, IdServiceProviderCategory);
         }
-
         public List<ServiceProviderReview> GetServiceProviderReviews(int IdServiceProvider)
         {
             return ServiceProviderController.GetServiceProviderReviews(IdServiceProvider);
         }
-
         public List<KeyValuePair<int, string>> GetServiceProviderCategories()
          {
              return ServiceProviderController.GetServiceProviderCategories(IdAccount, IdAccountGroup);
          } 
-
         protected List<AgentInfo> GetDBAgents(string IdAgent = null, bool SetToken = false)
         {
             //TODO: use the procedure not endeca..
@@ -423,8 +391,6 @@ namespace Gabriels.CRM.LeadManagement
             return agents;
 
         }
-
-
         protected List<AgentInfo> GetAgentsByBrokerEndecaId(string BrokerEndecaId)
         {
 
@@ -490,15 +456,12 @@ namespace Gabriels.CRM.LeadManagement
             return agents;
 
         }
-
-
         public Dictionary<string, List<KeyValuePair<string, string>>> GetSearchFilters()
         {
             Dictionary<string, List<KeyValuePair<string, string>>> filters =
                 EndecaUtility.GetWebsiteFilters(Website.IdWebsite, IdAccount, IdAccountGroup);
             return filters;
         }
-
         public List<KeyValuePair<string, string>> GetConfigurationServiceUrls()
         {
             List<KeyValuePair<string, string>> urls = new List<KeyValuePair<string, string>>();
@@ -526,7 +489,6 @@ namespace Gabriels.CRM.LeadManagement
 
             return urls;
         }
-
         public Instructions GetInstructions(string IdListing)
         {
             return ListingController.GetInstructions(IdListing);
@@ -535,18 +497,15 @@ namespace Gabriels.CRM.LeadManagement
         {
             return CampaignController.AddMassEmailCampaign(CampaignName, PreviewEmailHTML, PreviewEmailSubject, IdUser);
         }
-
         public List<WidgetConfig> GetWidgetsConfigurations()
         {
             return ReportController.GetWidgetsConfigurations(IdAccount, IdAccountGroup,
                                                              UserType == UserType.Broker ? null : IdUser);
         }
-
         public List<KeyValuePair<string, int>> GetWidgetData(ActionParams Parameters)
         {
             return ReportController.GetWidgetData(Parameters, IdAccount, IdAccountGroup, UserType == UserType.Broker?null:IdUser);
         }
-
         public List<KeyValuePair<string, int>> GetCustomerDocumentTypes()
         {
             List<KeyValuePair<string, int>> types = new List<KeyValuePair<string, int>>();
@@ -568,67 +527,59 @@ namespace Gabriels.CRM.LeadManagement
             }
             return types;
         }
-
         public PropertyWebsite GetPropertyWebsite(string IdListing)
         {
             return ListingController.GetPropertyWebsite(IdListing);
         }
-
         public int CreatePropertyWebsite(string IdListing)
         {
             return ListingController.CreatePropertyWebsite(IdListing);
         }
-
         public bool UpdatePropertyWebsite(int IdPropertyWebsite, int ProcessStatus, string ResponseLog = null, string WebsiteUrl = null, string UserName = null, string Password = null)
         {
             return ListingController.UpdatePropertyWebsite(IdPropertyWebsite, ProcessStatus, ResponseLog, WebsiteUrl, UserName, Password);
         }
 
+        public List<KeyValuePair<string, int>> GetDealStatus()
+        {
+           return  DealController.GetAllDealStatus(IdAccountGroup, IdAccount);
+        }
         public List<MassEmailCampaign> GetMassEmails()
         {
             return CampaignController.GetMassEmailCampaign(IdAccountGroup, IdAccount, this.UserType == UserType.Broker? null : this.IdUser);
         }
-
         public List<DripMarketingCampaign> GetDripMarketingCampaigns()
         {
             return CampaignController.GetDripMarketingCampaigns(IdAccountGroup, IdAccount, this.UserType == UserType.Broker? null : this.IdUser);
         }
-
         public List<CampaignStats> GetMassEmailUserStatusDetail(int IdCampaign)
         {
             return CampaignController.GetMassEmailUserStatusDetail(IdCampaign, Token);
         }
-
         public KeyValuePair<Int64, List<Listing>> GetOpenHouseListings()
         {
             return ListingController.GetOpenHouseListings(Website, IdAccount, IdAccountGroup);
         }
-
         public List<Contact> GetShowingAgents()
         {
             return ContactController.GetShowingAgents(IdAccount, IdAccountGroup);
         }
-
         public CustomerInfo GetCustomerInfo(int IdLead)
         {
             return LeadController.GetCustomerInfo(IdLead);
         }
-
         public List<Showing> GetShowings(string IdListing)
         {
             return ListingController.GetShowings(IdListing);
         }
-
         public List<UploadedFile> GetFiles(int IdFileType)
         {
             return FileController.GetFiles(IdFileType,this.IdAccount, this.IdAccountGroup, this.UserType == UserType.Agent ? IdUser: null);
         }
-
         public List<ReportConfig> GetReports()
         {
             return ReportController.GetReports(this.IdAccount, this.IdAccountGroup, UserType==UserType.Agent ? IdUser : null);
         }
-
         public ReportConfig GetReportConfigById(int IdReport)
         {
             return ReportController.GetReportConfigById(IdReport);
@@ -637,7 +588,6 @@ namespace Gabriels.CRM.LeadManagement
         {
             return FileController.GetProtectedFiles(this.Token , IdSource, IdFileType);
         }
-
         public List<CSVAgentInfo> GetFitleredAgents(string Filters)
         {
             return ListingController.GetFitleredAgents(Website, Filters);
@@ -650,12 +600,10 @@ namespace Gabriels.CRM.LeadManagement
         {
             return TemplateController.GetTemplates(this.IdAccount, this.IdAccountGroup, IdType, this.UserType == UserType.Agent? this.IdUser:null);
         }
-
         public List<KeyValuePair<string, int>> GetEmailTemplateGroups()
         {
             return TemplateController.GetEmailTemplateGroups(IdAccount, IdAccountGroup, this.UserType == UserType.Agent ? this.IdUser : null);
         }
-
         public Template GetTemplate(int ID)
         {
             return TemplateController.GetTemplate(ID, Token);
@@ -664,7 +612,6 @@ namespace Gabriels.CRM.LeadManagement
         {
             return ListingController.GetFilteredListings(this.Website, Parameters);
         }
-
         public List<Listing> GetExpiredListings(ActionParams Parameters)
         {
             string addressDisplay = Parameters.GetString("addressDisplay");
@@ -679,7 +626,6 @@ namespace Gabriels.CRM.LeadManagement
         {
            return ListingController.GetPocketListings(IdAccountGroup, IdAccount, UserType==UserType.Agent?IdUser:null);
         } 
-        
         public int ConvertPortfolioUserToLead(int IdUser)
         {
             return LeadController.ConvertPortfolioUserToLead(IdUser, Website, IdAccount, IdAccountGroup);
@@ -698,7 +644,6 @@ namespace Gabriels.CRM.LeadManagement
         {
             return LeadController.GetAgentActivitySummary(IdAccountGroup, IdAccount,(UserType==UserType.Broker)?null:IdUser, TimeUnit, IdTeam);
         }
-
         public List<KeyValuePair<string, int>> GetLeadStatusCount(string IdAgent = null)
         {
             string id = (IdAgent ?? ((UserType == UserType.Agent) ? IdUser : null));
@@ -732,7 +677,6 @@ namespace Gabriels.CRM.LeadManagement
         {
             return LeadController.GetCustomerStatusById(IdLead);
         }
-
         public List<Deal> GetDeals()
         {
             return DealController.GetDeals(IdAccount, IdAccountGroup, (this.UserType == UserType.Agent ? IdUser : null), this.Website);
@@ -741,8 +685,6 @@ namespace Gabriels.CRM.LeadManagement
         {
             return DealController.GetDeal(IdDeal, this.Website, Token);
         }
-
-
         public List<LatestLeadMessage> GetLatestLeadMessage(int RecordCount)
         {
             return LeadController.GetLatestLeadMessage(IdAccountGroup, Website, (UserType == UserType.Agent) ? -1 : IdAccount, RecordCount, (UserType == UserType.Agent) ? IdUser : null);
@@ -788,20 +730,14 @@ namespace Gabriels.CRM.LeadManagement
             ListingSearchCampaign lSearch = CampaignController.GetListingSearchById(ID, Token);
             return lSearch;
         }
-
-        
-
         public List<DripMarketingWorkflow> GetDripMarketingWorkflows()
         {
             return CampaignController.GetDripMarketingWorkflows(IdAccount, IdAccountGroup);
         }
-        
-
         public List<EventTemplateAssociation> GetEventTemplateAssociations()
         {
             return TemplateController.GetEventTemplateAssociations(IdAccount, IdAccountGroup);
         }
-
         public List<Dictionary<string, object>> GetContactsContext(string IdContacts, bool IncludeChildrenContactsOnly = false)
         {
             return ContactController.GetContactsContext(this.UserType, this.IdUser, this.IdAccount, this.IdAccountGroup, IdContacts, IncludeChildrenContactsOnly);
@@ -810,17 +746,14 @@ namespace Gabriels.CRM.LeadManagement
         {
             return ContactController.GetContact(IdContact, Token, Configuration.GetBool("AllowAgentAccessBrokerContacts")?"Y":"N");
         }
-
         public ServiceProvider GetServiceProvider(int IdServiceProvider)
         {
             return ServiceProviderController.GetServiceProvider(IdServiceProvider, Token);
         }
-
         public List<string> GetPredefinedTagValues()
         {
             return ContactController.GetPredefinedTagValues(this.IdAccount, this.IdAccountGroup);
         }
-
         public List<KeyValuePair<int, string>> GetContactGroups()
             {
                 return ContactController.GetContactGroups(this.UserType, this.IdUser, this.IdAccount, this.IdAccountGroup);
@@ -847,6 +780,51 @@ namespace Gabriels.CRM.LeadManagement
 
                 switch (Action)
                 {
+                    #region Case CreateTeam
+                    case PageAction.CreateTeam:
+                        //int IdAccountGroup, int IdAccount, string Name, string Description, string IdAgentList
+                        int idTeam = TeamController.CreateTeam(this.IdAccountGroup,
+                                                              this.IdAccount,
+                                                              Parameters.GetString("Name"),
+                                                              Parameters.GetString("Description"),
+                                                              Parameters.GetString("IdAgentList"));
+                        if (idTeam == -1)
+                        {
+                            return new ProcessActionResult
+                            {
+                                Data = null,
+                                Status = false
+                            };
+
+                        }
+                        else
+                        {
+                            return new ProcessActionResult
+                            {
+                                Data = new { idTeam = idTeam },
+                                Status = true
+                            };
+                        }
+                        
+
+                    #endregion  
+                    #region Case UpdateTeam
+                    case PageAction.UpdateTeam:
+                        status = TeamController.UpdateAgentTeam(Parameters.GetInt("IdTeam"), 
+                                                              Parameters.GetString("Name"),
+                                                              Parameters.GetString("Description"),
+                                                              Parameters.GetString("IdAgentList"),
+                                                              Parameters.GetString("Active"));
+                        return new ProcessActionResult
+                        {
+                            Data = null,
+                            Status = status,
+                            Message = status?"Error Updating Team":"Success Updating Team"
+                        };
+
+
+                    #endregion  
+
                     #region Case AddServiceProvider
                     case PageAction.AddServiceProvider:
                         string strerror = "";

@@ -17,6 +17,7 @@ namespace LeadManagement.Includes.ajax
             ProcessActionResult actionResult;
             switch (Action)
             {
+                #region Agents
                 case PageAction.GetAgentContactInfo:
                     {
                         actionResult = new ProcessActionResult { Status = true, Data = new { agentContactInfo = curLoginUser.RenderContext } };
@@ -37,14 +38,30 @@ namespace LeadManagement.Includes.ajax
                         returnValue = LeadManagementHelper.Serialize(actionResult);
                         break;
                     }
+                #endregion
+                #region Teams
+                case PageAction.GetTeamAgentsByTeamId:
+                    var idTeam = ActionParameters.GetInt("idTeam");
+                    List<AgentInfo> teamAgents = curLoginUser.GetTeamAgentsByTeamId(idTeam);
+                    actionResult = new ProcessActionResult { Status = true, Data = new { teamAgents = teamAgents.Select(A => A.AgentId).ToArray() } };
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+                        break;
                 case PageAction.GetTeams:
                     {
-                        List<Team> teams = curLoginUser.Teams;
-                        
+                        List<Team> teams = curLoginUser.GetAgentTeams();
                         actionResult = new ProcessActionResult { Status = true, Data = new { teams = teams.ToArray() } };
                         returnValue = LeadManagementHelper.Serialize(actionResult);
                         break;
                     }
+                case PageAction.CreateTeam:
+                case PageAction.UpdateTeam:
+                        returnValue = LeadManagementHelper.Serialize(curLoginUser.ProcessAction(Action, ActionParameters));
+                        break;
+                
+                 
+               
+                #endregion
+                #region User
                 case PageAction.Detail:
                     {
                         var currUserDetailDataObject =
@@ -88,7 +105,7 @@ namespace LeadManagement.Includes.ajax
                         returnValue = LeadManagementHelper.Serialize(actionResult);
                         break;
                     }
-
+                #endregion
                 #region GetUtilityServiceContext
                 case PageAction.GetUtilityServiceContext: 
                     {
@@ -109,7 +126,7 @@ namespace LeadManagement.Includes.ajax
                         break;
                     }
                 #endregion
-
+                #region Files
                 case PageAction.GetProtectedFiles:
                     {
                         List<UploadedProtectedFile> result = curLoginUser.GetProtectedFiles(ActionParameters.GetString("idsource"), ActionParameters.GetInt("IdFileType"));
@@ -138,6 +155,7 @@ namespace LeadManagement.Includes.ajax
                         returnValue = LeadManagementHelper.Serialize(result);
                         break;
                     }
+                #endregion
                 case PageAction.SendFeedback:
                     {
                         if (!String.IsNullOrEmpty(ActionParameters.GetString("comments")))

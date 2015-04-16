@@ -180,7 +180,13 @@
         ViewAllCategories,
         UpdateServiceProvider,
         ViewAllReviews,
-        ReviewServiceProvider
+        ReviewServiceProvider,
+        GetLeadRoutingList,
+        CreateTeam,
+        UpdateTeam,
+        GetTeamDetails,
+        GetTeamAgentsByTeamId,
+        GetDealStatus
     }
 
     

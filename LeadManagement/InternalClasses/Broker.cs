@@ -68,17 +68,9 @@ namespace Gabriels.CRM.LeadManagement
         public override LeadRouting GetLeadRouting()
         {
             LeadRouting lRouting = LeadController.GetLeadRouting(IdAccount, IdAccountGroup);
-            if (lRouting.RoutingAgentList.Count > 0)
-            {
-                foreach(string id in lRouting.RoutingAgentList)
-                {
-                    var a = Agents.FirstOrDefault(A => id == A.AgentId);
-                    if (a != null) lRouting.Agents.Add(a);
-                }
-            }
             return lRouting;
         }
-
+        
         public override Lead GetLead(int IdLead)
         {
             bool createSickOfficeEnvironment = Configuration.GetBool("allowAgentAccessBrokerContacts");
@@ -118,13 +110,11 @@ namespace Gabriels.CRM.LeadManagement
         public List<string> RoutingAgentList { get; set; }
         public bool Active { get; set; }
         public int RoutingMode { get; set; }
-        public List<AgentInfo> Agents { get; set; }
         public LeadRouting()
         {
             RoutingAgentList = new List<string>();
             Active = true;
             RoutingMode = 0;
-            Agents = new List<AgentInfo>();
         }
         public LeadRouting(DataRow Record)
         {
@@ -132,7 +122,7 @@ namespace Gabriels.CRM.LeadManagement
             RoutingAgentList = String.IsNullOrEmpty(list) ? new List<string>() : new List<string>(list.Split(','));
             Active = Convert.ToChar(Record["Active"]) != 'N';
             RoutingMode = Convert.ToInt32(Record["RoutingMode"]);
-            Agents = new List<AgentInfo>();
+            
         }
     }
 

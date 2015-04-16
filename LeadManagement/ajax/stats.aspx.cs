@@ -165,8 +165,16 @@ namespace LeadManagement.Includes.ajax
                         break;
                     }
                 #endregion
-                
-                    
+                #region GetDealStatus
+                case PageAction.GetDealStatus:
+                    {
+                        List<KeyValuePair<string, int>> dealStatus = curLoginUser.GetDealStatus();
+                        actionResult = new ProcessActionResult { Status = true, Data = new { dealStatus = dealStatus } };
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+                        break;
+                    }
+                #endregion
+
             }
             if (!Response.IsClientConnected) return;
             returnValue = returnValue.Trim();

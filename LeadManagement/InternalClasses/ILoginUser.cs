@@ -31,12 +31,10 @@ namespace Gabriels.CRM.LeadManagement
         bool Exists();
         Configuration Configuration { get; }
         bool GoogleSyncEnabled { get; set; }
-
+        List<AgentInfo> GetTeamAgentsByTeamId(int IdTeam);
         Dictionary<string, object> RenderContext { get; }
         List<AgentInfo> Agents { get; }
         List<AgentInfo> BrokerAgents { get; }
-        List<Team> Teams { get; }
-
         List<AgentInfo> GetRegisteredAgents();
         List<CSVAgentInfo> GetFitleredAgents(string Filters);
         List<MyPortfolioUser> GetPortfolioUsers();
@@ -93,9 +91,11 @@ namespace Gabriels.CRM.LeadManagement
         List<CalendarEvent> GetCalendarEvents();
 
         ProcessActionResult ProcessAction(PageAction Action, ActionParams Parameters);
-        
-        
+
+        List<Team> GetAgentTeams();
         LeadRouting GetLeadRouting();
+
+        List<KeyValuePair<int, string>> GetLeadRoutingType();
         Notification GetLeadRoutingList();
         Instructions GetInstructions(string IdListing);
         List<Showing> GetShowings(string IdListing);
@@ -124,6 +124,8 @@ namespace Gabriels.CRM.LeadManagement
 
         bool UpdatePropertyWebsite(int IdPropertyWebsite, int ProcessStatus, string ResponseLog = null,
                                    string WebsiteUrl = null, string Username = null, string Password = null);
+
+        List<KeyValuePair<string, int>> GetDealStatus();
     }
 
     

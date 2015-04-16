@@ -1,4 +1,4 @@
-define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart", "modals/calendar-manager", "modals/deal-manager", "modals/contact-manager", "backbone"], function (Mustache, UIManager, api, mobile, config, leadchart, calendarManager, dealManager, contactManager) {
+define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart", "modals/calendar-manager", "modals/deal-manager", "modals/contact-manager", "modals/upload-protected-manager", "backbone"], function (Mustache, UIManager, api, mobile, config, leadchart, calendarManager, dealManager, contactManager, protectedUpload) {
     return Backbone.View.extend({
         el: "#mainContentView",
 
@@ -31,6 +31,9 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
             }
             UIManager.formatView(this);
             this.loadLeadData();
+            $("body").on("refresh.protectedUpload", function () {
+                api.getViewCache("file").getFiles();
+            });
 
             //            $("body").on("click", ".arrow", function () {
             //                if ($(this).hasClass("arrow-down")) {
@@ -476,8 +479,15 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
                                     };
                                 };
                                 var leadhtml = UIManager.getTemplate({ path: "misc/", template: "lead", data: $.extend(result, { enableGTS: config.enableGTS, enableDripCampaign: config.enableDripCampaign }) });
-                                $("#dataLead").html(leadhtml).find(".tip").tooltip();
 
+
+
+                                $("#dataLead").html(leadhtml).find(".tip").tooltip();
+                                
+                                var file = new protectedUpload({ IdSource: api.getViewCache("idLead"), IdFileType: FileTypeEnum.LEAD, "displayFilesEle": $("#detailLead").find("#Docs") });
+                                api.setViewCache("file", file);
+                                api.getViewCache("file").getFiles();
+                                
                                 /* draw lead activity chart */
                                 var leadChart = new leadchart(result, "#leadChart");
                                 leadChart.drawChart();

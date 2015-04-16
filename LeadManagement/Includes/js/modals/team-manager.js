@@ -1,0 +1,236 @@
+﻿define(["mustache", "uimanager", "api"], function (Mustache, UIManager, api) {
+    var teamManager = {};
+    var initAgents = [];
+    var agents = [];
+    teamManager.showAddTeamEditor = function (callback) {
+
+        api.getAgents(function (response) {
+            agents = $.extend([], response);
+            if (agents.length > 100) {
+                initAgents = agents.slice(0, 100);
+            } else {
+                initAgents = agents;
+            }
+            //console.log(initAgents);
+            var modal = UIManager.loadModal(
+                "modal-team",
+                { initagents: initAgents },
+                { "Name": "", title:"Add Team"  },
+                function (formData, modalComplete) {
+                    //lets get idAgentList
+                    var idAgentList;
+                    idAgentList = $.map(modal.find(".agents .tag.agent"), function (ele) {
+                        return $(ele).data("id");
+                    });
+
+                    var params = $.extend(formData, { "IdAgentList": idAgentList.join(",") });
+                    console.log(params);
+
+                    api.createTeam(params, function (result) {
+                        if (result.Status) {
+                        modalComplete(result);
+                        callback();
+                        }
+
+                    });
+                }, true);
+
+            if (!modal.loaded)  //end event bindings
+            {
+                initModal(modal);
+                modal.find(".btn-submit").addClass("disabled");
+            }
+            modal.modal("show");
+        });
+
+    };
+
+    teamManager.showEditTeamEditor = function (idTeam, teamName, callback) {
+        api.getAgentsByIdTeam({ idTeam: idTeam }, function (result) {
+            console.log(result);
+            api.getAgents(function (response) {
+                agents = $.extend([], response);
+                if (agents.length > 100) {
+                    initAgents = agents.slice(0, 100);
+                } else {
+                    initAgents = agents;
+                }
+                
+                var modal = UIManager.loadModal(
+                    "modal-team",
+                    { initagents: initAgents },
+                    { "Name": teamName, title:"Edit Team" },
+                    function (formData, modalComplete) {
+                        var idAgentList;
+                        idAgentList = $.map(modal.find(".agents .tag.agent"), function (ele) {
+                            return $(ele).data("id");
+                        });
+
+                        var params = $.extend(formData, { "IdAgentList": idAgentList.join(","), "IdTeam":idTeam });
+                        console.log(params);
+                        api.updateTeam(params, function (result) {
+                            if (result.Status) {
+                                modalComplete(result);
+                                callback();
+                            }
+
+                        });
+                    }, true);
+
+                if (!modal.loaded)  //end event bindings
+                {
+                    initModal(modal);
+                }
+                var preselectContact = function (teamAgents) {
+                    // create & append contacts to contact list
+                    var rec = agents.filter(function (ele, ind) {
+                        for (var i = 0; i < teamAgents.length; i++) {
+                            if (ele.Key == teamAgents[i]) {
+                                return true;
+                            }
+                        }
+                        return false;
+                    });
+                    $(addMoreTags(rec)).find(".add").removeClass("add").addClass("remove").find("i").removeClass("icon-circle-arrow-right").addClass("icon-remove-sign").end().parent(".tag").appendTo("#agent .agents");
+
+                    // update array contacts
+                    agents = agents.filter(function (ele, ind) {
+                        for (var i = 0; i < teamAgents.length; i++) {
+                            if (ele.Key == teamAgents[i]) {
+                                return false;
+                            }
+                        }
+                        return true;
+                    });
+
+                    // update ui contact list
+                    modal.find("#idagents > .agent").each(function (ind) {
+                        for (var i = 0; i < initAgents.length; i++) {
+                            if ($(this).data("id") == teamAgents[i]) {
+                                $(this).remove();
+                            }
+                        }
+                    });
+                };
+
+                if (result.Status) {
+                    preselectContact(result.Data.teamAgents);
+                }
+
+                modal.modal("show");
+            });
+        });
+    }
+
+    function initModal(modal) {
+
+
+        //all the event handlers are only bound once
+        var txtFilter = modal.find("#filter");
+        txtFilter.keydown(function (e) {
+
+            if (e.keyCode == 13) {
+                e.preventDefault();
+                modal.find("#search").click();
+            }
+        });
+
+        modal.find("#search").click(function () {
+            if (txtFilter.val() == "") {
+                modal.find("#reset").trigger("click");
+            } else {
+
+                var filter = " " + $.trim(txtFilter.val().toLowerCase());
+                var filteredAgents = $.grep(agents, function (n, i) {
+                    n = " " + n.Value.toLowerCase();
+                    return n.indexOf(filter) > -1;
+                });
+
+                var result;
+                if (filteredAgents.length == 0) {
+                    result = "No agent found.";
+                } else {
+                    result = addMoreTags(filteredAgents);
+                }
+                modal.find(".source").scrollTop(0).empty().append(result);
+            }
+        });
+
+        modal.find("#reset").click(function () {
+            initAgents = agents.slice(0, 100);
+            txtFilter.val("");
+            modal.find(".source").scrollTop(0).empty().append(addMoreTags(initAgents));
+        });
+
+        modal.find(".source").on("scroll", function () {
+            var div = $(this);
+
+            if (div[0].scrollHeight - div[0].scrollTop == div[0].clientHeight && txtFilter.val() == "") {
+                var index = initAgents.length;
+                var sumIndex = agents.length;
+                var newAgents;
+
+                if ((sumIndex - index) > 0) {
+                    newAgents = agents.slice(index, index + 100);
+                    initAgents = initAgents.concat(newAgents);
+                } else return;
+
+                div.append(addMoreTags(newAgents));
+            }
+        });
+        //here 
+
+        modal.on("click", ".add", function () {
+            var ele = $(this);
+            var id = ele.parent(".tag").data("id");
+            var sAgents = $(".agents");
+
+            agents = $.grep(agents, function (ele, ind) {
+                return ele.Key !== id;
+            });
+
+            if (sAgents.length > 0 && sAgents.find(".tag").attr("class") !== ele.closest(".tag").attr("class"))
+                sAgents.find(".remove").trigger("click");
+            ele.removeClass("add").addClass("remove").find("i").removeClass("icon-circle-arrow-right").addClass("icon-remove-sign").end().parent(".tag").appendTo(sAgents);
+            modal.find(".btn-submit").removeClass("disabled");
+        });
+
+        modal.on("click", ".remove", function () {
+            var ele = $(this);
+            var id = ele.parent(".tag").data("id");
+            var name = $.trim(ele.parent(".tag").text());
+            var filter = " " + $.trim(txtFilter.val().toLowerCase());
+            var sAgents = $(".agents");
+            agents.push({ Key: id, Value: name });
+
+            name = " " + name.toLowerCase();
+            //If the deleted tag matches search keyword or the keyword is empty, the tag will be moved back to search result box and display, otherwise it will be removed directly.
+            if (txtFilter.val() == "" || name.indexOf(filter) > -1) {
+                if ($("#idagents").find(".agent").length == 0) { $("#idagents").empty(); }
+                ele.removeClass("remove").addClass("add").find("i").removeClass("icon-remove-sign").addClass("icon-circle-arrow-right").end().parent(".tag").appendTo(".source");
+            } else ele.parent(".tag").remove();
+
+            var idAgentList;
+            idAgentList = $.map(modal.find(".agents .tag.agent"), function (ele) {
+                return $(ele).data("id");
+            });
+
+            if (idAgentList.length == 0) {
+                modal.find(".btn-submit").addClass("disabled");
+            } else {
+                modal.find(".btn-submit").removeClass("disabled");
+            }
+            console.log(idAgentList);
+        });
+
+
+    }
+    function addMoreTags(agentsArr) {
+        var ele = "";
+        for (var i = 0; i < agentsArr.length; i++) {
+            ele += "<span data-id='" + agentsArr[i].Key + "' class='tag agent'><span>" + agentsArr[i].Value + "</span><a class='add' title='Adding tag'><i class='icon-circle-arrow-right'></i></a></span>";
+        }
+        return ele;
+    }
+    return teamManager;
+});

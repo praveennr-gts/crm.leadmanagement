@@ -497,6 +497,7 @@
     <Content Include="Includes\js\modals\drip-email-new.js" />
     <Content Include="Includes\js\modals\filter-listings.js" />
     <Content Include="Includes\js\modals\lead-chart.js" />
+    <Content Include="Includes\js\modals\team-manager.js" />
     <Content Include="Includes\js\modals\upload-manager.js" />
     <Content Include="Includes\js\modals\upload-protected-manager.js" />
     <Content Include="Includes\js\modals\work-flow.js" />
@@ -524,6 +525,7 @@
     <Content Include="Includes\js\views\reportmanagerview.js" />
     <Content Include="Includes\js\views\serviceproviderdetailview.js" />
     <Content Include="Includes\js\views\serviceprovidermanagerview.js" />
+    <Content Include="Includes\js\views\teammanagerview.js" />
     <Content Include="Includes\js\views\templatedetailview.js" />
     <Content Include="Includes\js\views\customerdetailview.js" />
     <Content Include="Includes\js\views\customermanagerview.js" />
@@ -603,6 +605,7 @@
     <Content Include="Includes\templates\modals\modal-showing-instruct.txt" />
     <Content Include="Includes\templates\modals\modal-showing.txt" />
     <Content Include="Includes\templates\modals\modal-support.txt" />
+    <Content Include="Includes\templates\modals\modal-team.txt" />
     <Content Include="Includes\templates\modals\modal-template.txt" />
     <Content Include="Includes\templates\modals\modal-upload-contacts.txt" />
     <Content Include="Includes\templates\modals\modal-upload-protected.txt" />
@@ -645,6 +648,7 @@
     <Content Include="Includes\templates\serviceproviderdetail.txt" />
     <Content Include="Includes\templates\serviceprovidermanager.txt" />
     <Content Include="Includes\templates\signup.txt" />
+    <Content Include="Includes\templates\teammanager.txt" />
     <Content Include="Includes\templates\templatedetail.txt" />
     <Content Include="Includes\templates\templatemanager.txt" />
     <Content Include="NotificationConfirmations.aspx" />
@@ -756,6 +760,7 @@
     <Compile Include="InternalClasses\ServiceProviderController.cs" />
     <Compile Include="InternalClasses\ServiceProviderReview.cs" />
     <Compile Include="InternalClasses\Team.cs" />
+    <Compile Include="InternalClasses\TeamController.cs" />
     <Compile Include="InternalClasses\UploadedProtectedFile.cs" />
     <Compile Include="InternalClasses\UploadedFile.cs" />
     <Compile Include="InternalClasses\ShowingsInstructions.cs" />

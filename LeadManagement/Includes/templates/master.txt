@@ -204,7 +204,23 @@
                 <span>Deals</span>
             </a>
         </li>
-		{{/enableDeal}}
+        {{/enableDeal}}
+		
+		<li class="dark-nav">
+            <span class="glow"></span>
+            <a class="accordion-toggle collapsed" data-toggle="collapse" href="#Settings">
+                <i class="icon-cogs icon-2x"></i>
+                <span>Settings<i class="icon-caret-down"></i></span>
+            </a>
+            <ul id="Settings" class="collapse">
+                <li>
+                    <a data-ref="teammanager">
+                        Teams
+					</a>
+                </li>
+                
+            </ul>
+        </li>
     </ul>
 </div>
 

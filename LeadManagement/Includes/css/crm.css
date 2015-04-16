@@ -839,7 +839,7 @@
 }
 /* line 527, ../sass/crm.scss */
 #leadRouting .source .tag {
-  display: none;
+  display: block;
   cursor: move;
 }
 

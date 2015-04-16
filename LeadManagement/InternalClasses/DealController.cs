@@ -220,5 +220,31 @@ namespace Gabriels.CRM.LeadManagement
             return false;
         }
         #endregion
+        //TODO: - customize deal status
+        public static List<KeyValuePair<string, int>> GetAllDealStatus(int IdAccountGroup, int IdAccount)
+        {
+            List<KeyValuePair<string, int>> dealStatus = new List<KeyValuePair<string, int>>();
+            SqlParameter[] parameters = new SqlParameter[]
+                                            {
+                                                new SqlParameter("@IdAccountGroup", IdAccountGroup),
+                                                new SqlParameter("@IdAccount", IdAccount)
+                                            };
+            try
+            {
+                DataSet dealSSet = DbHelperSQL.RunProcedure("", parameters, "deals");
+                if (dealSSet != null)
+                {
+                    dealStatus.AddRange(from DataRow record in dealSSet.Tables[0].Rows select new KeyValuePair<string, int>(Convert.ToString(record[""]), Convert.ToInt32(record[""])));
+                }
+
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(
+                    new CRMException(String.Format("CRM GetAllDealStatus for {0}-{1} Error ", IdAccount, IdAccountGroup), ex));
+
+            }
+            return dealStatus;
+        }
     }
 }

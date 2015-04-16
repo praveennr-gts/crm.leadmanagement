@@ -146,7 +146,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
             $("#myLeads .table-header").append('<div id="leadStatus" class="clearfix"><label>Status:</label></div>').addClass("clearfix");
             $("#leadStatus").append(this.loadSelect()).find(".title").hide();
 
-            if (options.UserDetail.UserType !== "Agent" || config.allowAgentAccessBrokerContacts==true) {
+            if (options.UserDetail.UserType !== "Agent" || config.allowAgentAccessBrokerContacts == true) {
                 $("#myLeads .table-header").append('<div id="agents" class="clearfix"><label>Agent:</label><input type="hidden"/></div>');
                 this.loadAgentSelect(options.UserDetail.UserType);
             }
@@ -404,98 +404,26 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
 
         setLeadRouting: function () {
             api.getLeadRouting({ forcerefresh: true }, function (data) {
-                api.getAgents(function (agents) {
-                    var defaults = $.extend({}, { Agents: agents }, data);
-                    var modal = UIManager.loadModal(
+
+                var defaults = $.extend({}, data.routing);
+                console.log(defaults);
+                var modal = UIManager.loadModal(
                         "modal-lead-routing",
-                        { "RoutingMode": 0 },
+                        { "RoutingMode": data.routing.RoutingMode, RoutingType: data.routingType },
                         defaults,
                         function (formData, modalComplete) {
                             var arrAgentNames = $('#routingAgents > span').map(function (i, el) {
                                 return $(el).data("id");
                             }).get();
                             var params = $.extend({}, { "RoutingAgentList": arrAgentNames.join(",") }, formData);
+                            console.log(params);
                             api.updateLeadRouting(params, function (result) {
                                 modalComplete(result);
                             });
                         });
 
-                    if (!modal.loaded) {
-                        //all the event handlers are only bound once
 
-                        modal.find(".iButton-icons").iButton({
-                            change: function ($input) {
-                                $input.val($input.is(":checked") ? true : false);
-                            }
-                        });
-
-                        $("#filter").keyup(function () {
-                            var valThis = $(this).val();
-                            var source = $(".source");
-
-                            if (valThis.length >= 3) {
-                                var tags = source.children(".tag").filter(function () {
-                                    var text = $(this).text().toLowerCase();
-                                    return text.indexOf(valThis.toLowerCase()) > -1;
-                                });
-                                if (tags.length > 0) {
-                                    tags.css("display", "block");
-                                    source.show();
-                                } else { source.hide().children(".tag").hide(); }
-                            } else { source.hide().children(".tag").hide(); }
-                        });
-
-                        $("#filter").keypress(function (e) {
-                            if (e.which == 13) {
-                                var tags = $(".source > span:visible");
-                                if (tags.length > 0) {
-                                    tags.eq(0).find("a").removeClass("add").addClass("remove").find("i").removeClass("icon-circle-arrow-right").addClass("icon-remove-sign").end().parent(".tag").appendTo("#routingAgents");
-                                    if ($(".source > span:visible").length == 0) {
-                                        $(".source").hide();
-                                        $("#filter").val("");
-                                    }
-                                    modal.find(".btn-submit").prop("disabled", false);
-                                }
-                            }
-                        });
-
-                        modal.find(".source").sortable({
-                            connectWith: ".routing",
-                            dropOnEmpty: true,
-                            update: function (event, ui) {
-                                ui.item.find("a").replaceWith("<a class='remove' title='Removing tag'><i class='icon-remove-sign'></i></a>");
-                                if ($(".source > span:visible").length == 0) {
-                                    $(".source").hide();
-                                    $("#filter").val("");
-                                }
-                                modal.find(".btn-submit").prop("disabled", false);
-                            }
-                        });
-
-                        modal.find(".routing").droppable({ accept: ".source" }).sortable({ items: "> span" });
-                        modal.find(".tagsinput, .tag").disableSelection();
-
-                        $(document).on('click', ".add", function () {
-                            $(".js-no-agents").remove();
-                            $(this).removeClass("add").addClass("remove").find("i").removeClass("icon-circle-arrow-right").addClass("icon-remove-sign").end().parent(".tag").appendTo("#routingAgents");
-                            if ($(".source > span:visible").length == 0) {
-                                $(".source").hide();
-                                $("#filter").val("");
-                            };
-                            $(".modal[data-title='Lead Routing']").find(".btn-submit").prop("disabled", false);
-                        });
-
-                        $(document).on('click', ".remove", function () {
-                            $(this).removeClass("remove").addClass("add").find("i").removeClass("icon-remove-sign").addClass("icon-circle-arrow-right").end().parent(".tag").appendTo(".source").hide();
-                            if ($(".routing > span").length == 0) {
-                                $(".routing").append('<p class="js-no-agents">no agents</p>');
-                                if ($(".iButton-icons").attr("value") != "false") {
-                                    $(".modal[data-title='Lead Routing']").find(".btn-submit").prop("disabled", true);
-                                }
-                            }
-                        });
-
-                    } //end event bindings
+                var setRouting = function (lookupAgentOrTeam, routingAgentOrTeam, mode) {
 
                     var sourceListItems = modal.find("div.source");
                     var routingList = modal.find("#routingAgents");
@@ -506,28 +434,205 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
                     var sourceContent = "";
                     var routingContent = "";
                     var agentList = [];
-
-                    for (var i = 0; i < data.Agents.length; i++) {
-                        var agent = data.Agents[i];
-                        agentList.push(agent.AgentId);
-                        routingContent += "<span data-id='" + agent.AgentId + "' class='tag'><span>" + agent.AgentName + "</span><a class='remove' title='Removing tag'><i class='icon-remove-sign'></i></a></span>";
+                    //var routingAgents = data.routing.Agents;
+                    for (var i = 0; i < routingAgentOrTeam.length; i++) {
+                        var routingEle = routingAgentOrTeam[i];
+                        agentList.push(routingEle.Id);
+                        routingContent += "<span data-id='" + routingEle.Id + "' class='tag'><span>" + routingEle.Name + "</span><a class='remove' title='Removing tag'><i class='icon-remove-sign'></i></a></span>";
                     }
                     routingList.html(routingContent);
 
-                    for (var i = 0; i < agents.length; i++) {
-                        var agent = agents[i];
+                    for (var i = 0; i < lookupAgentOrTeam.length; i++) { //loading list of agents..
+                        var sourceEle = lookupAgentOrTeam[i];
 
-                        if (agentList.indexOf(agent.Key) < 0) {
-                            sourceContent += "<span data-id='" + agent.Key + "' class='tag'><span>" + agent.Value + "</span><a class='add' title='Adding tag'><i class='icon-circle-arrow-right'></i></a></span>";
+                        if (agentList.indexOf(sourceEle.Key) < 0) {
+                            sourceContent += "<span data-id='" + sourceEle.Key + "' class='tag'><span>" + sourceEle.Value + "</span><a class='add' title='Adding tag'><i class='icon-circle-arrow-right'></i></a></span>";
                         }
                     }
                     sourceListItems.html(sourceContent);
 
-                    if (data.Agents.length == 0) {
+                    if (routingAgentOrTeam.length == 0) {
                         modal.find(".btn-submit").prop("disabled", true);
+                        var noagentsOrTeams = (mode == 0) ? '<p class="js-no-agents">no agents</p>' : '<p class="js-no-agents">no teams</p>';
+                        $(".routing").append(noagentsOrTeams);
                     }
-                    modal.modal("show");
-                });
+
+                };
+
+                if (!modal.loaded) {
+                    //all the event handlers are only bound once
+                    modal.find("[name='RoutingMode']").on("change", function (e) {
+                        console.log($(this).val());
+
+                        if ($(this).val() == 0) {
+                            modal.find(".routing-mode").html("Add agents to routing agent list:");
+                            modal.find(".source-mode").html("Routing Agent List:");
+                            api.getAgents(function (agents) {
+                                setRouting(agents, [], 0);
+                            });
+                        } else if ($(this).val() == 1) {
+                            modal.find(".routing-mode").html("Add teams to routing team list:");
+                            modal.find(".source-mode").html("Routing Team List:");
+                            api.getTeams(function (response) {
+                                var teams = [];
+                                if (response.Status) {
+                                    teams = response.Data.teams || [];
+                                    $.each(teams, function (ind, ele) {
+                                        ele["Key"] = ele.IdTeam;
+                                        ele["Value"] = ele.Name;
+                                    });
+                                }
+                                setRouting(teams, [], 1);
+                                modal.find("div.source").show();
+                                $(".source > .tag").show();
+                            });
+                        }
+
+
+
+                    });
+                    modal.find(".iButton-icons").iButton({
+                        change: function ($input) {
+                            $input.val($input.is(":checked") ? true : false);
+                        }
+                    });
+
+                    $("#filter").keyup(function () {
+                        var valThis = $(this).val();
+                        var source = $(".source");
+
+                        if (valThis.length >= 3) {
+                            var tags = source.children(".tag").filter(function () {
+                                var text = $(this).text().toLowerCase();
+                                return text.indexOf(valThis.toLowerCase()) > -1;
+                            });
+                            if (tags.length > 0) {
+                                tags.css("display", "block");
+                                source.show();
+                            } else { source.hide().children(".tag").hide(); }
+                        } else { source.hide().children(".tag").hide(); }
+                    });
+
+                    $("#filter").keypress(function (e) {
+                        if (e.which == 13) {
+                            var tags = $(".source > span:visible");
+                            if (tags.length > 0) {
+                                tags.eq(0).find("a").removeClass("add").addClass("remove").find("i").removeClass("icon-circle-arrow-right").addClass("icon-remove-sign").end().parent(".tag").appendTo("#routingAgents");
+                                if ($(".source > span:visible").length == 0) {
+                                    $(".source").hide();
+                                    $("#filter").val("");
+                                }
+                                modal.find(".btn-submit").prop("disabled", false);
+                            }
+                        }
+                    });
+
+                    modal.find(".source").sortable({
+                        connectWith: ".routing",
+                        dropOnEmpty: true,
+                        update: function (event, ui) {
+                            ui.item.find("a").replaceWith("<a class='remove' title='Removing tag'><i class='icon-remove-sign'></i></a>");
+                            if ($(".source > span:visible").length == 0) {
+                                $(".source").hide();
+                                $("#filter").val("");
+                            }
+                            modal.find(".btn-submit").prop("disabled", false);
+                        }
+                    });
+
+                    modal.find(".routing").droppable({ accept: ".source" }).sortable({ items: "> span" });
+                    modal.find(".tagsinput, .tag").disableSelection();
+
+                    $(document).on('click', ".add", function () {
+                        $(".js-no-agents").remove();
+                        $(this).removeClass("add").addClass("remove").find("i").removeClass("icon-circle-arrow-right").addClass("icon-remove-sign").end().parent(".tag").appendTo("#routingAgents");
+                        if ($(".source > span:visible").length == 0) {
+                            $(".source").hide();
+                            $("#filter").val("");
+                        };
+                        $(".modal[data-title='Lead Routing']").find(".btn-submit").prop("disabled", false);
+                    });
+
+                    $(document).on('click', ".remove", function () {
+                        var mode = $(".modal[data-title='Lead Routing']").find('[name="RoutingMode"]').val();
+                        console.log(mode);
+                        
+                        if (mode == 0) {
+                            $(this).removeClass("remove").addClass("add").find("i").removeClass("icon-remove-sign").addClass("icon-circle-arrow-right").end().parent(".tag").appendTo(".source").hide();
+                        }
+                        else {
+                            $(".source").show();
+                            $(this).removeClass("remove").addClass("add").find("i").removeClass("icon-remove-sign").addClass("icon-circle-arrow-right").end().parent(".tag").appendTo(".source").show();
+                        }
+                        if ($(".routing > span").length == 0) {
+
+                            var noAgentsOrTeams = (mode == 0) ? '<p class="js-no-agents">no agents</p>' : '<p class="js-no-agents">no teams</p>';
+                            $(".routing").append(noAgentsOrTeams);
+
+                            if ($(".iButton-icons").attr("value") != "false") {
+                                $(".modal[data-title='Lead Routing']").find(".btn-submit").prop("disabled", true);
+                            }
+                        }
+                    });
+
+                } //end event bindings
+                //lookupAgentOrTeam - array of  Key, Value pairs
+                //routingAgentOrTeam - array of {Id..Name...} objects
+
+
+
+                if (data.routing.RoutingMode == 0) {
+                    modal.find(".routing-mode").html("Add agents to routing agent list:");
+                    modal.find(".source-mode").html("Routing Agent List:");
+                    api.getAgents(function (agents) {
+                        var routingAgentList = [];
+                        if (data.routing.RoutingAgentList.length > 0) {
+
+                            $.each(data.routing.RoutingAgentList, function (i, id) {
+                                var agent = agents.filter(function (ele) {
+                                    return ele.Key == id;
+                                });
+                                if (agent.length) {
+                                    routingAgentList.push({ "Id": agent[0].Key, "Name": agent[0].Value });
+                                }
+                            });
+                        }
+                        setRouting(agents, routingAgentList, 0);
+                    });
+                } else if (data.routing.RoutingMode == 1) {
+                    modal.find(".routing-mode").html("Add teams to routing team list:");
+                    modal.find(".source-mode").html("Routing Team List:");
+                    api.getTeams(function (response) {
+                        var teams = [];
+                        if (response.Status) {
+                            teams = response.Data.teams || [];
+                            $.each(teams, function (ind, ele) {
+                                ele["Key"] = ele.IdTeam;
+                                ele["Value"] = ele.Name;
+                            });
+                        }
+                        var routingTeamList = [];
+                        if (data.routing.RoutingAgentList.length > 0) {
+
+                            $.each(data.routing.RoutingAgentList, function (i, id) {
+                                var team = teams.filter(function (ele) {
+                                    return ele.IdTeam == id;
+                                });
+                                console.log(team);
+                                if (team.length) {
+                                    routingTeamList.push({ "Id": team[0].IdTeam, "Name": team[0].Name });
+                                }
+                            });
+                        }
+
+                        setRouting(teams, routingTeamList, 1);
+                        modal.find("div.source").show();
+                    });
+                }
+
+
+                modal.modal("show");
+
             });
         },
 
@@ -716,12 +821,12 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
                 $("#myLeads .table-header").find("#agents > input").select2({ data: data });
 
             };
-            if (usertype=="Agent" && config.allowAgentAccessBrokerContacts) {
+            if (usertype == "Agent" && config.allowAgentAccessBrokerContacts) {
                 api.getBrokerAgents(callback);
             } else {
                 api.getAgents(callback);
             }
-            
+
 
 
         },

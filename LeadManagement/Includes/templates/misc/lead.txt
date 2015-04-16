@@ -5,11 +5,15 @@
 		<button class="btn btn-sm btn-blue" id="btn_edit_contact" data-id="{{IdContact}}" style="float: right;margin-top: 5px;margin-right: 8px;">Edit Contact</button>
 	</div>
     <div class="box-content">
+        
         <div id="detailLead">
+            <div class="row">	
+                <div id="Docs"></div>
+            </div>
             <table cellpadding="0" cellspacing="0" border="0" class="dataTable">
                 <!--thead><div class="arrow arrow-down"></div></thead-->
                 <tbody>
-                {{#isMobile}}
+                    {{#isMobile}}
                     <tr>
                         <td class="blue"><div>Name</div></td>
                         <td><div>{{#displayName}}{{Name}}{{/displayName}}</div></td>
@@ -42,14 +46,14 @@
                                 {{#URL}}<a href="{{URL}}" target="_blank"><i class="icon-link"></i></a>{{/URL}}
                                 {{^URL}}<i class="icon-link"></i>{{/URL}}
                             </div>
-						</td> 
+                        </td> 
                     </tr>
                     <tr>                        
                         <td class="blue"><div class="bold">Location</div></td>
                         <td><div>{{Location}}</div></td>
                     </tr>
                     {{/enableGTS}}
-					{{^enableGTS}}
+                    {{^enableGTS}}
                     <tr>
                         <td class="blue"><div>Contact Group</div></td>
                         <td><div>{{ContactGroupName}}</div></td> 
@@ -64,9 +68,9 @@
                         <td class="blue"><div>Agent Assigned</div></td>
                         <td><div>{{#AgentName}}{{AgentName}}{{/AgentName}}{{^AgentName}}[unassigned]{{/AgentName}}</div></td>                        
                     </tr>    
-                {{/isMobile}}
+                    {{/isMobile}}
 
-                {{^isMobile}}
+                    {{^isMobile}}
                     <tr>
                         <td class="blue"><div>Name</div></td>
                         <td><div>{{#displayName}}{{Name}}{{/displayName}}</div></td>
@@ -86,20 +90,20 @@
                         <td><div>{{LeadType}}</div></td>
                     </tr>
 
-    				{{#enableGTS}}
+                    {{#enableGTS}}
                     <tr>
                         <td class="blue"><div>URL</div></td>
                         <td><div>
-                            {{#URL}}<a href="{{URL}}" target="_blank"><i class="icon-link"></i></a>{{/URL}}
-                            {{^URL}}<i class="icon-link"></i>{{/URL}}
-							</div>
+                                {{#URL}}<a href="{{URL}}" target="_blank"><i class="icon-link"></i></a>{{/URL}}
+                                {{^URL}}<i class="icon-link"></i>{{/URL}}
+                            </div>
                         </td>                         
                         <td class="blue"><div class="bold">Location</div></td>
                         <td><div>{{Location}}</div></td>
                     </tr>
-    				{{/enableGTS}}
+                    {{/enableGTS}}
                     {{^enableGTS}}
-					 <tr>
+                    <tr>
                         <td class="blue"><div>Contact Group</div></td>
                         <td><div>{{ContactGroupName}}</div></td>                         
                         <td class="blue"><div class="bold">Tags</div></td>
@@ -110,27 +114,29 @@
                         <td class="blue"><div>Agent Assigned</div></td>
                         <td><div>{{#AgentName}}{{AgentName}}{{/AgentName}}{{^AgentName}}[unassigned]{{/AgentName}}</div></td>                     
                     </tr>
-                {{/isMobile}}
+                    {{/isMobile}}
                 </tbody>
             </table>
 
             <!--div id="extraInfo" class="clearfix">
                 {{#ExtraInfoOther}}
-                    <p><span class="other">{{othername}}:</span>{{othervalue}}</p>
+                <p><span class="other">{{othername}}:</span>{{othervalue}}</p>
                 {{/ExtraInfoOther}}
-				{{#ExtraInfoAddresses}}
-                    <p><span class="other">Address:</span>{{displayAddress}}</p>
+                {{#ExtraInfoAddresses}}
+                <p><span class="other">Address:</span>{{displayAddress}}</p>
                 {{/ExtraInfoAddresses}}
                 {{#ExtraInfoPhones}}
-					<p><span class="other">{{#ptDisplay}}{{phonetype}}{{/ptDisplay}}:</span>{{phonenumber}}</p>
+                <p><span class="other">{{#ptDisplay}}{{phonetype}}{{/ptDisplay}}:</span>{{phonenumber}}</p>
                 {{/ExtraInfoPhones}}
-				{{#ExtraInfoEmails}}
-					<p><span class="other">Email:</span>{{email}}</p>
+                {{#ExtraInfoEmails}}
+                <p><span class="other">Email:</span>{{email}}</p>
                 {{/ExtraInfoEmails}}
 
-				<button class="btn btn-sm btn-gold" id="btn_edit_contact" data-id="{{IdContact}}">Edit Contact</button> 
+                <button class="btn btn-sm btn-gold" id="btn_edit_contact" data-id="{{IdContact}}">Edit Contact</button> 
                 <button class="btn btn-sm btn-blue extra-info " data-id="{{IdContact}}">Contact Detail</button>
             </div-->
+            
+
         </div>
     </div>
 </div>

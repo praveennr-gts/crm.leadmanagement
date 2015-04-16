@@ -420,7 +420,33 @@ namespace Gabriels.CRM.LeadManagement
        }
        #endregion
        #region LeadRouting
-       public static LeadRouting GetLeadRouting(int IdAccount, int IdAccountGroup)
+        public static List<KeyValuePair<int, string>> GetLeadRoutingType(int IdAccountGroup, int IdAccount)
+        {
+           List<KeyValuePair<int, string>> lrTypes = new List<KeyValuePair<int, string>>();
+           SqlParameter[] parameters = new SqlParameter[]
+                                           {
+                                               new SqlParameter("@IdAccountGroup", IdAccountGroup),
+                                               new SqlParameter("@IdAccount", IdAccount)
+                                           };
+           try
+           {
+               DataSet leadRouting = DbHelperSQL.RunProcedure("usp_CRM_GetLeadRoutingType", parameters, "LeadRoutingType");
+               if (leadRouting != null && leadRouting.Tables[0].Rows.Count > 0)
+               {
+                   lrTypes.AddRange(from DataRow record in leadRouting.Tables[0].Rows select new KeyValuePair<int,string>(Convert.ToInt32(record["RoutingMode"]), Convert.ToString(record["Name"])));
+               }
+
+           }
+           catch (Exception ex)
+           {
+               ExceptionLogger.LogException(new CRMException(String.Format("CRM Broker Retrieving LeadRoutingTypes for {0}-{1} Error ", IdAccountGroup, IdAccount), ex));
+
+           }
+
+           return lrTypes;
+        }
+
+        public static LeadRouting GetLeadRouting(int IdAccount, int IdAccountGroup)
        {
            LeadRouting lrouting = new LeadRouting(); 
            SqlParameter[] parameters = new SqlParameter[]

@@ -122,6 +122,21 @@ define(['config'], function (config) {
             });
         }
     };
+    api.getLeadRoutingMode = function (formData, callback) {
+        if (api.getViewCache("leadRoutingMode")) {
+            callback(api.getViewCache("leadRoutingMode"));
+        }
+        else {
+            apiRequest("/ajax/leads.aspx", "GetLeadRoutingMode", params, function (result) {
+                if (result.Status) {
+                    var routing = result.Data.leadRoutingMode;
+                    api.setViewCache("leadRoutingMode", routing);
+                    callback(routing);
+                }
+
+            });
+        }
+    };
 
     api.getLeadRouting = function (formData, callback) {
         var params = $.extend({}, formData);
@@ -132,7 +147,7 @@ define(['config'], function (config) {
         else {
             apiRequest("/ajax/leads.aspx", "GetLeadRouting", params, function (result) {
                 if (result.Status) {
-                    var routing = result.Data.routing;
+                    var routing = result.Data;
                     api.setViewCache("leadRouting", routing);
                     callback(routing);
                 }
@@ -292,7 +307,7 @@ define(['config'], function (config) {
         } else {
             var signature = api.getSessionDataSignature(idCacheType);
             if (signature) {
-                apiRequest("/ajax/contacts.aspx", "ValidateSignature", { "IdCacheType": idCacheType, Signature: signature }, function(result) {
+                apiRequest("/ajax/contacts.aspx", "ValidateSignature", { "IdCacheType": idCacheType, Signature: signature }, function (result) {
                     if (result.Status) {
                         var sessionData = api.loadSessionData(idCacheType);
                         if (sessionData) {
@@ -846,17 +861,21 @@ define(['config'], function (config) {
             callback(cache.Agents);
         }
     };
+    api.getAgentsByIdTeam = function(params, callback) {
+        params = $.extend({ }, params);
+        apiRequest("/ajax/user.aspx", "GetTeamAgentsByTeamId", params, callback);
+    };
     api.getTeams = function (callback) {
-        if (!cache.Teams) {
-            apiRequest("/ajax/user.aspx", "GetTeams", {}, function (result) {
-                if (result.Status) {
-                    cache.Teams = result.Data.teams;
-                    callback(result.Data.teams);
-                }
-            });
-        } else {
-            callback(cache.Teams);
-        }
+        //todo - IMPLEMENT CACHING MAKE SURE THE FORCERELOAD IS SENT FROM TEAMS PAGE...
+        apiRequest("/ajax/user.aspx", "GetTeams", {}, callback);
+    };
+    api.createTeam = function (params, callback) {
+        params = $.extend({}, params);
+        apiRequest("/ajax/user.aspx", "CreateTeam", params, callback);
+    };
+    api.updateTeam = function (params, callback) {
+        params = $.extend({}, params);
+        apiRequest("/ajax/user.aspx", "UpdateTeam", params, callback);
     };
     api.getBrokerAgents = function (callback) {
         if (!cache.BrokerAgents) {
@@ -884,7 +903,7 @@ define(['config'], function (config) {
             callback(cache.Agents);
         }
     };
-    
+
     api.getUserToken = function () {
 
     };

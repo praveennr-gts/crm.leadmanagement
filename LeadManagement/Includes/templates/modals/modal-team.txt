@@ -1,0 +1,56 @@
+﻿<div class="modal fade" data-title="Teams">
+    <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header">
+            <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
+            <h6 class="modal-title">Add Team</h6>
+          </div>
+
+            <div class="modal-body">
+                <form id="frmTeam" class="fill-up">
+                    <div class ="row">
+                        <div class="col-lg-12">
+                            <div class="form-group">
+                                <label>Team Name:</label>
+                                <input name="Name" placeholder="Team Name" class="validate[required]" data-prompt-position="topLeft" data-errormessage-value-missing="Name is required!"/>
+                            </div>
+                        </div>
+                    </div>             
+			
+                    <div class="row">	     
+                        <div id="agent" class="recipient">   
+                            <div class="col-sm-6">
+                                <div class="form-group"> 
+                                    <label>Search agent by name and click to add to team agents list: </label>       
+                                    <input type="text" id="filter" />
+                                    <button type="button" class="btn btn-default" id="search">Search</button>
+                                    <button type="button" class="btn btn-default" id="reset">Reset</button>
+									
+                                    <div class="source tagsinput" id="idagents" style="height: 240px;overflow-y: auto;margin-top: 10px;">
+                                        {{#initagents}}
+                                        <span data-id='{{Key}}' class="tag agent" style="width:90%">
+                                            <span>{{Value}}</span>
+                                            <a class='add' title='Adding tag'><i class='icon-circle-arrow-right'></i></a>
+                                        </span>
+                                        {{/initagents}}
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="form-group">
+                                    <label>Team Agents List:</label>
+                                    <div class="agents tagsinput" style="  height: 327px;overflow-y: auto;"></div>
+                                </div>
+                            </div>
+                        </div>
+             
+                    </div>          
+                
+                </form>
+            </div>
+			<div class="modal-footer">
+                    <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+                    <button type="button" class="btn btn-blue btn-submit">Save changes</button>
+           </div>
+    </div>
+</div>
