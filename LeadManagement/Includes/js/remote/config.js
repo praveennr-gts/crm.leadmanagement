@@ -9,7 +9,8 @@
         'enableSingleAccount' : false,
         'enablePropertyWebsite':false,
         'allowGoogleSync':false,
-        'allowAgentAccessBrokerContacts':false
+        'allowAgentAccessBrokerContacts':false,
+        'enableLeadDocuments': false
     };
     return config;
 });

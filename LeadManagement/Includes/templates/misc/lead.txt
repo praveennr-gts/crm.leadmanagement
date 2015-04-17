@@ -7,9 +7,7 @@
     <div class="box-content">
         
         <div id="detailLead">
-            <div class="row">	
-                <div id="Docs"></div>
-            </div>
+           
             <table cellpadding="0" cellspacing="0" border="0" class="dataTable">
                 <!--thead><div class="arrow arrow-down"></div></thead-->
                 <tbody>
@@ -140,7 +138,11 @@
         </div>
     </div>
 </div>
-
+<div class="row">
+    <div class="col-md-6">	
+        <div id="Docs"></div>
+	</div>
+</div>
 <!--Lead Child Contacts-->
 {{#allowChildContactsPerAccount}}
     <div class="box">
