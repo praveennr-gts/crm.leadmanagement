@@ -3189,7 +3189,9 @@
     width: 700px;
   }
 }
-
+.modal[data-title="Filter Listings"] .modal-dialog {
+    width: 770px;
+}
 /* line 1657, ../sass/crm.scss */
 .modal[data-title="Download Format"] .modal-dialog .format-option {
   cursor: pointer;

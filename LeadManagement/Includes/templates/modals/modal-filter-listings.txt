@@ -18,7 +18,7 @@
                         </div>
                         <div class="col-lg-6">
                             <div class="form-group">
-                                <label>Keyword:</label>
+                                <label>Keyword (Address/IdMLS):</label>
                                 <input type="text" name="keyword" id="keyword" placeholder="Keyword"  >
                             </div>         
                         </div>
@@ -70,25 +70,25 @@
                             <div class="form-group">
                                 <label>Bedrooms:</label>
                                 <div class="btn-group clearfix" data-toggle="crm-buttons">
-                                    <div class="btn btn-default" style="width:15%">
+                                    <div class="btn btn-default" style="width:14%">
                                         <input type="radio" name="beds" value="0|0+"> <div>0+</div>
                                     </div>
-                                    <div class="btn btn-default" style="width:15%">
+                                    <div class="btn btn-default" style="width:14%">
                                         <input type="radio" name="beds" value="1|1+"> <div>1+</div>
                                     </div>
-                                    <div class="btn btn-default" style="width:15%">
+                                    <div class="btn btn-default" style="width:14%">
                                         <input type="radio" name="beds" value="2|2+"> <div>2+</div>
                                     </div>
-                                    <div class="btn btn-default" style="width:15%">
+                                    <div class="btn btn-default" style="width:14%">
                                         <input type="radio" name="beds" value="3|3+"> <div>3+</div>
                                     </div>
-                                    <div class="btn btn-default" style="width:15%">
+                                    <div class="btn btn-default" style="width:14%">
                                         <input type="radio" name="beds" value="4|4+"> <div>4+</div>
                                     </div>
-                                    <div class="btn btn-default" style="width:15%">
+                                    <div class="btn btn-default" style="width:14%">
                                         <input type="radio" name="beds" value="5|5+"> <div>5+</div>
                                     </div>
-                                    <div class="btn btn-default" style="width:15%">
+                                    <div class="btn btn-default" style="width:14%">
                                         <input type="radio" name="beds" value="6|6+"> <div>6+</div>
                                     </div>
                                 </div>
@@ -98,25 +98,25 @@
                             <div class="form-group">
                                 <label>Bathrooms:</label>
                                 <div class="btn-group clearfix" data-toggle="crm-buttons">
-                                    <div class="btn btn-default" style="width:15%">
+                                    <div class="btn btn-default" style="width:14%">
                                         <input type="radio" name="baths" value="0|0+"> <div>0+</div>
                                     </div>
-                                    <div class="btn btn-default" style="width:15%">
+                                    <div class="btn btn-default" style="width:14%">
                                         <input type="radio" name="baths" value="1|1+"> <div>1+</div>
                                     </div>
-                                    <div class="btn btn-default" style="width:15%">
+                                    <div class="btn btn-default" style="width:14%">
                                         <input type="radio" name="baths" value="2|2+"> <div>2+</div>
                                     </div>
-                                    <div class="btn btn-default" style="width:15%">
+                                    <div class="btn btn-default" style="width:14%">
                                         <input type="radio" name="baths" value="3|3+"> <div>3+</div>
                                     </div>
-                                    <div class="btn btn-default" style="width:15%">
+                                    <div class="btn btn-default" style="width:14%">
                                         <input type="radio" name="baths" value="4|4+"> <div>4+</div>
                                     </div>
-                                    <div class="btn btn-default" style="width:15%">
+                                    <div class="btn btn-default" style="width:14%">
                                         <input type="radio" name="baths" value="5|5+"> <div>5+</div>
                                     </div>
-                                    <div class="btn btn-default" style="width:15%">
+                                    <div class="btn btn-default" style="width:14%">
                                         <input type="radio" name="baths" value="6|6+"> <div>6+</div>
                                     </div>
                                 </div>

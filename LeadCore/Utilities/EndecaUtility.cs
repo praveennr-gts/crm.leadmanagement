@@ -580,9 +580,8 @@ namespace Gabriels.CRM.LeadCore.Utilities
                     erecSearchList.Add(0, new ERecSearch("IdMLS", Keyword));
                 }else
                 {
-                    erecSearchList.Add(0, new ERecSearch("SI_Keyword", Keyword));
-                }
-                
+                    erecSearchList.Add(0, new ERecSearch("SI_AddressFullSearch", Keyword));
+                }                
                 
                 eneQuery.NavERecSearches = erecSearchList;
             }
