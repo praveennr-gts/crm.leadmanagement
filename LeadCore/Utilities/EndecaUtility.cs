@@ -571,10 +571,18 @@ namespace Gabriels.CRM.LeadCore.Utilities
                 eneQuery.NavRangeFilters.Add(ind,
                                                new RangeFilter(String.Format("BathsFull|GTEQ {0}", BathsFul.ToString())));
             }
-
+            ERecSearchList erecSearchList = new ERecSearchList();
             if (!string.IsNullOrEmpty(Keyword))
             {
-                ERecSearchList erecSearchList = new ERecSearchList { { 0, new ERecSearch("SI_Keyword", Keyword) } };
+                if(Keyword.Length >= 6 && Keyword.All(char.IsDigit))
+                {
+                    //Assume the user searches against IdMLS 
+                    erecSearchList.Add(0, new ERecSearch("IdMLS", Keyword));
+                }else
+                {
+                    erecSearchList.Add(0, new ERecSearch("SI_Keyword", Keyword));
+                }
+                
                 
                 eneQuery.NavERecSearches = erecSearchList;
             }
