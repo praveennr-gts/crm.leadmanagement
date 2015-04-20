@@ -32,8 +32,6 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
                 }
                 UIManager.formatView(this);
                 this.loadLeadData();
-                console.log(config);
-                console.log(config.enableLeadDocuments);
                 if (config.enableLeadDocuments) {
                     $("body").on("mouseover", ".doc", function () {
                         $(this).find(".download").show();

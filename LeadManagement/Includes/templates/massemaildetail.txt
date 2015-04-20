@@ -55,11 +55,11 @@
                 <span class="label label-green"><i class="icon-ok"></i></span>
             </div>
             <div class="col-sm-3 action-nav-button">
-                <a class="email-validated" data-email="{{#wrapped}}{{bounced}}{{/wrapped}}">{{bounced}}<span>Emails Bounced</span></a>
+                <a class="email-bounced" data-email="{{#wrapped}}{{bounced}}{{/wrapped}}">{{bounced}}<span>Emails Bounced</span></a>
                 <span class="label label-green"><i class="icon-ok"></i></span>
             </div>
             <div class="col-sm-3 action-nav-button">
-                <a class="email-subscribed" data-email="{{#wrapped}}{{unsubscribed}}{{/wrapped}}">{{unsubscribed}}<span>Emails Unubscribed</span></a>
+                <a class="email-unsubscribed" data-email="{{#wrapped}}{{unsubscribed}}{{/wrapped}}">{{unsubscribed}}<span>Emails Unubscribed</span></a>
                 <span class="label label-green"><i class="icon-ok"></i></span>
             </div>
         </div>   
@@ -73,7 +73,12 @@
                                 <div class="box-content padded separate-sections">
                                     <div class="easy-pie-chart" data-percent="0"><span>0</span></div>
                                 </div>
+								<a href="javascript:void(0);" id="btnToCSV">                      
+									<span style="color:#80b96b">Download</span>
+								</a>
+									
                             </div>
+							
                         </div>
                         <div class="content">
                             <div class="row email-sent">
@@ -97,14 +102,14 @@
                                 </div>
                                 {{/EmailClicked}}
                             </div>
-                            <div class="row email-validated">
+                            <div class="row email-bounced">
                                 {{#EmailBounced}}
                                 <div class="col-sm-3">
                                     <a class="btn-lead-detail" data-navigate="{{Detail}}"  data-id="{{IdLeadOrContact}}">{{Name}}</a>
                                 </div>
                                 {{/EmailBounced}}
                             </div>
-                            <div class="row email-subscribed">
+                            <div class="row email-unsubscribed">
                                 {{#EmailUnsubscribed}}
                                 <div class="col-sm-3">
                                     <a class="btn-lead-detail" data-navigate="{{Detail}}"  data-id="{{IdLeadOrContact}}">{{Name}}</a>

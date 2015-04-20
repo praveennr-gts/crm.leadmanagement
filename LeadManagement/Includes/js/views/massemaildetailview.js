@@ -45,9 +45,9 @@
                         return item.ValidationStatus == -1;
                     });
                     statsdata["EmailBounced"] = [];
-                                    statsdata["EmailBounced"] = result.filter(function (item) {
-                                        return item.ValidationStatus == -100;
-                                    });
+                    statsdata["EmailBounced"] = result.filter(function (item) {
+                        return item.ValidationStatus == -100;
+                    });
 
                     var total = statsdata.EmailSent.length;
                     var opened = statsdata.EmailOpened.length;
@@ -77,19 +77,41 @@
                         animate: 600
                     });
                 }
-                
+
             }, this));
             return this;
         },
 
         events: {
             "click .action-nav-button": "emailDetail",
-            "click .btn-lead-detail": "navigateToDetail"
+            "click .btn-lead-detail": "navigateToDetail",
+            "click #btnToCSV": "downloadCSV"
         },
+        downloadCSV: function (e) {
+            var $target = $(e.currentTarget);
+            var verifiedStatus = $target.data("verifiedstatus");
+            verifiedStatus = verifiedStatus.split("-")[1];
+            api.getUtilityServiceContext({}, function (data) {
+                var path = '/campaignStatsToCSV?verifiedstatus=' + verifiedStatus + '&idcampaign=' + api.getViewCache("id") + '&token=' + data.Token;
+                console.log(path);
 
+                $("<iframe/>").attr({
+                    src: data.ServiceUrl + path,
+                    style: "visibility:hidden;display:none"
+                }).appendTo('body');
+
+                /*$("<iframe/>").attr({
+                    src: "http://localhost:9411" + path,
+                    style: "visibility:hidden;display:none"
+                }).appendTo('body');*/
+                
+            });
+        },
         emailDetail: function (e) {
             var $target = $(e.target);
             var name = $target.closest("a").attr("class");
+            $("#emailDetail").find("#btnToCSV").data("verifiedstatus", name);
+            //console.log(name);
             var html = $target.closest("a").data("email");
             var value = parseFloat($target.closest("a").text());
             //console.log(value);
