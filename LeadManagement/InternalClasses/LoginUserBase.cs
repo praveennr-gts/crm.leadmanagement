@@ -1823,6 +1823,7 @@ namespace Gabriels.CRM.LeadManagement
                                                                   Parameters.GetInt("status"),
                                                                   Parameters.GetString("note"),
                                                                   Parameters.GetString("thumbnail"),
+                                                                  Parameters.GetString("channel"),
                                                                   Parameters.GetString("title"),
                                                                   Parameters.GetString("IdListingAgent"));
                         }

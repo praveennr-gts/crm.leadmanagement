@@ -86,7 +86,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/showing-mana
                      var file = new protectedUpload({ IdSource: api.getViewCache("idListing"), IdFileType: FileTypeEnum.LISTING, "displayFilesEle": $("#dataListing").find("#Docs") });
                      api.setViewCache("file", file);
                      api.getViewCache("file").getFiles();
-                     var listingData = { IdListing: api.getViewCache("idListing"), Thumbnail: listingResult.PropertyThumbnail, Title: listingResult.AddressDisplay, IdAgents: listingResult.IdAgents, ListingAgentEmail: listingResult.AgentDirectoryEmails };
+                     var listingData = { Channel:listingResult.Channel, IdListing: api.getViewCache("idListing"), Thumbnail: listingResult.PropertyThumbnail, Title: listingResult.AddressDisplay, IdAgents: listingResult.IdAgents, ListingAgentEmail: listingResult.AgentDirectoryEmails };
 
 
                      if (showingPermissions != PermissionsEnum.FULL) {
@@ -96,7 +96,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/showing-mana
                          $("#btn_printShowing").parent().hide();
                      }
 
-                     showingManager.render($("#dataListing"), $.extend({}, { Permissions: showingPermissions }, listingData));
+                    showingManager.render($("#dataListing"), $.extend({}, { Permissions: showingPermissions }, listingData));
                     api.setViewCache("channel", listingResult.Channel);
                     api.setViewCache("addressDisplay", listingResult.AddressDisplay);
                     api.setViewCache("propertyThumbnail", listingResult.PropertyThumbnail);

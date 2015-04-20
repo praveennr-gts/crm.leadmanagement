@@ -597,12 +597,14 @@ namespace Gabriels.CRM.LeadManagement
                                             int IdShowingStatusOption,
                                             string Note,
                                             string Thumbnail,
+                                            string Channel,
                                             string Title,
                                             string IdListingAgent)
         {
             SqlParameter[] parameters = new SqlParameter[]
                                             {
                                                 new SqlParameter("@IdRecord", IdListing),
+                                                new SqlParameter("@Channel", Channel),
                                                 new SqlParameter("@PropertyThumbnail", Thumbnail),
                                                 new SqlParameter("@Title", Title )
                                             };
