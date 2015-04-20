@@ -186,7 +186,8 @@ namespace LeadManagement.Includes.ajax
                 case PageAction.GetShowingAgents:
                     {
                         List<AgentInfo> myagents = curLoginUser.Agents;
-                        List<Contact> showingAgents = curLoginUser.GetShowingAgents();
+
+                        List<Contact> showingAgents = curLoginUser.GetShowingAgents().OrderBy(C => C.Name).ToList();
                         returnValue =
                             LeadManagementHelper.Serialize(new ProcessActionResult
                                                                {Data = new {contacts=showingAgents}, Message = "", Status = true});
