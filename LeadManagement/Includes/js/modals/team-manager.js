@@ -39,6 +39,7 @@
             {
                 initModal(modal);
                 modal.find(".btn-submit").addClass("disabled");
+                modal.find(".modal-dialog").addClass("team-modal");
             }
             modal.modal("show");
         });
@@ -80,6 +81,7 @@
                 if (!modal.loaded)  //end event bindings
                 {
                     initModal(modal);
+                    modal.find(".modal-dialog").addClass("team-modal");
                 }
                 var preselectContact = function (teamAgents) {
                     // create & append contacts to contact list
@@ -228,7 +230,7 @@
     function addMoreTags(agentsArr) {
         var ele = "";
         for (var i = 0; i < agentsArr.length; i++) {
-            ele += "<span data-id='" + agentsArr[i].Key + "' class='tag agent'><span>" + agentsArr[i].Value + "</span><a class='add' title='Adding tag'><i class='icon-circle-arrow-right'></i></a></span>";
+            ele += "<span data-id='" + agentsArr[i].Key + "' class='tag agent'><span class='team-agent__name'>" + agentsArr[i].Value + "</span><a class='add' title='Adding tag'><i class='icon-circle-arrow-right'></i></a></span>";
         }
         return ele;
     }

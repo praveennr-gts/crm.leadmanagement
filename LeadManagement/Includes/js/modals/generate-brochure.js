@@ -23,6 +23,7 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
     generateBrochure.template =  ''; 
 
     generateBrochure.imgTemp = ''; //store current dragged image
+    generateBrochure.navigationCreated = false;
     generateBrochure.templateContent = '';
     generateBrochure.ListingData = '';
     generateBrochure.AgentData = '';
@@ -128,6 +129,7 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
             /*  example id == 234   2-- represents the document type, in this case newsletter
                                     -34 represents the newsletter #34 */
             me.StepTwo.visited = false; //make sure listing data is loaded again if another document type is selected
+            me.navigationCreated = false; //make sure option layouts are created again
             me.active(subtype, $(this));
 
             //enable next step    
@@ -150,7 +152,6 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
             //load template with AJAX
             $.getScript(url+id+'.js', function(data, textStatus, jqxhr) {
                 me.template = template;
-                console.log(me.template);
             });
         });
 
@@ -215,7 +216,32 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
         $(view[generateBrochure.StepOne.currentDocument]).attr('active','true');
     };
 
+    generateBrochure.generateLayoutOptions = function(){
+        //TODO performance 0.99 ms to execute
+        var me = this;
+        var layouts = me.template.layouts;
+
+        //TODO:rdumitrescu make this available for all document types;
+        if (me.template.documenttype == "flyer"){
+            $($(".js-document-suboptions")[0]).empty();
+            var html = '',i,j;
+
+            for (i=0; i<layouts.length; i++){
+                html += '<ul class="document-suboption js-document-suboption"'
+                    html += (i == 0) ? ' active="true">' : '>';
+                    for (j=0; j<layouts[i].layouts.length; j++){
+                        var active = (j == 0) ? 'active="true"' : '';
+                        html += '<li><a class="js-activate-suboption" layout="'+j+'" element="'+layouts[i].name+'"'+ active +'>' + layouts[i].layouts[j].name + '</a></li>';
+                    }
+                html += '</ul>'
+            };
+
+            $($(".js-document-suboptions")[0]).append(html);
+        }
+    };
+
     generateBrochure.initializeStepTwo =  function (){
+        //TODO performance 48.00 ms to execute
         var me = this,
             changeLayer = $(".js-change-layer"),
             zoom = $(".js-zoom"),
@@ -227,6 +253,11 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
         setTimeout(function(){
             generateBrochure.StepTwo.enableNext = true;
         }, 1000);
+
+        if (!generateBrochure.navigationCreated){ 
+            me.generateLayoutOptions();
+            generateBrochure.navigationCreated = true;
+        };
 
         //display options for selected document type
         me.modifyTarget($(".js-document-suboptions"), "active", generateBrochure.StepOne.selectedDocumentType);
@@ -276,9 +307,9 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
             //manage brochure options
             if (generateBrochure.StepOne.selectedDocumentType == 1){
                 var el = $(".js-preview-area[active='true']");
-                if (element == "image") el.attr('imagelayout',layout);
-                if (element == "text") el.attr('textlayout',layout);
-                if (element == "agent") el.attr('agentlayout',layout);
+                if (element == "image") el.attr('image',layout);
+                if (element == "text") el.attr('text',layout);
+                if (element == "agent") el.attr('agent',layout);
             };
 
             //wrap template
@@ -348,7 +379,7 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
         if (generateBrochure.StepOne.selectedDocumentType == "0"){ 
             var container = $(".js-main-container:visible");
             var textContainer = $(".js-agent");
-            var flyerHeight = 1450; //for a height of 11.13 inch and page width of 8.63inch we have 1124 by 1450 px
+            var flyerHeight = 1449; //for a height of 11.13 inch and page width of 8.63inch we have 1124 by 1449 px
 
             var newHeight = (container.height() > flyerHeight) ? 
             textContainer.height() - (container.height() - flyerHeight) :
@@ -400,6 +431,7 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
         var agentData = generateBrochure.AgentData;
         var main = $(".js-main-table:visible");
         var el = undefined;
+        var me = this;
 
         //add logo
         el = main.find($(".js-header-logo"));
@@ -407,15 +439,27 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
             if (agentData.WebsiteURL != ''){
                 el.find('a').attr("href", 'http://'+agentData.WebsiteURL);
             };
-            //loading the original image, max height will be 100
-            el.find('a').empty().append('<img src="'+ agentData.TemplateHeaderLogo +'" style="max-height:100px; max-width:'+ el.width() +'px"/>');
-            //set height and width of the image
-            el.find('img').load(function() {
-                $(this).attr({
-                    height: $(this).height(),
-                    width: $(this).width() 
-                }).removeAttr("style");
-            });
+            //svg logo
+            var svgPath = agentData.TemplateHeaderLogo.substr(0, agentData.TemplateHeaderLogo.lastIndexOf(".")) + ".svg";
+            var link = el.find('a');
+
+            if (me.StepOne.currentDocument == 0){
+                link.empty().append('<img src="'+ svgPath +'" height="100px"/>');
+                //if svg image is not available load the png file
+                if (el.find('img').width() == 0){
+                    link.empty().append('<img src="'+ agentData.TemplateHeaderLogo +'" height="100px"/>');
+                };
+            } else {
+                //loading the original image, max height will be 100
+                link.empty().append('<img src="'+ agentData.TemplateHeaderLogo +'" style="max-height:100px; max-width:'+ el.width() +'px"/>');
+                //set height and width of the image
+                el.find('img').load(function() {
+                    $(this).attr({
+                        height: $(this).height(),
+                        width: $(this).width() 
+                    }).removeAttr("style");
+                });
+            }
         }
 
         main.find($(".js-property-details")).attr('href', listingData.SeoURL);
@@ -459,7 +503,7 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
             var data = agentData.AgentProfile.replace(/<\/?[^>]+(>|$)/g, "");
             this.FlyerContent.agentDetail = data;
             if (generateBrochure.StepOne.currentDocument == 0){
-                el.empty().append('<div class="js-edit-text edit-text" data-type="agentlayout">' + this.limitWords(data, 70) + '</div>');
+                el.empty().append('<div class="js-edit-text edit-text" data-type="agent">' + this.limitWords(data, 70) + '</div>');
             } else {
                 el.empty().append(data);
             };
@@ -470,7 +514,7 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
         var data = listingData.CommentsLong.replace(/<\/?[^>]+(>|$)/g, "");
         this.FlyerContent.propertyDetail = data;
         if (generateBrochure.StepOne.currentDocument == 0){
-            $(".js-property-description:visible").html('<div class="js-edit-text edit-text" data-type="textlayout">' + this.limitWords(data, 120) + '</div>');
+            $(".js-property-description:visible").html('<div class="js-edit-text edit-text" data-type="text">' + this.limitWords(data, 120) + '</div>');
         } else {
             $(".js-property-description:visible").html(data);
         };
@@ -494,7 +538,7 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
                 me.FlyerContent.propertyDetail.replace(reg2, "\n") : 
                 this.ListingData.CommentsLong.replace(reg1, ""),
 
-            content = (el.attr("data-type") == "agentlayout") ? agentDetail : propertyDetail;
+            content = (el.attr("data-type") == "agent") ? agentDetail : propertyDetail;
 
         var html = '' +
             '<div class="js-edit-box edit-box">' + '<textarea class="js-editing-textarea">' + content + '</textarea>' +
@@ -519,11 +563,14 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
 
         $('.js-done-editing').on('click', function(){
             var type = el.attr("data-type");
-            var wordNumber = me.template[type][me.template.temp[type]].wordsnumber;
+            var obj = me.template.layouts.filter(function(obj) {
+                return obj.name == type;
+            });
+            var wordNumber = obj[0].layouts[me.template.templayouts[type]].wordsnumber;
 
             //add br tags to the html 
             var content = $('.js-editing-textarea').val().replace(reg3, "<br/>");
-            (type == "agentlayout") ? 
+            (type == "agent") ? 
                 me.FlyerContent.agentDetail = content : 
                 me.FlyerContent.propertyDetail = content;
             //TODO:rdumitrescu add description
@@ -553,11 +600,14 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
         var me = this;
 
         //add data e.g. current selected layouts to a temporary object
-        me.template.temp[type] = layout;
+        me.template.templayouts[type] = layout;
         
         //based on the layout change make sure the text doesn't go out of bounds
-        var content = (type == "agentlayout") ? me.FlyerContent.agentDetail : me.FlyerContent.propertyDetail; 
-        $('.js-edit-text[data-type='+type+']').html(me.limitWords(content, me.template[type][layout].wordsnumber - (me.occurrences(content, '<br/>', false) * 6)) + me.editTextButton);
+        var content = (type == "agent") ? me.FlyerContent.agentDetail : me.FlyerContent.propertyDetail; 
+        var obj = me.template.layouts.filter(function(obj) {
+            return obj.name == type;
+        });
+        $('.js-edit-text[data-type='+type+']').html(me.limitWords(content, obj[0].layouts[layout].wordsnumber - (me.occurrences(content, '<br/>', false) * 6)) + me.editTextButton);
     };
 
     generateBrochure.limitWords = function(textToLimit, wordLimit){
@@ -668,7 +718,7 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
         //flyer
         if (documentType == 0){
             var text = $(".js-text");
-            var type = "textlayout"; 
+            var type = "text"; 
 
             switch (layout){
                 case "0":
@@ -700,7 +750,7 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
         //flyer
         if (documentType == 0){
             var agent = $(".js-agent-layout");
-             var type = "agentlayout"; 
+             var type = "agent"; 
 
             switch (layout){
                 case "0":
@@ -753,7 +803,7 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
                 target.append(source);
                 target.attr("document-type","flyer");
             break;
-            case "1": console.log(brochure);
+            case "1": 
                 target.attr("document-type","brochure");
             break;
             case "2":
@@ -769,28 +819,33 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
         var mainTable = $(".js-main-table:visible");
         var me = this;
 
-        mainTable.after('<div class="js-final-template" style="display:none">' + mainTable.parent().clone().html() + '</div>');
+        mainTable.after('<div class="js-final-template final-template">' + mainTable.parent().clone().html() + '</div>');
 
         var source = $(".js-final-template");
 
         //custom image handling for image flyer
         if (generateBrochure.StepOne.selectedDocumentType == "0"){
             //default width for email template is 640
-            var mainImageWidth = 640;
-            var mainImageHeight = 400;
-            var smallImageHeight = 160;
-            var smallImageWidth = 0;
+            var mainImageWidth = 640,
+                mainImageHeight = 400,
+                smallImageHeight = 160,
+                smallImageWidth = 0,
+                logoMaxWidth = 310;
 
             source.find($(".js-main-container")).attr("width",mainImageWidth);
             this.generateImage(mainImageWidth, mainImageHeight, source.find($(".js-big-image img")).attr("originalImage"));
             source.find($(".js-big-image img")).attr("src", url);
             source.find($(".js-big-image")).attr("height", mainImageHeight);
 
-            //process image
-            var img = source.find($(".js-header-logo img"));
-            img.css({ "max-width": "100%", "max-height": "none"})
-               .removeAttr('height width');
-               //TODO:rdumitrescu find a way to set width and height to the image
+            //change svg to png, compatibility reasons
+            var el = source.find($(".js-header-logo img"));
+            el.attr("src", el.attr("src").substr(0, el.attr("src").lastIndexOf(".")) + ".png");
+
+            //process logo
+            if (el.width() > logoMaxWidth){
+                var newHeight = (el.height() / el.width()) * logoMaxWidth;       
+                el.attr("height", Math.floor(newHeight));  
+            };
 
             source.find($(".js-small-image > table")).attr("height", smallImageHeight);
             if ($(".js-small-image:visible").length == 3){

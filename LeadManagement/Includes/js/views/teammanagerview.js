@@ -17,7 +17,8 @@
 
         events: {
             "click #btnAdd": "createTeam",
-            "click .btn-edit": "editTeam"
+            "click .btn-edit": "editTeam",
+            "keyup .js-search-team": "searchTeam"
         },
 
         renderMobile: function (options) {
@@ -56,8 +57,20 @@
             var getTeams = $.proxy(this.getTeams, this);
             console.log(id + "--" + name);
             teamManager.showEditTeamEditor(id, name, getTeams);
+        },
+        searchTeam: function (e){
+            var text = $(e.target).val().toLowerCase();
+            var teams = $(".js-team");
+            var noResult = $(".js-no-result");
+            if (text == '') { 
+                teams.show() 
+            } else {
+                teams.each(function(){
+                    var match = $(this).find('h6').text().toLowerCase();
+                    match.indexOf(text) !== -1 ? $(this).show() : $(this).hide();
+                });
+            };
+            teams.filter(":visible").length === 0 ? noResult.show() : noResult.hide();
         }
-
-
     });
 });

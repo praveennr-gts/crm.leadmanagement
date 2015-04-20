@@ -12,7 +12,7 @@
                         <div class="col-lg-12">
                             <div class="form-group">
                                 <label>Team Name:</label>
-                                <input name="Name" placeholder="Team Name" class="validate[required]" data-prompt-position="topLeft" data-errormessage-value-missing="Name is required!"/>
+                                <input type="text" name="Name" class="validate[required]" data-prompt-position="topLeft" data-errormessage-value-missing="Name is required!"/>
                             </div>
                         </div>
                     </div>             
@@ -21,15 +21,15 @@
                         <div id="agent" class="recipient">   
                             <div class="col-sm-6">
                                 <div class="form-group"> 
-                                    <label>Search agent by name and click to add to team agents list: </label>       
+                                    <label>Add agents to the team:</label>       
                                     <input type="text" id="filter" />
                                     <button type="button" class="btn btn-default" id="search">Search</button>
                                     <button type="button" class="btn btn-default" id="reset">Reset</button>
 									
-                                    <div class="source tagsinput" id="idagents" style="height: 240px;overflow-y: auto;margin-top: 10px;">
+                                    <div class="source tagsinput agents-container" id="idagents">
                                         {{#initagents}}
-                                        <span data-id='{{Key}}' class="tag agent" style="width:90%">
-                                            <span>{{Value}}</span>
+                                        <span data-id='{{Key}}' class="tag agent">
+                                            <span class="team-agent__name">{{Value}}</span>
                                             <a class='add' title='Adding tag'><i class='icon-circle-arrow-right'></i></a>
                                         </span>
                                         {{/initagents}}
@@ -38,8 +38,8 @@
                             </div>
                             <div class="col-sm-6">
                                 <div class="form-group">
-                                    <label>Team Agents List:</label>
-                                    <div class="agents tagsinput" style="  height: 327px;overflow-y: auto;"></div>
+                                    <label>Team:</label>
+                                    <div class="agents tagsinput team-container"></div>
                                 </div>
                             </div>
                         </div>

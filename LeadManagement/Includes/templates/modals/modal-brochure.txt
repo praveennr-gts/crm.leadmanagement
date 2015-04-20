@@ -99,26 +99,7 @@
 
 		            	<!-- flyer suboptions -->
 		            	<div class="document-suboptions js-document-suboptions">
-		            		<ul class="document-suboption js-document-suboption" active="true">
-		            			<li><a class="js-activate-suboption" layout="0" element="header" active="true">Logo Right</a></li>
-		            			<li><a class="js-activate-suboption" layout="1" element="header">Logo Left</a></li>
-		            		</ul>
-		            		<ul class="document-suboption js-document-suboption">
-		            			<li><a class="js-activate-suboption" layout="0" element="image" active="true">4 Images</a></li>
-		            			<li><a class="js-activate-suboption" layout="1" element="image">3 Images</a></li>
-		            		</ul>
-		            		<ul class="document-suboption js-document-suboption">
-		            			<li><a class="js-activate-suboption" layout="0" element="text" active="true">Wide</a></li>
-		            			<li><a class="js-activate-suboption" layout="1" element="text">Narrow</a></li>
-		            		</ul>
-		            		<ul class="document-suboption js-document-suboption">
-		            			<li><a class="js-activate-suboption" layout="0" element="agent" active="true">Agent Default</a></li>
-		            			<li><a class="js-activate-suboption" layout="1" element="agent">Agent Custom</a></li>
-		            		</ul>
-		            		<ul class="document-suboption js-document-suboption">
-		            		 	<li><a class="js-activate-suboption" layout="0" element="footer" active="true">Centered</a></li>
-		            		 	<li><a class="js-activate-suboption" layout="1" element="footer">Left Aligned</a></li>
-		            		</ul>
+		            		<!-- flyer layouts here -->
 		            	</div>
 
 						<!-- brochure suboptions -->

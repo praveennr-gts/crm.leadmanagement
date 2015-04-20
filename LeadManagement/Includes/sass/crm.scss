@@ -2062,7 +2062,8 @@ $brochure-width: 1200px;
 }
 
 .step-two__left { 
-    width:15%;
+    text-transform: capitalize;
+    width: 15%;
     @include border-radius(0px 5px 5px 0px);
     @include box-shadow(0 2px 4px #ccc);
     background-color: #fafafa;
@@ -2187,6 +2188,12 @@ $brochure-width: 1200px;
         }
     }
 }
+
+.final-template { 
+    visibility: hidden;
+    width: 0;
+    height: 0;
+    overflow: hidden; }
 
 .edit-box {
     position: absolute;
@@ -2528,6 +2535,60 @@ $brochure-width: 1200px;
             }
         }
     }
+}
+
+.teams-grouping {
+    .adjust-row {
+        padding: 0 20px; 
+    }
+    .adjust-box {
+        padding: 0 5px;
+    }
+    .no-results {
+        padding-bottom: 10px;
+        text-align: center;
+        display: none;
+    }
+}
+
+.team-item {
+    padding: 5%;
+    text-align: center;
+    background: #fefefe;
+    margin-bottom: 10px;
+    .team-name {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        width: 100%;
+        white-space: pre;
+    }
+}
+
+.team-modal {
+    @include respond-to(min-width, 1023px) {
+        width: 800px;
+    }
+}
+
+.team-container { 
+    height: 310px;
+    overflow-y: auto; 
+    .agent {
+        width: 97%;
+    }
+}
+
+.agents-container {
+    .agent {
+        width: 97%;
+    }
+    height: 240px;
+    overflow-y: auto;
+    margin-top: 10px;
+}
+
+.team-agent__name {
+    margin-right: 10px; 
 }
 
 //TODO:rdumitrescu remove and use clearfix instead

@@ -1,31 +1,74 @@
 var template = {
    "documenttype":"flyer",
-   "temp": { 
-      "agentlayout": 0,
-      "textlayout": 0 
+   "templayouts": { 
+      "agent": 0,
+      "text": 0 
    },
-   "agentlayout":[
+   "layouts":[
       {
-         "id":0,
-         "name":"default",
-         "wordsnumber":70
-      },
-      {
-         "id":1,
-         "name":"custom",
-         "wordsnumber":60
-      }
-   ],
-   "textlayout":[
-      {
-         "id":0,
-         "name":"wide",
-         "wordsnumber":120
-      },
-      {
-         "id":1,
-         "name":"narrow",
-         "wordsnumber":75
+         "name":"header",
+         "layouts":[
+            {
+               "id":0,
+               "name":"logo right"
+            },
+            {
+               "id":1,
+               "name":"logo left"
+            }
+         ]
+      },{
+         "name":"image",
+         "layouts":[
+            {
+               "id":0,
+               "name":"4 images"
+            },
+            {
+               "id":1,
+               "name":"3 images"
+            }
+         ]
+      },{
+         "name":"text",
+         "layouts":[
+            {
+               "id":0,
+               "name":"wide",
+               "wordsnumber":120
+            },
+            {
+               "id":1,
+               "name":"narrow",
+               "wordsnumber":75
+            }
+         ]
+      },{
+         "name":"agent",
+         "layouts":[
+            {
+               "id":0,
+               "name":"default",
+               "wordsnumber":70
+            },
+            {
+               "id":1,
+               "name":"custom",
+               "wordsnumber":55
+            }
+         ]
+      },{
+         "name":"footer",
+         "layouts":[
+            {
+               "id":0,
+               "name":"centered"
+            },
+            {
+               "id":1,
+               "name":"left aligned"
+            }
+         ]
       }
    ],
    "html":'<table class="main-table js-main-table" width="100%" border="0" cellspacing="0" cellpadding="0" bgcolor="#FFFFFF">' + 

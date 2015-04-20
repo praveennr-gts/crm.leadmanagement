@@ -484,19 +484,15 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
                                 }
                                 setRouting(teams, [], 1);
                                 modal.find("div.source").show();
-                                $(".source > .tag").show();
+                                $(".source > .tag").css("display", "block");
                             });
                         }
-
-
-
                     });
                     modal.find(".iButton-icons").iButton({
                         change: function ($input) {
                             $input.val($input.is(":checked") ? true : false);
                         }
                     });
-
                     $("#filter").keyup(function () {
                         var valThis = $(this).val();
                         var source = $(".source");
@@ -540,7 +536,11 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
                         }
                     });
 
-                    modal.find(".routing").droppable({ accept: ".source" }).sortable({ items: "> span" });
+                    modal.find(".routing").droppable({
+                        drop: function( event, ui ) {
+                            $(this).find(".js-no-agents").remove();
+                        }
+                    }).sortable({ items: "> span" });
                     modal.find(".tagsinput, .tag").disableSelection();
 
                     $(document).on('click', ".add", function () {
