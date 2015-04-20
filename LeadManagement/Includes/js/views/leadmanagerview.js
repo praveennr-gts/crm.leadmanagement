@@ -79,9 +79,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
             var fullyLoaded = false;
 
             this.$("#myLeads").append('<div class="overlay js-overlay"><div class="wrapper"><i class="icon-spinner icon-spin"></i><span> Loading...</span></div></div>');
-            var paddingWithZeros = function (value) {
-                return ("1000000" + value).slice(-5);
-            };
+         
             var oTable = this.$("#myLeads table").DataTable({
                 "autoWidth": false,
                 "language": {

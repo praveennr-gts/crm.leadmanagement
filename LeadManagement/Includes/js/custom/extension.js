@@ -77,6 +77,10 @@ var PermissionsEnum = {
     READONLY:2,
     NONE:0
 };
+//add the number of zeros as parameter?
+function paddingWithZeros(value) {
+    return ("1000000" + value).slice(-5);
+}
 
 function getKeyByValue(arrKvpLookup, value) {
     var result = "";

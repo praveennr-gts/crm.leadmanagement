@@ -43,9 +43,7 @@
             this.initGroups();
 
             var contactProperties = [];
-            var paddingWithZeros = function (value) {
-                return ("1000000" + value).slice(-5);
-            };
+            
             var oTable = this.$("#myContacts table").DataTable({
                 "autoWidth": false,
                 "language": {
@@ -252,9 +250,7 @@
             this.$el.html(UIManager.getTemplate({ template: "contactmanager", data: data }));
             this.initGroups();
             UIManager.formatView(this);
-            var paddingWithZeros = function (value) {
-                return ("1000000" + value).slice(-5);
-            };
+           
             var oTable = this.$("#myContacts table").DataTable({
                 "autoWidth": false,
                 "lengthChange": false,
@@ -404,7 +400,7 @@
                 $("#advancedSearch").find("#agents > input").select2({ data: data });
 
             };
-            if (usertype=="Agent" && config.allowAgentAccessBrokerContacts) {
+            if (usertype == "Agent" && config.allowAgentAccessBrokerContacts) {
                 api.getBrokerAgents(callback);
             } else {
                 api.getAgents(callback);
@@ -426,15 +422,31 @@
 
         moveGroup: function (IdContactGroup) {
             var myTable = $("#myContacts table").DataTable();
-            var params = $.extend({ "IdContacts": api.getViewCache("selectedContacts").join(",") }, { "IdContactGroup": IdContactGroup });
 
+            var groupsToMoveContact = api.getViewCache("moveGroups");
+            var selectedGroup = groupsToMoveContact.filter(function (group) {
+                return group.Key == IdContactGroup;
+            });
+            var groupName = (selectedGroup.length == 0) ? "" : selectedGroup[0];
+          
+            
+            var ids = api.getViewCache("selectedContacts").map(function (item) { return item["id"]; });
+            var rowInds = api.getViewCache("selectedContacts").map(function (item) { return item["ind"]; });
+            var params = $.extend({ "IdContacts": ids.join(",") }, { "IdContactGroup": IdContactGroup });
             var callback = $.proxy(function () {
                 api.setViewCache("selectedContacts", []);
                 this.updateCount();
             }, this);
 
             api.moveContactGroup(params, function (result) {
-                myTable.ajax.reload();
+               
+                $.each(rowInds, function(ind) {
+                    var row = myTable.row(ind);
+                    var rowData = $.extend({ }, row.data(), { "IdContactGroup": paddingWithZeros(IdContactGroup), "ContactGroupName": groupName.Value });
+                    console.log(rowData);
+                    row.data(rowData).draw();
+                });
+
                 $(".icheck").prop("checked", false).trigger("change");
                 $("#btn_checkAll").prop("checked", false).trigger("change");
                 callback();
@@ -599,6 +611,7 @@
 
                 var s = '<div class="btn-group"><button class="btn btn-default dropdown-toggle disabled" data-toggle="dropdown"><i class="icon-folder-open"></i>  <span class="caret"></span></button><ul class="dropdown-menu">';
                 $.each(data, function (ind, ele) {
+                    api.setViewCache("moveGroups", data);
                     if (ele.Value != "Agent Private Group") {
                         //this condition will exclude Agent Private Group from dropdown to move contact to the group - 
                         //only for broker login
@@ -667,15 +680,18 @@
         },
 
         toggleCheck: function (e) {
+            var oTable = this.$("#myContacts table").DataTable();
             var eleCheck = e.currentTarget;
+            var tr = $(eleCheck).closest("tr");
+            var rowIndex = oTable.row(tr).index();
             var id = eleCheck.id;
 
             if (eleCheck.checked) {
-                api.getViewCache("selectedContacts").push(id);
+                api.getViewCache("selectedContacts").push({ ind: rowIndex, id: id });
             }
             else {
                 api.setViewCache("selectedContacts", $.grep(api.getViewCache("selectedContacts"), function (value) {
-                    return value != id;
+                    return value.id != id;
                 }));
 
             }
@@ -703,6 +719,8 @@
             var phone = $(e.currentTarget).data("phone");
             mobile.makeCall(phone);
         }
+
+        
     });
 });
 
