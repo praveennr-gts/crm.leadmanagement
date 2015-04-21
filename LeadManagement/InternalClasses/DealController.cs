@@ -231,10 +231,10 @@ namespace Gabriels.CRM.LeadManagement
                                             };
             try
             {
-                DataSet dealSSet = DbHelperSQL.RunProcedure("", parameters, "deals");
+                DataSet dealSSet = DbHelperSQL.RunProcedure("usp_Configuration_DealStatus", parameters, "deals");
                 if (dealSSet != null)
                 {
-                    dealStatus.AddRange(from DataRow record in dealSSet.Tables[0].Rows select new KeyValuePair<string, int>(Convert.ToString(record[""]), Convert.ToInt32(record[""])));
+                    dealStatus.AddRange(from DataRow record in dealSSet.Tables[0].Rows select new KeyValuePair<string, int>(Convert.ToString(record["Name"]), Convert.ToInt32(record["IdDealStatus"])));
                 }
 
             }

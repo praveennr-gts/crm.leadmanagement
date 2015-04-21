@@ -255,7 +255,7 @@ define(['config'], function (config) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/contacts.aspx", "AddContact", params, callback);
     };
-    
+
     api.getContact = function (formData, callback) {
         var params = $.extend({ showAgentList: false }, formData);
 
@@ -692,13 +692,16 @@ define(['config'], function (config) {
 
     //TODO: customize based on client - for now hardcoded values
     api.getDealStatus = function () {
-        //        if (!cache.DealStatus) {
-        //            apiRequest("/ajax/stats.aspx", "GetDealStatus", {}, function (result) {
-        //                cache.DealStatus = result;
-        //            }, true);
-        //        }
-        //        return cache.DealStatus;
-        return [{ Value: 10, Key: "Under Contract" }, { Value: 20, Key: "Closed" }, { Value: 30, Key: "Dead"}];
+        if (!cache.DealStatus) {
+            apiRequest("/ajax/stats.aspx", "GetDealStatus", {}, function (result) {
+                if (result.Status) {
+                    cache.DealStatus = result.Data.dealStatus;
+                }
+                return cache.DealStatus;
+            }, true);
+        }
+        return cache.DealStatus;
+        //return [{ Value: 10, Key: "Under Contract" }, { Value: 20, Key: "Closed" }, { Value: 30, Key: "Dead"}];
     };
 
     api.getLeadCount = function (formData, callback) {
@@ -862,8 +865,8 @@ define(['config'], function (config) {
             callback(cache.Agents);
         }
     };
-    api.getAgentsByIdTeam = function(params, callback) {
-        params = $.extend({ }, params);
+    api.getAgentsByIdTeam = function (params, callback) {
+        params = $.extend({}, params);
         apiRequest("/ajax/user.aspx", "GetTeamAgentsByTeamId", params, callback);
     };
     api.getTeams = function (callback) {
