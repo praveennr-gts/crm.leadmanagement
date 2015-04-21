@@ -43,7 +43,7 @@
             this.initGroups();
 
             var contactProperties = [];
-            
+
             var oTable = this.$("#myContacts table").DataTable({
                 "autoWidth": false,
                 "language": {
@@ -250,7 +250,7 @@
             this.$el.html(UIManager.getTemplate({ template: "contactmanager", data: data }));
             this.initGroups();
             UIManager.formatView(this);
-           
+
             var oTable = this.$("#myContacts table").DataTable({
                 "autoWidth": false,
                 "lengthChange": false,
@@ -428,10 +428,11 @@
                 return group.Key == IdContactGroup;
             });
             var groupName = (selectedGroup.length == 0) ? "" : selectedGroup[0];
-          
-            
+
+
             var ids = api.getViewCache("selectedContacts").map(function (item) { return item["id"]; });
             var rowInds = api.getViewCache("selectedContacts").map(function (item) { return item["ind"]; });
+
             var params = $.extend({ "IdContacts": ids.join(",") }, { "IdContactGroup": IdContactGroup });
             var callback = $.proxy(function () {
                 api.setViewCache("selectedContacts", []);
@@ -439,11 +440,10 @@
             }, this);
 
             api.moveContactGroup(params, function (result) {
-               
-                $.each(rowInds, function(ind) {
+
+                $.each(rowInds, function (ele, ind) {
                     var row = myTable.row(ind);
-                    var rowData = $.extend({ }, row.data(), { "IdContactGroup": paddingWithZeros(IdContactGroup), "ContactGroupName": groupName.Value });
-                    console.log(rowData);
+                    var rowData = $.extend({}, row.data(), { "IdContactGroup": paddingWithZeros(IdContactGroup), "ContactGroupName": groupName.Value });
                     row.data(rowData).draw();
                 });
 
@@ -720,7 +720,7 @@
             mobile.makeCall(phone);
         }
 
-        
+
     });
 });
 
