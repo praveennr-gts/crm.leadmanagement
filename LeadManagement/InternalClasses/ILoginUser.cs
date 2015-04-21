@@ -33,8 +33,11 @@ namespace Gabriels.CRM.LeadManagement
         bool GoogleSyncEnabled { get; set; }
         List<AgentInfo> GetTeamAgentsByTeamId(int IdTeam);
         Dictionary<string, object> RenderContext { get; }
+        
         List<AgentInfo> Agents { get; }
         List<AgentInfo> BrokerAgents { get; }
+        List<ListingAgent> GetContactListingAgentInfo(string ListingIdAgents);
+
         List<AgentInfo> GetRegisteredAgents();
         List<CSVAgentInfo> GetFitleredAgents(string Filters);
         List<MyPortfolioUser> GetPortfolioUsers();

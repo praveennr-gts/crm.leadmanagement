@@ -136,18 +136,7 @@ namespace Gabriels.CRM.LeadManagement
             set { }
         }
 
-        public List<AgentInfo> ListingAgentContactInfo
-        {
-            get
-            {
-                string idAgents = ((!_EneListing.ContainsKey("IdAgents")) ? "" : Convert.ToString(_EneListing["IdAgents"]).Replace("^", ","));
-                if(!String.IsNullOrEmpty(idAgents))
-                {
-                    //TODO: do we need the property in .NET?
-                }
-                return new List<AgentInfo>();
-            }
-        }
+        public List<ListingAgent> ContactListingAgentInfo { get; set; }
 
         public string AgentDirectoryEmails
         {

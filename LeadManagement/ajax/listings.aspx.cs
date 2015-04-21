@@ -122,6 +122,7 @@ namespace LeadManagement.Includes.ajax
                             Listing listing = ActionParameters.GetInt("type") == 3 ? 
                                 curLoginUser.GetPocketListing(ActionParameters.GetInt("idlisting")) : 
                                 curLoginUser.GetListing(ActionParameters.GetString("idlisting"));
+                            listing.ContactListingAgentInfo =  curLoginUser.GetContactListingAgentInfo(listing.IdAgents);
                             result = new ProcessActionResult {Status = (listing != null), Data = new {listing=listing}};
                             returnValue = LeadManagementHelper.Serialize(result);
                         }

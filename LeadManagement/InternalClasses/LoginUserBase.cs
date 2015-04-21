@@ -7,6 +7,7 @@ using System.Linq;
 using Gabriels.CRM.LeadCore;
 using Gabriels.CRM.LeadCore.Exceptions;
 using Gabriels.CRM.LeadCore.Utilities;
+using LeadManagement.Includes.ajax;
 
 namespace Gabriels.CRM.LeadManagement
 {
@@ -271,6 +272,40 @@ namespace Gabriels.CRM.LeadManagement
         {
             throw new NotImplementedException();
         }
+
+        List<ListingAgent> ILoginUser.GetContactListingAgentInfo(string ListingIdAgents)
+        {
+            List<ListingAgent> agents = new List<ListingAgent>();
+            List<ListingAgent> contactListingAgents = new List<ListingAgent>();
+            SqlParameter[] parameters = new SqlParameter[]
+                                            {
+                                                new SqlParameter("@IdAccountGroup", IdAccountGroup),
+                                                new SqlParameter("@IdAccount", IdAccount)
+                                            };
+            try
+            {
+                DataSet agentslist = DbHelperSQL.RunProcedure("usp_CRM_GetAgents", parameters, "agents");
+                if (agentslist != null)
+                {
+                    agents.AddRange(from DataRow record in agentslist.Tables[0].Rows select new ListingAgent(record, false));
+                }
+
+                List<string> arrIds = ListingIdAgents.Contains("^") ? ListingIdAgents.Split('^').ToList() : new List<string>{ListingIdAgents};
+                arrIds = arrIds.Select(A => String.Format("{0}-{1}", A.Split('-')[2], A.Split('-')[3])).ToList();
+                contactListingAgents =
+                    agents.Where(C => arrIds.Contains(C.AgentId.ToString())).ToList();
+
+
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(
+                    new CRMException(String.Format("CRM GetDBAgents  {0} Error ", IdAccount), ex));
+
+            }
+            return contactListingAgents;
+        }
+
         public virtual List<AgentInfo> GetRegisteredAgents()
         {
             throw new NotImplementedException();
@@ -391,6 +426,7 @@ namespace Gabriels.CRM.LeadManagement
             return agents;
 
         }
+        
         protected List<AgentInfo> GetAgentsByBrokerEndecaId(string BrokerEndecaId)
         {
 
