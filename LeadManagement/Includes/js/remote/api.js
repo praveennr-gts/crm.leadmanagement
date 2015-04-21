@@ -255,6 +255,7 @@ define(['config'], function (config) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/contacts.aspx", "AddContact", params, callback);
     };
+    
     api.getContact = function (formData, callback) {
         var params = $.extend({ showAgentList: false }, formData);
 

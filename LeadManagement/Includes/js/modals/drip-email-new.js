@@ -42,7 +42,9 @@
         var templateType = wizardDefaults.type;
 
         this.showWizard = function (options, spinnerTarget, spinnerEle) {
+
             if (wizard) {
+                console.log("not sent second time");
                 if (wizard != {}) {
                     wizard.selectedListings = options ? options.selectedListings : null;
                     wizard.listingType = options ? options.listingType : null;
@@ -55,6 +57,7 @@
                 }
             }
             else { //first time initializing wizard
+                console.log("sent or first time");
                 wizard = {}; //prevent user double-click 
                 api.getWizardContext({ "mode": 0, type: wizardDefaults.type }, function (result) {
                     if (result.Status) {
@@ -288,6 +291,36 @@
 
                 };
 
+                card.el.find("#showAddNewContact").on("click", function () {
+                    //add growl for empty names?
+                   
+                    var newContactContainer = card.el.find(".addcontact");
+                    newContactContainer.show();
+                    $(this).hide();
+                });
+                card.el.find("#addNewContact").on("click", function () {
+                    //add growl for empty names?
+                    var name = card.el.find("#newContactName");
+                    var email = card.el.find("#newContactEmail");
+
+                    if (name.val() != "" && email.val()) {
+                        api.addContact({ Email: email.val(), Name: name.val() }, function (response) {
+                        if (response.Data.contact) {
+                            var contactsContainer = $('div[id="' + recipientType + '"]').find(".contacts");
+                            var contact = response.Data.contact;
+                            var newContactEle = $("<span data-id='" + contact.IdContact + "' class='tag contact'><span>" + contact.Name + "</span><a class='remove' title='Adding tag'><i class='icon-remove-sign'></i></a></span>");
+                            newContactEle.appendTo(contactsContainer);
+                            card.el.find("#showAddNewContact").show();
+                            name.val("");
+                            email.val("");
+                            card.el.find(".popover").remove();
+                            card.el.find(".addcontact").hide();
+                            $(".wizard-modal-footer").find(".wizard-next").removeClass("disabled");
+                        }
+                    });
+                    } 
+                    
+                });
                 card.el.find("#childContacts .icheck").on("ifChanged", function () {
                     if ($(this).prop("checked")) {
                         wizardDefaults.childContactsOnly = true;
@@ -703,30 +736,34 @@
                 return valid;
             });
 
-            wizardModal.on("submit", function (wizard) {
-                if (wizard.cards["confirm"].validate()) {
+            wizardModal.on("submit", function (w) {
+                if (w.cards["confirm"].validate()) {
                     var data = wizardModal.getWizardFormData();
                     wizardModal.templatePreviewer = null;
 
                     api.emailLeads($.extend({ "type": wizardDefaults.type, "childContactsOnly": wizardDefaults.childContactsOnly }, data), function (oResult) {
                         if (oResult.Status) {
-                            wizard.submitSuccess();
-                            wizard.hideButtons();
-                            wizard.updateProgressBar(0);
+                            w.submitSuccess();
+                            w.hideButtons();
+                            w.updateProgressBar(0);
                         } else {
-                            wizard.submitFailure();
-                            wizard.hideButtons();
+                            w.submitFailure();
+                            w.hideButtons();
                         }
                         UIManager.promptResult(oResult, "drip email");
-                        wizard.reset();
-                        wizard.hide();
+                        w.reset();
+                        w.hide();
+                        wizard.el.remove();
+                        wizard = null;
+                        //wizardContext = null; //contains ajax filters to load initialy into dropdowns
+                        //initContacts = []; //array of contacts showed in the search result list.
                         if (callback) callback();
                     });
                 } else {
-                    wizard._submitting = false;
-                    wizard.showButtons();
-                    wizard.enableNextButton();
-                    wizard.changeNextButton("Send", "btn wizard-next btn-green");
+                    w._submitting = false;
+                    w.showButtons();
+                    w.enableNextButton();
+                    w.changeNextButton("Send", "btn wizard-next btn-green");
                 }
             });
 

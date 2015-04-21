@@ -41,6 +41,16 @@
                     <div class="form-group">
                         <label>Contact List:</label>
                         <div class="contacts tagsinput"></div>
+                        <!--TODO: STYLES-->
+						<div>
+                            <button type="button" class="btn btn-default" id="showAddNewContact" style="float:left;">Add New Contact</button>
+                            <div class="addcontact" style="padding-top:20px; display:none;">
+								<label>Name:</label> <input type="text" id="newContactName" style="display:inline; width:100px; margin-right: 10px;" />
+								<label>Email:</label> <input type="text" id="newContactEmail" style="display:inline; width:140px" />
+								<button type="button" class="btn btn-default" id="addNewContact" style="float:right;">Add</button>
+                            </div>
+                            
+                        </div>
                     </div>
                 </div>
             </div>
@@ -117,6 +127,7 @@
                     <div class="form-group">
                         <label>Contact List:</label>
                         <div class="contacts tagsinput"></div>
+                       
                     </div>
                 </div>
             </div>

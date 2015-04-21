@@ -1420,10 +1420,12 @@ namespace Gabriels.CRM.LeadManagement
                                                                    ? Parameters.GetInt("IdParentContact")
                                                                    : 0),
                                                               UserType == UserType.Agent ? IdUser : null);
-                        if(kvpResult.Key > -1)
+                       
+                        if (String.IsNullOrEmpty(kvpResult.Value))
                         {
                             status = true;
                             errMessage = "";
+                            
 
                         }else
                         {
@@ -1433,7 +1435,8 @@ namespace Gabriels.CRM.LeadManagement
                         return new ProcessActionResult
                                    {
                                        Status = status,
-                                       Message = errMessage
+                                       Message = errMessage,
+                                       Data = new { contact = ContactController.GetContact(kvpResult.Key, Token) }
                                    };
 
                         #endregion
@@ -1756,17 +1759,21 @@ namespace Gabriels.CRM.LeadManagement
 
                         case PageAction.UpdateShowing:
                         int idContct = Parameters.GetInt("agentName");
+                        string errMsg = "";
                         if (idContct == -1)
                         {
                             //create a new contact first and pass the id of a new contact 
-                            idContct = ContactController.AddContact(0, IdAccount, IdAccountGroup,
+                            KeyValuePair<int, string> kvpIdErrorMessage = ContactController.AddContact(0, IdAccount, IdAccountGroup,
                                                                     Parameters.GetString("Name"),
                                                                     Parameters.GetString("Email"),
                                                                     Parameters.GetString("Phone"),
-                                                                    Parameters.GetString("extrainfo"), "Showing Agent").Key ;
+                                                                    Parameters.GetString("extrainfo"), "Showing Agent") ;
+                            idContct = kvpIdErrorMessage.Key;
+                            errMsg = kvpIdErrorMessage.Value;
+
 
                         }
-                        if (idContct > -1)
+                        if (errMsg == "" && idContct > -1)
                         {
                             status = ListingController.UpdateShowing(Parameters.GetInt("IdShowing"),
                                                                      Parameters.GetString("startDate"),

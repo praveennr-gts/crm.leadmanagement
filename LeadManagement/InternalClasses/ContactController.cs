@@ -163,7 +163,7 @@ namespace Gabriels.CRM.LeadManagement
             {
                 DataSet ds = DbHelperSQL.RunProcedure("usp_CRM_CreateContact", parameters, "IdContact");
                 int idContact = Convert.ToInt32(ds.Tables[0].Rows[0]["IdContact"]);
-                return new KeyValuePair<int, string>(idContact, idContact>-1? "": Convert.ToString(ds.Tables[0].Rows[0]["ErrorMessage"]));
+                return new KeyValuePair<int, string>(idContact, ds.Tables[0].Rows[0]["ErrorMessage"].ToString());
             }
             catch (Exception ex)
             {
