@@ -249,6 +249,9 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
             next = $(".js-arrow-next"),
             suboption = $(".js-document-suboption");
 
+        //remove additional html created for step 3
+        $(".js-remove-main").remove();
+
         //enable next step
         setTimeout(function(){
             generateBrochure.StepTwo.enableNext = true;
@@ -379,7 +382,7 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
         if (generateBrochure.StepOne.selectedDocumentType == "0"){ 
             var container = $(".js-main-container:visible");
             var textContainer = $(".js-agent");
-            var flyerHeight = 1449; //for a height of 11.13 inch and page width of 8.63inch we have 1124 by 1449 px
+            var flyerHeight = 1450; //for a height of 11.13 inch and page width of 8.63inch we have 1124 by 1450 px
 
             var newHeight = (container.height() > flyerHeight) ? 
             textContainer.height() - (container.height() - flyerHeight) :
@@ -793,7 +796,7 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
     generateBrochure.initializeStepThree =  function(documentType){
         var htmlSource = $($(".js-preview-area")[documentType]);
         var target = $(".js-preview-three");
-        var source = '<div class="js-size-wrapper size-wrapper">' + $(".js-main-table:visible").parent().clone().html() +'</div>';
+        var source = '<div class="js-size-wrapper js-remove-main size-wrapper">' + $(".js-main-table:visible").parent().clone().html() +'</div>';
 
         target.empty();
         /* if document type is 1 we need to extract the html data from both interior
@@ -818,8 +821,8 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
     generateBrochure.generateTemplateContent = function(){
         var mainTable = $(".js-main-table:visible");
         var me = this;
-
-        mainTable.after('<div class="js-final-template final-template">' + mainTable.parent().clone().html() + '</div>');
+        mainTable.find($(".js-small-image:hidden")).remove();
+        mainTable.after('<div class="js-final-template js-remove-main final-template">' + mainTable.parent().clone().html() + '</div>');
 
         var source = $(".js-final-template");
 
@@ -848,7 +851,7 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
             };
 
             source.find($(".js-small-image > table")).attr("height", smallImageHeight);
-            if ($(".js-small-image:visible").length == 3){
+            if (source.find($(".js-small-image:visible")).length == 3){
                 //number of small images is 3
                 smallImageWidth = Math.floor((mainImageWidth - 8) / 3);
             } else {

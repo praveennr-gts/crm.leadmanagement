@@ -123,7 +123,7 @@
 					<div id="myTemplates" class="row templates-grouping">
 						<div class="col-md-12">
 						{{#templates}}
-						<div class="col-md-3 js-template-thumb">
+						<div class="col-lg-3 col-md-4 col-sm-6 js-template-thumb">
 							<div class="template" data-id="{{IdEmailTemplate}}">
 								<div class="template-screenshot">
 									{{#PreviewImageUrl}}<img src="{{{PreviewImageUrl}}}" alt="{{Name}}"/>{{/PreviewImageUrl}}
@@ -168,26 +168,36 @@
 
 {{=<% %>=}}
 <script type="text/mustache-template" id="tpl_template">
-    <div class="col-md-3">
-        <div class="template" data-id="{{IdEmailTemplate}}">
-            <div class="template-screenshot">
-			  {{#PreviewImageUrl}}<img src="{{{PreviewImageUrl}}}" alt="{{Name}}"/>{{/PreviewImageUrl}}
-              {{^PreviewImageUrl}}<img src="/includes/images/templatescreen-sample.png" alt="{{Name}}"/>{{/PreviewImageUrl}}
-             <div class="cover"></div>
-            </div>
-            <a class="btn-template-detail">Template Details</a>
-            <h5 class="template-name">
-                {{Name}}
-                <span class="template-date">
-                    {{#checked}}{{IsShared}}{{/checked}}
-                    Modified on {{#wrapped}}{{DateModified}}{{/wrapped}}
-                </span>
-            </h5>
-            <div class="template-actions" >
-                <button class="btn-edit-template btn btn-blue">Quick Edit</button>
-                <button class="btn-clone-template btn btn-gold">Clone</button>
+        <div class="col-md-3 js-template-thumb">
+            <div class="template" data-id="{{IdEmailTemplate}}">
+                <div class="template-screenshot">
+                    {{#PreviewImageUrl}}<img src="{{{PreviewImageUrl}}}" alt="{{Name}}"/>{{/PreviewImageUrl}}
+                    {{^PreviewImageUrl}}<img src="/includes/images/templatescreen-sample.png" alt="{{Name}}"/>{{/PreviewImageUrl}}
+                    <div class="buttons-placeholder">
+                        <div class="buttons-wrapper">
+                            <a class="btn-template-detail">Template Details</a>
+                            <div class="template-actions">
+                                <button class="btn-edit-template btn btn-blue">Quick Edit</button>
+                                <button class="btn-clone-template btn btn-gold">Clone</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <h5 class="template-name">
+                    <div class="template-name__left">
+                        <input type="checkbox" class="icheck js-select-move" data-id="{{IdEmailTemplate}}"/>
+                    </div>
+                    <div class="template-name__right">
+                        <div class="template-title">
+                            <span title="{{Name}}">{{Name}}</span>
+                        </div>
+                        <div class="template-date">
+                            <span class="date-modified">Modified on {{#wrapped}}{{DateModified}}{{/wrapped}}</span>
+                            <span class="is-shared">{{#checked}}{{IsShared}}{{/checked}}</span>
+                        </div>
+                    </div>
+                </h5>
             </div>
         </div>
-    </div>   
 </script>
 <%={{ }}=%>

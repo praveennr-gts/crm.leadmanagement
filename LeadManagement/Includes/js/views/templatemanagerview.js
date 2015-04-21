@@ -234,6 +234,7 @@
                                 }
                             });
                             $("#myTemplates").append(Mustache.render($("#tpl_template").html(), data));
+                            UIManager.formatView(this);
                             // or we can simply reload the page and remove tpl_template processing 
                             // getTemplates();
                         } else {

@@ -172,6 +172,7 @@ $backgroundcolor: #002c61;
         }
     }
     .icon-2x { font-size: 1.6em; }
+    .glow { height: 35px !important; } //override for .glow in application.css
 }
 
 .thumb { width: 78px; height: 58px; }
@@ -1329,14 +1330,6 @@ $status-colors : (1: #E8EEF1, 2: #C6DBEF, 3: #9ECAE1, 4: #6BAED6, 5: #5198CB, 6:
 
 #myTemplates {
     .table-header { @include table-header-div; }
-    .col-md-3 {
-        @include respond-to(max-width, 991px) {
-            display: inline-block; width: 48.88%;
-        };
-        @include respond-to(max-width, 768px) {
-            display: block; width: 100%;
-        };
-    }
     .template {
         border: 1px solid #dedede;
         @include box-shadow(0 1px 1px -1px rgba(0,0,0,.1));
@@ -1399,7 +1392,7 @@ $status-colors : (1: #E8EEF1, 2: #C6DBEF, 3: #9ECAE1, 4: #6BAED6, 5: #5198CB, 6:
         .template-title {
             display: inline-block;
             vertical-align: top;
-            width: 90%;
+            width: 86%;
             overflow: hidden;
             text-overflow: ellipsis;
             span {
