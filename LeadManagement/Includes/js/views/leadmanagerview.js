@@ -36,7 +36,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
             var showLeadRouting = !config.enableGTS && api.getUserType() == "Broker";
             var showAllPortfolioUsers = !config.enableGTS && api.getUserType() == "Broker";
 
-            var data = $.extend({}, options, { showAllPortfolioUsers: showAllPortfolioUsers, showLeadRouting: showLeadRouting, showDownload: !config.allowAgentAccessBrokerContacts });
+            var data = $.extend({}, options, { showAllPortfolioUsers: showAllPortfolioUsers, showLeadRouting: showLeadRouting, showDownload: !config.allowAgentAccessBrokerContacts || api.getUserType() == "Broker" });
             this.$el.html(UIManager.getTemplate({ template: "leadmanager", data: data }));
             UIManager.formatView(this);
 
