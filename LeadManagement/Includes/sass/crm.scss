@@ -1646,6 +1646,16 @@ $status-colors : (1: #E8EEF1, 2: #C6DBEF, 3: #9ECAE1, 4: #6BAED6, 5: #5198CB, 6:
         width: 960px;
     }
 } 
+
+#addcontact-inline{
+    padding-top:10px;
+
+    > div {
+        display:none;
+        > input {display:inline; width:120px; margin-right: 10px;}
+    }
+}
+
 /* End of Wizard Modal Overwrite */
 
 .modal[data-title="Convert to Lead"] .modal-dialog {

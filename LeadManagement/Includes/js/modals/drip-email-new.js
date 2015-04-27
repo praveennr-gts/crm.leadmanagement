@@ -44,7 +44,7 @@
         this.showWizard = function (options, spinnerTarget, spinnerEle) {
 
             if (wizard) {
-                console.log("not sent second time");
+                //console.log("not sent second time");
                 if (wizard != {}) {
                     wizard.selectedListings = options ? options.selectedListings : null;
                     wizard.listingType = options ? options.listingType : null;
@@ -57,7 +57,7 @@
                 }
             }
             else { //first time initializing wizard
-                console.log("sent or first time");
+                //console.log("sent or first time");
                 wizard = {}; //prevent user double-click 
                 api.getWizardContext({ "mode": 0, type: wizardDefaults.type }, function (result) {
                     if (result.Status) {
@@ -291,17 +291,17 @@
 
                 };
 
-                card.el.find("#showAddNewContact").on("click", function () {
+                card.el.find("#addcontact-inline > button").on("click", function () {
                     //add growl for empty names?
                    
-                    var newContactContainer = card.el.find(".addcontact");
+                    var newContactContainer = card.el.find("#addcontact-inline > div");
                     newContactContainer.show();
                     $(this).hide();
                 });
-                card.el.find("#addNewContact").on("click", function () {
+                card.el.find("#addcontact-inline .btn-add-contact").on("click", function () {
                     //add growl for empty names?
-                    var name = card.el.find("#newContactName");
-                    var email = card.el.find("#newContactEmail");
+                    var name = card.el.find("#addcontact-inline .contact-name");
+                    var email = card.el.find("#addcontact-inline .contact-email");
 
                     if (name.val() != "" && email.val()) {
                         api.addContact({ Email: email.val(), Name: name.val() }, function (response) {
@@ -310,11 +310,11 @@
                             var contact = response.Data.contact;
                             var newContactEle = $("<span data-id='" + contact.IdContact + "' class='tag contact'><span>" + contact.Name + "</span><a class='remove' title='Adding tag'><i class='icon-remove-sign'></i></a></span>");
                             newContactEle.appendTo(contactsContainer);
-                            card.el.find("#showAddNewContact").show();
+                            card.el.find("#addcontact-inline > button").show();
                             name.val("");
                             email.val("");
                             card.el.find(".popover").remove();
-                            card.el.find(".addcontact").hide();
+                            card.el.find("#addcontact-inline > div").hide();
                             $(".wizard-modal-footer").find(".wizard-next").removeClass("disabled");
                         }
                     });
@@ -669,7 +669,7 @@
                     //other controls on the wizard ui
                     if (response.Status) {
                         wizard.enableNextButton();
-                        console.log(response);
+                        //console.log(response);
                         var confirmation = {
                             "showListings": (wizardModal.selectedListings) ? "show" : "",
                             "listings": wizardModal.selectedListings,

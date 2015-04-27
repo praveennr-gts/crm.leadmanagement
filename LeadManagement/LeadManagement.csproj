@@ -651,7 +651,6 @@
     <Content Include="Includes\templates\teammanager.txt" />
     <Content Include="Includes\templates\templatedetail.txt" />
     <Content Include="Includes\templates\templatemanager.txt" />
-    <Content Include="NotificationConfirmations.aspx" />
     <Content Include="ViewDripMarketingWorkflow.aspx" />
     <Content Include="Web.config">
       <SubType>Designer</SubType>
@@ -767,10 +766,6 @@
     <Compile Include="InternalClasses\Template.cs" />
     <Compile Include="InternalClasses\TemplateController.cs" />
     <Compile Include="InternalClasses\WidgetConfig.cs" />
-    <Compile Include="NotificationConfirmations.aspx.cs">
-      <DependentUpon>NotificationConfirmations.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
     <Compile Include="InternalClasses\Activity.cs" />
     <Compile Include="InternalClasses\Campaign.cs" />
     <Compile Include="InternalClasses\CampaignController.cs" />
