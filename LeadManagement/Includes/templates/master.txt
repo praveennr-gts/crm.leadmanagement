@@ -147,13 +147,13 @@
                     </a>
                 </li>
 
-			{{#enableDripMarketing}}
+                {{#enableDripMarketing}}
                 <li>
                     <a data-ref="dripmarketingmanager">
                         Drip Marketing 
                     </a>
                 </li>
-			{{/enableDripMarketing}}
+                {{/enableDripMarketing}}
                 <li>
                     <a data-ref="templatemanager">
                         <!--<i class="icon-file-alt icon-2x"></i>-->
@@ -162,6 +162,7 @@
                 </li>
             </ul>
         </li>
+		{{#enableContactManager}}
         <li>
             <span class="glow"></span>
             <a data-ref="contactmanager">
@@ -169,6 +170,7 @@
                 <span>Contacts</span>
             </a>
         </li>
+		{{/enableContactManager}}
         <li class="dark-nav">
             <span class="glow"></span>
             <a class="accordion-toggle collapsed" data-toggle="collapse" href="#Business">

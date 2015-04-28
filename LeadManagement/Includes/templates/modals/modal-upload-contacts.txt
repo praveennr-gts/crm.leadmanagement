@@ -1,9 +1,9 @@
-﻿<div class="modal fade" data-title="Import Contacts">
+﻿<div class="modal fade" data-title="{{title}}">
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header">
                 <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
-                <h6 id="modal-formLabel">Upload Contact</h6>
+                <h6 id="modal-formLabel">{{title}}</h6>
             </div>
 
             <div class="modal-body">
@@ -46,11 +46,18 @@
                             </div>  
 							
                             <div>
-                                <input type="checkbox" class="icheck" name="saveaslead" />
-                                <label class="text-info">Automatically Convert To Lead</label>
+                                {{#showConvertToLead}}
+									<input type="checkbox" class="icheck" name="saveaslead" />
+									<label class="text-info">Automatically Convert To Lead</label>
+                                {{/showConvertToLead}} 
+								{{^showConvertToLead}}
+									<input type="hidden" name="saveaslead" value="on" />
+								{{/showConvertToLead}}
                                 <span class="status" style="color:red;"></span>
                                 <span class="error" style="color:red;"></span>
-                            </div> 
+                            </div>
+                            
+                           
 
                         </div>                                   
                     </div>

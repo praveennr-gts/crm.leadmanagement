@@ -1,4 +1,4 @@
-﻿define(function() {
+﻿define(function () {
     var config = {
         'host': 'http://crm.gabriels.net',
         'isMobile': true,
@@ -12,7 +12,12 @@
         'allowAgentAccessBrokerContacts':false,
         'enableLeadDocuments': false,
         'enablePremiumBrochureProcessing':false,
-        'enableContactManager':true
+        'enableContactManager': true
     };
     return config;
 });
+
+
+ 
+
+       

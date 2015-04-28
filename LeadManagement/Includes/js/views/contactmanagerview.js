@@ -495,7 +495,7 @@
                 api.getUtilityServiceContext({}, function (response) {
                     api.getAgents(function (agents) {
                         var modal = UIManager.loadModal('modal-upload-contacts',
-                        { "contactgroup": data, ServiceUrl: response.ServiceUrl, agents: agents },
+                        { "title": "Upload Contacts", "contactgroup": data, ServiceUrl: response.ServiceUrl, agents: agents, showConvertToLead: true },
                         { IdContactGroup: 0, filename: "", IdFileType: FileTypeEnum.CSV, Token: response.Token },
                         function (formData, modalComplete) {
                             modal.find("form")[0].submit();

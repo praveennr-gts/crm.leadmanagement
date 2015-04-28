@@ -29,14 +29,15 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
             "click #btnToCSV": "leadsToCSV",
             "click #toolBar #btnShowPortfolioUsers": "showMyPortfolioUsers",
             "click #btnLeadRouting": "setLeadRouting",
-            "click #btnImportLeads": "importLeads"
+            "click #btnImportLeads": "importLeads",
+            "click #btnConvertFromCSV": "convertContacts"
         },
 
         renderBrowser: function (options) {
             var showLeadRouting = !config.enableGTS && api.getUserType() == "Broker";
             var showAllPortfolioUsers = !config.enableGTS && api.getUserType() == "Broker";
-
-            var data = $.extend({}, options, { showAllPortfolioUsers: showAllPortfolioUsers, showLeadRouting: showLeadRouting, showDownload: !config.allowAgentAccessBrokerContacts || api.getUserType() == "Broker" });
+            var showUploadContact = !config.allowContactManager;
+            var data = $.extend({}, options, { showAllPortfolioUsers: showAllPortfolioUsers, showUploadContact:showUploadContact, showLeadRouting: showLeadRouting, showDownload: !config.allowAgentAccessBrokerContacts || api.getUserType() == "Broker" });
             this.$el.html(UIManager.getTemplate({ template: "leadmanager", data: data }));
             UIManager.formatView(this);
 
@@ -79,7 +80,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
             var fullyLoaded = false;
 
             this.$("#myLeads").append('<div class="overlay js-overlay"><div class="wrapper"><i class="icon-spinner icon-spin"></i><span> Loading...</span></div></div>');
-         
+
             var oTable = this.$("#myLeads table").DataTable({
                 "autoWidth": false,
                 "language": {
@@ -299,7 +300,72 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
                 }
             });
         },
+        convertContacts: function () {
+            var myTable = $("#myLeads table").DataTable();
 
+            api.getContactGroups({}, function (data) {
+                api.getUtilityServiceContext({}, function (response) {
+                    api.getAgents(function (agents) {
+                        var modal = UIManager.loadModal('modal-upload-contacts',
+                        { "title":"Upload Leads","contactgroup": data, ServiceUrl: response.ServiceUrl, agents: agents, showConvertToLead:false },
+                        { IdContactGroup: 0, filename: "", IdFileType: FileTypeEnum.CSV, Token: response.Token },
+                        function (formData, modalComplete) {
+                            
+                            modal.find("form")[0].submit();
+                            modal.find(".modal-footer").append('<i class="icon-spinner icon-spin"></i>');
+
+                        }, true);
+
+                        if (!modal.loaded) {
+                            if (api.getUserType() == "Agent") {
+                                modal.find("[name='idagent']").closest("div[class='col-sm-6']").hide();
+                            }
+                            modal.on("change.contactUpload", "input[type='file']", function (e) {
+
+                                var types = ['application/vnd.ms-excel', 'text/csv'];
+                                $.each(e.target.files, function (key, value) {
+                                    console.log(value.type);
+                                    if ($.inArray(value.type, types) == -1) {
+                                        modal.find(".error").html("* Only text/csv files are allowed").show();
+                                        $("input[type = 'file']").val("");
+                                        $.uniform.update();
+                                    } else {
+                                        modal.find(".error").hide();
+                                    }
+                                });
+                            });
+
+                            UIManager.bindMessageEvents(FileTypeEnum.CSV, function (message) {
+                                if (message.status) {
+                                    modal.find(".status").html("");
+
+                                    $("<div/>").html(message.count + " new leads(s) has been created").appendTo(modal.find(".status"));
+                                    modal.find(".status").css("color", "green").show();
+                                    if (message.invalid.length) {
+                                        $("<div/>").html(message.invalid.length + " errors occured.").css("color", "red").appendTo(modal.find(".status"));
+                                        $.each(message.invalid, function (ind, err) {
+                                            $("<div/>").html(err).css("color", "red").appendTo(modal.find(".status"));
+                                        });
+                                    }
+                                    myTable.ajax.reload();
+                                }
+                                else {
+                                    var errorMessage = message.errormessage || "Error, uploading contact failed. Please retry.";
+                                    modal.find(".status").html(errorMessage).css("color", "red").show().css('display', 'block'); ;
+                                }
+                                modal.find(".icon-spinner").remove();
+                            });
+
+                        }
+
+                        modal.find(".status, .error").hide();
+                        modal.modal("show");
+                    });
+
+                });
+            });
+
+        },
         importLeads: function () {
             var service = {};
             var imported = {};
@@ -535,7 +601,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
                     });
 
                     modal.find(".routing").droppable({
-                        drop: function( event, ui ) {
+                        drop: function (event, ui) {
                             $(this).find(".js-no-agents").remove();
                         }
                     }).sortable({ items: "> span" });
@@ -554,7 +620,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
                     $(document).on('click', ".remove", function () {
                         var mode = $(".modal[data-title='Lead Routing']").find('[name="RoutingMode"]').val();
                         console.log(mode);
-                        
+
                         if (mode == 0) {
                             $(this).removeClass("remove").addClass("add").find("i").removeClass("icon-remove-sign").addClass("icon-circle-arrow-right").end().parent(".tag").appendTo(".source").hide();
                         }
