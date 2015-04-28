@@ -19,9 +19,41 @@ namespace LeadManagement.Includes.ajax
             base.OnLoad(e);
             String returnValue = "";
             ProcessActionResult actionResult;
+            string postData = "";
+            string url = "";
             switch (Action)
             {
-
+                #region emailPdfBrochure
+                case PageAction.EmailPdfBrochure:
+                    postData = "content=" + ActionParameters.GetString("content");
+                    postData += "&title=" + ActionParameters.GetString("title");
+                    postData += "&to=" + ActionParameters.GetString("to");
+                    postData += "&cc=" + ActionParameters.GetString("cc");
+                    postData += "&body=" + ActionParameters.GetString("body");
+                    postData += "&subject=" + ActionParameters.GetString("subject");
+                    postData += "&documenttype=" + ActionParameters.GetString("documenttype");
+                    url = LeadManagementHelper.FileServiceUrl + "/emailPdfBrochure";
+                    returnValue = GetUtilityActionResult(url, postData);
+                    break;
+                #endregion
+                #region processPdfBrochure
+                case PageAction.ProcessPdfBrochure:
+                        postData = "content=" + ActionParameters.GetString("content");
+                        postData += "&title=" + ActionParameters.GetString("title");
+                        postData += "&documenttype=" + ActionParameters.GetString("documenttype");
+                        url = LeadManagementHelper.FileServiceUrl + "/processPdfBrochure"; 
+                        returnValue = GetUtilityActionResult(url, postData);
+                    break;
+                #endregion
+                #region sharePdfBrochure
+                case PageAction.SharePdfBrochure:
+                    postData = "content=" + ActionParameters.GetString("content");
+                    postData += "&title=" + ActionParameters.GetString("title");
+                    postData += "&documenttype=" + ActionParameters.GetString("documenttype");
+                    url = LeadManagementHelper.FileServiceUrl + "/sharePdfBrochure";
+                    returnValue = GetUtilityActionResult(url, postData);
+                    break;
+                #endregion
                 #region GetEmailRecipientsCount
                 case PageAction.GetEmailRecipientsCount:
                     {
@@ -34,9 +66,9 @@ namespace LeadManagement.Includes.ajax
                         String idagent = ActionParameters.GetString("idagent");
                         String childContactsOnly = ActionParameters.Exists("childContactsOnly") &&
                             ActionParameters.GetBool("childContactsOnly")? "Y" : "N" ;
-                        string url = LeadManagementHelper.FileServiceUrl + "/getEmailRecipientsCount";
+                        url = LeadManagementHelper.FileServiceUrl + "/getEmailRecipientsCount";
                         
-                            string postData = "idcontacts=" + idcontacts;
+                            postData = "idcontacts=" + idcontacts;
                             postData += "&idstatusgroups=" + idstatusgroups;
                             postData += "&idgroups=" + idgroups;
                             postData += "&idtaggroups=" + idtaggroups;
@@ -62,7 +94,7 @@ namespace LeadManagement.Includes.ajax
                         String childContactsOnly = ActionParameters.Exists("childContactsOnly") &&
                             ActionParameters.GetBool("childContactsOnly") ? "Y" : "N";
 
-                        string url = LeadManagementHelper.FileServiceUrl + "/previewDripTemplate";
+                        url = LeadManagementHelper.FileServiceUrl + "/previewDripTemplate";
 
                         int idtemplate = ActionParameters.GetInt("idtemplate");
                         int type = ActionParameters.GetInt("type");
@@ -73,7 +105,7 @@ namespace LeadManagement.Includes.ajax
                         string body =!String.IsNullOrEmpty(ActionParameters.GetString("body")) ? HttpUtility.UrlEncode (ActionParameters.GetString("body")):"";
                         string idlistings = ActionParameters.GetString("idlistings");
 
-                        string postData = "idcontacts=" + idcontacts;
+                        postData = "idcontacts=" + idcontacts;
                         postData += "&idstatusgroups=" + idstatusgroups;
                         postData += "&idgroups=" + idgroups;
                         postData += "&idtaggroups=" + idtaggroups;
@@ -97,9 +129,9 @@ namespace LeadManagement.Includes.ajax
                 case PageAction.PreviewGeneratedTemplate:
                     {
 
-                        string url = LeadManagementHelper.FileServiceUrl + "/previewGeneratedTemplate";
+                        url = LeadManagementHelper.FileServiceUrl + "/previewGeneratedTemplate";
                         
-                        string postData = "Template=" + ActionParameters.GetInt("Template");
+                        postData = "Template=" + ActionParameters.GetInt("Template");
                         postData += "&idlistings=" + ActionParameters.GetString("idlistings");
                         postData += "&OpenHouse=" + ActionParameters.GetString("OpenHouse");
                         postData += "&PriceUpdated=" + ActionParameters.GetString("PriceUpdated");
@@ -118,9 +150,9 @@ namespace LeadManagement.Includes.ajax
                 case PageAction.GenerateTemplate:
                     {
 
-                        string url = LeadManagementHelper.FileServiceUrl + "/generateTemplate";
+                        url = LeadManagementHelper.FileServiceUrl + "/generateTemplate";
 
-                        string postData = "Template=" + ActionParameters.GetInt("Template");
+                        postData = "Template=" + ActionParameters.GetInt("Template");
                         postData += "&Name=" + ActionParameters.GetString("Name");
                         postData += "&idlistings=" + ActionParameters.GetString("idlistings");
                         postData += "&OpenHouse=" + ActionParameters.GetString("OpenHouse");
@@ -146,6 +178,7 @@ namespace LeadManagement.Includes.ajax
 
             Response.Write(returnValue);
         }
+        
         private string GetUtilityActionResult (string URL, string PostData )
         {
             

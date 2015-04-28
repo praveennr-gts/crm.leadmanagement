@@ -10,7 +10,9 @@
         'enablePropertyWebsite':false,
         'allowGoogleSync':false,
         'allowAgentAccessBrokerContacts':false,
-        'enableLeadDocuments': false
+        'enableLeadDocuments': false,
+        'enablePremiumBrochureProcessing':false,
+        'enableContactManager':true
     };
     return config;
 });

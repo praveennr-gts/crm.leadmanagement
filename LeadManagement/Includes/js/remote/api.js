@@ -1131,6 +1131,19 @@ define(['config'], function (config) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/utility.aspx", "GenerateTemplate", params, callback);
     };
+    api.processPdfBrochure = function (formData, spinnerTarget, spinnerEl, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/utility.aspx", "ProcessPdfBrochure", params, callback, false, spinnerTarget, spinnerEl);
+    };
+    api.sharePdfBrochure = function (formData, spinnerTarget, spinnerEl, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/utility.aspx", "SharePdfBrochure", params, callback, false, spinnerTarget, spinnerEl);
+    };
+    api.emailPdfBrochure = function (formData, spinnerTarget, spinnerEl, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/utility.aspx", "EmailPdfBrochure", params, callback, false, spinnerTarget, spinnerEl);
+    };
+    
     //-----------------------END UTILITY-----------------------------------------------
     //-----------------------REALPLUS------------------------------------------------
 

@@ -186,7 +186,10 @@
         UpdateTeam,
         GetTeamDetails,
         GetTeamAgentsByTeamId,
-        GetDealStatus
+        GetDealStatus,
+        ProcessPdfBrochure,
+        SharePdfBrochure,
+        EmailPdfBrochure
     }
 
     
