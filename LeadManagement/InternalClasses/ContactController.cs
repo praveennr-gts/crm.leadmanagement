@@ -144,6 +144,8 @@ namespace Gabriels.CRM.LeadManagement
                                         string Tag = null,
                                         int IdParentContact = 0,
                                         string IdAgent = null,
+                                        int? LeadType = null,
+                                        int? LeadStatus = null, 
                                         bool AutoConvertToLead = false){
             SqlParameter[] parameters = new SqlParameter[]
                                             {
@@ -157,13 +159,15 @@ namespace Gabriels.CRM.LeadManagement
                                                 new SqlParameter("@IdParentContact", IdParentContact),
                                                 new SqlParameter("@ExtraInfo", String.IsNullOrEmpty(ExtraInfo)?"{}":ExtraInfo),
                                                 new SqlParameter("@Tag", Tag),
-                                                new SqlParameter("@AutoConvertToLead", AutoConvertToLead?"Y":"N"), 
+                                                new SqlParameter("@IdLeadType", LeadType),
+                                                new SqlParameter("@IdLeadStatus", LeadStatus),
+                                                new SqlParameter("@AutoConvertToLead", AutoConvertToLead? "Y" : "N"), 
                                             };
             try
             {
-                DataSet ds = DbHelperSQL.RunProcedure("usp_CRM_CreateContact", parameters, "IdContact");
-                int idContact = Convert.ToInt32(ds.Tables[0].Rows[0]["IdContact"]);
-                return new KeyValuePair<int, string>(idContact, ds.Tables[0].Rows[0]["ErrorMessage"].ToString());
+                DataSet ds = DbHelperSQL.RunProcedure("usp_CRM_CreateContact", parameters, "Contact");
+                int id = AutoConvertToLead ? Convert.ToInt32(ds.Tables[0].Rows[0]["IdLead"]) : Convert.ToInt32(ds.Tables[0].Rows[0]["IdContact"]);
+                return new KeyValuePair<int, string>(id, ds.Tables[0].Rows[0]["ErrorMessage"].ToString());
             }
             catch (Exception ex)
             {

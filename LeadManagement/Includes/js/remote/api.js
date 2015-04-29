@@ -212,7 +212,6 @@ define(['config'], function (config) {
             apiRequest("/ajax/contacts.aspx", "GetTags", {}, function (response) {
                 if (response.Status) {
                     var tags = response.Data.tags;
-
                     var data = [];
                     for (var i = 0; i < tags.length; i++) {
                         data.push({ id: i, text: tags[i] });
@@ -260,6 +259,22 @@ define(['config'], function (config) {
         var params = $.extend({ showAgentList: false }, formData);
 
         apiRequest("/ajax/contacts.aspx", "Detail", params, callback);
+    };
+    api.getPredefinedTagValues = function (formData, callback) {
+        var params = $.extend({}, formData);
+        var refresh = (typeof params.forcerefresh === "undefined") ? false : params.forcerefresh;
+        if (api.getViewCache("predefinedTagValues") && !refresh) {
+            callback(api.getViewCache("predefinedTagValues"));
+        }
+        else {
+            apiRequest("/ajax/contacts.aspx", "GetPredefinedTagValues", params, function (response) {
+                if (response.Status) {
+                    var result = response.Data.predefinedTags; 
+                    api.setViewCache("predefinedTagValues", result);
+                    callback(result);
+                }
+            });
+        }
     };
     api.updateContact = function (formData, callback) {
         var params = $.extend({}, formData);
@@ -1143,7 +1158,7 @@ define(['config'], function (config) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/utility.aspx", "EmailPdfBrochure", params, callback, false, spinnerTarget, spinnerEl);
     };
-    
+
     //-----------------------END UTILITY-----------------------------------------------
     //-----------------------REALPLUS------------------------------------------------
 

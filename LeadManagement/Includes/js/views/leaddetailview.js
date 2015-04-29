@@ -94,7 +94,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
 
 
             events: {
-                "click #toolBar #btn_edit": "processLead",
+                "click #toolBar #btn_edit": "editContact",
                 "click #toolBar .activity": "processActivity",
                 "click .navLink": "onNavLink",
                 "click #btn_addContact": "addToContacts",
@@ -109,7 +109,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
                 "click .extra-info": "navigageToContactDetail",
                 "click #btn_addEvent": "addEvent",
                 "click .edit-event": "editEvent",
-                "click #btn_edit_contact, .toContactDetail": "editContact",
+                "click  .toContactDetail": "editChildContact",
                 "click #btn_add_contact": "addContact",
                 "click #btn_addDeal": "addDeal",
                 "click .btn_detailDripMarketingCampaign": "displayWorkflow"
@@ -161,17 +161,25 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
                 var loadLeadData = $.proxy(this.loadLeadData, this);
                 contactManager.showAddContactEditor({ idParentContact: $(e.currentTarget).data("id") }, loadLeadData);
             },
-
-            editContact: function (e) {
+            editChildContact: function (e) {
                 var elem = $(e.currentTarget);
-                console.log(elem);
                 var loadLeadData = $.proxy(this.loadLeadData, this);
                 var callback = function () {
-                    //$(".arrow").removeClass("arrow-up").addClass("arrow-down");
                     $("#extraInfo").hide();
                     loadLeadData();
                 };
                 contactManager.showEditContactEditor($(e.currentTarget).data("id"), callback);
+
+            },
+            editContact: function () {
+
+                var loadLeadData = $.proxy(this.loadLeadData, this);
+                var callback = function () {
+                    $("#extraInfo").hide();
+                    loadLeadData();
+                };
+                console.log({ "LeadMode": true, IdLead: api.getViewCache("idLead"), "LeadStatus": getValueByKey(api.getLeadStatus(), api.getViewCache("leadContext").LeadStatus), "LeadType": getValueByKey(api.getLeadType(), api.getViewCache("leadContext").LeadType) });
+                contactManager.showEditContactEditor(api.getViewCache("leadContext").IdContact, callback, { "LeadMode": true, IdLead: api.getViewCache("idLead"), "LeadStatus": getValueByKey(api.getLeadStatus(), api.getViewCache("leadContext").LeadStatus), "LeadType": getValueByKey(api.getLeadType(), api.getViewCache("leadContext").LeadType) });
 
             },
 
@@ -271,7 +279,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
                 api.getLeadDetail(idLead, function (responsedata) {
                     if (responsedata.Status) {
                         var result = responsedata.Data.lead;
-                        console.log("contact=" + result.IdContact);
+
                         api.getContact({ idcontact: result.IdContact }, function (response) {
                             if (response.Status) {
                                 var data = response.Data.contact;
@@ -285,10 +293,6 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
                                     });
                                     result.Tag = arrTags.join(",");
                                 }
-
-
-
-
                                 api.setViewCache("leadContext", result);
 
 
@@ -574,30 +578,30 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
 
             },
 
-            processLead: function () {
-                var name = api.getViewCache("leadContext").Name;
-                var email = api.getViewCache("leadContext").Email;
-                var phone = api.getViewCache("leadContext").Phone;
-                var lastActive = api.getViewCache("leadContext").LastActive;
-                var leadStatus = getValueByKey(api.getLeadStatus(), api.getViewCache("leadContext").LeadStatus);
-                var leadType = getValueByKey(api.getLeadType(), api.getViewCache("leadContext").LeadType);
+            /*processLead: function () {
+            var name = api.getViewCache("leadContext").Name;
+            var email = api.getViewCache("leadContext").Email;
+            var phone = api.getViewCache("leadContext").Phone;
+            var lastActive = api.getViewCache("leadContext").LastActive;
+            var leadStatus = getValueByKey(api.getLeadStatus(), api.getViewCache("leadContext").LeadStatus);
+            var leadType = getValueByKey(api.getLeadType(), api.getViewCache("leadContext").LeadType);
 
-                loadLeadData = $.proxy(this.loadLeadData, this);
-                var modal = UIManager.loadModal(
-                    'modal-lead',
-                    { "title": "Edit Details", "leadstatus": api.getLeadStatus(), "leadtype": api.getLeadType(), showAgents: null },
-                    { idagent: "", "Name": name, "Email": email, "Phone": phone, "Comments": "", "LastActive": lastActive, "LeadStatus": leadStatus, "LeadType": leadType },
-                    function (formData, modalComplete) {
-                        //console.log(formData);
-                        api.updateLead(api.getViewCache("idLead"), formData, function (result) {
-                            modalComplete(result);
-                            loadLeadData();
-                        });
-                    },
-                    true
-            );
-                modal.modal("show");
+            loadLeadData = $.proxy(this.loadLeadData, this);
+            var modal = UIManager.loadModal(
+            'modal-lead',
+            { "title": "Edit Details","leadMode":true, "leadstatus": api.getLeadStatus(), "leadtype": api.getLeadType(), showAgents: null },
+            { idagent: "", "Name": name, "Email": email, "Phone": phone, "Comments": "", "LastActive": lastActive, "LeadStatus": leadStatus, "LeadType": leadType },
+            function (formData, modalComplete) {
+            //console.log(formData);
+            api.updateLead(api.getViewCache("idLead"), formData, function (result) {
+            modalComplete(result);
+            loadLeadData();
+            });
             },
+            true
+            );
+            modal.modal("show");
+            },*/
 
             addToContacts: function () {
                 //TODO:Ask Brian about btn-submit and modal.load

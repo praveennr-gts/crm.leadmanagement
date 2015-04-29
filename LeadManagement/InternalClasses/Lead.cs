@@ -20,6 +20,7 @@ namespace Gabriels.CRM.LeadManagement
         public string AgentName { get; set; }
         public string IdAgent { get; set; }
         public int IdLead { get; set; }
+        public int IdContact { get; set; }
         public int ContactListingsCount { get; set; }
         public int SavedListingsCount { get; set; }
         public int SavedSearchesCount { get; set; }
@@ -81,6 +82,7 @@ namespace Gabriels.CRM.LeadManagement
             lw.ContactListingsCount = ContactListingsCount;
             lw.IdAgent = IdAgent;
             lw.IdLead = IdLead;
+            lw.IdContact = IdContact;
             lw.IdUser = IdUser;
             lw.LastActive = LastActive;
             lw.LeadStatus = LeadStatus;

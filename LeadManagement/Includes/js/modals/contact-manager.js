@@ -5,19 +5,24 @@
 
     contactManager.showAddContactEditor = function (modalOptions, callback) {
         loadExtraInfoTemplates();
+        api.getPredefinedTagValues({}, function (predefinedTags) {
 
-        var modalCallback = function (formData, modalComplete) {
-            var newContact = $("#contactDetails");
-            var info = getContactInfo(newContact);
-            formData = $.extend(formData, { "extraInfo": JSON.stringify(info), "idparentcontact": modalOptions.idParentContact });
-            api.addContact(formData, function (result) {
-                modalComplete(result);
-                console.log(result);
-                if (callback) callback(formData, result);
-            });
+            var modalCallback = function (formData, modalComplete) {
+                var newContact = $("#contactDetails");
+                var info = getContactInfo(newContact);
+                formData = $.extend(formData, { LeadMode: modalOptions.LeadMode, "extraInfo": JSON.stringify(info), "idparentcontact": modalOptions.idParentContact });
+                api.addContact(formData, function (result) {
+                    modalComplete(result);
+                    console.log(result);
+                    if (callback) callback(formData, result);
+                });
 
-        };
-        modalLoad(modalOptions, modalCallback, []);
+            };
+            if (modalOptions.LeadMode) {
+                modalOptions.title = "Add Lead";
+            }
+            modalLoad($.extend({}, modalOptions, { "PredefinedTagValues": predefinedTags }), modalCallback, []);
+        });
 
     };
 
@@ -40,28 +45,29 @@
                 var modalCallback = function (formData, modalComplete) {
                     var contactDetails = $("#contactDetails");
                     var info = getContactInfo(contactDetails);
+                    //TODO: Brian said to remove the delete button... let's see where this functionality is being used...
                     if (formData.submittype == "delete") {
                         api.deleteContact({ "idcontact": idContact }, function (result) {
                             modalComplete(result);
                             if (result.Status)
                                 if (callback) callback(formData, event);
                         });
-
                     } else {
-                        formData = $.extend(formData, { "idcontact": idContact, "extraInfo": JSON.stringify(info) });
+                        formData = $.extend(options, formData, { "idcontact": idContact, "extraInfo": JSON.stringify(info) });
+                        //TODO: if IdLead is there then the module is in LeadMode - can we make that assumption?
                         api.updateContact(formData, function (result) {
                             if (result.Status) {
                                 if (callback) callback(formData, result);
                             }
                             modalComplete(result);
-                        }); 
+                        });
                     }
-                    
+
 
                 };
 
-                var modalOptions = {
-                    title: "Edit Contact",
+                var modalOptions = $.extend({}, {
+                    "title": "Edit Contact",
                     "Name": contact.Name,
                     "Tag": contact.Tag,
                     "Email": contact.Email,
@@ -69,9 +75,14 @@
                     "IdContactGroup": contact.IdContactGroup,
                     "IdEmailPreference": contact.IdEmailPreference,
                     "PredefinedTagValues": contact.PredefinedTagValues,
-                    "ChildContact": contact.IdParentContact != 0
-
-                };
+                    "ChildContact": contact.IdParentContact != 0,
+                    "LeadMode": false,
+                    "IdLead": -1
+                }, options);
+                if (modalOptions.LeadMode) {
+                    modalOptions.title = "Edit Lead";
+                }
+                console.log(modalOptions);
                 modalLoad(modalOptions, modalCallback, extraInfo);
             }
 
@@ -98,13 +109,25 @@
             "Phone": "",
             "IdContactGroup": 0,
             "title": "Add Contact",
-            "Tag": ""
+            "Tag": "",
+            "LeadMode": false,
+            "IdLead": -1,
+            showAgents: null,
+            idagent: ""
         }, modalOptions);
-       
-        
+
+        console.log(modalOptions);
+
+
         api.getContactGroups({}, function (data) {
-            console.log(modalOptions.ChildContact);
-            var modal = UIManager.loadModal('modal-contact', { "contactgroup": data, "ChildContact": modalOptions.ChildContact }, modalOptions, modalCallback, true);
+            var modal = UIManager.loadModal('modal-contact',
+                { "contactgroup": data,
+                    "ChildContact": modalOptions.ChildContact,
+                    "leadstatus": api.getLeadStatus(),
+                    "leadtype": api.getLeadType(),
+                    "LeadMode": modalOptions.LeadMode,
+                    "showAgents": modalOptions.showAgents
+                }, modalOptions, modalCallback, true);
             if (!modal.loaded) {
                 modal.on("click.addMode", ".btn-add", function () {
                     var form = $(this).closest(".form-group");

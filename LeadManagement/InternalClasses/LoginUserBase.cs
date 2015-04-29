@@ -1444,6 +1444,7 @@ namespace Gabriels.CRM.LeadManagement
 
                     case PageAction.AddContact:
                         string errMessage = "";
+                        bool autoConvertToLead = Parameters.Exists("LeadMode") && Parameters.GetBool("LeadMode"); 
                         KeyValuePair<int, string> kvpResult = ContactController.AddContact(Parameters.GetInt("IdContactGroup"),
                                                               this.IdAccount,
                                                               this.IdAccountGroup,
@@ -1455,8 +1456,12 @@ namespace Gabriels.CRM.LeadManagement
                                                               (Parameters.Exists("IdParentContact")
                                                                    ? Parameters.GetInt("IdParentContact")
                                                                    : 0),
-                                                              UserType == UserType.Agent ? IdUser : null);
-                       
+                                                              UserType == UserType.Agent ? IdUser : Parameters.GetString("idagent"),
+                                                              Parameters.GetIntOrNull("LeadType"),
+                                                              Parameters.GetIntOrNull("LeadStatus"),
+                                                              autoConvertToLead);
+
+
                         if (String.IsNullOrEmpty(kvpResult.Value))
                         {
                             status = true;
@@ -1468,13 +1473,24 @@ namespace Gabriels.CRM.LeadManagement
                             status = false;
                             errMessage = kvpResult.Value;
                         }
-                        return new ProcessActionResult
+                        ProcessActionResult actResult;
+                        if(autoConvertToLead)
+                        {
+                            actResult =  new ProcessActionResult
                                    {
                                        Status = status,
                                        Message = errMessage,
-                                       Data = new { contact = ContactController.GetContact(kvpResult.Key, Token) }
+                                       Data = new { lead = LeadController.GetLead(kvpResult.Key, Token) } 
                                    };
-
+                        }else {
+                            actResult =  new ProcessActionResult
+                                   {
+                                       Status = status,
+                                       Message = errMessage,
+                                       Data = new { contact = ContactController.GetContact(kvpResult.Key, Token) } 
+                                   };
+                           }
+                        return actResult;
                         #endregion
 
                         #region Case MoveContactGroup
@@ -1501,13 +1517,26 @@ namespace Gabriels.CRM.LeadManagement
                                                                  Parameters.GetString("Phone"),
                                                                  Parameters.GetString("ExtraInfo"),
                                                                  Parameters.GetString("Tag"),
-                                                                 Parameters.GetString("Active"));
-
+                                                                Parameters.GetString("Active"));
+                        
+                        bool includeLeadData = Parameters.GetInt("IdLead") > 0;
+                        if(includeLeadData & status)
+                        {
+                            status = LeadController.UpdateLead(Token,
+                                                      Parameters.GetInt("IdLead"),
+                                                      Parameters.GetString("Name"),
+                                                      Parameters.GetString("Email"),
+                                                      Parameters.GetString("Phone"),
+                                                      "",
+                                                      Parameters.GetInt("LeadStatus"),
+                                                      Parameters.GetInt("LeadType"));
+                        }
                         return new ProcessActionResult
                                    {
                                        Status = status,
                                        Message = (status) ? "Success Updating Contact" : "Error Updating Contact",
-                                       Data = new { contact = (status) ? GetContact(Parameters.GetInt("IdContact")) : null }
+                                       Data = new { contact = (status) ? GetContact(Parameters.GetInt("IdContact")) : null,
+                                                    lead = (includeLeadData && status)? GetLead(Parameters.GetInt("IdLead")):null}
                                    };
 
                         #endregion

@@ -1,4 +1,4 @@
-define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], function (Mustache, UIManager, api, mobile, config) {
+define(["mustache", "uimanager", "api", "modals/contact-manager", "mobile", "config", "backbone"], function (Mustache, UIManager, api, contactManager, mobile, config) {
     return Backbone.View.extend({
         el: "#mainContentView",
 
@@ -24,6 +24,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
         events: {
             "click #toolBar #btnAdd": "processLead",
             "click #myLeads .activity": "processActivity",
+            "click #myLeads .edit": "editContact",
             "click .btn-lead-detail": "navigateToDetail",
             "click .btn-call-mobile": "makeCall",
             "click #btnToCSV": "leadsToCSV",
@@ -36,8 +37,8 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
         renderBrowser: function (options) {
             var showLeadRouting = !config.enableGTS && api.getUserType() == "Broker";
             var showAllPortfolioUsers = !config.enableGTS && api.getUserType() == "Broker";
-            var showUploadContact = !config.allowContactManager;
-            var data = $.extend({}, options, { showAllPortfolioUsers: showAllPortfolioUsers, showUploadContact:showUploadContact, showLeadRouting: showLeadRouting, showDownload: !config.allowAgentAccessBrokerContacts || api.getUserType() == "Broker" });
+            var showUploadContact = !config.enableContactManager;
+            var data = $.extend({}, options, { showAllPortfolioUsers: showAllPortfolioUsers, showUploadContact: showUploadContact, showLeadRouting: showLeadRouting, showDownload: !config.allowAgentAccessBrokerContacts || api.getUserType() == "Broker" });
             this.$el.html(UIManager.getTemplate({ template: "leadmanager", data: data }));
             UIManager.formatView(this);
 
@@ -307,10 +308,10 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
                 api.getUtilityServiceContext({}, function (response) {
                     api.getAgents(function (agents) {
                         var modal = UIManager.loadModal('modal-upload-contacts',
-                        { "title":"Upload Leads","contactgroup": data, ServiceUrl: response.ServiceUrl, agents: agents, showConvertToLead:false },
+                        { "title": "Upload Leads", "contactgroup": data, ServiceUrl: response.ServiceUrl, agents: agents, showConvertToLead: false },
                         { IdContactGroup: 0, filename: "", IdFileType: FileTypeEnum.CSV, Token: response.Token },
                         function (formData, modalComplete) {
-                            
+
                             modal.find("form")[0].submit();
                             modal.find(".modal-footer").append('<i class="icon-spinner icon-spin"></i>');
 
@@ -1002,31 +1003,51 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
         },
 
         processLead: function () {
-            var myTable = $("#myLeads table").DataTable();
-            api.getAgents(function (result) {
-                var modal = UIManager.loadModal(
-                    'modal-lead',
-                    { "title": "Add Lead", "leadstatus": api.getLeadStatus(), "leadtype": api.getLeadType(), showAgents: { agents: result} },
-                    { "Name": "",
-                        "Email": "",
-                        "Phone": "",
-                        "Comments": "",
-                        "LastActive": getTodayDate(),
-                        "LeadStatus": api.getLeadStatus()[0].Value,
-                        "LeadType": api.getLeadType()[0].Value,
-                        "idagent": ""
-                    },
-                    function (formData, modalComplete) {
-                        api.createLead(formData, function (result) {
-                            modalComplete(result);
-                            if (result.Status) {
-                                setTimeout(function () { UIManager.navigateTo("LeadDetail", { id: result.Data.IdLead }); }, 500);
-                            }
-                        });
-                    });
 
-                modal.modal("show");
+            var callback = function (formData, response) {
+                if (response.Status) {
+                    setTimeout(function () { UIManager.navigateTo("LeadDetail", { id: response.Data.lead.IdLead }); }, 500);
+                }
+            };
+            api.getAgents(function(result) {
+                contactManager.showAddContactEditor({
+                    "idParentContact": 0,
+                    "showAgents": { agents: result },
+                    "LastActive": getTodayDate(),
+                    "LeadStatus": api.getLeadStatus()[0].Value,
+                    "LeadType": api.getLeadType()[0].Value,
+                    "idagent": "",
+                    "LeadMode":true
+                }, callback);
             });
+        },
+        editContact: function (e) {
+            var nRow = $(e.currentTarget).closest("tr")[0];
+            var lead = $("#myLeads table").DataTable().row(nRow).data();
+            console.log(lead);
+            var options = { "LeadMode": true, IdLead: lead["IdLead"], "LeadStatus": lead["LeadStatus"], "LeadType": parseInt(lead["LeadType"].replace(/^0+/, '')) };
+
+            var callback = function (formData, response) {
+                var aData = response.Data.lead;
+                var newTagList = formData.Tag.split(",");
+                console.log(newTagList);
+                var ind = api.getViewCache("tags").length;
+                $.each(newTagList, function (i, e) {
+                    if ($.inArray(e, api.getViewCache("tags")) == -1) {
+                        api.getViewCache("tags").push({ id: ind, text: e.toUpperCase() });
+                        ind++;
+                    }
+                });
+
+                api.getTags(function (data) {
+                    console.log(data);
+                    $("#contactTags").select2({ data: data });
+                });
+
+                aData["LeadType"] = paddingWithZeros(aData["LeadType"]);
+                $("#myLeads table").DataTable().row(nRow).data(aData).draw();
+            };
+            contactManager.showEditContactEditor(lead["IdContact"], callback, options);
 
         }
 

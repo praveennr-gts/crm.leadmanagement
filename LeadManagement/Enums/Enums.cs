@@ -189,7 +189,8 @@
         GetDealStatus,
         ProcessPdfBrochure,
         SharePdfBrochure,
-        EmailPdfBrochure
+        EmailPdfBrochure,
+        GetPredefinedTagValues
     }
 
     
