@@ -146,6 +146,7 @@ namespace Gabriels.CRM.LeadManagement
                                         string IdAgent = null,
                                         int? LeadType = null,
                                         int? LeadStatus = null, 
+                                        string LeadFlag = null, 
                                         bool AutoConvertToLead = false){
             SqlParameter[] parameters = new SqlParameter[]
                                             {
@@ -161,6 +162,7 @@ namespace Gabriels.CRM.LeadManagement
                                                 new SqlParameter("@Tag", Tag),
                                                 new SqlParameter("@IdLeadType", LeadType),
                                                 new SqlParameter("@IdLeadStatus", LeadStatus),
+                                                new SqlParameter("@LeadFlag", LeadFlag),
                                                 new SqlParameter("@AutoConvertToLead", AutoConvertToLead? "Y" : "N"), 
                                             };
             try

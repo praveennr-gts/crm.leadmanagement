@@ -5,9 +5,15 @@
 
     contactManager.showAddContactEditor = function (modalOptions, callback) {
         loadExtraInfoTemplates();
+        var leadMode = modalOptions["LeadMode"] || false;
+        var adminMode = modalOptions["adminMode"] || false;
+
         var modalCallback = function (formData, modalComplete) {
             var newContact = $("#contactDetails");
             var info = getContactInfo(newContact);
+            if (typeof (formData["LeadFlag"]) == "object") {
+                formData["LeadFlag"] = formData["LeadFlag"].join(",");
+            }
             formData = $.extend(formData, { LeadMode: modalOptions.LeadMode, "extraInfo": JSON.stringify(info), "idparentcontact": modalOptions.idParentContact });
             api.addContact(formData, function (result) {
                 modalComplete(result);
@@ -15,7 +21,6 @@
                 if (callback) callback(formData, result);
             });
         };
-        var leadMode = modalOptions["LeadMode"] || false;
         if (leadMode) {
             api.getAgents(function (result) {
                 modalOptions = $.extend({}, modalOptions, {
@@ -24,7 +29,9 @@
                     "LastActive": getTodayDate(),
                     "LeadStatus": api.getLeadStatus()[0].Value,
                     "LeadType": api.getLeadType()[0].Value,
-                    "idagent": ""
+                    "Flag": "",
+                    "idagent": "",
+                    "showLeadFlag": adminMode ? { "leadflag": api.getLeadFlag(), "adminMode": true} : null
                 });
                 modalLoad(modalOptions, modalCallback, []);
             });
@@ -32,19 +39,20 @@
             modalLoad($.extend({}, modalOptions), modalCallback, []);
         }
     };
-    
+
     /*contactManager.showUpdateEditor = function (id, callback, options) {
-        loadExtraInfoTemplates();
-        var leadMode = options["LeadMode"] || false;
-        if (leadMode) {
-            showEditLeadEditor(id, callback);
-        } else {
-            showEditContactEditor(id, callback);
-        }
+    loadExtraInfoTemplates();
+    var leadMode = options["LeadMode"] || false;
+    var adminMode = options["adminMode"] || false;
+        
+    if (leadMode) {
+    showEditLeadEditor(id, callback);
+    } else {
+    showEditContactEditor(id, callback);
+    }
     };*/
-    
-    
-    contactManager.showEditLeadEditor = function (idLead, callback) {
+
+    contactManager.showEditLeadEditor = function (idLead, adminMode, callback) {
         loadExtraInfoTemplates();
         api.getLeadDetail(idLead, function (response) {
             if (response.Status) {
@@ -58,6 +66,10 @@
                 var modalCallback = function (formData, modalComplete) {
                     var contactDetails = $("#contactDetails");
                     var info = getContactInfo(contactDetails);
+                    //icheck multiple values are arrays, single value is string
+                    if (typeof (formData["LeadFlag"]) == "object") {
+                        formData["LeadFlag"] = formData["LeadFlag"].join(",");
+                    }
                     formData = $.extend(formData, { "idcontact": lead.IdContact, "idlead": idLead, "LeadMode": true, "extraInfo": JSON.stringify(info) });
                     console.log(formData);
                     api.updateContact(formData, function (result) {
@@ -79,13 +91,15 @@
                     "LeadMode": true,
                     "LeadType": lead.LeadType,
                     "LeadStatus": lead.LeadStatus,
-                    "showAgents": null
+                    "Flag": lead.Flag,
+                    "showAgents": null,
+                    "showLeadFlag": { "leadflag": api.getLeadFlag(), "adminMode": adminMode }
                 });
                 modalLoad(modalOptions, modalCallback, extraInfo);
             }
         });
     };
-    contactManager.showEditContactEditor = function(idContact, callback) {
+    contactManager.showEditContactEditor = function (idContact, callback) {
         loadExtraInfoTemplates();
         api.getContact({ idcontact: idContact }, function (response) {
             if (response.Status) {
@@ -127,7 +141,7 @@
                     "ChildContact": contact.IdParentContact != 0,
                     "LeadMode": false,
                     "IdLead": -1,
-                    showAgents: null
+                    "showAgents": null
                 });
                 modalLoad(modalOptions, modalCallback, extraInfo);
             }
@@ -156,7 +170,9 @@
             "Tag": "",
             "LeadMode": false,
             "showAgents": null,
-            "PredefinedTagValues": api.getPredefinedTagValues()
+            "PredefinedTagValues": api.getPredefinedTagValues(),
+            "showLeadFlag": null,
+            "Flag": ""
         }, modalOptions);
 
         console.log(modalOptions);
@@ -168,7 +184,8 @@
                     "leadstatus": api.getLeadStatus(),
                     "leadtype": api.getLeadType(),
                     "LeadMode": modalOptions.LeadMode,
-                    "showAgents": modalOptions.showAgents
+                    "showAgents": modalOptions.showAgents,
+                    "showLeadFlag": modalOptions.showLeadFlag
                 }, modalOptions, modalCallback, true);
             console.log(api.getPredefinedTagValues());
             if (!modal.loaded) {
@@ -201,6 +218,25 @@
                     $(this).closest(".extra").remove();
                 });
             }
+            //lead flags initialization
+            if (modalOptions.showLeadFlag) {
+                modal.find(".leadflag").iCheck("uncheck");
+                var adminMode = modalOptions.showLeadFlag["adminMode"];
+                var leadflags = modalOptions.showLeadFlag["leadflag"];
+                var arrLeadFlags = modalOptions.Flag.split(",");
+                
+                $.each(arrLeadFlags, function (ind, ele) {
+                    if (adminMode) {
+                        if ($.inArray(ele, leadflags) > -1) {
+                            modal.find("[value='" + ele + "']").iCheck("check");
+                        }
+                    } else {
+                        modal.find("#LeadFlag").append("<label class='label label-red'>" + ele + "</label>");
+                    }
+
+                });
+            }
+
             modalInit(modal, extraInfo);
 
             if (modalOptions.IdEmailPreference == -1) modal.find(".unsubscribed").show();

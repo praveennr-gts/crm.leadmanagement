@@ -149,10 +149,6 @@ namespace Gabriels.CRM.LeadManagement
 
                 //if phone contains at least one digit - otherwise lets set it to empty string
                 Phone = (Record.Table.Columns.Contains("Phone")) ? Convert.ToString(Record["Phone"]) : "";
-                //Phone = (!Regex.IsMatch(Phone, "\\d+")) ? 
-                //    "" : (Regex.IsMatch(Regex.Replace(Phone, "[^0-9]", ""), "\\d{10}") ? Convert.ToInt64(Phone).ToString("###-###-####"):Phone);
-
-
                 DateCreated = (Record.Table.Columns.Contains("DateCreated"))
                                   ? Convert.ToDateTime(Record["DateCreated"]).ToShortDateString()
                                   : "";

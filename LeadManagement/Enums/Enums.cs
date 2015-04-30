@@ -190,7 +190,8 @@
         ProcessPdfBrochure,
         SharePdfBrochure,
         EmailPdfBrochure,
-        GetPredefinedTagValues
+        GetPredefinedTagValues,
+        GetLeadFlag
     }
 
     

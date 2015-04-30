@@ -501,7 +501,14 @@ namespace Gabriels.CRM.LeadManagement
        }
        #endregion
 
-       public static bool UpdateLead(string AuthenticationToken, int IdLead, string Name, string Email, string Phone, string Comments, int LStatus, int LType)
+       public static bool UpdateLead(string AuthenticationToken, int IdLead, 
+           string Name, 
+           string Email, 
+           string Phone, 
+           string Comments, 
+           int LStatus, 
+           int LType,
+           string LFlag)
        {
            SqlParameter[] parameters = new SqlParameter[]
                                         {
@@ -512,7 +519,8 @@ namespace Gabriels.CRM.LeadManagement
                                             new SqlParameter("@Phone", Phone),
                                             new SqlParameter("@Comments", Comments),
                                             new SqlParameter("@IdLeadStatus", LStatus),
-                                            new SqlParameter("@IdLeadType", LType)
+                                            new SqlParameter("@IdLeadType", LType),
+                                            new SqlParameter("@LeadFlag", LFlag), 
                                         };
            try
            {
@@ -592,7 +600,8 @@ namespace Gabriels.CRM.LeadManagement
 
        }//TODO: end 
 
-       public static int CreateLead(string AuthenticationToken, int IdAccount, int IdAccountGroup, string Name, string Email, string Phone, string IdAgent, string Comments, int LStatus, int LType)
+       public static int CreateLead(string AuthenticationToken, int IdAccount, 
+           int IdAccountGroup, string Name, string Email, string Phone, string IdAgent, string Comments, int LStatus, int LType, string LFlag)
        {
            int idLead = -1;
            SqlParameter[] parameters = new SqlParameter[]
@@ -607,7 +616,8 @@ namespace Gabriels.CRM.LeadManagement
                                             new SqlParameter("@IdAgent", IdAgent),
                                             new SqlParameter("@Comments", Comments),
                                             new SqlParameter("@IdLeadStatus", LStatus),
-                                            new SqlParameter("@IdLeadType", LType)
+                                            new SqlParameter("@IdLeadType", LType),
+                                            new SqlParameter("@LeadFlag", LFlag)
                                         };
            try
            {

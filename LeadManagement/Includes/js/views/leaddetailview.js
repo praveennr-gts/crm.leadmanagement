@@ -177,7 +177,8 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
                     $("#extraInfo").hide();
                     loadLeadData();
                 };
-                contactManager.showEditLeadEditor(api.getViewCache("leadContext").IdLead, callback);
+                var adminMode = (api.getUserType() == "Broker");
+                contactManager.showEditLeadEditor(api.getViewCache("leadContext").IdLead, adminMode, callback);
             },
 
             convertToCustomer: function () {
@@ -276,7 +277,13 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
                 api.getLeadDetail(idLead, function (responsedata) {
                     if (responsedata.Status) {
                         var result = responsedata.Data.lead;
-
+                        var displayflag = "";
+                        if (result.Flag) {
+                            var arrFlags = result.Flag.split(",").filter(function (t) {
+                                return t != "";
+                            });
+                            result.Flag = arrFlags;
+                        }
                         api.getContact({ idcontact: result.IdContact }, function (response) {
                             if (response.Status) {
                                 var data = response.Data.contact;
@@ -290,6 +297,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
                                     });
                                     result.Tag = arrTags.join(",");
                                 }
+
                                 api.setViewCache("leadContext", result);
 
 

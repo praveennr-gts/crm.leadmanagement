@@ -17,7 +17,6 @@
                 template += "_" + options.platform;
 
             this.$el.html(UIManager.getTemplate({ template: template, data: options }));
-            console.log(options);
             var myview = "views/" + options.view;
 
             require([myview], function (View) {

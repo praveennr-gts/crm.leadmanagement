@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Data;
+using System.Linq;
 using Gabriels.CRM.LeadCore;
 using Gabriels.CRM.LeadCore.Exceptions;
 
@@ -27,6 +28,7 @@ namespace Gabriels.CRM.LeadManagement
         public bool IsRegistered { get; set; }
         public int IdUser { get; set; }
         public string LeadTypeName { get; set; }
+        public string Flag { get; set; }
 
     }
 
@@ -67,6 +69,7 @@ namespace Gabriels.CRM.LeadManagement
         public DripMarketingCampaign[] DripMarketingCampaigns { get; set; }
         public CalendarEvent[] CalendarEvents { get; set; }
         public string LeadTypeName { get; set; }
+        public string Flag { get; set; }
         public string LeadRoutingVerificationCode { get; set; }
 
         public LeadWrapper ToWrapper()
@@ -90,6 +93,7 @@ namespace Gabriels.CRM.LeadManagement
             lw.LeadTypeName = LeadTypeName;
             lw.SavedListingsCount = SavedListingsCount;
             lw.SavedSearchesCount = SavedSearchesCount;
+            lw.Flag = Flag;
             return lw;
         }
        
@@ -125,7 +129,13 @@ namespace Gabriels.CRM.LeadManagement
                 }
 
                 ContactListingsCount = (!Record.Table.Columns.Contains("ContactListingsCount") || Record["ContactListingsCount"] is DBNull) ? 0 : Convert.ToInt32(Record["ContactListingsCount"]);
-             
+                Flag = (Record.Table.Columns.Contains("LeadFlag")) ? Convert.ToString(Record["LeadFlag"]) : "";
+
+                if (!String.IsNullOrEmpty(Flag))
+                {
+                    string[] flags = Flag.Split(new char[] { ',' }, StringSplitOptions.RemoveEmptyEntries).Select(T => T.Trim()).ToArray();
+                    Flag = String.Format(",{0},", String.Join(",", flags));
+                }
             }
             catch(Exception ex)
             {

@@ -66,6 +66,18 @@
                                 </select>
                             </div>
                             {{/showAgents}}
+							{{#showLeadFlag}}
+								<div class="form-group">
+									{{#adminMode}}
+										{{#leadflag}}
+											<div><input type="checkbox" name="LeadFlag" value="{{.}}" class="icheck leadflag"  /><label class="text-info">{{.}}</label></div>
+										{{/leadflag}}
+									{{/adminMode}}
+									{{^adminMode}}
+											<div id="LeadFlag"></div>
+									{{/adminMode}}
+								</div>
+							{{/showLeadFlag}}
 							</div>
                         <div class="col-lg-6">
                             <div class="form-group">

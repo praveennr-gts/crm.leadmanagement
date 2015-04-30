@@ -76,7 +76,7 @@ define(["mustache", "uimanager", "api", "modals/contact-manager", "mobile", "con
                         oTable.column(2).search(status).draw();
                     }
                 }
-            }
+            };
 
             var fullyLoaded = false;
 
@@ -111,16 +111,24 @@ define(["mustache", "uimanager", "api", "modals/contact-manager", "mobile", "con
                     { "data": "LastActive", "width": "103px" },
                     { "data": "AgentName" },
                     { "data": "LeadType" },
-                    { "data": null }
+                    { "data": null },
+                    { "data": "Flag" }
                 ],
                 "columnDefs": [
                     { "orderable": false, "targets": [1, 5, 6] },
                     { "className": "center", "targets": [2, 5, 6] }
                 ],
                 "rowCallback": function (nRow, aData) {
-                    $('td:eq(0)', nRow).html('<a class="btn-lead-detail" data-id="' + aData.IdLead + '">' + (aData.Name ? aData.Name : "[no name]") + '</a>' + (aData.IsRegistered ? ' <icon class="icon-star"></icon>' : ''));
-                    $('td:eq(1)', nRow).html(displayPhoneFormatter(aData.Phone));
+                    var displayFlag = "";
+                    var flags = aData.Flag? aData.Flag.split(",").filter(function (v) { return v !== '' }):[];
+                    if (flags.length) {
+                        $.each(flags, function(ind, ele) {
+                            displayFlag += " <label class='label label-green'>" + ele + "</label> ";
+                        });
+                    }
+                    $('td:eq(0)', nRow).html('<a class="btn-lead-detail" data-id="' + aData.IdLead + '">' + (aData.Name ? aData.Name : "[no name]") +  '</a>' +  displayFlag + (aData.IsRegistered ? ' <icon class="icon-star"></icon>' : ''));
 
+                    $('td:eq(1)', nRow).html(displayPhoneFormatter(aData.Phone));
                     var actionContext = { row: [{ idlead: aData.IdLead, idagent: aData.IdAgent, isMobile: false}] };
                     var actionhtml = UIManager.getTemplate({ path: "misc/", template: "action", data: actionContext });
 
@@ -140,6 +148,7 @@ define(["mustache", "uimanager", "api", "modals/contact-manager", "mobile", "con
                 }
             });
 
+            oTable.column(7).visible(false);
             $(".dataTables_length select").uniform();
 
             $("#myLeads .table-header").append('<div id="tableFilter" class="clearfix"><label>Search:</label><input type="text" /></div>');
@@ -197,6 +206,11 @@ define(["mustache", "uimanager", "api", "modals/contact-manager", "mobile", "con
                 if (typeVal !== "") oTable.column(5).search(paddingWithZeros(typeVal)).draw(); //assume column 5 holds the data of lead type
                 else oTable.column(5).search("").draw();
 
+            });
+            $("#leadFlag").on('change', 'select', function () {
+                var typeVal = $(this).find("option:selected").val();
+                if (typeVal !== "") oTable.column(7).search(typeVal).draw(); 
+                else oTable.column(7).search("").draw();
             });
 
             $("#Reset").on('click', function () {
@@ -897,7 +911,7 @@ define(["mustache", "uimanager", "api", "modals/contact-manager", "mobile", "con
         },
 
         loadAdvancedSearch: function () {
-            $("#Reset").after(Mustache.render($("#tpl_advanced").html(), { "leadtype": api.getLeadType() }));
+            $("#Reset").after(Mustache.render($("#tpl_advanced").html(), { "leadtype": api.getLeadType(), "leadflag":api.getLeadFlag() }));
             $("#myLeads .table-header").find(".uniform").uniform();
 
             api.getTags(function (data) {
@@ -1008,7 +1022,7 @@ define(["mustache", "uimanager", "api", "modals/contact-manager", "mobile", "con
                     setTimeout(function () { UIManager.navigateTo("LeadDetail", { id: response.Data.lead.IdLead }); }, 500);
                 }
             };
-            contactManager.showAddContactEditor({ "idParentContact": 0, "LeadMode": true }, callback);
+            contactManager.showAddContactEditor({ "idParentContact": 0, "LeadMode": true, "adminMode": api.getUserType() == "Broker" }, callback);
         },
         editContact: function (e) {
             var nRow = $(e.currentTarget).closest("tr")[0];
@@ -1032,7 +1046,8 @@ define(["mustache", "uimanager", "api", "modals/contact-manager", "mobile", "con
                 aData["LeadType"] = paddingWithZeros(aData["LeadType"]);
                 $("#myLeads table").DataTable().row(nRow).data(aData).draw();
             };
-            contactManager.showEditLeadEditor(lead["IdLead"], callback);
+            var adminMode = (api.getUserType() == "Broker");
+            contactManager.showEditLeadEditor(lead["IdLead"], adminMode, callback);
         }
 
     });

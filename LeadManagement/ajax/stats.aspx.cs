@@ -183,6 +183,18 @@ namespace LeadManagement.Includes.ajax
                     }
 
                 #endregion
+                #region GetLeadFlag
+                case PageAction.GetLeadFlag:
+                    {
+                        //gets the enum values for lead type
+                        List<string> leadType = new List<string> { "Company Lead", "Very Good Lead" };
+                        actionResult = new ProcessActionResult { Status = true, Data = new { leadFlag = leadType.ToArray() } };
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+                       
+                        break;
+                    }
+                #endregion
+                    
 
             }
             if (!Response.IsClientConnected) return;

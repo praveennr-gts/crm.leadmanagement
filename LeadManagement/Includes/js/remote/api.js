@@ -687,7 +687,17 @@ define(['config'], function (config) {
         }
         return cache.LeadTypeLookup;
     };
+    api.getLeadFlag = function () {
+        if (!cache.LeadFlagLookup) {
+            apiRequest("/ajax/stats.aspx", "GetLeadFlag", {}, function (response) {
+                if (response.Status) {
+                    cache.LeadFlagLookup = response.Data.leadFlag;
+                }
 
+            }, true);
+        }
+        return cache.LeadFlagLookup;
+    };
     api.getActivityType = function () {
         if (!cache.ActivityTypeLookup) {
             apiRequest("/ajax/stats.aspx", "GetActivityType", {}, function (response) {

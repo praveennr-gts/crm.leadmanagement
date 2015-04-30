@@ -111,6 +111,8 @@
                     <tr>
                         <td class="blue"><div>Agent Assigned</div></td>
                         <td><div>{{#AgentName}}{{AgentName}}{{/AgentName}}{{^AgentName}}[unassigned]{{/AgentName}}</div></td>                     
+						<td class="blue"><div class="bold">Lead Flags</div></td>
+                        <td><div>{{#Flag}} <label class='label label-green'>{{.}}</label> {{/Flag}}</div></td>
                     </tr>
                     {{/isMobile}}
                 </tbody>

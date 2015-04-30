@@ -266,6 +266,15 @@
                 {{/leadtype}}
             </select>
         </div>
+		<div id="leadFlag">
+            <label>Lead Flag: </label>
+            <select class="uniform">
+                <option value="">All</option>
+                {{#leadflag}}
+                <option value="{{.}}">{{.}}</option>
+                {{/leadflag}}
+            </select>
+        </div>
     </div>
 </script>
 <%={{ }}=%>
