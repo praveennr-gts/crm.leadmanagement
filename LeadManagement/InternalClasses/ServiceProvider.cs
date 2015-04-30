@@ -21,6 +21,8 @@ namespace Gabriels.CRM.LeadManagement
         public string Tag { get; set; }
         public string DateCreated { get; set; }
         public bool Active { get; set; }
+        public float AverageRating { get; set; }
+        public int TotalRating { get; set; }
         #endregion
         #region constructor
            public ServiceProvider( DataRow Record)
@@ -39,7 +41,8 @@ namespace Gabriels.CRM.LeadManagement
                Active = (Record.Table.Columns.Contains("Active")) &&
                         (Convert.ToString(Record["Active"]).ToUpper() == "Y" ? true : false);
                Tag = (Record.Table.Columns.Contains("Tag")) ? Convert.ToString(Record["Tag"]).ToUpper() : "";
-
+               AverageRating = (Record.Table.Columns.Contains("AverageRating")) ? float.Parse(Record["AverageRating"].ToString()) : 0;
+               TotalRating = (Record.Table.Columns.Contains("TotalRating")) ? int.Parse(Record["TotalRating"].ToString()) : 0;
            }
 
        #endregion

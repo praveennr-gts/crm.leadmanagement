@@ -16,7 +16,8 @@
             events: {
                 "click #toolBar #btnAdd": "addServiceProvider",
                 "click .btn-contact-detail": "navigateToDetail",
-                "click .edit": 'editServiceProvider'
+                "click .edit": 'editServiceProvider',
+                "click .add-review": 'addReview'
             },
 
             renderBrowser: function (options) {
@@ -48,14 +49,16 @@
                     },
                     "columns": [
                     { "data": "Name", "width": "160px" },
+                    { "data": "Company", "width": "160px" },
                     { "data": "Category", "width": "130px" },
                     { "data": "Email" },
                     { "data": "Phone" },
+                    { "data": null, "width": "110px" },
                     { "data": null }
                 ],
                     "columnDefs": [
-                    { "orderable": false, "targets": [0, 3, 4] },
-                    { "className": "center", "targets": [4] }
+                    { "orderable": false, "targets": [0, 4, 6] },
+                    { "className": "center", "targets": [6] }
                 ],
                     "rowCallback": function (nRow, aData) {
                         loadRowData(nRow, aData);
@@ -84,7 +87,7 @@
                 });
 
                 $("#serviceCategory").on('change', '.select2', function (e) {
-                    oTable.column(1).search(this.value).draw();
+                    oTable.column(2).search(this.value).draw();
                 });
             },
 
@@ -97,9 +100,12 @@
 
                 $('td:eq(0)', nRow).html('<a href="javascript:void(0);" data-id="' + aData.IdServiceProvider + '" class="btn-contact-detail">' + (aData.Name ? aData.Name : "[no name]") + '</a>');
                 //$('td:eq(1)', nRow).html(aData.Category);
-                $('td:eq(3)', nRow).html(displayPhoneFormatter(aData.Phone));
-                var actionhtml = "<button class='tip btn btn-blue edit' title='Edit' data-id='" + aData.IdServiceProvider + "'><i class='icon-edit'></i></button>";
-                $('td:eq(4)', nRow).html(actionhtml);
+                $('td:eq(1)', nRow).html(aData.Company);
+                $('td:eq(4)', nRow).html(displayPhoneFormatter(aData.Phone));
+                var actionhtml = "<button class='tip btn btn-blue edit' title='Edit' data-id='" + aData.IdServiceProvider + "'><i class='icon-edit'></i></button>" +
+                "<button class='tip btn btn-red add-review' title='Add Review' data-id='" + aData.IdServiceProvider + "'><i class='icon-star'></i></button>";
+                $('td:eq(5)', nRow).html('<div class="rating-gly-star"></div> (145)');
+                $('td:eq(6)', nRow).html(actionhtml);
                 $(nRow).find(".tip").tooltip("destroy").tooltip();
             },
 
@@ -117,6 +123,13 @@
                     $("#myContacts table").DataTable().row(nRow).data(aData).draw();
                 };
                 serviceProviderManager.showEditServiceProviderEditor($(e.currentTarget).data("id"), callback);
+            },
+
+            addReview: function (e) {
+                var callback = function (formData, response) {
+                    //TODO:rdumitrescu
+                };
+                serviceProviderManager.addReview($(e.currentTarget).data("id"), callback);
             },
 
             initGroups: function () {

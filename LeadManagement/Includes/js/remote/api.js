@@ -377,7 +377,7 @@ define(['config'], function (config) {
     };
     api.getServiceProviderReviews = function (formData, callback) {
         var params = $.extend({}, formData);
-        apiRequest("/ajax/serviceproviders.aspx", "GetServiceProviderReviews", params, callback);
+        apiRequest("/ajax/serviceproviders.aspx", "ViewAllReviews", params, callback);
     };
     api.reviewServiceProvider = function (formData, callback) {
         var params = $.extend({}, formData);

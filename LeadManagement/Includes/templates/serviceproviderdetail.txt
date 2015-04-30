@@ -47,7 +47,12 @@
                     </a>
                     <span class="triangle-button red"><i class="icon-pencil"></i></span>
                 </div>
-                
+                <div class="col-sm-4 action-nav-button">
+                    <a class="js-add-review">                      
+                        <span>Add Review</span>
+                    </a>
+                    <span class="triangle-button blue"><i class="icon-star"></i></span>
+                </div>
             </div>
         </div>
     </div>
@@ -99,8 +104,8 @@
     <div class="other extra clearfix">
         <i class="icon-remove-sign"></i>
         <div class="edit">
-            <input type="text" data-sid="othername" value="{{othername}}" class="tagname" placeholder="Other" />:
-            <input type="text" data-sid="othervalue" value="{{othervalue}}" class="tagvalue" />
+            <input type="text" data-sid="rating" value="{{rating}}" class="tagname" placeholder="Other" />:
+            <input type="text" data-sid="review" value="{{review}}" class="tagvalue" />
         </div>
     </div>
 </script>

@@ -1,4 +1,4 @@
-/*-------- CRM Custom Stylesheet --------*/ 
+/*-------- CRM Custom Stylesheet --------*/  
 @import "compass";
  
 /* Define Mixins */
@@ -870,7 +870,9 @@ $backgroundcolor: #002c61;
 
         }
     }
-    table .btn-blue { @include btn-padding(4px, 7px); }  
+    table .btn-blue, 
+    table .btn-red { @include btn-padding(4px, 7px); } 
+    table .btn-red { margin-left: 5px; } 
 }
 #moveGroup label.disabled { opacity: 0.65; }
 
@@ -2592,6 +2594,115 @@ $brochure-width: 1200px;
 
 .team-agent__name {
     margin-right: 10px; 
+}
+
+//reviews
+.review-box {
+    &[visible="false"]{
+        display: none;
+    }
+}
+
+.reviewsTable {
+    width: 100%;
+    min-height: 100px;
+    td {
+        padding: 7px 11px;
+        border-left: 1px solid #eaebef;
+        border-top: 1px solid #eaebef;
+    }
+    .last { width: 60px; }
+    .star-td { width: 100px; }
+}
+
+.average-wrapper {
+    padding: 10px 10px 0;
+    .average-rating {
+        display: inline-block;
+    }
+}
+
+.ratings-summary {
+    padding: 5px 10px 10px;
+}
+
+.remove-review {
+  color: #B95D5D;
+  font-size: 20px;
+  cursor: pointer;
+  float: left;
+}
+
+.edit-review {
+  cursor: pointer;
+  color: #fff;
+  background-color: #337ca1;
+  font-size: 11px;
+  @include border-radius (5px);
+  padding: 4px;
+  float: left;
+  margin-right: 2px;
+}
+
+.more-reviews {
+    text-align: center;
+    font-weight: 600;
+    margin-top: 5px;
+    .arrow {
+        margin-left: 5px;
+        display: inline-block;
+        width: 0; 
+        height: 0; 
+        border-left: 6px solid transparent;
+        border-right: 6px solid transparent;
+        border-top: 6px solid #666;
+    }
+}
+
+.reviews__more-container {
+    display: none;
+}
+
+.review-row {
+    &[visible="false"] {
+        display:none;
+    }
+}
+
+.rating-star__custom {
+    &[value="0"]{
+        width: 0;
+    }
+    &[value="0.5"]{
+        width: 12%;
+    }
+    &[value="1"]{
+        width: 22%;
+    }
+    &[value="1.5"]{
+        width: 31%;
+    }
+    &[value="2"]{
+        width: 41%;
+    }
+    &[value="2.5"]{
+        width: 51%;
+    }
+    &[value="3"]{
+        width: 60%;
+    }
+    &[value="3.5"]{
+        width: 70.5%;
+    }
+    &[value="4"]{
+        width: 80%;
+    }
+    &[value="4.5"]{
+        width: 89%;
+    }
+    &[value="5"]{
+        width: 100%;
+    }
 }
 
 //TODO:rdumitrescu remove and use clearfix instead

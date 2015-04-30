@@ -4,7 +4,7 @@
             <span class="title">Contact Details {{#EmailPreference}}<span class="tip" data-original-title="Unsubscribed"><i class="icon-warning-sign"></i></span>{{/EmailPreference}}</span>
             </div>
             <div class="box-content">
-                <div id="detailContact">
+                <div id="detailContact ">
                     <table cellpadding="0" cellspacing="0" border="0" class="dataTable">
                         <tbody>
                             <tr>
@@ -52,21 +52,62 @@
                                     {{/ExtraInfoAddresses}}
                                 </td>     
                             </tr>
-                            {{#ExtraInfoOther}}
-                            <tr>
-                                <td><div>{{othername}}</div></td>
-                                <td><div>{{othervalue}}</div></td>
-                            </tr>
-                            {{/ExtraInfoOther}}
                         </tbody>
                     </table>
-                    <div class="rating" >
-						<span id="5" class="icon-star-empty"></span>
-						<span id="4" class="icon-star-empty"></span>
-						<span id="3" class="icon-star-empty"></span>
-						<span id="2" class="icon-star-empty"></span>
-						<span id="1" class="icon-star-empty"></span>
-					</div>
             </div>
             </div>
+    </div>
+
+    <div class="box js-review-box review-box">
+        <div class="box-header">
+            <span class="title">Reviews</span>
+        </div>
+        <div class="box-content reviews-container">
+            <div class="row">
+
+                <div class="col-md-2">
+                    <div class="average-wrapper">
+                        <div class="star-rating rating-xs rating-active average-rating">
+                            <div class="rating-container rating-gly-star" data-content="">
+                                <div class="rating-stars js-rating-stars" data-content="">
+                                </div>
+                            </div>
+                        </div> 
+                        <span class="ratings-number js-ratings-number">(0)</span>
+                    </div>
+
+                    <div class="ratings-summary js-ratings-summary">0 out of 5 stars</div>
+                </div>
+
+                <div class="col-md-10">
+                <table cellpadding="0" cellspacing="0" border="0" class="reviewsTable">
+                    <tbody>
+                        {{#ExtraInfoOther}}
+                        <tr class="review-row js-review-row" visible="false">
+                            <td><div>{{review}}</div></td>
+                            <td class="star-td">
+                                <div class="star-rating rating-xss rating-active average-rating">
+                                    <div class="rating-container rating-gly-star" data-content="">
+                                        <div class="rating-stars grey rating-star__custom" data-content="" value="{{rating}}"></div>
+                                    </div>
+                                </div> 
+                            </td>
+                            <!--<td class="last">
+                                <div>
+                                    <i class="icon-pencil edit-review"></i>
+                                    <i class="icon-remove-sign remove-review"></i>
+                                </div>
+                            </td>-->
+                        </tr>
+                        {{/ExtraInfoOther}}
+                        <tr class="reviews__more-container js-more-container">
+                            <td><div class="more-reviews"><a class="js-more-reviews">More Reviews<span class="arrow"></span></a></div></td>
+                            <td></td>
+                            <!--<td></td>-->
+                        </tr>
+                    </tbody>
+                </table>
+                </div>
+            </div>
+        </div>
     </div>

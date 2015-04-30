@@ -21,10 +21,9 @@ namespace Gabriels.CRM.LeadManagement
             IdServiceProviderReview = (Record.Table.Columns.Contains("IdServiceProviderReview")) ? Convert.ToInt32(Record["IdServiceProviderReview"]) : 0;
             IdServiceProvider = (Record.Table.Columns.Contains("IdServiceProvider")) ? Convert.ToInt32(Record["IdServiceProvider"]) : 0;
             IdAgent = (Record.Table.Columns.Contains("IdAgent")) ? Convert.ToString(Record["IdAgent"]) : "";
-            Rating = (Record.Table.Columns.Contains("Rating")) ? Convert.ToInt32(Record["Name"]) : 0;
+            Rating = (Record.Table.Columns.Contains("Rating")) ? Convert.ToInt32(Record["Rating"]) : 0;
             Comments = (Record.Table.Columns.Contains("Comments")) ? Convert.ToString(Record["Comments"]) : "";
-            DateCreated = (Record.Table.Columns.Contains("DateCreated")) ? Convert.ToString(Record["DateCreated"]) : "";
-     
+            DateCreated = (Record.Table.Columns.Contains("DateCreated")) ? Convert.ToString(Record["DateCreated"]) : "";     
         }
 
         #endregion

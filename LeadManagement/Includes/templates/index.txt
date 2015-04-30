@@ -10,8 +10,8 @@
   <title>Xcelerate CRM</title>
   <link href="/includes/css/application.css" media="screen" rel="stylesheet" type="text/css" />
   <link href="/includes/css/crm.css" media="screen" rel="stylesheet" type="text/css" />
-  
-
+  <link href="/includes/css/fonts.css" media="screen" rel="stylesheet" type="text/css" />
+  <link href="/includes/css/star-rating.css" media="screen" rel="stylesheet" type="text/css" />
 </head>
 
 <body id="pageContent">
@@ -38,7 +38,8 @@
         'ckeditor-jquery': 'libs/ckeditor/adapters/jquery',
         'async': 'libs/async',
         'goog': 'libs/goog',
-        'propertyParser': 'libs/propertyParser'
+        'propertyParser': 'libs/propertyParser',
+        'star-rating': 'libs/star-rating.min'
         },
 
         shim: {

@@ -16,7 +16,7 @@
 
 $.fn.serializeObjectById = function () {
     var o = {};
-    var a = this.find("input, select");
+    var a = this.find("input, select, textarea");
     $.each(a, function () {
         var id = $(this).data("sid");
         if (id)

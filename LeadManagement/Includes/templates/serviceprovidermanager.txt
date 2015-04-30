@@ -69,6 +69,9 @@
                                 <th>
                                     <div>Name</div>
                                 </th>
+                                <th>
+                                    <div>Company</div>
+                                </th>
 								<th>
                                     <div>Category</div>
                                 </th>
@@ -77,6 +80,9 @@
                                 </th>
                                 <th>
                                     <div>Phone</div>
+                                </th>
+                                <th>
+                                    <div>Rating</div>
                                 </th>
                                 <th>
                                     <div>Action</div>

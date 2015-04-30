@@ -1,4 +1,4 @@
-﻿define(["mustache", "uimanager", "api"], function (Mustache, UIManager, api) {
+﻿define(["mustache", "uimanager", "api", "star-rating"], function (Mustache, UIManager, api) {
     var serviceManager = {};
     var templatesLoaded = false;
 
@@ -49,6 +49,7 @@
 
                     //} else {
                         formData = $.extend(formData, { "idserviceprovider": id, "extraInfo": JSON.stringify(info) });
+                        console.log(formData);
                         api.updateServiceProvider(formData, function (result) {
                             if (result.Status) {
                                 if (callback) callback(formData, result);
@@ -56,8 +57,6 @@
                             modalComplete(result);
                         });
                     //}
-
-
                 };
 
                 var modalOptions = {
@@ -71,10 +70,29 @@
 
                 modalLoad(modalOptions, modalCallback, extraInfo);
             }
-
-
         });
+    };
 
+    serviceManager.addReview = function(id, callback, options) {
+        var modalCallback = function (formData, modalComplete) {
+            var contactDetails = $("#reviewDetails");
+            var info = getReviewInfo(contactDetails);
+
+            formData = $.extend(formData, {"idserviceprovider": id}, info);
+            
+            api.reviewServiceProvider(formData, function (result) {
+                if (result.Status) {
+                    if (callback) callback(formData, result);
+                }
+                modalComplete(result);
+            });
+        };
+
+        var modalOptions = {
+            title: "Add Review"
+        };
+
+        reviewModalLoad(modalOptions, modalCallback);
     };
 
     //private 
@@ -85,7 +103,30 @@
             $("body").append(templates);
             templatesLoaded = true;
         }
-    }
+    };
+
+    function reviewModalLoad(modalOptions, modalCallback) {
+        var modal = UIManager.loadModal('modal-review', {}, modalOptions, modalCallback, true);
+        if (!modal.loaded) {
+            modal.on("click.addMode", ".btn-add", function () {
+            });
+            var el = $('#rating-input');
+            el.rating({
+                min: 0,
+                max: 5,
+                step: 0.5,
+                size: 'xs',
+                showClear: true
+            });
+            el.on('rating.change', function() {
+                console.log("Number of stars is:" + $(this).val());
+            });
+        };
+
+        modalInit(modal, {});
+
+        modal.modal("show");
+    };
 
     function modalLoad(modalOptions, modalCallback, extraInfo) {
 
@@ -137,7 +178,7 @@
             modal.modal("show");
         });
 
-    }
+    };
 
     function modalInit(modal, extraInfo) {
         modal.find(".btn-green").removeClass("btn-green").addClass("btn-red").find("i").removeClass("icon-ok").addClass("icon-pencil");
@@ -200,16 +241,25 @@
             }
         });
 
-        newContact.find(".other").each(function () {
+        /*newContact.find(".other").each(function () {
             var other = $.extend($(this).serializeObjectById(), { "control": "other" });
-            //do not save any of the empty controls
-            if (other.othervalue !== '') {
-                other.othername = other.othername || "Other";
+            
+            if (other.review !== '') {
+                other.rating = other.rating || "0";
                 info.push(other);
             }
-        });
+        });*/
 
         return info;
+    };
+
+    function getReviewInfo(newContact) {
+        var review = newContact.serializeObjectById();
+        //do not save any of the empty controls
+        review.rating = review.rating || "0";
+        review.comments = review.review || "N/A";
+
+        return review;
     };
 
     return serviceManager;

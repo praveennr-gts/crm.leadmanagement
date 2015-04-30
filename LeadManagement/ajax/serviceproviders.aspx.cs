@@ -82,24 +82,20 @@ namespace LeadManagement.Includes.ajax
                 case PageAction.ReviewServiceProvider:
                     {
                         int id = ActionParameters.GetInt("idserviceprovider");
-                            if(id > 0)
-                            {
-                                //TODO: should we do something here to prevent unauthorized view of details?
-                                //get users provider by id and see if it is actually his provider?
-                                ServiceProvider provider = curLoginUser.GetServiceProvider(id);
-                                if(provider==null)
-                                {
-                                    HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized");
-                                }
-                            }
-                        if(Action == PageAction.ReviewServiceProvider && curLoginUser.UserType == UserType.Broker)
+
+                        if(id > 0)
                         {
-                            HandleError((int)HttpStatusCode.InternalServerError, "Only agents can review?"); //TODO ask Brian
+                            ServiceProvider provider = curLoginUser.GetServiceProvider(id);
+                            if(provider==null)
+                            {
+                                HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized");
+                            }
                         }
-                            actionResult = curLoginUser.ProcessAction(Action, ActionParameters);
-                            returnValue = LeadManagementHelper.Serialize(actionResult);
-                            break;
-                        }
+
+                        actionResult = curLoginUser.ProcessAction(Action, ActionParameters);
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+                        break;
+                    }
                 #endregion
 
             }
