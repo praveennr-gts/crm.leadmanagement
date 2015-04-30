@@ -490,7 +490,8 @@
                                 }
                                 if (ele.Tag) {
                                     ele.Tag = ele.Tag.split(",").filter(function (ele) {
-                                        return ele != "" && api.getViewCache("contactContext").PredefinedTagValues.indexOf(ele) > -1;
+                                        //return ele != "" && api.getViewCache("contactContext").PredefinedTagValues.indexOf(ele) > -1;
+                                        return ele != "" && api.getPredefinedTagValues().indexOf(ele) > -1;
                                     });
                                 }
 

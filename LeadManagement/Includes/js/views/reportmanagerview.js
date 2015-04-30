@@ -41,7 +41,14 @@
             api.getAgents(function (agents) {
                 if (agents.length > 0) api.setViewCache("agents", agents);
             });
-
+            
+            api.getTeams(function (response) {
+                if (response.Status) {
+                    var teams = response.Data.teams;
+                    if (response.Data.teams.length > 0) api.setViewCache("teams", teams);
+                }
+            });
+            
             UIManager.formatView(this);
 
             $("body").on('click', '.report-name', function () {
@@ -64,7 +71,7 @@
                             $.each(reportConfig[0].StoredProcedureParams, function (ind, ele) {
                                 data[ele] = true;
                             });
-                            data = $.extend({}, data, { agents: api.getViewCache("agents"), showAll: (api.getUserType() == "Broker") });
+                            data = $.extend({}, data, { teams: api.getViewCache("teams"), agents: api.getViewCache("agents"), showAll: (api.getUserType() == "Broker") });
                             var template = $("#tpl_config").text();
                             var html = Mustache.render(template, data);
 

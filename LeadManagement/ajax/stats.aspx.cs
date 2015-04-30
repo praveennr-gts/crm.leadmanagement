@@ -174,6 +174,15 @@ namespace LeadManagement.Includes.ajax
                         break;
                     }
                 #endregion
+                #region GetPredefinedTagValues
+                case PageAction.GetPredefinedTagValues:
+                    {
+                        actionResult = new ProcessActionResult { Status = true, Data = new { predefinedTags = curLoginUser.GetPredefinedTagValues().ToArray() } };
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+                        break;
+                    }
+
+                #endregion
 
             }
             if (!Response.IsClientConnected) return;

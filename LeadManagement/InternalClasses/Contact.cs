@@ -15,8 +15,6 @@ namespace Gabriels.CRM.LeadManagement
         /// </summary>
         public string ExtraInfo { get; set; }
 
-        public string[] PredefinedTagValues { get; set; }
-
         public Contact(DataRow Record)
             : base(Record)
         {

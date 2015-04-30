@@ -1003,34 +1003,19 @@ define(["mustache", "uimanager", "api", "modals/contact-manager", "mobile", "con
         },
 
         processLead: function () {
-
             var callback = function (formData, response) {
                 if (response.Status) {
                     setTimeout(function () { UIManager.navigateTo("LeadDetail", { id: response.Data.lead.IdLead }); }, 500);
                 }
             };
-            api.getAgents(function(result) {
-                contactManager.showAddContactEditor({
-                    "idParentContact": 0,
-                    "showAgents": { agents: result },
-                    "LastActive": getTodayDate(),
-                    "LeadStatus": api.getLeadStatus()[0].Value,
-                    "LeadType": api.getLeadType()[0].Value,
-                    "idagent": "",
-                    "LeadMode":true
-                }, callback);
-            });
+            contactManager.showAddContactEditor({ "idParentContact": 0, "LeadMode": true }, callback);
         },
         editContact: function (e) {
             var nRow = $(e.currentTarget).closest("tr")[0];
             var lead = $("#myLeads table").DataTable().row(nRow).data();
-            console.log(lead);
-            var options = { "LeadMode": true, IdLead: lead["IdLead"], "LeadStatus": lead["LeadStatus"], "LeadType": parseInt(lead["LeadType"].replace(/^0+/, '')) };
-
             var callback = function (formData, response) {
                 var aData = response.Data.lead;
                 var newTagList = formData.Tag.split(",");
-                console.log(newTagList);
                 var ind = api.getViewCache("tags").length;
                 $.each(newTagList, function (i, e) {
                     if ($.inArray(e, api.getViewCache("tags")) == -1) {
@@ -1047,8 +1032,7 @@ define(["mustache", "uimanager", "api", "modals/contact-manager", "mobile", "con
                 aData["LeadType"] = paddingWithZeros(aData["LeadType"]);
                 $("#myLeads table").DataTable().row(nRow).data(aData).draw();
             };
-            contactManager.showEditContactEditor(lead["IdContact"], callback, options);
-
+            contactManager.showEditLeadEditor(lead["IdLead"], callback);
         }
 
     });

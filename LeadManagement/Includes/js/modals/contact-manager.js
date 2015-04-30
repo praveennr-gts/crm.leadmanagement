@@ -5,31 +5,88 @@
 
     contactManager.showAddContactEditor = function (modalOptions, callback) {
         loadExtraInfoTemplates();
-        api.getPredefinedTagValues({}, function (predefinedTags) {
-
-            var modalCallback = function (formData, modalComplete) {
-                var newContact = $("#contactDetails");
-                var info = getContactInfo(newContact);
-                formData = $.extend(formData, { LeadMode: modalOptions.LeadMode, "extraInfo": JSON.stringify(info), "idparentcontact": modalOptions.idParentContact });
-                api.addContact(formData, function (result) {
-                    modalComplete(result);
-                    console.log(result);
-                    if (callback) callback(formData, result);
+        var modalCallback = function (formData, modalComplete) {
+            var newContact = $("#contactDetails");
+            var info = getContactInfo(newContact);
+            formData = $.extend(formData, { LeadMode: modalOptions.LeadMode, "extraInfo": JSON.stringify(info), "idparentcontact": modalOptions.idParentContact });
+            api.addContact(formData, function (result) {
+                modalComplete(result);
+                console.log(result);
+                if (callback) callback(formData, result);
+            });
+        };
+        var leadMode = modalOptions["LeadMode"] || false;
+        if (leadMode) {
+            api.getAgents(function (result) {
+                modalOptions = $.extend({}, modalOptions, {
+                    "title": "Add Lead",
+                    "showAgents": { agents: result },
+                    "LastActive": getTodayDate(),
+                    "LeadStatus": api.getLeadStatus()[0].Value,
+                    "LeadType": api.getLeadType()[0].Value,
+                    "idagent": ""
                 });
-
-            };
-            if (modalOptions.LeadMode) {
-                modalOptions.title = "Add Lead";
-            }
-            modalLoad($.extend({}, modalOptions, { "PredefinedTagValues": predefinedTags }), modalCallback, []);
-        });
-
+                modalLoad(modalOptions, modalCallback, []);
+            });
+        } else {
+            modalLoad($.extend({}, modalOptions), modalCallback, []);
+        }
     };
-
-    contactManager.showEditContactEditor = function (idContact, callback, options) {
-
+    
+    /*contactManager.showUpdateEditor = function (id, callback, options) {
         loadExtraInfoTemplates();
-
+        var leadMode = options["LeadMode"] || false;
+        if (leadMode) {
+            showEditLeadEditor(id, callback);
+        } else {
+            showEditContactEditor(id, callback);
+        }
+    };*/
+    
+    
+    contactManager.showEditLeadEditor = function (idLead, callback) {
+        loadExtraInfoTemplates();
+        api.getLeadDetail(idLead, function (response) {
+            if (response.Status) {
+                var lead = response.Data.lead;
+                var extraInfo = [];
+                try {
+                    if (lead.ExtraInfo)
+                        extraInfo = JSON.parse(lead.ExtraInfo);
+                } catch (err) {
+                }
+                var modalCallback = function (formData, modalComplete) {
+                    var contactDetails = $("#contactDetails");
+                    var info = getContactInfo(contactDetails);
+                    formData = $.extend(formData, { "idcontact": lead.IdContact, "idlead": idLead, "LeadMode": true, "extraInfo": JSON.stringify(info) });
+                    console.log(formData);
+                    api.updateContact(formData, function (result) {
+                        if (result.Status) {
+                            if (callback) callback(formData, result);
+                        }
+                        modalComplete(result);
+                    });
+                };
+                var modalOptions = $.extend({}, {
+                    "title": "Edit Lead",
+                    "Name": lead.Name,
+                    "Tag": lead.Tag,
+                    "Email": lead.Email,
+                    "Phone": lead.Phone,
+                    "IdContactGroup": lead.IdContactGroup,
+                    "IdEmailPreference": lead.IdEmailPreference,
+                    "ChildContact": false,
+                    "LeadMode": true,
+                    "LeadType": lead.LeadType,
+                    "LeadStatus": lead.LeadStatus,
+                    "showAgents": null
+                });
+                modalLoad(modalOptions, modalCallback, extraInfo);
+            }
+        });
+    };
+    contactManager.showEditContactEditor = function(idContact, callback) {
+        loadExtraInfoTemplates();
         api.getContact({ idcontact: idContact }, function (response) {
             if (response.Status) {
                 var contact = response.Data.contact;
@@ -38,14 +95,11 @@
                     if (contact.ExtraInfo)
                         extraInfo = JSON.parse(contact.ExtraInfo);
                 } catch (err) {
-                    // potential ExtraInfo serialization bug
-                    // ignore all Extrainfo.
                 }
 
                 var modalCallback = function (formData, modalComplete) {
                     var contactDetails = $("#contactDetails");
                     var info = getContactInfo(contactDetails);
-                    //TODO: Brian said to remove the delete button... let's see where this functionality is being used...
                     if (formData.submittype == "delete") {
                         api.deleteContact({ "idcontact": idContact }, function (result) {
                             modalComplete(result);
@@ -53,8 +107,7 @@
                                 if (callback) callback(formData, event);
                         });
                     } else {
-                        formData = $.extend(options, formData, { "idcontact": idContact, "extraInfo": JSON.stringify(info) });
-                        //TODO: if IdLead is there then the module is in LeadMode - can we make that assumption?
+                        formData = $.extend(formData, { "idcontact": idContact, "extraInfo": JSON.stringify(info) });
                         api.updateContact(formData, function (result) {
                             if (result.Status) {
                                 if (callback) callback(formData, result);
@@ -62,10 +115,7 @@
                             modalComplete(result);
                         });
                     }
-
-
                 };
-
                 var modalOptions = $.extend({}, {
                     "title": "Edit Contact",
                     "Name": contact.Name,
@@ -74,19 +124,13 @@
                     "Phone": contact.Phone,
                     "IdContactGroup": contact.IdContactGroup,
                     "IdEmailPreference": contact.IdEmailPreference,
-                    "PredefinedTagValues": contact.PredefinedTagValues,
                     "ChildContact": contact.IdParentContact != 0,
                     "LeadMode": false,
-                    "IdLead": -1
-                }, options);
-                if (modalOptions.LeadMode) {
-                    modalOptions.title = "Edit Lead";
-                }
-                console.log(modalOptions);
+                    "IdLead": -1,
+                    showAgents: null
+                });
                 modalLoad(modalOptions, modalCallback, extraInfo);
             }
-
-
         });
 
     };
@@ -111,13 +155,11 @@
             "title": "Add Contact",
             "Tag": "",
             "LeadMode": false,
-            "IdLead": -1,
-            showAgents: null,
-            idagent: ""
+            "showAgents": null,
+            "PredefinedTagValues": api.getPredefinedTagValues()
         }, modalOptions);
 
         console.log(modalOptions);
-
 
         api.getContactGroups({}, function (data) {
             var modal = UIManager.loadModal('modal-contact',
@@ -128,6 +170,7 @@
                     "LeadMode": modalOptions.LeadMode,
                     "showAgents": modalOptions.showAgents
                 }, modalOptions, modalCallback, true);
+            console.log(api.getPredefinedTagValues());
             if (!modal.loaded) {
                 modal.on("click.addMode", ".btn-add", function () {
                     var form = $(this).closest(".form-group");

@@ -94,7 +94,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
 
 
             events: {
-                "click #toolBar #btn_edit": "editContact",
+                "click #toolBar #btn_edit": "editLeadContact",
                 "click #toolBar .activity": "processActivity",
                 "click .navLink": "onNavLink",
                 "click #btn_addContact": "addToContacts",
@@ -171,16 +171,13 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
                 contactManager.showEditContactEditor($(e.currentTarget).data("id"), callback);
 
             },
-            editContact: function () {
-
+            editLeadContact: function () {
                 var loadLeadData = $.proxy(this.loadLeadData, this);
                 var callback = function () {
                     $("#extraInfo").hide();
                     loadLeadData();
                 };
-                console.log({ "LeadMode": true, IdLead: api.getViewCache("idLead"), "LeadStatus": getValueByKey(api.getLeadStatus(), api.getViewCache("leadContext").LeadStatus), "LeadType": getValueByKey(api.getLeadType(), api.getViewCache("leadContext").LeadType) });
-                contactManager.showEditContactEditor(api.getViewCache("leadContext").IdContact, callback, { "LeadMode": true, IdLead: api.getViewCache("idLead"), "LeadStatus": getValueByKey(api.getLeadStatus(), api.getViewCache("leadContext").LeadStatus), "LeadType": getValueByKey(api.getLeadType(), api.getViewCache("leadContext").LeadType) });
-
+                contactManager.showEditLeadEditor(api.getViewCache("leadContext").IdLead, callback);
             },
 
             convertToCustomer: function () {

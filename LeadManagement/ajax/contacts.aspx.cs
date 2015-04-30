@@ -55,15 +55,6 @@ namespace LeadManagement.Includes.ajax{
                 break;
                         }
                 #endregion
-                #region GetPredefinedTagValues
-                case PageAction.GetPredefinedTagValues:
-                {
-                    actionResult = new ProcessActionResult { Status = true, Data = new { predefinedTags = curLoginUser.GetPredefinedTagValues().ToArray() } };
-                    returnValue = LeadManagementHelper.Serialize(actionResult);
-                    break;
-                }
-
-                #endregion
                 #region GetTags
                 case PageAction.GetTags:
                         {
@@ -105,7 +96,6 @@ namespace LeadManagement.Includes.ajax{
                                     LeadManagementHelper.AgentLookupById(myagents, contact.IdAgent);
 
                             contact.AgentName = agentInfo.AgentName;
-                            contact.PredefinedTagValues = curLoginUser.GetPredefinedTagValues().ToArray();
                             actionResult = new ProcessActionResult {Status = true, Data = new {contact = contact}};
                             returnValue = LeadManagementHelper.Serialize(actionResult);
                             break;

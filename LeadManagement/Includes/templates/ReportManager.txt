@@ -107,6 +107,21 @@
 			    </select>					
 		    </div>
 		    {{/IdAgent}}
+			{{#IdTeam}}
+			 <div class="col-sm-4">		
+			    <label>Team:</label>			
+			    <select class="uniform" name="IdTeam">
+				<option value="">
+					   All Teams
+				</option>
+			    {{#teams}}
+				<option value="{{IdTeam}}">
+					{{Name}}
+				</option>
+				{{/teams}}
+			    </select>					
+		    </div>
+			{{/IdTeam}}
 		    <div class="col-sm-11">		
 			    <button class="btn btn-blue btn-report">Run Report</button> 
 			    <button class="btn btn-blue btn-print">Print</button>

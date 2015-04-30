@@ -260,22 +260,6 @@ define(['config'], function (config) {
 
         apiRequest("/ajax/contacts.aspx", "Detail", params, callback);
     };
-    api.getPredefinedTagValues = function (formData, callback) {
-        var params = $.extend({}, formData);
-        var refresh = (typeof params.forcerefresh === "undefined") ? false : params.forcerefresh;
-        if (api.getViewCache("predefinedTagValues") && !refresh) {
-            callback(api.getViewCache("predefinedTagValues"));
-        }
-        else {
-            apiRequest("/ajax/contacts.aspx", "GetPredefinedTagValues", params, function (response) {
-                if (response.Status) {
-                    var result = response.Data.predefinedTags; 
-                    api.setViewCache("predefinedTagValues", result);
-                    callback(result);
-                }
-            });
-        }
-    };
     api.updateContact = function (formData, callback) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/contacts.aspx", "UpdateContact", params, callback);
@@ -662,6 +646,16 @@ define(['config'], function (config) {
     api.getLeadStatusCount = function (formData, callback) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/stats.aspx", "GetLeadStatusCount", params, callback);
+    };
+    api.getPredefinedTagValues = function (formData, callback) {
+        if (!cache.PredefinedTagValues) {
+            apiRequest("/ajax/stats.aspx", "GetPredefinedTagValues", {}, function (response) {
+                if (response.Status) {
+                    cache.PredefinedTagValues = response.Data.predefinedTags;
+                }
+            }, true);
+        }
+        return cache.PredefinedTagValues;
     };
     api.getLeadStatus = function (mode) {
         mode = mode || 1;
