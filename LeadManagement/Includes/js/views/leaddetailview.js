@@ -153,16 +153,24 @@ define(["mustache", "uimanager", "api", "modals/filter-listings", "mobile", "con
                         }
                     }
                 }
-
+                console.log(displayFilters);
                 var arrCampaignNameParts = [];
-                if (displayFilters.keyword !== "")
-                    arrCampaignNameParts.push("Keyword:" + displayFilters.keyword.toUpperCase());
                 if (displayFilters.location.length != 0)
                     arrCampaignNameParts.push(displayFilters.location);
-                if (displayFilters.pricemin !== "$0" || displayFilters.pricemax != "$Max")
-                    arrCampaignNameParts.push(displayFilters.pricemin + "-" + displayFilters.pricemax);
                 if (displayFilters.channel !== "")
                     arrCampaignNameParts.push(displayFilters.channel);
+                if (displayFilters.pricemin !== "$0" || displayFilters.pricemax != "$Max")
+                    arrCampaignNameParts.push(displayFilters.pricemin + "-" + displayFilters.pricemax);
+                if (displayFilters.beds !== "")
+                    arrCampaignNameParts.push(displayFilters.beds + "beds");
+                if (displayFilters.propertytype !== "")
+                    arrCampaignNameParts.push(displayFilters.propertytype);
+                if (displayFilters.baths !== "")
+                    arrCampaignNameParts.push(displayFilters.baths + "baths");
+                if (displayFilters.keyword !== "")
+                    arrCampaignNameParts.push("Keyword:" + displayFilters.keyword.toUpperCase());
+                if (displayFilters.lifestyle !== "")
+                    arrCampaignNameParts.push("Lifestyle:" + displayFilters.lifestyle);
                 if (displayFilters.openhouse !== "")
                     arrCampaignNameParts.push("Open House");
                 if (displayFilters.datasourcetype !== "")
@@ -173,15 +181,21 @@ define(["mustache", "uimanager", "api", "modals/filter-listings", "mobile", "con
                 delete filtersNoCustom["customfilters"];
                 var campaignName = "Campaign";
                 if (arrCampaignNameParts.length > 0) {
-                    campaignName += "[" + arrCampaignNameParts.join(" ,") + "]";
+                    if (arrCampaignNameParts.length > 4) {
+                        arrCampaignNameParts.length = 4;
+                        campaignName += " [" + arrCampaignNameParts.join(" ,") + " ...] ";
+                    }
+                    else {
+                        campaignName += " [" + arrCampaignNameParts.join(" ,") + "] ";
+                    }
                 }
-                campaignName += " Created On " + getTodayDate("mm/dd/yyyy") + " for " + api.getViewCache("leadContext").Name;
+                campaignName += " created on " + getTodayDate("mm/dd/yyyy") + " for " + api.getViewCache("leadContext").Name;
                 if (campaignName.length == 0) {
-                    campaignName="Campaign Created On " + getTodayDate("mm/dd/yyyy");
+                    campaignName = "Campaign Created On " + getTodayDate("mm/dd/yyyy");
                 }
-                
 
-                var params = $.extend({}, formDataFilters, { "filters": JSON.stringify(filtersNoCustom), name: campaignName, idlead: api.getViewCache("idLead") });
+
+                var params = $.extend({}, formDataFilters, { "filters": JSON.stringify(filtersNoCustom), name: campaignName, idlead: api.getViewCache("idLead"), "status": false });
                 //console.log(params);
                 api.addLeadCampaign(params, function (data) {
                     console.log(data);
@@ -198,6 +212,7 @@ define(["mustache", "uimanager", "api", "modals/filter-listings", "mobile", "con
                 if (!this.filter) this.filter = new filter("Filter Listings", {}, $("#spinner_filter"), $("<i class='icon-spinner icon-spin'></i>"));
                 this.filter.showModal($.proxy(this.filterCallback, this));
             },
+
             addDripCampaign: function () {
 
                 var loadLeadData = $.proxy(this.loadLeadData, this);
