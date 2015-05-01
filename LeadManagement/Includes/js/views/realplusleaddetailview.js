@@ -531,14 +531,15 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
                 case ActivityTypeEnum.REASSIGNLEAD:
                     api.getAgents(function (result) {
                         modal = UIManager.loadModal('modal-reassign',
-                            { "title": "Reassign Leads", "agents": result },
+                            { "title": "Reassign Leads", "agents": result, adminMode: (api.getUserType() == "Broker") },
                             { "idagent": idAgent, Comments: "" }, function (formData, modalComplete) {
-                                api.reassignLead(idLead, formData, function (result) {
+                                api.reassignLead(idLead, $.extend({}, formData, { "ShouldNotifyAgentByEmail": $(".notification").prop("checked") ? "Y" : "N" }), function (result) {
                                     modalComplete(result);
                                     loadLeadData();
                                 });
                             });
-                        modal.modal("show");
+                            modal.modal("show");
+                            modal.find(".notification").iCheck("check");
                     });
                     break;
                 case ActivityTypeEnum.ADDNOTE:

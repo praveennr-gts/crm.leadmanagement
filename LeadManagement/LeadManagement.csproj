@@ -600,6 +600,7 @@
     <Content Include="Includes\templates\modals\modal-profile.txt" />
     <Content Include="Includes\templates\modals\modal-property-website.txt" />
     <Content Include="Includes\templates\modals\modal-reassign.txt" />
+    <Content Include="Includes\templates\modals\modal-review.txt" />
     <Content Include="Includes\templates\modals\modal-save-campaign.txt" />
     <Content Include="Includes\templates\modals\modal-serviceprovider.txt" />
     <Content Include="Includes\templates\modals\modal-showing-instruct.txt" />

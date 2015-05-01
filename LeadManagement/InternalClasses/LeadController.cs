@@ -633,14 +633,15 @@ namespace Gabriels.CRM.LeadManagement
            }
            return idLead; 
        }
-      
-       public static bool ReassignAgentLead(int IdLead, string IdAgent, string Comments)
+
+       public static bool ReassignAgentLead(int IdLead, string IdAgent, string Comments, string ShouldNotifyAgentByEmail = "Y")
         {
             SqlParameter[] parameters = new SqlParameter[]
                                         {
                                             new SqlParameter("@IdLead", IdLead),
                                             new SqlParameter("@IdAgent", IdAgent),
-                                            new SqlParameter( "@Comments", Comments)
+                                            new SqlParameter( "@Comments", Comments),
+                                            new SqlParameter( "@ShouldNotifyAgentByEmail", ShouldNotifyAgentByEmail)
                                         };
             try
             {

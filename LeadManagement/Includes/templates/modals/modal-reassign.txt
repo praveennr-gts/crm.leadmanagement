@@ -25,6 +25,7 @@
                 </form>
             </div>
             <div class="modal-footer">
+                {{#adminMode}}<div style="float:left;"><input type="checkbox" name="ShouldNotifyAgentByEmail" value="Y" class="icheck notification" /><label class="text-info">Notify Agent By Email</label></div>{{/adminMode}}
                 <button class="btn btn-default" data-dismiss="modal">Cancel</button>
                 <button class="btn btn-blue btn-submit btn-once">Reassign</button>
             </div>

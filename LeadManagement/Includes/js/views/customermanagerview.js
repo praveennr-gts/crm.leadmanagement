@@ -308,10 +308,10 @@
                     api.getBrokerAgents(function (agents) {
                         modal = UIManager.loadModal(
                             "modal-reassign",
-                            { "title": "Reassign Leads", "agents": agents },
+                            { "title": "Reassign Leads", "agents": agents, adminMode: (api.getUserType() == "Broker") },
                             { "idagent": idagent, Comments: "" },
                             function (formData, modalComplete) {
-                                api.reassignLead(idlead, formData, function (result) {
+                                api.reassignLead(idLead, $.extend({}, formData, { "ShouldNotifyAgentByEmail": $(".notification").prop("checked") ? "Y" : "N" }), function (result) {
                                     modalComplete(result);
                                     if(result.Status) {
                                         var aData = result.Data.lead;
@@ -321,6 +321,7 @@
                                     
                                 });
                             }).modal("show");
+                            modal.find(".notification").iCheck("check");
                     });
                     break;
                 case ActivityTypeEnum.ADDNOTE:

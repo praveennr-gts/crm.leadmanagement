@@ -1370,7 +1370,8 @@ namespace Gabriels.CRM.LeadManagement
 
                         status = LeadController.ReassignAgentLead(Parameters.GetInt("idlead"),
                                                                   Parameters.GetString("idagent"),
-                                                                  Parameters.GetString("comments"));
+                                                                  Parameters.GetString("comments"),
+                                                                  String.IsNullOrEmpty(Parameters.GetString("ShouldNotifyAgentByEmail")) ? "Y" : Parameters.GetString("ShouldNotifyAgentByEmail"));
                         return new ProcessActionResult
                                    {Status = status, Message = "", Data = new {lead=GetLead(Parameters.GetInt("idlead"))}};
 
