@@ -311,7 +311,7 @@
                             { "title": "Reassign Leads", "agents": agents, adminMode: (api.getUserType() == "Broker") },
                             { "idagent": idagent, Comments: "" },
                             function (formData, modalComplete) {
-                                api.reassignLead(idLead, $.extend({}, formData, { "ShouldNotifyAgentByEmail": $(".notification").prop("checked") ? "Y" : "N" }), function (result) {
+                                api.reassignLead(idlead, $.extend({}, formData, { "ShouldNotifyAgentByEmail": $(".notification").prop("checked") ? "Y" : "N" }), function (result) {
                                     modalComplete(result);
                                     if(result.Status) {
                                         var aData = result.Data.lead;
