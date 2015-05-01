@@ -53,8 +53,8 @@
                     { "data": "Category", "width": "130px" },
                     { "data": "Email" },
                     { "data": "Phone" },
-                    { "data": null, "width": "110px" },
-                    { "data": null }
+                    { "data": "AverageRating", "width": "135px" },
+                    { "data": null, "width": "160px"}
                 ],
                     "columnDefs": [
                     { "orderable": false, "targets": [0, 4, 6] },
@@ -97,16 +97,27 @@
             },
 
             loadRowData: function (nRow, aData) {
-
                 $('td:eq(0)', nRow).html('<a href="javascript:void(0);" data-id="' + aData.IdServiceProvider + '" class="btn-contact-detail">' + (aData.Name ? aData.Name : "[no name]") + '</a>');
                 //$('td:eq(1)', nRow).html(aData.Category);
                 $('td:eq(1)', nRow).html(aData.Company);
                 $('td:eq(4)', nRow).html(displayPhoneFormatter(aData.Phone));
                 var actionhtml = "<button class='tip btn btn-blue edit' title='Edit' data-id='" + aData.IdServiceProvider + "'><i class='icon-edit'></i></button>" +
-                "<button class='tip btn btn-red add-review' title='Add Review' data-id='" + aData.IdServiceProvider + "'><i class='icon-star'></i></button>";
-                $('td:eq(5)', nRow).html('<div class="rating-gly-star"></div> (145)');
+                                 "<button class='tip btn btn-red add-review' title='Add Review' data-id='" + aData.IdServiceProvider + "'><i class='icon-star'></i></button>" + 
+                                 "<button class='tip btn btn-green btn-contact-detail' title='Details' data-id='" + aData.IdServiceProvider + "'><i class='icon-info-sign'></i></button>";
+                $('td:eq(5)', nRow).html(this.generateStarRating(aData));
                 $('td:eq(6)', nRow).html(actionhtml);
                 $(nRow).find(".tip").tooltip("destroy").tooltip();
+            },
+
+            generateStarRating: function (aData){
+                var stars = '<div class="star-rating rating-xss rating-active average-rating" style="display:inline-block">' +
+                                '<div class="rating-container rating-gly-star" data-content="">' +
+                                    '<div class="rating-stars grey rating-star__custom" data-content="" value="'+ aData.AverageRating +'"></div>'  +
+                                '</div>' +
+                            '</div>' +
+                            ' ('+ aData.TotalRating +')';
+
+                return stars;
             },
 
             addServiceProvider: function () {
@@ -127,7 +138,12 @@
 
             addReview: function (e) {
                 var callback = function (formData, response) {
-                    //TODO:rdumitrescu
+                    var nRow = $(e.currentTarget).closest("tr")[0];
+                    var aData = $("#myContacts table").DataTable().row(nRow).data();
+
+                    aData.AverageRating = Math.round(((aData.TotalRating * aData.AverageRating) + Number(formData.rating))/(aData.TotalRating + 1));
+                    aData.TotalRating += 1;
+                    $("#myContacts table").DataTable().row(nRow).data(aData).draw();
                 };
                 serviceProviderManager.addReview($(e.currentTarget).data("id"), callback);
             },
@@ -139,7 +155,6 @@
                         formattedData.push({ id: ele.Value, text: ele.Value });
                     });
                     $("#serviceCategory input.select2").select2({ data: formattedData });
-
                 });
             }
         });

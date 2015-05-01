@@ -1585,11 +1585,13 @@
 }
 /* line 873, ../sass/crm.scss */
 #myContacts table .btn-blue,
-#myContacts table .btn-red {
+#myContacts table .btn-red,
+#myContacts table .btn-green {
   padding: 4px 7px;
 }
-/* line 875, ../sass/crm.scss */
-#myContacts table .btn-red {
+/* line 876, ../sass/crm.scss */
+#myContacts table .btn-red,
+#myContacts table .btn-green {
   margin-left: 5px;
 }
 
@@ -4499,48 +4501,28 @@ div[data-toggle=crm-buttons] .btn input[type=radio] {
 .rating-star__custom[value="0"] {
   width: 0;
 }
-/* line 2676, ../sass/crm.scss */
-.rating-star__custom[value="0.5"] {
-  width: 12%;
-}
-/* line 2679, ../sass/crm.scss */
+/* line 2663, ../sass/crm.scss */
 .rating-star__custom[value="1"] {
   width: 22%;
 }
-/* line 2682, ../sass/crm.scss */
-.rating-star__custom[value="1.5"] {
-  width: 31%;
-}
-/* line 2685, ../sass/crm.scss */
+/* line 2666, ../sass/crm.scss */
 .rating-star__custom[value="2"] {
   width: 41%;
 }
-/* line 2688, ../sass/crm.scss */
-.rating-star__custom[value="2.5"] {
-  width: 51%;
-}
-/* line 2691, ../sass/crm.scss */
+/* line 2669, ../sass/crm.scss */
 .rating-star__custom[value="3"] {
   width: 60%;
 }
-/* line 2694, ../sass/crm.scss */
-.rating-star__custom[value="3.5"] {
-  width: 70.5%;
-}
-/* line 2697, ../sass/crm.scss */
+/* line 2672, ../sass/crm.scss */
 .rating-star__custom[value="4"] {
   width: 80%;
 }
-/* line 2700, ../sass/crm.scss */
-.rating-star__custom[value="4.5"] {
-  width: 89%;
-}
-/* line 2703, ../sass/crm.scss */
+/* line 2675, ../sass/crm.scss */
 .rating-star__custom[value="5"] {
   width: 100%;
 }
 
-/* line 2710, ../sass/crm.scss */
+/* line 2682, ../sass/crm.scss */
 .group:after {
   clear: both;
   content: "";

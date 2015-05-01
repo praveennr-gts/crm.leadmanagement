@@ -58,7 +58,7 @@
             </div>
     </div>
 
-    <div class="box js-review-box review-box">
+    <div class="box js-review-box review-box" visible="false">
         <div class="box-header">
             <span class="title">Reviews</span>
         </div>
@@ -82,28 +82,10 @@
                 <div class="col-md-10">
                 <table cellpadding="0" cellspacing="0" border="0" class="reviewsTable">
                     <tbody>
-                        {{#ExtraInfoOther}}
-                        <tr class="review-row js-review-row" visible="false">
-                            <td><div>{{review}}</div></td>
-                            <td class="star-td">
-                                <div class="star-rating rating-xss rating-active average-rating">
-                                    <div class="rating-container rating-gly-star" data-content="">
-                                        <div class="rating-stars grey rating-star__custom" data-content="" value="{{rating}}"></div>
-                                    </div>
-                                </div> 
-                            </td>
-                            <!--<td class="last">
-                                <div>
-                                    <i class="icon-pencil edit-review"></i>
-                                    <i class="icon-remove-sign remove-review"></i>
-                                </div>
-                            </td>-->
-                        </tr>
-                        {{/ExtraInfoOther}}
+                        <!-- reviews go here -->
                         <tr class="reviews__more-container js-more-container">
                             <td><div class="more-reviews"><a class="js-more-reviews">More Reviews<span class="arrow"></span></a></div></td>
                             <td></td>
-                            <!--<td></td>-->
                         </tr>
                     </tbody>
                 </table>

@@ -25,11 +25,6 @@
         loadServiceProviderData: function () {
             var me = this;
             
-            // api placeholder to get reviews for each service provider, please use this data for review section render.
-            api.getServiceProviderReviews({ idserviceprovider: api.getViewCache("idServiceProvider") }, function (response) {
-                console.log(response);
-            });
-
             api.getServiceProvider({ idserviceprovider: api.getViewCache("idServiceProvider") }, function (response) {
                 if (response.Status) {
                     var result = response.Data.serviceProvider;
@@ -135,9 +130,17 @@
                     console.log(result);
                     var html = UIManager.getTemplate({ path: "misc/", template: "serviceprovider", data: result });
                     $("#dataProvider").html(html).find(".tip").tooltip();
-                    me.manageReviewSection(result);
-                    me.buildAverageRating(result);
-                    me.limitReviews(result);                    
+                }
+            });
+
+            api.getServiceProviderReviews({ idserviceprovider: api.getViewCache("idServiceProvider") }, function (response) {
+                console.log(response);
+                var reviews = response.Data.serviceProviderReviews;
+                if (reviews != ''){
+                    $(".js-review-box").attr("visible", true);
+                    me.buildReviewsHtml(reviews);
+                    me.buildAverageRating(reviews);
+                    me.limitReviews(reviews);  
                 }
             });
         },
@@ -148,29 +151,38 @@
             serviceProviderManager.showEditServiceProviderEditor(id, loadServiceProviderData);
         },
 
-        manageReviewSection: function(result){
-            var reviewBox = $(".js-review-box");
-            (result.ExtraInfoOther != undefined) ? reviewBox.attr("visible", true) : reviewBox.attr("visible", false);
+        buildAverageRating: function(reviews){
+            var counter = 0, sum = 0, average = 0, percent = 0;
+            for (i=0; i<reviews.length; i++){
+                counter += 1;
+                sum += Number(reviews[i].Rating);
+            }
+
+            //average = Math.round((sum/counter) * 10) / 10;
+            average = Math.round(sum/counter);
+            percent = average * 20;
+
+            $(".js-rating-stars").css("width", percent + '%');
+            $(".js-ratings-number").html('('+ counter +')');
+            $(".js-ratings-summary").html(average + ' out of 5 stars');
         },
 
-        buildAverageRating: function(result){
-            if (result.ExtraInfoOther != undefined){
-                var counter = 0, sum = 0, average = 0, percent = 0;
-                for (i=0; i<result.ExtraInfoOther.length; i++){
-                    // 0 is unrated so we don't count it
-                    if (result.ExtraInfoOther[i].rating != 0){
-                        counter += 1;
-                        sum += Number(result.ExtraInfoOther[i].rating);
-                    }
-                }
-
-                average = Math.round((sum/counter) * 10) / 10;
-                percent = average * 20;
-
-                $(".js-rating-stars").css("width", percent + '%');
-                $(".js-ratings-number").html('('+ counter +')');
-                $(".js-ratings-summary").html(average + ' out of 5 stars');
+        //TODO:rdumitrescu move html to a template
+        buildReviewsHtml: function(reviews){
+            var html = '';
+            for (i=0; i<reviews.length; i++){
+                html += '<tr class="review-row js-review-row" visible="false">' +
+                    '<td><div>'+ reviews[i].Comments +'</div></td>' +
+                    '<td class="star-td">' +
+                        '<div class="star-rating rating-xss rating-active average-rating">' +
+                            '<div class="rating-container rating-gly-star" data-content="">' +
+                                '<div class="rating-stars grey rating-star__custom" data-content="" value="'+ reviews[i].Rating +'"></div>'  +
+                            '</div>' +
+                        '</div>' +
+                    '</td>' +
+                '</tr>';
             }
+            $(".js-more-container").before(html);
         },
 
         moreReviews: function(){
@@ -178,15 +190,15 @@
             $(".js-more-container").hide();
         },
 
-        limitReviews: function(result){
+        limitReviews: function(reviews){
             var row = $(".js-review-row");
             var n = 4; //maximum visible number of reviews on load
-            if (result.ExtraInfoOther.length > n){
+            if (reviews.length > n){
                 $(".js-more-container").show();
                 for (i=0; i<n; i++){
                     $(row[i]).attr("visible", true);
                 };
-                for (i=n; i<result.ExtraInfoOther.length; i++){
+                for (i=n; i<reviews.length; i++){
                     $(row[i]).attr("visible", false);
                 }
             } else {
@@ -200,6 +212,5 @@
             serviceProviderManager.addReview(id, loadServiceProviderData);
             return false;
         }
-
     });
 });

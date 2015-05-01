@@ -871,8 +871,10 @@ $backgroundcolor: #002c61;
         }
     }
     table .btn-blue, 
-    table .btn-red { @include btn-padding(4px, 7px); } 
-    table .btn-red { margin-left: 5px; } 
+    table .btn-red,
+    table .btn-green { @include btn-padding(4px, 7px); } 
+    table .btn-red,
+    table .btn-green { margin-left: 5px; } 
 }
 #moveGroup label.disabled { opacity: 0.65; }
 
@@ -2673,32 +2675,17 @@ $brochure-width: 1200px;
     &[value="0"]{
         width: 0;
     }
-    &[value="0.5"]{
-        width: 12%;
-    }
     &[value="1"]{
         width: 22%;
-    }
-    &[value="1.5"]{
-        width: 31%;
     }
     &[value="2"]{
         width: 41%;
     }
-    &[value="2.5"]{
-        width: 51%;
-    }
     &[value="3"]{
         width: 60%;
     }
-    &[value="3.5"]{
-        width: 70.5%;
-    }
     &[value="4"]{
         width: 80%;
-    }
-    &[value="4.5"]{
-        width: 89%;
     }
     &[value="5"]{
         width: 100%;
