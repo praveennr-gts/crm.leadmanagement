@@ -64,8 +64,7 @@
         </div>
         <div class="box-content reviews-container">
             <div class="row">
-
-                <div class="col-md-2">
+                <div class="col-md-4">
                     <div class="average-wrapper">
                         <div class="star-rating rating-xs rating-active average-rating">
                             <div class="rating-container rating-gly-star" data-content="">
@@ -75,11 +74,12 @@
                         </div> 
                         <span class="ratings-number js-ratings-number">(0)</span>
                     </div>
-
-                    <div class="ratings-summary js-ratings-summary">0 out of 5 stars</div>
+                    <div class="ratings-summary js-ratings-summary">5 out of 5 stars</div>
+                    <div class="ratings-summary js-ratings-star-breakdown"></div>
+                    
                 </div>
-
-                <div class="col-md-10">
+           
+                <div class="col-md-8">
                 <table cellpadding="0" cellspacing="0" border="0" class="reviewsTable">
                     <tbody>
                         <!-- reviews go here -->

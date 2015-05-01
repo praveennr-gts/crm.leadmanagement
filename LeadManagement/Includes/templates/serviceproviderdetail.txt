@@ -109,4 +109,21 @@
         </div>
     </div>
 </script>
+
+<script type="text/mustache-template" id="tpl_reviews">
+  {{#reviews}}
+	<tr class="review-row js-review-row" visible="false">
+		<td>
+		<div class="star-rating rating-xss rating-active average-rating">
+				<div class="rating-container rating-gly-star" data-content="">
+					<div class="rating-stars grey rating-star__custom" data-content="" value="{{Rating}}"></div>
+				</div>
+			</div>
+			<div>{{Comments}}</div>
+			<div>By <strong>{{AgentName}}</strong> on <strong>{{DateCreated}}</strong> </div>
+		</td>
+		
+	</tr>
+  {{/reviews}}
+</script>
 <%={{ }}=%>

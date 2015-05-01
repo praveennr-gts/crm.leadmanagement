@@ -43,6 +43,14 @@ namespace LeadManagement.Includes.ajax
                 case PageAction.ViewAllReviews:
                 {
                     List<ServiceProviderReview> reviews = curLoginUser.GetServiceProviderReviews(ActionParameters.GetInt("IdServiceProvider"));
+                    foreach (ServiceProviderReview review in reviews)
+                    {
+                        List<AgentInfo> myagents = curLoginUser.BrokerAgents;
+                        AgentInfo agentInfo =
+                            LeadManagementHelper.AgentLookupById(myagents, review.IdAgent);
+
+                        review.AgentName = String.IsNullOrEmpty(agentInfo.AgentName) ? "Admin" : agentInfo.AgentName;
+                    }
                     actionResult = new ProcessActionResult
                     {
                         Message = "",

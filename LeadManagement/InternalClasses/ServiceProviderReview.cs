@@ -11,6 +11,7 @@ namespace Gabriels.CRM.LeadManagement
         public int IdServiceProviderReview { get; set; }
         public int IdServiceProvider { get; set; }
         public string IdAgent { get; set; }
+        public string AgentName { get; set; }
         public int Rating { get; set; }
         public string Comments { get; set; }
         public string DateCreated { get; set; }
@@ -23,7 +24,8 @@ namespace Gabriels.CRM.LeadManagement
             IdAgent = (Record.Table.Columns.Contains("IdAgent")) ? Convert.ToString(Record["IdAgent"]) : "";
             Rating = (Record.Table.Columns.Contains("Rating")) ? Convert.ToInt32(Record["Rating"]) : 0;
             Comments = (Record.Table.Columns.Contains("Comments")) ? Convert.ToString(Record["Comments"]) : "";
-            DateCreated = (Record.Table.Columns.Contains("DateCreated")) ? Convert.ToString(Record["DateCreated"]) : "";     
+            DateCreated = (Record.Table.Columns.Contains("DateCreated")) ? Convert.ToDateTime(Record["DateCreated"]).ToLongDateString() : "";
+            AgentName = ""; //we will match the name for the whole collection
         }
 
         #endregion
