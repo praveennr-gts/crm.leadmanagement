@@ -1,5 +1,5 @@
-define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart", "modals/calendar-manager", "modals/deal-manager", "modals/contact-manager", "modals/upload-protected-manager", "backbone"],
-    function (Mustache, UIManager, api, mobile, config, leadchart, calendarManager, dealManager, contactManager, protectedUpload) {
+define(["mustache", "uimanager", "api", "modals/filter-listings", "mobile", "config", "modals/lead-chart", "modals/calendar-manager", "modals/deal-manager", "modals/contact-manager", "modals/upload-protected-manager", "backbone"],
+    function (Mustache, UIManager, api, filter, mobile, config, leadchart, calendarManager, dealManager, contactManager, protectedUpload) {
         return Backbone.View.extend({
             el: "#mainContentView",
 
@@ -23,7 +23,6 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
 
                 return this;
             },
-
             renderBrowser: function (options) {
                 this.$el.html(UIManager.getTemplate({ template: "leaddetail", data: options }));
                 if (options.UserDetail.UserType == "Agent") {
@@ -112,9 +111,93 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
                 "click  .toContactDetail": "editChildContact",
                 "click #btn_add_contact": "addContact",
                 "click #btn_addDeal": "addDeal",
-                "click .btn_detailDripMarketingCampaign": "displayWorkflow"
+                "click .btn_detailDripMarketingCampaign": "displayWorkflow",
+                "click #btn_filter": "showFilterListingsWizard"
+            },
+            filterCallback: function (selectedFilters) {
+                var loadLeadData = $.proxy(this.loadLeadData, this);
+
+                var formDataFilters = {};
+                var displayFilters = {};
+                for (var key in selectedFilters) {
+
+                    var arrKeyValues = [];
+                    var arrKeyNames = [];
+
+                    if (key == "location") {
+                        try {
+                            selectedFilters["location"] = JSON.parse(selectedFilters["location"]);
+                        } catch (ex) {
+                            selectedFilters["location"] = [];
+                        }
+                    }
+
+                    if (typeof selectedFilters[key] == "object") {
+                        //for multiselect 
+                        $.each(selectedFilters[key], function (ind, o) {
+                            arrKeyValues.push(o.split("|")[0]);
+                            arrKeyNames.push(o.split("|")[1]);
+                        });
+                        formDataFilters[key] = arrKeyValues.join(",");
+                        displayFilters[key] = arrKeyNames.join(";");
+                    } else {
+
+                        if (selectedFilters[key].indexOf("|") > 0) {
+                            formDataFilters[key] = selectedFilters[key].split("|")[0];
+                            displayFilters[key] = selectedFilters[key].split("|")[1];
+                        }
+                        else {
+                            //keyword  doesnt have the value|display value 
+                            formDataFilters[key] = selectedFilters[key];
+                            displayFilters[key] = selectedFilters[key];
+                        }
+                    }
+                }
+
+                var arrCampaignNameParts = [];
+                if (displayFilters.keyword !== "")
+                    arrCampaignNameParts.push("Keyword:" + displayFilters.keyword.toUpperCase());
+                if (displayFilters.location.length != 0)
+                    arrCampaignNameParts.push(displayFilters.location);
+                if (displayFilters.pricemin !== "$0" || displayFilters.pricemax != "$Max")
+                    arrCampaignNameParts.push(displayFilters.pricemin + "-" + displayFilters.pricemax);
+                if (displayFilters.channel !== "")
+                    arrCampaignNameParts.push(displayFilters.channel);
+                if (displayFilters.openhouse !== "")
+                    arrCampaignNameParts.push("Open House");
+                if (displayFilters.datasourcetype !== "")
+                    arrCampaignNameParts.push(displayFilters.datasourcetype);
+
+
+                var filtersNoCustom = $.extend({}, selectedFilters);
+                delete filtersNoCustom["customfilters"];
+                var campaignName = "Campaign";
+                if (arrCampaignNameParts.length > 0) {
+                    campaignName += "[" + arrCampaignNameParts.join(" ,") + "]";
+                }
+                campaignName += " Created On " + getTodayDate("mm/dd/yyyy") + " for " + api.getViewCache("leadContext").Name;
+                if (campaignName.length == 0) {
+                    campaignName="Campaign Created On " + getTodayDate("mm/dd/yyyy");
+                }
+                
+
+                var params = $.extend({}, formDataFilters, { "filters": JSON.stringify(filtersNoCustom), name: campaignName, idlead: api.getViewCache("idLead") });
+                //console.log(params);
+                api.addLeadCampaign(params, function (data) {
+                    console.log(data);
+                    if (data.Status) {
+                        Growl.success({ title: "Add Listing Alert", text: "Add Listing Alert succeeded" });
+                        loadLeadData();
+                    } else {
+                        Growl.error({ title: "Add Listing Alert", text: "Error Add Listing Alert" });
+                    }
+                });
             },
 
+            showFilterListingsWizard: function () {
+                if (!this.filter) this.filter = new filter("Filter Listings", {}, $("#spinner_filter"), $("<i class='icon-spinner icon-spin'></i>"));
+                this.filter.showModal($.proxy(this.filterCallback, this));
+            },
             addDripCampaign: function () {
 
                 var loadLeadData = $.proxy(this.loadLeadData, this);

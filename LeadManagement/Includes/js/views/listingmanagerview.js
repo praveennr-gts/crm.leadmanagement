@@ -323,7 +323,7 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
 
                             listing["TemplateSection"] = $("#listingSection").val();
                             var sectionListings = $("[data-section='" + section + "']").find(".tagsinput");
-                            sectionListings.append(listingEle(listing));                            
+                            sectionListings.append(listingEle(listing));
                         } else {
                             $("#mls").val('');
                         }
@@ -354,7 +354,7 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
                                     var listing = data.Data.listing;
                                     listing["TemplateSection"] = $("#listingSection").val();
                                     var sectionListings = modal.find("[data-section='Listings'] .tagsinput");
-                                    sectionListings.append(listingEle(listing));                                    
+                                    sectionListings.append(listingEle(listing));
                                 }
                             });
                         });
@@ -406,7 +406,7 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
                         });
                     }
 
-                    modal.find(".tagsinput").html("").sortable({forcePlaceholderSize: true}).disableSelection();
+                    modal.find(".tagsinput").html("").sortable({ forcePlaceholderSize: true }).disableSelection();
                     modal.find("#mls").val("");
                     modal.modal("show");
                 }
@@ -572,6 +572,7 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
                             //remove customfilters...
                             var filtersNoCustom = $.extend({}, filters);
                             delete filtersNoCustom["customfilters"];
+                            console.log(formData);
                             api.addLeadCampaign($.extend({}, formData, params, { "filters": JSON.stringify(filtersNoCustom) }), function (data) {
                                 modalComplete(data);
                             });

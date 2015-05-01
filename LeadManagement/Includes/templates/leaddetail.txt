@@ -115,10 +115,10 @@
 					</div>
 				{{/enableDripMarketing}}
                     <div class="col-sm-2 action-nav-button">
-                        <a href="javascript:void(0);" id="btn_addEvent">
-                            <span>Add Event</span>
+                        <a href="javascript:void(0);" id="btn_filter">
+                            <span>Add Listing Alert</span><span id="spinner_filter"/>
                         </a>
-                        <span class="triangle-button green"><i class="icon-plus-sign"></i></span>
+                        <span class="triangle-button gold"><i class="icon-filter"></i></span>
                     </div>
 
                     <div class="col-sm-2 action-nav-button">
@@ -140,7 +140,7 @@
 								{{^enableGTS}}
 								<li><a href="javascript:void(0);" id="btn_addDeal"><i class="icon-plus-sign"></i>Add Deal</a></li>
                                 {{/enableGTS}}
-
+								<li><a href="javascript:void(0);" id="btn_addEvent"><i class="icon-plus-sign"></i>Add Event</a></li>
                                 <li><a href="javascript:void(0);" id="btn_delete" data-type='40'><i class="icon-remove-sign"></i>Delete Lead</a></li>
 
                             </ul>
