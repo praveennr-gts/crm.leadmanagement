@@ -80,7 +80,7 @@
     top: 0;
     white-space: nowrap;
     overflow: hidden;
-    color: #3d94c0;
+    color: #FDE16D;
     transition: all 0.25s ease-out;
     -o-transition: all 0.25s ease-out;
     -moz-transition: all 0.25s ease-out;
@@ -91,6 +91,15 @@
 .rating-container .rating-stars.grey {
     color: #999;
 }
+
+.rating-container .rating-stars.gold {
+    color: #FDE16D;
+}
+
+.rating-container .rating-stars.blue {
+    color: #3d94c0;
+}
+/*-------*/
 
 .rating-container .rating-stars:before {
     content: attr(data-content);

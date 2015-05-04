@@ -112,7 +112,7 @@
             generateStarRating: function (aData){
                 var stars = '<div class="star-rating rating-xss rating-active average-rating" style="display:inline-block">' +
                                 '<div class="rating-container rating-gly-star" data-content="">' +
-                                    '<div class="rating-stars grey rating-star__custom" data-content="" value="'+ aData.AverageRating +'"></div>'  +
+                                    '<div class="rating-stars gold rating-star__custom" data-content="" value="'+ aData.AverageRating +'"></div>'  +
                                 '</div>' +
                             '</div>' +
                             ' ('+ aData.TotalRating +')';
