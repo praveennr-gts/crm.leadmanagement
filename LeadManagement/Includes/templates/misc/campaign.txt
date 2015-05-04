@@ -13,7 +13,7 @@
                     <tbody>
                         <tr>
                             <td width="200"><div>Lead</div></td>
-                            <td><div><a href="javascript:void(0);" id="btn-leadDetail">{{LeadName}}</a></div></td>
+                            <td><div><a href="javascript:void(0);" class="text-info" id="btn-leadDetail">{{LeadName}}</a></div></td>
                         </tr>
                         <tr>
                             <td><div>Campaign Name</div></td>

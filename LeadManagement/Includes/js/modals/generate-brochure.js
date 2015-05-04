@@ -683,7 +683,7 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
             documenttype: "REFlyer",
             title: title.join("-")
         }, $(".js-share-pdf > span"), $("<span/>").append("<i class='icon-spinner icon-spin'></i>"), function (response) {
-           if (response.Status) {
+            if (response.Status) {
                 console.log(response.Data);
                 //TODO: BRIAN QUESTION - the link once clicked opens quickly the tab window then downloads the pdf and automatically closes the tab...
                 //$(".js-share-pdf > span").html("<a href=" + response.Data + " target='_blank'><i class='icon-share-alt'></i></a>");
@@ -702,7 +702,7 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
             documenttype: "REFlyer",
             title: title.join("-")
         }, $(".js-download-pdf > span"), $("<span/>").append("<i class='icon-spinner icon-spin'></i>"), function (response) {
-            
+
             if (response.Status) {
                 api.getUtilityServiceContext({}, function (data) {
                     $("<iframe/>").attr({
@@ -888,11 +888,24 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
                 target.attr("document-type", "newsletter");
                 break;
         };
+        this.templateEmailSettings();
         this.generateTemplateContent();
         this.addEditTags();
     };
+    generateBrochure.templateEmailSettings = function () {
+        var templateEmailSettings = $("#templateEmailSettings");
+        var parts = getListingTitle();
+        var name = "Listing Temlate";
+        if (parts.length > 0) {
+            name += " [" + getListingTitle(" ").join(", ") + "] ";
+        }
+        name += " created on " + getTodayDate();
 
+        templateEmailSettings.find("[name='Name']").val(name);
+        templateEmailSettings.find("[name='Subject']").val(getListingTitle(" ").join(", "));
+    },
     generateBrochure.generateTemplateContent = function () {
+        
         var mainTable = $(".js-main-table:visible");
         var me = this;
         mainTable.find($(".js-small-image:hidden")).remove();
@@ -915,8 +928,9 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
 
             //change svg to png, compatibility reasons
             var el = source.find($(".js-header-logo img"));
-            el.attr("src", el.attr("src").substr(0, el.attr("src").lastIndexOf(".")) + ".png");
-
+            if (el.attr("src")) {
+                el.attr("src", el.attr("src").substr(0, el.attr("src").lastIndexOf(".")) + ".png");
+            }
             //process logo
             if (el.width() > logoMaxWidth) {
                 var newHeight = (el.height() / el.width()) * logoMaxWidth;
@@ -940,7 +954,7 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
 
         //TODO:rdumitrescu strip comments and hidden html elements
         generateBrochure.templateContent = source.html();
-       
+
     };
 
     generateBrochure.generateImage = function (width, height, src) {
@@ -1017,14 +1031,15 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
         return content;
     }
 
-    function getListingTitle() {
+    function getListingTitle(delimiter) {
+        delimiter = delimiter || "-";
         var title = [];
         var listingData = generateBrochure.ListingData;
-        title.push(listingData["AddressDisplay"] ? listingData["AddressFormatted"].replace(/\s+/g, "-") : "");
-        title.push(listingData["AddrCity"] ? listingData["AddrCity"].replace(/\s+/g, "-") : "");
+        title.push(listingData["AddressDisplay"] ? listingData["AddressFormatted"].replace(/\s+/g, delimiter) : "");
+        title.push(listingData["AddrCity"] ? listingData["AddrCity"].replace(/\s+/g, delimiter) : "");
         title.push(listingData["AddrStateAbbr"] ? listingData["AddrStateAbbr"] : "");
         title.push(listingData["AddrZip"] ? listingData["AddrZip"] : "");
-        
+
         return title;
     }
 

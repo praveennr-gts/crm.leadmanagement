@@ -65,7 +65,7 @@
                     $(nRow).data("ValidationGuid", aData.ValidationGuid);
                     var html = "";
                     $.each(aData.Listings, function (ind, ele) {
-                        html += "<div style='padding:2px'><img class='thumb' src='http://gimagesr.gabriels.net/RENO/ImageReader.aspx?IDListing=CRM&Option=O&ImageUrl=" + ele.Thumbnail + "'/><a href='" + ele.SEOUrl + "' target='_blank'>" + ele.Title + "<a></div>";
+                        html += "<div style='padding:2px'><img class='thumb' src='http://gimagesr.gabriels.net/RENO/ImageReader.aspx?IDListing=CRM&Option=O&ImageUrl=" + ele.Thumbnail + "'/><a href='" + ele.SEOUrl + "' target='_blank' class='text-info'> " + ele.Title + "<a></div>";
                     });
                     $('td:eq(1)', nRow).html(html);
 
