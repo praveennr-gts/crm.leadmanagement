@@ -70,7 +70,7 @@
 								<div class="form-group">
 									{{#adminMode}}
 										{{#leadflag}}
-											<div><input type="checkbox" name="LeadFlag" value="{{.}}" class="icheck leadflag"  /><label class="text-info">{{.}}</label></div>
+											<div><input type="checkbox" name="LeadFlag" value="{{Value}}" class="icheck leadflag"  /><label class="text-info">{{Value}}</label></div>
 										{{/leadflag}}
 									{{/adminMode}}
 									{{^adminMode}}

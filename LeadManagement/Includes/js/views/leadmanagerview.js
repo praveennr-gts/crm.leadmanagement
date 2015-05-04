@@ -119,14 +119,26 @@ define(["mustache", "uimanager", "api", "modals/contact-manager", "mobile", "con
                     { "className": "center", "targets": [2, 5, 6] }
                 ],
                 "rowCallback": function (nRow, aData) {
-                    var displayFlag = "";
-                    var flags = aData.Flag? aData.Flag.split(",").filter(function (v) { return v !== '' }):[];
+                    var displayFlags = [];
+                    var flag = "";
+                    var flags = aData.Flag ? aData.Flag.split(",").filter(function (v) { return v !== '' }) : [];
                     if (flags.length) {
-                        $.each(flags, function(ind, ele) {
-                            displayFlag += " <label class='label label-green'>" + ele + "</label> ";
+                        var allFlags = api.getLeadFlag(); //if we will need to use achronyms someplace else we should move the logic of building achronyms to api.getLeadFlag call...
+                        $.each(flags, function (ind, ele) {
+                            var found = allFlags.filter(function (f) {
+                                return f.Value == ele;
+                            });
+                            if (found.length > 0) {
+                                var matches = found[0].Value.match(/\b(\w)/g);
+                                var acronym = matches.join('');
+                                displayFlags.push({ Key: found[0].Key, ShortValue: acronym.toUpperCase(), Value: found[0].Value });
+                            }
+                        });
+                        $.each(displayFlags, function (ind, ele) {
+                            flag += " <label class='tip label " + ele.Key + "' title='" + ele.Value + "'>" + ele.ShortValue + "</label> ";
                         });
                     }
-                    $('td:eq(0)', nRow).html('<a class="btn-lead-detail" data-id="' + aData.IdLead + '">' + (aData.Name ? aData.Name : "[no name]") +  '</a>' +  displayFlag + (aData.IsRegistered ? ' <icon class="icon-star"></icon>' : ''));
+                    $('td:eq(0)', nRow).html('<a class="btn-lead-detail" data-id="' + aData.IdLead + '">' + (aData.Name ? aData.Name : "[no name]") + '</a>' + flag + (aData.IsRegistered ? ' <icon class="icon-star"></icon>' : ''));
 
                     $('td:eq(1)', nRow).html(displayPhoneFormatter(aData.Phone));
                     var actionContext = { row: [{ idlead: aData.IdLead, idagent: aData.IdAgent, isMobile: false}] };
@@ -142,6 +154,7 @@ define(["mustache", "uimanager", "api", "modals/contact-manager", "mobile", "con
                         $('td:eq(5)', nRow).html(actionhtml);
                         $('td:eq(6)', nRow).remove();
                     }
+                    $(nRow).find(".tip").tooltip("destroy").tooltip();
                 },
                 "footerCallback": function (thead, data, start, end, display) {
                     $("#lbl_count").html(display.length);
@@ -209,7 +222,7 @@ define(["mustache", "uimanager", "api", "modals/contact-manager", "mobile", "con
             });
             $("#leadFlag").on('change', 'select', function () {
                 var typeVal = $(this).find("option:selected").val();
-                if (typeVal !== "") oTable.column(7).search(typeVal).draw(); 
+                if (typeVal !== "") oTable.column(7).search(typeVal).draw();
                 else oTable.column(7).search("").draw();
             });
 
@@ -911,7 +924,7 @@ define(["mustache", "uimanager", "api", "modals/contact-manager", "mobile", "con
         },
 
         loadAdvancedSearch: function () {
-            $("#Reset").after(Mustache.render($("#tpl_advanced").html(), { "leadtype": api.getLeadType(), "leadflag":api.getLeadFlag() }));
+            $("#Reset").after(Mustache.render($("#tpl_advanced").html(), { "leadtype": api.getLeadType(), "leadflag": api.getLeadFlag() }));
             $("#myLeads .table-header").find(".uniform").uniform();
 
             api.getTags(function (data) {
@@ -955,7 +968,7 @@ define(["mustache", "uimanager", "api", "modals/contact-manager", "mobile", "con
                     api.getAgents(function (agents) {
                         modal = UIManager.loadModal(
                             "modal-reassign",
-                            { "title": "Reassign Leads", "agents": agents, adminMode: (api.getUserType() == "Broker")},
+                            { "title": "Reassign Leads", "agents": agents, adminMode: (api.getUserType() == "Broker") },
                             { "idagent": idagent, Comments: "" },
                             function (formData, modalComplete) {
                                 api.reassignLead(idlead, $.extend({}, formData, { "ShouldNotifyAgentByEmail": $(".notification").prop("checked") ? "Y" : "N" }), function (result) {
@@ -967,7 +980,7 @@ define(["mustache", "uimanager", "api", "modals/contact-manager", "mobile", "con
 
                                 });
                             }).modal("show");
-                            modal.find(".notification").iCheck("check");
+                        modal.find(".notification").iCheck("check");
                     });
                     break;
                 case ActivityTypeEnum.ADDNOTE:

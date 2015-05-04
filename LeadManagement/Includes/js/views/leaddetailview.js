@@ -376,12 +376,26 @@ define(["mustache", "uimanager", "api", "modals/filter-listings", "mobile", "con
                 api.getLeadDetail(idLead, function (responsedata) {
                     if (responsedata.Status) {
                         var result = responsedata.Data.lead;
-                        var displayflag = "";
+                        result.DisplayFlag = [];
                         if (result.Flag) {
                             var arrFlags = result.Flag.split(",").filter(function (t) {
                                 return t != "";
                             });
-                            result.Flag = arrFlags;
+
+                            var allFlags = api.getLeadFlag();
+                            $.each(arrFlags, function (ind, ele) {
+                                var found = allFlags.filter(function (f) {
+                                    return f.Value == ele;
+                                });
+
+                                if (found.length > 0) {
+                                    //var matches = found[0].Value.match(/\b(\w)/g);
+                                    //var acronym = matches.join('');
+                                    result.DisplayFlag.push({ Key: found[0].Key, Value: found[0].Value });
+                                    console.log(result.DisplayFlag);
+                                }
+                            });
+
                         }
                         api.getContact({ idcontact: result.IdContact }, function (response) {
                             if (response.Status) {
@@ -404,7 +418,7 @@ define(["mustache", "uimanager", "api", "modals/filter-listings", "mobile", "con
                                     result.LeadStatus = getKeyByValue(api.getLeadStatus(), result.LeadStatus);
                                 }
                                 if (result.LeadType) {
-                                    console.log(api.getLeadType());
+                                    //console.log(api.getLeadType());
                                     result.LeadType = getKeyByValue(api.getLeadType(), result.LeadType);
                                 }
                                 var regexPhoneUsa = /^\(?([0-9]{3})\)?[-. ]?([0-9]{3})[-. ]?([0-9]{4})$/;
@@ -603,8 +617,8 @@ define(["mustache", "uimanager", "api", "modals/filter-listings", "mobile", "con
                                                     }
                                             }
                                         });
-                                        console.log(result.URL);
-                                        console.log(result.Location);
+                                        //console.log(result.URL);
+                                        //console.log(result.Location);
                                         //console.log(result.ExtraInfoOther);
                                     } catch (e) {
                                         console.log(e);
@@ -688,8 +702,6 @@ define(["mustache", "uimanager", "api", "modals/filter-listings", "mobile", "con
                 var dataRows = tableCampaigns.find(".datarow");
 
                 $.each(dataRows, function (ind, row) {
-                    console.log($(row));
-                    console.log(($(row)).data("filters"));
                     var filters = ($(row)).data("filters");
                     var displayFilters = {};
 
@@ -716,7 +728,7 @@ define(["mustache", "uimanager", "api", "modals/filter-listings", "mobile", "con
                             ele += " <span class='label label-blue'>" + ((key == "datasourcetype") ? "LISTINGS" : key.toUpperCase()) + ":" + displayFilters[key] + "</span> ";
                         }
                     }
-                    console.log(ele);
+
                     $(row).find(".display-filters").append(ele);
                 });
             },

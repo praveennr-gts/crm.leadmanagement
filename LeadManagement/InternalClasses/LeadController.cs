@@ -843,9 +843,9 @@ namespace Gabriels.CRM.LeadManagement
 
             return 1;
         }
-        public static List<string> GetLeadFlag(int IdAccount, int IdAccountGroup)
+        public static List<KeyValuePair<string,string>> GetLeadFlag(int IdAccount, int IdAccountGroup)
         {
-            List<string> leadFlag = new List<string>();
+            List<KeyValuePair<string, string>> leadFlag = new List<KeyValuePair<string, string>>();
             SqlParameter[] parameters = new SqlParameter[]
                                             {
                                                 new SqlParameter("@IdAccountGroup", IdAccountGroup),
@@ -853,11 +853,10 @@ namespace Gabriels.CRM.LeadManagement
                                             };
             try
             {
-                DataSet dsLeadFlag = DbHelperSQL.RunProcedure("usp_Configuration_LeadFlag", parameters, "flags");
-                if (dsLeadFlag != null)
+                DataSet dealSSet = DbHelperSQL.RunProcedure("usp_Configuration_LeadFlag", parameters, "deals");
+                if (dealSSet != null)
                 {
-                    leadFlag = Convert.ToString(dsLeadFlag.Tables[0].Rows[0]["LeadFlag"]).Split(',').ToList();
-
+                    leadFlag.AddRange(from DataRow record in dealSSet.Tables[0].Rows select new KeyValuePair<string, string>(Convert.ToString(record["LabelClass"]), Convert.ToString(record["LeadFlag"])));
                 }
 
             }
@@ -868,6 +867,7 @@ namespace Gabriels.CRM.LeadManagement
 
             }
             return leadFlag;
+            
         }
 
         #region CustomerInfo related calls

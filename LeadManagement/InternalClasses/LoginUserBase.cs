@@ -581,7 +581,7 @@ namespace Gabriels.CRM.LeadManagement
            return  DealController.GetAllDealStatus(IdAccountGroup, IdAccount);
         }
 
-        public List<string> GetLeadFlag()
+        public List<KeyValuePair<string, string>> GetLeadFlag()
         {
             return LeadController.GetLeadFlag(IdAccount, IdAccountGroup);
         }

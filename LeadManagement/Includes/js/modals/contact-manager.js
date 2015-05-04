@@ -222,18 +222,23 @@
             if (modalOptions.showLeadFlag) {
                 modal.find(".leadflag").iCheck("uncheck");
                 var adminMode = modalOptions.showLeadFlag["adminMode"];
-                var leadflags = modalOptions.showLeadFlag["leadflag"];
-                var arrLeadFlags = modalOptions.Flag.split(",");
-                
-                $.each(arrLeadFlags, function (ind, ele) {
-                    if (adminMode) {
-                        if ($.inArray(ele, leadflags) > -1) {
-                            modal.find("[value='" + ele + "']").iCheck("check");
-                        }
-                    } else {
-                        modal.find("#LeadFlag").append("<label class='label label-red'>" + ele + "</label>");
-                    }
+                var allflags = modalOptions.showLeadFlag["leadflag"]; //account all flags 
+                var arrLeadFlags = modalOptions.Flag.split(","); //lead flag
 
+                $.each(arrLeadFlags, function (ind, ele) {
+                    var foundflag = allflags.filter(function (f) {
+                        return f.Value == ele;
+                    });
+
+                    if (foundflag.length > 0) {
+                        if (adminMode) {
+                            modal.find("[value='" + foundflag[0].Value + "']").iCheck("check");
+                        } else {
+                            //var matches = foundflag[0].Value.match(/\b(\w)/g);
+                            //var acronym = matches.join('');
+                            modal.find("#LeadFlag").append("<label class='label " + foundflag[0].Key + "'>" + foundflag[0].Value + "</label>");
+                        }
+                    }
                 });
             }
 

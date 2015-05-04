@@ -271,7 +271,7 @@
             <select class="uniform">
                 <option value="">All</option>
                 {{#leadflag}}
-                <option value="{{.}}">{{.}}</option>
+					<option value="{{Value}}">{{Value}}</option>
                 {{/leadflag}}
             </select>
         </div>
