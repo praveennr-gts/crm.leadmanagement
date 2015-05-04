@@ -895,11 +895,11 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
     generateBrochure.templateEmailSettings = function () {
         var templateEmailSettings = $("#templateEmailSettings");
         var parts = getListingTitle();
-        var name = "Listing Temlate";
+        var name = "Listing Template";
         if (parts.length > 0) {
             name += " [" + getListingTitle(" ").join(", ") + "] ";
         }
-        name += " created on " + getTodayDate();
+        name += " - " + getTodayDate();
 
         templateEmailSettings.find("[name='Name']").val(name);
         templateEmailSettings.find("[name='Subject']").val(getListingTitle(" ").join(", "));
