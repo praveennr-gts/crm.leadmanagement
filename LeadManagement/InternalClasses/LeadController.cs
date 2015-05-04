@@ -12,6 +12,7 @@ namespace Gabriels.CRM.LeadManagement
     public static class LeadController
     {
         
+
        #region GetLeadsById
         public static ProcessActionResult  GetLeads(string IdAgent, int IdAccount, int IdAccountGroup, int Mode, string IdLeads)
        {
@@ -841,6 +842,32 @@ namespace Gabriels.CRM.LeadManagement
             //TODO: that we possible can have on the register form.
 
             return 1;
+        }
+        public static List<string> GetLeadFlag(int IdAccount, int IdAccountGroup)
+        {
+            List<string> leadFlag = new List<string>();
+            SqlParameter[] parameters = new SqlParameter[]
+                                            {
+                                                new SqlParameter("@IdAccountGroup", IdAccountGroup),
+                                                new SqlParameter("@IdAccount", IdAccount)
+                                            };
+            try
+            {
+                DataSet dsLeadFlag = DbHelperSQL.RunProcedure("usp_Configuration_LeadFlag", parameters, "flags");
+                if (dsLeadFlag != null)
+                {
+                    leadFlag = Convert.ToString(dsLeadFlag.Tables[0].Rows[0]["LeadFlag"]).Split(',').ToList();
+
+                }
+
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(
+                    new CRMException(String.Format("CRM GetLeadFlag for {0}-{1} Error ", IdAccount, IdAccountGroup), ex));
+
+            }
+            return leadFlag;
         }
 
         #region CustomerInfo related calls

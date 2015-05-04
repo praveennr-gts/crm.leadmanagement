@@ -129,6 +129,8 @@ namespace Gabriels.CRM.LeadManagement
                                    string WebsiteUrl = null, string Username = null, string Password = null);
 
         List<KeyValuePair<string, int>> GetDealStatus();
+
+        List<string> GetLeadFlag();
     }
 
     

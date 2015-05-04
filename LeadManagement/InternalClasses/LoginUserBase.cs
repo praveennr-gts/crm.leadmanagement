@@ -580,6 +580,12 @@ namespace Gabriels.CRM.LeadManagement
         {
            return  DealController.GetAllDealStatus(IdAccountGroup, IdAccount);
         }
+
+        public List<string> GetLeadFlag()
+        {
+            return LeadController.GetLeadFlag(IdAccount, IdAccountGroup);
+        }
+
         public List<MassEmailCampaign> GetMassEmails()
         {
             return CampaignController.GetMassEmailCampaign(IdAccountGroup, IdAccount, this.UserType == UserType.Broker? null : this.IdUser);

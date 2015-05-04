@@ -187,7 +187,7 @@ namespace LeadManagement.Includes.ajax
                 case PageAction.GetLeadFlag:
                     {
                         //gets the enum values for lead type
-                        List<string> leadType = new List<string> { "Company Lead", "Very Good Lead" };
+                        List<string> leadType = curLoginUser.GetLeadFlag(); 
                         actionResult = new ProcessActionResult { Status = true, Data = new { leadFlag = leadType.ToArray() } };
                         returnValue = LeadManagementHelper.Serialize(actionResult);
                        
