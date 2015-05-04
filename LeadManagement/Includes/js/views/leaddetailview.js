@@ -101,7 +101,7 @@ define(["mustache", "uimanager", "api", "modals/filter-listings", "mobile", "con
                 "click #btn_delete": "deleteLead",
                 "click .listing-picker": "showListingPicker",
                 "click #showall": "toggleShowAll",
-                "click .btn_detailCampaign": "navigateToCampaignDetail",
+                "click .btn-campaign-detail": "navigateToCampaignDetail",
                 "click #btn_drip": "dripEmailWizzard",
                 "click #btn_drip_campaign": "addDripCampaign",
                 "click #btn_toCustomer": "convertToCustomer",
@@ -179,7 +179,7 @@ define(["mustache", "uimanager", "api", "modals/filter-listings", "mobile", "con
 
                 var filtersNoCustom = $.extend({}, selectedFilters);
                 delete filtersNoCustom["customfilters"];
-                var campaignName = "Campaign";
+                var campaignName = "Listing Alert";
                 if (arrCampaignNameParts.length > 0) {
                     if (arrCampaignNameParts.length > 4) {
                         arrCampaignNameParts.length = 4;
@@ -372,6 +372,7 @@ define(["mustache", "uimanager", "api", "modals/filter-listings", "mobile", "con
 
             loadLeadData: function () {
                 var idLead = api.getViewCache("idLead");
+                var displayCampaingsFilters = $.proxy(this.displayCampaingsFilters, this);
                 api.getLeadDetail(idLead, function (responsedata) {
                     if (responsedata.Status) {
                         var result = responsedata.Data.lead;
@@ -416,6 +417,8 @@ define(["mustache", "uimanager", "api", "modals/filter-listings", "mobile", "con
                                 var camp = [];
                                 if (result.ListingSearchCampaigns.length > 0) {
                                     $.each(result.ListingSearchCampaigns, function (ind, ele) {
+                                        //console.log(ele);
+                                        //ele.SerializedFilters = JSON.parse(ele.SerializedFilters);
                                         ele.Active = (ele.Active) ? 'Active' : 'Inactive';
                                         ele.Ratio = ((ele.EmailOpened / ele.EmailSent) * 100).toFixed();
                                         ele.Frequency = getValueByKey([{ Key: 0, Value: "Daily" }, { Key: 1, Value: "Weekly" }, { Key: 2, Value: "Monthly"}], ele.Frequency);
@@ -619,7 +622,7 @@ define(["mustache", "uimanager", "api", "modals/filter-listings", "mobile", "con
 
 
                                     $("#dataLead").html(leadhtml).find(".tip").tooltip();
-
+                                    displayCampaingsFilters();
                                     if (config.enableLeadDocuments) {
                                         var file = new protectedUpload({ IdSource: api.getViewCache("idLead"), IdFileType: FileTypeEnum.LEAD, "displayFilesEle": $("#dataLead").find("#Docs"), enableDelete: true });
                                         api.setViewCache("file", file);
@@ -680,7 +683,43 @@ define(["mustache", "uimanager", "api", "modals/filter-listings", "mobile", "con
 
 
             },
+            displayCampaingsFilters: function () {
+                var tableCampaigns = $("#myCampaigns");
+                var dataRows = tableCampaigns.find(".datarow");
 
+                $.each(dataRows, function (ind, row) {
+                    console.log($(row));
+                    console.log(($(row)).data("filters"));
+                    var filters = ($(row)).data("filters");
+                    var displayFilters = {};
+
+                    for (var key in filters) {
+                        var arrKeyNames = [];
+
+                        if (typeof filters[key] == "object") {
+                            $.each(filters[key], function (ind, o) {
+                                arrKeyNames.push(o.split("|")[1]);
+                            });
+                            displayFilters[key] = arrKeyNames.join(",");
+                        } else {
+                            if (filters[key].indexOf("|") > 0) {
+                                displayFilters[key] = filters[key].split("|")[1];
+                            } else {
+                                displayFilters[key] = filters[key];
+                            }
+                        }
+                    }
+
+                    var ele = "";
+                    for (var key in displayFilters) {
+                        if (displayFilters[key] !== "" && displayFilters[key] !== "$0" && displayFilters[key] !== "$Max" && displayFilters[key] !== "0+") {
+                            ele += " <span class='label label-blue'>" + ((key == "datasourcetype") ? "LISTINGS" : key.toUpperCase()) + ":" + displayFilters[key] + "</span> ";
+                        }
+                    }
+                    console.log(ele);
+                    $(row).find(".display-filters").append(ele);
+                });
+            },
             /*processLead: function () {
             var name = api.getViewCache("leadContext").Name;
             var email = api.getViewCache("leadContext").Email;

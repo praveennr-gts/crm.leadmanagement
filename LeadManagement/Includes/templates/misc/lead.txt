@@ -281,7 +281,7 @@
   <div class="box-header">
     <ul class="nav nav-tabs nav-tabs-left">
         <li class="active">
-            <a href="#campaigns" data-toggle="tab">
+            <a href="#myCampaigns" data-toggle="tab">
                 <i class="icon-bullhorn"></i>
                 <span>Listing Search</span>
                 <span class="label label-green">{{LeadListingSearchCampaignCount}}</span>   
@@ -324,30 +324,32 @@
 
   <div class="box-content">
     <div class="tab-content">
-        <div class="tab-pane active" id="campaigns">
+        <div class="tab-pane active" id="myCampaigns">
             <div id="leadCampaigns" >
                 {{^isMobile}}
                 <table class="dataTable table-normal">
                     <thead>
                         <tr>
-                            <th><div>Campaign Name</div></th>
-                            <th><div>Date Created</div></th>
-                            <th><div>Frequency</div></th>  
-                            <th><div>Status</div></th>                                           
+                            <th style="width: 280px;"><div>Campaign Name</div></th>
+                            <th   style="width: 500px;"><div>Filters</div></th>
+							<th><div>Status</div></th>
                             <th><div>Emails Sent</div></th>
+							<th style="width: 60px;"><div>Action</div></th>
                         </tr>
                     </thead>
                     <tbody>
                         {{#ListingSearchCampaigns}}
-                        <tr class="datarow">
-                            <td><div><a href="javascript:void(0);" data-id="{{Id}}" class="btn_detailCampaign">{{Name}}</a></div></td>                                   
-                            <td><div>{{DateCreated}}</div></td>
-                            <td><div>{{Frequency}}</div></td>
-                            <td><div>{{Active}}</div></td>
-                            <td>    
+                        <tr class="datarow" data-filters="{{SerializedFilters}}">
+                            <td><div>{{Name}}</div></td>                                   
+                            <td><div class="display-filters" style="line-height:2.4"></div></td>
+							<td ><div>{{Active}}</div></td>               
+                            <td >    
                                 <div class="progress tip" title="{{EmailOpened}} Checked">
                                     <div class="progress-bar progress-blue" data-percent="{{Ratio}}" style="width: {{Ratio}}%"></div>
                                 </div><div class="stats-label">{{EmailSent}} Total</div>
+                            </td>
+                            <td >
+                                <button class="tip btn-campaign-detail btn btn-blue" data-id="{{Id}}"  title="" data-original-title="Details"><i class="icon-book"></i></button>
                             </td>
                         </tr>
                         {{/ListingSearchCampaigns}}

@@ -38,7 +38,8 @@ namespace Gabriels.CRM.LeadManagement
                     allowAgentAccessBrokerContacts = false,
                     enableLeadDocuments = false,
                     enablePremiumBrochureProcessing = false,
-                    enableContactManager = true
+                    enableContactManager = true,
+                    enableLeadListingAlert = false
                 };
         #endregion
 

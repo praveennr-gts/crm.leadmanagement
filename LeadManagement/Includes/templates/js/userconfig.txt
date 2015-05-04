@@ -14,7 +14,8 @@
         'allowGoogleSync':false,
         'allowAgentAccessBrokerContacts':false,
         'enableLeadDocuments': false,
-        'enablePremiumBrochureProcessing':false
+		'enablePremiumBrochureProcessing':false,
+		'enableLeadListingAlert	':false,
 };
     config = $.extend({ }, config, {{{options}}});
 	return config;
