@@ -148,7 +148,7 @@ define(["mustache", "uimanager", "api", "modals/contact-manager", "mobile", "con
                         var infoContext = { ContactListingsCount: aData.ContactListingsCount, SavedListingsCount: aData.SavedListingsCount, SavedSearchesCount: aData.SavedSearchesCount };
                         var infohtml = UIManager.getTemplate({ path: "misc/", template: "portfolio", data: infoContext });
 
-                        $('td:eq(5)', nRow).html(infohtml).find('.tip').tooltip();
+                        $('td:eq(5)', nRow).html(infohtml);
                         $('td:eq(6)', nRow).html(actionhtml);
                     } else {
                         $('td:eq(5)', nRow).html(actionhtml);
