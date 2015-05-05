@@ -21,10 +21,10 @@
             "click .js-add-review": "reviewProvider",
             "click .js-more-reviews": "moreReviews"
         },
-        
+
         loadServiceProviderData: function () {
             var me = this;
-            
+
             api.getServiceProvider({ idserviceprovider: api.getViewCache("idServiceProvider") }, function (response) {
                 if (response.Status) {
                     var result = response.Data.serviceProvider;
@@ -136,11 +136,11 @@
             api.getServiceProviderReviews({ idserviceprovider: api.getViewCache("idServiceProvider") }, function (response) {
                 console.log(response);
                 var reviews = response.Data.serviceProviderReviews;
-                if (reviews != ''){
+                if (reviews != '') {
                     $(".js-review-box").attr("visible", true);
                     me.buildReviewsHtml(reviews);
                     me.buildAverageRating(reviews);
-                    me.limitReviews(reviews);  
+                    me.limitReviews(reviews);
                 }
             });
         },
@@ -151,60 +151,58 @@
             serviceProviderManager.showEditServiceProviderEditor(id, loadServiceProviderData);
         },
 
-        buildAverageRating: function(reviews){
+        buildAverageRating: function (reviews) {
             var counter = 0, sum = 0, average = 0, percent = 0;
-            for (i=0; i<reviews.length; i++){
+            for (i = 0; i < reviews.length; i++) {
                 counter += 1;
                 sum += Number(reviews[i].Rating);
             }
 
             //average = Math.round((sum/counter) * 10) / 10;
-            //average = Math.round(sum/counter);
-            average = Math.round((sum/counter) * 2)/2;
+            average = Math.round(sum / counter);
             percent = average * 20;
 
             $(".js-rating-stars").css("width", percent + '%');
-            $(".js-ratings-number").html('('+ counter +')');
+            $(".js-ratings-number").html('(' + counter + ')');
             $(".js-ratings-summary").html(average + ' out of 5 stars');
-        },
 
-        //TODO:rdumitrescu move html to a template
-        buildReviewsHtml: function(reviews){
-            var html = '';
-            for (i=0; i<reviews.length; i++){
-                var date = reviews[i].DateCreated.substr(0,reviews[i].DateCreated.indexOf(' '));
-                html += '<tr class="review-row js-review-row" visible="false">' +
-                    '<td>' + 
-                        '<div>'+ reviews[i].Comments +'</div>' +
-                        '<div class="review-date">By John Doe on '+ date +'</div>' + 
-                        //TODO:rdumitrescu add real name
-                    '</td>' +
-                    '<td class="star-td">' +
-                        '<div class="star-rating rating-xss rating-active average-rating">' +
-                            '<div class="rating-container rating-gly-star" data-content="">' +
-                                '<div class="rating-stars blue rating-star__custom" data-content="" value="'+ reviews[i].Rating +'"></div>'  +
-                            '</div>' +
-                        '</div>' +
-                    '</td>' +
-                '</tr>';
+            var starBreakdownHtml = "";
+            
+            for (var starCounter = 5; starCounter > -1; starCounter-- ) {
+                var starPercent = 0;
+                var nStars = reviews.filter(function (r) {
+                    return r.Rating == starCounter;
+                });
+                if (nStars.length) {
+                    starPercent = Math.round((nStars.length * 100) / counter);
+                }
+                //TODO: This bar is a disaster! Radu...
+                //var bar = '<div class="progress-bar progress-blue" data-percent="' + starPercent + '" style="width: ' + starPercent + '%"></div>'
+                starBreakdownHtml += "<div>" + starCounter + " star -  " + starPercent + " %</div>";
             }
-            $(".js-more-container").before(html);
+            
+            $(".js-ratings-star-breakdown").html(starBreakdownHtml);
+
         },
 
-        moreReviews: function(){
+        buildReviewsHtml: function (reviews) {
+            $(".js-more-container").before(Mustache.render($("#tpl_reviews").html(), { "reviews": reviews }));
+        },
+
+        moreReviews: function () {
             $(".js-review-row").attr("visible", true);
             $(".js-more-container").hide();
         },
 
-        limitReviews: function(reviews){
+        limitReviews: function (reviews) {
             var row = $(".js-review-row");
             var n = 4; //maximum visible number of reviews on load
-            if (reviews.length > n){
+            if (reviews.length > n) {
                 $(".js-more-container").show();
-                for (i=0; i<n; i++){
+                for (i = 0; i < n; i++) {
                     $(row[i]).attr("visible", true);
                 };
-                for (i=n; i<reviews.length; i++){
+                for (i = n; i < reviews.length; i++) {
                     $(row[i]).attr("visible", false);
                 }
             } else {
@@ -212,7 +210,7 @@
             }
         },
 
-        reviewProvider: function (){
+        reviewProvider: function () {
             var id = api.getViewCache("idServiceProvider");
             var loadServiceProviderData = $.proxy(this.loadServiceProviderData, this);
             serviceProviderManager.addReview(id, loadServiceProviderData);
