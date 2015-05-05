@@ -73,12 +73,11 @@
                                 <div class="box-content padded separate-sections">
                                     <div class="easy-pie-chart" data-percent="0"><span>0</span></div>
                                 </div>
-								<a href="javascript:void(0);" id="btnToCSV">                      
-									<span style="color:#80b96b">Download</span>
-								</a>
-									
+                                <button class="btn btn-default" id="btnToCSV">
+                                <i class="icon-download-alt"></i> Download
+                                </button>									
                             </div>
-							
+							<div>&nbsp;</div>
                         </div>
                         <div class="content">
                             <div class="row email-sent">
