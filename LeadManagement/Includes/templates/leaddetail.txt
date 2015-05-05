@@ -123,6 +123,14 @@
                 </div>
 
 				{{/enableLeadListingAlert}}
+
+                    <div class="col-sm-2 action-nav-button">
+                        <a href="javascript:void(0);" id="btn_addEvent">
+                            <span>Add Event</span>
+                        </a>
+                        <span class="triangle-button green"><i class="icon-plus-sign"></i></span>
+                    </div>
+
                     <div class="col-sm-2 action-nav-button">
                         <div class="dropdown-toggle" data-toggle="dropdown">
                             <a href="javascript:void(0);">
@@ -141,8 +149,7 @@
                                 {{/enableGTS}}
 								{{^enableGTS}}
 								<li><a href="javascript:void(0);" id="btn_addDeal"><i class="icon-plus-sign"></i>Add Deal</a></li>
-                                {{/enableGTS}}
-								<li><a href="javascript:void(0);" id="btn_addEvent"><i class="icon-plus-sign"></i>Add Event</a></li>
+                                {{/enableGTS}}								
                                 <li><a href="javascript:void(0);" id="btn_delete" data-type='40'><i class="icon-remove-sign"></i>Delete Lead</a></li>
 
                             </ul>
