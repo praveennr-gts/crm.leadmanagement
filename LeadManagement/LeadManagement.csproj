@@ -888,7 +888,6 @@
     <Content Include="Includes\download\contact_template.csv">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
-    <Content Include="InternalTemplates\PreviewEmailTemplateHeader.nustache" />
     <Content Include="Web.GTS_Release.config">
       <DependentUpon>Web.config</DependentUpon>
       <SubType>Designer</SubType>
