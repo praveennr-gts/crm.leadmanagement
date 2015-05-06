@@ -454,9 +454,10 @@
                 <table class="dataTable table-normal" style="table-layout:fixed;">
                     <thead>
                         <tr>
-                            <th width="15%"><div>Contacted Listings</div></th>
+                            <th width="13%"><div>Contacted Listings</div></th>
                             <th width="45%"><div>Listing Info</div></th>
-                            <th width="40%"><div>Message</div></th>
+                            <th width="34%"><div>Message</div></th>
+							<th width="13%"><div>Date Contacted</div></th>
                         </tr>
                     </thead>
                     <tbody>
@@ -469,7 +470,8 @@
 								{{^SEOUrl}}
 								 <td><div>{{Title}}</div></td>
                                 {{/SEOUrl}} 
-								<td><div style="word-wrap:break-word;">{{{Message}}}</div></td>                               
+                                <td><div style="word-wrap:break-word;">{{{Message}}}</div></td>  
+								<td><div>{{DateCreated}}</div></td>                             
                             </tr>
                       {{/ContactListings}}
                       {{^ContactListings}}
@@ -496,8 +498,9 @@
                                 {{/SEOUrl}}
                                 {{^SEOUrl}}
                                 <div>{{Title}}</div>
-                                {{/SEOUrl}}                                
+                                {{/SEOUrl}}
                                 <div style="word-wrap:break-word; margin-top:5px;">{{{Message}}}</div>
+								<td><div>{{DateCreated}}</div></td>                     
                             </td>   
                         </tr>
                     {{/ContactListings}}
@@ -530,7 +533,7 @@
                             {{/SeoURL}}
                             {{^SeoURL}}
                              <td><div>{{DisplayTitle}}</div></td>
-                            {{/SeoURL}}                                
+                            {{/SeoURL}}
                             <td><div>{{DateCreated}}</div></td>                                
                         </tr>
                       {{/SavedListings}}
