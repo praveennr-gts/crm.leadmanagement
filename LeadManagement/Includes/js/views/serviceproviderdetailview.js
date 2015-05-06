@@ -159,7 +159,7 @@
             }
 
             //average = Math.round((sum/counter) * 10) / 10;
-            average = Math.round(sum / counter);
+            average = Math.round((sum / counter) * 2) / 2;
             percent = average * 20;
 
             $(".js-rating-stars").css("width", percent + '%');
