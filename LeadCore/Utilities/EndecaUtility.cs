@@ -175,11 +175,11 @@ namespace Gabriels.CRM.LeadCore.Utilities
         /// <param name="IdWebsite"></param>
         /// <param name="Term"></param>
         /// <param name="Levels"></param>
-        /// <param name="CountryRegionId"></param>
         /// <param name="Language"></param>
         /// <param name="PipelineType"></param>
         /// <returns></returns>
-        public static List<KeyValuePair<string, string>> GetSuggestList(int IdWebsite, string Term, IEnumerable<int> Levels, string CountryRegionId, string Language = "ENG", Pipeline PipelineType = Pipeline.ActiveListings)
+        //public static List<KeyValuePair<string, string>> GetSuggestList(int IdWebsite, string Term, IEnumerable<int> Levels, string CountryRegionId, string Language = "ENG", Pipeline PipelineType = Pipeline.ActiveListings)
+        public static List<KeyValuePair<string, string>> GetSuggestList(int IdWebsite, string Term, IEnumerable<int> Levels, string Language = "ENG", Pipeline PipelineType = Pipeline.ActiveListings)
         {
             List<KeyValuePair<string, string>> recList = new List<KeyValuePair<string, string>>();
             string eqlLevels = String.Format("({0})",
@@ -192,9 +192,13 @@ namespace Gabriels.CRM.LeadCore.Utilities
             
             //just in case we will want to start from begining...
             string eqlMatchesForExactBeg = GetSuggestEQLExpression(Term.ToUpper());
-            string eqlLimitByCountry = String.Format("(IdRegionCountry = \"{0}\")", CountryRegionId);
-            string eqlExpression = String.Format("collection()/record[{0} and {1} and {2} and {3} and {4}]", eqlLevels,
-                                                 eqlLanguage, eqlMatchesTerm, eqlMatchesForExactBeg, eqlLimitByCountry);
+            
+            //string eqlLimitByCountry = String.Format("(IdRegionCountry = \"{0}\")", CountryRegionId);
+            //string eqlExpression = String.Format("collection()/record[{0} and {1} and {2} and {3} and {4}]", eqlLevels,
+            //                                     eqlLanguage, eqlMatchesTerm, eqlMatchesForExactBeg, eqlLimitByCountry);
+
+            string eqlExpression = String.Format("collection()/record[{0} and {1} and {2} and {3}]", eqlLevels,
+                                                 eqlLanguage, eqlMatchesTerm, eqlMatchesForExactBeg);
             try
             {
                  ENEQuery eneQuery = new ENEQuery
