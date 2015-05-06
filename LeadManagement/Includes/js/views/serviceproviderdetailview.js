@@ -168,7 +168,7 @@
 
             var starBreakdownHtml = "";
             
-            for (var starCounter = 5; starCounter > -1; starCounter-- ) {
+            for (var starCounter = 5; starCounter > 0; starCounter-- ) {
                 var starPercent = 0;
                 var nStars = reviews.filter(function (r) {
                     return r.Rating == starCounter;
