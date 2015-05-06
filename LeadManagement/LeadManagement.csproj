@@ -151,10 +151,16 @@
     <Content Include="Impersonate.aspx" />
     <Content Include="Includes\css\application.css" />
     <Content Include="Includes\css\crm.css" />
+    <Content Include="Includes\css\custom\extension.js" />
+    <Content Include="Includes\css\custom\fonts\fontawesome-webfont.svg" />
+    <Content Include="Includes\css\custom\uimanager.js" />
+    <Content Include="Includes\css\fonts.css" />
     <Content Include="Includes\css\ie.css" />
     <Content Include="Includes\css\mobile.css" />
     <Content Include="Includes\css\print.css" />
     <Content Include="Includes\css\screen.css" />
+    <Content Include="Includes\css\star-rating.css" />
+    <Content Include="Includes\data\realplusdata.txt" />
     <Content Include="Includes\icon\72x72.png" />
     <Content Include="Includes\images\32px.png" />
     <Content Include="Includes\images\40px.png" />
@@ -887,6 +893,10 @@
       <DependentUpon>Web.config</DependentUpon>
       <SubType>Designer</SubType>
     </Content>
+    <None Include="Includes\css\custom\fonts\fontawesome-webfont.eot" />
+    <None Include="Includes\css\custom\fonts\fontawesome-webfont.ttf" />
+    <None Include="Includes\css\custom\fonts\fontawesome-webfont.woff" />
+    <None Include="Includes\css\custom\fonts\FontAwesome.otf" />
     <None Include="Includes\js\libs\ckeditor\plugins\scayt\LICENSE.md" />
     <None Include="Includes\js\libs\ckeditor\plugins\scayt\README.md" />
     <None Include="Includes\js\libs\ckeditor\plugins\wsc\LICENSE.md" />

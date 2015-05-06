@@ -409,7 +409,7 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
         if (generateBrochure.StepOne.selectedDocumentType == "0") {
             var container = $(".js-main-container:visible");
             var textContainer = $(".js-agent");
-            var flyerHeight = 1450; //for a height of 11.13 inch and page width of 8.63inch we have 1124 by 1450 px
+            var flyerHeight = 1449; //for a height of 11.13 inch and page width of 8.63inch we have 1124 by 1449 px
 
             var newHeight = (container.height() > flyerHeight) ?
             textContainer.height() - (container.height() - flyerHeight) :

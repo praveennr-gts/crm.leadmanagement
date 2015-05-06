@@ -378,7 +378,7 @@
                 <button type="button" class="btn btn-blue disabled brochure-next-step js-next-step">Next Step</button>
                 {{#enablePremiumBrochureProcessing}}
                 <button type="button" class="btn btn-blue brochure-preview-print js-download-pdf">Download PDF<span/></button>
-                <button type="button" class="btn btn-blue brochure-preview-print js-share-pdf">Share PDF<span/></button>
+                <!--button type="button" class="btn btn-blue brochure-preview-print js-share-pdf">Share PDF<span/></button-->
 				<!--button type="button" class="btn btn-blue brochure-preview-print js-email-pdf">Email PDF<span/></button-->
 				{{/enablePremiumBrochureProcessing}}
                 {{^enablePremiumBrochureProcessing}}
