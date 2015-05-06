@@ -14,7 +14,7 @@ namespace Gabriels.CRM.LeadManagement
         public string SEOUrl { get; set; }
         public string Channel { get; set; }
         public string PropertyThumbnail { get; set; }
-
+        public string DateCreated { get; set; }
 
         public ContactListing(DataRow Record, string WebsiteUrl )
         {
@@ -25,7 +25,7 @@ namespace Gabriels.CRM.LeadManagement
             Message = Convert.ToString(Record["Message"]);
             PropertyThumbnail = Convert.ToString(Record["PropertyThumbnail"]);
             Channel = Convert.ToString(Record["Channel"]);
-
+            DateCreated = Convert.ToString(Record["DateCreated"]);
             switch (RecordType)
             {
                 case RecordType.Listing:
