@@ -16,6 +16,10 @@
             if (options.isMobile)
                 template += "_" + options.platform;
 
+            if (options["UserDetail"]) {
+                options = $.extend({ }, options, { "AdminMode": (options.UserDetail.UserType == "Broker") });
+            }
+
             this.$el.html(UIManager.getTemplate({ template: template, data: options }));
             var myview = "views/" + options.view;
 

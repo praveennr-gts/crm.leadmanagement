@@ -206,7 +206,8 @@
                 {{/enableServiceProvider}}  
             </ul>
         </li>
-		<li class="dark-nav">
+        {{#AdminMode}}
+        <li class="dark-nav">
             <span class="glow"></span>
             <a class="accordion-toggle collapsed" data-toggle="collapse" href="#Settings">
                 <i class="icon-cogs icon-2x"></i>
@@ -216,11 +217,12 @@
                 <li>
                     <a data-ref="teammanager">
                         Teams
-					</a>
+                    </a>
                 </li>
                 
             </ul>
         </li>
+		{{/AdminMode}}
     </ul>
 </div>
 
