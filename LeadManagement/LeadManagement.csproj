@@ -493,6 +493,7 @@
     <Content Include="Includes\js\libs\mustache.js" />
     <Content Include="Includes\js\libs\propertyParser.js" />
     <Content Include="Includes\js\libs\require.js" />
+    <Content Include="Includes\js\libs\star-rating.min.js" />
     <Content Include="Includes\js\modals\calendar-manager.js" />
     <Content Include="Includes\js\modals\chartwidget-manager.js" />
     <Content Include="Includes\js\modals\contact-manager.js" />

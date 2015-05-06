@@ -70,7 +70,7 @@
                     if (typeof (formData["LeadFlag"]) == "object") {
                         formData["LeadFlag"] = formData["LeadFlag"].join(",");
                     }
-                    formData = $.extend(formData, { "idcontact": lead.IdContact, "idlead": idLead, "LeadMode": true, "extraInfo": JSON.stringify(info) });
+                    formData = $.extend({"LeadFlag": ""}, formData, { "idcontact": lead.IdContact, "idlead": idLead, "LeadMode": true, "extraInfo": JSON.stringify(info) });
                     console.log(formData);
                     api.updateContact(formData, function (result) {
                         if (result.Status) {
