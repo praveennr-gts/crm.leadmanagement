@@ -48,14 +48,14 @@
                     //    });
 
                     //} else {
-                        formData = $.extend(formData, { "idserviceprovider": id, "extraInfo": JSON.stringify(info) });
-                        console.log(formData);
-                        api.updateServiceProvider(formData, function (result) {
-                            if (result.Status) {
-                                if (callback) callback(formData, result);
-                            }
-                            modalComplete(result);
-                        });
+                    formData = $.extend(formData, { "idserviceprovider": id, "extraInfo": JSON.stringify(info) });
+                    console.log(formData);
+                    api.updateServiceProvider(formData, function (result) {
+                        if (result.Status) {
+                            if (callback) callback(formData, result);
+                        }
+                        modalComplete(result);
+                    });
                     //}
                 };
 
@@ -64,7 +64,7 @@
                     "Name": serviceProvider.Name,
                     "Email": serviceProvider.Email,
                     "Phone": serviceProvider.Phone,
-                    "Company":serviceProvider.Company,
+                    "Company": serviceProvider.Company,
                     "IdServiceProviderCategory": serviceProvider.IdServiceProviderCategory
                 };
 
@@ -73,13 +73,16 @@
         });
     };
 
-    serviceManager.addReview = function(id, callback, options) {
+    serviceManager.addReview = function (id, callback, options) {
         var modalCallback = function (formData, modalComplete) {
             var contactDetails = $("#reviewDetails");
             var info = getReviewInfo(contactDetails);
 
-            formData = $.extend(formData, {"idserviceprovider": id}, info);
-            
+            formData = $.extend(formData, { "idserviceprovider": id }, info);
+            if (formData["rating"] == "0") {
+                $("#rating-label").validationEngine('showPrompt', 'Not Rated - Please select at least one star.', 'load');
+                return;
+            }
             api.reviewServiceProvider(formData, function (result) {
                 if (result.Status) {
                     if (callback) callback(formData, result);
@@ -118,7 +121,7 @@
                 size: 'xs',
                 showClear: true
             });
-            el.on('rating.change', function() {
+            el.on('rating.change', function () {
                 console.log("Number of stars is:" + $(this).val());
             });
         };
@@ -242,12 +245,12 @@
         });
 
         /*newContact.find(".other").each(function () {
-            var other = $.extend($(this).serializeObjectById(), { "control": "other" });
+        var other = $.extend($(this).serializeObjectById(), { "control": "other" });
             
-            if (other.review !== '') {
-                other.rating = other.rating || "0";
-                info.push(other);
-            }
+        if (other.review !== '') {
+        other.rating = other.rating || "0";
+        info.push(other);
+        }
         });*/
 
         return info;
