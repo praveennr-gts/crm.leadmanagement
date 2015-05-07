@@ -2142,6 +2142,9 @@ $brochure-width: 1200px;
                     color: #4297C2;
                 }
             }
+            .hidden-option {
+                display: none;
+            }
         }
 
     .option-header { background-position: 0      0; }
@@ -2711,6 +2714,247 @@ $brochure-width: 1200px;
     &[value="5"]{
         width: 100%;
     }
+}
+
+// TODO:rdumitrescu move to a separate css file since this has specific style
+.drip-marketing {
+  position: relative;
+}
+
+.drip-marketing:after {
+    clear: both;
+    content: "";
+    display: block;
+}
+
+
+.drip-marketing__steps {
+  float:left;
+  width: 250px;
+}
+
+.events__timeline {
+  border-left: 1px dotted #ccc;
+  height: 100%;
+  margin-left: 30px;
+  position: absolute;
+  z-index: -1;
+}
+
+/*time lapse*/
+.event__time-lapse {
+  margin-left: 20px;
+  display: table;
+  height: 80px;
+    .event__clock-icon {
+      background-image: url("/includes/images/clock-icon.png");
+      background-color: #FFF;
+      height: 20px;
+      width: 20px;
+      display: inline-block;
+    }
+}
+
+.event__clock-wrapper {
+  display: table-cell;
+  vertical-align: middle;
+  font-size: 12px;
+  line-height: 20px;
+  > span {
+      line-height: 20px;
+      vertical-align: top; 
+      color: #545454;
+  }
+}
+
+/*icons*/
+.event__item {
+    .event__icon {
+        background-image: url("/includes/images/event-icons.png");
+        display: inline-block;
+        margin: 10px 13px;
+        height: 38px;
+        width: 34px;
+    }
+    .event__figure {
+        position:relative; 
+    }
+    .event__figure[type="intermediate"] {
+      width: 60px;
+      height: 60px;
+      @include border-radius (50% 50% 50% 50%);
+      cursor: pointer;
+    }
+    .event__pin {
+      position: absolute;
+      z-index: 1;
+      width: 40px;
+      height: 40px;
+      @include border-radius (50% 50% 50% 0);
+      @include transform (rotate(-45deg));
+    }
+    .event__figure[figure="start"] {
+      height: 48px;
+      width: 40px;
+    }
+    .event__figure[figure="calendar"] {
+      background-color: #E8C447;
+    }
+    .event__figure[figure="calendar"] .event__icon{
+        background-position: 0 0;
+      }
+    .event__figure[figure="email"] {
+      background-color: #CBBFA8;
+    }
+    .event__figure[figure="email"] .event__icon {
+          background-position: -35px 0;
+      }
+    .event__figure[figure="end"] {
+      height: 48px;
+      width: 40px;
+    }
+    .event__pin[color="green"],
+    .event__label[color="green"] {
+      background: #159049;
+    }
+    .event__pin[color="gold"],
+    .event__label[color="gold"] {
+      background: #E8C447;
+    }
+    .event__pin[color="beige"],
+    .event__label[color="beige"] {
+      background: #CBBFA8;
+    }
+    .event__pin[color="red"],
+    .event__label[color="red"] {
+      background: #9C1E28;
+    }
+    .event__half-arrow[color="green"] { 
+        border-right: 10px solid #159049; 
+    }
+    .event__half-arrow[color="gold"] { 
+        border-right: 10px solid #E8C447; 
+    }
+    .event__half-arrow[color="beige"] { 
+        border-right: 10px solid #CBBFA8; 
+    }
+    .event__half-arrow[color="red"] {
+        border-right: 10px solid #9C1E28; 
+    }
+    .event__label {
+        color: #fff;
+        position: absolute;
+        z-index: 2;
+        padding: 8px;
+        white-space: nowrap;
+        text-transform: capitalize;
+        font-weight: bold;
+        font-size: 13px;
+    }
+    .event__figure[type="start-stop"]{
+      margin-left: 10px;
+    }
+    .event__figure[type="start-stop"] .event__label{
+      left: 55px;
+      top: 20px;
+    }
+    .event__figure[type="intermediate"] .event__label{
+      left: 75px;
+      top: 30px;
+      transition: left .5s;
+    }
+    .event__figure[type="intermediate"]:hover .event__label{
+      transition: left .5s;
+      left: 70px;
+    }
+    .event__arrow { 
+        border-bottom: 8px solid transparent;
+        border-left: 11px solid #fff;
+        border-top: 8px solid transparent;
+        height: 0;
+        margin: 13px 17px;
+        position: absolute;
+        width: 0;
+        z-index: 2;
+    }
+    .event__half-arrow { 
+        border-bottom: 10px solid transparent;
+        border-top: 0 solid transparent;
+        height: 0;
+        left: -10px;
+        position: absolute;
+        width: 0;
+        top: 0;
+    }
+    .event__end-line { 
+        background-color: #fff;
+        border-radius: 4px;
+        height: 6px;
+        left: 11px;
+        position: absolute;
+        top: 17px;
+        width: 19px;
+        z-index: 2;
+    }
+    .event__pin[color="red"]:after {
+      content: '';
+      width: 30px;
+      height: 30px;
+      margin: 5px 0 0 5px;
+      background: #DD1535;
+      position: absolute;
+      -webkit-border-radius: 50%;
+      border-radius: 50%;
+    }
+}
+
+.drip-marketing__details {
+  opacity: 0;
+  color: #666;
+  margin-left:50px;
+  background: #F8F8F1;
+  float:left;
+  @include box-shadow(0px 0px 5px 0px rgba(0,0,0,0.25));
+  @include transition(opacity 1s ease-in-out);
+  @include border-radius(3px);
+  width: 330px;
+  padding-bottom: 25px;
+  h1 { 
+    border-left: 16px solid #e8c447;
+    font-size: 22px;
+    line-height: 30px;
+    margin-bottom: 25px;
+    margin-top: 45px;
+    padding-left: 5px;
+    text-transform: capitalize;
+  }
+  h2 {
+    font-size: 17px;
+  }
+  &.visible {
+    opacity: 1;
+  }
+}
+
+.details__common { 
+  margin:0 20px 15px;
+  > div {
+    font-size: 13px;
+      line-height: 18px;
+      margin-top:3px;
+  }
+}
+
+.details__type > div {
+  text-transform: capitalize; 
+}
+
+.details__image {
+  background-image: url("/includes/images/templatescreen-sample.png");
+  background-repeat: no-repeat;
+  height: 240px;
+  margin: 20px;
+  width: 290px;
 }
 
 //TODO:rdumitrescu remove and use clearfix instead

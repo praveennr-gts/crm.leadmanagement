@@ -139,8 +139,64 @@
         //        },
 
         displayWorkflow: function (e) {
-            var id = $(e.currentTarget).closest("button").data("id");
-            window.open('/ViewDripMarketingWorkflow.aspx?idcampaign=' + id, 'WorkflowChart', "width=550, height=750, scrollbars=yes");
+            var modalDefaults = '';
+            var modalCallback = function (formData, modalComplete) {
+                //modal callback
+            };
+            var dripMarketing = {}
+
+            dripMarketing.steps = [{
+                "id": 0,
+                "eventtype": "calendar",
+                "name": "recap event",
+                "description": "Introducing agent, discussing any questions about inquired property and criteria in general. Email available open houses that match clients criteria.",
+                "date": "11/23/2015"
+            },{
+                "id": 1,
+                "eventtype": "email",
+                "name": "event summary email",
+                "image": ""
+            },{
+                "id": 2,
+                "eventtype": "calendar",
+                "name": "paper offer",
+                "description": "Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium, totam rem aperiam, eaque ipsa quae ab illo inventore veritatis et quasi architecto beatae vitae dicta sunt explicabo. Nemo enim ipsam voluptatem quia voluptas sit aspernatur aut odit aut fugit, sed quia consequuntur magni dolores eos qui ratione voluptatem sequi nesciunt.",
+                "date": "11/23/2015"
+            }]
+            
+            var modal = UIManager.loadModal('modal-drip-workflow', { title: 'Drip Marketing Workflow'}, modalDefaults, modalCallback);
+
+            modal.modal("show");
+            if (!modal.loaded) {
+                $(".js-event-figure").on('click', function(){
+                var obj = dripMarketing.steps[this.id];
+                var html = '';
+                if (obj.eventtype == 'calendar'){
+                    //TODO: rdumitrescu test if values are available
+                    html += '<h1>' + obj.name + '</h1>' +
+                            '<div class="details__description details__common">' +
+                                '<h2>Decription:</h2>' +
+                                '<div>' +  obj.description +'</div>' + 
+                            '</div>' +
+                            '<div class="details__date details__common">' +
+                                '<h2>Date:</h2>' +
+                                '<div>' + obj.date + '</div>' +
+                            '</div>' + 
+                            '<div class="details__type details__common">' +
+                                '<h2>Type:</h2>' +
+                                '<div>' + obj.eventtype + '</div>' +
+                            '</div>';
+                    } else {
+                        html += '<h1>' + obj.name + '</h1>' +
+                                '<div class="details__image">' +
+                                '</div>';
+                    };
+                    $(".js-marketing-details").empty().append(html).addClass("visible");
+                })
+            }
+
+            /*var id = $(e.currentTarget).closest("button").data("id");
+            window.open('/ViewDripMarketingWorkflow.aspx?idcampaign=' + id, 'WorkflowChart', "width=550, height=750, scrollbars=yes");*/
         },
 
         inactivateDripMarketingCampaign: function (e) {

@@ -105,13 +105,16 @@
 						<!-- brochure suboptions -->
 		            	<div class="document-suboptions js-document-suboptions">
 		            		<ul class="document-suboption js-document-suboption" active="true">
+		            			<li class="title">Layouts:</li>
 		            			<li><a class="js-activate-suboption" layout="0" element="image" active="true">Top</a></li>
 		            			<li><a class="js-activate-suboption" layout="1" element="image">Middle</a></li>
 		            		</ul>
 		            		<ul class="document-suboption js-document-suboption">
+		            			<li class="title">Layouts:</li>
 		            			<li><a class="js-activate-suboption" layout="0" element="text" active="true">Left Aligned</a></li>
 		            		</ul>
 		            		<ul class="document-suboption js-document-suboption">
+		            			<li class="title">Layouts:</li>
 		            		 	<li><a class="js-activate-suboption" layout="0" element="agent" active="true">Agent Default</a></li>
 		            			<li><a class="js-activate-suboption" layout="1" element="agent">Agent Custom</a></li>
 		            		</ul>
@@ -120,22 +123,30 @@
 		            	<!-- newsletter suboptions -->
 		            	<div class="document-suboptions js-document-suboptions">
 		            		<ul class="document-suboption js-document-suboption" active="true">
+		            			<li class="title">Layouts:</li>
 		            			<li><a class="js-activate-suboption" layout="0" element="header" active="true">Logo Left</a></li>
 		            			<li><a class="js-activate-suboption" layout="1" element="header">Logo Right</a></li>
 		            		</ul>
 		            		<ul class="document-suboption js-document-suboption">
+		            			<li class="title">Layouts:</li>
 		            			<li><a class="js-activate-suboption" layout="0" element="image" active="true">Big Image</a></li>
 		            			<li><a class="js-activate-suboption" layout="1" element="image">Small Image</a></li>
 		            		</ul>
 		            		<ul class="document-suboption js-document-suboption">
+		            			<li class="title">Layouts:</li>
 		            			<li><a class="js-activate-suboption" layout="0" element="text" active="true">Right</a></li>
 		            			<li><a class="js-activate-suboption" layout="1" element="text">Left</a></li>
 		            		</ul>
 		            		<ul class="document-suboption js-document-suboption">
+		            			<li class="title">Layouts:</li>
 		            			<li><a class="js-activate-suboption" layout="0" element="agent" active="true">Agent Default</a></li>
 		            			<li><a class="js-activate-suboption" layout="1" element="agent">Agent Custom</a></li>
+		            			<li class="title hidden-option">Content:</li>
+		            			<li><a class="js-agent-change hidden-option" layout="default" active="true">Default</a></li>
+		            			<li><a class="js-agent-change hidden-option" layout="listing-agent">Listing Agent</a></li>
 		            		</ul>
 		            		<ul class="document-suboption js-document-suboption">
+		            			<li class="title">Layouts:</li>
 		            		 	<li><a class="js-activate-suboption" layout="0" element="footer" active="true">Centered</a></li>
 		            		 	<li><a class="js-activate-suboption" layout="1" element="footer">Left Aligned</a></li>
 		            		</ul>

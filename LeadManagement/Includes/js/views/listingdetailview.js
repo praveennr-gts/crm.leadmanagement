@@ -11,6 +11,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/showing-mana
              api.setViewCache("channel", null);
              api.setViewCache("sumDoc", 0);
              api.setViewCache("agentContactInfo", null);
+             api.setViewCache("agentContactInfoCustom", null);
              this.render(options);
          },
 
@@ -102,6 +103,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/showing-mana
                     api.setViewCache("propertyThumbnail", listingResult.PropertyThumbnail);
                     api.setViewCache("listingPrice", listingResult.PriceUnformatted);
                     api.setViewCache("listingData", listingResult);
+                    api.setViewCache("agentContactInfoCustom", listingResult.ContactListingAgentInfo);
                     //preload images for "generate brochure"
                     for (i=0; i<listingResult.Photos.length; i++){
                         $('<img src="'+ 'http://gimagesr.gabriels.net/RENO/ImageReader.aspx?IDListing=CRM&Option=O&ImageUrl=' + listingResult.Photos[i].Value +'"/>');
@@ -246,7 +248,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/showing-mana
          },
 
         generateBrochure: function () {
-            generateBrochure.render(api.getViewCache("listingData"), api.getViewCache("agentContactInfo"));
+            generateBrochure.render(api.getViewCache("listingData"), api.getViewCache("agentContactInfo"), api.getViewCache("agentContactInfoCustom"));
         }
      });
  });
