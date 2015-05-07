@@ -250,25 +250,19 @@
             var Name = $(".search-temp").val().toLowerCase();
             var IsShared = $(".js-filter-shared").find(".icon-check").attr("value");
             var GroupNumber = $(".js-filter-group").find(".icon-check").parent().data("status");
-            //console.log(Name + "," + IsShared);
 
-            api.getViewCache("tempatesLookup").forEach(function (ele, ind) {
+            api.getViewCache("tempatesLookup").forEach(function (ele, ind) {                                
                 var name = ele.Name.toLowerCase();
                 var isShared = (ele.IsShared == "Y") ? "Y" : "N";
                 var id = ele.IdEmailTemplate;
                 var element = $("#myTemplates").find(".template[data-id=" + id + "]").parent();
 
                 // filter by share status
-                (name.indexOf(Name) !== -1 && (isShared == IsShared || IsShared == "")) ?
-                    element.attr("shared-visible", true) : 
-                    element.attr("shared-visible", false);
+                element.attr("shared-visible", (name.indexOf(Name) !== -1 && (isShared == IsShared || IsShared == "")));
 
                 // filter by group
-                (GroupNumber !== "") ? 
-                    ((ele.IdEmailTemplateGroup == GroupNumber) ? 
-                        element.attr("group-visible", true) : 
-                        element.attr("group-visible", false)) : 
-                    (element.attr("group-visible", true));
+                var group_visible = (GroupNumber !== "") && (ele.IdEmailTemplateGroup != GroupNumber);
+                element.attr("group-visible", !group_visible);
 
                 // show no results message
                 $(".js-template-thumb:visible").length === 0 ? $(".js-no-result").show() : $(".js-no-result").hide();
