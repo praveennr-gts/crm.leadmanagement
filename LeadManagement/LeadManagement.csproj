@@ -161,11 +161,16 @@
     <Content Include="Includes\css\screen.css" />
     <Content Include="Includes\css\star-rating.css" />
     <Content Include="Includes\data\realplusdata.txt" />
+    <Content Include="Includes\fonts\glyphicons-halflings-regular.svg">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
     <Content Include="Includes\icon\72x72.png" />
     <Content Include="Includes\images\32px.png" />
     <Content Include="Includes\images\40px.png" />
+    <Content Include="Includes\images\clock-icon.png" />
     <Content Include="Includes\images\controls.png" />
     <Content Include="Includes\images\crm-logo.png" />
+    <Content Include="Includes\images\event-icons.png" />
     <Content Include="Includes\images\templatescreen-sample.png" />
     <Content Include="Includes\images\throbber.gif" />
     <Content Include="Includes\images\xcellerate.png" />
@@ -551,7 +556,9 @@
     <Content Include="ajax\email.aspx" />
     <Content Include="ajax\leads.aspx" />
     <Content Include="ajax\listings.aspx" />
-    <Content Include="Includes\fonts\fontawesome-webfont.svg" />
+    <Content Include="Includes\fonts\fontawesome-webfont.svg">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
     <Content Include="Includes\images\bg.png" />
     <Content Include="Includes\images\blue%402x.png" />
     <Content Include="Includes\images\blue.png" />
@@ -597,6 +604,7 @@
     <Content Include="Includes\templates\modals\modal-delete-contact.txt" />
     <Content Include="Includes\templates\modals\modal-delete-lead.txt" />
     <Content Include="Includes\templates\modals\modal-drip-email.txt" />
+    <Content Include="Includes\templates\modals\modal-drip-workflow.txt" />
     <Content Include="Includes\templates\modals\modal-filter-lead.txt" />
     <Content Include="Includes\templates\modals\modal-filter-listings.txt" />
     <Content Include="Includes\templates\modals\modal-forgot-password.txt" />
@@ -845,10 +853,18 @@
     </ProjectReference>
   </ItemGroup>
   <ItemGroup>
-    <Content Include="Includes\fonts\fontawesome-webfont.eot" />
-    <Content Include="Includes\fonts\fontawesome-webfont.ttf" />
-    <Content Include="Includes\fonts\fontawesome-webfont.woff" />
-    <Content Include="Includes\fonts\FontAwesome.otf" />
+    <Content Include="Includes\fonts\fontawesome-webfont.eot">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Includes\fonts\fontawesome-webfont.ttf">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Includes\fonts\fontawesome-webfont.woff">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Includes\fonts\FontAwesome.otf">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
   </ItemGroup>
   <ItemGroup>
     <Content Include="Includes\templates\dashboard.txt" />
@@ -897,6 +913,18 @@
     <None Include="Includes\css\custom\fonts\fontawesome-webfont.ttf" />
     <None Include="Includes\css\custom\fonts\fontawesome-webfont.woff" />
     <None Include="Includes\css\custom\fonts\FontAwesome.otf" />
+    <None Include="Includes\fonts\glyphicons-halflings-regular.eot">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="Includes\fonts\glyphicons-halflings-regular.ttf">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="Includes\fonts\glyphicons-halflings-regular.woff">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="Includes\fonts\glyphicons-halflings-regular.woff2">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
     <None Include="Includes\js\libs\ckeditor\plugins\scayt\LICENSE.md" />
     <None Include="Includes\js\libs\ckeditor\plugins\scayt\README.md" />
     <None Include="Includes\js\libs\ckeditor\plugins\wsc\LICENSE.md" />
