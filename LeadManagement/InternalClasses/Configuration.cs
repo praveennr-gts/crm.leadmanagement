@@ -48,17 +48,16 @@ namespace Gabriels.CRM.LeadManagement
         #region Constructor
         public Configuration(string Configuration = null, int IdWebsite = -1)
         {
-            //validate the string? 
-            if (IdWebsite > 0 )
+            
+            if (LeadManagementHelper.CustomTemplateCollection.ContainsKey(IdWebsite))
             {
                 templates = LeadManagementHelper.CustomTemplateCollection[IdWebsite];
-                if(!String.IsNullOrEmpty(Configuration))
+                if (!String.IsNullOrEmpty(Configuration))
                 {
                     Dictionary<string, object> c = (Dictionary<string, object>)LeadManagementHelper.Deserialize(Configuration, typeof(Dictionary<string, object>));
                     c.Add("templates", templates);
                     Configuration = LeadManagementHelper.Serialize(c);
                 }
-               
             }
             JSONConfiguration = (string.IsNullOrEmpty(Configuration)
                                      ? LeadManagementHelper.Serialize(_defaultConfiguration)
