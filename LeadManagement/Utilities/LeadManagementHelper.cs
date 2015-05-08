@@ -24,9 +24,42 @@ namespace Gabriels.CRM.LeadManagement
         public static string FileServiceUrl { get; set; }
         public static string EmailServiceUrl { get; set; }
         public static GoogleSyncConfiguration GoogleSyncConfiguration { get; set; }
+        public static Dictionary<int, Dictionary<string, string>> CustomTemplateCollection { get; set; }
+
 
         #region ValidateSignature
+        public static Dictionary<int, Dictionary<string, string>> GetCustomTemplates(string TemplatesPath)
+        {
+            Dictionary<int, Dictionary<string, string>> tempCollection =
+                new Dictionary<int, Dictionary<string, string>>();
+           
+            string[] templates = Directory.GetFiles(TemplatesPath, "*_*.txt");
+            Regex rg = new Regex(@"^([\w]+)_([\d]+)$", RegexOptions.IgnoreCase);
+            if (templates.Length > 0)
+            {
 
+                foreach (string t in templates)
+                {
+                    string[] nameparts = t.Split('\\');
+                    string name = nameparts[nameparts.Length - 1];
+                    string template = name.Split('.')[0];
+                    string templatekey = template.Split('_')[0];
+                    Match m = rg.Match(template);
+                    if(!m.Success)
+                    {
+                        continue;
+                    }
+                    int idWebsite = Convert.ToInt32(template.Split('_')[1]);
+                    if(!tempCollection.ContainsKey(idWebsite))
+                    {
+                        tempCollection.Add(idWebsite, new Dictionary<string, string>());
+                    }
+                    tempCollection[idWebsite].Add(templatekey, template);
+                }
+            }
+            return tempCollection;
+        }
+        
         public static bool ValidateSignature(string Signature, int IdAccount, int IdAccountGroup, string IdAgent=null)
         {
            SqlParameter[] parameters = new SqlParameter[]

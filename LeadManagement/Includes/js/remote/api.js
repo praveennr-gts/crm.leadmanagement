@@ -540,7 +540,10 @@ define(['config'], function (config) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/campaigns.aspx", "GetWorkflows", params, callback);
     };
-
+    api.getWorkflowData = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/campaigns.aspx", "GetWorkflowData", params, callback);
+    };
     api.addLeadCampaign = function (formData, callback) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/campaigns.aspx", "AddLeadCampaign", params, callback);

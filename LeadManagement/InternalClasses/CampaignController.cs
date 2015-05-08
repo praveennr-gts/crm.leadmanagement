@@ -724,7 +724,14 @@ namespace Gabriels.CRM.LeadManagement
                 if (workflowtasks != null)
                 {
                     tasks.AddRange(from DataRow record in workflowtasks.Tables[0].Rows select new WorkflowTask(record));
+                    tasks[0].TaskTime = tasks[0].DelayInDays;
+                    for(int ind =1; ind<tasks.Count-1; ind++)
+                    {
+                        tasks[ind].TaskTime = tasks[ind].DelayInDays - tasks[ind-1].DelayInDays;
+                    }
                 }
+
+                
 
             }
             catch (Exception ex)

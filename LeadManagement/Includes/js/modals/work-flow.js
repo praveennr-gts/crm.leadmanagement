@@ -3,7 +3,7 @@
 		{
 			selector: null,
 			rawData: null,
-			marginTop: 120,
+			marginTop: 120
 		}, defaults);
   	var colors = ["#99a154", "#ffbb63", "#5a9dc8"];
 	var container = d3.select(chartDefaults.selector);

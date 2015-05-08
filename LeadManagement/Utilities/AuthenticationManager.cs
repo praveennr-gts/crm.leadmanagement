@@ -24,7 +24,7 @@ namespace Gabriels.CRM.LeadManagement
             return _loginUsers.FirstOrDefault(User => User.Token == Token);                 
         }
 
-        public static ILoginUser SetLoginUser(ActionParams ActionParameters, string AuthenticationToken = null)
+        public static ILoginUser SetLoginUser(ActionParams ActionParameters, string AuthenticationToken = null )
         {
             ILoginUser user = null;
             string emailUser = ActionParameters.GetString("email") == null
@@ -80,7 +80,7 @@ namespace Gabriels.CRM.LeadManagement
                                     }
                                    
                                 case RecordType.Agent:
-                                    user = (ILoginUser)new Agent(idAccountGroup, idRecord, idAccount, token, email, facebookUrl, twitterUrl, linkedInUrl, leadRoutingEnabled, website,  featureConfiguration, googleSyncEnabled);
+                                    user = (ILoginUser)new Agent(idAccountGroup, idRecord, idAccount, token, email, facebookUrl, twitterUrl, linkedInUrl, leadRoutingEnabled, website, featureConfiguration, googleSyncEnabled);
                                     break;
                                
 
@@ -88,7 +88,7 @@ namespace Gabriels.CRM.LeadManagement
                             }
                            if (user.Exists())
                             {
-                                _loginUsers.Add(user);
+                               _loginUsers.Add(user);
                             }
                         }
                     }

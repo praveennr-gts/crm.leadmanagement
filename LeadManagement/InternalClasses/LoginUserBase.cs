@@ -251,7 +251,7 @@ namespace Gabriels.CRM.LeadManagement
             FacebookUrl = UserFacebookUrl;
             TwitterUrl = UserTwitterUrl;
             LinkedInUrl = UserLinkedInUrl;
-            _Configuration = new Configuration(Configuration);
+            _Configuration = new Configuration(Configuration, Website.IdWebsite);
             _googleSyncEnabled = GoogleSyncEnabled;
             _renderContext = GetRenderContext();
         }
@@ -758,6 +758,12 @@ namespace Gabriels.CRM.LeadManagement
         {
             return ListingController.GetListingsByIds(Ids, this._Website);
         }
+
+        public List<WorkflowTask> GetDripMarketingCampaignById(int IdCampaign)
+        {
+            return CampaignController.GetDripMarketingCampaignById(IdCampaign);
+        }
+
         public List<ListingSearchCampaign> GetListingSearches()
         {
             return CampaignController.GetListingSearches(IdAccount, IdAccountGroup, (UserType == UserType.Agent) ? IdUser : null);

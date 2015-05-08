@@ -23,6 +23,8 @@ namespace Gabriels.CRM.LeadManagement
             GlobalContext.Properties["CRM_LogPath"] = Server.MapPath("~");
             XmlConfigurator.Configure();
             DbHelperSQL.ConnectionString = BaseConfiguration.CRMConnectionString;
+
+            LeadManagementHelper.CustomTemplateCollection = LeadManagementHelper.GetCustomTemplates(Server.MapPath("~/includes/templates/"));
             LeadManagementHelper.FileServiceUrl = LeadManagementHelper.GetEnvironmentVariable("FileServiceUrl");
             LeadManagementHelper.EmailServiceUrl = LeadManagementHelper.GetEnvironmentVariable("EmailServiceUrl");
             try

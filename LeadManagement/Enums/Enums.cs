@@ -191,7 +191,8 @@
         SharePdfBrochure,
         EmailPdfBrochure,
         GetPredefinedTagValues,
-        GetLeadFlag
+        GetLeadFlag,
+        GetWorkflowData
     }
 
     

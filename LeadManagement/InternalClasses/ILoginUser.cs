@@ -57,6 +57,8 @@ namespace Gabriels.CRM.LeadManagement
         List<KeyValuePair<int, string>> GetContactGroups();
         List<KeyValuePair<int, string>> GetServiceProviderCategories();
         List<DripMarketingWorkflow> GetDripMarketingWorkflows();
+
+        List<WorkflowTask> GetDripMarketingCampaignById(int IdCampaign);
         List<ListingSearchCampaign> GetListingSearches();
         //Campaign GetCampaign(int ID);
         ListingSearchCampaign GetListingSearch(int ID);

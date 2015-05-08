@@ -457,12 +457,16 @@
     };
 
     function getTemplateAjax(params) {
+        console.log(config);
+
         var options = $.extend({}, defaults, params);
-        var template = mustache_templates[options.template];
+        var t = config.templates[options.template] || options.template;
+        console.log(t);
+        var template = mustache_templates[t];
 
         if (!template) {
             $.ajax({
-                url: tplBaseUrl + options.path + options.template + options.extension + "?v=" + APP_VERSION,
+                url: tplBaseUrl + options.path + t + options.extension + "?v=" + APP_VERSION,
                 dataType: "text",
                 async: false,
                 success: function (data) {

@@ -151,9 +151,6 @@
     <Content Include="Impersonate.aspx" />
     <Content Include="Includes\css\application.css" />
     <Content Include="Includes\css\crm.css" />
-    <Content Include="Includes\css\custom\extension.js" />
-    <Content Include="Includes\css\custom\fonts\fontawesome-webfont.svg" />
-    <Content Include="Includes\css\custom\uimanager.js" />
     <Content Include="Includes\css\fonts.css" />
     <Content Include="Includes\css\ie.css" />
     <Content Include="Includes\css\mobile.css" />
@@ -583,6 +580,7 @@
     <Content Include="Includes\templates\contactdetail.txt" />
     <Content Include="Includes\templates\campaignmanager.txt" />
     <Content Include="Includes\templates\expiredlistingmanager.txt" />
+    <Content Include="Includes\templates\master_258.txt" />
     <Content Include="Includes\templates\misc\chartwidget.txt" />
     <Content Include="Includes\templates\misc\printshowings.txt" />
     <Content Include="Includes\templates\misc\serviceprovider.txt" />
@@ -909,10 +907,6 @@
       <DependentUpon>Web.config</DependentUpon>
       <SubType>Designer</SubType>
     </Content>
-    <None Include="Includes\css\custom\fonts\fontawesome-webfont.eot" />
-    <None Include="Includes\css\custom\fonts\fontawesome-webfont.ttf" />
-    <None Include="Includes\css\custom\fonts\fontawesome-webfont.woff" />
-    <None Include="Includes\css\custom\fonts\FontAwesome.otf" />
     <None Include="Includes\fonts\glyphicons-halflings-regular.eot">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>

@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Data;
+using System.IO;
 
 
 namespace Gabriels.CRM.LeadManagement
@@ -13,6 +14,7 @@ namespace Gabriels.CRM.LeadManagement
         /// </summary>
         public string JSONConfiguration { get; set; }
 
+        public Dictionary<string, string> templates { get; set; }
         private Dictionary<string, object> _options = new Dictionary<string, object>();
         
         //public Dictionary<string, object> Options
@@ -44,10 +46,20 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region Constructor
-        public Configuration(string Configuration = null)
+        public Configuration(string Configuration = null, int IdWebsite = -1)
         {
             //validate the string? 
-
+            if (IdWebsite > 0 )
+            {
+                templates = LeadManagementHelper.CustomTemplateCollection[IdWebsite];
+                if(!String.IsNullOrEmpty(Configuration))
+                {
+                    Dictionary<string, object> c = (Dictionary<string, object>)LeadManagementHelper.Deserialize(Configuration, typeof(Dictionary<string, object>));
+                    c.Add("templates", templates);
+                    Configuration = LeadManagementHelper.Serialize(c);
+                }
+               
+            }
             JSONConfiguration = (string.IsNullOrEmpty(Configuration)
                                      ? LeadManagementHelper.Serialize(_defaultConfiguration)
                                      : Configuration);
@@ -57,10 +69,10 @@ namespace Gabriels.CRM.LeadManagement
             {
                 _options.Add(key.ToLower(), temp[key]);
             }
-
-            
-
         }
+
+        
+
         #endregion
 
         #region Access Methods

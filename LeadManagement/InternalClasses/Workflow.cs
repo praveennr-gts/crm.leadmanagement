@@ -64,6 +64,7 @@ namespace Gabriels.CRM.LeadManagement
         public int Sequence { get; set; }
         public int TaskType { get; set; }
         public int DelayInDays { get; set; }
+        public int TaskTime { get; set; }
         public int Email_IdEmailTemplate { get; set; }
         public string CalendarEvent_Title { get; set; }
         public string CalendarEvent_Description { get; set; }
@@ -84,6 +85,7 @@ namespace Gabriels.CRM.LeadManagement
             Title = (Record.Table.Columns.Contains("Title")) ? Convert.ToString(Record["Title"]) : "";
             Description = (Record.Table.Columns.Contains("Description")) ? Convert.ToString(Record["Description"]) : "";
             Completed = (Record.Table.Columns.Contains("Completed")) ? (Convert.ToString(Record["Completed"])=="Y"?"true":"false" ): "";
+            TaskTime = 0;
         }
 
     }
