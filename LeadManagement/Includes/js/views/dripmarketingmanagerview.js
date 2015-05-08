@@ -164,7 +164,12 @@
                 "date": "11/23/2015"
             }]
             
-            var modal = UIManager.loadModal('modal-drip-workflow', { title: 'Drip Marketing Workflow'}, modalDefaults, modalCallback);
+            var modal = UIManager.loadModal('modal-drip-workflow', 
+                { title: 'Drip Marketing Workflow', "Template": [{ id: 0, time: "5 days", figure: "calendar", color: "gold", name: "recap event" },
+                                                                 { id: 1, time: "2 days", figure: "email", color: "beige", name: "event summary email" },
+                                                                 { id: 2, time: "4 hours", figure: "calendar", color: "gold", name: "paper offer" }] },
+                 modalDefaults,
+                 modalCallback);
 
             modal.modal("show");
             if (!modal.loaded) {
@@ -173,7 +178,7 @@
                 var html = '';
                 if (obj.eventtype == 'calendar'){
                     //TODO: rdumitrescu test if values are available
-                    html += '<h1>' + obj.name + '</h1>' +
+                    html += '<h1 class="gold">' + obj.name + '</h1>' +
                             '<div class="details__description details__common">' +
                                 '<h2>Decription:</h2>' +
                                 '<div>' +  obj.description +'</div>' + 
@@ -187,11 +192,13 @@
                                 '<div>' + obj.eventtype + '</div>' +
                             '</div>';
                     } else {
-                        html += '<h1>' + obj.name + '</h1>' +
+                        html += '<h1 class="beige">' + obj.name + '</h1>' +
                                 '<div class="details__image">' +
+                                '<img src="/includes/images/templatescreen-sample.png">' +
                                 '</div>';
                     };
                     $(".js-marketing-details").empty().append(html).addClass("visible");
+                    $(".js-marketing-notice").hide();
                 })
             }
 

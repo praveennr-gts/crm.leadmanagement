@@ -4553,57 +4553,59 @@ div[data-toggle=crm-buttons] .btn input[type=radio] {
   width: 100%;
 }
 
-/* line 2720, ../sass/crm.scss */
+/* line 2705, ../sass/crm.scss */
 .drip-marketing {
   position: relative;
+  margin: 20px;
 }
 
-/* line 2724, ../sass/crm.scss */
+/* line 2710, ../sass/crm.scss */
 .drip-marketing:after {
   clear: both;
   content: "";
   display: block;
 }
 
-/* line 2731, ../sass/crm.scss */
+/* line 2716, ../sass/crm.scss */
 .drip-marketing__steps {
+  list-style: none;
   float: left;
   width: 250px;
+  margin-bottom: 0;
 }
 
-/* line 2736, ../sass/crm.scss */
+/* line 2723, ../sass/crm.scss */
 .events__timeline {
   border-left: 1px dotted #ccc;
   height: 100%;
   margin-left: 30px;
   position: absolute;
-  z-index: -1;
 }
 
-/*time lapse*/
-/* line 2745, ../sass/crm.scss */
+/* line 2730, ../sass/crm.scss */
 .event__time-lapse {
   margin-left: 20px;
   display: table;
   height: 80px;
 }
-/* line 2749, ../sass/crm.scss */
+/* line 2734, ../sass/crm.scss */
 .event__time-lapse .event__clock-icon {
   background-image: url("/includes/images/clock-icon.png");
-  background-color: #FFF;
+  background-color: #f5f5f5;
   height: 20px;
   width: 20px;
   display: inline-block;
+  position: relative;
 }
 
-/* line 2758, ../sass/crm.scss */
+/* line 2744, ../sass/crm.scss */
 .event__clock-wrapper {
   display: table-cell;
   vertical-align: middle;
   font-size: 12px;
   line-height: 20px;
 }
-/* line 2763, ../sass/crm.scss */
+/* line 2749, ../sass/crm.scss */
 .event__clock-wrapper > span {
   line-height: 20px;
   vertical-align: top;
@@ -4611,7 +4613,7 @@ div[data-toggle=crm-buttons] .btn input[type=radio] {
 }
 
 /*icons*/
-/* line 2772, ../sass/crm.scss */
+/* line 2759, ../sass/crm.scss */
 .event__item .event__icon {
   background-image: url("/includes/images/event-icons.png");
   display: inline-block;
@@ -4619,20 +4621,7 @@ div[data-toggle=crm-buttons] .btn input[type=radio] {
   height: 38px;
   width: 34px;
 }
-/* line 2779, ../sass/crm.scss */
-.event__item .event__figure {
-  position: relative;
-}
-/* line 2782, ../sass/crm.scss */
-.event__item .event__figure[type="intermediate"] {
-  width: 60px;
-  height: 60px;
-  -moz-border-radius: 50% 50% 50% 50%;
-  -webkit-border-radius: 50%;
-  border-radius: 50% 50% 50% 50%;
-  cursor: pointer;
-}
-/* line 2788, ../sass/crm.scss */
+/* line 2767, ../sass/crm.scss */
 .event__item .event__pin {
   position: absolute;
   z-index: 1;
@@ -4646,69 +4635,43 @@ div[data-toggle=crm-buttons] .btn input[type=radio] {
   -webkit-transform: rotate(-45deg);
   transform: rotate(-45deg);
 }
-/* line 2796, ../sass/crm.scss */
-.event__item .event__figure[figure="start"] {
-  height: 48px;
-  width: 40px;
+/* line 2779, ../sass/crm.scss */
+.event__item .event__half-arrow[color="green"] {
+  border-right: 10px solid #159049;
 }
-/* line 2800, ../sass/crm.scss */
-.event__item .event__figure[figure="calendar"] {
-  background-color: #E8C447;
-}
-/* line 2803, ../sass/crm.scss */
-.event__item .event__figure[figure="calendar"] .event__icon {
-  background-position: 0 0;
-}
-/* line 2806, ../sass/crm.scss */
-.event__item .event__figure[figure="email"] {
-  background-color: #CBBFA8;
-}
-/* line 2809, ../sass/crm.scss */
-.event__item .event__figure[figure="email"] .event__icon {
-  background-position: -35px 0;
-}
-/* line 2812, ../sass/crm.scss */
-.event__item .event__figure[figure="end"] {
-  height: 48px;
-  width: 40px;
-}
-/* line 2816, ../sass/crm.scss */
+/* line 2784, ../sass/crm.scss */
 .event__item .event__pin[color="green"],
 .event__item .event__label[color="green"] {
   background: #159049;
 }
-/* line 2820, ../sass/crm.scss */
+/* line 2779, ../sass/crm.scss */
+.event__item .event__half-arrow[color="gold"] {
+  border-right: 10px solid #E8C447;
+}
+/* line 2784, ../sass/crm.scss */
 .event__item .event__pin[color="gold"],
 .event__item .event__label[color="gold"] {
   background: #E8C447;
 }
-/* line 2824, ../sass/crm.scss */
+/* line 2779, ../sass/crm.scss */
+.event__item .event__half-arrow[color="beige"] {
+  border-right: 10px solid #CBBFA8;
+}
+/* line 2784, ../sass/crm.scss */
 .event__item .event__pin[color="beige"],
 .event__item .event__label[color="beige"] {
   background: #CBBFA8;
 }
-/* line 2828, ../sass/crm.scss */
+/* line 2779, ../sass/crm.scss */
+.event__item .event__half-arrow[color="red"] {
+  border-right: 10px solid #9C1E28;
+}
+/* line 2784, ../sass/crm.scss */
 .event__item .event__pin[color="red"],
 .event__item .event__label[color="red"] {
   background: #9C1E28;
 }
-/* line 2832, ../sass/crm.scss */
-.event__item .event__half-arrow[color="green"] {
-  border-right: 10px solid #159049;
-}
-/* line 2835, ../sass/crm.scss */
-.event__item .event__half-arrow[color="gold"] {
-  border-right: 10px solid #E8C447;
-}
-/* line 2838, ../sass/crm.scss */
-.event__item .event__half-arrow[color="beige"] {
-  border-right: 10px solid #CBBFA8;
-}
-/* line 2841, ../sass/crm.scss */
-.event__item .event__half-arrow[color="red"] {
-  border-right: 10px solid #9C1E28;
-}
-/* line 2844, ../sass/crm.scss */
+/* line 2790, ../sass/crm.scss */
 .event__item .event__label {
   color: #fff;
   position: absolute;
@@ -4716,30 +4679,61 @@ div[data-toggle=crm-buttons] .btn input[type=radio] {
   padding: 8px;
   white-space: nowrap;
   text-transform: capitalize;
-  font-weight: bold;
+  font-weight: 600;
   font-size: 13px;
 }
-/* line 2854, ../sass/crm.scss */
+/* line 2801, ../sass/crm.scss */
+.event__item .event__figure {
+  position: relative;
+}
+/* line 2804, ../sass/crm.scss */
+.event__item .event__figure[figure="calendar"] {
+  background-color: #E8C447;
+}
+/* line 2806, ../sass/crm.scss */
+.event__item .event__figure[figure="calendar"] .event__icon {
+  background-position: 0 0;
+}
+/* line 2810, ../sass/crm.scss */
+.event__item .event__figure[figure="email"] {
+  background-color: #CBBFA8;
+}
+/* line 2812, ../sass/crm.scss */
+.event__item .event__figure[figure="email"] .event__icon {
+  background-position: -35px 0;
+}
+/* line 2816, ../sass/crm.scss */
 .event__item .event__figure[type="start-stop"] {
+  height: 48px;
+  width: 40px;
   margin-left: 10px;
 }
-/* line 2857, ../sass/crm.scss */
+/* line 2820, ../sass/crm.scss */
 .event__item .event__figure[type="start-stop"] .event__label {
   left: 55px;
   top: 20px;
 }
-/* line 2861, ../sass/crm.scss */
+/* line 2826, ../sass/crm.scss */
+.event__item .event__figure[type="intermediate"] {
+  width: 60px;
+  height: 60px;
+  -moz-border-radius: 50% 50% 50% 50%;
+  -webkit-border-radius: 50%;
+  border-radius: 50% 50% 50% 50%;
+  cursor: pointer;
+}
+/* line 2831, ../sass/crm.scss */
 .event__item .event__figure[type="intermediate"] .event__label {
   left: 75px;
   top: 30px;
   transition: left .5s;
 }
-/* line 2866, ../sass/crm.scss */
+/* line 2837, ../sass/crm.scss */
 .event__item .event__figure[type="intermediate"]:hover .event__label {
   transition: left .5s;
   left: 70px;
 }
-/* line 2870, ../sass/crm.scss */
+/* line 2845, ../sass/crm.scss */
 .event__item .event__arrow {
   border-bottom: 8px solid transparent;
   border-left: 11px solid #fff;
@@ -4750,7 +4744,7 @@ div[data-toggle=crm-buttons] .btn input[type=radio] {
   width: 0;
   z-index: 2;
 }
-/* line 2880, ../sass/crm.scss */
+/* line 2856, ../sass/crm.scss */
 .event__item .event__half-arrow {
   border-bottom: 10px solid transparent;
   border-top: 0 solid transparent;
@@ -4760,7 +4754,7 @@ div[data-toggle=crm-buttons] .btn input[type=radio] {
   width: 0;
   top: 0;
 }
-/* line 2889, ../sass/crm.scss */
+/* line 2866, ../sass/crm.scss */
 .event__item .event__end-line {
   background-color: #fff;
   border-radius: 4px;
@@ -4771,7 +4765,7 @@ div[data-toggle=crm-buttons] .btn input[type=radio] {
   width: 19px;
   z-index: 2;
 }
-/* line 2899, ../sass/crm.scss */
+/* line 2877, ../sass/crm.scss */
 .event__item .event__pin[color="red"]:after {
   content: '';
   width: 30px;
@@ -4783,12 +4777,12 @@ div[data-toggle=crm-buttons] .btn input[type=radio] {
   border-radius: 50%;
 }
 
-/* line 2911, ../sass/crm.scss */
+/* line 2889, ../sass/crm.scss */
 .drip-marketing__details {
   opacity: 0;
   color: #666;
   margin-left: 50px;
-  background: #F8F8F1;
+  background: #FFFFFF;
   float: left;
   -moz-box-shadow: 0px 0px 5px 0px rgba(0, 0, 0, 0.25);
   -webkit-box-shadow: 0px 0px 5px 0px rgba(0, 0, 0, 0.25);
@@ -4803,9 +4797,9 @@ div[data-toggle=crm-buttons] .btn input[type=radio] {
   width: 330px;
   padding-bottom: 25px;
 }
-/* line 2922, ../sass/crm.scss */
+/* line 2901, ../sass/crm.scss */
 .drip-marketing__details h1 {
-  border-left: 16px solid #e8c447;
+  border-left: 16px solid;
   font-size: 22px;
   line-height: 30px;
   margin-bottom: 25px;
@@ -4813,41 +4807,56 @@ div[data-toggle=crm-buttons] .btn input[type=radio] {
   padding-left: 5px;
   text-transform: capitalize;
 }
-/* line 2931, ../sass/crm.scss */
+/* line 2909, ../sass/crm.scss */
+.drip-marketing__details h1.gold {
+  border-color: #e8c447;
+}
+/* line 2912, ../sass/crm.scss */
+.drip-marketing__details h1.beige {
+  border-color: #CBBFA8;
+}
+/* line 2917, ../sass/crm.scss */
 .drip-marketing__details h2 {
   font-size: 17px;
 }
-/* line 2934, ../sass/crm.scss */
+/* line 2920, ../sass/crm.scss */
 .drip-marketing__details.visible {
   opacity: 1;
 }
 
-/* line 2939, ../sass/crm.scss */
+/* line 2925, ../sass/crm.scss */
+.drip-marketing__notice {
+  position: absolute;
+  top: 25%;
+  left: 60%;
+  padding: 10px;
+  border: 1px dashed #CCC;
+}
+
+/* line 2933, ../sass/crm.scss */
 .details__common {
   margin: 0 20px 15px;
 }
-/* line 2941, ../sass/crm.scss */
+/* line 2935, ../sass/crm.scss */
 .details__common > div {
   font-size: 13px;
   line-height: 18px;
   margin-top: 3px;
 }
 
-/* line 2948, ../sass/crm.scss */
+/* line 2942, ../sass/crm.scss */
 .details__type > div {
   text-transform: capitalize;
 }
 
-/* line 2952, ../sass/crm.scss */
-.details__image {
-  background-image: url("/includes/images/templatescreen-sample.png");
-  background-repeat: no-repeat;
+/* line 2947, ../sass/crm.scss */
+.details__image img {
   height: 240px;
   margin: 20px;
   width: 290px;
 }
 
-/* line 2962, ../sass/crm.scss */
+/* line 2956, ../sass/crm.scss */
 .group:after {
   clear: both;
   content: "";

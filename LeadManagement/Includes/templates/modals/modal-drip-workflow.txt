@@ -1,9 +1,9 @@
 ﻿<div class="modal fade" data-title="{{title}}">
-    <div class="modal-dialog">
+    <div class="modal-dialog" style="width:760px">
         <div class="modal-content">
             <div class="modal-header">
                 <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
-                <h6 id="modal-formLabel">{{title}}</h6>
+                <h5 id="modal-formLabel">{{title}}</h5>
             </div>
             <div class="modal-body">
                 <div class="drip-marketing">
@@ -20,53 +20,23 @@
                             </figure>
                         </li>
 
+                        {{#Template}}
                         <li class="event__item">
                             <div class="event__time-lapse">
                                 <div class="event__clock-wrapper">
                                     <span class="event__clock-icon"></span>
-                                    <span>5 days</span>
+                                    <span>{{time}}</span>
                                 </div>
                             </div>
-                            <figure id="0" class="event__figure js-event-figure" figure="calendar" type="intermediate">
+                            <figure id="{{id}}" class="event__figure js-event-figure" figure="{{figure}}" type="intermediate">
                                 <div class="event__icon"></div>
-                                <span class="event__label" color="gold">
-                                    <span class="event__half-arrow" color="gold"></span>
-                                    recap event
+                                <span class="event__label" color="{{color}}">
+                                    <span class="event__half-arrow" color="{{color}}"></span>
+                                    {{name}}
                                 </span>
                             </figure>
                         </li>
-
-                        <li class="event__item">
-                            <div class="event__time-lapse">
-                                <div class="event__clock-wrapper">
-                                    <span class="event__clock-icon"></span>
-                                    <span>2 days</span>
-                                </div>
-                            </div>
-                            <figure id="1" class="event__figure js-event-figure" figure="email" type="intermediate">
-                                <div class="event__icon"></div>
-                                <span class="event__label" color="beige">
-                                    <span class="event__half-arrow" color="beige"></span>
-                                    event summary email
-                                </span>
-                            </figure>
-                        </li>
-
-                        <li class="event__item">
-                            <div class="event__time-lapse">
-                                <div class="event__clock-wrapper">
-                                    <span class="event__clock-icon"></span>
-                                    <span>4 hours</span>
-                                </div>
-                            </div>
-                            <figure id="2" class="event__figure js-event-figure" figure="calendar" type="intermediate">
-                                <div class="event__icon"></div>
-                                <span class="event__label" color="gold">
-                                    <span class="event__half-arrow" color="gold"></span>
-                                    paper offer
-                                </span>
-                            </figure>
-                        </li>
+                        {{/Template}}
 
                         <li class="event__item">
                             <div class="event__time-lapse">
@@ -87,11 +57,12 @@
                     </ul>
 
                     <div class="drip-marketing__details js-marketing-details"></div>
+                    <div class="drip-marketing__notice js-marketing-notice">Click event to see details</div>
                 </div>
             </div>
             <div class="modal-footer">
-                <button class="btn btn-default" data-dismiss="modal">Cancel</button>
-                <button class="btn btn-blue btn-submit">Submit</button>
+                <button class="btn btn-default" data-dismiss="modal">Close</button>
+                <!--<button class="btn btn-blue btn-submit">Submit</button>-->
             </div>
         </div>
     </div>

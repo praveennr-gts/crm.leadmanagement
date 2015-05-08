@@ -2719,6 +2719,7 @@ $brochure-width: 1200px;
 // TODO:rdumitrescu move to a separate css file since this has specific style
 .drip-marketing {
   position: relative;
+  margin: 20px;
 }
 
 .drip-marketing:after {
@@ -2727,10 +2728,11 @@ $brochure-width: 1200px;
     display: block;
 }
 
-
 .drip-marketing__steps {
-  float:left;
+  list-style: none;
+  float: left;
   width: 250px;
+  margin-bottom: 0;
 }
 
 .events__timeline {
@@ -2738,20 +2740,19 @@ $brochure-width: 1200px;
   height: 100%;
   margin-left: 30px;
   position: absolute;
-  z-index: -1;
 }
 
-/*time lapse*/
 .event__time-lapse {
   margin-left: 20px;
   display: table;
   height: 80px;
     .event__clock-icon {
       background-image: url("/includes/images/clock-icon.png");
-      background-color: #FFF;
+      background-color: #f5f5f5;
       height: 20px;
       width: 20px;
       display: inline-block;
+      position: relative;
     }
 }
 
@@ -2769,6 +2770,7 @@ $brochure-width: 1200px;
 
 /*icons*/
 .event__item {
+
     .event__icon {
         background-image: url("/includes/images/event-icons.png");
         display: inline-block;
@@ -2776,15 +2778,7 @@ $brochure-width: 1200px;
         height: 38px;
         width: 34px;
     }
-    .event__figure {
-        position:relative; 
-    }
-    .event__figure[type="intermediate"] {
-      width: 60px;
-      height: 60px;
-      @include border-radius (50% 50% 50% 50%);
-      cursor: pointer;
-    }
+
     .event__pin {
       position: absolute;
       z-index: 1;
@@ -2793,54 +2787,21 @@ $brochure-width: 1200px;
       @include border-radius (50% 50% 50% 0);
       @include transform (rotate(-45deg));
     }
-    .event__figure[figure="start"] {
-      height: 48px;
-      width: 40px;
+
+    $colors : (green: #159049, gold: #E8C447, beige: #CBBFA8, red: #9C1E28);
+
+    @each $name, $color in $colors {
+        .event__half-arrow[color="#{$name}"] { 
+            border-right: 10px solid $color;
+        }
+        .event__pin,
+        .event__label {
+            &[color="#{$name}"]{
+                background: $color;
+            }
+        }
     }
-    .event__figure[figure="calendar"] {
-      background-color: #E8C447;
-    }
-    .event__figure[figure="calendar"] .event__icon{
-        background-position: 0 0;
-      }
-    .event__figure[figure="email"] {
-      background-color: #CBBFA8;
-    }
-    .event__figure[figure="email"] .event__icon {
-          background-position: -35px 0;
-      }
-    .event__figure[figure="end"] {
-      height: 48px;
-      width: 40px;
-    }
-    .event__pin[color="green"],
-    .event__label[color="green"] {
-      background: #159049;
-    }
-    .event__pin[color="gold"],
-    .event__label[color="gold"] {
-      background: #E8C447;
-    }
-    .event__pin[color="beige"],
-    .event__label[color="beige"] {
-      background: #CBBFA8;
-    }
-    .event__pin[color="red"],
-    .event__label[color="red"] {
-      background: #9C1E28;
-    }
-    .event__half-arrow[color="green"] { 
-        border-right: 10px solid #159049; 
-    }
-    .event__half-arrow[color="gold"] { 
-        border-right: 10px solid #E8C447; 
-    }
-    .event__half-arrow[color="beige"] { 
-        border-right: 10px solid #CBBFA8; 
-    }
-    .event__half-arrow[color="red"] {
-        border-right: 10px solid #9C1E28; 
-    }
+
     .event__label {
         color: #fff;
         position: absolute;
@@ -2848,25 +2809,54 @@ $brochure-width: 1200px;
         padding: 8px;
         white-space: nowrap;
         text-transform: capitalize;
-        font-weight: bold;
+        font-weight: 600;
         font-size: 13px;
     }
-    .event__figure[type="start-stop"]{
-      margin-left: 10px;
+
+    .event__figure {
+        position:relative;
+
+        &[figure="calendar"] {
+            background-color: #E8C447;
+            .event__icon {
+                background-position: 0 0;
+            }
+        }
+        &[figure="email"] {
+            background-color: #CBBFA8;
+            .event__icon {
+                background-position: -35px 0;
+            }
+        }
+        &[type="start-stop"]{
+            height: 48px;
+            width: 40px;
+            margin-left: 10px;
+            .event__label{
+                left: 55px;
+                top: 20px;
+            }
+        }
+
+        &[type="intermediate"] {
+            width: 60px;
+            height: 60px;
+            @include border-radius (50% 50% 50% 50%);
+            cursor: pointer;
+            .event__label{
+              left: 75px;
+              top: 30px;
+              transition: left .5s;
+            }
+            &:hover {
+                .event__label{
+                  transition: left .5s;
+                  left: 70px;
+                }
+            }
+        }
     }
-    .event__figure[type="start-stop"] .event__label{
-      left: 55px;
-      top: 20px;
-    }
-    .event__figure[type="intermediate"] .event__label{
-      left: 75px;
-      top: 30px;
-      transition: left .5s;
-    }
-    .event__figure[type="intermediate"]:hover .event__label{
-      transition: left .5s;
-      left: 70px;
-    }
+
     .event__arrow { 
         border-bottom: 8px solid transparent;
         border-left: 11px solid #fff;
@@ -2877,6 +2867,7 @@ $brochure-width: 1200px;
         width: 0;
         z-index: 2;
     }
+
     .event__half-arrow { 
         border-bottom: 10px solid transparent;
         border-top: 0 solid transparent;
@@ -2886,6 +2877,7 @@ $brochure-width: 1200px;
         width: 0;
         top: 0;
     }
+
     .event__end-line { 
         background-color: #fff;
         border-radius: 4px;
@@ -2896,6 +2888,7 @@ $brochure-width: 1200px;
         width: 19px;
         z-index: 2;
     }
+
     .event__pin[color="red"]:after {
       content: '';
       width: 30px;
@@ -2912,28 +2905,44 @@ $brochure-width: 1200px;
   opacity: 0;
   color: #666;
   margin-left:50px;
-  background: #F8F8F1;
+  background: #FFFFFF;
   float:left;
   @include box-shadow(0px 0px 5px 0px rgba(0,0,0,0.25));
   @include transition(opacity 1s ease-in-out);
   @include border-radius(3px);
   width: 330px;
   padding-bottom: 25px;
+
   h1 { 
-    border-left: 16px solid #e8c447;
+    border-left: 16px solid;
     font-size: 22px;
     line-height: 30px;
     margin-bottom: 25px;
     margin-top: 45px;
     padding-left: 5px;
     text-transform: capitalize;
+    &.gold {
+        border-color: #e8c447;
+    }
+    &.beige {
+        border-color: #CBBFA8;
+    }
   }
+
   h2 {
     font-size: 17px;
   }
   &.visible {
     opacity: 1;
   }
+}
+
+.drip-marketing__notice {
+    position: absolute;
+    top: 25%;
+    left: 60%;
+    padding: 10px;
+    border: 1px dashed #CCC;
 }
 
 .details__common { 
@@ -2950,11 +2959,11 @@ $brochure-width: 1200px;
 }
 
 .details__image {
-  background-image: url("/includes/images/templatescreen-sample.png");
-  background-repeat: no-repeat;
-  height: 240px;
-  margin: 20px;
-  width: 290px;
+  img {
+      height: 240px;
+      margin: 20px;
+      width: 290px;
+  }
 }
 
 //TODO:rdumitrescu remove and use clearfix instead
