@@ -1010,6 +1010,9 @@ define(["mustache", "uimanager", "api", "modals/contact-manager", "mobile", "con
                         }
 
                         context = $.extend(context, { childContacts: data, showChildContacts: showChildContacts });
+                        if (config.enableGTS) {
+                            context = $.extend(context, { products: ["Xcelerate", "Affinity", "Xcelerate & Affinity"], showProducts: config.enableGTS });
+                        }
                         modal = UIManager.loadModal(
                             'modal-activity',
                             context,
@@ -1023,7 +1026,21 @@ define(["mustache", "uimanager", "api", "modals/contact-manager", "mobile", "con
                                     }
 
                                 });
-                            }, true).modal("show");
+                            }, true);
+                        
+                            if (config.enableGTS) {
+                            modal.find("#gtsproducts").hide();
+                            modal.on("change", "[name='activitytype']", function (e) {
+                                if ($(this).val() > 100) {
+
+                                    modal.find("#gtsproducts").show();
+                                    modal.find("[name='idrecord']").val("Affinity").change();
+                                } else {
+                                    modal.find("#gtsproducts").hide();
+                                }
+                            });
+                        }
+                        modal.modal("show");
                     }
                 });
             }

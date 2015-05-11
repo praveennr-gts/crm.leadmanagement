@@ -192,7 +192,8 @@
         EmailPdfBrochure,
         GetPredefinedTagValues,
         GetLeadFlag,
-        GetWorkflowData
+        GetWorkflowData,
+        ConvertToLost
     }
 
     

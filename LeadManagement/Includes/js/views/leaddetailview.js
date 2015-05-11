@@ -105,6 +105,7 @@ define(["mustache", "uimanager", "api", "modals/filter-listings", "mobile", "con
                 "click #btn_drip": "dripEmailWizzard",
                 "click #btn_drip_campaign": "addDripCampaign",
                 "click #btn_toCustomer": "convertToCustomer",
+                "click #btn_toLost": "convertToLost",
                 "click .extra-info": "navigageToContactDetail",
                 "click #btn_addEvent": "addEvent",
                 "click .edit-event": "editEvent",
@@ -113,6 +114,26 @@ define(["mustache", "uimanager", "api", "modals/filter-listings", "mobile", "con
                 "click #btn_addDeal": "addDeal",
                 "click .btn_detailDripMarketingCampaign": "displayWorkflow",
                 "click #btn_filter": "showFilterListingsWizard"
+            },
+            convertToLost: function () {
+                var loadLeadData = $.proxy(this.loadLeadData, this);
+                var modal = UIManager.loadModal(
+                        'modal-convert-lost',
+                        { "title": "Convert To Lost", "reasons": ["Missing Feature", "Too Expensive", "Another Vendor", "Other"],
+                            competitors: ["Superlative", "Boston Logic", "Union Street", "Tribus", "Delta", "Other"]
+                        },
+                        { "Reason": "", Competitor: "", Comments: "" }, function (formData, modalComplete) {
+                            var params = $.extend({ }, formData, { IdLead:  api.getViewCache("idLead") });
+                            api.convertToLost(params, function (response) {
+                                modalComplete(response);
+                                if (response.Status) {
+                                    loadLeadData();
+                                }
+
+                            });
+                        });
+                modal.modal("show");
+
             },
             filterCallback: function (selectedFilters) {
                 var loadLeadData = $.proxy(this.loadLeadData, this);
@@ -816,6 +837,9 @@ define(["mustache", "uimanager", "api", "modals/filter-listings", "mobile", "con
                         if (api.getViewCache("leadContext").ChildContacts.length > 0) {
                             context = $.extend(context, { childContacts: api.getViewCache("leadContext").ChildContacts, showChildContacts: config.enableGTS });
                         }
+                        if (config.enableGTS) {
+                            context = $.extend(context, { products: ["Xcelerate", "Affinity", "Xcelerate & Affinity"], showProducts: config.enableGTS });
+                        }
                         break;
                 }
 
@@ -831,7 +855,18 @@ define(["mustache", "uimanager", "api", "modals/filter-listings", "mobile", "con
                             loadLeadData();
                         });
                     }, true);
+                    if (config.enableGTS) {
+                        modal.find("#gtsproducts").hide();
+                        modal.on("change", "[name='activitytype']", function (e) {
+                            if ($(this).val() > 100) {
 
+                                modal.find("#gtsproducts").show();
+                                modal.find("[name='idrecord']").val("Affinity").change();
+                            } else {
+                                modal.find("#gtsproducts").hide();
+                            }
+                        });
+                    }
                     modal.modal("show");
                 }
 

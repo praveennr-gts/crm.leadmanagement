@@ -596,6 +596,7 @@
     <Content Include="Includes\templates\modals\modal-contact.txt" />
     <Content Include="Includes\templates\modals\modal-contactgroup.txt" />
     <Content Include="Includes\templates\modals\modal-convert-customer.txt" />
+    <Content Include="Includes\templates\modals\modal-convert-lost.txt" />
     <Content Include="Includes\templates\modals\modal-csv-format.txt" />
     <Content Include="Includes\templates\modals\modal-customer-info.txt" />
     <Content Include="Includes\templates\modals\modal-delete-campaign.txt" />

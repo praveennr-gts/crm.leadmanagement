@@ -657,7 +657,7 @@ namespace Gabriels.CRM.LeadManagement
             return false;
             
         }
-       public static bool AddLeadActivity(int IdLead, int ActivityType,string IdAgent,string Comments, int IdContact)
+       public static bool AddLeadActivity(int IdLead, int ActivityType,string IdAgent,string Comments, int IdContact, string IdRecord = null)
       {
           string lineBreak = "(\\r\\n)+";
           Regex reg = new Regex(lineBreak);
@@ -667,7 +667,8 @@ namespace Gabriels.CRM.LeadManagement
                                             new SqlParameter("@IdLead", IdLead),
                                             new SqlParameter("@ActivityType ", ActivityType),
                                             new SqlParameter("@IdAgent", IdAgent ),
-                                            new SqlParameter("@Comments", Comments)
+                                            new SqlParameter("@Comments", Comments),
+                                            new SqlParameter("@IdRecord", IdRecord)
                                         };
            if(IdContact>-1)
            {
@@ -936,6 +937,34 @@ namespace Gabriels.CRM.LeadManagement
             return false;
         }
         #endregion
+
+        public static bool ConvertToLead(string Token, int IdLead, string Reason, string Competitor, string Comments)
+        {
+            bool result = false;
+            string lineBreak = "(\\r\\n)+";
+            Regex reg = new Regex(lineBreak);
+            Comments = reg.Replace(Comments, "--");
+
+            List<SqlParameter> parameters = new List<SqlParameter>
+                                        {
+                                            new SqlParameter("@IdLead", IdLead),
+                                            new SqlParameter("@AuthenticationToken", Token),
+                                            new SqlParameter("@Reason", Reason ),
+                                            new SqlParameter("@Comments", Comments),
+                                            new SqlParameter("@Competitor", Competitor)
+                                        };
+            try
+            {                
+                DbHelperSQL.RunProcedure("usp_GTS_ConvertToLostLead", parameters.ToArray(), "LostLead");
+                result = true;
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("ConvertToLost Lead {0}[{1}]", IdLead, Token), ex));
+            }
+
+            return result; 
+        }
     }
 
 }

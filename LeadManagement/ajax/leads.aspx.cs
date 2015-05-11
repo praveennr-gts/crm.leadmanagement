@@ -285,6 +285,7 @@ namespace LeadManagement.Includes.ajax
                         }
                         break;
                     }
+                case PageAction.ConvertToLost:
                 case PageAction.CreateLead:
                 case PageAction.ImportLead:  //TODO - to be removed the functionality is being moved to utility
                 {
@@ -372,6 +373,7 @@ namespace LeadManagement.Includes.ajax
                         break;
                     }
                     #endregion
+               
                 #region LeadRouting
                 case PageAction.GetLeadRoutingList:
                     if (curLoginUser.UserType == UserType.Agent)

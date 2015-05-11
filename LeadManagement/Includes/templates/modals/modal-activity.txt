@@ -11,22 +11,35 @@
                     <label>Activity Type:</label>
                     <select name="activitytype" class="uniform">
                         <option value="0">--Select Activity--</option>
-						{{#ActivityTypeList}}
-							<option value="{{Value}}">{{Key}}</option>
+                        {{#ActivityTypeList}}
+                        <option value="{{Value}}">{{Key}}</option>
                         {{/ActivityTypeList}}
                     </select>
                   {{/showActivityTypeDropdown}}
                   {{^showActivityTypeDropdown}}
-                  <input type="hidden" name="activitytype" />
-                    {{/showActivityTypeDropdown}}
-                    {{#showChildContacts}}
-					 <label>Contact :</label>
-					<select name="idcontact" class="uniform">
-						{{#childContacts}}
-							<option value="{{IdContact}}">{{Name}}</option>
-						{{/childContacts}}
+					<input type="hidden" name="activitytype" />
+                  {{/showActivityTypeDropdown}}
+					
+                  {{#showProducts}}
+					<div id="gtsproducts">
+					<label>Product:</label>
+					<select name="idrecord" class="uniform">
+					    {{#products}}
+					    <option value="{{.}}">{{.}}</option>
+					    {{/products}}
 					</select>
-				  {{/showChildContacts}}
+					</div>
+                 {{/showProducts}}
+
+                {{#showChildContacts}}
+					<label>Contact :</label>
+				<select name="idcontact" class="uniform">
+					{{#childContacts}}
+						<option value="{{IdContact}}">{{Name}}</option>
+					{{/childContacts}}
+				</select>
+                {{/showChildContacts}}
+                    
                   <label>{{commentsLabel}}:</label>
                     <textarea rows="6" name="Comments" class="validate[required] textarea" data-prompt-position="topLeft" data-errormessage-value-missing="Your {{commentsLabel}}  Required!"/>
                 </form>
