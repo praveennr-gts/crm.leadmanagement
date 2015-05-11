@@ -262,9 +262,8 @@
                             } else {
                                 var imgSrc = "/includes/images/templatescreen-sample.png";
                                 var name = obj.name;
-                                console.log("template id is " + obj.idemailtemplate);
-
-                                api.getTemplate({ IdEmailTemplate: 176 }, function (data) {
+                                //176 has preview url
+                                api.getTemplate({ IdEmailTemplate: obj.idemailtemplate }, function (data) {
                                     if (data.Status) {
                                         var temp = data.Data.template;
                                         console.log(temp);
