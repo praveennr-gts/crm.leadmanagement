@@ -11,6 +11,10 @@
                                 <td><div>Name</div></td>
                                 <td><div>{{#displayName}}{{Name}}{{/displayName}}</div></td>
                             </tr>
+							 <tr>
+                                <td><div>Company</div></td>
+                                <td><div>{{Company}}</div></td>
+                            </tr>
                             <tr>
                                 <td><div>Email</div></td>
                                 <td><div>{{Email}}</div>
