@@ -229,7 +229,12 @@
                         contactGroups.find(".icon-group").show();
                         contactGroups.find(".title").hide();
                     }
-                    oTable.column(3).search(paddingWithZeros(status)).draw();
+                    if (statusDisplay == "All") {
+                        oTable.column(3).search("").draw();
+                    }else {
+                        oTable.column(3).search(paddingWithZeros(status)).draw();
+                    }
+                    
                 }
             });
 
@@ -607,7 +612,7 @@
                     }
                     r += '<li><a data-statusdisplay= "' + ele.Value + '" data-status="' + ele.Key + '"><i class="icon-check-empty"></i>' + ele.Value + '</a></li>';
                 });
-                r += '<li class="divider"></li><li><a data-status=""><i class="icon-check"></i>All</a></li></ul></div>';
+                r += '<li class="divider"></li><li><a data-status="" data-statusdisplay="All"><i class="icon-check"></i>All</a></li></ul></div>';
 
                 var s = '<div class="btn-group"><button class="btn btn-default dropdown-toggle disabled" data-toggle="dropdown"><i class="icon-folder-open"></i>  <span class="caret"></span></button><ul class="dropdown-menu">';
                 $.each(data, function (ind, ele) {
