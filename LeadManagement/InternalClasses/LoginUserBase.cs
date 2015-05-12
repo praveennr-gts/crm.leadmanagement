@@ -706,9 +706,9 @@ namespace Gabriels.CRM.LeadManagement
                 allActivities.Where(A => A.AllowLogActivity).Select(
                     A => new KeyValuePair<string, int>(A.Description, A.Type)).ToList();
         }
-        public List<ActivityType> GetAllActivityType()
+        public List<ActivityType> GetAllActivityType(int? IdTeam = null)
         {
-            return LeadController.GetAllActivityType(IdAccountGroup, IdAccount, UserType == UserType.Broker ? null : IdUser);
+            return LeadController.GetAllActivityType(IdAccountGroup, IdAccount, UserType == UserType.Broker ? null : IdUser, IdTeam);
 
         }
         public List<KeyValuePair<string, int>> GetCustomerAllStatus()

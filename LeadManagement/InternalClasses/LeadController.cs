@@ -120,7 +120,7 @@ namespace Gabriels.CRM.LeadManagement
                                               new SqlParameter("@IdAccountGroup", IdAccountGroup ) ,
                                               new SqlParameter("@IdAccount", IdAccount ) ,
                                               new SqlParameter("@IdAgent", IdAgent) ,
-                                              //new SqlParameter("@IdTeam", IdTeam) ,
+                                              new SqlParameter("@IdTeam", IdTeam) ,
                                               new SqlParameter("@TimeUnit", TimeUnit),
  
                                               
@@ -278,14 +278,15 @@ namespace Gabriels.CRM.LeadManagement
 
            return result;
        }
-       public static List<ActivityType> GetAllActivityType(int IdAccountGroup, int IdAccount, string IdAgent = null)
+       public static List<ActivityType> GetAllActivityType(int IdAccountGroup, int IdAccount, string IdAgent = null, int? IdTeam = null)
        {
            List<ActivityType> result = new List<ActivityType>();
            SqlParameter[] parameters = new SqlParameter[]
                                            {
                                                 new SqlParameter("@IdAccountGroup", IdAccountGroup),
                                                 new SqlParameter( "@IdAccount", IdAccount),
-                                                new SqlParameter( "@IdAgent", IdAgent)
+                                                new SqlParameter( "@IdAgent", IdAgent),
+                                                new SqlParameter( "@IdTeam", IdTeam)
                                            };
            try
            {

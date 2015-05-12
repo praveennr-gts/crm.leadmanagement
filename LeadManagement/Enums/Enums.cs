@@ -193,7 +193,8 @@
         GetPredefinedTagValues,
         GetLeadFlag,
         GetWorkflowData,
-        ConvertToLost
+        ConvertToLost,
+        GetAllActivityType
     }
 
     

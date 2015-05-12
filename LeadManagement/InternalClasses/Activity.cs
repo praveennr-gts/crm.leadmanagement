@@ -38,13 +38,15 @@ namespace Gabriels.CRM.LeadManagement
     public class ActivityType
     {
         public bool AllowLogActivity { get; set; }
+        public bool EnableStats { get; set; }
         public string Description { get; set; }
         public int Type { get; set; }
         public ActivityType(DataRow Record)
         {
-            AllowLogActivity = Convert.ToString(Record["AllowLogActivity"])=="Y" ? true: false;
+            AllowLogActivity = Convert.ToString(Record["AllowLogActivity"])=="Y" ;
             Description = Convert.ToString(Record["Description"]);
             Type = Convert.ToInt32(Record["ActivityType"]);
+            EnableStats = (Record.Table.Columns.Contains("enableStats")) && (Convert.ToString(Record["enableStats"]) == "Y");
         }
     }
 

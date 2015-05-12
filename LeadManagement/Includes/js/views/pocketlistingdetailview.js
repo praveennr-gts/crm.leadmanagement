@@ -42,11 +42,11 @@
             if (form.validationEngine("validate")) {
                 var formData = form.serializeObject();
                 params = $.extend({}, formData, { "Photos": api.getViewCache("photos").length ? api.getViewCache("photos").join('^') : "" });
-                
+
                 if (params["Address"] == "" || params["AddrCity"] == "" || params["AddrCountry"] == "") {
 
                     $("#AddrDisplay").validationEngine('showPrompt', 'Incomplete property address. Please provide more details to the address field.', 'load');
-                    
+
                     return false;
                 }
                 params = { listinginfo: JSON.stringify(params) };
@@ -279,6 +279,7 @@
                 var mapOptions = {
                     center: new google.maps.LatLng(51.5073509, -0.12775829999998223),
                     zoom: 14,
+                    zoomControl: true,
                     scrollwheel: false,
                     streetViewControl: true,
                     disableDefaultUI: true
@@ -430,6 +431,10 @@
                     $("#Latitude").val(place.geometry.location.lat());
                     $("#Longitude").val(place.geometry.location.lng());
                     $('#_propertyCoordinates').val(newCoordinates);
+
+
+                    var form = $("#frmListing");
+                    form.validationEngine("validate");
                 });
 
                 // After Marker Has Been Dragged To Exact Location

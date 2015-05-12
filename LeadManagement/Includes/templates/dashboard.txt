@@ -33,14 +33,6 @@
 </div>
 {{/isMobile}}
 
-{{#gtsAdmin}}
-	<div class="container">
-		<div class="row">
-			<div class="col-md-12" id="widgets"></div>
-		</div>
-	</div>
-{{/gtsAdmin}}
-
 <div class="container">
    
 <div class="row">
@@ -53,38 +45,7 @@
                             <div>Lead Summary</div>
                         </a>
                     </li>
-                    {{#enableGTS}}
-                    {{^isMobile}}
-                    <li>
-                        <a href="#activitysummary" data-toggle="tab" class="tab activity" >
-                            <div>Activity History</div>
-                        </a>
-                    </li>
-                    {{/isMobile}}
-                    {{/enableGTS}}
                 </ul>
-                {{#gtsAdmin}}
-                <div class="title" style="padding: 5px;">
-                    <label>Team: </label>
-                    <select class="uniform" name="IdTeam">
-                        <option value="">All Teams</option>
-                        {{#teams}}
-                        <option value="{{Key}}">
-                            {{Value}}
-                        </option>
-                        {{/teams}}
-                    </select>
-                    <label>Agent:</label>
-                    <select class="uniform" name="IdAgent">
-                        <option value="">All Agents</option>
-                        {{#agents}}
-                        <option value="{{Key}}">
-                            {{Value}}
-                        </option>
-                        {{/agents}}
-                    </select>
-                </div>
-                {{/gtsAdmin}}
             </div>
             <div class="box-content padded">
                 <div class="tab-content">
@@ -112,47 +73,13 @@
                             </div>
                         </div>
                     </div>
-                    {{#enableGTS}}
-                    {{^isMobile}}
-                    <div class="tab-pane" id="activitysummary">
-                        <div class="row">
-                            <div class="col-md-12">
-                                <label>Agent Activity By </label>
-                                <div class="btn-group chart-mode clearfix" data-toggle="crm-buttons" style="width:80%;display:inline-block">
-                                    <div class="btn btn-default active" style="width:13%">
-                                        <input type="radio" name="activitymode"  value="100" checked="checked"> <div>TODAY</div>
-                                    </div>
-                                    <div class="btn btn-default" style="width:13%">
-                                        <input type="radio" name="activitymode"  value="0"> <div>YESTERDAY</div>
-                                    </div>
-                                    <div class="btn btn-default" style="width:13%">
-                                        <input type="radio" name="activitymode"  value="10"> <div>CURRENT WEEK</div>
-                                    </div>
-                                    <div class="btn btn-default" style="width:13%">
-                                        <input type="radio" name="activitymode"  value="1"> <div>LAST WEEK</div>
-                                    </div>
-									<div class="btn btn-default" style="width:15%">
-                                        <input type="radio" name="activitymode"  value="20"> <div>CURRENT MONTH</div>
-                                    </div>
-                                    <div class="btn btn-default" style="width:13%">
-                                        <input type="radio" name="activitymode"  value="2"> <div>LAST MONTH</div>
-                                    </div>
-                                </div>
-                                <button id="chartReset" class="btn btn-sm btn-red" style="float:right;">Reset</button>
-                                <div id="chartArea"></div>
-                            </div>
-                        </div>
-                    </div>
-                    {{/isMobile}}
-                    {{/enableGTS}}
+                    
                 </div>
             </div>
         </div>
 
     </div>
 </div>
-
-
 
 <div class="row">
     <div class="col-md-6">

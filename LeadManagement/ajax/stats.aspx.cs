@@ -58,6 +58,16 @@ namespace LeadManagement.Includes.ajax
                         break;
                     }
                 #endregion
+                #region GetAllActivityType
+                case PageAction.GetAllActivityType:
+                    List<ActivityType> actTypes = curLoginUser.GetAllActivityType(ActionParameters.GetIntOrNull("IdTeam"));
+                    List<KeyValuePair<string,int> > statsActivityTypes = 
+                    actTypes.Where(A => A.EnableStats).Select(
+                    A => new KeyValuePair<string, int>(A.Description, A.Type)).ToList();
+                    actionResult = new ProcessActionResult { Status = true, Data = new { activityType = statsActivityTypes.ToArray() } };
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+                    break;
+                #endregion
                 #region GetAgentActivitySummary
                 case PageAction.GetAgentActivitySummary:
                     {

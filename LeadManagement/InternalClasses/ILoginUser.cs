@@ -89,7 +89,7 @@ namespace Gabriels.CRM.LeadManagement
         List<KeyValuePair<string, int>> GetLeadStatus();
         List<KeyValuePair<string, int>> GetLeadType();
         List<KeyValuePair<string, int>> GetActivityType();
-        List<ActivityType> GetAllActivityType();
+        List<ActivityType> GetAllActivityType(int? IdTeam = null);
         List<KeyValuePair<string, int>> GetCustomerAllStatus();
         List<GTSCustomerLaunchStatus> GetCustomerStatusById(int IdLead);
         List<Listing> GetListingsByIds(string Ids);

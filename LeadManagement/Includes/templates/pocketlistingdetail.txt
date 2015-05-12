@@ -184,24 +184,12 @@
 				</div>	
 				
 				<div class="col-sm-6">
-				    <div class="form-group">
-				        <label for="_propertyAddress">Address</label>
-				        <input type="text" name="_propertyAddress" id="_propertyAddress" class="form-control validate[required]" data-prompt-position="topLeft" data-errormessage-value-missing="Address is required!"  tabindex="2"  />
-					    
-				        <!--input type="hidden" name="Address" id="Address" />
-				            
-				            <input type="hidden" name="AddrNeighborhood" id="AddrNeighborhood"/>
-				            <input type="hidden" name="AddrCity" id="AddrCity" />
-				            <input type="hidden" name="AddrState" id="AddrState"/>				        
-				            <input type="hidden" name="AddrCounty" id="AddrCounty" />
-				            <input type="hidden" name="AddrCountry" id="AddrCountry" />
-				            <input type="hidden" name="AddrZip" id="AddrZip"/-->
-
-				        <input type="hidden" name="AddrStateAbbr" id="AddrStateAbbr" />
-						<input type="hidden" name="AddrNeighborhoodPrimary" id="AddrNeighborhoodPrimary"/>
-				        <input type="hidden" name="Latitude" id="Latitude" />
-				        <input type="hidden" name="Longitude" id="Longitude" />
-				    </div>
+				    
+				    
+					<div class="form-group">
+				    <label for="Address">Address</label>
+				    <input type="text" name="Address" id="Address"  class="form-control validate[required]" data-prompt-position="topLeft" data-errormessage-value-missing="Address is required!" />
+				</div>
 				<div class="form-group">
 				    <label for="AddrNeighborhood">Neighborhood</label>
 				    <input type="text" name="AddrNeighborhood" id="AddrNeighborhood"  class="form-control" />
@@ -222,10 +210,28 @@
 				        <label for="AddrZip">Zip</label>
 				        <input type="text" name="AddrZip" id="AddrZip"  class="form-control" />
 				    </div>
-				<div class="form-group">
-				    <label for="AddrCountry">Country</label>
-				    <input type="text" name="AddrCountry" id="AddrCountry"  class="form-control" />
-				</div>
+				    <div class="form-group">
+				        <label for="AddrCountry">Country</label>
+				        <input type="text" name="AddrCountry" id="AddrCountry"  class="form-control" />
+				    </div>
+					<div class="form-group">
+				        <label for="_propertyAddress">Map Lookup Address</label>
+				        <input type="text" name="_propertyAddress" id="_propertyAddress" class="form-control validate[required]" data-prompt-position="topLeft" data-errormessage-value-missing="Map Address is required to define listing location on the map!"  tabindex="2"  />
+					    
+				      
+				            
+				        <!--input type="hidden" name="AddrNeighborhood" id="AddrNeighborhood"/>
+				            <input type="hidden" name="AddrCity" id="AddrCity" />
+				            <input type="hidden" name="AddrState" id="AddrState"/>				        
+				            <input type="hidden" name="AddrCounty" id="AddrCounty" />
+				            <input type="hidden" name="AddrCountry" id="AddrCountry" />
+				            <input type="hidden" name="AddrZip" id="AddrZip"/-->
+
+				        <input type="hidden" name="AddrStateAbbr" id="AddrStateAbbr" />
+				        <input type="hidden" name="AddrNeighborhoodPrimary" id="AddrNeighborhoodPrimary"/>
+				        <input type="hidden" name="Latitude" id="Latitude" />
+				        <input type="hidden" name="Longitude" id="Longitude" />
+				    </div>
 				    <div class="form-group">
 				        <label for="_propertyCoordinates">Once Address Entered Above, Drag & Drop Map Marker To Exact Location.</label>
 				        <input type="hidden" name="_propertyCoordinates" id="_propertyCoordinates" value="" />

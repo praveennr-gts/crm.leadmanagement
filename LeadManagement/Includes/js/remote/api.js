@@ -648,6 +648,10 @@ define(['config'], function (config) {
         var params = $.extend({}, { "count": count });
         apiRequest("/ajax/stats.aspx", "GetLeadMessage", params, callback);
     };
+    api.getAllActivityType = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/stats.aspx", "GetAllActivityType", params, callback); 
+    };
     api.getLeadStatusCount = function (formData, callback) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/stats.aspx", "GetLeadStatusCount", params, callback);
