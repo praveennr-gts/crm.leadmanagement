@@ -581,7 +581,6 @@
     <Content Include="Includes\templates\campaignmanager.txt" />
     <Content Include="Includes\templates\dashboard_434.txt" />
     <Content Include="Includes\templates\expiredlistingmanager.txt" />
-    <Content Include="Includes\templates\master_258.txt" />
     <Content Include="Includes\templates\misc\chartwidget.txt" />
     <Content Include="Includes\templates\misc\printshowings.txt" />
     <Content Include="Includes\templates\misc\serviceprovider.txt" />
