@@ -15,7 +15,7 @@
         'allowAgentAccessBrokerContacts':false,
         'enableLeadDocuments': false,
 		'enablePremiumBrochureProcessing':false,
-		'enableLeadListingAlert	':false,
+		'enableLeadListingAlert':false,
 		templates:{}
 };
     config = $.extend({ }, config, {{{options}}});

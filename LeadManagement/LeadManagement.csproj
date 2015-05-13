@@ -172,6 +172,8 @@
     <Content Include="Includes\images\throbber.gif" />
     <Content Include="Includes\images\xcellerate.png" />
     <Content Include="Includes\index.html" />
+    <Content Include="Includes\js\custom\addonmanager.js" />
+    <Content Include="Includes\js\custom\addons\434.js" />
     <Content Include="Includes\js\custom\extension.js" />
     <Content Include="Includes\js\custom\uimanager.js" />
     <Content Include="Includes\js\libs\application-min.js" />
@@ -579,7 +581,7 @@
     <Content Include="Includes\templates\campaigndetail.txt" />
     <Content Include="Includes\templates\contactdetail.txt" />
     <Content Include="Includes\templates\campaignmanager.txt" />
-    <Content Include="Includes\templates\dashboard_434.txt" />
+    <Content Include="Includes\templates\custom\dashboard\434.txt" />
     <Content Include="Includes\templates\expiredlistingmanager.txt" />
     <Content Include="Includes\templates\misc\chartwidget.txt" />
     <Content Include="Includes\templates\misc\printshowings.txt" />

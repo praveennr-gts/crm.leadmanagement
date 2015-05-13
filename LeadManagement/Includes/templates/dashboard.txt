@@ -39,7 +39,7 @@
     <div class="col-md-12">
         <div class="box">
             <div class="box-header">
-                <ul class="nav nav-tabs nav-tabs-left">
+                <ul class="nav nav-tabs nav-tabs-left" id="dashboardTabs">
                     <li class="active">
                         <a href="#leadsummary" data-toggle="tab" class="tab activity">
                             <div>Lead Summary</div>

@@ -33,28 +33,32 @@ namespace Gabriels.CRM.LeadManagement
             Dictionary<int, Dictionary<string, string>> tempCollection =
                 new Dictionary<int, Dictionary<string, string>>();
            
-            string[] templates = Directory.GetFiles(TemplatesPath, "*_*.txt");
-            Regex rg = new Regex(@"^([\w]+)_([\d]+)$", RegexOptions.IgnoreCase);
+           
+            string[] templates = Directory.GetDirectories(TemplatesPath);
             if (templates.Length > 0)
             {
-
                 foreach (string t in templates)
                 {
-                    string[] nameparts = t.Split('\\');
-                    string name = nameparts[nameparts.Length - 1];
-                    string template = name.Split('.')[0];
-                    string templatekey = template.Split('_')[0];
-                    Match m = rg.Match(template);
-                    if(!m.Success)
+                    string[] files = Directory.GetFiles(t);
+                    if(files.Length > 0)
                     {
-                        continue;
+                        foreach (string f in files)
+                        {
+                            string[] filenameparts = f.Split('\\');
+                            string filename = filenameparts[filenameparts.Length - 1];
+                            int idWebsite = Convert.ToInt32(filename.Split('.')[0]);
+                            string[] dirnameparts = t.Split('\\');
+                            string templatekey = dirnameparts[dirnameparts.Length - 1];
+
+                            string template = String.Format("/custom/{0}/{1}", templatekey, idWebsite);
+
+                            if (!tempCollection.ContainsKey(idWebsite))
+                            {
+                                tempCollection.Add(idWebsite, new Dictionary<string, string>());
+                            }
+                            tempCollection[idWebsite].Add(templatekey, template);
+                        } 
                     }
-                    int idWebsite = Convert.ToInt32(template.Split('_')[1]);
-                    if(!tempCollection.ContainsKey(idWebsite))
-                    {
-                        tempCollection.Add(idWebsite, new Dictionary<string, string>());
-                    }
-                    tempCollection[idWebsite].Add(templatekey, template);
                 }
             }
             return tempCollection;

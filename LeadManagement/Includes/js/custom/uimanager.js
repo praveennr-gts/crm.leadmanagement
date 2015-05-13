@@ -193,8 +193,7 @@
                 url = "/" + view + "/" + params.id;
             else if ("status" in params)
                 url = "/" + view + "#" + params.status;
-
-            console.log(newWindow);
+            
             window.open(url, (newWindow) ? "_blank" : "_self");
         }
     };
@@ -457,11 +456,8 @@
     };
 
     function getTemplateAjax(params) {
-        console.log(config);
-
         var options = $.extend({}, defaults, params);
         var t = config.templates[options.template] || options.template;
-        console.log(t);
         var template = mustache_templates[t];
 
         if (!template) {

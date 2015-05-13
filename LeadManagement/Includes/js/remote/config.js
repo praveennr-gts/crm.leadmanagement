@@ -13,7 +13,7 @@
         'enableLeadDocuments': false,
         'enablePremiumBrochureProcessing':false,
         'enableContactManager': true,
-        'enableLeadListingAlert':false
+        'enableLeadListingAlert': false
     };
     return config;
 });

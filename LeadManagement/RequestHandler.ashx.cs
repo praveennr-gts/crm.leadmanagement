@@ -59,7 +59,8 @@ namespace LeadManagement
                                 Email = curLoginUser.Email,
                                 TwitterUrl = curLoginUser.TwitterUrl,
                                 FacebookUrl = curLoginUser.FacebookUrl,
-                                LinkedInUrl = curLoginUser.LinkedInUrl 
+                                LinkedInUrl = curLoginUser.LinkedInUrl,
+                                IdWebsite = curLoginUser.Website.IdWebsite
                                 
                             };
                     
