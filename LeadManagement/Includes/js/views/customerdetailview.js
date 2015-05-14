@@ -102,7 +102,6 @@
             "click .extra-info": "navigageToContactDetail",
             "click #btn_addEvent": "addEvent",
             "click .edit-event": "editEvent",
-            "click #btn_edit_contact": "editContact",
             "click .toContactDetail" : "editChildContact",
             "click #btn_add_contact": "addContact",
             "click .js-edit-chart": "updateLaunchStatus",
@@ -432,6 +431,27 @@
             api.getLeadDetail(idLead, function (responsedata) {
                 if (responsedata.Status) {
                     var result = responsedata.Data.lead;
+                    result.DisplayFlag = [];
+                    if (result.Flag) {
+                        var arrFlags = result.Flag.split(",").filter(function (t) {
+                            return t != "";
+                        });
+
+                        var allFlags = api.getLeadFlag();
+                        $.each(arrFlags, function (ind, ele) {
+                            var found = allFlags.filter(function (f) {
+                                return f.Value == ele;
+                            });
+
+                            if (found.length > 0) {
+                                //var matches = found[0].Value.match(/\b(\w)/g);
+                                //var acronym = matches.join('');
+                                result.DisplayFlag.push({ Key: found[0].Key, Value: found[0].Value });
+                                console.log(result.DisplayFlag);
+                            }
+                        });
+
+                    }
                     api.getContact({ idcontact: result.IdContact }, function (response) {
                         if (response.Status) {
                             var data = response.Data.contact;

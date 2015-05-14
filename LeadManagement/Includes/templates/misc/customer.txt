@@ -2,7 +2,7 @@
 <div class="box">
     <div class="box-header">
         <span class="title">Customer Details</span>
-		<button class="btn btn-sm btn-blue" id="btn_edit_contact" data-id="{{IdContact}}" style="float: right;margin-top: 5px;margin-right: 8px;">Edit Contact</button>
+		
     </div>
     <div class="box-content">
         <div id="detailLead">
@@ -42,6 +42,13 @@
                     <tr>
                         <td class="blue"><div>Agent Assigned</div></td>
                         <td><div>{{#AgentName}}{{AgentName}}{{/AgentName}}{{^AgentName}}[unassigned]{{/AgentName}}</div></td>                      
+						<td class="blue"><div class="bold">Lead Flags</div></td>
+                        <td><div>
+                                {{#DisplayFlag}} 
+									<label class='label {{Key}}'>{{Value}}</label> 
+                                {{/DisplayFlag}}
+                            </div>
+						</td>
                     </tr>
                 </tbody>
             </table>
