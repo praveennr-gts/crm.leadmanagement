@@ -86,7 +86,7 @@
         },
 
         events: {
-            "click #toolBar #btn_edit": "processLead",
+            "click #toolBar #btn_edit": "editLeadContact",
             "click #toolBar #btn_info": "setCustomerInfo",
             "click #toolBar .activity": "processActivity",
             "click #toolBar #btn_managebilling": "manageBilling",
@@ -102,7 +102,8 @@
             "click .extra-info": "navigageToContactDetail",
             "click #btn_addEvent": "addEvent",
             "click .edit-event": "editEvent",
-            "click #btn_edit_contact, .toContactDetail": "editContact",
+            "click #btn_edit_contact": "editContact",
+            "click .toContactDetail" : "editChildContact",
             "click #btn_add_contact": "addContact",
             "click .js-edit-chart": "updateLaunchStatus",
             "click .js-update-status": "updateStatus",
@@ -316,7 +317,7 @@
 
         addContact: function (e) {
             var loadLeadData = this.loadLeadData;
-            contactManager.showAddContactEditor({ idParentContact: $(e.currentTarget).data("id") }, loadLeadData);
+            contactManager.showAddContactEditor({ idParentContact: $(e.currentTarget).data("id"), enableGTS:true }, loadLeadData);
         },
 
         editContact: function (e) {
@@ -689,32 +690,30 @@
 
             });
         },
+        addContact: function (e) {
+            var loadLeadData = $.proxy(this.loadLeadData, this);
+            contactManager.showAddContactEditor({ idParentContact: $(e.currentTarget).data("id"), enableGTS: config.enableGTS }, loadLeadData);
+        },
+        editChildContact: function (e) {
+            var loadLeadData = $.proxy(this.loadLeadData, this);
+            var callback = function () {
+                $("#extraInfo").hide();
+                loadLeadData();
+            };
+            contactManager.showEditContactEditor($(e.currentTarget).data("id"), callback);
 
-        processLead: function () {
-            var name = api.getViewCache("leadContext").Name;
-            var email = api.getViewCache("leadContext").Email;
-            var phone = api.getViewCache("leadContext").Phone;
-            var lastActive = api.getViewCache("leadContext").LastActive;
-            var leadStatus = getValueByKey(api.getLeadStatus(2), api.getViewCache("leadContext").LeadStatus);
-            var leadType = getValueByKey(api.getLeadType(), api.getViewCache("leadContext").LeadType);
+        },
 
-            loadLeadData = $.proxy(this.loadLeadData, this);
-
-            var modal = UIManager.loadModal(
-                    'modal-lead',
-                    { "title": "Edit Details", "customerstatus": api.getLeadStatus(2), "leadtype": api.getLeadType(), showAgents: null },
-                    { idagent: "", "Name": name, "Email": email, "Phone": phone, "Comments": "", "LastActive": lastActive, "LeadStatus": leadStatus, "LeadType": leadType },
-                    function (formData, modalComplete) {
-                        api.updateLead(api.getViewCache("idLead"), formData, function (result) {
-                            modalComplete(result);
-                            loadLeadData();
-                        });
-                    },
-                    true
-                );
-            modal.modal("show");
-
-
+        editLeadContact: function () {
+            
+            var loadLeadData = $.proxy(this.loadLeadData, this);
+            var callback = function () {
+                $("#extraInfo").hide();
+                loadLeadData();
+            };
+            var adminMode = (api.getUserType() == "Broker");
+            contactManager.showEditLeadEditor(api.getViewCache("leadContext").IdLead, adminMode, true, callback);
+           
         },
 
         addToContacts: function () {

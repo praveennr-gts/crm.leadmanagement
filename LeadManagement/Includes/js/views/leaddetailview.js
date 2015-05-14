@@ -96,7 +96,7 @@ define(["mustache", "uimanager", "api", "modals/filter-listings", "mobile", "con
                 "click #toolBar #btn_edit": "editLeadContact",
                 "click #toolBar .activity": "processActivity",
                 "click .navLink": "onNavLink",
-                "click #btn_addContact": "addToContacts",
+                //"click #btn_addContact": "addToContacts",
                 "click #btn_call": "makeCall",
                 "click #btn_delete": "deleteLead",
                 "click .listing-picker": "showListingPicker",
@@ -278,7 +278,7 @@ define(["mustache", "uimanager", "api", "modals/filter-listings", "mobile", "con
 
             addContact: function (e) {
                 var loadLeadData = $.proxy(this.loadLeadData, this);
-                contactManager.showAddContactEditor({ idParentContact: $(e.currentTarget).data("id") }, loadLeadData);
+                contactManager.showAddContactEditor({ idParentContact: $(e.currentTarget).data("id"), enableGTS: config.enableGTS }, loadLeadData);
             },
             editChildContact: function (e) {
                 var elem = $(e.currentTarget);
@@ -297,7 +297,7 @@ define(["mustache", "uimanager", "api", "modals/filter-listings", "mobile", "con
                     loadLeadData();
                 };
                 var adminMode = (api.getUserType() == "Broker");
-                contactManager.showEditLeadEditor(api.getViewCache("leadContext").IdLead, adminMode, callback);
+                contactManager.showEditLeadEditor(api.getViewCache("leadContext").IdLead, adminMode,config.enableGTS, callback);
             },
 
             convertToCustomer: function () {

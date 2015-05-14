@@ -83,7 +83,7 @@ namespace LeadManagement.Includes.ajax
                         break;
                     }
                 #endregion
-                #region GetLeadsGroupsContacts
+                #region GetWizardContext
                 case PageAction.GetWizardContext:
                     {
                         try

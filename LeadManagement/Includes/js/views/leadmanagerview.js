@@ -119,6 +119,7 @@ define(["mustache", "uimanager", "api", "modals/contact-manager", "mobile", "con
                     { "className": "center", "targets": [2, 5, 6] }
                 ],
                 "rowCallback": function (nRow, aData) {
+                   
                     var displayFlags = [];
                     var flag = "";
                     var flags = aData.Flag ? aData.Flag.split(",").filter(function (v) { return v !== '' }) : [];
@@ -138,7 +139,24 @@ define(["mustache", "uimanager", "api", "modals/contact-manager", "mobile", "con
                             flag += " <label class='tip label " + ele.Key + "' title='" + ele.Value + "'>" + ele.ShortValue + "</label> ";
                         });
                     }
-                    $('td:eq(0)', nRow).html('<a class="btn-lead-detail" data-id="' + aData.IdLead + '">' + (aData.Name ? aData.Name : "[no name]") + '</a>' + flag + (aData.IsRegistered ? ' <icon class="icon-star"></icon>' : ''));
+                    
+                    var displayPredefinedTags = [];
+                    var tag = "";
+                    if (aData.Tag) {
+                        var tags = aData.Tag.split(",").filter(function (t) {
+                            return t != "" && api.getPredefinedTagValues().indexOf(t) > -1;
+                        });
+                        $.each(tags, function (ind, t) {
+                            var m = t.match(/\b(\w)/g);
+                            var tagacronym = m.join('');
+                            displayPredefinedTags.push({ Value: t, ShortValue: tagacronym.toUpperCase() });
+                        });
+                        $.each(displayPredefinedTags, function (i, pt) {
+                            tag += " <label class='tip label label-default' title='" + pt.Value + "'>" + pt.ShortValue + "</label> ";
+                        });
+                    }
+                    
+                    $('td:eq(0)', nRow).html('<a class="btn-lead-detail" data-id="' + aData.IdLead + '">' + (aData.Name ? aData.Name : "[no name]") + '</a>' + flag + tag + (aData.IsRegistered ? ' <icon class="icon-star"></icon>' : ''));
 
                     $('td:eq(1)', nRow).html(displayPhoneFormatter(aData.Phone));
                     var actionContext = { row: [{ idlead: aData.IdLead, idagent: aData.IdAgent, isMobile: false}] };
@@ -1027,8 +1045,8 @@ define(["mustache", "uimanager", "api", "modals/contact-manager", "mobile", "con
 
                                 });
                             }, true);
-                        
-                            if (config.enableGTS) {
+
+                        if (config.enableGTS) {
                             modal.find("#gtsproducts").hide();
                             modal.on("change", "[name='activitytype']", function (e) {
                                 if ($(this).val() >= 100) {
@@ -1053,7 +1071,7 @@ define(["mustache", "uimanager", "api", "modals/contact-manager", "mobile", "con
                     setTimeout(function () { UIManager.navigateTo("LeadDetail", { id: response.Data.lead.IdLead }); }, 500);
                 }
             };
-            contactManager.showAddContactEditor({ "idParentContact": 0, "LeadMode": true, "adminMode": api.getUserType() == "Broker" }, callback);
+            contactManager.showAddContactEditor({ "idParentContact": 0, "LeadMode": true, "adminMode": api.getUserType() == "Broker" , "enableGTS":config.enableGTS}, callback);
         },
         editContact: function (e) {
             var nRow = $(e.currentTarget).closest("tr")[0];
@@ -1078,7 +1096,7 @@ define(["mustache", "uimanager", "api", "modals/contact-manager", "mobile", "con
                 $("#myLeads table").DataTable().row(nRow).data(aData).draw();
             };
             var adminMode = (api.getUserType() == "Broker");
-            contactManager.showEditLeadEditor(lead["IdLead"], adminMode, callback);
+            contactManager.showEditLeadEditor(lead["IdLead"], adminMode,config.enableGTS, callback);
         }
 
     });

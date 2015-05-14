@@ -36,7 +36,12 @@
                             </div>
 							{{#LeadMode}}
                             <div class="form-group">
-                                <label id="requiredStatus">Lead Status:</label>
+                                {{#enableGTS}}
+                                {{#LeadStatusName}}<label>Lead Status: </label><p><span class="label label-default" style="padding-left: 10px; padding-right:10px">{{LeadStatusName}}</span></p>{{/LeadStatusName}}
+                                <input type="hidden" name="LeadStatus" />
+                                {{/enableGTS}}
+								{{^enableGTS}}
+                                 <label id="requiredStatus">Lead Status:</label>
                                 <div class="btn-group clearfix" data-toggle="crm-buttons">
                                     {{#leadstatus}}
                                     <div class="btn btn-default" style="width:25%">
@@ -44,6 +49,7 @@
                                     </div>
                                     {{/leadstatus}}
                                 </div>
+                                {{/enableGTS}}
                             </div>
 							<div class="form-group">
                                 <label>Lead Type:</label>

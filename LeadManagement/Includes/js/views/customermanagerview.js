@@ -1,10 +1,46 @@
-﻿define(["uimanager", "api","config", "mobile", "backbone"], function (UIManager, api,config, mobile) {
+﻿define(["mustache", "uimanager", "api", "modals/contact-manager", , "config", "mobile", "backbone"], function (Mustache, UIManager, api, contactManager, config, mobile) {
 
     function loadRowData(nRow, aData) {
         //TODO: Refactor Into NavigateManager
-        $('td:eq(0)', nRow).html('<a class="btn-lead-detail" data-id="' + aData.IdLead + '">' + aData.Name + '</a>' + (aData.IsRegistered ? ' <icon class="icon-star"></icon>' : ''));
+        var displayFlags = [];
+        var flag = "";
+        var flags = aData.Flag ? aData.Flag.split(",").filter(function (v) { return v !== '' }) : [];
+        if (flags.length) {
+            var allFlags = api.getLeadFlag(); //if we will need to use achronyms someplace else we should move the logic of building achronyms to api.getLeadFlag call...
+            $.each(flags, function (ind, ele) {
+                var found = allFlags.filter(function (f) {
+                    return f.Value == ele;
+                });
+                if (found.length > 0) {
+                    var matches = found[0].Value.match(/\b(\w)/g);
+                    var acronym = matches.join('');
+                    displayFlags.push({ Key: found[0].Key, ShortValue: acronym.toUpperCase(), Value: found[0].Value });
+                }
+            });
+            $.each(displayFlags, function (ind, ele) {
+                flag += " <label class='tip label " + ele.Key + "' title='" + ele.Value + "'>" + ele.ShortValue + "</label> ";
+            });
+        }
+        var displayPredefinedTags = [];
+        var tag = "";
+        if (aData.Tag) {
+            var tags = aData.Tag.split(",").filter(function (t) {
+                return t != "" && api.getPredefinedTagValues().indexOf(t) > -1;
+            });
+            $.each(tags, function (ind, t) {
+                var m = t.match(/\b(\w)/g);
+                var tagacronym = m.join('');
+                displayPredefinedTags.push({ Value: t, ShortValue: tagacronym.toUpperCase() });
+            });
+            $.each(displayPredefinedTags, function (i, pt) {
+                tag += " <label class='tip label label-default' title='" + pt.Value + "'>" + pt.ShortValue + "</label> ";
+            });
+        }
+        $('td:eq(0)', nRow).html('<a class="btn-lead-detail" data-id="' + aData.IdLead + '">' + aData.Name + flag + tag + '</a>' + (aData.IsRegistered ? ' <icon class="icon-star"></icon>' : ''));
         $('td:eq(1)', nRow).html(displayPhoneFormatter(aData.Phone));
-
+        
+        
+        
         var actionContext = { row: [{ idlead: aData.IdLead, idagent: aData.IdAgent, isMobile: false}] };
         var actionhtml = UIManager.getTemplate({ path: "misc/", template: "action", data: actionContext });
         $('td:eq(5)', nRow).html(actionhtml);
@@ -12,7 +48,7 @@
 
     return Backbone.View.extend({
         el: "#mainContentView",
-
+         
         initialize: function (options) {
             this.render(options);
         },
@@ -31,10 +67,11 @@
         },
 
         events: {
-            "click #toolBar #btnAdd": "processLead",
+            
             "click #myLeads .activity": "processActivity",
             "click .btn-lead-detail": "navigateToDetail",
-            "click .btn-call-mobile": "makeCall"
+            "click .btn-call-mobile": "makeCall",
+            "click #myLeads .edit": "editContact"
         },
 
         renderBrowser: function (options) {
@@ -54,7 +91,10 @@
                 "dom": "<\"table-header\"l>t<\"table-footer\"ip>",
                 "ajax": function (data, callback) {
                     api.getLeads({ mode: 2 }, function (result) {
-                        callback({ "data": result.Data.leads });
+                        var leads = $.each(result.Data.leads, function (ind, ele) {
+                            ele.LeadType = paddingWithZeros(ele.LeadType);
+                        });
+                        callback({ "data": leads });
                     });
                 },
                 "columns": [
@@ -64,6 +104,9 @@
                     { "data": "LastActive", "width": "103px" },
                     { "data": "AgentName" },
                     { "data": null },
+                    { "data": "Tag"},
+                    { "data": "LeadType"},
+                    { "data": "Flag" }
                 ],
                 "columnDefs": [
                     { "orderable": false, "targets": [1, 5] },
@@ -78,6 +121,10 @@
                     $("#lbl_count").html(display.length);
                 }
             });
+            oTable.column(6).visible(false);//tag
+            oTable.column(7).visible(false);//lead type
+            oTable.column(8).visible(false);//flag
+            
             $(".dataTables_length select").uniform();
 
             $("#myLeads .table-header").addClass("clearfix");
@@ -86,7 +133,10 @@
             $("#leadStatus").append(this.loadSelect()).find(".title").hide();
             $("#myLeads .dataTables_length").before('<div id="agents" class="clearfix"><label>Agent:</label></div>');
             this.loadAgentSelect();
-
+            
+            $("#myLeads .table-header").append('<div id="Advanced"><button class="btn btn-sm btn-blue">Advanced</button></div><div id="Reset"><button class="btn btn-sm btn-blue">Reset</button></div>');
+            this.loadAdvancedSearch();
+            
             var status = window.location.hash.substr(1);
             if (status) {
                 $("#leadStatus").find(".title").text(status).show();
@@ -128,6 +178,63 @@
                 oTable.column(4).search(this.value).draw();
             });
 
+
+
+            var showAdvanced = false;
+            $("#Advanced").on("click", function () {
+
+                if (!showAdvanced) {
+                    $("#advancedSearch").show();
+                    $(this).children(".btn").text("Hide");
+                    showAdvanced = true;
+                } else {
+                    $("#advancedSearch").hide();
+                    $(this).children(".btn").text("Advanced");
+                    showAdvanced = false;
+                }
+            });
+
+          
+            $("#contactTags").on('change', function () {
+                var tagVal = $(this).select2("data").text;
+
+                if (typeof tagVal !== "undefined") {
+                    oTable.column(6).search((tagVal) ? "," + tagVal + "," : "").draw();
+                }
+            });
+
+            $("#leadType").on('change', 'select', function () {
+                var typeVal = $(this).find("option:selected").val();
+                if (typeVal !== "") oTable.column(7).search(paddingWithZeros(typeVal)).draw(); //assume column 5 holds the data of lead type
+                else oTable.column(7).search("").draw();
+
+            });
+            
+            $("#leadFlag").on('change', 'select', function () {
+                var typeVal = $(this).find("option:selected").val();
+                if (typeVal !== "") oTable.column(8).search(typeVal).draw();
+                else oTable.column(8).search("").draw();
+            });
+
+            $("#Reset").on('click', function () {
+                if ($("#tableFilter").find("input").val() !== "") $("#tableFilter").find("input").val("");
+                if ($("#leadStatus").find(".title").text() !== "") {
+                    $("#leadStatus").find(".title").text("").hide();
+                    $("#leadStatus").find(".icon-magic").show();
+                    $("#leadStatus").find(".icon-check").removeClass("icon-check").addClass("icon-check-empty");
+                    $("#leadStatus").find("li").each(function (ind, ele) {
+                        if ($(this).text() == "All") $(this).find("i").removeClass("icon-check-empty").addClass("icon-check");
+                    });
+                    history.pushState('', document.title, window.location.pathname);
+                }
+                if ($("#agents").find("input").select2("val") !== 0) $("#agents").find("input").select2("val", 0);
+                if ($("#contactTags").val() !== 0) $("#contactTags").val(0);
+                if ($("#leadType").find("select").val() !== "") {
+                    $("#leadType").find("select").val("");
+                    $.uniform.update();
+                }
+                oTable.columns().search("").draw();
+            });
             var onResize = function () { UIManager.resizeTables(oTable, [3, 4, 5]); };
             $(window).bind("resize", onResize);
 
@@ -210,47 +317,48 @@
                 }
             });
 
+
+
+            
+
+
+
         },
+        
+        loadAdvancedSearch: function () {
+            $("#Reset").after(Mustache.render($("#tpl_advanced").html(), { "leadtype": api.getLeadType(), "leadflag": api.getLeadFlag() }));
+            $("#myLeads .table-header").find(".uniform").uniform();
 
-        /*leadsToCSV: function () {
-        var modal = UIManager.loadModal('modal-csv-format',
-        { "title": "Download Format" },
-        { "IdFormat": 1 },
-        function (formData, modalComplete) {
-        var format = formData["IdFormat"];
-        api.getUtilityServiceContext({}, function (data) {
-        $("<iframe/>").attr({
-        src: data.ServiceUrl + '/toCSV?format=' + format + '&type=customer&token=' + data.Token,
-        style: "visibility:hidden;display:none"
-        }).appendTo('body');
-        modal.modal("hide");
-        });
-        }, true);
+            api.getTags(function (data) {
+                $("#contactTags").select2({ data: data });
+            });
+        },
+        editContact: function (e) {
+            var nRow = $(e.currentTarget).closest("tr")[0];
+            var lead = $("#myLeads table").DataTable().row(nRow).data();
+            var callback = function (formData, response) {
+                var aData = response.Data.lead;
+                var newTagList = formData.Tag.split(",");
+                var ind = api.getViewCache("tags").length;
+                $.each(newTagList, function (i, e) {
+                    if ($.inArray(e, api.getViewCache("tags")) == -1) {
+                        api.getViewCache("tags").push({ id: ind, text: e.toUpperCase() });
+                        ind++;
+                    }
+                });
 
-        if (!modal.loaded) {
-        modal.on("change", ".uniform", function () {
-        if ($(this).val() == 10) {//mailing
-        modal.find(".standard").find(".label").removeClass('label-green').addClass('label-default').find("i").removeClass("icon-check").addClass("icon-check-empty");
-        modal.find(".mailing").find(".label").removeClass('label-default').addClass('label-green').find("i").removeClass("icon-check-empty").addClass("icon-check");
-        } else {
-        modal.find(".mailing").find(".label").removeClass('label-green').addClass('label-default').find("i").removeClass("icon-check").addClass("icon-check-empty");
-        modal.find(".standard").find(".label").removeClass('label-default').addClass('label-green').find("i").removeClass("icon-check-empty").addClass("icon-check");
-        }
+                api.getTags(function (data) {
+                    console.log(data);
+                    $("#contactTags").select2({ data: data });
+                });
 
-        });
-        modal.on("click", ".format-option", function (e) {
-        if (this.className.indexOf("mailing") > -1) {
-        modal.find(".uniform").val("10").change();
-        } else {
-        modal.find(".uniform").val("1").change();
-        }
-        $.uniform.update();
-        });
-
-        }
-        modal.modal("show");
-
-        },*/
+                aData["LeadType"] = paddingWithZeros(aData["LeadType"]);
+                $("#myLeads table").DataTable().row(nRow).data(aData).draw();
+            };
+            var adminMode = (api.getUserType() == "Broker");
+            contactManager.showEditLeadEditor(lead["IdLead"], adminMode, true, callback);
+        },
+       
         
         loadSelect: function () {
             var r = '<div class="btn-group"><button class="btn btn-default dropdown-toggle" data-toggle="dropdown"><span class="title">All</span><i class="icon-magic"></i>  <span class="caret"></span></button><ul class="dropdown-menu">';
@@ -372,30 +480,7 @@
                 });
             }
 
-        },
-
-        processLead: function () {
-            var myTable = $("#myLeads table").dataTable();
-            api.getBrokerAgents(function (data) {
-                var modal = UIManager.loadModal(
-                    'modal-lead',
-                    { "title": "Add Customer", "leadstatus": api.getLeadStatus(2), "leadtype": api.getLeadType(), showAgents: { agents: data} },
-                    { idagent: "", "Name": "", "Email": "", "Phone": "", "Comments": "", "LastActive": getTodayDate(), "LeadStatus": api.getLeadStatus(2)[0].Value, "LeadType": api.getLeadType()[0].Value },
-                    function (formData, modalComplete) {
-                        api.createLead(formData, function (result) {
-                            modalComplete(result);
-                            var aData = result.Data;
-                            myTable.fnAddData(aData);
-                            $(".box-header .box-toolbar .label-green").html(parseInt($(".box-header .box-toolbar .label-green").html()) + 1);
-                        });
-                    });
-
-                modal.modal("show");
-
-            });
-
         }
-
 
 
     });

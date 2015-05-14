@@ -38,13 +38,7 @@
     <div class="row">
         <div id="toolBar" class="col-md-8 action-nav-normal action-nav-line">
             <div class="row action-nav-row">
-                <div class="col-sm-3 action-nav-button">
-                    <a href="javascript:void(0);" id="btnAdd">                      
-                        <span>Add Customer</span>
-                    </a>
-                    <span class="triangle-button orange"><i class="icon-plus"></i></span>
-                </div>
-                <!--div class="col-sm-3 action-nav-button">
+               <!--div class="col-sm-3 action-nav-button">
                     <a href="javascript:void(0);" id="btnToCSV">                      
                         <span>Download</span>
                     </a>
@@ -107,6 +101,35 @@
     </div>
 </div>
 
+
+{{=<% %>=}}
+<script type="text/mustache-template" id="tpl_advanced">
+    <div id="advancedSearch" class="clearfix">
+        <div>
+            <label>Contact Tag: </label>
+            <input id="contactTags"/>
+        </div>
+        <div id="leadType">
+            <label>Lead Type: </label>
+            <select class="uniform">
+                <option value="">All</option>
+                {{#leadtype}}
+                <option value="{{Value}}">{{Key}}</option>
+                {{/leadtype}}
+            </select>
+        </div>
+		<div id="leadFlag">
+            <label>Lead Flag: </label>
+            <select class="uniform">
+                <option value="">All</option>
+                {{#leadflag}}
+					<option value="{{Value}}">{{Value}}</option>
+                {{/leadflag}}
+            </select>
+        </div>
+    </div>
+</script>
+<%={{ }}=%>
 
 
 

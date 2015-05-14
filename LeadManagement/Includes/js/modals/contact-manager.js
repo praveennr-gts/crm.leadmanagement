@@ -52,7 +52,7 @@
     }
     };*/
 
-    contactManager.showEditLeadEditor = function (idLead, adminMode, callback) {
+    contactManager.showEditLeadEditor = function (idLead, adminMode, enableGTS,   callback) {
         loadExtraInfoTemplates();
         api.getLeadDetail(idLead, function (response) {
             if (response.Status) {
@@ -91,9 +91,11 @@
                     "LeadMode": true,
                     "LeadType": lead.LeadType,
                     "LeadStatus": lead.LeadStatus,
+                    "LeadStatusName":lead.LeadStatusName,
                     "Flag": lead.Flag,
                     "showAgents": null,
-                    "showLeadFlag": { "leadflag": api.getLeadFlag(), "adminMode": adminMode }
+                    "showLeadFlag": { "leadflag": api.getLeadFlag(), "adminMode": adminMode },
+                    "enableGTS":enableGTS
                 });
                 modalLoad(modalOptions, modalCallback, extraInfo);
             }
@@ -172,6 +174,7 @@
             "showAgents": null,
             "PredefinedTagValues": api.getPredefinedTagValues(),
             "showLeadFlag": null,
+            "enableGTS":false,
             "Flag": ""
         }, modalOptions);
 
@@ -181,7 +184,9 @@
             var modal = UIManager.loadModal('modal-contact',
                 { "contactgroup": data,
                     "ChildContact": modalOptions.ChildContact,
-                    "leadstatus": api.getLeadStatus(),
+                    "leadstatus":  api.getLeadStatus(),
+                    "enableGTS":modalOptions.enableGTS,
+                    "LeadStatusName": modalOptions.LeadStatusName,
                     "leadtype": api.getLeadType(),
                     "LeadMode": modalOptions.LeadMode,
                     "showAgents": modalOptions.showAgents,

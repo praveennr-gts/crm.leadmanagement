@@ -467,8 +467,24 @@
                 checked = " checked";
             }
 
+            var displayPredefinedTags = [];
+            var tag = "";
+            if (aData.Tag) {
+                var tags = aData.Tag.split(",").filter(function (t) {
+                    return t != "" && api.getPredefinedTagValues().indexOf(t) > -1;
+                });
+                $.each(tags, function (ind, t) {
+                    var m = t.match(/\b(\w)/g);
+                    var tagacronym = m.join('');
+                    displayPredefinedTags.push({ Value: t, ShortValue: tagacronym.toUpperCase() });
+                });
+                $.each(displayPredefinedTags, function (i, pt) {
+                    tag += " <label class='tip label label-default' title='" + pt.Value + "'>" + pt.ShortValue + "</label> ";
+                });
+            }
+            
             $('td:eq(0)', nRow).html('<input type="checkbox"' + checked + ' class="icheck" id="' + aData.IdContact + '"/>');
-            $('td:eq(1)', nRow).html('<a href="javascript:void(0);" data-id="' + aData.IdContact + '" class="btn-contact-detail">' + (aData.Name ? aData.Name : "[no name]") + '</a>');
+            $('td:eq(1)', nRow).html('<a href="javascript:void(0);" data-id="' + aData.IdContact + '" class="btn-contact-detail">' + (aData.Name ? aData.Name : "[no name]") + '</a>' + tag);
 
             if (aData.ContactGroupName == "Agent Private Group") {
                 aData.ContactGroupName = (api.getUserType() == "Broker") ? aData.ContactGroupName : aData.ContactGroupName.replace("Agent", api.getUserName() + "'s");
@@ -564,7 +580,7 @@
             var callback = function () {
                 $("#myContacts table").DataTable().ajax.reload();
             };
-            contactManager.showAddContactEditor({ idParentContact: 0 }, callback);
+            contactManager.showAddContactEditor({ idParentContact: 0, enableGTS:config.enableGTS }, callback);
         },
 
         editContact: function (e) {
@@ -584,7 +600,7 @@
                 $("#myContacts table").DataTable().row(nRow).data(aData).draw();
             };
 
-            contactManager.showEditContactEditor($(e.currentTarget).data("id"), callback);
+            contactManager.showEditLeadEditor($(e.currentTarget).data("id"), callback);
 
         },
 
