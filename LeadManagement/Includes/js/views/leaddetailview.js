@@ -838,7 +838,7 @@ define(["mustache", "uimanager", "api", "modals/filter-listings", "mobile", "con
                             context = $.extend(context, { childContacts: api.getViewCache("leadContext").ChildContacts, showChildContacts: config.enableGTS });
                         }
                         if (config.enableGTS) {
-                            context = $.extend(context, { products: ["Xcelerate", "Affinity", "Xcelerate & Affinity"], showProducts: config.enableGTS });
+                            context = $.extend(context, { products: ["Xcelerate", "Affinity"], showProducts: config.enableGTS });
                         }
                         break;
                 }

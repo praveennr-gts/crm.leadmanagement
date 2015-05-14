@@ -8,9 +8,9 @@ define(["config", "api", "uimanager"], function (config, api, UIManager) {
             if (response.Status) {
                 var teams = response.Data.teams;
                 var eleTeams = $("#teams");
-                eleTeams.append("<label>Team: </label>");
-                var select = $("<select/>").prop("name", "IdTeam");
-                //initially hide them...
+                eleTeams.append("<label style='margin-right:10px'>Team: </label>");
+                var select = $("<select/>").prop("name", "IdTeam").addClass("uniform");
+
                 $.each(teams, function (ind, ele) {
                     select.append("<option value='" + ele.IdTeam + "'>" + ele.Name + "</option>");
                 });
@@ -47,9 +47,7 @@ define(["config", "api", "uimanager"], function (config, api, UIManager) {
         $("#activitysummary [data-toggle=crm-buttons]").data("action", getActivityChart);
     };
 
-    dashboardview.loadTab = function (tab) {
-        console.log("in custom loadTab");
-
+    dashboardview.loadTab = function (tab) {      
         if (tab == "#activitysummary") {
             $("#teams").show();
             getActivityChart();
@@ -93,7 +91,7 @@ define(["config", "api", "uimanager"], function (config, api, UIManager) {
         };
 
         var agentObj = splitByName(data);
-        //console.log(agentObj);
+
         for (var name in agentObj) {
             var agent = [];
             for (var i = 0; i < activityArr.length; i++) {
@@ -135,17 +133,13 @@ define(["config", "api", "uimanager"], function (config, api, UIManager) {
                         if (resp.Status) {
                             var activities = resp.Data.activityType.map(function (ele) {
                                 return ele.Key;
-                            });
-                            console.log(activities);
+                            });                            
                             var actvityArr = $.extend(true, [], activities);
                             actvityArr.unshift('Agents');
                             actvityArr.push({ role: 'style' });
 
                             var agentArr = formatActivityData(result, activities);
                             agentArr.unshift(actvityArr);
-
-                            //agentArr.unshift(['Agents', 'Email Sent', 'Called - Conversation', 'Called - Conversation with Decision Maker', 'Called - Left Message', 'Note Added', 'Presentation Scheduled', 'Presentation Delivered', 'Call - Presentation Follow Up', 'Email - Presentation Follow Up', 'Proposal Delivered', 'Documentation Delivered', { role: 'style'}]);
-                            console.log(agentArr);
 
                             var data = google.visualization.arrayToDataTable(agentArr);
                             var options = {

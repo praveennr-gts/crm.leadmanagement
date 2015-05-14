@@ -1400,7 +1400,8 @@ namespace Gabriels.CRM.LeadManagement
                                                                     : Parameters.GetString("comments"),
                                                                 Parameters.Exists("idcontact")
                                                                     ? Parameters.GetInt("IdContact")
-                                                                    : -1);
+                                                                    : -1,                                                               
+                                                                    Parameters.GetString("idrecord"));
 
                         message = (!status) ? "Error Adding Lead Activity" : "";
                         return new ProcessActionResult() { Status = status, Message = message, Data = new { lead = GetLead(Parameters.GetInt("idlead")) } };

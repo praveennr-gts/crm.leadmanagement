@@ -1011,7 +1011,7 @@ define(["mustache", "uimanager", "api", "modals/contact-manager", "mobile", "con
 
                         context = $.extend(context, { childContacts: data, showChildContacts: showChildContacts });
                         if (config.enableGTS) {
-                            context = $.extend(context, { products: ["Xcelerate", "Affinity", "Xcelerate & Affinity"], showProducts: config.enableGTS });
+                            context = $.extend(context, { products: ["Xcelerate", "Affinity"], showProducts: config.enableGTS });
                         }
                         modal = UIManager.loadModal(
                             'modal-activity',
