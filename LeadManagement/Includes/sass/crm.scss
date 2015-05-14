@@ -873,6 +873,7 @@ $backgroundcolor: #002c61;
     table .btn-blue, 
     table .btn-red,
     table .btn-green { @include btn-padding(4px, 7px); } 
+    table .btn-blue,
     table .btn-red,
     table .btn-green { margin-left: 5px; } 
 }
@@ -2076,13 +2077,6 @@ $brochure-width: 1200px;
     background-color: #fafafa;
     margin-left: -5px;
     border-top: 1px solid #eeeeee;
-    //hide icons based on the selected document type
-    &[hidden-icons="1"]{
-        .document-options {
-            li:first-child, 
-            li:last-child { display:none; }
-        }
-    }
 }
 
     .document-options {
@@ -2118,15 +2112,11 @@ $brochure-width: 1200px;
         }
 
     .document-suboptions {
-        display: none;
         padding: 10px 0 0 10px;
         color: #666;
         width:110px;
         float:left;
         @include border-radius(0 2px 2px 0);
-        &[active="true"]{
-            display:block;
-        }
     }
 
         .document-suboption { 

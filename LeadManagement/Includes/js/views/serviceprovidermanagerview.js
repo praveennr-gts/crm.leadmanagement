@@ -101,9 +101,9 @@
                 //$('td:eq(1)', nRow).html(aData.Category);
                 $('td:eq(1)', nRow).html(aData.Company);
                 $('td:eq(4)', nRow).html(displayPhoneFormatter(aData.Phone));
-                var actionhtml = "<button class='tip btn btn-blue edit' title='Edit' data-id='" + aData.IdServiceProvider + "'><i class='icon-edit'></i></button>" +
+                var actionhtml = "<button class='tip btn btn-green edit' title='Edit' data-id='" + aData.IdServiceProvider + "'><i class='icon-edit'></i></button>" +
                                  "<button class='tip btn btn-red add-review' title='Add Review' data-id='" + aData.IdServiceProvider + "'><i class='icon-star'></i></button>" + 
-                                 "<button class='tip btn btn-green btn-contact-detail' title='Details' data-id='" + aData.IdServiceProvider + "'><i class='icon-info-sign'></i></button>";
+                                 "<button class='tip btn btn-blue btn-contact-detail' title='Details' data-id='" + aData.IdServiceProvider + "'><i class='icon-book'></i></button>";
                 $('td:eq(5)', nRow).html(this.generateStarRating(aData));
                 $('td:eq(6)', nRow).html(actionhtml);
                 $(nRow).find(".tip").tooltip("destroy").tooltip();

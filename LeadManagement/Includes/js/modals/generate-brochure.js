@@ -246,13 +246,15 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
     };
 
     generateBrochure.generateLayoutOptions = function () {
-        //TODO performance 0.99 ms to execute
         var me = this;
         var layouts = me.template.layouts;
 
         //TODO:rdumitrescu make this available for all document types;
-        if (me.template.documenttype == "flyer") {
-            $($(".js-document-suboptions")[0]).empty();
+        if (me.template.documenttype == "flyer" || me.template.documenttype == "newsletter") {
+            var suboptions = $(".js-document-suboptions");
+
+            //make sure container is empty before adding new options
+            suboptions.empty();
 
             var html = '', i, j;
 
@@ -260,9 +262,13 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
                 html += '<ul class="document-suboption js-document-suboption"';
                 html += (i == 0) ? ' active="true">' : '>';
                 html += '<li class="title">Layouts:</li>';
-                    for (j = 0; j < layouts[i].layouts.length; j++) {
-                        var active = (j == 0) ? 'active="true"' : '';
-                        html += '<li><a class="js-activate-suboption" layout="' + j + '" element="' + layouts[i].name + '"' + active + '>' + layouts[i].layouts[j].name + '</a></li>';
+                    if (layouts[i].layouts != ''){
+                        for (j = 0; j < layouts[i].layouts.length; j++) {
+                            var active = (j == 0) ? 'active="true"' : '';
+                            html += '<li><a class="js-activate-suboption" layout="' + j + '" element="' + layouts[i].name + '"' + active + '>' + layouts[i].layouts[j].name + '</a></li>';
+                        };
+                    } else {
+                        html += '<li style="text-transform:lowercase">not available</li>';
                     };
                 html += (layouts[i].name == "agent" && generateBrochure.AgentDataCustom != '') ? 
                 '<li class="title">Content:</li>' + 
@@ -271,8 +277,7 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
                 html += '</ul>';
             };
 
-            $($(".js-document-suboptions")[0]).append(html);
-            console.log(generateBrochure.AgentDataCustom[0]);
+            suboptions.append(html);
         };
 
         //TODO:rdumitrescu remove when this will be available for all types of documents 
@@ -303,17 +308,6 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
             generateBrochure.navigationCreated = true;
         };
 
-        //display options for selected document type
-        me.modifyTarget($(".js-document-suboptions"), "active", generateBrochure.StepOne.selectedDocumentType);
-
-        var suboptionsActive = $(".js-document-suboptions[active='true']");
-        //hide unavailable options
-        if (generateBrochure.StepOne.selectedDocumentType) {
-            $(".js-hide-options").attr('hidden-icons', generateBrochure.StepOne.selectedDocumentType);
-            suboption.removeAttr('active');
-            me.modifyTarget(suboptionsActive.find($(".js-document-suboption:first-child")), "active", 0);
-        };
-
         //activate first visible options
         var el = $(".js-document-option:visible");
         me.modifySource($(el[0]), el, "active");
@@ -321,7 +315,7 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
         //bind to events
         el.on('click', function () {
             me.modifySource($(this), el, "active");
-            me.modifyTarget(suboptionsActive.find($(".js-document-suboption")), "active", el.index($(this)));
+            me.modifyTarget($(".js-document-suboption"), "active", el.index($(this)));
         });
 
         //change layout of each configurable option
@@ -362,7 +356,8 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
 
         $(".js-agent-change").on('click', function(){
             var data = ($(this).attr("layout") == "listing-agent") ? me.AgentDataCustom[0] : me.AgentData;
-            me.addAgentData(data);
+            //if the data needs to be handled in a different way call the addData method from the current template file
+            me.template.addData != undefined ? me.template.addData(me, me.AgentDataCustom[0]) : me.addAgentData(data);
             me.modifySource($(this), $(".js-agent-change"), "active");
             $(".js-edit-text[data-type='agent']").append(me.editTextButton).on('click', function (event) {
                 me.textEditor(event);
@@ -420,11 +415,13 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
 
         //add data to the template 
         if (!me.StepTwo.visited) {
-            if (me.template.documenttype == "flyer") {
+            if (me.template.documenttype == "flyer" || me.template.documenttype == "newsletter") {
                 //load html structure
-                $(".js-html-template").append(me.template.html);
+                $(".js-html-template").empty().append(me.template.html);
             }
-            this.addData();
+
+            //if the data needs to be handled in a different way call the addData method from the current template file
+            me.template.addData != undefined ? me.template.addData(me) : this.addData();
             me.StepTwo.visited = true;
         };
 
@@ -815,15 +812,17 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
             }
         } else {
             //newsletter 
-            var bigImage = $(".js-big-image:visible");
+            /*var bigImage = $(".js-big-image:visible");
             switch (layout) {
                 case "0":
                     bigImage.attr("height", 400);
+                    bigImage.find('img').attr("max-height", 400);
                     break;
                 case "1":
                     bigImage.attr("height", 300);
+                    bigImage.find('img').attr("height", 300);
                     break;
-            }
+            }*/
         }
     };
 

@@ -34,6 +34,9 @@
             {{/ActivityType}}
             
         </ul>
+        <button class="tip btn btn-blue btn-contact-detail btn-lead-detail" title="Details" data-id="{{idlead}}">
+            <i class="icon-book"></i>
+        </button>
     </div>
 	{{/isMobile}}
 {{/row}}

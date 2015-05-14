@@ -487,7 +487,8 @@
             } else {
                 $('td:eq(2)', nRow).html(aData.ContactGroupName);
                 $('td:eq(4)', nRow).html(displayPhoneFormatter(aData.Phone));
-                actionhtml = "<button class='tip btn btn-blue edit' title='Edit' data-id='" + aData.IdContact + "'><i class='icon-edit'></i></button>";
+                actionhtml = "<button class='tip btn btn-green edit' title='Edit' data-id='" + aData.IdContact + "'><i class='icon-edit'></i></button>" +
+                             "<button class='tip btn btn-blue btn-contact-detail' title='Details' data-id='" + aData.IdContact + "'><i class='icon-book'></i></button>";
                 $('td:eq(5)', nRow).html(actionhtml);
             }
             $(nRow).find(".tip").tooltip("destroy").tooltip();

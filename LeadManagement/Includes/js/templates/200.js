@@ -1,5 +1,5 @@
 var template = {
-   "documenttype":"flyer",
+   "documenttype":"newsletter",
    "templayouts": { 
       "agent": 0,
       "text": 0 
@@ -10,37 +10,26 @@ var template = {
          "layouts":[
             {
                "id":0,
-               "name":"logo right"
+               "name":"logo left"
             },
             {
                "id":1,
-               "name":"logo left"
+               "name":"logo right"
             }
          ]
       },{
          "name":"image",
-         "layouts":[
-            {
-               "id":0,
-               "name":"4 images"
-            },
-            {
-               "id":1,
-               "name":"3 images"
-            }
-         ]
+         "layouts":''
       },{
          "name":"text",
          "layouts":[
             {
                "id":0,
-               "name":"wide",
-               "wordsnumber":120
+               "name":"right"
             },
             {
                "id":1,
-               "name":"narrow",
-               "wordsnumber":75
+               "name":"left"
             }
          ]
       },{
@@ -48,13 +37,11 @@ var template = {
          "layouts":[
             {
                "id":0,
-               "name":"default",
-               "wordsnumber":70
+               "name":"default"
             },
             {
                "id":1,
-               "name":"custom",
-               "wordsnumber":55
+               "name":"custom"
             }
          ]
       },{
@@ -71,123 +58,118 @@ var template = {
          ]
       }
    ],
-   "html":'<table class="main-table js-main-table" width="100%" border="0" cellspacing="0" cellpadding="0" bgcolor="#FFFFFF">' + 
-    '<tr>'+
-        '<td>'+
-            '<table bgcolor="#FFF" class="js-main-container" width="1124" align="center" border="0" cellpadding="0" cellspacing="0">'+
-
-                '<tr class="js-header flyer-header" bgcolor="#002B5E">'+
-                    '<td valign="middle" style="padding: 20px;">'+
-                        '<table width="100%" border="0" cellpadding="0" cellspacing="0">'+
-                            '<tr style="font-size:14px;">'+
-                                '<td class="js-header-address" valign="middle" width="50%" align="left" style="color:#FFFFFF;"></td>'+
-                                '<td class="js-header-logo" valign="middle" width="50%" height="100" align="right" style="color:#FFFFFF;">'+
-                                    '<a href="#" target="_blank"></a>'+
-                                '</td>'+
-                            '</tr>'+
-                        '</table>'+
-                    '</td>'+
-                '</tr>'+
-
-                '<tr class="js-images">'+
-                    '<td valign="top">'+
-                        '<table width="100%" border="0" cellpadding="0" cellspacing="0">'+
-                            '<tr>'+
-                                '<td class="js-drop-zone js-big-image" height="600" bgcolor="#DDD" align="center" style="color:#FFFFFF; font-size:12px;">'+
-                                    'Drop image here'+
-                                '</td>'+
-                            '</tr>'+
-                            '<tr>'+
-                                '<td valign="top">'+
-                                    '<table width="100%" border="0" cellspacing="0" cellpadding="0">'+
-                                        '<tr>'+
-                                            '<td class="js-small-image" width="33.3%" style="padding: 4px 2px 0 0;">'+
-                                                '<table border="0" cellpadding="0" cellspacing="0" bgcolor="#DDD" height="280" width="100%">'+
-                                                    '<tr>'+
-                                                        '<td class="js-drop-zone" align="center" bgcolor="#DDD" height="100%" width="100%" style="color:#FFFFFF; font-size:12px;">Drop image here</td>'+
-                                                    '</tr>'+
-                                                '</table>'+
-                                            '</td>'+
-                                            '<td class="js-small-image" width="33.3%" style="padding: 4px 2px 0 2px;">'+
-                                                '<table border="0" cellpadding="0" cellspacing="0" bgcolor="#DDD" height="280" width="100%">'+
-                                                    '<tr>'+
-                                                        '<td class="js-drop-zone" align="center" bgcolor="#DDD" height="100%" width="100%" style="color:#FFFFFF; font-size:12px;">Drop image here</td>'+
-                                                    '</tr>'+
-                                                '</table>'+
-                                            '</td>'+
-                                            '<td class="js-small-image" width="33.3%" style="padding: 4px 0 0 2px;">'+
-                                                '<table border="0" cellpadding="0" cellspacing="0" bgcolor="#DDD" height="280" width="100%">'+
-                                                    '<tr>'+
-                                                        '<td class="js-drop-zone" align="center" bgcolor="#DDD" height="100%" width="100%" style="color:#FFFFFF; font-size:12px;">Drop image here</td>'+
-                                                    '</tr>'+
-                                                '</table>'+
-                                            '</td>'+
-                                        '</tr>'+
-                                    '</table>'+
-                                '</td>'+
-                            '</tr>'+
-                        '</table>'+
-                    '</td>'+
-                '</tr>'+
-
-                '<tr class="js-agent">'+
-                    '<td valign="top" style="padding:10px 20px 20px; font-size:16px; color: #333">'+
-                        '<table width="100%" border="0" cellpadding="0" cellspacing="0">'+
-                            '<tr>'+
-                                '<td width="50%" valign="top" style="padding:10px">'+
-                                    '<table width="100%" border="0" cellpadding="0" cellspacing="0">'+
-                                        '<tr>' +
-                                            '<td style="padding:10px 0; font-size:14px; color:#222"></td>' +
-                                            '<a style="color:#002B5E; font-weight:bold; text-decoration:none;" class="js-agent-name" target="_blank"></a>' +
-                                        '</tr>' +
-
-                                        '<tr>' +
-                                            '<td>' +
-                                                '<table class="js-agent-layout" width="100%" border="0" cellpadding="0" cellspacing="0">' +
-                                                    '<tr>' +
-                                                        '<td class="js-agent-photo" width="80" height="102" style="padding:0 10px 0 0" valign="top"></td>' +
-                                                        '<td class="js-agent-details" valign="top" align="left">' +
-                                                            '<table border="0" cellpadding="0" cellspacing="0">' +
-                                                                '<tr>'+
-                                                                    '<td style="padding-top:5px; padding-left:3px; font-size:15px; color:#333;" class="js-agent-email"></td>' +
-                                                                '</tr>'+
-                                                                '<tr>'+
-                                                                    '<td style="padding-top:2px; padding-left:3px; font-size:15px; color:#333;" class="js-agent-phoneM"></td>' +
-                                                                '</tr>'+
-                                                                '<tr>'+
-                                                                    '<td style="padding-top:2px; padding-left:3px; font-size:15px; color:#333;" class="js-agent-phoneO"></td>' +
-                                                                '</tr>'+
-                                                                '<tr>'+
-                                                                    '<td style="padding-top:2px; padding-left:3px; font-size:15px; color:#333;" class="js-agent-description"></td>' +
-                                                                '</tr>'+
-                                                            '</table>'+
-                                                        '</td>'+
-                                                    '</tr>'+
-                                                '</table>'+
-                                            '</td>'+
-                                        '</tr>'+
-                                    '</table>'+
+   "html": '<table class="js-main-table main-table" bgcolor="#FFFFFF" border="0" cellpadding="0" cellspacing="0" width="100%">' + 
+    '<tr>' + 
+        '<td>' +
+            '<table align="center" border="0" cellpadding="0" cellspacing="0" width="600" bgcolor="#E6F0EF" style="background-color:#E6F0EF; margin:auto;">' +
+                '<tr>' +
+                    '<td>' +
+                        '<table border="0" cellpadding="0" cellspacing="0" width="100%" bgcolor="#002349" style="background-color:#002349">' +
+                            '<tr>' +
+                                '<td class="js-header-logo" style="margin: 0; padding: 10px;" width="302">' +
+                                    '<a href="#" target="_blank"></a>' +
                                 '</td>' +
-                                '<td width="50%" valign="top" style="padding:10px">' +
-                                    '<table class="js-text" width="100%" align="right" border="0" cellpadding="0" cellspacing="0">' +
+                                '<td class="js-header-title" align="center" style="padding: 10px; font-family: times new roman,times,serif; font-size: 20px; color:#FFF;" width="270">' +
+                                    'Debuting to the Market' +
+                                '</td>' +
+                            '</tr>' +
+                        '</table>' +
+                    '</td>' +
+                '</tr>' +
+                '<tr>' +
+                    '<td class="js-drop-zone js-big-image" height="400" width="600" bgcolor="#DDD" align="center" style="color:#FFFFFF; font-size:12px;">' +
+                        'Drop image here' + 
+                    '</td>' +
+                '</tr>' +
+                '<tr>' +
+                    '<td>' +
+                        '<table border="0" cellpadding="0" cellspacing="0" width="100%">' +
+                            '<tr>' +
+                                '<td style="padding:10px">' +
+                                    '<table border="0" cellpadding="0" cellspacing="0" bgcolor="#FFFFFF" style=" background-color: #FFF">' +
                                         '<tr>' +
-                                            '<td class="js-property-price" align="right" style="color:#002B5E; font-weight:bold; padding:0 0 10px"></td>' +
-                                        '</tr>'+
-                                        '<tr>'+
-                                            '<td align="right" class="js-property-description" style="font-size:15px"></td>' +
-                                        '</tr>'+
-                                    '</table>'+
-                                '</td>'+
-                            '</tr>'+
-                        '</table>'+
-                    '</td>'+
-                '</tr>'+
-
-                '<tr bgcolor="#002B5E" style="color:#FFFFFF;">'+
-                    '<td class="js-footer" valign="top" style="padding: 20px 20px 25px; font-size:15px; text-align:center"></td>' +
-                '</tr>'+
-            '</table>'+
-        '</td>'+ 
-    '</tr>'+
+                                            '<td class="js-small-image" width="160" style="padding: 10px;" valign="top">' +
+                                                '<table border="0" cellpadding="0" cellspacing="0" bgcolor="#DDD" height="120" width="160">' +
+                                                    '<tr>' +
+                                                        '<td class="js-drop-zone" align="center" bgcolor="#DDD" height="100%" width="100%" style="color:#FFFFFF; font-size:12px;">Drop image here</td>' +
+                                                    '</tr>' +
+                                                '</table>' +
+                                            '</td>' +
+                                            '<td class="js-text-content" style="padding:5px 10px" width="420">' +
+                                                '<table border="0" cellspacing="0" cellpadding="5">' +
+                                                    '<tr>' +
+                                                        '<td class="js-short-address" style="color:#4AB4C4; font-size:18px; font-weight:bold; font-family: times new roman,times,serif; padding:5px 0"></td>' +
+                                                    '</tr>' +
+                                                    '<tr>' +
+                                                        '<td class="js-property-description" style="font-size:14px; color:#666; font-family: times new roman,times,serif; padding:0 10px 10px 0;"></td>' +
+                                                    '</tr>' +
+                                                    '<tr>' +
+                                                        '<td>' +
+                                                            '<table border="0" cellpadding="0" cellspacing="0" align="right">' +
+                                                                '<tr>' +
+                                                                    '<td align="right">' +
+                                                                        '<table bgcolor="#4AB4C4" border="0" cellpadding="0" cellspacing="0" style="border-radius:5px; background-color: #4AB4C4 !important">' +
+                                                                            '<tr>' + 
+                                                                                '<td style="padding:5px 10px 5px 10px;">' +
+                                                                                    '<a class="js-property-details" href="" style="color:#FFF; text-decoration:none; text-shadow:0px 2px 2px #3a5606; font-size:14px; margin-right:5px; font-family: times new roman,times,serif;">Complete Details</a>' +
+                                                                                '</td>' +
+                                                                            '</tr>' +
+                                                                        '</table>' +
+                                                                    '</td>' +
+                                                                    '<td align="right" style="padding:0 0 0 3px">' +
+                                                                        '<table bgcolor="#4AB4C4" border="0" cellpadding="0" cellspacing="0" style="border-radius:5px; background-color: #4AB4C4 !important">' +
+                                                                            '<tr>' + 
+                                                                                '<td style="padding:5px 10px 5px 10px;">' +
+                                                                                    '<a href="#" style="color:#FFF; text-decoration:none; text-shadow:0px 2px 2px #3a5606; font-size:14px; font-family: times new roman,times,serif;">Search More Homes</a>' +
+                                                                                '</td>' +
+                                                                            '</tr>' +
+                                                                        '</table>' +
+                                                                    '</td>' +
+                                                                '</tr>' +
+                                                            '</table>' +
+                                                        '</td>' +
+                                                    '</tr>' +
+                                                '</table>' +
+                                            '</td>' +
+                                        '</tr>' +
+                                    '</table>' +
+                                '</td>' +
+                            '</tr>' +
+                        '</table>' +
+                    '</td>' +
+                '</tr>' +
+                '<tr>' +
+                    '<td style="padding:0 10px">' +
+                        '<table border="0" cellpadding="0" cellspacing="0" bgcolor="#FFF" width="100%" style="color:#FFF; color:#666; background-color: #FFF">' +
+                            '<tr>' +
+                                '<td class="js-agent-details" width="480" align="left" valign="top" style="padding:10px;">' +
+                                    '<table style="font-family: times new roman,times,serif;" border="0" cellpadding="0" cellspacing="0">' +
+                                        '<tr>' +
+                                            '<td style="color:#333; font-size:15px; padding:0 0 3px 3px; font-weight:bold; border-bottom:1px solid #333;">' +
+                                                '<a style="color:#333; text-decoration:none;" class="js-agent-name" target="_blank"></a>' +
+                                            '</td>' +
+                                        '</tr>' +
+                                        '<tr>' +
+                                            '<td style="padding-top:5px; padding-left:3px; font-size:13px; color:#333;" class="js-agent-email"></td>' +
+                                        '</tr>' +
+                                        '<tr>' +
+                                            '<td style="padding-top:2px; padding-left:3px; font-size:13px; color:#333;" class="js-agent-phoneM"></td>' +
+                                        '</tr>' +
+                                        '<tr>' +
+                                            '<td style="padding-top:2px; padding-left:3px; font-size:13px; color:#333;" class="js-agent-phoneO"></td>' +
+                                        '</tr>' +
+                                    '</table>' +
+                                '</td>' +
+                                '<td class="js-agent-photo" width="80" align="right" height="102" valign="top" style="padding:10px"></td>' +
+                            '</tr>' +
+                        '</table>' +
+                    '</td>' +
+                '</tr>' +
+                '<tr bgcolor="#002349" style="color:#FFFFFF;">' +
+                    '<td class="js-footer" valign="top" style="padding: 10px; font-size:13px; text-align:center; font-family: times new roman,times,serif;"></td>' +
+                '</tr>' +
+            '</table>' +
+        '</td>' +
+    '</tr>' +
 '</table>'
 }
