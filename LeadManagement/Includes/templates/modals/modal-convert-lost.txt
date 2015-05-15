@@ -7,22 +7,33 @@
             </div>
             <div class="modal-body">
                 <form id="frm_convert_lost" class="form-horizontal fill-up separate-sections" >
-                    <label>Reason:</label>
-                    <select name="Reason" class="uniform">
-                        <option value="">--Select Reason--</option>
-						{{#reasons}}
-							<option value="{{.}}">{{.}}</option>
-                        {{/reasons}}
+                    <select name="LeadStatus" class="uniform">
+                        {{#leadstatus}}
+							<option value="{{Value}}">{{Key}}</option>
+                       {{/leadstatus}}
                     </select>
-					<label>Competitor :</label>
-					<select name="Competitor" class="uniform">
-					    <option value="">--Select Competitor--</option>
-						{{#competitors}}
-					    <option value="{{.}}">{{.}}</option>
-						{{/competitors}}
-					</select>
-				   <label>Comments:</label>
-                    <textarea rows="6" name="Comments" class="validate[required] textarea" data-prompt-position="topLeft" data-errormessage-value-missing="Your Comments Required!"/>
+                    <div data-status="lost" class="more-info">
+                        <label>Reason:</label>
+                        <select name="Reason" class="uniform">
+                            <option value="">--Select Reason--</option>
+                            {{#reasons}}
+                            <option value="{{.}}">{{.}}</option>
+                            {{/reasons}}
+                        </select>
+                        <label>Competitor :</label>
+                        <select name="Competitor" class="uniform">
+                            <option value="">--Select Competitor--</option>
+                            {{#competitors}}
+                            <option value="{{.}}">{{.}}</option>
+                            {{/competitors}}
+                        </select>
+                        <label>Comments:</label>
+                        <textarea rows="6" name="Comments" class="validate[required] textarea" data-prompt-position="topLeft" data-errormessage-value-missing="Your Comments Required!"/>
+                    </div>
+                    <div data-status="close"  class="more-info">
+                        <label>Comments:</label>
+						<textarea rows="6" name="Comments" class="textarea" />
+                    </div>
                 </form>
             </div>
             <div class="modal-footer">

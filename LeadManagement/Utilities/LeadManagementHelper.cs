@@ -26,21 +26,20 @@ namespace Gabriels.CRM.LeadManagement
         public static GoogleSyncConfiguration GoogleSyncConfiguration { get; set; }
         public static Dictionary<int, Dictionary<string, string>> CustomTemplateCollection { get; set; }
 
-
-        #region ValidateSignature
-        public static Dictionary<int, Dictionary<string, string>> GetCustomTemplates(string TemplatesPath)
+        #region GetCustomTemplates
+        public static Dictionary<int, Dictionary<string, string>> GetCustomTemplates(string TemplatesPath, string Type)
         {
             Dictionary<int, Dictionary<string, string>> tempCollection =
                 new Dictionary<int, Dictionary<string, string>>();
-           
-           
+
+
             string[] templates = Directory.GetDirectories(TemplatesPath);
             if (templates.Length > 0)
             {
                 foreach (string t in templates)
                 {
                     string[] files = Directory.GetFiles(t);
-                    if(files.Length > 0)
+                    if (files.Length > 0)
                     {
                         foreach (string f in files)
                         {
@@ -57,13 +56,68 @@ namespace Gabriels.CRM.LeadManagement
                                 tempCollection.Add(idWebsite, new Dictionary<string, string>());
                             }
                             tempCollection[idWebsite].Add(templatekey, template);
-                        } 
+                        }
                     }
                 }
             }
             return tempCollection;
         }
+        public static Dictionary<int, Dictionary<string, string>> GetCustomTemplates(string TemplatesPath){
+            Dictionary<int, Dictionary<string, string>> tempCollection =
+                new Dictionary<int, Dictionary<string, string>>();
+           
+           
+            List<string> paths = new List<string> {"", "misc", "modals"};
+            foreach(string path in paths)
+            {
+                string searchPath = TemplatesPath + "\\" + path;
+                if (!Directory.Exists(searchPath)) continue;
+                
+                string[] templates = Directory.GetDirectories(searchPath);
+                if (templates.Length > 0)
+                {
+                    foreach (string t in templates)
+                    {
+                        if (t.EndsWith("\\" + path) && path != "")
+                        {
+                            continue;
+                        }
+                        string[] files = Directory.GetFiles(t);
+                            if (files.Length > 0)
+                            {
+                                foreach (string f in files)
+                                {
+                                    string[] filenameparts = f.Split('\\');
+                                    string filename = filenameparts[filenameparts.Length - 1];
+                                    int idWebsite = Convert.ToInt32(filename.Split('.')[0]);
+                                    string[] dirnameparts = t.Split('\\');
+
+                                    string templatekey = (path == "" )? dirnameparts[dirnameparts.Length - 1]:
+                                        string.Format("/{0}/{1}", path, dirnameparts[dirnameparts.Length - 1]);
+                                    
+                                    string template = String.Format("/custom/{0}/{1}", templatekey, idWebsite).Replace("//","/");
+
+                                    if (!tempCollection.ContainsKey(idWebsite))
+                                    {
+                                        tempCollection.Add(idWebsite, new Dictionary<string, string>());
+                                    }
+                                    tempCollection[idWebsite].Add(templatekey, template);
+                                }
+                            }
+                        
+                        
+                    }
+                }
+            }
+            
+            
+            return tempCollection;
+        }
         
+#endregion
+
+        #region ValidateSignature
+
         public static bool ValidateSignature(string Signature, int IdAccount, int IdAccountGroup, string IdAgent=null)
         {
            SqlParameter[] parameters = new SqlParameter[]

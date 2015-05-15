@@ -2115,6 +2115,18 @@ namespace Gabriels.CRM.LeadManagement
                        
                     #endregion
 
+
+                    #region ConvertToLost
+                    case PageAction.ConvertToLost:
+
+                        status = LeadController.ConvertToLost(this.Token, Parameters.GetInt("IdLead"),
+                                                              Parameters.GetString("Reason"),
+                                                              Parameters.GetString("Competitor"),
+                                                              Parameters.GetString("Comments"));
+                        return new ProcessActionResult { Status = status, Message = (status) ? "" : "Success converting the lead", Data=null };
+
+                    #endregion
+
                         #region AddEventTemplateAssociation
                         case PageAction.AddEventTemplateAssociation:
                         List<EventTemplateAssociation> eventTypeAssociations =(List<EventTemplateAssociation>) Parameters.GetJSONParsed("associations", typeof(List<EventTemplateAssociation>));;

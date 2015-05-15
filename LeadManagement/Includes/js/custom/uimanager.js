@@ -193,7 +193,7 @@
                 url = "/" + view + "/" + params.id;
             else if ("status" in params)
                 url = "/" + view + "#" + params.status;
-            
+
             window.open(url, (newWindow) ? "_blank" : "_self");
         }
     };
@@ -457,12 +457,23 @@
 
     function getTemplateAjax(params) {
         var options = $.extend({}, defaults, params);
-        var t = config.templates[options.template] || options.template;
+
+        //console.log("in getTemplateAjax");
+        //console.log(config.templates);
+        //console.log("options.path = " + options.path);
+        //console.log("options.template = " + options.template);
+
+        var customTKey = options.path == "" ? options.template : "/"  +  options.path + options.template;
+        //console.log(customTKey);
+
+        var t = config.templates[customTKey] || (options.path + options.template);
+        //console.log("template path = " + t);
+        
         var template = mustache_templates[t];
 
         if (!template) {
             $.ajax({
-                url: tplBaseUrl + options.path + t + options.extension + "?v=" + APP_VERSION,
+                url: tplBaseUrl + t + options.extension + "?v=" + APP_VERSION,
                 dataType: "text",
                 async: false,
                 success: function (data) {

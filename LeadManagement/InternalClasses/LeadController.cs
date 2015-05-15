@@ -939,7 +939,7 @@ namespace Gabriels.CRM.LeadManagement
         }
         #endregion
 
-        public static bool ConvertToLead(string Token, int IdLead, string Reason, string Competitor, string Comments)
+        public static bool ConvertToLost(string Token, int IdLead, string Reason, string Competitor, string Comments)
         {
             bool result = false;
             string lineBreak = "(\\r\\n)+";

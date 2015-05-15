@@ -37,21 +37,7 @@
                         <td><div>{{LeadType}}</div></td>
                     </tr>
 
-                    {{#enableGTS}}
-                    <tr>
-                        <td class="blue"><div>URL</div></td>
-                        <td><div>
-                                {{#URL}}<a href="{{URL}}" target="_blank"><i class="icon-link"></i></a>{{/URL}}
-                                {{^URL}}<i class="icon-link"></i>{{/URL}}
-                            </div>
-                        </td> 
-                    </tr>
-                    <tr>                        
-                        <td class="blue"><div class="bold">Location</div></td>
-                        <td><div>{{Location}}</div></td>
-                    </tr>
-                    {{/enableGTS}}
-                    {{^enableGTS}}
+                    
                     <tr>
                         <td class="blue"><div>Contact Group</div></td>
                         <td><div>{{ContactGroupName}}</div></td> 
@@ -60,7 +46,7 @@
                         <td class="blue"><div class="bold">Tags</div></td>
                         <td><div>{{Tag}}</div></td>
                     </tr>
-                    {{/enableGTS}}
+                   
 
                     <tr>
                         <td class="blue"><div>Agent Assigned</div></td>
@@ -88,26 +74,14 @@
                         <td><div>{{LeadType}}</div></td>
                     </tr>
 
-                    {{#enableGTS}}
-                    <tr>
-                        <td class="blue"><div>URL</div></td>
-                        <td><div>
-                                {{#URL}}<a href="{{URL}}" target="_blank"><i class="icon-link"></i></a>{{/URL}}
-                                {{^URL}}<i class="icon-link"></i>{{/URL}}
-                            </div>
-                        </td>                         
-                        <td class="blue"><div class="bold">Location</div></td>
-                        <td><div>{{Location}}</div></td>
-                    </tr>
-                    {{/enableGTS}}
-                    {{^enableGTS}}
+                    
                     <tr>
                         <td class="blue"><div>Contact Group</div></td>
                         <td><div>{{ContactGroupName}}</div></td>                         
                         <td class="blue"><div class="bold">Tags</div></td>
                         <td><div>{{Tag}}</div></td>
                     </tr>
-                    {{/enableGTS}}
+                   
                     <tr>
                         <td class="blue"><div>Agent Assigned</div></td>
                         <td><div>{{#AgentName}}{{AgentName}}{{/AgentName}}{{^AgentName}}[unassigned]{{/AgentName}}</div></td>                     
@@ -301,7 +275,7 @@
             </a>
         </li>
 		{{/enableDripMarketing}}
-      {{^enableGTS}}
+      
         <li>
             <a href="#contactedlistings" data-toggle="tab">
                 <i class="icon-home"></i>
@@ -323,7 +297,7 @@
                 <span class="label label-green">{{SavedSearchesCount}}</span> 
             </a>
         </li>
-      {{/enableGTS}}
+     
     </ul>
   </div>
 
@@ -447,7 +421,7 @@
         </div>
       </div>
 	  {{/enableDripMarketing}}
-      {{^enableGTS}}
+     
       <div class="tab-pane" id="contactedlistings">
             <div id="contactListings">
                 {{^isMobile}}
@@ -634,7 +608,7 @@
             {{/isMobile}}
         </div>
       </div>
-      {{/enableGTS}}
+     
 
     </div>
 

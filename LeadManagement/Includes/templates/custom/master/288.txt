@@ -1,0 +1,194 @@
+﻿<nav class="navbar navbar-default navbar-inverse navbar-static-top" role="navigation">
+<div class="clearfix">
+    <!-- Brand and toggle get grouped for better mobile display -->
+{{#curUser}} 
+    <div class="navbar-header">
+        <a class="navbar-brand" href="#"><img height="35" src="/includes/images/xcellerate.png"></a> 
+   
+        <a class="navbar-toggle" data-toggle="collapse" data-target=".navbar-collapse-primary">
+          <span class="sr-only">Toggle Side Navigation</span>
+          <i class="icon-th-list"></i>
+        </a>
+
+        <a class="navbar-toggle" data-toggle="collapse" data-target=".navbar-collapse-top">
+            <span class="sr-only">Toggle Top Navigation</span>
+            <i class="icon-align-justify"></i>
+        </a>   
+    </div>
+
+    <!-- Collect the nav links, forms, and other content for toggling -->
+    <div class="collapse navbar-collapse navbar-collapse-top">
+        <div class="navbar-right">
+            <ul class="nav navbar-nav navbar-left tools">
+                <li class="calendars">
+                    <a id="Calendars" class="active" data-ref="calendarmanager"><i class="icon-calendar"></i></a>
+                    <span class="badge badge-cyan"></span>
+                </li>
+                <li class="leads">
+                    <a id="Leads"><i class="icon-bell-alt"></i></a>
+                    <span class="badge badge-dark-red"></span>
+                </li>
+            </ul>
+            <ul class="nav navbar-nav navbar-left">
+				<li class="dropdown">
+                    <a class="dropdown-toggle" data-toggle="dropdown" href="#">
+                        {{curUser}}
+                        <b class="caret"></b>
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li><a href="javascript:void(0);" id="Profile"><i class="icon-user"></i> <span>My Profile</span></a></li>
+						<li><a href="javascript:void(0);" id="Support"><i class="icon-wrench"></i> <span>Support</span></a></li>
+                        <li class="divider"></li>
+                        <li><a href="javascript:void(0);" id="Logout"><i class="icon-off"></i> <span>Logout</span></a></li>
+						
+                    </ul>
+                </li>
+
+            </ul>
+        </div>
+    </div><!-- /.navbar-collapse -->
+{{/curUser}}    
+
+{{^curUser}}
+    <div class="navbar-header">
+        <a class="navbar-brand" href="#">Lead Management</a>
+    </div>
+{{/curUser}}
+</div>
+</nav>
+
+{{#curUser}}
+<div class="sidebar-background">
+  <div class="primary-sidebar-background"></div>
+</div>
+
+<div class="primary-sidebar">
+
+    <!-- Main nav -->
+    <ul class="nav navbar-collapse collapse navbar-collapse-primary">
+        <li>
+            <span class="glow"></span>
+            <a data-ref="dashboard">
+                <i class="icon-dashboard icon-2x"></i>
+                <span>Dashboard</span>
+            </a>
+        </li>
+		
+        <li class="dark-nav">
+            <span class="glow"></span>
+            <a class="accordion-toggle collapsed" data-toggle="collapse" href="#leads">
+                <i class="icon-user icon-2x"></i>
+                <span>Leads<i class="icon-caret-down"></i></span>
+            </a>
+            <ul id="leads" class="collapse">
+                <li>
+                    <a data-ref="leadmanager">
+                        Leads
+                    </a>
+                </li>
+                <li>
+                    <a data-ref="campaignmanager">
+                        Listing Alert
+                    </a>
+                </li>
+				
+            </ul>
+        </li>
+		
+		<li>
+            <span class="glow"></span>
+            <a data-ref="contactmanager">
+                <i class="icon-phone icon-2x"></i>
+                <span>Contacts</span>
+            </a>
+        </li>
+		
+		
+        <li class="dark-nav">
+            <span class="glow"></span>
+            <a class="accordion-toggle collapsed" data-toggle="collapse" href="#Listings">
+                <i class="icon-home icon-2x"></i>
+                <span>Listings<i class="icon-caret-down"></i></span>
+            </a>
+            <ul id="Listings" class="collapse">
+                <li>
+                    <a href="" target="_blank">
+                        Listing Launch
+                    </a>
+                </li>
+                <li>
+                    <a data-ref="">
+                        Pre-Market
+                    </a>
+                </li>
+                <li>
+                    <a data-ref="listingmanager">
+                        Active
+                    </a>
+                </li>
+                <li>
+                    <a data-ref="pocketlistingmanager">
+                        Pocket
+                    </a>
+                </li>
+            </ul>
+        </li>
+		<li>
+            <span class="glow"></span>
+            <a data-ref="templatemanager">
+                <i class="icon-file-alt icon-2x"></i>
+                <span>Templates</span>
+            </a>
+        </li>
+        <li class="dark-nav">
+            <span class="glow"></span>
+            <a class="accordion-toggle collapsed" data-toggle="collapse" href="#Media">
+                <i class="icon-facetime-video icon-2x"></i>
+                <span>Media Library<i class="icon-caret-down"></i></span>
+            </a>
+            <ul id="Media" class="collapse">
+                <li>
+                    <a data-ref="documentmanager">
+                        Company
+                    </a>
+                </li>
+                <li>
+                    <a data-ref="documentmanager">
+                        Agent Listing (sortable active and sold)
+                    </a>
+                </li>
+                <li>
+                    <a data-ref="templatemanager">
+                        Agent Headshot – default color
+                    </a>
+                </li>
+                <li>
+                    <a href="" target="_blank">
+                        Agent Marketing
+                    </a>
+                </li>
+            </ul>
+        </li>
+		<li>
+            <span class="glow"></span>
+            <a data-ref="documentmanager">
+                <i class="icon-file-alt icon-2x"></i>
+                <span>Documents</span>
+            </a>
+        </li>
+		
+		
+
+    </ul>
+</div>
+
+<div class="main-content" id="mainContentView">
+    
+</div>
+{{/curUser}}
+
+{{^curUser}}
+<div class="container" id="mainContentView">
+    
+</div>
+{{/curUser}}

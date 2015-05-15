@@ -1,6 +1,20 @@
 define(["config", "api", "uimanager"], function (config, api, UIManager) {
     var dashboardview = {};
+    var leaddetailview = {};
 
+    leaddetailview.init = function () {
+
+        $("body").on('click', "#btn_toCustomer", function (e) {
+            convertToCustomer();
+        });
+        $("body").on('click', "#btn_toLost", function (e) {
+            convertToLost();
+        });
+        $("body").on('click', "#btn_change_status", function (e) {
+            changeStatus();
+        });
+
+    };
     dashboardview.init = function () {
         initWidgets($("#widgets"));
 
@@ -30,7 +44,7 @@ define(["config", "api", "uimanager"], function (config, api, UIManager) {
                 getActivityChart();
             }
         };
-        
+
         $("#chartReset").on("click", function () {
 
             $("[name='activitymode']:checked").checked = false;
@@ -43,11 +57,11 @@ define(["config", "api", "uimanager"], function (config, api, UIManager) {
             $.uniform.update();
             getActivityChart();
         });
-        
+
         $("#activitysummary [data-toggle=crm-buttons]").data("action", getActivityChart);
     };
 
-    dashboardview.loadTab = function (tab) {      
+    dashboardview.loadTab = function (tab) {
         if (tab == "#activitysummary") {
             $("#teams").show();
             getActivityChart();
@@ -133,7 +147,7 @@ define(["config", "api", "uimanager"], function (config, api, UIManager) {
                         if (resp.Status) {
                             var activities = resp.Data.activityType.map(function (ele) {
                                 return ele.Key;
-                            });                            
+                            });
                             var actvityArr = $.extend(true, [], activities);
                             actvityArr.unshift('Agents');
                             actvityArr.push({ role: 'style' });
@@ -240,8 +254,74 @@ define(["config", "api", "uimanager"], function (config, api, UIManager) {
             }
         });
     }
+    //DASHBOARD
 
+    //LEADDETAIL
+    function convertToCustomer() {
+        //we will update the lead status to convert to customer
+        //and redirect to customer detail page
+        var idLead = api.getViewCache("idLead");
+        var modal = UIManager.loadModal('modal-convert-customer', { "title": "Convert To Customer" }, {}, function (formData, modalComplete) {
+            api.convertToCustomer(idLead, formData, function (result) {
+                modalComplete(result);
+                if (result.Status) {
+                    setTimeout(function () { UIManager.navigateTo("customerdetail", { id: idLead }); }, 500);
+                }
+            });
+        });
+        modal.modal("show");
+    }
+    function convertToLost() {
+        var modal = UIManager.loadModal(
+            'modal-convert-lost',
+            { "title": "Convert To Lost", "reasons": ["Missing Feature", "Too Expensive", "Another Vendor", "Other"],
+                competitors: ["Superlative", "Boston Logic", "Union Street", "Tribus", "Delta", "Other"]
+            },
+            { "Reason": "", Competitor: "", Comments: "" }, function (formData, modalComplete) {
+                var params = $.extend({}, formData, { IdLead: api.getViewCache("idLead") });
+                api.convertToLost(params, function (response) {
+                    modalComplete(response);
+                    if (response.Status) {
+                        $("body").trigger("loadLeadData.addon");
+                    }
+
+                });
+            });
+        modal.modal("show");
+
+    }
+
+    function changeStatus() {
+        var lead = api.getViewCache("leadContext");
+        var leadstatus = "";
+        if (lead.LeadStatus) {
+            leadstatus = getValueByKey(api.getLeadStatus(), lead.LeadStatus);
+        }
+        var modal = UIManager.loadModal(
+            'modal-convert-lost',
+            { "title": "Convert To Lost", "reasons": ["Missing Feature", "Too Expensive", "Another Vendor", "Other"],
+                competitors: ["Superlative", "Boston Logic", "Union Street", "Tribus", "Delta", "Other"],
+                leadstatus: api.getLeadStatus()
+            },
+            { "Reason": "", Competitor: "", Comments: "", LeadStatus: leadstatus }, function (formData, modalComplete) {
+                var params = $.extend({}, formData, { IdLead: api.getViewCache("idLead") });
+                api.convertToLost(params, function (response) {
+                    modalComplete(response);
+                    if (response.Status) {
+                        $("body").trigger("loadLeadData.addon");
+                    }
+
+                });
+            });
+        if (!modal.loaded) {
+            modal.find(".more-info").hide();
+        }
+        modal.modal("show");
+
+    }
+    //ENDLEADDETAIL
     return {
-        dashboardview: dashboardview
+        dashboardview: dashboardview,
+        leaddetailview: leaddetailview
     };
 });

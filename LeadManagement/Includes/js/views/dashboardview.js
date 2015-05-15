@@ -25,6 +25,8 @@ define(["uimanager", "api", "config", "addonmanager", "backbone"], function (UIM
 
         renderBrowser: function (options) {
             var view = this;
+            console.log("config");
+            console.log(config);
             var adminMode = (api.getUserType() == "Broker");
             var getUpcomingEvents = $.proxy(this.getUpcomingEvents, this);
             var getCountChart = $.proxy(this.getCountChart, this);
@@ -44,11 +46,11 @@ define(["uimanager", "api", "config", "addonmanager", "backbone"], function (UIM
                 getLeadMessage();
                 loadTab();
 
-                api.getViewCache("addon").init(view);
-                                
+                api.getViewCache("addon").init();
+
                 UIManager.formatView(this);
 
-                $("#leadsummary [data-toggle=crm-buttons]").data("action", getCountChart);                
+                $("#leadsummary [data-toggle=crm-buttons]").data("action", getCountChart);
 
                 $("body").on('click', '[data-toggle=crm-buttons]', function (e) {
                     var $btn = $(e.target);
@@ -116,10 +118,9 @@ define(["uimanager", "api", "config", "addonmanager", "backbone"], function (UIM
 
             api.getViewCache("addon").loadTab(tab);
 
-            if (tab == "#leadsummary")
-            {
+            if (tab == "#leadsummary") {
                 this.getLeadStatusCount();
-                this.getCountChart();        
+                this.getCountChart();
             }
         },
 
@@ -363,8 +364,7 @@ define(["uimanager", "api", "config", "addonmanager", "backbone"], function (UIM
 
         getLeadMessage: function () {
             //this function is called on click of btnMore as well as first time from the render
-            if ($("#latestMessages").length > 0)
-            {
+            if ($("#latestMessages").length > 0) {
                 var count = $("#latestMessages > div").length + 9;
 
                 api.getLeadMessage(count, function (response) {

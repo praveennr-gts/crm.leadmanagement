@@ -144,13 +144,9 @@
                                 <li><a href="javascript:void(0);" class="activity" data-type='1'><i class="icon-hand-right"></i>Reassgin</a></li>
                                 <li><a href="javascript:void(0);" class="activity" data-type='30'><i class="icon-plus-sign"></i>Add Note</a></li>
 
-                                {{#enableGTS}}
-                                <li><a href="javascript:void(0);" id="btn_toCustomer"><i class="icon-globe"></i>Convert To Customer</a></li>
-								<li><a href="javascript:void(0);" id="btn_toLost"><i class="icon-thumbs-down"></i>Convert To Lost</a></li>
-                                {{/enableGTS}}
-								{{^enableGTS}}
+                                
 								<li><a href="javascript:void(0);" id="btn_addDeal"><i class="icon-plus-sign"></i>Add Deal</a></li>
-                                {{/enableGTS}}								
+                                				
                                 <li><a href="javascript:void(0);" id="btn_delete" data-type='40'><i class="icon-remove-sign"></i>Delete Lead</a></li>
 
                             </ul>

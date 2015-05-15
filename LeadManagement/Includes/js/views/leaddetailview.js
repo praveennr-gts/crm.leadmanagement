@@ -1,16 +1,20 @@
-define(["mustache", "uimanager", "api", "modals/filter-listings", "mobile", "config", "modals/lead-chart", "modals/calendar-manager", "modals/deal-manager", "modals/contact-manager", "modals/upload-protected-manager", "backbone"],
-    function (Mustache, UIManager, api, filter, mobile, config, leadchart, calendarManager, dealManager, contactManager, protectedUpload) {
+define(["mustache", "uimanager", "addonmanager", "api", "modals/filter-listings", "mobile", "config", "modals/lead-chart", "modals/calendar-manager", "modals/deal-manager", "modals/contact-manager", "modals/upload-protected-manager", "backbone"],
+    function (Mustache, UIManager, AddonManager, api, filter, mobile, config, leadchart, calendarManager, dealManager, contactManager, protectedUpload) {
         return Backbone.View.extend({
             el: "#mainContentView",
 
             initialize: function (options) {
-                api.setViewCache("contactContext", null);
-                api.setViewCache("leadContext", null);
-                api.setViewCache("idLead", options.id);
-                api.setViewCache("loaded", false);
-                api.setViewCache("isMobile", options.isMobile);
-                this.render(options);
 
+                var me = this;
+                AddonManager.getAddon(options.view, options, function (addon) {
+                    api.setViewCache("addon", addon);
+                    api.setViewCache("contactContext", null);
+                    api.setViewCache("leadContext", null);
+                    api.setViewCache("idLead", options.id);
+                    api.setViewCache("loaded", false);
+                    api.setViewCache("isMobile", options.isMobile);
+                    me.render(options);
+                });
             },
 
             render: function (options) {
@@ -20,17 +24,22 @@ define(["mustache", "uimanager", "api", "modals/filter-listings", "mobile", "con
                 else {
                     this.renderBrowser(options);
                 }
-
                 return this;
             },
+            
             renderBrowser: function (options) {
                 this.$el.html(UIManager.getTemplate({ template: "leaddetail", data: options }));
+                api.getViewCache("addon").init();
+                
                 if (options.UserDetail.UserType == "Agent") {
                     $(".activity[data-type='1']").hide();
                     $("#btn_delete").hide();
                 }
                 UIManager.formatView(this);
                 this.loadLeadData();
+                loadLeadData = $.proxy(this.loadLeadData, this);
+                $("body").on("loadLeadData.addon", loadLeadData);
+                
                 if (config.enableLeadDocuments) {
                     $("body").on("mouseover", ".doc", function () {
                         $(this).find(".download").show();
@@ -70,6 +79,7 @@ define(["mustache", "uimanager", "api", "modals/filter-listings", "mobile", "con
                         api.getViewCache("file").getFiles();
                     });
                 }
+                
 
 
             },
@@ -96,7 +106,6 @@ define(["mustache", "uimanager", "api", "modals/filter-listings", "mobile", "con
                 "click #toolBar #btn_edit": "editLeadContact",
                 "click #toolBar .activity": "processActivity",
                 "click .navLink": "onNavLink",
-                //"click #btn_addContact": "addToContacts",
                 "click #btn_call": "makeCall",
                 "click #btn_delete": "deleteLead",
                 "click .listing-picker": "showListingPicker",
@@ -104,8 +113,6 @@ define(["mustache", "uimanager", "api", "modals/filter-listings", "mobile", "con
                 "click .btn-campaign-detail": "navigateToCampaignDetail",
                 "click #btn_drip": "dripEmailWizzard",
                 "click #btn_drip_campaign": "addDripCampaign",
-                "click #btn_toCustomer": "convertToCustomer",
-                "click #btn_toLost": "convertToLost",
                 "click .extra-info": "navigageToContactDetail",
                 "click #btn_addEvent": "addEvent",
                 "click .edit-event": "editEvent",
@@ -115,26 +122,7 @@ define(["mustache", "uimanager", "api", "modals/filter-listings", "mobile", "con
                 "click .btn_detailDripMarketingCampaign": "displayWorkflow",
                 "click #btn_filter": "showFilterListingsWizard"
             },
-            convertToLost: function () {
-                var loadLeadData = $.proxy(this.loadLeadData, this);
-                var modal = UIManager.loadModal(
-                        'modal-convert-lost',
-                        { "title": "Convert To Lost", "reasons": ["Missing Feature", "Too Expensive", "Another Vendor", "Other"],
-                            competitors: ["Superlative", "Boston Logic", "Union Street", "Tribus", "Delta", "Other"]
-                        },
-                        { "Reason": "", Competitor: "", Comments: "" }, function (formData, modalComplete) {
-                            var params = $.extend({ }, formData, { IdLead:  api.getViewCache("idLead") });
-                            api.convertToLost(params, function (response) {
-                                modalComplete(response);
-                                if (response.Status) {
-                                    loadLeadData();
-                                }
-
-                            });
-                        });
-                modal.modal("show");
-
-            },
+            
             filterCallback: function (selectedFilters) {
                 var loadLeadData = $.proxy(this.loadLeadData, this);
 
@@ -300,26 +288,7 @@ define(["mustache", "uimanager", "api", "modals/filter-listings", "mobile", "con
                 contactManager.showEditLeadEditor(api.getViewCache("leadContext").IdLead, adminMode,config.enableGTS, callback);
             },
 
-            convertToCustomer: function () {
-                //we will update the lead status to convert to customer
-                //and redirect to customer detail page
-                var idLead = api.getViewCache("idLead");
-                var status = getValueByKey(api.getLeadStatus(2), "Active Customer");
-                var name = api.getViewCache("leadContext").Name;
-                var email = api.getViewCache("leadContext").Email;
-                var phone = api.getViewCache("leadContext").Phone;
-
-                modal = UIManager.loadModal('modal-convert-customer', { "title": "Convert To Customer" }, {}, function (formData, modalComplete) {
-                    api.convertToCustomer(idLead, formData, function (result) {
-                        modalComplete(result);
-                        if (result.Status) {
-                            setTimeout(function () { UIManager.navigateTo("customerdetail", { id: idLead }); }, 500);
-                        }
-                    });
-                });
-                modal.modal("show");
-            },
-
+            
             dripEmailWizzard: function () {
                 var view = this;
                 var loadLeadData = $.proxy(this.loadLeadData, this);

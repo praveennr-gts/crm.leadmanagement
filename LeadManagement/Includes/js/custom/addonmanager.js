@@ -2,10 +2,17 @@ define(["config"], function (config) {
     var AddonManager = {};
 
     var defaultAddon = {
+
         dashboardview: {
+           
             init: function () {
             },
             loadTab: function (tab) {
+            }
+        },
+        leaddetailview: {
+           
+            init: function () {
             }
         }
     };
@@ -19,7 +26,7 @@ define(["config"], function (config) {
         if (idWebsite) {
             require(["custom/addons/" + idWebsite], function (custom) {
                 $.extend(addon, custom[view]);
-                callback(addon);                
+                callback(addon);
             }, function (err) {
                 console.log(err);
                 callback(addon);
