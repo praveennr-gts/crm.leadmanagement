@@ -450,7 +450,7 @@ namespace Gabriels.CRM.LeadManagement
             List<KeyValuePair<string, int>> result = new List<KeyValuePair<string, int>>();
             SqlParameter[] parameters = new SqlParameter[]
                                            {
-                                               new SqlParameter("@IdAgent", IdAgent), //What is this parameter
+                                               new SqlParameter("@IdAgent" ,IdAgent), //What is this parameter
                                                new SqlParameter("@IdAccountGroup", IdAccountGroup),
                                                new SqlParameter("@IdAccount", IdAccount)
                                            };

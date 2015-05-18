@@ -587,6 +587,7 @@
     <Content Include="Includes\templates\custom\dashboard\479.txt" />
     <Content Include="Includes\templates\custom\leaddetail\434.txt" />
     <Content Include="Includes\templates\custom\master\288.txt" />
+    <Content Include="Includes\templates\custom\master\479.txt" />
     <Content Include="Includes\templates\custom\misc\lead\434.txt" />
     <Content Include="Includes\templates\custom\misc\tagcount\479.txt" />
     <Content Include="Includes\templates\expiredlistingmanager.txt" />
