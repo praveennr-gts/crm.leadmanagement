@@ -1,0 +1,11 @@
+﻿{{#records}}
+<div class="col-md-4">
+    <div class="dashboard-stats small">
+        <div class="stats-label">{{name}}</div>
+        <ul class="list-inline">
+            <li class="glyph tagcontact"  data-tag="{{name}}"><i class="icon-user"></i></li>
+            <li class="count">{{count}}</li>
+        </ul>
+    </div>
+</div>
+{{/records}}
