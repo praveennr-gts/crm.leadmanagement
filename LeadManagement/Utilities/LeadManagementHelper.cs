@@ -67,7 +67,7 @@ namespace Gabriels.CRM.LeadManagement
                 new Dictionary<int, Dictionary<string, string>>();
            
            
-            List<string> paths = new List<string> {"", "misc", "modals"};
+            List<string> paths = new List<string> {"", "misc"};
             foreach(string path in paths)
             {
                 string searchPath = TemplatesPath + "\\" + path;

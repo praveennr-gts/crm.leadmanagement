@@ -298,24 +298,61 @@ define(["config", "api", "uimanager"], function (config, api, UIManager) {
             leadstatus = getValueByKey(api.getLeadStatus(), lead.LeadStatus);
         }
         var modal = UIManager.loadModal(
-            'modal-convert-lost',
-            { "title": "Convert To Lost", "reasons": ["Missing Feature", "Too Expensive", "Another Vendor", "Other"],
+            'modal-change-status',
+            { "title": "Change Lead Status", "reasons": ["Missing Feature", "Too Expensive", "Another Vendor", "Other"],
                 competitors: ["Superlative", "Boston Logic", "Union Street", "Tribus", "Delta", "Other"],
                 leadstatus: api.getLeadStatus()
             },
-            { "Reason": "", Competitor: "", Comments: "", LeadStatus: leadstatus }, function (formData, modalComplete) {
+            { "Reason": "", Competitor: "", Comments: "", LeadStatus: leadstatus },
+            function (formData, modalComplete) {
+                var selectedStatus = getKeyByValue(api.getLeadStatus(), formData["LeadStatus"]);
+                console.log(selectedStatus);
                 var params = $.extend({}, formData, { IdLead: api.getViewCache("idLead") });
-                api.convertToLost(params, function (response) {
-                    modalComplete(response);
-                    if (response.Status) {
-                        $("body").trigger("loadLeadData.addon");
-                    }
+                switch (selectedStatus) {
+                    case "Lost":
+                        {
+                            api.convertToLost(params, function (response) {
+                                modalComplete(response);
+                                if (response.Status) {
+                                    $("body").trigger("loadLeadData.addon");
+                                }
 
-                });
+                            });
+                            break;
+                        }
+                    case "Closed":
+                        {
+                            api.convertToCustomer(api.getViewCache("idLead"), formData, function (result) {
+                                modalComplete(result);
+                                if (result.Status) {
+                                    setTimeout(function () { UIManager.navigateTo("customerdetail", { id: api.getViewCache("idLead") }); }, 500);
+                                }
+                            });
+                            break;
+                        }
+                    default:
+                        {
+
+                            var leadData = $.extend({}, { IdLead: api.getViewCache("idLead"), Name: lead.Name, Email: lead.Email, Phone: lead.Phone, LeadType: getValueByKey(api.getLeadType(), lead.LeadType) }, formData);
+                            api.updateLead(api.getViewCache("idLead"), leadData, function(response) {
+                                if (response.Status) {
+                                    $("body").trigger("loadLeadData.addon");
+                                }
+                            });
+                            break;
+                        }
+                }
+
             });
+
         if (!modal.loaded) {
-            modal.find(".more-info").hide();
+            modal.on("change", "select[name='LeadStatus']", function (e) {
+                var status = getKeyByValue(api.getLeadStatus(), $(this).val());
+                modal.find(".more-details").hide();
+                modal.find(".more-details[data-status='" + status + "']").show();
+            });
         }
+        modal.find(".more-details").hide();
         modal.modal("show");
 
     }

@@ -12,7 +12,7 @@
 							<option value="{{Value}}">{{Key}}</option>
                        {{/leadstatus}}
                     </select>
-                    <div data-status="lost" class="more-info">
+                    <div class="more-details" data-status="Lost" >
                         <label>Reason:</label>
                         <select name="Reason" class="uniform">
                             <option value="">--Select Reason--</option>
@@ -27,14 +27,10 @@
                             <option value="{{.}}">{{.}}</option>
                             {{/competitors}}
                         </select>
-                        <label>Comments:</label>
-                        <textarea rows="6" name="Comments" class="validate[required] textarea" data-prompt-position="topLeft" data-errormessage-value-missing="Your Comments Required!"/>
                     </div>
-                    <div data-status="close"  class="more-info">
-                        <label>Comments:</label>
-						<textarea rows="6" name="Comments" class="textarea" />
-                    </div>
-                </form>
+                    <label>Comments:</label>
+                    <textarea rows="6" name="Comments" class="validate[required] textarea" data-prompt-position="topLeft" data-errormessage-value-missing="Your Comments Required!"/>
+            </form>
             </div>
             <div class="modal-footer">
                 <button class="btn btn-default" data-dismiss="modal">Cancel</button>
