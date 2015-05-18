@@ -37,6 +37,12 @@ namespace Gabriels.CRM.LeadManagement
 
         private bool _googleSyncEnabled = false;
 
+        private string _propertyWebsiteURL = "";
+        public string PropertyWebsiteURL
+        {
+            get { return _propertyWebsiteURL; }
+        }
+
         public bool GoogleSyncEnabled
         {
             get { return _googleSyncEnabled; }
@@ -254,6 +260,7 @@ namespace Gabriels.CRM.LeadManagement
             _Configuration = new Configuration(Configuration, Website.IdWebsite);
             _googleSyncEnabled = GoogleSyncEnabled;
             _renderContext = GetRenderContext();
+            _propertyWebsiteURL = GetPropertyWebsiteURL();
         }
 
         #endregion
@@ -369,7 +376,35 @@ namespace Gabriels.CRM.LeadManagement
 
 
         }
+        private string GetPropertyWebsiteURL()
+        {
+            string url = "";
 
+            SqlParameter[] parameters = new SqlParameter[]
+                                           {
+                                               new SqlParameter("@IdAccountGroup", this.IdAccountGroup),
+                                                new SqlParameter("@IdAccount", this.IdAccount)
+                                           };
+
+            try
+            {
+                DataSet result = DbHelperSQL.RunProcedure("usp_Configuration_PropertyWebsite", parameters, "record");
+
+
+                if (result != null && result.Tables[0] != null)
+                {
+                    url = Convert.ToString(result.Tables[0].Rows[0]["GeneratePropertyWebsiteAPI"]);
+                }
+
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(
+                    new CRMException(String.Format("CRM GetPropertyWebsiteURL for logged in user {0} Error ", IdUser), ex));
+
+            }
+            return url;
+        }
         #endregion
 
         #region Methods
@@ -585,7 +620,6 @@ namespace Gabriels.CRM.LeadManagement
         {
             return LeadController.GetLeadFlag(IdAccount, IdAccountGroup);
         }
-
         public List<MassEmailCampaign> GetMassEmails()
         {
             return CampaignController.GetMassEmailCampaign(IdAccountGroup, IdAccount, this.UserType == UserType.Broker? null : this.IdUser);

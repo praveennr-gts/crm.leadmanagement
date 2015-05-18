@@ -26,7 +26,7 @@ namespace Gabriels.CRM.LeadManagement
         string TwitterUrl { get; }
         string LinkedInUrl { get;  }
         Website Website { get; }
-
+        string PropertyWebsiteURL { get; }
 
         bool Exists();
         Configuration Configuration { get; }
@@ -134,6 +134,8 @@ namespace Gabriels.CRM.LeadManagement
         List<KeyValuePair<string, int>> GetDealStatus();
 
         List<KeyValuePair<string, string>> GetLeadFlag();
+
+        
     }
 
     
