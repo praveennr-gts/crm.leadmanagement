@@ -111,7 +111,7 @@ define(["mustache", "uimanager", "api", "modals/contact-manager", "mobile", "con
                     { "data": "LastActive", "width": "103px" },
                     { "data": "AgentName" },
                     { "data": "LeadType" },
-                    { "data": null },
+                    { "data": null, "width": "130px"},
                     { "data": "Flag" }
                 ],
                 "columnDefs": [

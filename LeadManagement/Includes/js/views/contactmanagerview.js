@@ -100,7 +100,7 @@
                     { "data": "Tag", "width": "120px" },
                     { "data": "IdLead", "width": "120px" },
                     { "data": "Phone" },
-                    { "data": "IdAgent" }
+                    { "data": "IdAgent", "width": "110px" }
                 ],
                 "columnDefs": [
                     { "orderable": false, "targets": [0, 5, 6] },

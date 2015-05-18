@@ -539,8 +539,9 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
         el.empty();
         if (agentData.AgentPhoto != '') {
             el.html("<img src='" + this.generateImage(80, 102, agentData.AgentPhoto) + "'/>");
+            el.show();
         } else {
-            el.remove();
+            el.hide();
         };
 
         //add agent name
@@ -949,6 +950,10 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
         mainTable.after('<div class="js-final-template js-remove-main final-template">' + mainTable.parent().clone().html() + '</div>');
         var source = $(".js-final-template");
         //custom image handling for image flyer
+        if (source.find($(".js-agent-photo")).html() == ''){
+            source.find($(".js-agent-photo")).remove();
+        };
+
         if (generateBrochure.StepOne.selectedDocumentType == "0") {
             //default width for email template is 640
             var mainImageWidth = 640,
