@@ -515,6 +515,9 @@
 #leadStatusCount .glyph {
   cursor: pointer;
 }
+#tagCount .glyph {
+  cursor: pointer;
+}
 @media (max-width: 991px) {
   /* line 387, ../sass/crm.scss */
   #leadStatusCount .col-md-4 {
@@ -524,6 +527,11 @@
 }
 /* line 389, ../sass/crm.scss */
 #leadStatusCount .list-inline > li {
+  padding-left: 3px;
+  padding-right: 0px;
+}
+
+#tagCount .list-inline > li {
   padding-left: 3px;
   padding-right: 0px;
 }

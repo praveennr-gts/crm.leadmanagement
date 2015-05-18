@@ -94,6 +94,23 @@ namespace LeadManagement.Includes.ajax
                         break;
                     }
                 #endregion
+                #region GetTagCount
+                case PageAction.GetTagCount:
+                    {
+                        //TODO: if we return same structure for tags as leadstatuscount the ui is hooked...
+                        List<KeyValuePair<string, int>> leadStatusCount = curLoginUser.GetTagCount();
+                        var result = leadStatusCount.Select(Kvp => new
+                        {
+                            name = Kvp.Key,
+                            count = Kvp.Value
+                        }).ToList();
+
+                       
+                        actionResult = new ProcessActionResult { Status = true, Data = new { tagSummaryCount = result.ToArray() } };
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+                        break;
+                    }
+                #endregion
                 #region GetLeadStatus
                 case PageAction.GetLeadStatus:
                     {

@@ -656,6 +656,10 @@ define(['config'], function (config) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/stats.aspx", "GetLeadStatusCount", params, callback);
     };
+    api.getTagCount = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/stats.aspx", "GetTagCount", params, callback);
+    };
     api.getPredefinedTagValues = function (formData, callback) {
         if (!cache.PredefinedTagValues) {
             apiRequest("/ajax/stats.aspx", "GetPredefinedTagValues", {}, function (response) {

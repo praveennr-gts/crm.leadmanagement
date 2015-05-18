@@ -691,6 +691,12 @@ namespace Gabriels.CRM.LeadManagement
             string id = (IdAgent ?? ((UserType == UserType.Agent) ? IdUser : null));
             return LeadController.GetLeadStatusCount(IdAccountGroup, IdAccount, id);
         }
+
+        public List<KeyValuePair<string, int>> GetTagCount()
+        {
+            return ContactController.GetContactTags(IdAccount, IdAccountGroup);
+        }
+
         public List<KeyValuePair<string, int>> GetLeadStatus()
         {
             return LeadController.GetLeadStatus(IdAccountGroup, IdAccount);

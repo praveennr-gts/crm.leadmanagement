@@ -221,6 +221,7 @@ namespace LeadManagement.Includes.ajax
                             if (idPropertyWebsite > 0)
                             {
                                 //create webrequest http://172.20.5.50:13000/GeneratePropertyWebsite?IdListing=[IdListing]
+                                //TODO: get the url base on a client
                                 HttpWebRequest httpWReq = (HttpWebRequest)WebRequest.Create("http://172.20.5.50:13000/GeneratePropertyWebsite?IdListing=" + idListing);
                                 httpWReq.Method = "GET";
                                 try

@@ -86,6 +86,7 @@ namespace Gabriels.CRM.LeadManagement
         List<KeyValuePair<string, int>> GetLatestActivityCount(int Mode, int IdActivityType, string IdAgent = null);
         List<ActivitySummary> GetAgentActivitySummary(int TimeUnit, string IdTeam);
         List<KeyValuePair<string, int>> GetLeadStatusCount(string IdAgent = null);
+        List<KeyValuePair<string, int>> GetTagCount();
         List<KeyValuePair<string, int>> GetLeadStatus();
         List<KeyValuePair<string, int>> GetLeadType();
         List<KeyValuePair<string, int>> GetActivityType();

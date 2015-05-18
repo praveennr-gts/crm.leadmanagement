@@ -174,6 +174,7 @@
     <Content Include="Includes\index.html" />
     <Content Include="Includes\js\custom\addonmanager.js" />
     <Content Include="Includes\js\custom\addons\434.js" />
+    <Content Include="Includes\js\custom\addons\479.js" />
     <Content Include="Includes\js\custom\extension.js" />
     <Content Include="Includes\js\custom\uimanager.js" />
     <Content Include="Includes\js\libs\application-min.js" />
@@ -583,9 +584,11 @@
     <Content Include="Includes\templates\campaignmanager.txt" />
     <Content Include="Includes\templates\custom\dashboard\288.txt" />
     <Content Include="Includes\templates\custom\dashboard\434.txt" />
+    <Content Include="Includes\templates\custom\dashboard\479.txt" />
     <Content Include="Includes\templates\custom\leaddetail\434.txt" />
     <Content Include="Includes\templates\custom\master\288.txt" />
     <Content Include="Includes\templates\custom\misc\lead\434.txt" />
+    <Content Include="Includes\templates\custom\misc\tagcount\479.txt" />
     <Content Include="Includes\templates\expiredlistingmanager.txt" />
     <Content Include="Includes\templates\misc\chartwidget.txt" />
     <Content Include="Includes\templates\misc\printshowings.txt" />
@@ -598,11 +601,10 @@
     <Content Include="Includes\templates\modals\modal-add-event.txt" />
     <Content Include="Includes\templates\modals\modal-association.txt" />
     <Content Include="Includes\templates\modals\modal-brochure.txt" />
+    <Content Include="Includes\templates\modals\modal-change-status.txt" />
     <Content Include="Includes\templates\modals\modal-confirm-reset.txt" />
     <Content Include="Includes\templates\modals\modal-contact.txt" />
     <Content Include="Includes\templates\modals\modal-contactgroup.txt" />
-    <Content Include="Includes\templates\modals\modal-convert-customer.txt" />
-    <Content Include="Includes\templates\modals\modal-convert-lost.txt" />
     <Content Include="Includes\templates\modals\modal-csv-format.txt" />
     <Content Include="Includes\templates\modals\modal-customer-info.txt" />
     <Content Include="Includes\templates\modals\modal-delete-campaign.txt" />

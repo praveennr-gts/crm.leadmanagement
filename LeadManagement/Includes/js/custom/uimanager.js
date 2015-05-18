@@ -193,7 +193,9 @@
                 url = "/" + view + "/" + params.id;
             else if ("status" in params)
                 url = "/" + view + "#" + params.status;
-
+            else if ("tag" in params)
+                url = "/" + view + "#" + params.tag;
+            
             window.open(url, (newWindow) ? "_blank" : "_self");
         }
     };

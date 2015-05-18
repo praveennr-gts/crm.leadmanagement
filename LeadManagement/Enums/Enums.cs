@@ -194,7 +194,8 @@
         GetLeadFlag,
         GetWorkflowData,
         ConvertToLost,
-        GetAllActivityType
+        GetAllActivityType,
+        GetTagCount
     }
 
     

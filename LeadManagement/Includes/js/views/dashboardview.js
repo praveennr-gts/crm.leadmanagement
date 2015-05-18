@@ -7,6 +7,7 @@ define(["uimanager", "api", "config", "addonmanager", "backbone"], function (UIM
             AddonManager.getAddon(options.view, options, function (addon) {
                 api.setViewCache("addon", addon);
                 me.render(options);
+                console.log(config);
                 api.setViewCache("selectedActivities", [ActivityTypeEnum.CALLED, ActivityTypeEnum.EMAILSENT]);
             });
         },
@@ -104,7 +105,7 @@ define(["uimanager", "api", "config", "addonmanager", "backbone"], function (UIM
         events: {
             "click .btn-lead-detail": "navigateToDetail",
             "click .listing-title": "openListingUrl",
-            "click .glyph": "navigateToLead",
+            "click .leadstatus": "navigateToLead",
             "click #btnMore": "getLeadMessage",
             "click #btnViewCalendar": "navigateToCalendar",
             "click #dashboardTabs li > a": "loadTab",

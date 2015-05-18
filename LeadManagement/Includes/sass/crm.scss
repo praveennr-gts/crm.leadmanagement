@@ -389,6 +389,15 @@ $backgroundcolor: #002c61;
     .list-inline > li { padding-left: 3px; padding-right: 0px;}
 } 
 
+#tagCount {
+    .glyph { cursor: pointer; }
+    @include respond-to(max-width, 991px) {
+        .col-md-4 { width: 33.33%; float: left; }
+    }
+    .list-inline > li { padding-left: 3px; padding-right: 0px;}
+} 
+
+
 #btnMore { display: block; padding: 10px 0; text-align: center; background-color: #EFEFEF; color: #A2A2A2; text-shadow: 0 1px white; font-weight: 600; }
 
 .sine-chart .xchart .axis text { fill: #999999; stroke: none; font-weight: bold; }

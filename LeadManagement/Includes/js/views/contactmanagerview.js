@@ -44,11 +44,34 @@
 
             var contactProperties = [];
 
+            var onTagChange = function (tag) {
+                var title = $.trim($("#leadStatus").find(".title").text());
+                if (tag !== title) {
+                    window.location.hash = tag;
+                    $("#tableTagFilter").find("input").select2("data", { id: tag, text: tag });
+
+                    if (tag === "") {
+                        history.pushState('', document.title, window.location.pathname);
+                        $("#tableTagFilter").find("input").select2("val", []);
+                    }
+                    if (tag) oTable.column(7).search("," + tag + ",").draw();
+                    else oTable.column(7).search("").draw();
+
+                }
+
+            };
+            var fullyLoaded = false;
+            
             var oTable = this.$("#myContacts table").DataTable({
                 "autoWidth": false,
                 "language": {
                     "loadingRecords": "<i class='icon-spinner icon-spin'></i><span> Loading...</span>",
                     "emptyTable": "<span> No records found ...</span>"
+                },
+                "initComplete": function (settings) {
+                    fullyLoaded = true;
+                    var tag = window.location.hash.substr(1);
+                    if (tag) onTagChange(tag);
                 },
                 "pagingType": "full_numbers",
                 "dom": "<\"table-header\"l>t<\"table-footer\"ip>",
@@ -101,6 +124,7 @@
             $("#myContacts .dataTables_length").before('<div id="tableFilter" class="clearfix"><label>Search:</label><input type="text" /></div>');
             $("#myContacts .dataTables_length").before('<div id="contactGroups" class="clearfix"><label>Group:</label></div>' +
                 '<div id="moveGroup" class="clearfix"><label class="disabled">Move to:</label></div>');
+            //$("#myContacts .dataTables_length").before('<div id="tableTagFilter" class="clearfix"><label>Tag:</label><input type="hidden" style="width:200px;" /></div>');
             $("#myContacts .dataTables_length").before('<div id="Advanced"><button class="btn btn-sm btn-blue">Advanced</button></div><div id="Reset"><button class="btn btn-sm btn-blue">Reset</button></div>');
             var advancedConrols = '';
             if (options.UserDetail.UserType !== "Agent" || config.allowAgentAccessBrokerContacts == true) {
@@ -126,8 +150,8 @@
             $("#tableTagFilter").on('change', 'input', function (e) {
 
                 var tagVal = $(this).select2("data").text;
-                if (e.val != 0) oTable.column(7).search("," + tagVal + ",").draw(); //assume column 1 holds the data of contact tag
-                else oTable.column(7).search("").draw();
+                onTagChange(tagVal);
+
             });
 
             $("#tableLeadFilter").on('click', 'input', function (e) {
@@ -231,10 +255,10 @@
                     }
                     if (statusDisplay == "All") {
                         oTable.column(3).search("").draw();
-                    }else {
+                    } else {
                         oTable.column(3).search(paddingWithZeros(status)).draw();
                     }
-                    
+
                 }
             });
 
@@ -384,7 +408,7 @@
             var tags = api.getViewCache("tags");
             var data = [];
             for (var i = 0; i < tags.length; i++) {
-                data.push({ id: i, text: tags[i] });
+                data.push({ id: tags[i], text: tags[i] });
             }
             $("#tableTagFilter > input").select2({
                 //multiple: true,
@@ -482,7 +506,7 @@
                     tag += " <label class='tip label label-default' title='" + pt.Value + "'>" + pt.ShortValue + "</label> ";
                 });
             }
-            
+
             $('td:eq(0)', nRow).html('<input type="checkbox"' + checked + ' class="icheck" id="' + aData.IdContact + '"/>');
             $('td:eq(1)', nRow).html('<a href="javascript:void(0);" data-id="' + aData.IdContact + '" class="btn-contact-detail">' + (aData.Name ? aData.Name : "[no name]") + '</a>' + tag);
 
@@ -580,7 +604,7 @@
             var callback = function () {
                 $("#myContacts table").DataTable().ajax.reload();
             };
-            contactManager.showAddContactEditor({ idParentContact: 0, enableGTS:config.enableGTS }, callback);
+            contactManager.showAddContactEditor({ idParentContact: 0, enableGTS: config.enableGTS }, callback);
         },
 
         editContact: function (e) {

@@ -444,5 +444,33 @@ namespace Gabriels.CRM.LeadManagement
             }
             return contacts;
         }
+
+        public static List<KeyValuePair<string, int>> GetContactTags(int IdAccount, int IdAccountGroup)
+        {
+            List<KeyValuePair<string, int>> result = new List<KeyValuePair<string, int>>();
+            SqlParameter[] parameters = new SqlParameter[]
+                                           {
+                                               new SqlParameter("@IdUser", null), //What is this parameter
+                                               new SqlParameter("@IdAccountGroup", IdAccountGroup),
+                                               new SqlParameter("@IdAccount", IdAccount)
+                                           };
+
+
+            try
+            {
+                DataSet tagCount = DbHelperSQL.RunProcedure("usp_Report_GetContactTagCount", parameters, "TagCount");
+                if (tagCount != null)
+                {
+                    result.AddRange(from DataRow record in tagCount.Tables[0].Rows select (new KeyValuePair<string, int>(Convert.ToString(record["Tag"]), Convert.ToInt32(record["Contacts"]))));
+                }
+
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("ContactController GetContacTags  Error IdAccount:{0} IdAccountGroup:{1} ", IdAccount, IdAccountGroup), ex));
+            }
+
+            return result;
+        }
     }
 }
