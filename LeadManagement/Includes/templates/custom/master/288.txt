@@ -111,16 +111,16 @@
                 <span>Listings<i class="icon-caret-down"></i></span>
             </a>
             <ul id="Listings" class="collapse">
-                <li>
+                <!--li>
                     <a href="" target="_blank">
                         Listing Launch
                     </a>
-                </li>
-                <li>
+                </li-->
+                <!--li>
                     <a data-ref="">
                         Pre-Market
                     </a>
-                </li>
+                </li-->
                 <li>
                     <a data-ref="listingmanager">
                         Active
@@ -129,6 +129,11 @@
                 <li>
                     <a data-ref="pocketlistingmanager">
                         Pocket
+                    </a>
+                </li>
+				 <li>
+                    <a data-ref="expiredlistingmanager">
+                        Expired
                     </a>
                 </li>
             </ul>
@@ -148,17 +153,17 @@
             </a>
             <ul id="Media" class="collapse">
                 <li>
-                    <a data-ref="documentmanager">
+                    <a data-ref="">
                         Company
                     </a>
                 </li>
                 <li>
-                    <a data-ref="documentmanager">
+                    <a data-ref="">
                         Agent Listing (sortable active and sold)
                     </a>
                 </li>
                 <li>
-                    <a data-ref="templatemanager">
+                    <a data-ref="">
                         Agent Headshot – default color
                     </a>
                 </li>

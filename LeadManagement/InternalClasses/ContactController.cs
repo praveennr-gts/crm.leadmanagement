@@ -445,12 +445,12 @@ namespace Gabriels.CRM.LeadManagement
             return contacts;
         }
 
-        public static List<KeyValuePair<string, int>> GetContactTags(int IdAccount, int IdAccountGroup)
+        public static List<KeyValuePair<string, int>> GetContactTags(int IdAccount, int IdAccountGroup, string IdAgent = null)
         {
             List<KeyValuePair<string, int>> result = new List<KeyValuePair<string, int>>();
             SqlParameter[] parameters = new SqlParameter[]
                                            {
-                                               new SqlParameter("@IdUser", null), //What is this parameter
+                                               new SqlParameter("@IdAgent", IdAgent), //What is this parameter
                                                new SqlParameter("@IdAccountGroup", IdAccountGroup),
                                                new SqlParameter("@IdAccount", IdAccount)
                                            };

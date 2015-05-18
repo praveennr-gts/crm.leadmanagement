@@ -728,7 +728,7 @@ namespace Gabriels.CRM.LeadManagement
 
         public List<KeyValuePair<string, int>> GetTagCount()
         {
-            return ContactController.GetContactTags(IdAccount, IdAccountGroup);
+            return ContactController.GetContactTags(IdAccount, IdAccountGroup, UserType==UserType.Broker ? null:IdUser);
         }
 
         public List<KeyValuePair<string, int>> GetLeadStatus()
