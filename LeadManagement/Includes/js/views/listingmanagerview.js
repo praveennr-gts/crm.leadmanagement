@@ -227,7 +227,9 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
                 { Key: "For Rent", Value: "ForRent", Type: PipelineTypeEnum.ACTIVE },
                 { Key: "Status Update: ACS", Value: "StatusUpdateACS", Type: PipelineTypeEnum.ACTIVE },
                 { Key: "Status Update: Pending", Value: "StatusUpdatePending", Type: PipelineTypeEnum.ACTIVE },
+                { Key: "Featured", Value: "Featured", Type: PipelineTypeEnum.ACTIVE },
                 { Key: "Sold", Value: "Sold", Type: PipelineTypeEnum.OFFLINE }
+                
             ];
             var showListingTemplateSections = function (sections) {
                 sections = sections || "Listings";

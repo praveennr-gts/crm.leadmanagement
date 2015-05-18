@@ -130,7 +130,6 @@ namespace LeadManagement.Includes.ajax
                     {
 
                         url = LeadManagementHelper.FileServiceUrl + "/previewGeneratedTemplate";
-                        
                         postData = "Template=" + ActionParameters.GetInt("Template");
                         postData += "&idlistings=" + ActionParameters.GetString("idlistings");
                         postData += "&OpenHouse=" + ActionParameters.GetString("OpenHouse");
@@ -138,6 +137,7 @@ namespace LeadManagement.Includes.ajax
                         postData += "&JustListed=" + ActionParameters.GetString("JustListed");
                         postData += "&ForRent=" + ActionParameters.GetString("ForRent");
                         postData += "&Listings=" + ActionParameters.GetString("Listings");
+                        postData += "&Featured=" + ActionParameters.GetString("Featured");
                         postData += "&StatusUpdateACS=" + ActionParameters.GetString("StatusUpdateACS");
                         postData += "&StatusUpdatePending=" + ActionParameters.GetString("StatusUpdatePending");
                         postData += "&Sold=" + ActionParameters.GetString("Sold");
@@ -151,7 +151,6 @@ namespace LeadManagement.Includes.ajax
                     {
 
                         url = LeadManagementHelper.FileServiceUrl + "/generateTemplate";
-
                         postData = "Template=" + ActionParameters.GetInt("Template");
                         postData += "&Name=" + ActionParameters.GetString("Name");
                         postData += "&idlistings=" + ActionParameters.GetString("idlistings");
@@ -160,6 +159,7 @@ namespace LeadManagement.Includes.ajax
                         postData += "&JustListed=" + ActionParameters.GetString("JustListed");
                         postData += "&ForRent=" + ActionParameters.GetString("ForRent");
                         postData += "&Listings=" + ActionParameters.GetString("Listings");
+                        postData += "&Featured=" + ActionParameters.GetString("Featured");
                         postData += "&StatusUpdateACS=" + ActionParameters.GetString("StatusUpdateACS");
                         postData += "&StatusUpdatePending=" + ActionParameters.GetString("StatusUpdatePending");
                         postData += "&Sold=" + ActionParameters.GetString("Sold");
