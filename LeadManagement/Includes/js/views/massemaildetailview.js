@@ -84,7 +84,6 @@
 
         events: {
             "click .action-nav-button": "emailDetail",
-            //"click .btn-lead-detail": "navigateToDetail",
             "click #btnToCSV": "downloadCSV"
         },
         downloadCSV: function (e) {
@@ -128,12 +127,6 @@
 
                 api.setViewCache("activeEmail", name);
             }
-        },
-
-        navigateToDetail: function (e) {
-            var id = $(e.currentTarget).closest("a").data("id");
-            var navigateTo = $(e.currentTarget).closest("a").data("navigate");
-            UIManager.navigateTo(navigateTo, { id: id });
         }
 
     });
