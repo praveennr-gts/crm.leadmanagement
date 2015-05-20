@@ -28,14 +28,13 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/filter-listings"
             },
             
             renderBrowser: function (options) {
-                this.$el.html(UIManager.getTemplate({ template: "leaddetail", data: options }));
-                api.getViewCache("addon").init();
+                this.$el.html(UIManager.getTemplate({ template: "leaddetail", data: $.extend({}, options, { AdminMode: (options.UserDetail.UserType == "Broker") }) }));
                 
-                if (options.UserDetail.UserType == "Agent") {
-                    $(".activity[data-type='1']").hide();
-                    $("#btn_delete").hide();
-                }
+                api.getViewCache("addon").init();
                 UIManager.formatView(this);
+                
+                
+                
                 this.loadLeadData();
                 loadLeadData = $.proxy(this.loadLeadData, this);
                 $("body").on("loadLeadData.addon", loadLeadData);
