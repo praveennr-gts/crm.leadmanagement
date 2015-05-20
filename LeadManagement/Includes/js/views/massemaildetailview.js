@@ -84,7 +84,7 @@
 
         events: {
             "click .action-nav-button": "emailDetail",
-            "click .btn-lead-detail": "navigateToDetail",
+            //"click .btn-lead-detail": "navigateToDetail",
             "click #btnToCSV": "downloadCSV"
         },
         downloadCSV: function (e) {
