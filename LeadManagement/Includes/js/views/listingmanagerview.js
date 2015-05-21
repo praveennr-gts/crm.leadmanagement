@@ -43,7 +43,7 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
         },
 
         renderBrowser: function (options) {
-
+            options = $.extend({}, options, { agentListings: (options["id"] == "AgentListings") });
             this.$el.html(UIManager.getTemplate({ template: "listingmanager", data: options }));
 
             UIManager.formatView(this);
@@ -70,8 +70,7 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
                 "ajax": function (data, callback) {
                     var filters = $("#filters").data("filters");
                     //console.log(filters);
-                    var overlay = $("#myListings").find(".overlay");
-                    api.getListings(filters, function (response) {
+                    var listingsCallback = function(response) {
                         if (response.Status) {
                             var result = response.Data.listings;
                             api.setViewCache("totalListingCount", response.Data.totalListingCount);
@@ -80,7 +79,16 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
                             loadCallback(result, callback);
                         }
 
-                    });
+                    };
+                    var overlay = $("#myListings").find(".overlay");
+                    if (options["id"] == "AgentListings") {
+                        api.getMyListings(filters,listingsCallback );
+                    }
+                    else {
+                        api.getListings(filters, listingsCallback);
+                    }
+                    
+                    
                 },
                 "columns": [
                     { "data": null, "width": "40px" },
@@ -454,7 +462,7 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
                     });
                     formDataFilters[key] = arrKeyValues.join(",");
                     displayFilters[key] = arrKeyNames.join(";");
-                    
+
 
                 } else {
 
@@ -464,9 +472,9 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
                             displayFilters[key] = selectedFilters[key].split("|")[1].split(":")[0];
                         }
                         else {
-                            displayFilters[key] = selectedFilters[key].split("|")[1]; 
+                            displayFilters[key] = selectedFilters[key].split("|")[1];
                         }
-                        
+
                     }
                     else {
                         //keyword  doesnt have the value|display value 

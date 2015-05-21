@@ -525,7 +525,19 @@ namespace Gabriels.CRM.LeadCore.Utilities
 
         #endregion
         #region Filtered Listings
-        public static IEnumerable<Dictionary<string, string>> GetFilteredListings(int IdWebsite, IEnumerable<long> Refinements, string Keyword, double PriceMin, double PriceMax, out Int64 TotalRecords, int Bedroom = 0, int BathsFul = 0, List<string> RecordAttributes = null, string CustomFilters = null, Pipeline PipelineType = Pipeline.ActiveListings, string SearchInterface = null)
+        public static IEnumerable<Dictionary<string, string>> GetFilteredListings(int IdWebsite, 
+            IEnumerable<long> Refinements, 
+            string Keyword, 
+            double PriceMin, 
+            double PriceMax, 
+            out Int64 TotalRecords, 
+            int Bedroom = 0, 
+            int BathsFul = 0, 
+            List<string> RecordAttributes = null, 
+            string CustomFilters = null, 
+            Pipeline PipelineType = Pipeline.ActiveListings, 
+            string SearchInterface = null,
+            string IdAgent = null)
         {
             List<Dictionary<string, string>> recList = new List<Dictionary<string, string>>();
             TotalRecords = 0;
@@ -577,6 +589,7 @@ namespace Gabriels.CRM.LeadCore.Utilities
                                                new RangeFilter(String.Format("BathsFull|GTEQ {0}", BathsFul.ToString())));
             }
             ERecSearchList erecSearchList = new ERecSearchList();
+            int i = 0;
             if (!string.IsNullOrEmpty(Keyword))
             {
                 
@@ -600,11 +613,17 @@ namespace Gabriels.CRM.LeadCore.Utilities
                 {
                     SearchInterface = "IdMLS";
                 }
-                erecSearchList.Add(0, new ERecSearch(SearchInterface, Keyword));
-                eneQuery.NavERecSearches = erecSearchList;
+                
+                erecSearchList.Add(i, new ERecSearch(SearchInterface, Keyword));
+                i++;
+                
             }
-            
+            if(!String.IsNullOrEmpty(IdAgent))
+            {
+                erecSearchList.Add(i, new ERecSearch("IdAgents", string.Format("{0}-a-{1}", IdWebsite, IdAgent)));
+            }
 
+            eneQuery.NavERecSearches = erecSearchList;
             //last step - custom filters
             eneQuery = CustomFilterHelper.SetCustomFiltersToENEQuery(CustomFilters, eneQuery);
 

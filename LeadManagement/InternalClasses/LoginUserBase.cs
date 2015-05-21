@@ -684,10 +684,15 @@ namespace Gabriels.CRM.LeadManagement
         {
             return TemplateController.GetTemplate(ID, Token);
         }
-        public KeyValuePair<Int64, List<Listing>> GetFilteredListings(ActionParams Parameters)
+        public KeyValuePair<Int64, List<Listing>> GetFilteredListings(ActionParams Parameters, bool ShowLoginUserListingsOnly = false)
         {
+            if(ShowLoginUserListingsOnly && UserType==UserType.Agent )
+            {
+                return ListingController.GetFilteredListings(this.Website, Parameters, IdUser);
+            }
             return ListingController.GetFilteredListings(this.Website, Parameters);
         }
+
         public List<Listing> GetExpiredListings(ActionParams Parameters)
         {
             string addressDisplay = Parameters.GetString("addressDisplay");

@@ -2,7 +2,8 @@
     <div class="row">
         <div class="area-top clearfix">
             <div class="pull-left header">
-                <h3 class="title"><i class="icon-home"></i>Listings</h3>                
+                <h3 class="title"><i class="icon-home"></i>{{#agentListings}}My Listings{{/agentListings}}
+				{{^agentListings}}Listings{{/agentListings}}</h3>                
             </div>
         </div>
     </div>
@@ -24,7 +25,8 @@
 
             <div class="breadcrumb-button">
                 <span class="breadcrumb-label">
-                <i class="icon-home"></i> Listings
+                <i class="icon-home"></i> {{#agentListings}}My Listings{{/agentListings}}
+				{{^agentListings}}Listings{{/agentListings}}
                 </span>
                 <span class="breadcrumb-arrow"><span></span></span>
             </div>
@@ -49,11 +51,13 @@
                     </a>
                     <span class="triangle-button disabled btn-drip-email"><i class="icon-envelope"></i></span>
                 </div>
+				{{^agentListings}}
                 <div class="col-sm-3 action-nav-button ">
                     <a href="javascript:void(0);" id="btn_saveCampaign">                      
                         <span>Save Campaign</span>
                     </a>
                 </div>
+				{{/agentListings}}
             </div>
         </div>
     </div>
@@ -66,7 +70,8 @@
     <div class="box">
         <!--<input type="text" id="location" value="" allowdefault="false"></input>-->
         <div class="box-header">
-            <span class="title">Active Listings</span>
+            <span class="title">{{#agentListings}}My Active Listings{{/agentListings}}
+				{{^agentListings}}Active Listings{{/agentListings}}</span>
             <ul class="box-toolbar">
                 <li><span class="label label-default sel-counter">0</span> / <span id="lbl_count" class="label label-green">-</span></li> 
             </ul>

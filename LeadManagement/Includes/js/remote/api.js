@@ -471,6 +471,17 @@ define(['config'], function (config) {
             callback(data);
         }));
     };
+    api.getMyListings = function (formData, callback) {
+        var params = $.extend({}, { type: ListingTypeEnum.ACTIVE }, formData);
+        if (api.getViewCache("getMyListingsRequest")) {
+            api.getViewCache("getMyListingsRequest").abort();
+        }
+        api.setViewCache("getMyListingsRequest", apiRequest("/ajax/listings.aspx", "ViewMyListings", params,
+        function _callback(data) {
+            api.setViewCache("getMyListingsRequest", null);
+            callback(data);
+        }));
+    };
     api.getExpiredListings = function (formData, callback) {
         var params = $.extend({}, { type: ListingTypeEnum.EXPIRED }, formData);
         apiRequest("/ajax/listings.aspx", "ViewAll", params, callback);

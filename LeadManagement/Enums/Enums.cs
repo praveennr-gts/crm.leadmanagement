@@ -195,7 +195,8 @@
         GetWorkflowData,
         ConvertToLost,
         GetAllActivityType,
-        GetTagCount
+        GetTagCount,
+        ViewMyListings
     }
 
     
