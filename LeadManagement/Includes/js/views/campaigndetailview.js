@@ -245,14 +245,28 @@
 
                 if (typeof defaults[key] == "object") {
                     $.each(defaults[key], function (ind, o) {
-                        arrKeyNames.push(o.split("|")[1]);
+                        if (key == "tcounty") {
+                            arrKeyNames.push(o.split("|")[1].split(":")[0]);
+                        } else {
+                            arrKeyNames.push(o.split("|")[1]);
+                        }
                     });
                     displayFilters[key] = arrKeyNames.join(",");
                 } else {
                     if (defaults[key].indexOf("|") > 0) {
-                        displayFilters[key] = defaults[key].split("|")[1];
+
+                        if (key == "tcounty") {
+                            displayFilters[key] = defaults[key].split("|")[1].split(":")[0];
+                        }
+                        else {
+                            displayFilters[key] = defaults[key].split("|")[1];
+                        }
+
                     } else {
-                        displayFilters[key] = defaults[key];
+                        if (key != "si") {
+                            displayFilters[key] = defaults[key];
+                        }
+
                     }
                 }
             }
@@ -261,7 +275,13 @@
             var ele = "";
             for (var key in displayFilters) {
                 if (displayFilters[key] !== "" && displayFilters[key] !== "$0" && displayFilters[key] !== "$Max" && displayFilters[key] !== "0+") {
-                    ele += "<span class='label label-blue'>" + ((key == "datasourcetype") ? "LISTINGS" : key.toUpperCase()) + ":" + displayFilters[key] + "</span>";
+                    var dKey = key.toUpperCase();
+                    if (dKey == "DATASOURCETYPE") {
+                        dKey = "LISTINGS";
+                    } else if (dKey == "TCOUNTY") {
+                        dKey = "COUNTY";
+                    }
+                    ele += "<span class='label label-blue'>" + dKey + ":" + displayFilters[key] + "</span>";
                 }
             }
             $("#campaignFilters").append(ele);

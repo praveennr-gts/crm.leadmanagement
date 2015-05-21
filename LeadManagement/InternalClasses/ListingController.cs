@@ -280,6 +280,7 @@ namespace Gabriels.CRM.LeadManagement
             try
             {
                 List<long> refinements = new List<long>();
+                
                 if (!String.IsNullOrEmpty(Parameters.GetString("openhouse")))
                 {
                     refinements.Add(Convert.ToInt64(Parameters.GetString("openhouse")));
@@ -296,11 +297,18 @@ namespace Gabriels.CRM.LeadManagement
                 if (!String.IsNullOrEmpty(Parameters.GetString("location")))
                 {
                     string[] locations = Parameters.GetString("location").Split(',');
-                    refinements.AddRange(locations.Select(L => long.Parse(L.Split(':')[0])));
+                    refinements.AddRange(locations.Where(L => long.Parse(L.Split(':')[0])!=0).Select(L => long.Parse(L.Split(':')[0])));
                 }
                 if (!String.IsNullOrEmpty(Parameters.GetString("propertytype")))
                 {
                     refinements.AddRange(Parameters.GetString("propertytype").Split(',').Select(long.Parse).ToList());
+                }
+
+                if (!String.IsNullOrEmpty(Parameters.GetString("tcounty")))
+                {
+                   // refinements.AddRange(Parameters.GetString("tcounty").Split(',').Select(long.Parse).ToList());
+                    string[] counties = Parameters.GetString("tcounty").Split(',');
+                    refinements.AddRange(counties.Where(T => long.Parse(T.Split(':')[0]) != 0).Select(T => long.Parse(T.Split(':')[0])));
                 }
                 
                 refinements.RemoveAll(R => R == 0);
@@ -342,6 +350,7 @@ namespace Gabriels.CRM.LeadManagement
                                                                      "AddrCity",
                                                                      "AddrZip",
                                                                      "AddrCountry",
+                                                                     "AddrCounty",
                                                                      "SqFeetInteriorDisplay",
                                                                      "LotSizeDisplay",
                                                                      "NameCountryISO3",
@@ -370,7 +379,7 @@ namespace Gabriels.CRM.LeadManagement
                                                                      "OpenHouse1Time",
                                                                      "OpenHouse2Time",
                                                                      "OpenHouse3Time"
-                                                                 }, customFilters);
+                                                                 }, customFilters, SearchInterface: Parameters.GetString("si"));
                 /*if (!String.IsNullOrEmpty(Parameters.GetString("beds")) && Convert.ToInt32(Parameters.GetString("beds"))>0)
                 {
                     eneResult = eneResult.Where(

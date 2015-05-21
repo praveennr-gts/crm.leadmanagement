@@ -27,47 +27,13 @@ namespace Gabriels.CRM.LeadManagement
         public static Dictionary<int, Dictionary<string, string>> CustomTemplateCollection { get; set; }
 
         #region GetCustomTemplates
-        public static Dictionary<int, Dictionary<string, string>> GetCustomTemplates(string TemplatesPath, string Type)
-        {
-            Dictionary<int, Dictionary<string, string>> tempCollection =
-                new Dictionary<int, Dictionary<string, string>>();
-
-
-            string[] templates = Directory.GetDirectories(TemplatesPath);
-            if (templates.Length > 0)
-            {
-                foreach (string t in templates)
-                {
-                    string[] files = Directory.GetFiles(t);
-                    if (files.Length > 0)
-                    {
-                        foreach (string f in files)
-                        {
-                            string[] filenameparts = f.Split('\\');
-                            string filename = filenameparts[filenameparts.Length - 1];
-                            int idWebsite = Convert.ToInt32(filename.Split('.')[0]);
-                            string[] dirnameparts = t.Split('\\');
-                            string templatekey = dirnameparts[dirnameparts.Length - 1];
-
-                            string template = String.Format("/custom/{0}/{1}", templatekey, idWebsite);
-
-                            if (!tempCollection.ContainsKey(idWebsite))
-                            {
-                                tempCollection.Add(idWebsite, new Dictionary<string, string>());
-                            }
-                            tempCollection[idWebsite].Add(templatekey, template);
-                        }
-                    }
-                }
-            }
-            return tempCollection;
-        }
+        
         public static Dictionary<int, Dictionary<string, string>> GetCustomTemplates(string TemplatesPath){
             Dictionary<int, Dictionary<string, string>> tempCollection =
                 new Dictionary<int, Dictionary<string, string>>();
            
            
-            List<string> paths = new List<string> {"", "misc"};
+            List<string> paths = new List<string> {"", "misc", "modals"};
             foreach(string path in paths)
             {
                 string searchPath = TemplatesPath + "\\" + path;
@@ -94,7 +60,7 @@ namespace Gabriels.CRM.LeadManagement
 
                                     string templatekey = (path == "" )? dirnameparts[dirnameparts.Length - 1]:
                                         string.Format("/{0}/{1}", path, dirnameparts[dirnameparts.Length - 1]);
-                                    
+                                    templatekey = templatekey.Replace("//", "/");
                                     string template = String.Format("/custom/{0}/{1}", templatekey, idWebsite).Replace("//","/");
 
                                     if (!tempCollection.ContainsKey(idWebsite))

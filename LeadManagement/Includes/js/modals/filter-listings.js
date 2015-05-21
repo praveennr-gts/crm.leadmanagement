@@ -10,20 +10,28 @@
                 "beds": "0|0+",
                 "baths": "0|0+",
                 "keyword": "",
+                "si": "address",
                 "channel": "",
                 "location": "",
                 "pricemin": "0|$0",
                 "pricemax": "999000000|$Max",
                 "openhouse": "",
                 "datasourcetype": "",
-                "customfilters": ""
+                "customfilters": "",
+                "tcounty": ""
             }, defaults);
 
         var selectedFilters = {};
         var name = "modal-filter-listings";
 
         this.remove = function (filterkey, callback) {
+            console.log(filterkey);
             delete selectedFilters[filterkey];
+            if (filterkey == "keyword") {
+                delete selectedFilters["si"];
+                $("#si").val("address").change();
+                $.uniform.update();
+            }
             selectedFilters.location = JSON.stringify((filterkey == "location") ? [] : selectedFilters.location);
             callback(selectedFilters);
         };
@@ -219,9 +227,10 @@
             var pricemax = priceLookup[priceRangeArr[1]];
             pricemax = pricemax + "|" + nFormatter(pricemax);
 
-            //take care of form controls that are not on the form (select dropdowns removed last option)
+            if (formData["keyword"] == "") {
+                formData["si"] = "";
+            }
             var sel = $.extend({}, wizardDefaults, { pricemin: pricemin, pricemax: pricemax, location: JSON.stringify(locations) }, formData);
-
             return sel;
         };
 

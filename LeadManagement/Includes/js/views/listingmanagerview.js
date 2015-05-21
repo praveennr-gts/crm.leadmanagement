@@ -229,7 +229,7 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
                 { Key: "Status Update: Pending", Value: "StatusUpdatePending", Type: PipelineTypeEnum.ACTIVE },
                 { Key: "Featured", Value: "Featured", Type: PipelineTypeEnum.ACTIVE },
                 { Key: "Sold", Value: "Sold", Type: PipelineTypeEnum.OFFLINE }
-                
+
             ];
             var showListingTemplateSections = function (sections) {
                 sections = sections || "Listings";
@@ -416,7 +416,7 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
             });
         },
         filterCallback: function (selectedFilters) {
-            //console.log(selectedFilters);
+            console.log(selectedFilters);
             var formDataFilters = {};
             var displayFilters = {};
 
@@ -445,20 +445,36 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
                     //for multiselect 
                     $.each(selectedFilters[key], function (ind, o) {
                         arrKeyValues.push(o.split("|")[0]);
-                        arrKeyNames.push(o.split("|")[1]);
+                        if (key == "tcounty") {
+                            arrKeyNames.push(o.split("|")[1].split(":")[0]);
+                        } else {
+                            arrKeyNames.push(o.split("|")[1]);
+                        }
+
                     });
                     formDataFilters[key] = arrKeyValues.join(",");
                     displayFilters[key] = arrKeyNames.join(";");
+                    
+
                 } else {
 
                     if (selectedFilters[key].indexOf("|") > 0) {
                         formDataFilters[key] = selectedFilters[key].split("|")[0];
-                        displayFilters[key] = selectedFilters[key].split("|")[1];
+                        if (key == "tcounty") {
+                            displayFilters[key] = selectedFilters[key].split("|")[1].split(":")[0];
+                        }
+                        else {
+                            displayFilters[key] = selectedFilters[key].split("|")[1]; 
+                        }
+                        
                     }
                     else {
                         //keyword  doesnt have the value|display value 
                         formDataFilters[key] = selectedFilters[key];
-                        displayFilters[key] = selectedFilters[key];
+                        if (key != "si") {
+                            displayFilters[key] = selectedFilters[key];
+                        }
+
                     }
                 }
             }
@@ -473,9 +489,14 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
                 if (displayFilters[key] !== "" && displayFilters[key] !== "$0" && displayFilters[key] !== "$Max" && displayFilters[key] !== "0+") {
 
                     var ele = $("<a/>").data("filter", key).addClass("filter label label-blue").attr("href", "javascript:void(0)").html("<i class='icon-remove'></i>");
-                    ele.append($('<span>' + (key.toUpperCase() == "DATASOURCETYPE" ? "LISTINGS" : key.toUpperCase()) + ":" + displayFilters[key] + '</span>'));
+
+                    var dKey = key.toUpperCase();
+                    if (dKey == "DATASOURCETYPE") dKey = "LISTINGS";
+                    if (dKey == "TCOUNTY") dKey = "COUNTY";
+                    ele.append($('<span>' + dKey + ":" + displayFilters[key] + '</span>'));
                     $("#filters").append(ele);
-                    display.push((key.toUpperCase() == "DATASOURCETYPE" ? "LISTINGS" : key.toUpperCase()) + ":" + displayFilters[key]);
+
+                    display.push(dKey + ":" + displayFilters[key]);
                 }
             }
             $("#filters").data("display", display);
@@ -553,6 +574,8 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
             var arrCampaignNameParts = [];
             if (displayFilters.keyword !== "")
                 arrCampaignNameParts.push("Keyword:" + displayFilters.keyword.toUpperCase());
+            if (typeof displayFilters["tcounty"] != undefined && displayFilters["tcounty"] !== "")
+                arrCampaignNameParts.push(displayFilters.tcounty);
             if (displayFilters.location.length != 0)
                 arrCampaignNameParts.push(displayFilters.location);
             if (displayFilters.pricemin !== "$0" || displayFilters.pricemax != "$Max")

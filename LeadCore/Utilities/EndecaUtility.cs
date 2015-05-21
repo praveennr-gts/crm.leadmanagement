@@ -141,8 +141,7 @@ namespace Gabriels.CRM.LeadCore.Utilities
         private static List<KeyValuePair<int, List<ConnectionInfo>>>  PipelinesInfoLookup { get; set; }
 
         private static Dictionary<int, Dictionary<string, List<KeyValuePair<string, string>>>> RefinementsLookup = new Dictionary<int, Dictionary<string, List<KeyValuePair<string, string>>>>();
-
-
+      
         private static List<KeyValuePair<int, List<ConnectionInfo>>> GetPipelinesLookup()
         {
             List<KeyValuePair<int, List<ConnectionInfo>>> lookup = new List<KeyValuePair<int, List<ConnectionInfo>>>();
@@ -249,7 +248,8 @@ namespace Gabriels.CRM.LeadCore.Utilities
                                                       "Channel",
                                                       "LifeStyle",
                                                       "Open House",
-                                                      "DataSourceType"
+                                                      "DataSourceType",
+                                                      "TCounty"
                                                   };
             if (!RefinementsLookup.ContainsKey(IdWebsite) || RefinementsLookup[IdWebsite] == null)
             {
@@ -264,6 +264,7 @@ namespace Gabriels.CRM.LeadCore.Utilities
             return RefinementsLookup[IdWebsite];
             
         }
+        
 
         /// <summary>
         /// Used to get record/records by search term
@@ -524,7 +525,7 @@ namespace Gabriels.CRM.LeadCore.Utilities
 
         #endregion
         #region Filtered Listings
-        public static IEnumerable<Dictionary<string, string>> GetFilteredListings(int IdWebsite, IEnumerable<long> Refinements, string Keyword, double PriceMin, double PriceMax, out Int64 TotalRecords, int Bedroom = 0, int BathsFul = 0, List<string> RecordAttributes = null, string CustomFilters = null, Pipeline PipelineType = Pipeline.ActiveListings)
+        public static IEnumerable<Dictionary<string, string>> GetFilteredListings(int IdWebsite, IEnumerable<long> Refinements, string Keyword, double PriceMin, double PriceMax, out Int64 TotalRecords, int Bedroom = 0, int BathsFul = 0, List<string> RecordAttributes = null, string CustomFilters = null, Pipeline PipelineType = Pipeline.ActiveListings, string SearchInterface = null)
         {
             List<Dictionary<string, string>> recList = new List<Dictionary<string, string>>();
             TotalRecords = 0;
@@ -578,18 +579,31 @@ namespace Gabriels.CRM.LeadCore.Utilities
             ERecSearchList erecSearchList = new ERecSearchList();
             if (!string.IsNullOrEmpty(Keyword))
             {
-                if(Keyword.Length >= 6 && Keyword.All(char.IsDigit))
-                {
-                    //Assume the user searches against IdMLS 
-                    erecSearchList.Add(0, new ERecSearch("IdMLS", Keyword));
-                }else
-                {
-                    erecSearchList.Add(0, new ERecSearch("SI_AddressFullSearch", Keyword));
-                }                
                 
+                switch (SearchInterface)
+                {
+                    case "address":
+                        SearchInterface = "SI_AddressFullSearch";
+                        break;
+                    case "idmls":
+                        SearchInterface = "IdMLS";
+                        break;
+                    case "keyword":
+                        SearchInterface = "SI_Keyword";
+                        break;
+                    default:
+                        SearchInterface = "SI_AddressFullSearch";
+                        break;
+                }
+                //TODO: ask Brian if we should validate... 
+                if (Keyword.Length >= 6 && Keyword.All(char.IsDigit))
+                {
+                    SearchInterface = "IdMLS";
+                }
+                erecSearchList.Add(0, new ERecSearch(SearchInterface, Keyword));
                 eneQuery.NavERecSearches = erecSearchList;
             }
-
+            
 
             //last step - custom filters
             eneQuery = CustomFilterHelper.SetCustomFiltersToENEQuery(CustomFilters, eneQuery);
@@ -711,7 +725,15 @@ namespace Gabriels.CRM.LeadCore.Utilities
                     if(d!=null)
                     {
                         DimValList dvl = d.Refinements;
-                        refFilter.AddRange(from DimVal dimVal in dvl select new KeyValuePair<string, string>(dimVal.Name, Convert.ToString(dimVal.Id) + "|" + dimVal.Name));
+                        if(refinementName == "TCounty")
+                        {
+                            refFilter.AddRange(from DimVal dimVal in dvl select new KeyValuePair<string, string>(dimVal.Name.Split(':')[0], String.Format("{0}:{1}", Convert.ToString(dimVal.Id), dimVal.Name.Split(':')[1]) + "|" + dimVal.Name));
+                       
+                        }else
+                        {
+                            refFilter.AddRange(from DimVal dimVal in dvl select new KeyValuePair<string, string>(dimVal.Name, Convert.ToString(dimVal.Id) + "|" + dimVal.Name));
+                       
+                        }
                         filters.Add(refinementName, refFilter);
                     }                   
                 }

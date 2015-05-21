@@ -1188,6 +1188,8 @@ namespace Gabriels.CRM.LeadManagement
                         string lifeStyles = "";
                         string channel = "";
                         string idregion = "";
+                        string idregioncounty = "";
+                        string searchInterface = "";
                         string priceMax = String.IsNullOrEmpty(Parameters.GetString("pricemax"))
                                               ? ""
                                               : Parameters.GetString("pricemax");
@@ -1203,6 +1205,12 @@ namespace Gabriels.CRM.LeadManagement
                         string keyword = String.IsNullOrEmpty(Parameters.GetString("keyword"))
                                              ? ""
                                              : Parameters.GetString("keyword");
+                        if(!String.IsNullOrEmpty(keyword))
+                        {
+                            searchInterface = String.IsNullOrEmpty(Parameters.GetString("si"))
+                                                  ? "address"
+                                                  : Parameters.GetString("si");
+                        }
                         string serializedFilters = String.IsNullOrEmpty(Parameters.GetString("filters"))
                                                        ? "{}"
                                                        : Parameters.GetString("filters");
@@ -1239,6 +1247,7 @@ namespace Gabriels.CRM.LeadManagement
                                                             Kvp => arrTypes.Contains(Kvp.Value.Split('|')[0])).Select(
                                                                 Kvp => Kvp.Key).Distinct().ToArray());
                         }
+                       
                         if (!String.IsNullOrEmpty(Parameters.GetString("lifestyle")))
                         {
                             //lookup for selected values
@@ -1259,7 +1268,7 @@ namespace Gabriels.CRM.LeadManagement
                         }
                         if (!String.IsNullOrEmpty(Parameters.GetString("location")))
                         {
-                            idregion = Parameters.GetString("location").Split(':')[1];
+                            //idregion = Parameters.GetString("location").Split(':')[1];
 
                             string loc = Parameters.GetString("location");
                             if (loc.Contains(","))
@@ -1273,7 +1282,25 @@ namespace Gabriels.CRM.LeadManagement
                                 idregion = loc.Split(':')[1];
                             }
                         }
+                        if (!String.IsNullOrEmpty(Parameters.GetString("tcounty")))
+                        {
+                            //idregioncounty = Parameters.GetString("tcounty").Split(':')[1];
 
+                            string county = Parameters.GetString("tcounty");
+                            if (county.Contains(","))
+                            {
+                                string[] counties = Parameters.GetString("tcounty").Split(',');
+                                string[] c = counties.Select(L => L.Split(':')[1]).ToArray();
+                                idregioncounty = String.Join(",", c);
+                            }
+                            else
+                            {
+                                idregioncounty = county.Split(':')[1];
+                            }
+                        }
+
+                        //TODO: once Gordon ready pass searchInterface and county...
+                        //TODO: once Gordon ready pass idregioncount - as part of idregion or new field...
 
                         status = CampaignController.AddLeadCompaign(Parameters.GetInt("idlead"), IdUser,
                                                                     Parameters.GetString("name"),

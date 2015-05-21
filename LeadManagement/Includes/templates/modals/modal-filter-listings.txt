@@ -18,8 +18,14 @@
                         </div>
                         <div class="col-lg-6">
                             <div class="form-group">
-                                <label>Keyword (Address/IdMLS):</label>
-                                <input type="text" name="keyword" id="keyword" placeholder="Keyword"  >
+                                <label>Keyword :</label>
+                                <input type="text" name="keyword" id="keyword" placeholder="Keyword" />
+                                <select class="uniform"  name="si">
+                                    <option value="address">Address</option>
+                                    <option value="idmls">MLS Id</option>
+                                    <option value="keyword">Other</option>
+                                </select>
+                                
                             </div>         
                         </div>
                     </div>
