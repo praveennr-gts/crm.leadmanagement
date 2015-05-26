@@ -125,6 +125,23 @@ namespace LeadManagement.Includes.ajax
                         break;
                     }
                 #endregion
+                #region SendTestEmail
+                case PageAction.SendTestEmail:
+                    {
+                        url = LeadManagementHelper.FileServiceUrl + "/sendTestEmail";
+                        string body = !String.IsNullOrEmpty(ActionParameters.GetString("body")) ? HttpUtility.UrlEncode (ActionParameters.GetString("body")):"";
+                        string subject = String.IsNullOrEmpty(ActionParameters.GetString("subject"))
+                                             ? ""
+                                             : ActionParameters.GetString("subject");
+                        postData = "&to=" + ActionParameters.GetString("to");
+                        postData += "&subject=" + subject;
+                        postData += "&body=" + body;
+
+                        returnValue = GetUtilityActionResult(url, postData);
+                        break;
+                    }
+                #endregion
+                    
                 #region PreviewGeneratedTemplate
                 case PageAction.PreviewGeneratedTemplate:
                     {

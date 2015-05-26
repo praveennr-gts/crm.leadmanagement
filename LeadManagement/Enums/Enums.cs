@@ -196,7 +196,8 @@
         ConvertToLost,
         GetAllActivityType,
         GetTagCount,
-        ViewMyListings
+        ViewMyListings,
+        SendTestEmail
     }
 
     

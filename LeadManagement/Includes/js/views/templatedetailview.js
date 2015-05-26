@@ -159,6 +159,14 @@
                     previewWindow.document.body.innerHTML = result.Data.html;
                 }
             });
+
+            //TODO: test code for RADU...
+            /*
+            api.sendTestEmail({ "subject": $("#templateDetails").find("input[name='Subject']").val(), "to": "irinak@gabriels.net", "body": api.getViewCache("ckeditor").getData() }, $(".btn-preview > span"), $("<span/>").append("<i class='icon-spinner icon-spin'></i>"), function (result) {
+                console.log(result);
+            });
+            */
+            
         },
 
         deleteTemplate: function () {

@@ -1166,6 +1166,10 @@ define(['config'], function (config) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/utility.aspx", "PreviewEmailTemplate", params, callback, false, spinnerTarget, spinnerEl);
     };
+    api.sendTestEmail = function (formData, spinnerTarget, spinnerEl, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/utility.aspx", "SendTestEmail", params, callback, false, spinnerTarget, spinnerEl);
+    };
     api.previewGeneratedTemplate = function (formData, spinnerTarget, spinnerEl, callback) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/utility.aspx", "PreviewGeneratedTemplate", params, callback, false, spinnerTarget, spinnerEl);
