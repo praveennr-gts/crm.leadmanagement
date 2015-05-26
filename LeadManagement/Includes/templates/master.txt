@@ -3,7 +3,10 @@
     <!-- Brand and toggle get grouped for better mobile display -->
 {{#curUser}} 
     <div class="navbar-header">
-        <a class="navbar-brand" href="#"><img height="35" src="/includes/images/xcellerate.png"></a> 
+        <a class="navbar-brand" href="#">
+            {{#TemplateHeaderLogo}}<img height="35" src="{{TemplateHeaderLogo}}">{{/TemplateHeaderLogo}}
+			{{^TemplateHeaderLogo}}<img height="35" src="/includes/images/xcellerate.png">{{/TemplateHeaderLogo}}
+        </a> 
    
         <a class="navbar-toggle" data-toggle="collapse" data-target=".navbar-collapse-primary">
           <span class="sr-only">Toggle Side Navigation</span>
@@ -27,6 +30,9 @@
                 <li class="leads">
                     <a id="Leads"><i class="icon-bell-alt"></i></a>
                     <span class="badge badge-dark-red"></span>
+                </li>
+				<li class="help">
+                    <a id="Help"><i class="icon-question-sign"></i></a>
                 </li>
             </ul>
             <ul class="nav navbar-nav navbar-left">
@@ -73,7 +79,7 @@
                 <span>Dashboard</span>
             </a>
         </li>
-		{{^enableBHS}}
+        {{^enableBHS}}
         <li>
             <span class="glow"></span>
             <a data-ref="leadmanager">
@@ -81,18 +87,18 @@
                 <span>Leads</span>
             </a>
         </li>
-		{{/enableBHS}}
-		{{#enableBHS}}
-		<li>
+        {{/enableBHS}}
+        {{#enableBHS}}
+        <li>
             <span class="glow"></span>
             <a data-ref="realplusleadmanager">
                 <i class="icon-user icon-2x"></i>
                 <span>Leads</span>
             </a>
         </li>
-		{{/enableBHS}}
+        {{/enableBHS}}
 		 
-		{{#enableGTS}}
+        {{#enableGTS}}
         <li>
             <span class="glow"></span>
             <a data-ref="customermanager">
@@ -101,7 +107,7 @@
             </a>
         </li>
         {{/enableGTS}}
-		{{^enableGTS}}
+        {{^enableGTS}}
         <li class="dark-nav">
             <span class="glow"></span>
             <a class="accordion-toggle collapsed" data-toggle="collapse" href="#Listings">
@@ -119,16 +125,16 @@
                         Expired Listings
                     </a>
                 </li>
-				{{#enablePocketListing}}
+                {{#enablePocketListing}}
                 <li>
                     <a data-ref="pocketlistingmanager">
                         Pocket Listings
                     </a>
                 </li>
-				{{/enablePocketListing}}
+                {{/enablePocketListing}}
             </ul>
         </li>
-		{{/enableGTS}}
+        {{/enableGTS}}
         <li class="dark-nav">
             <span class="glow"></span>
             <a class="accordion-toggle collapsed" data-toggle="collapse" href="#Campaigns">
@@ -162,7 +168,7 @@
                 </li>
             </ul>
         </li>
-		{{#enableContactManager}}
+        {{#enableContactManager}}
         <li>
             <span class="glow"></span>
             <a data-ref="contactmanager">
@@ -170,7 +176,7 @@
                 <span>Contacts</span>
             </a>
         </li>
-		{{/enableContactManager}}
+        {{/enableContactManager}}
         <li class="dark-nav">
             <span class="glow"></span>
             <a class="accordion-toggle collapsed" data-toggle="collapse" href="#Business">
@@ -222,8 +228,10 @@
                 
             </ul>
         </li>
-		{{/AdminMode}}
+        {{/AdminMode}}
+		
     </ul>
+	<div style="color:white; float:right;margin-right:10px; font-weight:500">Powered By Xcelerate</div>
 </div>
 
 <div class="main-content" id="mainContentView">

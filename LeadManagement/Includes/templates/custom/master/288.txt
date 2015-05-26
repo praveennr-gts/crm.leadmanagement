@@ -28,6 +28,9 @@
                     <a id="Leads"><i class="icon-bell-alt"></i></a>
                     <span class="badge badge-dark-red"></span>
                 </li>
+				<li class="help">
+                    <a id="Help"><i class="icon-question-sign"></i></a>
+                </li>
             </ul>
             <ul class="nav navbar-nav navbar-left">
 				<li class="dropdown">

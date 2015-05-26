@@ -17,7 +17,7 @@
                 template += "_" + options.platform;
 
             if (options["UserDetail"]) {
-                options = $.extend({}, options, { "AdminMode": (options.UserDetail.UserType == "Broker") });
+                options = $.extend({}, options, { "AdminMode": (options.UserDetail.UserType == "Broker"), "TemplateHeaderLogo":options.UserDetail.TemplateHeaderLogo });
             }
 
             this.$el.html(UIManager.getTemplate({ template: template, data: options }));

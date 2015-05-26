@@ -125,6 +125,17 @@
             $("#Leads").addClass("new-alert");
         } else { $("#Leads").removeClass("new-alert"); }
 
+        $("#Help").on('click', function () {
+            var modal = UIManager.loadModal('modal-help', {}, {}, function (formData, modalComplete) {
+                //do we need to do something here....
+            });
+            if (!modal.loaded) {
+                //we may add the modal.modal("hide") when links are clicked? 
+            }
+            modal.modal("show");
+        });
+
+
         $(".primary-sidebar li a, #ios-footer .btn-group a.link, #Calendars").click(function () {
             var view = $(this).data("ref");
             if (view) UIManager.navigateTo(view);
@@ -195,7 +206,7 @@
                 url = "/" + view + "#" + params.status;
             else if ("tag" in params)
                 url = "/" + view + "#" + params.tag;
-            
+
             window.open(url, (newWindow) ? "_blank" : "_self");
         }
     };
@@ -465,12 +476,12 @@
         //console.log("options.path = " + options.path);
         //console.log("options.template = " + options.template);
 
-        var customTKey = options.path == "" ? options.template : "/"  +  options.path + options.template;
+        var customTKey = options.path == "" ? options.template : "/" + options.path + options.template;
         //console.log(customTKey);
 
         var t = config.templates[customTKey] || (options.path + options.template);
         //console.log("template path = " + t);
-        
+
         var template = mustache_templates[t];
 
         if (!template) {

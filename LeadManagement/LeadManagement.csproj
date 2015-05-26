@@ -619,6 +619,7 @@
     <Content Include="Includes\templates\modals\modal-forgot-password.txt" />
     <Content Include="Includes\templates\modals\modal-generate-agents.txt" />
     <Content Include="Includes\templates\modals\modal-generate-template.txt" />
+    <Content Include="Includes\templates\modals\modal-help.txt" />
     <Content Include="Includes\templates\modals\modal-import-leads.txt" />
     <Content Include="Includes\templates\modals\modal-launch-status.txt" />
     <Content Include="Includes\templates\modals\modal-lead-alert.txt" />

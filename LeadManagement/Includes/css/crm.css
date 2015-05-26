@@ -30,7 +30,7 @@
   color: #fff;
 }
 /* line 79, ../sass/crm.scss */
-.navbar-inverse .navbar-nav > li.calendars, .navbar-inverse .navbar-nav > li.leads {
+.navbar-inverse .navbar-nav > li.calendars, .navbar-inverse .navbar-nav > li.leads, .navbar-inverse .navbar-nav > li.help {
   float: left;
 }
 /* line 82, ../sass/crm.scss */

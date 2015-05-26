@@ -29,7 +29,7 @@ namespace Gabriels.CRM.LeadManagement
         private List<Team> _Teams { get; set; }
 
         private Configuration _Configuration = new Configuration();
-
+        
         public Configuration Configuration
         {
             get { return _Configuration; }
@@ -155,6 +155,7 @@ namespace Gabriels.CRM.LeadManagement
         public string LinkedInUrl { get; set; }
         public string LoginUserEndecaId { get; set; }
         public string LeadRoutingEnabled { get; set; }
+        public string HeaderLogo { get; set; }
 
         #endregion
 
@@ -172,13 +173,14 @@ namespace Gabriels.CRM.LeadManagement
                                 Website Website,
                                 RecordType RecordType,
                                 string Configuration = null,
-                                bool GoogleSyncEnabled = false)
+                                bool GoogleSyncEnabled = false,
+                                string TemplateHeaderLogo = "")
         {
             _Website = Website;
             _idAccount = IdAccount;
             _idAccountGroup = IdAccountGroup;
             _EneRecord = new Dictionary<string, string>();
-
+            
             switch (RecordType)
             {
                 case RecordType.Virtual:
@@ -258,6 +260,7 @@ namespace Gabriels.CRM.LeadManagement
             TwitterUrl = UserTwitterUrl;
             LinkedInUrl = UserLinkedInUrl;
             _Configuration = new Configuration(Configuration, Website.IdWebsite);
+            HeaderLogo = TemplateHeaderLogo;
             _googleSyncEnabled = GoogleSyncEnabled;
             _renderContext = GetRenderContext();
             _propertyWebsiteURL = GetPropertyWebsiteURL();

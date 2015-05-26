@@ -76,7 +76,7 @@ $backgroundcolor: #002c61;
                     color: #fff;
                 }
             }
-            &.calendars, &.leads { float: left; }
+            &.calendars, &.leads, &.help { float: left; }
         }
         .open {
             > a {

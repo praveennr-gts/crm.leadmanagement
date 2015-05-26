@@ -26,6 +26,7 @@ namespace Gabriels.CRM.LeadManagement
         string TwitterUrl { get; }
         string LinkedInUrl { get;  }
         Website Website { get; }
+        string HeaderLogo { get; }
         string PropertyWebsiteURL { get; }
 
         bool Exists();

@@ -77,7 +77,8 @@ namespace LeadManagement.Includes.ajax
                                 LinkedInUrl = curLoginUser.LinkedInUrl,
                                 GoogleSyncEnabled = curLoginUser.GoogleSyncEnabled,
                                 LeadRoutingEnabled = curLoginUser.LeadRoutingEnabled,
-                                IdWebsite = curLoginUser.Website.IdWebsite
+                                IdWebsite = curLoginUser.Website.IdWebsite,
+                                TemplateHeaderLogo = curLoginUser.HeaderLogo
                             };
                         actionResult = new ProcessActionResult { Status = true, Data = new { user = currUserDetailDataObject } };
                         returnValue = LeadManagementHelper.Serialize(actionResult);
