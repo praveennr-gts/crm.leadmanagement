@@ -1,0 +1,32 @@
+﻿<div class="modal fade" data-title="CRM Customer Support ">
+    <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header">
+            <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
+            <h6 class="modal-title">CRM Customer Support</h6>
+          </div>
+
+            <div class="modal-body">
+               
+                <div>Login & Registration: <a href="http://screencast.com/t/PTnsoB7i">http://screencast.com/t/PTnsoB7i</a></div>
+                <div>Dashboard: <a href="http://screencast.com/t/hJ1iNJVyAn" target="_blank">http://screencast.com/t/hJ1iNJVyAn</a></div>
+                <div>Lead Manager: <a href="http://screencast.com/t/RogpTYWB">http://screencast.com/t/RogpTYWB</a></div>
+                <div>Lead Detail: </div>
+                <div>Part1 - <a href="http://screencast.com/t/mKIG0zDOA" target="_blank">http://screencast.com/t/mKIG0zDOA</a></div>
+                <div>Part2 - <a href="http://screencast.com/t/HIoBcStw" target="_blank">http://screencast.com/t/HIoBcStw</a></div>
+                    
+                <div>Send Listing To Lead: <a href="http://screencast.com/t/SuiA1wP3eDC" target="_blank">http://screencast.com/t/SuiA1wP3eDC</a></div>
+                <div>CRM Tutorial - Mass Email (Newsletter / Holiday Greetings): <a href="http://screencast.com/t/Qv3EfJU2JD1f" target="_blank">http://screencast.com/t/Qv3EfJU2JD1f</a></div>
+                <div>CRM Tutorial - Upload Contacts: <a href="http://screencast.com/t/ypGXrr822qpV" target="_blank">http://screencast.com/t/ypGXrr822qpV</a></div>
+                <div>Feature Spotlight - Custom Listing Filter: <a href="http://screencast.com/t/qjWIbM1fgwm" target="_blank">http://screencast.com/t/qjWIbM1fgwm</a></div>
+                <div>Feature Spotlight - Template Generation: <a href="http://screencast.com/t/8uncYO38p" target="_blank">http://screencast.com/t/8uncYO38p</a></div>
+                <div>Feature Spotlight - Campaign Social Share: <a href="http://screencast.com/t/ddExT4Sva" target="_blank">http://screencast.com/t/ddExT4Sva</a></div>
+				
+            </div>
+          
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
