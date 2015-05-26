@@ -3,8 +3,10 @@
     <!-- Brand and toggle get grouped for better mobile display -->
 {{#curUser}} 
     <div class="navbar-header">
-        <a class="navbar-brand" href="#"><img height="35" src="/includes/images/xcellerate.png"></a> 
-   
+        <a class="navbar-brand" href="#">
+            {{#TemplateHeaderLogo}}<img height="35" src="{{TemplateHeaderLogo}}">{{/TemplateHeaderLogo}}
+			{{^TemplateHeaderLogo}}<img height="35" src="/includes/images/xcellerate.png">{{/TemplateHeaderLogo}}
+        </a> 
         <a class="navbar-toggle" data-toggle="collapse" data-target=".navbar-collapse-primary">
           <span class="sr-only">Toggle Side Navigation</span>
           <i class="icon-th-list"></i>
@@ -76,7 +78,7 @@
                 <span>Dashboard</span>
             </a>
         </li>
-		<li>
+        <li>
             <span class="glow"></span>
             <a data-ref="contactmanager">
                 <i class="icon-phone icon-2x"></i>
@@ -103,7 +105,7 @@
                         My Listings
                     </a>
                 </li>
-				{{/AdminMode}}
+                {{/AdminMode}}
                 <li>
                     <a data-ref="listingmanager">
                         Active Listings
@@ -212,8 +214,10 @@
                 
             </ul>
         </li>
-		{{/AdminMode}}
+        {{/AdminMode}}
+
     </ul>
+	<div style="color:white; float:right;margin-right:10px; font-weight:500">Powered By Xcelerate</div>
 </div>
 
 <div class="main-content" id="mainContentView">
