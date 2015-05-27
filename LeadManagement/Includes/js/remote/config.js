@@ -1,6 +1,6 @@
 ﻿define(function () {
     var config = {
-        'host': 'http://crm.gabriels.net',
+        'host': 'http://xcelerate.crm.gabriels.net',
         'isMobile': true,
         'tplBaseUrl': 'templates/',
         'allowChildContactsPerAccount': false,
@@ -13,7 +13,8 @@
         'enableLeadDocuments': false,
         'enablePremiumBrochureProcessing':false,
         'enableContactManager': true,
-        'enableLeadListingAlert': false
+        'enableLeadListingAlert': false,
+        'templates' : []
     };
     return config;
 });

@@ -128,10 +128,7 @@ define(['api', 'uimanager'], function (api, UIManager) {
     };
 
     mobile.registerPushNotification = function () {
-        var pushNotification = window.plugins.pushNotification;
-
-        console.log("in push notification registration");
-        console.log(device.platform);        
+        var pushNotification = window.plugins.pushNotification;     
 
         var errorHandler = function (error) {
             console.log(error);

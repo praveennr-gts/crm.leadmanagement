@@ -50,6 +50,13 @@
 				  				</figure> Real Estate Flyer 
 				  				<div class="dimensions">8.5" × 11"</div>
 				  			</a>
+				  			<a class="flyer-type common-type js-select-type" id="001" type="0">
+				  				<figure style="height: 120px;">
+				  					<span class="inside-object text" style="width: 87%; height:10%;"></span>
+				  					<span class="inside-object image" style="height: 70%; margin-top: 4%; width: 87%;"></span>
+				  				</figure> Real Estate Flyer 
+				  				<div class="dimensions">8.5" × 5.5" (2 pages)</div>
+				  			</a>
 				  		</div>
 
 				  		<!-- Property Brochure Section-->
@@ -85,6 +92,18 @@
 				  					<span class="inside-object text" style="height: 10%; margin-top:8%"></span>
 				  					<span class="inside-object text" style="margin-top: 0;"></span>
 				  				</figure> Newsletter #2
+				  				<div class="dimensions">600px × based on content</div>
+				  			</a>
+				  			<a class="newsletter-type common-type js-select-type" id="202" type="2">
+				  				<figure style="height:220px">
+				  					<span class="inside-object text" style="height: 7%; margin-top: 10%;"></span>
+				  					<span class="inside-object image" style="height: 30%; margin-top: 2%; margin-bottom: 0;"></span>
+				  					<span class="inside-object text" style="width: 42%;display: inline-block;margin-top: 0;height: 17%;"></span>
+				  					<span class="inside-object text" style="margin-top: 0;width: 33%;height: 17%;"></span>
+				  					<span class="inside-object text" style="width: 42%;display: inline-block;margin-top: 0;height: 17%;"></span>
+				  					<span class="inside-object text" style="margin-top: 0;width: 33%;height: 17%;"></span>
+				  					<span class="inside-object text" style="margin-top: 0;"></span>
+				  				</figure> Newsletter #3
 				  				<div class="dimensions">600px × based on content</div>
 				  			</a>
 				  		</div>

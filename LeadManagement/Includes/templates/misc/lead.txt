@@ -474,7 +474,7 @@
                                 <div>{{Title}}</div>
                                 {{/SEOUrl}}
                                 <div style="word-wrap:break-word; margin-top:5px;">{{{Message}}}</div>
-								<td><div>{{DateCreated}}</div></td>                     
+								<div>{{DateCreated}}</div>                     
                             </td>   
                         </tr>
                     {{/ContactListings}}

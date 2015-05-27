@@ -58,7 +58,7 @@ var template = {
          ]
       }
    ],
-   "html": '<table class="js-main-table main-table" bgcolor="#FFFFFF" border="0" cellpadding="0" cellspacing="0" width="100%">' + 
+   "html": '<table class="js-main-table main-table" bgcolor="#FFFFFF" style="background-color:#FFF" border="0" cellpadding="0" cellspacing="0" width="100%">' + 
     '<tr>' + 
         '<td>' +
             '<table align="center" border="0" cellpadding="0" cellspacing="0" width="600" bgcolor="#E6F0EF" style="background-color:#E6F0EF; margin:auto;">' +

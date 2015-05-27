@@ -165,9 +165,13 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
             $(".js-step-error").removeAttr('visible');
 
             //load template with AJAX
-            $.getScript(url + id + '.js', function (data, textStatus, jqxhr) {
-                me.template = template;
-            });
+            $.getScript(url + id + '.js')
+                .done(function(data, textStatus, jqxhr){
+                    me.template = template;
+                })
+                .fail(function( jqxhr, settings, exception ) {
+                    console.log("file not loaded");
+                });
         });
 
         $(".js-close-error").on('click', function () {
@@ -236,6 +240,22 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
             "width": rectangle.width,
             "height": rectangle.height
         });
+        // for flyers with multiple pages
+        var page = $(".js-multiple-page:visible");
+        if (page[0] != undefined){
+            var value = 0;
+            if (generateBrochure.Step.currentStep == 2){
+                page.each(function(){
+                    value += this.getBoundingClientRect().height;
+                })
+            } else {
+                value = page[0].getBoundingClientRect().height;
+            };
+            $(".js-size-wrapper:visible").css({
+                "height": value,
+                "width": page[0].getBoundingClientRect().width
+            });
+        }
     };
 
     generateBrochure.changeDocumentType = function () {
@@ -326,6 +346,7 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
             me.modifySource($(this), suboptionActive.find($(".js-activate-suboption")), "active");
 
             //manage flyer and newsletter options
+            //each section can use custom layouts defined in each template
             if (generateBrochure.StepOne.selectedDocumentType == 0 || generateBrochure.StepOne.selectedDocumentType == 2) {
                 var documentType = generateBrochure.StepOne.selectedDocumentType;
                 switch (element) {
@@ -335,9 +356,11 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
                         break;
                     case "text": me.changeTextLayout(layout, documentType);
                         break;
-                    case "agent": me.changeAgentLayout(layout, documentType);
+                    case "agent": me.template.changeAgentLayout != undefined ? 
+                                  me.template.changeAgentLayout(layout, documentType) : me.changeAgentLayout(layout, documentType);
                         break;
-                    case "footer": me.changeFooterLayout(layout, documentType);
+                    case "footer": me.template.changeFooterLayout != undefined ? 
+                                   me.template.changeFooterLayout(layout, documentType) : me.changeFooterLayout(layout, documentType);
                         break;
                 }
             };
@@ -354,10 +377,11 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
             me.wrap($(".js-main-table:visible")[0]);
         });
 
+        //TODO:rdumitrescu review this section
         $(".js-agent-change").on('click', function(){
             var data = ($(this).attr("layout") == "listing-agent") ? me.AgentDataCustom[0] : me.AgentData;
             //if the data needs to be handled in a different way call the addData method from the current template file
-            me.template.addData != undefined ? me.template.addData(me, me.AgentDataCustom[0]) : me.addAgentData(data);
+            (me.template.addData != undefined && $(this).attr("layout") == "listing-agent") ? me.template.addData(me, me.AgentDataCustom[0]) : me.addAgentData(data);
             me.modifySource($(this), $(".js-agent-change"), "active");
             $(".js-edit-text[data-type='agent']").append(me.editTextButton).on('click', function (event) {
                 me.textEditor(event);
@@ -443,6 +467,7 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
         });
 
         this.addEditTags();
+        this.pageNavigation();
 
         //wrap template
         this.wrap($(".js-main-table:visible")[0]);
@@ -476,6 +501,33 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
         };
     };
 
+    generateBrochure.pageNavigation = function (){
+        $(".js-arrow-navigation").remove();
+        if ($(".js-multiple-page:visible").length > 0){
+            var target = $(".js-preview-area[active='true']");
+            var container = $(".js-multiple-page:visible");
+            var html = '';
+            if (container != undefined){
+                html = '<div class="arrow-navigation js-arrow-navigation"><a class="left js-prev-next" active="false"></a>' + 1 + ' of ' + container.length + '<a class="right js-prev-next" active="true"></a></div>';
+            };
+            target.after(html);
+            $(".js-prev-next").on('click', function(){
+                if ($(this).hasClass("left") && $(this).attr("active") == "true"){
+                    $(container[0]).attr("active", true);
+                    $(container[1]).attr("active", false);
+                    $(this).attr("active", false);
+                    $(".js-prev-next.right").attr("active", true);
+                };
+                if ($(this).hasClass("right") && $(this).attr("active") == "true"){
+                    $(container[1]).attr("active", true);
+                    $(container[0]).attr("active", false);
+                    $(this).attr("active", false);
+                    $(".js-prev-next.left").attr("active", true);
+                }
+            })
+        }
+    };
+
     generateBrochure.addData = function () {
         var listingData = generateBrochure.ListingData;
         var agentData = generateBrochure.AgentData;
@@ -484,24 +536,45 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
         var me = this;
 
         //add logo
-        el = main.find($(".js-header-logo"));
+        me.addAgentLogo(agentData, ".js-header-logo", "white");
+        me.addAgentData(agentData);
+        me.addCustomDetails(listingData);
+
+        //add property description
+        var data = listingData.CommentsLong.replace(/<\/?[^>]+(>|$)/g, "");
+            this.FlyerContent.propertyDetail = data;
+
+        if (generateBrochure.StepOne.currentDocument == 0 && this.template.layouts[2].layouts[0].wordsnumber != undefined) {
+            main.find($(".js-property-description")).html('<div class="js-edit-text edit-text" data-type="text">' + this.limitWords(data, this.template.layouts[2].layouts[0].wordsnumber) + '</div>');
+        } else {
+            main.find($(".js-property-description")).html(data);
+        };
+    };
+
+    generateBrochure.addAgentLogo = function (agentData, el, color) {
+        var me = this;
+        var el = $(".js-main-table:visible").find($(el));
+
         if (agentData.TemplateHeaderLogo != '' && agentData.TemplateHeaderLogo != null && el != undefined) {
             if (agentData.WebsiteURL != '') {
                 el.find('a').attr("href", 'http://' + agentData.WebsiteURL);
             };
+            
+            var url = (color == "black") ? agentData.TemplateHeaderLogo.replace(/bright/g, "dark") : agentData.TemplateHeaderLogo; 
+
             //svg logo
-            var svgPath = agentData.TemplateHeaderLogo.substr(0, agentData.TemplateHeaderLogo.lastIndexOf(".")) + ".svg";
+            var svgPath = url.substr(0, url.lastIndexOf(".")) + ".svg";
             var link = el.find('a');
 
             if (me.StepOne.currentDocument == 0) {
                 link.empty().append('<img src="' + svgPath + '" height="100px"/>');
                 //if svg image is not available load the png file
                 if (el.find('img').width() == 0) {
-                    link.empty().append('<img src="' + agentData.TemplateHeaderLogo + '" height="100px"/>');
+                    link.empty().append('<img src="' + url + '" height="100px"/>');
                 };
             } else {
                 //loading the original image, max height will be 100
-                link.empty().append('<img src="' + agentData.TemplateHeaderLogo + '" style="max-height:100px; max-width:' + el.width() + 'px"/>');
+                link.empty().append('<img src="' + url + '" style="max-height:100px; max-width:' + el.width() + 'px"/>');
                 //set height and width of the image
                 el.find('img').load(function () {
                     $(this).attr({
@@ -511,24 +584,16 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
                 });
             }
         }
+    };
+
+    generateBrochure.addCustomDetails = function (listingData) {
+        var main = $(".js-main-table:visible");
 
         main.find($(".js-property-details")).attr('href', listingData.SeoURL);
         main.find($(".js-header-address")).html(listingData.AddressDisplay);
         main.find($(".js-short-address")).html(listingData.Address);
-
-        me.addAgentData(agentData);
-
-        $(".js-property-price:visible").html('Price: ' + listingData.Price);
-
-        var data = listingData.CommentsLong.replace(/<\/?[^>]+(>|$)/g, "");
-        this.FlyerContent.propertyDetail = data;
-        if (generateBrochure.StepOne.currentDocument == 0) {
-            $(".js-property-description:visible").html('<div class="js-edit-text edit-text" data-type="text">' + this.limitWords(data, 120) + '</div>');
-        } else {
-            $(".js-property-description:visible").html(data);
-        };
-
-        $(".js-footer:visible").html(listingData.AdvertiserName);
+        main.find($(".js-property-price")).html('Price: ' + listingData.Price);
+        main.find($(".js-footer")).html(listingData.AdvertiserName);
     };
 
     generateBrochure.addAgentData = function (agentData) {
@@ -924,8 +989,9 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
                 break;
         };
         this.templateEmailSettings();
-        this.generateTemplateContent();
+        this.template.generateTemplateContent != undefined ? this.template.generateTemplateContent(this) : this.generateTemplateContent();
         this.addEditTags();
+        this.addKerning(target);
     };
 
     generateBrochure.templateEmailSettings = function () {
@@ -996,6 +1062,13 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
         //TODO:rdumitrescu strip comments and hidden html elements
         generateBrochure.templateContent = source.html();
 
+    };
+
+    generateBrochure.addKerning = function (target) {
+        var multiple = target.find($(".js-multiple-page"));
+        if (multiple != undefined){
+            multiple.last().before('<p class="js-extra-height" style="height:17px; margin:0; padding:0;"></p>');
+        }
     };
 
     generateBrochure.generateImage = function (width, height, src) {

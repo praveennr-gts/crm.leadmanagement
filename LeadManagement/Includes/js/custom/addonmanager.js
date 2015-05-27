@@ -19,22 +19,26 @@ define(["config"], function (config) {
 
     AddonManager.getAddon = function (view, options, callback) {
         var addon = defaultAddon[view];
-        var viewName = view.substr(0, view.indexOf("view"));
 
-        var idWebsite = options.UserDetail.IdWebsite;
+        if (options.isMobile)
+        {
+            callback(addon);
+        }else
+        {
+            var viewName = view.substr(0, view.indexOf("view"));
+            var idWebsite = options.UserDetail.IdWebsite;
 
-        if (idWebsite) {
-            require(["custom/addons/" + idWebsite], function (custom) {
-                $.extend(addon, custom[view]);
-                callback(addon);
-            }, function (err) {
-                console.log(err);
-                callback(addon);
-            });
+            if (idWebsite) {
+                require(["custom/addons/" + idWebsite], function (custom) {
+                    $.extend(addon, custom[view]);
+                    callback(addon);
+                }, function (err) {
+                    console.log(err);
+                    callback(addon);
+                });
+            }
         }
-
     };
-
 
     return AddonManager;
 });

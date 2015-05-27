@@ -83,6 +83,14 @@
                         </a>
                         <span class="triangle-button grey"><i class="icon-plus-sign"></i></span>
                     </div>
+
+
+                    <div class="col-sm-2 action-nav-button">
+                        <a href="javascript:void(0);" class="activity" data-type='1'>
+                            <span>Reassign</span>
+                        </a>
+                        <span class="triangle-button grey"><i class="icon-hand-right"></i></span>
+                    </div>     
                 {{/isMobile}}
 
                 {{^isMobile}}

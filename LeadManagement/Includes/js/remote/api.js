@@ -869,7 +869,7 @@ define(['config'], function (config) {
     };
     api.getUserDetail = function (callback) {
         if (isMobile && userDetail)
-            callback();
+            callback(userDetail);
         else {
             apiRequest("/ajax/user.aspx", "Detail", {}, function (response) {
                 if (response.Status) {

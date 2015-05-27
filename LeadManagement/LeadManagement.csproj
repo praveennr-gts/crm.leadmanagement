@@ -518,9 +518,11 @@
     <Content Include="Includes\js\remote\config.js" />
     <Content Include="Includes\js\remote\mobile.js" />
     <Content Include="Includes\js\templates\000.js" />
-    <Content Include="Includes\js\templates\000.txt" />
+    <Content Include="Includes\js\templates\001.js" />
     <Content Include="Includes\js\templates\100.js" />
     <Content Include="Includes\js\templates\200.js" />
+    <Content Include="Includes\js\templates\201.js" />
+    <Content Include="Includes\js\templates\202.js" />
     <Content Include="Includes\js\views\calendarmanagerview.js" />
     <Content Include="Includes\js\views\campaigndetailview.js" />
     <Content Include="Includes\js\views\campaignmanagerview.js" />

@@ -65,9 +65,10 @@
                 });
             modal.modal("show");
         });
+        
         $("#Profile").on("click", function () {
             api.getUserDetail(function (result) {
-                console.log(result);
+                //console.log(result);
                 var modal = UIManager.loadModal(
                     'modal-profile',
                     $.extend(result, { isAdmin: result.UserType == "Broker" }, config),
@@ -471,16 +472,9 @@
     function getTemplateAjax(params) {
         var options = $.extend({}, defaults, params);
 
-        //console.log("in getTemplateAjax");
-        //console.log(config.templates);
-        //console.log("options.path = " + options.path);
-        //console.log("options.template = " + options.template);
-
         var customTKey = options.path == "" ? options.template : "/" + options.path + options.template;
-        //console.log(customTKey);
-
+ 
         var t = config.templates[customTKey] || (options.path + options.template);
-        //console.log("template path = " + t);
 
         var template = mustache_templates[t];
 

@@ -118,7 +118,7 @@
                         <div class="row">
                             <div class="col-md-12">
                                 <label>Marketing</label>
-                                <ul>
+                                <ul class="dashboard-list">
                                     <li>
                                         <a data-ref="documentmanager">
                                             Guidelines and Statndards
@@ -154,7 +154,7 @@
                         <div class="row">
                             <div class="col-md-12">
                                 <label>Transactions</label>
-                                <ul>
+                                <ul class="dashboard-list">
                                     <li>
                                         <a href="" target="_blank">
                                             Policies
@@ -198,10 +198,9 @@
                     </div>
                     <div class="tab-pane" id="resources">
                         <div class="row">
-                            <div class="col-md-12">
-                                <label>Resources</label>
-                                <label>Links</label>
-                                <ul >
+                            <div class="col-md-3 col-xs-5">
+                                <label>Resources Links</label>
+                                <ul class="dashboard-list">
                                     <li>
                                         <a href="" target="_blank">
                                             CREST/SIR
@@ -233,8 +232,10 @@
                                         </a>
                                     </li>
                                 </ul>
+                            </div>
+                            <div class="col-md-3 col-xs-5">
                                 <label>Resources</label>
-                                <ul>
+                                <ul class="dashboard-list">
                                     <li>
                                         <a data-ref="documentmanager">
                                             Company Info
@@ -266,8 +267,10 @@
                                         </a>
                                     </li> 
                                 </ul>
+                            </div>
+                            <div class="col-md-3 col-xs-5">
                                 <label>AgentInfo</label>
-                                <ul>
+                                <ul class="dashboard-list">
                                     <li>
                                         <a data-ref="documentmanager">
                                             Forms
@@ -289,9 +292,10 @@
                                         </a>
                                     </li>
                                 </ul>
-								
+							</div>
+                            <div class="col-md-3 col-xs-5">
                                 <label>CMAs</label>
-                                <ul >
+                                <ul class="dashboard-list">
                                     <li>
                                         <a href="" target="_blank">
                                             Order
@@ -313,7 +317,6 @@
                                         </a>
                                     </li>
                                 </ul>
-                                
                             </div>
                         </div>
                     </div>

@@ -2196,6 +2196,41 @@ $brochure-width: 1200px;
             display:block;
         }
     }
+    .multiple-page {
+        position:absolute;
+        background-color: #FFF !important;
+        top: 0;
+        left: 0;
+        opacity: 0;
+        &[active="true"]{
+            opacity: 1;
+            z-index: 1;
+        }
+    }
+    .arrow-navigation {
+        text-align: center;
+        padding: 10px;
+        .left {
+            border-right: 8px solid #CCC;
+            border-bottom: 5px solid transparent;
+            border-top: 5px solid transparent;
+            display: inline-block;
+            margin-right: 5px;
+            &[active="true"] {
+                border-right-color: #999;
+            }
+        }
+        .right {
+            border-left: 8px solid #CCC;
+            border-bottom: 5px solid transparent;
+            border-top: 5px solid transparent;
+            display: inline-block;
+            margin-left: 5px;
+            &[active="true"] {
+                border-left-color: #999;
+            }
+        }
+    }
 }
 
 .final-template { 
@@ -2227,6 +2262,7 @@ $brochure-width: 1200px;
 
     .flyer-preview {
         .main-table {
+            position: relative;
             @include transform(scale(0.565));
             @include transform-origin(0, 0);
         }
@@ -2508,7 +2544,7 @@ $brochure-width: 1200px;
 
 .step-three__right {
     .preview {
-        background-color: #FFF;
+        background-color: #CCC;
         @include box-shadow(0 2px 4px #ccc);
         &[document-type="flyer"]{
             .main-table { 
@@ -2963,6 +2999,10 @@ $brochure-width: 1200px;
       margin: 20px;
       width: 290px;
   }
+}
+
+.dashboard-list {
+    list-style: none;
 }
 
 //TODO:rdumitrescu remove and use clearfix instead

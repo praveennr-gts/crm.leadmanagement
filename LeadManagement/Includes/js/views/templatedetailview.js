@@ -25,7 +25,8 @@
             "click .btn-clone": "cloneTemplate",
             "click .btn-delete": "deleteTemplate",
             "click #btn_drip": "dripEmailWizard",
-            "click #btn_email_settings": "editTemplate"
+            "click #btn_email_settings": "editTemplate",
+            "click .js-test-email": "sendTestEmail"
         },
 
         renderBrowser: function (options) {
@@ -65,6 +66,7 @@
         renderMobile: function (options) {
             //TODO
         },
+
         editTemplate: function (e) {
             var id = this.id;
 
@@ -95,10 +97,8 @@
                 $.uniform.update();
                 modal.modal("show");
             });
-
-
-
         },
+
         dripEmailWizard: function () {
             //if button doesnt exists the trigger event will not fire...
             $(".btn-update").trigger("click");
@@ -112,6 +112,36 @@
             //do we need to pass callback?
             this.wizardDripEmail.showWizard({ template: this.id }, $("#btn_drip > span"), $("<span/>").append("<i class='icon-spinner icon-spin'></i>"));
         },
+
+        sendTestEmail: function () {
+            this.updateTemplate();
+            var modal = UIManager.loadModal('modal-test-email', $.extend({ title: "Send test email" }),
+                function (formData, modalComplete) {}, true);
+            if (!modal.loaded) {
+                var form = modal.find("form:first");
+                modal.on("click.modalManager", ".js-send-email", function () {
+                    if (form.validationEngine("validate")) {
+                        console.log(modal.find('input').val());
+                        api.sendTestEmail({ 
+                            "subject": $("#templateDetails").find("input[name='Subject']").val(), 
+                            "to": modal.find('input').val(), 
+                            "body": api.getViewCache("ckeditor").getData()}, 
+                            $(".btn-preview > span"), 
+                            $("<span/>").append("<i class='icon-spinner icon-spin'></i>"), 
+                            function (response) {
+                                if (response.Status) {
+                                    UIManager.promptResult({ Status: true }, "Sending Email Succeeded");
+                                } else {
+                                    UIManager.promptResult({ Status: false }, "Error Sending Email");
+                                }
+                            });
+                        modal.modal('hide');
+                    }
+                })
+            };
+            modal.modal("show");
+        },
+
         updateTemplate: function () {
             var templateDetails = $("#templateDetails");
             console.log("in update...");
@@ -127,9 +157,11 @@
                 });
             }
         },
+
         getTemplate: function () {
 
         },
+
         cloneTemplate: function () {
             var templateDetails = $("#templateDetails");
             if (templateDetails.validationEngine("validate")) {
@@ -159,14 +191,6 @@
                     previewWindow.document.body.innerHTML = result.Data.html;
                 }
             });
-
-            //TODO: test code for RADU...
-            /*
-            api.sendTestEmail({ "subject": $("#templateDetails").find("input[name='Subject']").val(), "to": "irinak@gabriels.net", "body": api.getViewCache("ckeditor").getData() }, $(".btn-preview > span"), $("<span/>").append("<i class='icon-spinner icon-spin'></i>"), function (result) {
-                console.log(result);
-            });
-            */
-            
         },
 
         deleteTemplate: function () {

@@ -56,6 +56,12 @@
                     </a>
                     <span class="triangle-button gold"><i class="icon-envelope"></i></span>
                 </div>
+                <div class="col-sm-3 action-nav-button ">
+                    <a class="js-test-email">                      
+                        <span>Send Test Email</span>                     
+                    </a>
+                    <span class="triangle-button blue"><i class="icon-envelope"></i></span>
+                </div>
             </div>
         </div>
     </div>
