@@ -1,0 +1,128 @@
+var template = {
+   "documenttype":"newsletter",
+   "templayouts": { 
+      "agent": 0,
+      "text": 0 
+   },
+   "layouts":[
+      {
+         "name":"header",
+         "layouts":[
+            {
+               "id":0,
+               "name":"logo left"
+            },
+            {
+               "id":1,
+               "name":"logo right"
+            }
+         ]
+      },{
+         "name":"image",
+         "layouts":''
+      },{
+         "name":"text",
+         "layouts":''
+      },{
+         "name":"agent",
+         "layouts":''
+      },{
+         "name":"footer",
+         "layouts":[
+            {
+               "id":0,
+               "name":"centered"
+            },
+            {
+               "id":1,
+               "name":"left aligned"
+            }
+         ]
+      }
+   ],
+   addData : function (generateBrochure, data) {
+        var listingData = generateBrochure.ListingData;
+        var agentData = (data != undefined) ? data : generateBrochure.AgentData;
+        var main = $(".js-main-table:visible");
+        var el = undefined;
+        var me = generateBrochure;
+
+        //add logo
+        el = main.find($(".js-header-logo"));
+        if (agentData.TemplateHeaderLogo != '' && agentData.TemplateHeaderLogo != null && el != undefined) {
+          if (agentData.WebsiteURL != '') {
+            el.find('a').attr("href", 'http://' + agentData.WebsiteURL);
+          };
+          el.find('a').empty().append('<img src="' + agentData.TemplateHeaderLogo + '" style="max-height:100px; max-width:250px"/>');
+          el.find('img').load(function () {
+            $(this).attr({
+              height: $(this).height(),
+              width: $(this).width()
+            }).removeAttr("style");
+          });
+        };
+
+        var text = listingData.Price != '' ? 'Offered at ' + listingData.Price : '';
+        main.find($(".js-address-price")).html(listingData.AddressDisplay + '<br>' + text);
+        main.find($(".js-property-details")).attr('href', listingData.SeoURL);
+        main.find($(".js-property-description")).html(listingData.CommentsLong);
+
+        //add agent photo
+        el = main.find($(".js-agent-photo"));
+        el.empty();
+        if (agentData.AgentPhoto != '') {
+            el.html("<img src='" + me.generateImage(100, 140, agentData.AgentPhoto) + "'/>");
+        } else {
+            el.remove();
+        };
+
+        //add agent name
+        el = main.find($(".js-agent-name"));
+        el.empty();
+        if (agentData.AgentName != '' && el != undefined && agentData.AgentName != null) {
+            var url = (agentData.AgentUrl != '') ? agentData.AgentUrl : '#';
+            el.append(agentData.AgentName);
+            el.attr("href", url);
+        };
+
+        el = main.find($(".js-agent-email"));
+        el.empty();
+        if (agentData.AgentEmail != '' && el != undefined && agentData.AgentEmail != null) {
+            el.append(agentData.AgentEmail).attr("href", 'mailto:' + agentData.AgentEmail);
+        };
+
+        el = main.find($(".js-agent-phone"));
+        el.empty();
+        if (agentData.AgentPhoneMobile != '' && el != undefined && agentData.AgentPhoneMobile != null) {
+          el.append('<div style="margin-bottom:5px;">' + agentData.AgentPhoneMobile + '</div>');
+        };
+        if (agentData.AgentPhoneOffice != '' && el != undefined && agentData.AgentPhoneOffice != null) {
+          el.append('<div style="margin-bottom:5px;">' + agentData.AgentPhoneOffice + '</div>');
+        };
+
+        el = main.find($(".js-website-url"));
+        el.empty();
+        if (agentData.WebsiteURL != '' && el != undefined && agentData.WebsiteURL != null) {
+          el.append(agentData.WebsiteURL).attr("href", agentData.WebsiteURL);
+        };
+
+        $(".js-footer:visible").html(listingData.AdvertiserName);
+    },
+   "html": '<table class="js-main-table main-table" bgcolor="#FFFFFF" style="background-color:#FFF" border="0" cellpadding="0" cellspacing="0" width="100%">' + 
+     '<tr> <td bgcolor="#E9E9E9"> <div align="center"> <table bgcolor="#002349" border="0" cellspacing="0" cellpadding="0" width="600" style="background-color:#002349"> <tr> <td class="js-header-logo" width="50%" style="border:none; padding: 0px;"> <table border="0" cellspacing="0" cellpadding="0" width="100%"> <tr> <td style="padding:25px 25px 20px"> <p><span style="font-size:18.0pt;font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;color:#195D93"><a href="http://heritagesir.com/" style="text-decoration:none"><img border="0" src="https://s3.amazonaws.com/gtsmedia/%5b191a13fd-884f-4b05-8863-570324075059%5dHSIR_logo_blue.png"></a></span> </p></td></tr></table> </td><td class="js-header-title" width="50%" style="border:none; padding:0px; text-align:center;"> <table border="0" cellspacing="0" cellpadding="0" width="100%"> <tr> <td style="padding:0 25px"><strong><span style="font-family:&#39;Arial&#39;,&#39;sans-serif&#39;; color:#fff; font-size:15px;">NEW REAL ESTATE LISTING</span></strong></td></tr></table> </td></tr></table> </div></td></tr><tr bgcolor="#E9E9E9"> <td style="padding: 0 0 10px"> <div align="center"> <table border="0" cellspacing="0" cellspacing="0" width="600" bgcolor="#FFF" style="background-color:#FFF"> <tr> <td class="js-drop-zone js-big-image" height="400" width="600" bgcolor="#DDD" align="center" style="color:#FFFFFF; font-size:12px; padding:0">Drop image here</td></tr><tr> <td style="padding:25px 25px 20px"> <p style="line-height:27.0pt"><span class="js-address-price" style="font-size:20.5pt; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; color:#666666"></span></p></td></tr><tr> <td style="padding: 0 25px 15px">' + 
+     '<p style="line-height:15.0pt">' + 
+       '<span class="js-property-description" style="font-size:9.0pt; font-family:&#39;Arial&#39;,&#39;sans-serif&#39;; color:#777777"></span>' + 
+       '<br><br>' + 
+       '<div><a class="js-property-details" href="" style="font-size:9.0pt; text-decoration:underline; font-family:&#39;Arial&#39;,&#39;sans-serif&#39;; color:#195D93;">To view the property website please click here!</a></div>'+
+     '</p>' + 
+     '</td></tr></table> </div></td></tr><tr bgcolor="#E9E9E9"> <td style="margin: 0 0 10px"> <div align="center"> <table border="0" cellspacing="0" cellspacing="0" width="600" bgcolor="#FFF" style="background-color:#FFF"> <tr> <td valign="top" style="border:none; border-top:dotted #DDDDDD 1px; padding:0"> <table border="0" cellspacing="0" cellspacing="0" width="100%"> <tr> <td style="padding:20px"> <table border="0" cellspacing="0" cellspacing="0" width="560"> <tr> <td class="js-agent-photo" width="120" valign="top" style="padding:1"> <p><span style="font-size:9.0pt; font-family:&#39;Arial&#39;,&#39;sans-serif&#39;; color:#777777"></span></p></td><td class="js-agent-details" width="440" style="padding:1px; vertical-align: top"> <h2 style="margin:0 0 10px;">' + 
+     '<span class="js-agent-name" style="color:#195D93; font-size:20px; line-height:120%; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-weight:normal"></span></h2>'+
+     '<span style="font-size:9.0pt; font-family:&#39;Arial&#39;,&#39;sans-serif&#39;; color:#195D93">'+
+        '<span>' +
+          '<div class="js-agent-phone"></div>'+
+          '<a class="js-agent-email" href="" style="text-decoration:none; color:#195D93;"></a>'+
+        '</span>' +
+     '</span>' + 
+     '<div style="font-size:9.0pt; margin-top:5px; font-family:&#39;Arial&#39;,&#39;sans-serif&#39;; color:#195D93"><a class="js-website-url" href="" style="text-decoration:none; color:#195D93;"></a></div><br></td></tr></table> </td></tr></table> </td></tr></table> </div></td></tr><tr bgcolor="#E9E9E9"> <td style="padding: 10px 0 0"> <div align="center"> <table border="0" cellspacing="0" cellspacing="0" width="600" style="background:#F4F4F4;"> <tr> <td colspan="2" style="border:none; padding:15px 20px"><div class="js-footer" style="font-size:15px; font-family:&#39;Arial&#39;,&#39;sans-serif&#39;; color:#195D93; text-align:center"></div></td></tr></table> </div></td></tr>'+
+'</table>'
+}

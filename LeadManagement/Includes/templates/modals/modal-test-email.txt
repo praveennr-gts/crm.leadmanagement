@@ -1,0 +1,24 @@
+﻿<div class="modal fade" data-title="{{title}}" data-type="template">
+    <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header">
+            <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
+            <h6 class="modal-title">{{title}}</h6>
+          </div>
+
+            <div class="modal-body">
+                <form id="emailAddress" class="fill-up">
+                    <div class="form-group">
+                        <label>Send a test to:</label>
+                        <input type="text" placeholder="Email Address" name="Name" class="validate[required]" data-prompt-position="topLeft" data-errormessage-value-missing="Email address is required!" />
+                    </div>
+                </form>
+            </div>
+          
+            <div class="modal-footer">
+				<button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-blue js-send-email">Send</button>
+            </div>
+        </div>
+    </div>
+</div>
