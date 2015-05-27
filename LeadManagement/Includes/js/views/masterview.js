@@ -17,7 +17,7 @@
                 template += "_" + options.platform;
             else
             {
-                if (options["UserDetail"]) {
+                if (options["UserDetail"])
                     options = $.extend({}, options, { "AdminMode": (options.UserDetail.UserType == "Broker"), "TemplateHeaderLogo":options.UserDetail.TemplateHeaderLogo });
             }
 
