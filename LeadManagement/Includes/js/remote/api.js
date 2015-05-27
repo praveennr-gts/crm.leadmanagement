@@ -22,6 +22,7 @@ define(['config'], function (config) {
 
 
     //---------------------------LEADS----------------------------------------------
+
     api.getLeads = function (formData, callback) {
         var params = $.extend({ "mode": 1 }, formData);
         var idCacheType = CacheTypeEnum.LEADRESULTS;
@@ -207,6 +208,7 @@ define(['config'], function (config) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/leads.aspx", "XcelerateConnect", params, callback);
     };
+    
     //---------------------------END LEADS---------------------------------------------------
 
     //---------------------------CONTACTS----------------------------------------------------
@@ -1327,6 +1329,7 @@ define(['config'], function (config) {
             }
         });
     }
+
 
     return api;
 });

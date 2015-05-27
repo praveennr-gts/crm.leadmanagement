@@ -71,7 +71,8 @@ namespace Gabriels.CRM.LeadManagement
         public string LeadTypeName { get; set; }
         public string Flag { get; set; }
         public string LeadRoutingVerificationCode { get; set; }
-
+        public string RecommendedLeadToken { get; set; }
+        
         public LeadWrapper ToWrapper()
         {
             LeadWrapper lw = new LeadWrapper();
@@ -112,6 +113,7 @@ namespace Gabriels.CRM.LeadManagement
                 LeadStatusName = (Record.Table.Columns.Contains("LeadStatusName")) ? Convert.ToString(Record["LeadStatusName"]) : "";
                 LastActive = (Record.Table.Columns.Contains("LastActive")) ? Convert.ToString(Record["LastActive"]) : "";
                 LeadRoutingVerificationCode = (Record.Table.Columns.Contains("LeadRoutingVerificationCode")) ? Convert.ToString(Record["LeadRoutingVerificationCode"]) : "";
+                RecommendedLeadToken = (Record.Table.Columns.Contains("RecommendedLeadToken")) ? Convert.ToString(Record["RecommendedLeadToken"]) : "";
                 if (!string.IsNullOrEmpty(LastActive))
                 {
                     LastActive = Convert.ToString(Convert.ToDateTime(Record["LastActive"]).ToShortDateString());
@@ -136,6 +138,7 @@ namespace Gabriels.CRM.LeadManagement
                     string[] flags = Flag.Split(new char[] { ',' }, StringSplitOptions.RemoveEmptyEntries).Select(T => T.Trim()).ToArray();
                     Flag = String.Format(",{0},", String.Join(",", flags));
                 }
+
             }
             catch(Exception ex)
             {

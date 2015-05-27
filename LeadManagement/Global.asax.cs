@@ -27,6 +27,7 @@ namespace Gabriels.CRM.LeadManagement
             LeadManagementHelper.CustomTemplateCollection = LeadManagementHelper.GetCustomTemplates(Server.MapPath("~/includes/templates/custom/"));
             LeadManagementHelper.FileServiceUrl = LeadManagementHelper.GetEnvironmentVariable("FileServiceUrl");
             LeadManagementHelper.EmailServiceUrl = LeadManagementHelper.GetEnvironmentVariable("EmailServiceUrl");
+            LeadManagementHelper.XcelerateConnectUrl = LeadManagementHelper.GetEnvironmentVariable("XcelerateConnectUrl");
             try
             {
 

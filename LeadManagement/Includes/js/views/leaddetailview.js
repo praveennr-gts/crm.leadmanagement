@@ -26,19 +26,19 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/filter-listings"
                 }
                 return this;
             },
-            
+
             renderBrowser: function (options) {
                 this.$el.html(UIManager.getTemplate({ template: "leaddetail", data: $.extend({}, options, { AdminMode: (options.UserDetail.UserType == "Broker") }) }));
-                
+
                 api.getViewCache("addon").init();
                 UIManager.formatView(this);
-                
-                
-                
+
+
+
                 this.loadLeadData();
                 loadLeadData = $.proxy(this.loadLeadData, this);
                 $("body").on("loadLeadData.addon", loadLeadData);
-                
+
                 if (config.enableLeadDocuments) {
                     $("body").on("mouseover", ".doc", function () {
                         $(this).find(".download").show();
@@ -78,7 +78,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/filter-listings"
                         api.getViewCache("file").getFiles();
                     });
                 }
-                
+
 
 
             },
@@ -123,7 +123,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/filter-listings"
                 "click #btn_xcelerate": "xcelerateConnect"
             },
             xcelerateConnect: function () {
-               xcelerateConnect.Show({ idlead:api.getViewCache("idLead")});
+                xcelerateConnect.Show({ lead: api.getViewCache("leadContext") });
             },
             filterCallback: function (selectedFilters) {
                 var loadLeadData = $.proxy(this.loadLeadData, this);
@@ -287,10 +287,10 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/filter-listings"
                     loadLeadData();
                 };
                 var adminMode = (api.getUserType() == "Broker");
-                contactManager.showEditLeadEditor(api.getViewCache("leadContext").IdLead, adminMode,config.enableGTS, callback);
+                contactManager.showEditLeadEditor(api.getViewCache("leadContext").IdLead, adminMode, config.enableGTS, callback);
             },
 
-            
+
             dripEmailWizzard: function () {
                 var view = this;
                 var loadLeadData = $.proxy(this.loadLeadData, this);
@@ -368,6 +368,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/filter-listings"
                 api.getLeadDetail(idLead, function (responsedata) {
                     if (responsedata.Status) {
                         var result = responsedata.Data.lead;
+
                         result.DisplayFlag = [];
                         if (result.Flag) {
                             var arrFlags = result.Flag.split(",").filter(function (t) {

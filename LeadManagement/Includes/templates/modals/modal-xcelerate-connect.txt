@@ -60,17 +60,12 @@
                             <div class="tagsinput ui-sortable" style="height:100px;"></div>
                         </div>
                     </div>
-                    <div class="row">
-                        
-                    </div>
                     
-                    
-			    
-                   
                 </form>
             </div>
 
             <div class="modal-footer">
+                {{#xcelerateConnectAdminUrl}}<a href="{{xcelerateConnectAdminUrl}}" target="_blank" class="text-info" style="float:left;">View Site</a>{{/xcelerateConnectAdminUrl}}
                 <button class="btn btn-default" data-dismiss="modal">Cancel</button>
                 <button class="btn btn-blue btn-submit">Submit</button>
             </div>

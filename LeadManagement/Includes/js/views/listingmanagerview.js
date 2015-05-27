@@ -186,7 +186,7 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
         },
         xcelerateConnect: function () {
             //if (api.getViewCache("selectedListingIds").length === 0) return;
-            xcelerateConnect.Show({ idlistings: api.getViewCache("selectedListingIds"), idlead:"81919" });
+            xcelerateConnect.Show({ idlistings: api.getViewCache("selectedListingIds") });
         },
         loadRowData: function (nRow, aData, isMobile) {
             var checked = "";

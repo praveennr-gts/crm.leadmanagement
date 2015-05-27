@@ -2,7 +2,16 @@
     var xcelerateConnectManager = {};
 
     xcelerateConnectManager.Show = function (settings, callback) {
-        var modalDefaults = $.extend({}, { idlistings: [], idlead: "", searchin: "address" }, settings);
+        var modalDefaults = $.extend({}, {
+            idlistings: [],
+            lead: null,
+            searchin: "address",
+            xcelerateConnectAdminUrl: "",
+            idlead: ""
+        },
+        settings);
+
+        console.log(modalDefaults);
 
         var modalCallback = function (formData, modalComplete) {
             $("#lblLead").validationEngine('hide');
@@ -22,19 +31,36 @@
                 return;
             }
             var params = $.extend({}, formData, { IdListings: ids.join(",") });
+
             api.xcelerateConnect(params, function (data) {
                 modalComplete(data);
                 if (callback) callback(data);
             });
         };
-        api.getLeads({ "mode": 0 }, function (result) {
-            loadModal(result.Data.leads, modalDefaults, modalCallback);
-        });
+        if (modalDefaults.lead) {
+            var token = modalDefaults.lead["RecommendedLeadToken"];
+            if (token) {
+                api.getUtilityServiceContext({}, function (context) {
+                    var url = context.XcelerateConnectUrl + "?token=" + token + "&ref=" + context.Token;
+                    console.log(url);
+                    modalDefaults = $.extend({}, modalDefaults, { xcelerateConnectAdminUrl: url, idlead: modalDefaults.lead.IdLead });
+                    loadModal([modalDefaults.lead], modalDefaults, modalCallback);
+                });
+            } else {
+                loadModal([modalDefaults.lead], modalDefaults, modalCallback);
+            }
+        } else {
+            api.getLeads({ "mode": 0 }, function (result) {
+                loadModal(result.Data.leads, modalDefaults, modalCallback);
+            });
+        }
+
     };
 
 
     function loadModal(leads, modalDefaults, modalCallback) {
-        var modal = UIManager.loadModal('modal-xcelerate-connect', { leads: leads }, modalDefaults, modalCallback);
+
+        var modal = UIManager.loadModal('modal-xcelerate-connect', { leads: leads, xcelerateConnectAdminUrl: modalDefaults.xcelerateConnectAdminUrl }, modalDefaults, modalCallback);
         modal.find(".uniform").uniform();
         if (!modal.loaded) {
             modal.find(".tagsinput").html("").sortable({ forcePlaceholderSize: true }).disableSelection();
