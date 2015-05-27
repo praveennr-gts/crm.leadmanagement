@@ -114,30 +114,26 @@
         },
 
         sendTestEmail: function () {
-            this.updateTemplate();
             var modal = UIManager.loadModal('modal-test-email', $.extend({ title: "Send test email" }),
-                function (formData, modalComplete) {}, true);
+                function (formData, modalComplete) { }, true);
             if (!modal.loaded) {
                 var form = modal.find("form:first");
-                modal.on("click.modalManager", ".js-send-email", function () {
+                modal.on("click.modalManager", ".js-send-email", function() {
                     if (form.validationEngine("validate")) {
                         console.log(modal.find('input').val());
-                        api.sendTestEmail({ 
-                            "subject": $("#templateDetails").find("input[name='Subject']").val(), 
-                            "to": modal.find('input').val(), 
-                            "body": api.getViewCache("ckeditor").getData()}, 
-                            $(".btn-preview > span"), 
-                            $("<span/>").append("<i class='icon-spinner icon-spin'></i>"), 
-                            function (response) {
-                                if (response.Status) {
-                                    UIManager.promptResult({ Status: true }, "Sending Email Succeeded");
-                                } else {
-                                    UIManager.promptResult({ Status: false }, "Error Sending Email");
-                                }
+                        api.sendTestEmail({
+                                "subject": $("#templateDetails").find("input[name='Subject']").val(),
+                                "to": modal.find('input').val(),
+                                "body": api.getViewCache("ckeditor").getData()
+                            },
+                            $(".btn-preview > span"),
+                            $("<span/>").append("<i class='icon-spinner icon-spin'></i>"),
+                            function(response) {
+                                UIManager.promptResult(response, "Send test email");
                             });
                         modal.modal('hide');
                     }
-                })
+                });
             };
             modal.modal("show");
         },

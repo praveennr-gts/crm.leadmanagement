@@ -632,6 +632,7 @@
     <Content Include="Includes\templates\modals\modal-profile.txt" />
     <Content Include="Includes\templates\modals\modal-property-website.txt" />
     <Content Include="Includes\templates\modals\modal-reassign.txt" />
+    <Content Include="Includes\templates\modals\modal-test-email.txt" />
     <Content Include="Includes\templates\modals\modal-xcelerate-connect.txt" />
     <Content Include="Includes\templates\modals\modal-review.txt" />
     <Content Include="Includes\templates\modals\modal-save-campaign.txt" />
