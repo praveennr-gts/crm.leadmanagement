@@ -203,6 +203,10 @@ define(['config'], function (config) {
 
     };
 
+    api.xcelerateConnect = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/leads.aspx", "XcelerateConnect", params, callback);
+    };
     //---------------------------END LEADS---------------------------------------------------
 
     //---------------------------CONTACTS----------------------------------------------------
@@ -661,7 +665,7 @@ define(['config'], function (config) {
     };
     api.getAllActivityType = function (formData, callback) {
         var params = $.extend({}, formData);
-        apiRequest("/ajax/stats.aspx", "GetAllActivityType", params, callback); 
+        apiRequest("/ajax/stats.aspx", "GetAllActivityType", params, callback);
     };
     api.getLeadStatusCount = function (formData, callback) {
         var params = $.extend({}, formData);

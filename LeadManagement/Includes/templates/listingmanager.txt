@@ -51,6 +51,14 @@
                     </a>
                     <span class="triangle-button disabled btn-drip-email"><i class="icon-envelope"></i></span>
                 </div>
+				{{#enableXcelerateConnect}}
+                <div class="col-sm-3 action-nav-button ">
+                    <a href="javascript:void(0);" id="btn_xcelerate">                      
+                        <span>Xcelerate Connect</span>
+                    </a>
+                    <span class="triangle-button blue btn_xcelerate-connect"><i class="icon-thumbs-up"></i></span>
+                </div>
+				{{/enableXcelerateConnect}}
 				{{^agentListings}}
                 <div class="col-sm-3 action-nav-button ">
                     <a href="javascript:void(0);" id="btn_saveCampaign">                      

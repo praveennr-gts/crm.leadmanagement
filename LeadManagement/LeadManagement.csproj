@@ -513,6 +513,7 @@
     <Content Include="Includes\js\modals\upload-manager.js" />
     <Content Include="Includes\js\modals\upload-protected-manager.js" />
     <Content Include="Includes\js\modals\work-flow.js" />
+    <Content Include="Includes\js\modals\xcelerateconnect-manager.js" />
     <Content Include="Includes\js\remote\api.js" />
     <Content Include="Includes\js\remote\browser.js" />
     <Content Include="Includes\js\remote\config.js" />
@@ -631,6 +632,7 @@
     <Content Include="Includes\templates\modals\modal-profile.txt" />
     <Content Include="Includes\templates\modals\modal-property-website.txt" />
     <Content Include="Includes\templates\modals\modal-reassign.txt" />
+    <Content Include="Includes\templates\modals\modal-xcelerate-connect.txt" />
     <Content Include="Includes\templates\modals\modal-review.txt" />
     <Content Include="Includes\templates\modals\modal-save-campaign.txt" />
     <Content Include="Includes\templates\modals\modal-serviceprovider.txt" />

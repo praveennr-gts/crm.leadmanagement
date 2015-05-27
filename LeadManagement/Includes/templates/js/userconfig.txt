@@ -16,6 +16,7 @@
         'enableLeadDocuments': false,
 		'enablePremiumBrochureProcessing':false,
 		'enableLeadListingAlert':false,
+		'enableXcelerateConnect':false,
 		templates:{}
 };
     config = $.extend({ }, config, {{{options}}});

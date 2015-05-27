@@ -14,6 +14,7 @@
         'enablePremiumBrochureProcessing':false,
         'enableContactManager': true,
         'enableLeadListingAlert': false,
+        'enableXcelerateConnect': false,
         'templates' : []
     };
     return config;

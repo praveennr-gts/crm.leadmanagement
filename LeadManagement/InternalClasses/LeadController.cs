@@ -966,6 +966,27 @@ namespace Gabriels.CRM.LeadManagement
 
             return result; 
         }
+
+        public static bool XcelerateConnect(int IdLead, string IdListingsList)
+        {
+            bool result = false;
+           List<SqlParameter> parameters = new List<SqlParameter>
+                                        {
+                                            new SqlParameter("@IdLead", IdLead),
+                                            new SqlParameter("@IdListingsList", IdListingsList)
+                                        };
+            try
+            {
+                DbHelperSQL.RunProcedure("usp_CRM_AppendRecommendedListings", parameters.ToArray(), "ConnecteLead");
+                result = true;
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("XcelerateConnect Lead {0}[{1}]", IdLead, IdListingsList), ex));
+            }
+
+            return result; 
+        }
     }
 
 }

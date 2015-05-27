@@ -270,6 +270,7 @@ namespace LeadManagement.Includes.ajax
                 case PageAction.Update:
                 case PageAction.DeleteLead:
                 case PageAction.ConvertToCustomer:
+                case PageAction.XcelerateConnect:
                     {
                         Lead lead = curLoginUser.GetLead(ActionParameters.GetInt("idlead"));
                         if (lead == null)
@@ -414,6 +415,7 @@ namespace LeadManagement.Includes.ajax
                     returnValue = LeadManagementHelper.Serialize(curLoginUser.ProcessAction(Action, ActionParameters));
                     break;
                 #endregion
+               
 
             }
 

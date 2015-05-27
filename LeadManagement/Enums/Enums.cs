@@ -197,7 +197,8 @@
         GetAllActivityType,
         GetTagCount,
         ViewMyListings,
-        SendTestEmail
+        SendTestEmail,
+        XcelerateConnect
     }
 
     

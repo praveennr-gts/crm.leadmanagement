@@ -1,5 +1,5 @@
-define(["mustache", "uimanager", "addonmanager", "api", "modals/filter-listings", "mobile", "config", "modals/lead-chart", "modals/calendar-manager", "modals/deal-manager", "modals/contact-manager", "modals/upload-protected-manager", "backbone"],
-    function (Mustache, UIManager, AddonManager, api, filter, mobile, config, leadchart, calendarManager, dealManager, contactManager, protectedUpload) {
+define(["mustache", "uimanager", "addonmanager", "api", "modals/filter-listings", "modals/xcelerateconnect-manager", "mobile", "config", "modals/lead-chart", "modals/calendar-manager", "modals/deal-manager", "modals/contact-manager", "modals/upload-protected-manager", "backbone"],
+    function (Mustache, UIManager, AddonManager, api, filter, xcelerateConnect, mobile, config, leadchart, calendarManager, dealManager, contactManager, protectedUpload) {
         return Backbone.View.extend({
             el: "#mainContentView",
 
@@ -119,9 +119,12 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/filter-listings"
                 "click #btn_add_contact": "addContact",
                 "click #btn_addDeal": "addDeal",
                 "click .btn_detailDripMarketingCampaign": "displayWorkflow",
-                "click #btn_filter": "showFilterListingsWizard"
+                "click #btn_filter": "showFilterListingsWizard",
+                "click #btn_xcelerate": "xcelerateConnect"
             },
-            
+            xcelerateConnect: function () {
+               xcelerateConnect.Show({ idlead:api.getViewCache("idLead")});
+            },
             filterCallback: function (selectedFilters) {
                 var loadLeadData = $.proxy(this.loadLeadData, this);
 

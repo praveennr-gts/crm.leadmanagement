@@ -1,4 +1,4 @@
-define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-email-new", "backbone", "ckeditor-jquery"], function (UIManager, Mustache, api, filter, dripEmail) {
+define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-email-new", "modals/xcelerateconnect-manager", "backbone", "ckeditor-jquery"], function (UIManager, Mustache, api, filter, dripEmail, xcelerateConnect) {
     return Backbone.View.extend({
         el: "#mainContentView",
 
@@ -39,7 +39,8 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
             "click #btn_showAgentList": "showFilteredAgents",
             "click .btn-listing-detail": "navigateToDetail",
             "click .listingDetail": "navigateToDetail",
-            "click #btn_generateTemplate": "generateTemplate"
+            "click #btn_generateTemplate": "generateTemplate",
+            "click #btn_xcelerate": "xcelerateConnect"
         },
 
         renderBrowser: function (options) {
@@ -70,7 +71,7 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
                 "ajax": function (data, callback) {
                     var filters = $("#filters").data("filters");
                     //console.log(filters);
-                    var listingsCallback = function(response) {
+                    var listingsCallback = function (response) {
                         if (response.Status) {
                             var result = response.Data.listings;
                             api.setViewCache("totalListingCount", response.Data.totalListingCount);
@@ -82,13 +83,13 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
                     };
                     var overlay = $("#myListings").find(".overlay");
                     if (options["id"] == "AgentListings") {
-                        api.getMyListings(filters,listingsCallback );
+                        api.getMyListings(filters, listingsCallback);
                     }
                     else {
                         api.getListings(filters, listingsCallback);
                     }
-                    
-                    
+
+
                 },
                 "columns": [
                     { "data": null, "width": "40px" },
@@ -183,7 +184,10 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
 
             UIManager.formatView(this);
         },
-
+        xcelerateConnect: function () {
+            //if (api.getViewCache("selectedListingIds").length === 0) return;
+            xcelerateConnect.Show({ idlistings: api.getViewCache("selectedListingIds"), idlead:"81919" });
+        },
         loadRowData: function (nRow, aData, isMobile) {
             var checked = "";
 
@@ -318,7 +322,6 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
                 var type = sectionEle.data("type");
 
                 $.each(values, function (ind, v) {
-                    //TODO: should we use some kind of enum?
                     api.getListingByMLSId({ idmls: v, pipeline: type }, function (data) {
                         if (data.Status) {
                             var listing = data.Data.listing;
@@ -685,13 +688,13 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
             if (api.getViewCache("selectedListingIds").length > 0) {
                 $(".action-nav-button").removeClass("btn-disabled");
                 $(".sel-counter").removeClass("label-default").addClass("label-blue");
-                //$(".btn-generate-template").removeClass("disabled").addClass("green");
                 $(".btn-drip-email").removeClass("disabled").addClass("gold");
+                
             } else {
                 $(".action-nav-button").addClass("btn-disabled");
                 $(".sel-counter").addClass("label-default").removeClass("label-blue");
-                //$(".btn-generate-template").addClass("disabled").removeClass("green");
                 $(".btn-drip-email").addClass("disabled").removeClass("gold");
+                
             }
         },
 

@@ -1,0 +1,79 @@
+﻿<div class="modal fade" data-title="Xcelerate Connect">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
+                <h6 class="modal-title">Xcelearate Connect</h6>
+            </div>
+
+            <div class="modal-body">
+                <form id="frmConnect" class="fill-up">
+                    <div class="row">
+                        <div class="col-lg-6">
+                            <label class="text">Search:</label>
+                            <div class="form-group">
+                                <input type="text" name="searchlisting"  />
+                               
+                            </div>
+                        </div> 
+						<div class="col-lg-6">
+                            <div class="form-group">
+                                <label id="lblLead">Lead:</label>
+                                <select class="uniform " name="idlead" >
+                                    <option value="">--Select Lead--</option>
+                                    {{#leads}}
+                                    <option value="{{IdLead}}">
+                                        {{Name}}
+                                    </option>
+                                    {{/leads}}
+                                </select>
+                            </div>
+                        </div>                     
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-4">
+                            <div class="form-group">
+                                <select class="uniform" name="searchin" id="searchin">
+                                    <option value="address">Address</option>
+                                    <option value="idmls">MLS Id</option>
+                                </select>
+                            </div>
+							
+                        </div>
+						
+						<div class="col-sm-2"><button class="btn btn-blue btn-search">Search </button></div>
+                      
+                    </div>
+                    <div class="row search-listing">
+                        <div class="col-lg-6">
+                            <div class="form-group">
+                            </div>
+                        </div>
+                    </div>
+					<div class="row">
+					    <div class="col-lg-6" data-section="suggestedlistings">
+					        
+					        <div class="tagsinput ui-sortable" style="height:120px;"></div>
+					    </div>
+						<div class="col-lg-6" data-section="connectedlistings">
+                          <label id="lblConnectedListings">Listings:</label>
+                            <div class="tagsinput ui-sortable" style="height:100px;"></div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        
+                    </div>
+                    
+                    
+			    
+                   
+                </form>
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn btn-default" data-dismiss="modal">Cancel</button>
+                <button class="btn btn-blue btn-submit">Submit</button>
+            </div>
+        </div>
+    </div>
+</div>

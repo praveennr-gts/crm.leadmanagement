@@ -2217,8 +2217,16 @@ namespace Gabriels.CRM.LeadManagement
                         return new ProcessActionResult { Status = status, Message = (status) ? "" : "Error adding event template association", Data = null };
                        
                     #endregion
-                        
+                        #region XcelerateConnect
+                        case PageAction.XcelerateConnect:
 
+                        status = LeadController.XcelerateConnect(Parameters.GetInt("IdLead"),
+                                                              Parameters.GetString("IdListings"));
+                        return new ProcessActionResult { Status = status, Message = (status) ? "" : "Success connecting listings", Data=null };
+
+                    #endregion
+
+                        
                 }
 
             }

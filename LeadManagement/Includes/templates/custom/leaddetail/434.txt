@@ -128,7 +128,14 @@
                 </div>
 
 				{{/enableLeadListingAlert}}
-
+				{{#enableXcelerateConnect}}
+                <div class="col-sm-2 action-nav-button ">
+                    <a href="javascript:void(0);" id="btn_xcelerate">                      
+                        <span>Xcelerate Connect</span>
+                    </a>
+                    <span class="triangle-button blue btn_xcelerate-connect"><i class="icon-thumbs-up"></i></span>
+                </div>
+				{{/enableXcelerateConnect}}
                     <div class="col-sm-2 action-nav-button">
                         <a href="javascript:void(0);" id="btn_addEvent">
                             <span>Add Event</span>
