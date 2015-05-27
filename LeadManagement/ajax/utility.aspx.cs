@@ -141,7 +141,6 @@ namespace LeadManagement.Includes.ajax
                         break;
                     }
                 #endregion
-                    
                 #region PreviewGeneratedTemplate
                 case PageAction.PreviewGeneratedTemplate:
                     {

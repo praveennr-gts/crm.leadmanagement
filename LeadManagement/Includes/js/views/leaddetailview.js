@@ -28,7 +28,11 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/filter-listings"
             },
 
             renderBrowser: function (options) {
-                this.$el.html(UIManager.getTemplate({ template: "leaddetail", data: $.extend({}, options, { AdminMode: (options.UserDetail.UserType == "Broker") }) }));
+                
+                var adminMode = (options.UserDetail.UserType == "Broker");
+                var enableXcelerateConnect = options.enableXcelerateConnect && !adminMode;
+                
+                this.$el.html(UIManager.getTemplate({ template: "leaddetail", data: $.extend({}, options, { enableXcelerateConnect:enableXcelerateConnect, AdminMode:adminMode  }) }));
 
                 api.getViewCache("addon").init();
                 UIManager.formatView(this);

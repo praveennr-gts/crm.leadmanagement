@@ -44,7 +44,9 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
         },
 
         renderBrowser: function (options) {
-            options = $.extend({}, options, { agentListings: (options["id"] == "AgentListings") });
+            var adminMode = (options.UserDetail.UserType == "Broker");
+            var enableXcelerateConnect = options.enableXcelerateConnect && !adminMode;
+            options = $.extend({}, options, { agentListings: (options["id"] == "AgentListings"), enableXcelerateConnect: enableXcelerateConnect });
             this.$el.html(UIManager.getTemplate({ template: "listingmanager", data: options }));
 
             UIManager.formatView(this);

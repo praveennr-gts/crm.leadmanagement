@@ -11,7 +11,7 @@
         },
         settings);
 
-        console.log(modalDefaults);
+        
 
         var modalCallback = function (formData, modalComplete) {
             $("#lblLead").validationEngine('hide');
@@ -42,7 +42,6 @@
             if (token) {
                 api.getUtilityServiceContext({}, function (context) {
                     var url = context.XcelerateConnectUrl + "?token=" + token + "&ref=" + context.Token;
-                    console.log(url);
                     modalDefaults = $.extend({}, modalDefaults, { xcelerateConnectAdminUrl: url, idlead: modalDefaults.lead.IdLead });
                     loadModal([modalDefaults.lead], modalDefaults, modalCallback);
                 });
@@ -67,7 +66,7 @@
             modal.on("click", ".btn-search", function () {
                 $(".search-listing").find(".form-group").html('');
                 var value = $("[name='searchlisting']").val();
-                console.log(value);
+                
                 var searchin = $("#searchin").val();
                 if (searchin == "") {
                     searchin = "address";
@@ -77,7 +76,7 @@
                     if (searchin == "address") {
                         api.getListings({ keyword: value }, function (response) {
                             var listings = response.Data.listings;
-                            console.log(listings);
+                            
 
                             if (listings.length == 0) $(".search-listing").find(".form-group").html("<p>No matching listings found.</p>").end().show();
                             else {
