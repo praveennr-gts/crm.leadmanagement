@@ -1,14 +1,20 @@
-﻿define(["mustache", "uimanager", "config", "api", "modals/drip-email-new", "modals/upload-manager", "backbone"], function (Mustache, UIManager, config, api, dripEmail, publicUpload) {
+﻿define(["mustache", "uimanager", "addonmanager", "config", "api", "modals/drip-email-new", "modals/upload-manager", "backbone"], function (Mustache, UIManager, AddonManager, config, api, dripEmail, publicUpload) {
     return Backbone.View.extend({
         el: "#mainContentView",
 
         initialize: function (options) {
-            api.setViewCache("selectedTemplates", []);
-            this.render(options);
-            api.setViewCache("upload", new publicUpload({ IdFileType: FileTypeEnum.MEDIA }));
+            var me = this;
+            AddonManager.getAddon(options.view, options, function (addon) {
+                api.setViewCache("addon", addon);
+                api.setViewCache("selectedTemplates", []);
+                me.render(options);
+                api.setViewCache("upload", new publicUpload({ IdFileType: FileTypeEnum.MEDIA }));
+            });
+           
         },
 
         render: function (options) {
+            
             if (options.isMobile) {
                 this.renderMobile(options);
             } else {
@@ -65,9 +71,11 @@
                         }
                     }));
                     initGroups();
+                   
+                    
                     UIManager.formatView(this);
                     //trigger change event on the real input
-                    $(".js-template-thumb .iCheck-helper").on('click', function(){
+                    $(".js-template-thumb .iCheck-helper").on('click', function () {
                         $(this).prev().trigger("change");
                     });
                 }
@@ -81,20 +89,24 @@
                 if (response.Status) {
                     api.setViewCache("templateGroups", response.Data.templateGroups);
                     initGroups();
+                    api.getViewCache("addon").setDefaultTemplateGroup();
                     UIManager.formatView(this);
                     var modal = UIManager.loadModal('modal-template', { templateGroups: api.getViewCache("templateGroups") });
                     if (!modal.loaded) {
                         modal.find(".uniform").uniform();
                     };
                     //trigger change event on the real input
-                    $(".js-template-thumb .iCheck-helper").on('click', function(){
+                    $(".js-template-thumb .iCheck-helper").on('click', function () {
                         $(this).prev().trigger("change");
                     });
+                   
                 }
             });
+            
             $("body").on("refresh.publicUpload", function (e) {
                 api.getViewCache("upload").getFiles();
             });
+            
 
         },
 
@@ -112,7 +124,7 @@
                     updateCount();
                     getTemplates();
                     UIManager.promptResult({ Status: true }, "Templates move");
-                } 
+                }
             });
         },
 
@@ -171,10 +183,10 @@
                 return template.IdEmailTemplate == id;
             });
             console.log(editTemplate[0]);
-            
+
             var getTemplates = $.proxy(this.getTemplates, this);
-           
-                var modal = UIManager.getModal(
+
+            var modal = UIManager.getModal(
                 'modal-template',
                 $.extend({ title: "Edit Template" }, editTemplate[0]),
                 function (formData, modalComplete) {
@@ -187,10 +199,10 @@
                         }
                     });
                 });
-                modal.find('.icheck').prop('checked', editTemplate[0].IsShared == "Y");
-                modal.find('.icheck').iCheck('update');
-                $.uniform.update();
-                modal.modal("show");
+            modal.find('.icheck').prop('checked', editTemplate[0].IsShared == "Y");
+            modal.find('.icheck').iCheck('update');
+            $.uniform.update();
+            modal.modal("show");
         },
 
         cloneTemplate: function (e) {
@@ -251,7 +263,7 @@
             var IsShared = $(".js-filter-shared").find(".icon-check").attr("value");
             var GroupNumber = $(".js-filter-group").find(".icon-check").parent().data("status");
 
-            api.getViewCache("tempatesLookup").forEach(function (ele, ind) {                                
+            api.getViewCache("tempatesLookup").forEach(function (ele, ind) {
                 var name = ele.Name.toLowerCase();
                 var isShared = (ele.IsShared == "Y") ? "Y" : "N";
                 var id = ele.IdEmailTemplate;
@@ -299,7 +311,7 @@
             });
         },
 
-        inputCheck: function(e){
+        inputCheck: function (e) {
             var eleCheck = e.currentTarget;
             var id = $(eleCheck).data("id");
 
@@ -325,18 +337,18 @@
             }
         },
 
-        initGroups: function(){
+        initGroups: function () {
             var searchTemplate = $.proxy(this.searchTemplate, this);
             var data = api.getViewCache("templateGroups"),
-                groupItems ='',
+                groupItems = '',
                 moveToItems = '';
 
-            if (data !== undefined){
+            if (data !== undefined) {
                 $(".js-remove-groups").empty();
 
                 $.each(data, function (ind, ele) {
                     groupItems += '<li><a data-statusdisplay= "' + ele.Key + '" data-status="' + ele.Value + '"><i class="icon-check-empty"></i>' + ele.Key + '</a></li>';
-                    moveToItems += '<li><a class="js-move-to" data-status="'+ ele.Value +'">' + ele.Key + '</a></li>';
+                    moveToItems += '<li><a class="js-move-to" data-status="' + ele.Value + '">' + ele.Key + '</a></li>';
                 });
 
                 groupItems += '<li class="divider"></li><li><a data-status=""><i class="icon-check"></i>All</a></li>';

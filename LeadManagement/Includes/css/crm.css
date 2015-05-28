@@ -1583,7 +1583,7 @@
   }
 }
 /* line 852, ../sass/crm.scss */
-#myContacts .table-header #contactGroups .btn-group, #myContacts .table-header #moveGroup .btn-group {
+#myContacts .table-header #contactGroups .btn-group, #myContacts .table-header #moveGroup .btn-group,  #myContacts .table-header #contactType .btn-group {
   display: inline-block;
 }
 /* line 856, ../sass/crm.scss */

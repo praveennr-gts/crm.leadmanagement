@@ -1,16 +1,22 @@
 ﻿define(["config", "api", "uimanager"], function (config, api, UIManager) {
     var dashboardview = {};
     var leaddetailview = {};
-
+    var templatemanagerview = {};
     //LEADDETAIL
     leaddetailview.toggleActivityButton = function () {
         console.log("toggleActivityButton");
-       
+
         $(".iButton-icons").iButton("toggle");
         $("#activityHistory").show();
         $("#leadChart").hide();
     };
     //END LEADDETAIL
+    //TEMPLATE DETAILS 
+    templatemanagerview.setDefaultTemplateGroup = function () {
+        console.log("here");
+        $(".js-filter-group a[data-statusdisplay='Greetings']").parent().click();
+    };
+    //END TEMPLATE DETAILS
     //DASHBOARD
     dashboardview.init = function () {
         $("#tagsummary [data-toggle=crm-buttons]").data("action", getTagCount);
@@ -44,6 +50,7 @@
 
     return {
         dashboardview: dashboardview,
-        leaddetailview: leaddetailview
+        leaddetailview: leaddetailview,
+        templatemanagerview: templatemanagerview
     };
 });

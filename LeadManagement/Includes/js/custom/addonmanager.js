@@ -16,6 +16,12 @@ define(["config"], function (config) {
             },
             toggleActivityButton: function () {
             }
+        },
+        templatemanagerview: {
+            init: function () {
+            },
+            setDefaultTemplateGroup:function() {
+            }
         }
     };
 
