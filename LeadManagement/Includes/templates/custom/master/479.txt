@@ -217,7 +217,10 @@
         {{/AdminMode}}
 
     </ul>
-	<div style="color:white; float:right;margin-right:10px; font-weight:500">Powered By Xcelerate</div>
+	<div class="xcelerate-title">
+        <div class="first">powered by</div>
+        <div class="last">Xcelerate</div>
+    </div>
 </div>
 
 <div class="main-content" id="mainContentView">

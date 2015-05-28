@@ -13,6 +13,8 @@ define(["config"], function (config) {
         leaddetailview: {
            
             init: function () {
+            },
+            toggleActivityButton: function () {
             }
         }
     };

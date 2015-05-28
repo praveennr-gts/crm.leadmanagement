@@ -28,18 +28,16 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/filter-listings"
             },
 
             renderBrowser: function (options) {
-                
+
                 var adminMode = (options.UserDetail.UserType == "Broker");
                 var enableXcelerateConnect = options.enableXcelerateConnect && !adminMode;
-                
-                this.$el.html(UIManager.getTemplate({ template: "leaddetail", data: $.extend({}, options, { enableXcelerateConnect:enableXcelerateConnect, AdminMode:adminMode  }) }));
+
+                this.$el.html(UIManager.getTemplate({ template: "leaddetail", data: $.extend({}, options, { enableXcelerateConnect: enableXcelerateConnect, AdminMode: adminMode }) }));
 
                 api.getViewCache("addon").init();
                 UIManager.formatView(this);
-
-
-
                 this.loadLeadData();
+
                 loadLeadData = $.proxy(this.loadLeadData, this);
                 $("body").on("loadLeadData.addon", loadLeadData);
 
@@ -327,6 +325,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/filter-listings"
 
             toggleShowAll: function (e) {
                 var ele = $(e.currentTarget);
+                console.log(ele.data("action"));
                 if (ele.data("action") == "show") {
                     //show all the records
                     $("#activityHistory table").find('tr.datarow').show();
@@ -449,11 +448,11 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/filter-listings"
                                 result.DripMarketingCampaigns = camp;
                                 result.LeadDripMarketingCampaignCount = camp.length;
 
-                                result.ActivityCount = result.Activities.length;
-
                                 result.ActivitiesFiltered = result.Activities.filter(function (item) {
                                     return item.Type != ActivityTypeEnum.STATUSCHANGED;
                                 });
+                                result.ActivityCount = result.ActivitiesFiltered.length;
+                                console.log(result.Activities);
                                 result.ContactsCount = result.ChildContacts.length;
 
                                 result.ChildContacts = result.ChildContacts.map(function (ele) {
@@ -630,8 +629,6 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/filter-listings"
                                     };
                                     var leadhtml = UIManager.getTemplate({ path: "misc/", template: "lead", data: $.extend(result, { enableGTS: config.enableGTS, enableDripCampaign: config.enableDripCampaign }) });
 
-
-
                                     $("#dataLead").html(leadhtml).find(".tip").tooltip();
                                     displayCampaingsFilters();
                                     if (config.enableLeadDocuments) {
@@ -660,15 +657,14 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/filter-listings"
                                             }
                                         }
                                     });
-
-
-                                    if (result.Activities.length <= 10) {
+                                    if (result.ActivitiesFiltered.length <= 10) {
                                         $("#showall").closest("tr").hide();
                                         $(".iButton-icons").iButton("toggle");
                                         $("#activityHistory").show();
                                         $("#leadChart").hide();
+                                    } else {
+                                        api.getViewCache("addon").toggleActivityButton();
                                     }
-
                                     $("#activityHistory table").find('tr.datarow:gt(10)').hide();
                                     $("#leadCampaigns table").find(".tip").tooltip("destroy").tooltip();
 

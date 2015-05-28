@@ -1,9 +1,20 @@
 ﻿define(["config", "api", "uimanager"], function (config, api, UIManager) {
     var dashboardview = {};
+    var leaddetailview = {};
 
+    //LEADDETAIL
+    leaddetailview.toggleActivityButton = function () {
+        console.log("toggleActivityButton");
+       
+        $(".iButton-icons").iButton("toggle");
+        $("#activityHistory").show();
+        $("#leadChart").hide();
+    };
+    //END LEADDETAIL
+    //DASHBOARD
     dashboardview.init = function () {
         $("#tagsummary [data-toggle=crm-buttons]").data("action", getTagCount);
-        
+
         $("body").on("click", ".tagcontact", function (e) {
             var tag = $(e.currentTarget).closest("li").data("tag");
             UIManager.navigateTo("contactmanager", { tag: tag });
@@ -15,7 +26,7 @@
             getTagCount();
         }
     };
-    
+
     function getTagCount() {
         console.log("in getTagCount");
         var data = {};
@@ -32,6 +43,7 @@
 
 
     return {
-        dashboardview: dashboardview
+        dashboardview: dashboardview,
+        leaddetailview: leaddetailview
     };
 });
