@@ -495,7 +495,7 @@ $backgroundcolor: #002c61;
 #tableFilter > input { padding: 1px 20px 0px 7px; height: auto; margin-top: 4px; width:130px; }
 
 #agents { 
-    min-width: 164px;
+    min-width: 130px;
     > div { @include selector-130-width; }
 }
 

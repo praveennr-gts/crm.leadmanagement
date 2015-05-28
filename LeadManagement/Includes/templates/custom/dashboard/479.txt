@@ -45,9 +45,19 @@
                             <div>Lead Summary</div>
                         </a>
                     </li>
-					<li>
+                    <li>
                         <a href="#tagsummary" data-toggle="tab" class="tab tag">
                             <div>Tag Summary</div>
+                        </a>
+                    </li>
+					 <li>
+                        <a href="#online" data-toggle="tab" class="tab" >
+                            <div>Online</div>
+                        </a>
+                    </li>
+					 <li>
+                        <a href="#resources" data-toggle="tab" class="tab" >
+                            <div>Resources</div>
                         </a>
                     </li>
                 </ul>
@@ -86,6 +96,86 @@
                                 </div>
                             </div>
                             
+                        </div>
+                    </div>
+                    <div class="tab-pane" id="online">
+                        <div class="row">
+                            <div class="col-md-3 col-xs-5">
+                                <label>Online</label>
+                                <ul class="dashboard-list">
+                                    <li><a target="_blank" href="http://www.listsothebysrealty.com/">Home Page</a></li>
+                                    <li><a target="_blank" href="http://www.listhawaii-mls.com/">日本語</a></li>
+                                    <li><a target="_blank" href="http://www.listsothebysrealty.com/eng/associates/hi-usa">Agent Directory</a></li>
+                                    <li><a target="_blank" href="http://www.listsothebysrealty.com/eng/sales/hi-usa/broker-listings-dstype/gallery-view">Our Listings</a></li>
+                                    <li><a target="_blank" href="http://www.listsothebysrealty.com/eng/rentals/hi-usa/broker-listings-dstype/gallery-view">Our Rentals</a></li>
+                                    <li><a target="_blank" href="http://www.listsothebysrealty.com/blog/">Blog</a></li>
+                                    <li><a target="_blank" href="http://bit.ly/LISTreferral">Submit Referral</a></li>
+                                    <li><a target="_blank" style="color:#8d2424; font-weight:600" href="https://forms.listsothebysrealty.com:4443/">LIST Forms / Library</a></li>
+                                    <li><a target="_blank" href="https://listsothebysrealty-my.sharepoint.com/personal/cgarrett_listsothebysrealty_com/_layouts/15/guestaccess.aspx?guestaccesstoken=FtPp5JC93gNlz5Y3U8vlY%2boDSaI21IJrPar2PcOXDTs%3d&amp;docid=0aae90a24820a470ca7dd8f3a6c79e226">Vendor List</a></li>
+                                    <li><a target="_blank" href="http://www.sothebysrealty.com/eng" >SIR.com</a></li>
+                                    <li><a target="_blank" href="http://www.listsothebysrealty.co.jp/global/english/"></a></li>
+ 
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+					<div class="tab-pane" id="resources">
+                        <div class="row">
+                            <div class="col-md-3 col-xs-5">
+                                <label>Resources Links</label>
+                                <ul class="dashboard-list">
+                                    <li><a target="_blank" href="http://www.timeshare-hawaii.com/">All Islands Time Share</a></li>
+                                    <li><a target="_blank" href="http://dppweb.honolulu.gov/dppweb/">CE Shop</a></li>
+                                    <li><a target="_blank" href="http://cochawaii.org/">Chamber of Commerce</a></li>
+                                    <li><a target="_blank" href="http://hawaii.gov/dcca/real/dcca/real/real_ed/">DCCA</a></li>
+                                    <li><a target="_blank" href="http://hawaii.gov/dcca/real/dcca/real/real_ed/">DCCA</a></li>
+									<li><a  target="_blank" href="https://entp.hud.gov/idapp/html/condlook.cfm">FHA Condo List</a></li>
+									<li><a  target="_blank" href="http://gis.hawaiinfip.org/fhat/">Flood Hazard Assessment</a></li>
+									<li><a  target="_blank" href="http://www.hawaiirealtors.com/">HAR website</a></li>
+									<li><a  target="_blank" href="http://cca.hawaii.gov/reb/har/real-hawaii-administrative-rules/">Hawaii Admin Rules &ndash; REB</a></li>
+									<li><a  target="_blank" href="http://www.hawaiiskyline.com/">HawaiiSkyline.com</a></li>
+									<li><a  target="_blank" href="http://www.hicentral.com/">HBR Website</a></li>
+									<li><a  target="_blank" href="http://www.thehawaiistatecondoguide.com/">HI Condo Guide</a></li>
+									<li><a  target="_blank" href="http://www.hihomeownership.org/">HiHomeOwnershipCtr</a></li>
+									<li><a  href="http://gis.hicentral.com/FastMaps/ParcelZoning/" target="_blank">HNL Fast Maps</a></li>
+									<li><a  target="_blank" href="http://www.honolulupropertytax.com/">HonoluluPropertyTax.com</a></li>
+									<li><a  target="_blank" href="http://www.honolulutransit.org/">HonoluluTransit.org</a></li>
+									<li><a  target="_blank" href="http://www.houselogic.com/members">Houselogic content</a></li>
+									<li><a  target="_blank" href="http://www.housingmarketfacts.com/">Housing Market Facts</a></li>
+									<li><a  href="http://www.luxuryhomemarketing.com/real-estate-agents/">Institute for Luxury Home Marketing</a></li>
+									<li><a  target="_blank" href="http://kahalareferralassociates.com">Kahala Referral Assoc</a></li>
+									<li><a  target="_blank" href="http://www.loopnet.com/">LoopNet</a></li>
+									<li><a  target="_blank" href="https://pvl.ehawaii.gov/mypvl/welcome.html?returnUri=https%3A%2F%2Fpvl%2Eehawaii%2Egov%2Fmypvl%2Findex%2Ehtml">MyPVL</a></li>
+									<li><a target="_blank" href="http://www.ortc.com/web/resources/flyers/default.aspx?sid=&amp;">OR Doc Library</a></li>
+									<li><a   href="http://www.narrpr.com/" target="_blank">RPR</a></li>
+									<li><a  target="_blank" href="http://www.realpropertyhonolulu.com/">Real Property Honolulu</a></li>
+									<li><a  target="_blank" href="http://solutioncenter.realtor.com/">REALTOR.com Solutions</a></li>
+									<li><a  target="_blank" href="http://www.realtrends.com/go/pub_update.php">RealTrends Newsletter</a></li>
+									<li><a  target="_blank" href="http://www.irs.gov/newsroom/article/0,,id=124364,00.html">Taxes &ndash; IRS &ndash; Buy/Sell</a></li>
+									<li><a  target="_blank" href="https://www.tgexpress.com/hawaii/PublicTGEstimator.aspx">TG Closing Cost Estimator</a></li>
+									<li><a  target="_blank" href="http://www.tghawaii.com/realestate/real_estate_documents.html">TG Doc Library</a></li>
+									<li><a  target="_blank" href="http://www.uhero.hawaii.edu/">UH Economic Research</a></li>
+									<li><a  target="_blank" href="http://www.uhero.hawaii.edu/static/dashboard/kakaako.html">UHERO Kakaako</a></li>
+ 
+                                </ul>
+                            </div>
+							<div class="col-md-3 col-xs-5">
+                                <label>Applications</label>
+                                <ul class="dashboard-list">
+                                  <li><a  target="_blank" href="http://listsir.crm.gabriels.net/">CRM</a></li>
+								   <li><a href="https://www.docusign.net/MEMBER/MemberLogin.aspx" target="_blank" >DocuSign</a></li>
+								   <li><a href="https://reserver2.hawaiiinformation.com/REsearch/Login?S=1" target="_blank" >HI Info TMK</a></li>
+								   <li><a  href="http://matrix.hicentralmls.com/" target="_blank">Matrix MLS</a></li>
+								   <li><a  target="_blank" href="http://members.sothebysrealty.com">Members.Sotheby's</a></li>
+								   <li><a target="_blank" href="http://admintool.gabriels.net/eng/dashboard">Premium Agent Website</a></li>
+								   <li><a  href="http://www.sentrilock.com/" target="_blank">Sentrilock</a></li>
+								   <li><a  href="http://we.showingdesk.com/" target="_blank">Showing Desk</a></li>
+								   <li><a  target="_blank" href="https://my.sureclose.com/sites/brands/home/Pages/login.aspx?BrandCode=LIST">SureClose Agent</a></li>
+								   <li><a  href="https://sureclosetm.com/Main.aspx" target="_blank">SureClose Admin</a></li>
+								   <li><a href="http://www.toolkitcma.com/" target="_blank" >Toolkit CMA</a></li>
+								   <li><a  href="https://www.zipformplus.com/default.aspx" target="_blank">ZipForm Plus</a></li> 
+                                </ul>
+                            </div>
                         </div>
                     </div>
                 </div>
