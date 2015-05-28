@@ -48,8 +48,8 @@
                         });
                     },
                     "columns": [
-                    { "data": "Name", "width": "160px" },
                     { "data": "Company", "width": "160px" },
+                    { "data": "Name", "width": "160px" },
                     { "data": "Category", "width": "130px" },
                     { "data": "Email" },
                     { "data": "Phone" },
@@ -57,7 +57,7 @@
                     { "data": null, "width": "160px"}
                 ],
                     "columnDefs": [
-                    { "orderable": false, "targets": [0, 4, 6] },
+                    { "orderable": false, "targets": [1, 4, 6] },
                     { "className": "center", "targets": [6] }
                 ],
                     "rowCallback": function (nRow, aData) {
@@ -97,9 +97,9 @@
             },
 
             loadRowData: function (nRow, aData) {
-                $('td:eq(0)', nRow).html('<a href="javascript:void(0);" data-id="' + aData.IdServiceProvider + '" class="btn-contact-detail">' + (aData.Name ? aData.Name : "[no name]") + '</a>');
+                $('td:eq(1)', nRow).html('<a href="javascript:void(0);" data-id="' + aData.IdServiceProvider + '" class="btn-contact-detail">' + (aData.Name ? aData.Name : "[no name]") + '</a>');
                 //$('td:eq(1)', nRow).html(aData.Category);
-                $('td:eq(1)', nRow).html(aData.Company);
+                $('td:eq(0)', nRow).html(aData.Company);
                 $('td:eq(4)', nRow).html(displayPhoneFormatter(aData.Phone));
                 var actionhtml = "<button class='tip btn btn-green edit' title='Edit' data-id='" + aData.IdServiceProvider + "'><i class='icon-edit'></i></button>" +
                                  "<button class='tip btn btn-red add-review' title='Add Review' data-id='" + aData.IdServiceProvider + "'><i class='icon-star'></i></button>" + 

@@ -66,11 +66,12 @@
                 <table cellpadding="0" cellspacing="0" border="0" >
 				       <thead>
                             <tr>
-                                <th>
-                                    <div>Name</div>
-                                </th>
+                                
                                 <th>
                                     <div>Company</div>
+                                </th>
+								<th>
+                                    <div>Contact</div>
                                 </th>
 								<th>
                                     <div>Category</div>
