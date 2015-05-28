@@ -715,15 +715,19 @@
   padding: 1px 20px 0px 7px;
   height: auto;
   margin-top: 4px;
+  width: 130px;
 }
 
 /* line 471, ../sass/crm.scss */
 #agents {
-  min-width: 238px;
+  min-width: 164px;
 }
 /* line 473, ../sass/crm.scss */
 #agents > div {
-  width: 180px !important;
+  width: 130px !important;
+}
+#contactTags > div {
+  width: 130px !important;
 }
 
 /* line 476, ../sass/crm.scss */

@@ -53,7 +53,8 @@ define(["mustache", "uimanager", "api", "modals/contact-manager", "mobile", "con
                         try {
                             var tag = arr[1];
                             var id = api.getViewCache("tags").filter(function (d) { return d.text.toUpperCase() == tag.toUpperCase(); })[0].id;
-                            $("#contactTags").select2("val", id).trigger("change");
+                            $("#contactTags").find("input").select2("val", id);
+                            $("#contactTags").find("input[type=hidden]").trigger("change");
                         } catch (ex) {
                             console.log(ex);
                         }
@@ -111,7 +112,7 @@ define(["mustache", "uimanager", "api", "modals/contact-manager", "mobile", "con
                     { "data": "LastActive", "width": "103px" },
                     { "data": "AgentName" },
                     { "data": "LeadType" },
-                    { "data": null, "width": "130px"},
+                    { "data": null, "width": "130px" },
                     { "data": "Flag" }
                 ],
                 "columnDefs": [
@@ -119,7 +120,7 @@ define(["mustache", "uimanager", "api", "modals/contact-manager", "mobile", "con
                     { "className": "center", "targets": [2, 5, 6] }
                 ],
                 "rowCallback": function (nRow, aData) {
-                   
+
                     var displayFlags = [];
                     var flag = "";
                     var flags = aData.Flag ? aData.Flag.split(",").filter(function (v) { return v !== '' }) : [];
@@ -139,7 +140,7 @@ define(["mustache", "uimanager", "api", "modals/contact-manager", "mobile", "con
                             flag += " <label class='tip label " + ele.Key + "' title='" + ele.Value + "'>" + ele.ShortValue + "</label> ";
                         });
                     }
-                    
+
                     var displayPredefinedTags = [];
                     var tag = "";
                     if (aData.Tag) {
@@ -155,7 +156,7 @@ define(["mustache", "uimanager", "api", "modals/contact-manager", "mobile", "con
                             tag += " <label class='tip label label-default' title='" + pt.Value + "'>" + pt.ShortValue + "</label> ";
                         });
                     }
-                    
+
                     $('td:eq(0)', nRow).html('<a class="btn-lead-detail" data-id="' + aData.IdLead + '">' + (aData.Name ? aData.Name : "[no name]") + '</a>' + flag + tag + (aData.IsRegistered ? ' <icon class="icon-star"></icon>' : ''));
 
                     $('td:eq(1)', nRow).html(displayPhoneFormatter(aData.Phone));
@@ -190,6 +191,8 @@ define(["mustache", "uimanager", "api", "modals/contact-manager", "mobile", "con
                 $("#myLeads .table-header").append('<div id="agents" class="clearfix"><label>Agent:</label><input type="hidden"/></div>');
                 this.loadAgentSelect(options.UserDetail.UserType);
             }
+            $("#myLeads .table-header").append('<div id="contactTags" class="clearfix"><label>Tag:</label><input type="hidden" /></div>');
+            this.loadContactTags();
 
             $("#myLeads .table-header").append('<div id="Advanced"><button class="btn btn-sm btn-blue">Advanced</button></div><div id="Reset"><button class="btn btn-sm btn-blue">Reset</button></div>');
             this.loadAdvancedSearch();
@@ -224,8 +227,8 @@ define(["mustache", "uimanager", "api", "modals/contact-manager", "mobile", "con
                 oTable.column(4).search(agent).draw();
             });
 
-            $("#contactTags").on('change', function () {
-                var tagVal = $(this).select2("data").text;
+            $("#contactTags").on('change', 'input[type="hidden"]', function () {
+                var tagVal = $("#contactTags").find("input").select2("data").text;
 
                 if (typeof tagVal !== "undefined") {
                     oTable.column(1).search((tagVal) ? "," + tagVal + "," : "").draw();
@@ -256,7 +259,7 @@ define(["mustache", "uimanager", "api", "modals/contact-manager", "mobile", "con
                     history.pushState('', document.title, window.location.pathname);
                 }
                 if ($("#agents").find("input").select2("val") !== 0) $("#agents").find("input").select2("val", 0);
-                if ($("#contactTags").val() !== 0) $("#contactTags").val(0);
+                if ($("#contactTags").find("input").select2("val") !== 0) $("#contactTags").find("input").select2("val",0);
                 if ($("#leadType").find("select").val() !== "") {
                     $("#leadType").find("select").val("");
                     $.uniform.update();
@@ -866,7 +869,7 @@ define(["mustache", "uimanager", "api", "modals/contact-manager", "mobile", "con
                         api.getUtilityServiceContext({}, function (data) {
                             var path = '/toCSV?format=' + format + '&type=lead&token=' + data.Token;
                             var agentid = $("#agents").find("input").select2("data").id;
-                            var tagVal = $("#contactTags").select2("data").text;
+                            var tagVal = $("#contactTags").find("input").select2("data").text;
                             if (agentid) {
                                 path += "&idagent=" + agentid;
                             }
@@ -945,8 +948,11 @@ define(["mustache", "uimanager", "api", "modals/contact-manager", "mobile", "con
             $("#Reset").after(Mustache.render($("#tpl_advanced").html(), { "leadtype": api.getLeadType(), "leadflag": api.getLeadFlag() }));
             $("#myLeads .table-header").find(".uniform").uniform();
 
+           
+        },
+        loadContactTags: function () {
             api.getTags(function (data) {
-                $("#contactTags").select2({ data: data });
+                $("#myLeads .table-header").find("#contactTags > input").select2({ data: data });
             });
         },
 
@@ -1071,7 +1077,7 @@ define(["mustache", "uimanager", "api", "modals/contact-manager", "mobile", "con
                     setTimeout(function () { UIManager.navigateTo("LeadDetail", { id: response.Data.lead.IdLead }); }, 500);
                 }
             };
-            contactManager.showAddContactEditor({ "idParentContact": 0, "LeadMode": true, "adminMode": api.getUserType() == "Broker" , "enableGTS":config.enableGTS}, callback);
+            contactManager.showAddContactEditor({ "idParentContact": 0, "LeadMode": true, "adminMode": api.getUserType() == "Broker", "enableGTS": config.enableGTS }, callback);
         },
         editContact: function (e) {
             var nRow = $(e.currentTarget).closest("tr")[0];
@@ -1089,14 +1095,14 @@ define(["mustache", "uimanager", "api", "modals/contact-manager", "mobile", "con
 
                 api.getTags(function (data) {
                     console.log(data);
-                    $("#contactTags").select2({ data: data });
+                    $("#contactTags").find("input[type='hidden']").select2({ data: data });
                 });
 
                 aData["LeadType"] = paddingWithZeros(aData["LeadType"]);
                 $("#myLeads table").DataTable().row(nRow).data(aData).draw();
             };
             var adminMode = (api.getUserType() == "Broker");
-            contactManager.showEditLeadEditor(lead["IdLead"], adminMode,config.enableGTS, callback);
+            contactManager.showEditLeadEditor(lead["IdLead"], adminMode, config.enableGTS, callback);
         }
 
     });

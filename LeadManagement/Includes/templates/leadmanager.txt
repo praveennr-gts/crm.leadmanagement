@@ -253,10 +253,6 @@
 {{=<% %>=}}
 <script type="text/mustache-template" id="tpl_advanced">
     <div id="advancedSearch" class="clearfix">
-        <div>
-            <label>Contact Tag: </label>
-            <input id="contactTags"/>
-        </div>
         <div id="leadType">
             <label>Lead Type: </label>
             <select class="uniform">

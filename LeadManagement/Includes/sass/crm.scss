@@ -12,6 +12,9 @@ $backgroundcolor: #002c61;
 @mixin selector-width {
     width: 180px !important;
 }
+@mixin selector-130-width {
+    width: 130px !important;
+}
 
 @mixin table-header-div {
     > div { 
@@ -475,11 +478,15 @@ $backgroundcolor: #002c61;
     }
 }
 
-#tableFilter > input { padding: 1px 20px 0px 7px; height: auto; margin-top: 4px; }
+#tableFilter > input { padding: 1px 20px 0px 7px; height: auto; margin-top: 4px; width:130px; }
 
 #agents { 
-    min-width: 238px;
-    > div { @include selector-width; }
+    min-width: 164px;
+    > div { @include selector-130-width; }
+}
+
+#contactTags { 
+    > div { @include selector-130-width; }
 }
 
 #leadStatus .btn-group { display: inline-block; }
