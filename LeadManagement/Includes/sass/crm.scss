@@ -58,6 +58,20 @@ $backgroundcolor: #002c61;
     }
 }
 
+.xcelerate-title {
+    padding-left: 30px;
+    .first {
+        font-size: 11px;
+        display: inline-block;
+        font-weight: 600;
+        color: #CCC;
+    }
+    .last {
+        font-size: 18px;
+        color: #FFF;
+    }
+}
+
 /* Common Style + Overwrite Default Style */
 .navbar-inverse {   
     @include background(linear-gradient(#004587 23%, $backgroundcolor));
@@ -3011,6 +3025,27 @@ $brochure-width: 1200px;
 .dashboard-list {
     list-style: none;
 }
+
+.support-videos {
+    .video-preview {
+        display: inline-block;
+        width: 64px;
+        height: 50px;
+        background-color: #DDD;
+        text-align: center;
+        margin: 0 10px 5px 0;
+        .icon-facetime-video { 
+            font-size: 22px;
+            padding: 13px 0;
+        }
+    }
+
+    .video-link {
+        color: #337ca1;
+        font-weight: 600;
+   }
+}
+
 
 //TODO:rdumitrescu remove and use clearfix instead
 .group{

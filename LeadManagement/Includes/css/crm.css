@@ -1,5 +1,22 @@
 /*-------- CRM Custom Stylesheet --------*/
 /* Define Mixins */
+/* line 58, ../sass/crm.scss */
+.xcelerate-title {
+  padding-left: 30px;
+}
+/* line 60, ../sass/crm.scss */
+.xcelerate-title .first {
+  font-size: 11px;
+  display: inline-block;
+  font-weight: 600;
+  color: #CCC;
+}
+/* line 66, ../sass/crm.scss */
+.xcelerate-title .last {
+  font-size: 18px;
+  color: #FFF;
+}
+
 /* Common Style + Overwrite Default Style */
 /* line 59, ../sass/crm.scss */
 .navbar-inverse {
@@ -4907,7 +4924,27 @@ div[data-toggle=crm-buttons] .btn input[type=radio] {
   list-style: none;
 }
 
-/* line 2986, ../sass/crm.scss */
+/* line 2999, ../sass/crm.scss */
+.support-videos .video-preview {
+  display: inline-block;
+  width: 64px;
+  height: 50px;
+  background-color: #DDD;
+  text-align: center;
+  margin: 0 10px 5px 0;
+}
+/* line 3006, ../sass/crm.scss */
+.support-videos .video-preview .icon-facetime-video {
+  font-size: 22px;
+  padding: 13px 0;
+}
+/* line 3012, ../sass/crm.scss */
+.support-videos .video-link {
+  color: #337ca1;
+  font-weight: 600;
+}
+
+/* line 3021, ../sass/crm.scss */
 .group:after {
   clear: both;
   content: "";

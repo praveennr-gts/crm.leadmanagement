@@ -6,22 +6,21 @@
             <h6 class="modal-title">CRM Customer Support</h6>
           </div>
 
-            <div class="modal-body">
-               
-                <div>Login & Registration: <a href="http://screencast.com/t/PTnsoB7i">http://screencast.com/t/PTnsoB7i</a></div>
-                <div>Dashboard: <a href="http://screencast.com/t/hJ1iNJVyAn" target="_blank">http://screencast.com/t/hJ1iNJVyAn</a></div>
-                <div>Lead Manager: <a href="http://screencast.com/t/RogpTYWB">http://screencast.com/t/RogpTYWB</a></div>
-                <div>Lead Detail: </div>
-                <div>Part1 - <a href="http://screencast.com/t/mKIG0zDOA" target="_blank">http://screencast.com/t/mKIG0zDOA</a></div>
-                <div>Part2 - <a href="http://screencast.com/t/HIoBcStw" target="_blank">http://screencast.com/t/HIoBcStw</a></div>
-                    
-                <div>Send Listing To Lead: <a href="http://screencast.com/t/SuiA1wP3eDC" target="_blank">http://screencast.com/t/SuiA1wP3eDC</a></div>
-                <div>CRM Tutorial - Mass Email (Newsletter / Holiday Greetings): <a href="http://screencast.com/t/Qv3EfJU2JD1f" target="_blank">http://screencast.com/t/Qv3EfJU2JD1f</a></div>
-                <div>CRM Tutorial - Upload Contacts: <a href="http://screencast.com/t/ypGXrr822qpV" target="_blank">http://screencast.com/t/ypGXrr822qpV</a></div>
-                <div>Feature Spotlight - Custom Listing Filter: <a href="http://screencast.com/t/qjWIbM1fgwm" target="_blank">http://screencast.com/t/qjWIbM1fgwm</a></div>
-                <div>Feature Spotlight - Template Generation: <a href="http://screencast.com/t/8uncYO38p" target="_blank">http://screencast.com/t/8uncYO38p</a></div>
-                <div>Feature Spotlight - Campaign Social Share: <a href="http://screencast.com/t/ddExT4Sva" target="_blank">http://screencast.com/t/ddExT4Sva</a></div>
-				
+            <div class="modal-body support-videos">
+                <table border="0" cellspacing="0" cellpadding="0">
+                    {{#items}}
+                    <tr>
+                        <td>
+                            <a class="video-preview" href="{{link}}" target="_blank">
+                                <i class="icon-facetime-video"></i>
+                            </a>
+                        </td>
+                        <td>
+                            <a class="video-link" href="{{link}}" target="_blank">{{name}}</a>
+                        </td>
+                    </tr>
+                    {{/items}}
+                </table>
             </div>
           
             <div class="modal-footer">

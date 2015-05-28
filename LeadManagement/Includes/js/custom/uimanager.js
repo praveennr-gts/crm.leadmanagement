@@ -127,7 +127,19 @@
         } else { $("#Leads").removeClass("new-alert"); }
 
         $("#Help").on('click', function () {
-            var modal = UIManager.loadModal('modal-help', {}, {}, function (formData, modalComplete) {
+            var items = [{ name: "Login & Registration",                                       link: "http://screencast.com/t/PTnsoB7i" },
+                         { name: "Dashboard",                                                  link: "http://screencast.com/t/hJ1iNJVyAn" },
+                         { name: "Lead Manager",                                               link: "http://screencast.com/t/RogpTYWB" },
+                         { name: "Lead Detail (part 1)",                                       link: "http://screencast.com/t/mKIG0zDOA" },
+                         { name: "Lead Detail (part 2)",                                       link: "http://screencast.com/t/HIoBcStw" },
+                         { name: "Send Listing To Lead",                                       link: "http://screencast.com/t/SuiA1wP3eDC" },
+                         { name: "CRM Tutorial - Mass Email (Newsletter / Holiday Greetings)", link: "http://screencast.com/t/Qv3EfJU2JD1f" },
+                         { name: "CRM Tutorial - Upload Contacts",                             link: "http://screencast.com/t/ypGXrr822qpV" },
+                         { name: "Feature Spotlight - Custom Listing Filter",                  link: "http://screencast.com/t/qjWIbM1fgwm" },
+                         { name: "Feature Spotlight - Template Generation",                    link: "http://screencast.com/t/8uncYO38p" },
+                         { name: "Feature Spotlight - Campaign Social Share",                  link: "http://screencast.com/t/ddExT4Sva" }];
+                         
+            var modal = UIManager.loadModal('modal-help', {items}, {}, function (formData, modalComplete) {
                 //do we need to do something here....
             });
             if (!modal.loaded) {
