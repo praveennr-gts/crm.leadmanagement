@@ -183,15 +183,15 @@ define(["mustache", "uimanager", "api", "modals/contact-manager", "mobile", "con
             oTable.column(7).visible(false);
             $(".dataTables_length select").uniform();
 
-            $("#myLeads .table-header").append('<div id="tableFilter" class="clearfix"><label>Search:</label><input type="text" /></div>');
+            $("#myLeads .table-header").append('<div id="tableFilter" class="clearfix"><input type="text" placeholder="Search" /></div>');
             $("#myLeads .table-header").append('<div id="leadStatus" class="clearfix"><label>Status:</label></div>').addClass("clearfix");
             $("#leadStatus").append(this.loadSelect()).find(".title").hide();
 
             if (options.UserDetail.UserType !== "Agent" || config.allowAgentAccessBrokerContacts == true) {
-                $("#myLeads .table-header").append('<div id="agents" class="clearfix"><label>Agent:</label><input type="hidden"/></div>');
+                $("#myLeads .table-header").append('<div id="agents" class="clearfix"><input type="hidden"/></div>');
                 this.loadAgentSelect(options.UserDetail.UserType);
             }
-            $("#myLeads .table-header").append('<div id="contactTags" class="clearfix"><label>Tag:</label><input type="hidden" /></div>');
+            $("#myLeads .table-header").append('<div id="contactTags" class="clearfix"><input type="hidden" /></div>');
             this.loadContactTags();
 
             $("#myLeads .table-header").append('<div id="Advanced"><button class="btn btn-sm btn-blue">Advanced</button></div><div id="Reset"><button class="btn btn-sm btn-blue">Reset</button></div>');
@@ -931,7 +931,7 @@ define(["mustache", "uimanager", "api", "modals/contact-manager", "mobile", "con
                 for (var i = 0; i < agents.length; i++) {
                     data.push({ id: agents[i].Key, text: agents[i].Value });
                 }
-                $("#myLeads .table-header").find("#agents > input").select2({ data: data });
+                $("#myLeads .table-header").find("#agents > input").select2({ data: data ,  placeholder: "Select Agent"});
 
             };
             if (usertype == "Agent" && config.allowAgentAccessBrokerContacts) {
@@ -952,7 +952,7 @@ define(["mustache", "uimanager", "api", "modals/contact-manager", "mobile", "con
         },
         loadContactTags: function () {
             api.getTags(function (data) {
-                $("#myLeads .table-header").find("#contactTags > input").select2({ data: data });
+                $("#myLeads .table-header").find("#contactTags > input").select2({ data: data,  placeholder: "Select Tag" });
             });
         },
 
