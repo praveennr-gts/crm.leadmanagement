@@ -61,7 +61,7 @@
 
             };
             var fullyLoaded = false;
-            
+
             var oTable = this.$("#myContacts table").DataTable({
                 "autoWidth": false,
                 "language": {
@@ -121,27 +121,24 @@
 
             $(".dataTables_length select").uniform();
 
-            $("#myContacts .dataTables_length").before('<div id="tableFilter" class="clearfix"><label>Search:</label><input type="text" /></div>');
+            $("#myContacts .dataTables_length").before('<div id="tableFilter" class="clearfix"><input type="text" placeholder="Search" /></div>');
             $("#myContacts .dataTables_length").before('<div id="contactGroups" class="clearfix"><label>Group:</label></div>' +
                 '<div id="moveGroup" class="clearfix"><label class="disabled">Move to:</label></div>');
-            //$("#myContacts .dataTables_length").before('<div id="tableTagFilter" class="clearfix"><label>Tag:</label><input type="hidden" style="width:200px;" /></div>');
-            $("#myContacts .dataTables_length").before('<div id="Advanced"><button class="btn btn-sm btn-blue">Advanced</button></div><div id="Reset"><button class="btn btn-sm btn-blue">Reset</button></div>');
-            var advancedConrols = '';
-            if (options.UserDetail.UserType !== "Agent" || config.allowAgentAccessBrokerContacts == true) {
-                advancedConrols = '<div id="advancedSearch" class="clearfix">' +
-                '<div id="tableTagFilter" class="clearfix"><label>Tag:</label><input type="hidden" style="width:200px;" /></div>' +
-                    '<div id="agents" class="clearfix"><label>Agent:</label><input type="hidden"/></div>' +
-                        '<div id="tableLeadFilter" class="clearfix"><input type="checkbox"  /> <label> Lead Contact</label></div>' +
-                            '</div>';
-                this.loadAgentSelect(options.UserDetail.UserType);
-            } else {
-                advancedConrols = '<div id="advancedSearch" class="clearfix">' +
-                '<div id="tableTagFilter" class="clearfix"><label>Tag:</label><input type="hidden" style="width:200px;" /></div>' +
-                   '<div id="tableLeadFilter" class="clearfix"><input type="checkbox"  /> <label> Lead Contact</label></div>' +
-                        '</div>';
-            }
+            $("#myContacts .dataTables_length").before('<div id="tableTagFilter" class="clearfix"><input type="hidden" style="width:200px;" /></div>');
 
-            $("#myContacts .dataTables_length").after(advancedConrols);
+            if (options.UserDetail.UserType !== "Agent" || config.allowAgentAccessBrokerContacts == true) {
+                $("#myContacts .dataTables_length").before('<div id="agents" class="clearfix"><input type="hidden"/></div>');
+                this.loadAgentSelect(options.UserDetail.UserType);
+            }
+            //$("#myContacts .dataTables_length").before('<div id="tableLeadFilter" class="clearfix"><input type="checkbox"  /> <label> Lead</label></div>');
+
+
+            if (config.allowChildContactsPerAccount) {
+                //var advancedConrols = '<div id="advancedSearch" class="clearfix"></div>';
+                $("#myContacts .dataTables_length").before('<div id="contactType" class="clearfix"></div>');
+            }
+            $("#myContacts .dataTables_length").before('<div id="Reset"><button class="btn btn-sm btn-blue">Reset</button></div>');
+
 
             $("#tableFilter").on('keyup change', 'input', function () {
                 oTable.search(this.value).draw();
@@ -166,7 +163,7 @@
             if (config.allowChildContactsPerAccount) {
                 //contact type is showing whether contact is having a parent account 
                 //enabled only for configurations that allow child accounts
-                $("#advancedSearch").append('<div id="contactType" class="clearfix"><label>Type:</label></div>');
+                //$("#advancedSearch").append('<div id="contactType" class="clearfix"><label>Type:</label></div>');
                 this.initType();
 
                 $("#contactType").on('click.filterType', 'li', function () {
@@ -412,7 +409,8 @@
             }
             $("#tableTagFilter > input").select2({
                 //multiple: true,
-                data: data
+                data: data,
+                placeholder: "Select Tag"
             });
         },
         loadAgentSelect: function (usertype) {
@@ -426,7 +424,7 @@
                 for (var i = 0; i < agents.length; i++) {
                     data.push({ id: agents[i].Key, text: agents[i].Value });
                 }
-                $("#advancedSearch").find("#agents > input").select2({ data: data });
+                $("#agents > input").select2({ data: data, placeholder: "Select Agent" });
 
             };
             if (usertype == "Agent" && config.allowAgentAccessBrokerContacts) {

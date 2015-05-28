@@ -737,7 +737,7 @@
 
 /* line 471, ../sass/crm.scss */
 #agents {
-  min-width: 164px;
+  min-width: 144px;
 }
 /* line 473, ../sass/crm.scss */
 #agents > div {
@@ -1708,7 +1708,7 @@
 
 /* line 904, ../sass/crm.scss */
 #tableTagFilter > div {
-  width: 180px !important;
+  width: 130px !important;
 }
 /* line 905, ../sass/crm.scss */
 #tableTagFilter .select2-container-multi .select2-choices {
