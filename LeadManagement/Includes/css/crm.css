@@ -1,10 +1,9 @@
 /*-------- CRM Custom Stylesheet --------*/
 /* Define Mixins */
 /* line 61, ../sass/crm.scss */
-.ckebackground {
-    background-color:#ffffff;
+.xcelerate-title {
+  padding-left: 30px;
 }
-
 /* line 63, ../sass/crm.scss */
 .xcelerate-title .first {
   font-size: 11px;
@@ -4960,26 +4959,26 @@ div[data-toggle=crm-buttons] .btn input[type=radio] {
   font-weight: 600;
 }
 
-/* line 3019, ../sass/crm.scss */
+/* line 3051, ../sass/crm.scss */
 .xcelerate-connect .tagsinput {
   height: 120px;
 }
-/* line 3022, ../sass/crm.scss */
+/* line 3054, ../sass/crm.scss */
 .xcelerate-connect input[type="radio"] {
   width: auto;
   padding: 0;
   margin: 0 0 0 5px;
   vertical-align: middle;
 }
-/* line 3028, ../sass/crm.scss */
+/* line 3060, ../sass/crm.scss */
 .xcelerate-connect .spacing {
   margin-left: 4px;
 }
-/* line 3031, ../sass/crm.scss */
+/* line 3063, ../sass/crm.scss */
 .xcelerate-connect .btn-search {
   float: right;
 }
-/* line 3035, ../sass/crm.scss */
+/* line 3067, ../sass/crm.scss */
 .xcelerate-connect .no-listing[visible="true"] {
   -moz-transition: opacity 1s ease;
   -o-transition: opacity 1s ease;
@@ -4988,7 +4987,7 @@ div[data-toggle=crm-buttons] .btn input[type=radio] {
   opacity: 1;
   height: auto;
 }
-/* line 3040, ../sass/crm.scss */
+/* line 3072, ../sass/crm.scss */
 .xcelerate-connect .no-listing[visible="false"] {
   -moz-transition: opacity 1s ease;
   -o-transition: opacity 1s ease;
@@ -4998,28 +4997,28 @@ div[data-toggle=crm-buttons] .btn input[type=radio] {
   height: 0;
   overflow: hidden;
 }
-/* line 3046, ../sass/crm.scss */
+/* line 3078, ../sass/crm.scss */
 .xcelerate-connect .no-listing p {
   color: #AE0B07;
   font-weight: 600;
   padding: 3px;
 }
-/* line 3052, ../sass/crm.scss */
+/* line 3084, ../sass/crm.scss */
 .xcelerate-connect .tag {
   width: 97%;
 }
-/* line 3053, ../sass/crm.scss */
+/* line 3085, ../sass/crm.scss */
 .xcelerate-connect .view-website {
   float: left;
 }
 @media (min-width: 750px) {
-  /* line 3056, ../sass/crm.scss */
+  /* line 3088, ../sass/crm.scss */
   .xcelerate-connect .no-padding {
     padding: 0;
   }
 }
 
-/* line 3065, ../sass/crm.scss */
+/* line 3097, ../sass/crm.scss */
 .group:after {
   clear: both;
   content: "";
