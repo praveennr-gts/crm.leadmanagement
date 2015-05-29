@@ -118,7 +118,7 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
                     if (totalListingCount != display.length) {
                         displayFooter = "Showing " + start + " to " + end + " of " + totalListingCount + " matched listings. (Displaying up to 500)<br/><span style='font-size:0.9em'>* Narrow down filter criteria to display ALL matched listings</span>";
                     }
-                     - QUESTION TO BRIAN not sure if I did it correctly...
+                    
                     $(".dataTables_info").html(displayFooter);
                 }
             });
