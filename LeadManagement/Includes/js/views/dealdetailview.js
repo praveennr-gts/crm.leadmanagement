@@ -125,7 +125,7 @@
                         dealInfo.CommissionList = formatMoney(commissionList, 2); //2 decimal points
                         dealInfo.CommissionBuy = formatMoney(dealInfo.CommissionBuy, 2); //2 decimal points
                     }
-                    //console.log(dealInfo);
+                    
 
                     var modal = UIManager.loadModal('modal-add-commission', { "agents": result }, $.extend({ title: "Edit Commission" }, dealInfo ),
                         function(formData, modalComplete) {
@@ -134,7 +134,7 @@
                             formData["CommissionList"] = formData["CommissionList"].replace( /[^0-9\.]+/g , '');
 
                             var params = $.extend({ IdDeal: dealInfo.IdDeal }, formData);
-                            //console.log(params);
+                            
 
                             api.updateDeal(params, function(result) {
                                 modalComplete(result);
@@ -168,7 +168,7 @@
                                 $(".comm-sign").removeClass("active");
                                 $(this).addClass("active");
                                 api.setViewCache("commissionSign", sign);
-                                //console.log(api.getViewCache("commissionSign"));
+                                
 
                                 if (sign == "percent") {
                                     $("input[name='Commission']").val(formatMoney(api.getViewCache("commissionRate") * 100, 2));
@@ -280,7 +280,7 @@
         },
 
         processCommission: function (type, name, value) {
-            //console.log("input value is " + value);
+            
             var commissionObj = {};
             var contractprice = api.getViewCache("contractPrice");
             var commissionprice = api.getViewCache("commissionPrice");
@@ -398,7 +398,7 @@
 
             commissionObj["PercentList"] = formatMoney(percentlist * 100, 2);
             commissionObj["PercentBuy"] = formatMoney(percentbuy * 100, 2);
-            //console.log(commissionObj);
+            
 
             $(".modal-dynamic").deserializeJSON(commissionObj);
 
@@ -419,7 +419,7 @@
             api.getDeal({ "idDeal": api.getViewCache("idDeal") }, function (response) {
                     if (response.Status) {
                         var dealInfo = response.Data.deal;
-                        console.log(dealInfo);
+                        
                         var settings = {
                             DisplayAddress: dealInfo.DisplayAddress,
                             IdListing: dealInfo.IdListing,

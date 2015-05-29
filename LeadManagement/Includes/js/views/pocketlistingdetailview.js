@@ -102,8 +102,7 @@
                     }
                     var templateData = $.extend({}, options, { title: title, ServiceUrl: data.ServiceUrl }, filtercontext);
                     api.setViewCache("ServiceUrl", data.ServiceUrl);
-                    console.log(templateData);
-
+                    
                     $el.html(UIManager.getTemplate({ template: "pocketlistingdetail", data: templateData }));
                     UIManager.formatView(self);
                     $("#frmListing").deserializeJSON(data.Listing);
@@ -115,7 +114,7 @@
 
                     //custom button-group click event for accelerating mobile devices
                     $(self).on('click', '[data-toggle=crm-buttons]', function (e) {
-                        //console.log(e.target);
+                        
                         var $btn = $(e.target);
                         var $btngroup = $(e.currentTarget);
 
@@ -141,7 +140,7 @@
                         }
                         $(e.currentTarget).parent().remove();
 
-                        //console.log(api.getViewCache("photos"));
+                        
                     });
                     var imageDropZone = $(".js-dotted"),
                         selectImage = $(".js-select-image");
@@ -247,7 +246,7 @@
                 sortable.append('<li class="image">' + '<a class="remove js-remove-photo"></a>' + '<img src="' + val.target.result + '"/>' + '</li>');
                 sortable.sortable({ items: ".image" });
             };
-            console.log(file);
+           
             reader.readAsDataURL(file);
             return false;
         },
@@ -274,7 +273,7 @@
             require(["goog!maps,3,other_params:sensor=false&libraries=places"], function () {
                 var map, marker;
 
-                console.log(google.maps);
+                
 
                 var mapOptions = {
                     center: new google.maps.LatLng(51.5073509, -0.12775829999998223),
@@ -306,7 +305,7 @@
 
 
                 var address = $('#_propertyAddress').val();
-                console.log(address);
+                
                 // Get latLng from property address and grab it with callback, as geocode calls asynchonous
                 function getLatLng(callback) {
                     var geocoder = new google.maps.Geocoder();
@@ -371,7 +370,7 @@
 
                         }
                     }
-                    console.log(oAddress);
+                    
                     var arrAddress = [];
 
                     if (oAddress["street_number"]) {
@@ -441,10 +440,10 @@
                 google.maps.event.addListener(marker, 'dragend', function () {
                     var newCoordinatesAfterDragging = String(marker.getPosition());
                     newCoordinatesAfterDragging = newCoordinatesAfterDragging.substring(1, newCoordinatesAfterDragging.length - 1);
-                    //console.log( newCoordinatesAfterDragging );
+                    
                     $("#Latitude").val(marker.getPosition().lat());
                     $("#Longitude").val(marker.getPosition().lng());
-                    console.log($("#Longitude").val());
+                    
                     $('#_propertyCoordinates').val(newCoordinatesAfterDragging);
                 });
 

@@ -25,7 +25,6 @@
         var name = "modal-filter-listings";
 
         this.remove = function (filterkey, callback) {
-            console.log(filterkey);
             delete selectedFilters[filterkey];
             if (filterkey == "keyword") {
                 delete selectedFilters["si"];
@@ -43,7 +42,7 @@
                 //these are jquery custom controls that are not part of serialization
                 var modal = UIManager.getModal(name, selectedFilters,
                     function (formData, modalComplete) {
-                        //console.log(formData);
+                        
                         modalComplete(formData, false);
                         selectedFilters = getSelectedFilters(formData);
                         callback(selectedFilters);
@@ -138,7 +137,7 @@
 
             $('.autocomplete-location').val(null);
             $("#multilocation").html("");
-            //console.log(typeof wizardDefaults["location"]);
+            
 
             //this is to make sure that old (single location) filter will open - multilocation saves the filter as array
             //single saved it as flat string value

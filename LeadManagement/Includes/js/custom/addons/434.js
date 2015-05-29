@@ -306,7 +306,6 @@ define(["config", "api", "uimanager"], function (config, api, UIManager) {
             { "Reason": "", Competitor: "", Comments: "", LeadStatus: leadstatus },
             function (formData, modalComplete) {
                 var selectedStatus = getKeyByValue(api.getLeadStatus(), formData["LeadStatus"]);
-                console.log(selectedStatus);
                 var params = $.extend({}, formData, { IdLead: api.getViewCache("idLead") });
                 switch (selectedStatus) {
                     case "Lost":

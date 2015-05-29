@@ -139,7 +139,7 @@
         //        },
 
         displayWorkflow: function (e) {
-            //console.log($(e.currentTarget).data("id"));
+            
             var idcampaign = $(e.currentTarget).data("id");
             var startdate = $(e.currentTarget).data("start");
             var fromStart = new Date(startdate);
@@ -266,7 +266,7 @@
                                 api.getTemplate({ IdEmailTemplate: obj.idemailtemplate }, function (data) {
                                     if (data.Status) {
                                         var temp = data.Data.template;
-                                        console.log(temp);
+                                        
                                         if (temp.PreviewImageUrl) {
                                             imgSrc = temp.PreviewImageUrl;
                                             name = temp.Subject;

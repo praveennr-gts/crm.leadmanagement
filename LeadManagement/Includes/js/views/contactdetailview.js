@@ -88,7 +88,6 @@
             api.getContact({ idcontact: api.getViewCache("idContact") }, function (response) {
                 if (response.Status) {
                     var result = response.Data.contact;
-                    console.log(result);
                     //we keep the original data for lookup
                     api.setViewCache("contactContext", result);
                     if (result.IdLead != -1) {

@@ -17,7 +17,6 @@
             formData = $.extend(formData, { LeadMode: modalOptions.LeadMode, "extraInfo": JSON.stringify(info), "idparentcontact": modalOptions.idParentContact });
             api.addContact(formData, function (result) {
                 modalComplete(result);
-                console.log(result);
                 if (callback) callback(formData, result);
             });
         };
@@ -71,7 +70,6 @@
                         formData["LeadFlag"] = formData["LeadFlag"].join(",");
                     }
                     formData = $.extend({"LeadFlag": ""}, formData, { "idcontact": lead.IdContact, "idlead": idLead, "LeadMode": true, "extraInfo": JSON.stringify(info) });
-                    console.log(formData);
                     api.updateContact(formData, function (result) {
                         if (result.Status) {
                             if (callback) callback(formData, result);
@@ -178,8 +176,6 @@
             "Flag": ""
         }, modalOptions);
 
-        console.log(modalOptions);
-
         api.getContactGroups({}, function (data) {
             var modal = UIManager.loadModal('modal-contact',
                 { "contactgroup": data,
@@ -192,7 +188,7 @@
                     "showAgents": modalOptions.showAgents,
                     "showLeadFlag": modalOptions.showLeadFlag
                 }, modalOptions, modalCallback, true);
-            console.log(api.getPredefinedTagValues());
+            
             if (!modal.loaded) {
                 modal.on("click.addMode", ".btn-add", function () {
                     var form = $(this).closest(".form-group");

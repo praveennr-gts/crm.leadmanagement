@@ -65,10 +65,10 @@
                 });
             modal.modal("show");
         });
-        
+
         $("#Profile").on("click", function () {
             api.getUserDetail(function (result) {
-                //console.log(result);
+                
                 var modal = UIManager.loadModal(
                     'modal-profile',
                     $.extend(result, { isAdmin: result.UserType == "Broker" }, config),
@@ -127,19 +127,19 @@
         } else { $("#Leads").removeClass("new-alert"); }
 
         $("#Help").on('click', function () {
-            var items = [{ name: "Login & Registration",                                       link: "http://screencast.com/t/PTnsoB7i" },
-                         { name: "Dashboard",                                                  link: "http://screencast.com/t/hJ1iNJVyAn" },
-                         { name: "Lead Manager",                                               link: "http://screencast.com/t/RogpTYWB" },
-                         { name: "Lead Detail (part 1)",                                       link: "http://screencast.com/t/mKIG0zDOA" },
-                         { name: "Lead Detail (part 2)",                                       link: "http://screencast.com/t/HIoBcStw" },
-                         { name: "Send Listing To Lead",                                       link: "http://screencast.com/t/SuiA1wP3eDC" },
+            var items = [{ name: "Login & Registration", link: "http://screencast.com/t/PTnsoB7i" },
+                         { name: "Dashboard", link: "http://screencast.com/t/hJ1iNJVyAn" },
+                         { name: "Lead Manager", link: "http://screencast.com/t/RogpTYWB" },
+                         { name: "Lead Detail (part 1)", link: "http://screencast.com/t/mKIG0zDOA" },
+                         { name: "Lead Detail (part 2)", link: "http://screencast.com/t/HIoBcStw" },
+                         { name: "Send Listing To Lead", link: "http://screencast.com/t/SuiA1wP3eDC" },
                          { name: "CRM Tutorial - Mass Email (Newsletter / Holiday Greetings)", link: "http://screencast.com/t/Qv3EfJU2JD1f" },
-                         { name: "CRM Tutorial - Upload Contacts",                             link: "http://screencast.com/t/ypGXrr822qpV" },
-                         { name: "Feature Spotlight - Custom Listing Filter",                  link: "http://screencast.com/t/qjWIbM1fgwm" },
-                         { name: "Feature Spotlight - Template Generation",                    link: "http://screencast.com/t/8uncYO38p" },
-                         { name: "Feature Spotlight - Campaign Social Share",                  link: "http://screencast.com/t/ddExT4Sva" }];
-                         
-            var modal = UIManager.loadModal('modal-help', {items}, {}, function (formData, modalComplete) {
+                         { name: "CRM Tutorial - Upload Contacts", link: "http://screencast.com/t/ypGXrr822qpV" },
+                         { name: "Feature Spotlight - Custom Listing Filter", link: "http://screencast.com/t/qjWIbM1fgwm" },
+                         { name: "Feature Spotlight - Template Generation", link: "http://screencast.com/t/8uncYO38p" },
+                         { name: "Feature Spotlight - Campaign Social Share", link: "http://screencast.com/t/ddExT4Sva"}];
+
+            var modal = UIManager.loadModal('modal-help', { items: items }, {}, function (formData, modalComplete) {
                 //do we need to do something here....
             });
             if (!modal.loaded) {
@@ -321,7 +321,6 @@
     };
 
     UIManager.promptResult = function (result, title, callback) {
-        console.log(result);
         if (result.Status) {
             Growl.success({ title: "Success", text: title + " succeeded" });
             if (callback) callback(result);
@@ -337,7 +336,7 @@
 
         //custom button-group click event for accelerating mobile devices
         modal.on('click', '[data-toggle=crm-buttons]', function (e) {
-            //console.log(e.target);
+            
             var $btn = $(e.target);
             var $btngroup = $(e.currentTarget);
 
@@ -485,7 +484,7 @@
         var options = $.extend({}, defaults, params);
 
         var customTKey = options.path == "" ? options.template : "/" + options.path + options.template;
- 
+
         var t = config.templates[customTKey] || (options.path + options.template);
 
         var template = mustache_templates[t];

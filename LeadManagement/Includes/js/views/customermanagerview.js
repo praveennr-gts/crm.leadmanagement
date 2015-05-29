@@ -348,7 +348,7 @@
                 });
 
                 api.getTags(function (data) {
-                    console.log(data);
+                    
                     $("#contactTags").select2({ data: data });
                 });
 
@@ -458,7 +458,7 @@
                             showChildContacts = (data.length > 0) && (activitytype != ActivityTypeEnum.ADDNOTE) && config.enableGTS;
                         }
                         context = $.extend(context, { childContacts: data, showChildContacts: showChildContacts });
-                        //console.log(context);
+                        
                         modal = UIManager.loadModal(
                         'modal-activity',
                         context,

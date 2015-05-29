@@ -1,6 +1,9 @@
 /*-------- CRM Custom Stylesheet --------*/
 /* Define Mixins */
 /* line 61, ../sass/crm.scss */
+.ckebackground {
+    background-color:#ffffff;
+}
 .xcelerate-title {
   padding-left: 30px;
 }

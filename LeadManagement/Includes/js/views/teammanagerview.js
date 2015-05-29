@@ -55,7 +55,7 @@
             var id = $(e.currentTarget).data("id");
             var name = $(e.currentTarget).data("title");
             var getTeams = $.proxy(this.getTeams, this);
-            console.log(id + "--" + name);
+            
             teamManager.showEditTeamEditor(id, name, getTeams);
         },
         searchTeam: function (e){

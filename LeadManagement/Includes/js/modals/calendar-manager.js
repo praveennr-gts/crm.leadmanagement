@@ -25,8 +25,6 @@
                 "idevent": modalOptions.idevent,
                 "IdEventStatus": modalOptions.status
             });
-            console.log("formdata...");
-            console.log(formData);
             if (formData.submittype == "delete") {
                 api.deleteCalendarEvent({ "idevent": modalOptions.idevent }, function (result) {
                     //TODO: should we change the title to Edit/Delete - this way the prompt will say success Edit/Delete...?
@@ -83,7 +81,7 @@
         var modalCallback = function (formData, modalComplete) {
             if (!formData.isAllDay) formData.isAllDay = "N";
             formData = $.extend({}, formData, { "title": formData.eventTitle, "startDate": formData.date + " " + formData.startTime, "endDate": formData.date + " " + formData.endTime });
-            //console.log(formData);
+            
             api.addCalendarEvent(formData, function (result) {
                 modalComplete(result);
                 if (result.Status) {

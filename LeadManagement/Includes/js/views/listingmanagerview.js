@@ -72,7 +72,7 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
                 "dom": "<\"table-header\">t<\"table-footer\"p>",
                 "ajax": function (data, callback) {
                     var filters = $("#filters").data("filters");
-                    //console.log(filters);
+                    
                     var listingsCallback = function (response) {
                         if (response.Status) {
                             var result = response.Data.listings;
@@ -118,7 +118,7 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
                     if (totalListingCount != display.length) {
                         displayFooter = "Showing " + start + " to " + end + " of " + totalListingCount + " matched listings. (Displaying up to 500)<br/><span style='font-size:0.9em'>* Narrow down filter criteria to display ALL matched listings</span>";
                     }
-                    //console.log(tfoot); - QUESTION TO BRIAN not sure if I did it correctly...
+                     - QUESTION TO BRIAN not sure if I did it correctly...
                     $(".dataTables_info").html(displayFooter);
                 }
             });
@@ -282,7 +282,7 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
                     if (sectionEle.is(':visible')) {
                         //if control is visible
                         $.each(sectionEle.find(".tagsinput > span"), function (i, listing) {
-                            //console.log(listing);
+                            
                             var idListing = $(listing).data("id");
 
                             ids.push($(listing).data("id"));
@@ -429,7 +429,7 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
             });
         },
         filterCallback: function (selectedFilters) {
-            console.log(selectedFilters);
+            
             var formDataFilters = {};
             var displayFilters = {};
 
@@ -536,7 +536,7 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
 
         removeFilter: function (e) {
             var filterkey = $(e.currentTarget).closest(".filter").data("filter");
-            //console.log("filterkey-" + filterkey);
+            
             this.filter.remove(filterkey, this.filterCallback);
         },
         showFilteredAgents: function () {
@@ -610,7 +610,7 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
                             //remove customfilters...
                             var filtersNoCustom = $.extend({}, filters);
                             delete filtersNoCustom["customfilters"];
-                            console.log(formData);
+                            
                             api.addLeadCampaign($.extend({}, formData, params, { "filters": JSON.stringify(filtersNoCustom) }), function (data) {
                                 modalComplete(data);
                             });

@@ -67,8 +67,8 @@
                     var openedratio = ((aData.EmailOpened / aData.EmailSent) * 100).toFixed();
                     var clickedratio = ((aData.EmailClicked / aData.EmailSent) * 100).toFixed();
                     $('td:eq(2)', nRow).html('<div class="progress tip" title="' + aData.EmailOpened + ' Opened, ' + aData.EmailClicked + ' Clicked"><div class="progress-bar progress-blue" data-percent="' + openedratio + '" style="width: ' + openedratio + '%"></div><div class="progress-bar progress-orange" data-percent="' + clickedratio + '" style="width: ' + clickedratio + '%"></div></div><div class="stats-label">' + aData.EmailSent + ' Sent</div>');
-                    //console.log(openedratio);
-                    //console.log(clickedratio);
+                    
+                    
 
                     var status = aData.Active == "Y" ? "Active" : "Inactive";
                     $('td:eq(3)', nRow).html(status);
@@ -450,9 +450,8 @@
             var nRow = $(e.currentTarget).closest("tr");
             var id = nRow.data("id");
             var defaults = nRow.data("filters");
-            //console.log($("#spinner_" + id));
-            console.log("defaults");
-            console.log(defaults);
+            
+            
             (new filter("Campaign Filters", defaults, $("#spinner_" + id), $("<i class='icon-spinner icon-spin'></i>"))).showModal(function (selectedFilters) {
 
                 var formDataFilters = {};
@@ -489,14 +488,13 @@
                     }
                 }
                 var params = $.extend({}, { idcampaign: id }, formDataFilters, { filters: JSON.stringify(selectedFilters) });
-                console.log("params");
-                console.log(params);
+               
                 api.updateCampaignFilters(params, function (response) {
                     if (response.Status) {
                         //TODO: we can include the name in response to suggest for update 
                         UIManager.promptResult({ Status: true }, "Success Updating Campaign Filters");
                         nRow.data("filters", selectedFilters);
-                        console.log(selectedFilters);
+                        
                     } else {
                         UIManager.promptResult({ Status: false }, "Error Updating Campaign Filters");
                     }

@@ -63,7 +63,7 @@
                             };
                         }
                     });
-                    console.log(data);
+                    
                     api.setViewCache("totalEmail", total);
                     this.$el.html(UIManager.getTemplate({ template: "massemaildetail", data: data }));
                     UIManager.formatView(this);
@@ -92,7 +92,7 @@
             verifiedStatus = verifiedStatus.split("-")[1];
             api.getUtilityServiceContext({}, function (data) {
                 var path = '/campaignStatsToCSV?verifiedstatus=' + verifiedStatus + '&idcampaign=' + api.getViewCache("id") + '&token=' + data.Token;
-                console.log(path);
+                
 
                 $("<iframe/>").attr({
                     src: data.ServiceUrl + path,
@@ -110,10 +110,10 @@
             var $target = $(e.target);
             var name = $target.closest("a").attr("class");
             $("#emailDetail").find("#btnToCSV").data("verifiedstatus", name);
-            //console.log(name);
+            
             var html = $target.closest("a").data("email");
             var value = parseFloat($target.closest("a").text());
-            //console.log(value);
+            
 
             if (api.getViewCache("activeEmail") == name) return false;
             else {

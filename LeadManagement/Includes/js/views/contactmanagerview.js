@@ -152,7 +152,6 @@
             });
 
             $("#tableLeadFilter").on('click', 'input', function (e) {
-                console.log(this.checked);
                 if (this.checked) {
                     oTable.column(8).search("[^-1]", true).draw();
                 } else {
@@ -368,7 +367,7 @@
                                 path += "&tag=" + tagVal;
                             }
 
-                            console.log(path);
+                            
                             $("<iframe/>").attr({
                                 src: data.ServiceUrl + path,
                                 style: "visibility:hidden;display:none"
@@ -481,7 +480,7 @@
         },
 
         loadRowData: function (nRow, aData) {
-            //console.log("row data: " + aData.Tag);
+            
             var checked = "";
             var match = $.grep(api.getViewCache("selectedContacts"), function (e) { return e == aData.IdContact; });
 
@@ -555,7 +554,6 @@
 
                                 var types = ['application/vnd.ms-excel', 'text/csv'];
                                 $.each(e.target.files, function (key, value) {
-                                    console.log(value.type);
                                     if ($.inArray(value.type, types) == -1) {
                                         modal.find(".error").html("* Only text/csv files are allowed").show();
                                         $("input[type = 'file']").val("");

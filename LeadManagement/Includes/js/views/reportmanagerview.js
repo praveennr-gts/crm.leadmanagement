@@ -103,7 +103,7 @@
         },
         toCsv: function (e) {
             var data = $.extend({}, { IdReport: api.getViewCache("IdReport") }, $("#reportConfig > form").serializeObject());
-            console.log(decodeURIComponent($.param(data)));
+            
             $("<iframe/>").attr({
                 src: api.reportToCSV(data),
                 style: "visibility:hidden;display:none"
@@ -113,7 +113,7 @@
         runReport: function (e) {
             $("#reportConfig").find(".col-sm-11").append('<i class="icon-spinner icon-spin"></i>');
             var data = $.extend({}, { IdReport: api.getViewCache("IdReport") }, $("#reportConfig > form").serializeObject());
-            console.log(data);
+            
             api.runReport(data, function (result) {
                 if (result.Data == null || result.Data.reportData == null) {
                     $("#reportData").html(result.Message);
@@ -127,7 +127,7 @@
                     data.columns = result.Data.reportData.Columns.map(function (ele) {
                         return { "column": ele };
                     });
-                    //console.log(data);
+                    
                     var template = $("#tpl_report").text();
                     var html = Mustache.render(template, data);
                     var rows = "";

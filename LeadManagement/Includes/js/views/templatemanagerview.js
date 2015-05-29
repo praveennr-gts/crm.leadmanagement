@@ -44,7 +44,7 @@
                 if (response.Status) {
                     var result = response.Data.templates;
                     api.setViewCache("tempatesLookup", result);
-                    //console.log(result);
+                    
 
                     el.html(UIManager.getTemplate({
                         template: "templatemanager",
@@ -118,7 +118,7 @@
             var getTemplates = $.proxy(this.getTemplates, this);
 
             api.moveEmailTemplateGroup(params, function (result) {
-                console.log(result.Status);
+                
                 if (result.Status) {
                     api.setViewCache("selectedTemplates", []);
                     updateCount();
@@ -162,7 +162,7 @@
                 function (formData, modalComplete) {
                     var params = $.extend({ "Body": "", IsShared: $('.isShared').prop('checked') ? "Y" : "N" }, formData);
 
-                    //console.log(params);
+                    
                     api.addTemplate(params, function (result) {
                         modalComplete(result);
                         if (result.Status) {
@@ -182,8 +182,7 @@
             var editTemplate = $.grep(api.getViewCache("tempatesLookup"), function (template) {
                 return template.IdEmailTemplate == id;
             });
-            console.log(editTemplate[0]);
-
+           
             var getTemplates = $.proxy(this.getTemplates, this);
 
             var modal = UIManager.getModal(
@@ -191,7 +190,7 @@
                 $.extend({ title: "Edit Template" }, editTemplate[0]),
                 function (formData, modalComplete) {
                     var params = $.extend({ IdEmailTemplate: id, IsShared: $('.isShared').prop('checked') ? "Y" : "N" }, formData);
-                    //console.log(params);
+                    
                     api.updateTemplate(params, function (result) {
                         modalComplete(result);
                         if (result.Status) {
@@ -212,7 +211,7 @@
             api.getTemplate({ IdEmailTemplate: id }, function (response) {
                 if (response.Status) {
                     var data = response.Data.template;
-                    //console.log(data);
+                    
                     data.Name = data.Name + " - CLONE";
                     delete data.IdEmailTemplate;
                     delete data.DateModified;

@@ -98,8 +98,7 @@
                             if (parent.type !== "folder") {
                                 return false; // prevent moving a file into non-folder element
                             } else if (!more.dnd) {
-                                console.log(node);
-                                console.log(parent);
+                                
                                 var params = { IdParentFile: parent.id, IdFile: node.id, FileName: node.text };
                                 api.updateFile(params, function (result) {
                                     if (result.Status) {
@@ -217,8 +216,7 @@
                 "cut": {
                     "label": "Cut",
                     "action": function (data) {
-                        console.log("cut");
-                        console.log(data);
+                        
 
                         var inst = $.jstree.reference(data.reference), obj = inst.get_node(data.reference);
                         inst.cut(obj);
@@ -227,8 +225,7 @@
                 "paste": {
                     "label": "Paste",
                     "action": function (data) {
-                        console.log("paste");
-                        console.log(data);
+                        
                         var inst = $.jstree.reference(data.reference), obj = inst.get_node(data.reference);
                         //api.pasteFile() goes here
                         inst.paste(obj);
@@ -240,14 +237,14 @@
                         var inst = $.jstree.reference(data.reference), obj = inst.get_node(data.reference);
                         api.deleteFile({ IdFile: obj.original.IdFile }, function (result) {
                             UIManager.promptResult(result, "Delete File");
-                            //console.log("api:" + result.Status);
+                            
                             if (result.Status) inst.delete_node(obj);
                         });
                     }
                 }
             };
 
-            console.log(node);
+            
             if (node.children.length != 0) {
                 delete items.remove;
             }

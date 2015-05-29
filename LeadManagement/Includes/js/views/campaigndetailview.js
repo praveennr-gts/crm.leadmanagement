@@ -270,7 +270,7 @@
                     }
                 }
             }
-            //console.log(displayFilters);
+            
             $("#campaignFilters").html("");
             var ele = "";
             for (var key in displayFilters) {

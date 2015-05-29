@@ -66,7 +66,7 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
         },
 
         navigateToSignup: function () {
-            //console.log("sending user to signup page");
+            
             UIManager.navigateTo("signup");
         },
         onLoginClicked: function () {

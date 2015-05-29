@@ -7,7 +7,6 @@
 
         var modalCallback = function (formData, modalComplete) {
             var params = $.extend({ IdDeal: IdDeal }, formData);
-            console.log(params);
             api.updateDeal(params, function (data) {
                 modalComplete(data);
                 if (callback) callback(data);

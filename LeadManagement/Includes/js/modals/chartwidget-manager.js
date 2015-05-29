@@ -43,7 +43,7 @@
                 $.each(toolbar.options, function (i, option) {
                     var selectedOptionValue = selectedToolbarOptions[widgetToolbar.name];
                     var opt = $.extend({}, { "icon": (option.value == selectedOptionValue) ? "icon-check" : "icon-check-empty", "class": widgetToolbar.name }, option);
-                    //console.log(opt);
+                    
                     widgetToolbar.options.push(opt);
                 });
                 widgetToolbars.push(widgetToolbar);

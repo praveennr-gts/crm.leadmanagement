@@ -80,7 +80,7 @@ CKEDITOR.dialog.add('mediaDialog', function (editor) {
 		],
 
         onLoad: function () {
-            //console.log(this);
+            
             var dialog = this;
             var dom = dialog.getElement().$;
             var $dom = $(dom);

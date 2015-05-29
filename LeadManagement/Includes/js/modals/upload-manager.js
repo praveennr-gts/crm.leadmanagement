@@ -62,7 +62,7 @@
 
         var getFiles = function (callback) {
             api.getPublicFiles({ IdFileType: fileManagerDefaults.IdFileType }, function (data) {
-                console.log(data);
+                
                 if (callback)
                     callback(data);
             });
@@ -80,7 +80,6 @@
                     $("body").trigger("refresh.publicUpload");
                 }
             } else {
-                console.log(message.error);
                 Growl.error({ title: message.title, text: message.text });
             }
         });

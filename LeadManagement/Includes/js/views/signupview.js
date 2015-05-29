@@ -10,8 +10,6 @@
             this.$el.html(UIManager.getTemplate({ template: "signup", data: options }));
             UIManager.formatView(this);
             this.hostname = (options.isMobile) ? "" : window.location.hostname;
-            console.log(this.hostname);
-            console.log(options.isMobile);
             return this;
         },
 

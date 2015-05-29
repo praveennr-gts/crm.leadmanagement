@@ -58,8 +58,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
                                     }
                                 }
                             });
-                            console.log(leads);
-                            callback({ "data": leads });
+                           callback({ "data": leads });
                         });
                     });
                 },
@@ -91,7 +90,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
                                 infoContext[ele] = aData[ele];
                             }
                         });
-                        //console.log(infoContext);
+                        
                         var infohtml = UIManager.getTemplate({ path: "misc/", template: "realpluslistings", data: infoContext });
                         $('td:eq(5)', nRow).html(infohtml).find('.tip').tooltip();
                         $('td:eq(6)', nRow).html(actionhtml);
@@ -481,7 +480,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
                     api.convertToLead({ iduser: iduser }, function (result) {
                         if (result.Status) {
                             var idlead = result.Data.IdLead;
-                            //console.log(idlead);
+                            
                             //we need to disable button,
                             targetEle.parent().remove();
                             $("#id_" + iduser).addClass("btn-lead-detail").data("id", idlead);

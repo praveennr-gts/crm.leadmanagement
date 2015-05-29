@@ -12,7 +12,7 @@
             formData = $.extend(formData, { "extraInfo": JSON.stringify(info) });
             api.addServiceProvider(formData, function (result) {
                 modalComplete(result);
-                console.log(result);
+               
                 if (callback) callback(formData, result);
             });
 
@@ -49,7 +49,7 @@
 
                     //} else {
                     formData = $.extend(formData, { "idserviceprovider": id, "extraInfo": JSON.stringify(info) });
-                    console.log(formData);
+                    
                     api.updateServiceProvider(formData, function (result) {
                         if (result.Status) {
                             if (callback) callback(formData, result);
@@ -122,7 +122,7 @@
                 showClear: true
             });
             el.on('rating.change', function () {
-                console.log("Number of stars is:" + $(this).val());
+                
             });
         };
 

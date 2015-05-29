@@ -28,7 +28,7 @@
             api.getServiceProvider({ idserviceprovider: api.getViewCache("idServiceProvider") }, function (response) {
                 if (response.Status) {
                     var result = response.Data.serviceProvider;
-                    console.log(result);
+                   
                     //we keep the original data for lookup
                     api.setViewCache("serviceProviderContext", result);
                     var extraInfo = [];
@@ -127,14 +127,14 @@
                             return render(val) ? render(val) : "[no name]";
                         };
                     };
-                    console.log(result);
+                    
                     var html = UIManager.getTemplate({ path: "misc/", template: "serviceprovider", data: result });
                     $("#dataProvider").html(html).find(".tip").tooltip();
                 }
             });
 
             api.getServiceProviderReviews({ idserviceprovider: api.getViewCache("idServiceProvider") }, function (response) {
-                console.log(response);
+                
                 var reviews = response.Data.serviceProviderReviews;
                 if (reviews != '') {
                     $(".js-review-box").attr("visible", true);

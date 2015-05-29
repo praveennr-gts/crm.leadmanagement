@@ -44,20 +44,19 @@
         this.showWizard = function (options, spinnerTarget, spinnerEle) {
 
             if (wizard) {
-                //console.log("not sent second time");
+                
                 if (wizard != {}) {
                     wizard.selectedListings = options ? options.selectedListings : null;
                     wizard.listingType = options ? options.listingType : null;
                     wizard.childcontacts = wizardContext.childcontacts;
                     wizard.recipientType = wizardContext.recipientType;
                     wizard.recipient = wizardContext.recipient;
-                    console.log(wizard);
                     wizard.show();
                     wizard.setCard(getActiveCardIndex());
                 }
             }
             else { //first time initializing wizard
-                //console.log("sent or first time");
+                
                 wizard = {}; //prevent user double-click 
                 api.getWizardContext({ "mode": 0, type: wizardDefaults.type }, function (result) {
                     if (result.Status) {
@@ -71,7 +70,6 @@
                         wizardContext.leadtypegroups = result.Data.leadtypegroups;
                         wizardContext.templates = result.Data.templates;
                         wizardContext = $.extend({}, wizardDefaults, wizardContext);
-                        console.log(wizardContext);
                         wizard = initDripEmailWizard(options ? options.callback : null);
                         wizard.el.find(".modal-dialog").addClass("dripemail");
                         wizard.show();
@@ -131,7 +129,6 @@
                 wizardModal.changeNextButton("Next", "btn wizard-next btn-blue");
             });
             $(".wizard-nav-container").on("click", ".already-visited", function (e) {
-                console.log(e);
                 wizardModal.changeNextButton("Next", "btn wizard-next btn-blue");
             });
             var recipientType = wizardContext.recipientType || 'contact';
@@ -212,7 +209,7 @@
                 data = $.extend(data, { "listingType": wizardModal.listingType });
                 return data;
             };
-            //console.log(wizardContext.recipientType);
+            
 
             /* pre-select contact as recipients */
             wizardModal.preselectContact = function () {
@@ -277,7 +274,6 @@
                     recipientType = $(this).find("input[type='radio']").val();
                     card.el.find('.recipient').hide();
                     card.el.find('div[id="' + recipientType + '"]').show();
-                    console.log(recipientType);
                     if (recipientType == "group") {
                         if (wizardModal.agents) {
                             card.el.find("#agents").show();
@@ -413,7 +409,7 @@
                             return ele.IdLeadType !== id;
                         });
                     }
-                    //console.log("once added: status: " + wizardContext.statusgroups.length + ", idgroup: " + wizardContext.groups.length + ", contacts: " + wizardContext.contacts.length);
+                    
 
                     if (contacts.length > 0 && contacts.find(".tag").attr("class") !== ele.closest(".tag").attr("class"))
                         contacts.find(".remove").trigger("click");
@@ -446,7 +442,7 @@
                         wizardContext.contacts.push({ IdContact: id, Name: name });
                     }
 
-                    //console.log("once removed: status: " + wizardContext.statusgroups.length + ", idgroup: " + wizardContext.groups.length + ", contacts: " + wizardContext.contacts.length);
+                    
 
                     if (recipientType == "contact") {
                         name = " " + name.toLowerCase();
@@ -539,7 +535,7 @@
 
             });
             wizardModal.cards["templates"].on("validate", function (card) {
-                //console.log("validating");
+                
                 var valid = true;
                 card.el.find(".popover").remove();
 
@@ -548,7 +544,7 @@
                     card.wizard.errorPopover($("#advanced"), "Template content is empty. Please use  editor to update the template or choose another template.");
                     valid = false;
                 }
-                //console.log(valid);
+                
                 return valid;
             });
             wizardModal.cards["confirm"].on("loaded", function (card) {
@@ -589,7 +585,7 @@
                 api.previewTemplate($.extend({ "type": wizardDefaults.type,
                     "childContactsOnly": wizardDefaults.childContactsOnly
                 }, data, { "body": myEditor.getData() }), null, null, function (result) {
-                    //console.log(result.Data.html);
+                    
                     if (result.Status) {
                         $("#preview-loader").fadeOut();
                         document.getElementById('previewer').contentWindow.document.body.innerHTML = result.Data.html;
@@ -669,7 +665,7 @@
                     //other controls on the wizard ui
                     if (response.Status) {
                         wizard.enableNextButton();
-                        //console.log(response);
+                        
                         var confirmation = {
                             "showListings": (wizardModal.selectedListings) ? "show" : "",
                             "listings": wizardModal.selectedListings,
@@ -708,7 +704,7 @@
             });
 
             wizardModal.cards["confirm"].on("validate", function (card) {
-                //console.log("validating");
+                
                 var valid = true;
                 var campaignname = card.el.find("input[name=campaignname]");
                 var calendardate = card.el.find("input[name=calendardate]");
@@ -732,7 +728,7 @@
                         valid = false;
                     }
                 }
-                //console.log(valid);
+                
                 return valid;
             });
 

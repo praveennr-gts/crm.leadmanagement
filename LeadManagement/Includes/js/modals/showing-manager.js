@@ -31,7 +31,6 @@
                                                 ];
 
     showingManager.render = function (parentNode, listingData) {
-        console.log(listingData.Permissions);
         showingManager.Permissions = listingData.Permissions;
         showingManager.IdListing = listingData.IdListing;
         showingManager.Thumbnail = listingData.Thumbnail;
@@ -54,14 +53,14 @@
         var modal;
         //var startDate = getTodayDate("yyyy-mm-dd");
         api.getShowingAgents({ "forcerefresh": true }, function (result) {
-            console.log(result.Data.contacts);
+            
             $.each(result.Data.contacts, function (ind, agent) {
-                console.log(agent);
+               
                 var extraInfo = [];
                 try {
                     if (agent.ExtraInfo)
                         extraInfo = JSON.parse(agent.ExtraInfo);
-                    console.log(extraInfo);
+                   
                     var company = $.grep(extraInfo, function (o) {
                         return o.control == "other" && o.othername.toLowerCase() == "company" && o.othervalue != "";
                     });
@@ -135,8 +134,8 @@
                 extraInfo = [{ "othername": "company", "othervalue": formData.Company, "control": "other"}];
             }
             formData = $.extend(formData, { idListing: showingManager.IdListing, channel:showingManager.ListingChannel, thumbnail: showingManager.Thumbnail, title: showingManager.ListingTitle, IdListingAgent: showingManager.IdAgents, startDate: formData.date + " " + formData.startTime, endDate: formData.date + " " + formData.endTime, "extraInfo": JSON.stringify(extraInfo) });
-            //console.log(formData);
-            //console.log(showingManager.IdAgents);
+            
+            
             api.addShowing(formData, function (result) {
                 modalComplete(result);
                 showingManager.renderShowings($("#Showings"));
@@ -151,7 +150,6 @@
         var data = $.grep(api.getViewCache("showingContext"), function (ele) {
             return ele.IdShowing == id;
         });
-        console.log(data[0]);
         var defaults = { "title": "Edit Showing", "agentName": data[0].IdContactShowingAgent, Name: "", Phone: "", Email: "", Company: "", "date": getShortDateString(new Date(data[0].StartDate)), "startTime": getShortTimeString(new Date(data[0].StartDate)), "endTime": getShortTimeString(new Date(data[0].EndDate)), "status": data[0].IdShowingStatusOption, "note": data[0].Note };
         var callback = function (formData, modalComplete) {
             if (formData.submittype == "delete") {
@@ -166,8 +164,6 @@
                     extraInfo = [{ "othername": "company", "othervalue": formData.Company, "control": "other"}];
                 }
                 formData = $.extend(formData, { idShowing: id, startDate: formData.date + " " + formData.startTime, endDate: formData.date + " " + formData.endTime, "extraInfo": JSON.stringify(extraInfo) });
-                console.log(formData);
-
                 api.updateShowing(formData, function (result) {
                     modalComplete(result);
                     showingManager.renderShowings($("#Showings"));
@@ -251,7 +247,7 @@
                     });
                     result.displayEntryInstructions = result.displayEntryInstructions.length ? result.displayEntryInstructions[0].Key : "";
                     api.setViewCache("instructionsContext", result);
-                    //console.log(result);
+                    
                     var instructhtml = UIManager.getTemplate({ path: "misc/", template: "instructions", data: $.extend({}, { showEdit: (showingManager.Permissions == PermissionsEnum.FULL) }, result) });
                     currentNode.html(instructhtml);
                 }
@@ -277,7 +273,7 @@
 
                     //pass id listing
                     formData = $.extend(formData, { "idlisting": showingManager.IdListing });
-                    //console.log(formData);
+                    
                     api.updateInstructions(formData, function (result) {
                         if (result.Status) {
                             showingManager.renderInstruct($("#Instructs"));

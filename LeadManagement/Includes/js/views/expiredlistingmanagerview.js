@@ -52,7 +52,7 @@
                 "dom": "<\"table-header\">t<\"table-footer\"ip>",
                 "ajax": function (data, callback) {
                     var address = $("#addressDisplay").val();
-                    //console.log(address);
+                    
                     var top = $("#myListings .table-header").outerHeight();
                     var height = $("#myListings table").outerHeight();
                     $("<div class='overlay'><i class='icon-spinner icon-spin'></i></div>").css({ height: height, top: top }).appendTo($("#myListings table"));

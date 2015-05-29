@@ -373,7 +373,7 @@ define(["mustache", "uimanager", "api", "modals/contact-manager", "mobile", "con
 
                                 var types = ['application/vnd.ms-excel', 'text/csv'];
                                 $.each(e.target.files, function (key, value) {
-                                    console.log(value.type);
+                                   
                                     if ($.inArray(value.type, types) == -1) {
                                         modal.find(".error").html("* Only text/csv files are allowed").show();
                                         $("input[type = 'file']").val("");
@@ -519,7 +519,7 @@ define(["mustache", "uimanager", "api", "modals/contact-manager", "mobile", "con
             api.getLeadRouting({ forcerefresh: true }, function (data) {
 
                 var defaults = $.extend({}, data.routing);
-                console.log(defaults);
+                
                 var modal = UIManager.loadModal(
                         "modal-lead-routing",
                         { "RoutingMode": data.routing.RoutingMode, RoutingType: data.routingType },
@@ -529,7 +529,7 @@ define(["mustache", "uimanager", "api", "modals/contact-manager", "mobile", "con
                                 return $(el).data("id");
                             }).get();
                             var params = $.extend({}, { "RoutingAgentList": arrAgentNames.join(",") }, formData);
-                            console.log(params);
+                            
                             api.updateLeadRouting(params, function (result) {
                                 modalComplete(result);
                             });
@@ -575,7 +575,7 @@ define(["mustache", "uimanager", "api", "modals/contact-manager", "mobile", "con
                 if (!modal.loaded) {
                     //all the event handlers are only bound once
                     modal.find("[name='RoutingMode']").on("change", function (e) {
-                        console.log($(this).val());
+                       
 
                         if ($(this).val() == 0) {
                             modal.find(".routing-mode").html("Add agents to routing agent list:");
@@ -668,7 +668,7 @@ define(["mustache", "uimanager", "api", "modals/contact-manager", "mobile", "con
 
                     $(document).on('click', ".remove", function () {
                         var mode = $(".modal[data-title='Lead Routing']").find('[name="RoutingMode"]').val();
-                        console.log(mode);
+                        
 
                         if (mode == 0) {
                             $(this).removeClass("remove").addClass("add").find("i").removeClass("icon-remove-sign").addClass("icon-circle-arrow-right").end().parent(".tag").appendTo(".source").hide();
@@ -731,7 +731,7 @@ define(["mustache", "uimanager", "api", "modals/contact-manager", "mobile", "con
                                 var team = teams.filter(function (ele) {
                                     return ele.IdTeam == id;
                                 });
-                                console.log(team);
+                                
                                 if (team.length) {
                                     routingTeamList.push({ "Id": team[0].IdTeam, "Name": team[0].Name });
                                 }
@@ -822,7 +822,7 @@ define(["mustache", "uimanager", "api", "modals/contact-manager", "mobile", "con
                     api.convertToLead({ iduser: iduser }, function (result) {
                         if (result.Status) {
                             var idlead = result.Data.IdLead;
-                            //console.log(idlead);
+                            
                             //we need to disable button,
                             targetEle.parent().empty();
                             $("#id_" + iduser).addClass("btn-lead-detail").data("id", idlead);
@@ -876,7 +876,7 @@ define(["mustache", "uimanager", "api", "modals/contact-manager", "mobile", "con
                             if (tagVal) {
                                 path += "&tag=" + tagVal;
                             }
-                            console.log(path);
+                            
 
                             $("<iframe/>").attr({
                                 src: data.ServiceUrl + path,
@@ -1025,7 +1025,7 @@ define(["mustache", "uimanager", "api", "modals/contact-manager", "mobile", "con
             }
             if (activitytype != ActivityTypeEnum.REASSIGNLEAD) {
                 api.getLeadChildContacts({ idlead: idlead }, function (response) {
-                    console.log(response);
+                    
                     var showChildContacts = false;
                     if (response.Status) {
                         var data = response.Data.childContacts;
@@ -1094,7 +1094,7 @@ define(["mustache", "uimanager", "api", "modals/contact-manager", "mobile", "con
                 });
 
                 api.getTags(function (data) {
-                    console.log(data);
+                    
                     $("#contactTags").find("input[type='hidden']").select2({ data: data });
                 });
 

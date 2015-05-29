@@ -18,7 +18,7 @@
             this.showLaunchStatus();
 
             api.getCustomerDocumentTypes({}, function (data) {
-                console.log(data);
+                
                 var file = new protectedUpload({ IdSource: api.getViewCache("idLead"),
                     IdFileType: FileTypeEnum.LEAD,
                     displayFilesEle: $("#Docs"),
@@ -447,7 +447,7 @@
                                 //var matches = found[0].Value.match(/\b(\w)/g);
                                 //var acronym = matches.join('');
                                 result.DisplayFlag.push({ Key: found[0].Key, Value: found[0].Value });
-                                console.log(result.DisplayFlag);
+                                
                             }
                         });
 
@@ -552,7 +552,7 @@
 
 
 
-                                //console.log(result);
+                                
                                 //dummy data for extra info
                                 //var extraInfo = [{ "othername": "ACCOUNTID", "othervalue": "A6UJ9A0012ND", "control": "other" }, { "othername": "Work Time", "othervalue": "9am - 5pm", "control": "other"}];
                                 //ExtraInfo for phone, address and email is having different structure - so, not all have the same structure...
@@ -652,9 +652,9 @@
                                                 }
                                         }
                                     });
-                                    //console.log(result.URL);
-                                    //console.log(result.Location);
-                                    //console.log(result.ExtraInfoOther);
+                                    
+                                    
+                                    
                                 } catch (e) {
                                     console.log(e);
                                     console.log(extraInfo);
@@ -833,7 +833,7 @@
         editEvent: function (e) {
             var idevent = $(e.currentTarget).closest(".datarow").data("id");
             var event = api.getViewCache("leadContext").CalendarEvents.filter(function (ele) { return ele.IdCalendarEvent == idevent });
-            //console.log(event[0]);
+            
             var title = event[0].Title;
             var status = event[0].IdEventStatus;
             var description = event[0].Description;
@@ -843,7 +843,7 @@
             var date = event[0].StartDate.split(" ")[0];
             var starttime = calendarManager.formatTime(event[0].StartDate);
             var endtime = calendarManager.formatTime(event[0].EndDate);
-            //console.log(date + ", " + starttime + ", " + endtime);
+            
 
             var loadLeadData = $.proxy(this.loadLeadData, this);
 

@@ -775,8 +775,7 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
             cc: "ikhubelashvili@gmail.com"
         }, $(".js-email-pdf > span"), $("<span/>").append("<i class='icon-spinner icon-spin'></i>"), function (response) {
             if (response.Status) {
-                console.log(response.Data);
-            } else {
+                } else {
                 //TODO for Radu: Add exclamation mark to the right of the bottom panel and display the error message.
 
             }
@@ -791,7 +790,7 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
             title: title.join("-")
         }, $(".js-share-pdf > span"), $("<span/>").append("<i class='icon-spinner icon-spin'></i>"), function (response) {
             if (response.Status) {
-                console.log(response.Data);
+               
                 //TODO: BRIAN QUESTION - the link once clicked opens quickly the tab window then downloads the pdf and automatically closes the tab...
                 //$(".js-share-pdf > span").html("<a href=" + response.Data + " target='_blank'><i class='icon-share-alt'></i></a>");
 

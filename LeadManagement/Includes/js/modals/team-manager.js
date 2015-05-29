@@ -11,7 +11,7 @@
             } else {
                 initAgents = agents;
             }
-            //console.log(initAgents);
+            
             var modal = UIManager.loadModal(
                 "modal-team",
                 { initagents: initAgents },
@@ -24,8 +24,7 @@
                     });
 
                     var params = $.extend(formData, { "IdAgentList": idAgentList.join(",") });
-                    console.log(params);
-
+                   
                     api.createTeam(params, function (result) {
                         if (result.Status) {
                         modalComplete(result);
@@ -48,7 +47,7 @@
 
     teamManager.showEditTeamEditor = function (idTeam, teamName, callback) {
         api.getAgentsByIdTeam({ idTeam: idTeam }, function (result) {
-            console.log(result);
+           
             api.getAgents(function (response) {
                 agents = $.extend([], response);
                 if (agents.length > 100) {
@@ -68,7 +67,7 @@
                         });
 
                         var params = $.extend(formData, { "IdAgentList": idAgentList.join(","), "IdTeam":idTeam });
-                        console.log(params);
+                       
                         api.updateTeam(params, function (result) {
                             if (result.Status) {
                                 modalComplete(result);
@@ -222,7 +221,7 @@
             } else {
                 modal.find(".btn-submit").removeClass("disabled");
             }
-            console.log(idAgentList);
+            
         });
 
 

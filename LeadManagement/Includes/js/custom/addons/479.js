@@ -4,8 +4,6 @@
     var templatemanagerview = {};
     //LEADDETAIL
     leaddetailview.toggleActivityButton = function () {
-        console.log("toggleActivityButton");
-
         $(".iButton-icons").iButton("toggle");
         $("#activityHistory").show();
         $("#leadChart").hide();
@@ -13,7 +11,6 @@
     //END LEADDETAIL
     //TEMPLATE DETAILS 
     templatemanagerview.setDefaultTemplateGroup = function () {
-        console.log("here");
         $(".js-filter-group a[data-statusdisplay='Greetings']").parent().click();
     };
     //END TEMPLATE DETAILS
@@ -34,7 +31,6 @@
     };
 
     function getTagCount() {
-        console.log("in getTagCount");
         var data = {};
         api.getTagCount(data, function (response) {
             if (response.Status) {

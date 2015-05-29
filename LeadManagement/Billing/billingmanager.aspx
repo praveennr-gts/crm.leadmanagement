@@ -1113,7 +1113,7 @@
             });
             
             $("#btnSubmit,.btn-save").click(function () {
-                console.log(params);
+                
                 $.ajax({
                     async: true,
                     url: "ajax/billing.aspx",
@@ -1147,7 +1147,7 @@
             //serializing form
             
             var initialized = <%=JSBillingItems %>;
-            console.log(initialized);
+            
             $.each(initialized, function(ind, ele) {
                 var type = ele.FieldName.split('_')[0];
                 switch(type) {
@@ -1166,7 +1166,7 @@
                                     $(c).prop("checked", true); 
                                  }
                             } else {
-                                console.log(ele.FieldValue);
+                               
                                 c.value = ele.FieldValue;
                             }
                             $(c).trigger("change");

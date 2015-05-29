@@ -94,7 +94,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
                             var oButton = $(e.currentTarget);
                             var id = oButton.parent().data("id");
                             var params = $.extend({}, { idlead: api.getViewCache("idLead"), IdDripMarketingWorkflow: id });
-                            console.log(params);
+                            
                             api.addDripMarketingCampaign(params, function (result) {
                                 if (result.Status) {
                                     oButton.parent().html("<label><span class='label label-red'>Active</span></label>");
@@ -241,7 +241,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
                         });
                         result = $.extend(result, rpactivities);
                         api.setViewCache("leadContext", result);
-                        //console.log(result);
+                        
 
                         if (result.LeadStatus) {
                             result.LeadStatus = getKeyByValue(api.getLeadStatus(), result.LeadStatus);
@@ -325,7 +325,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
                                 }
                             });
 
-                            //console.log(result);
+                            
                             //ExtraInfo for phone, address and email is having different structure - so, not all have the same structure...
                             var extraInfo = [];
                             try {
@@ -423,9 +423,9 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
                                             }
                                     }
                                 });
-                                //console.log(result.URL);
-                                //console.log(result.Location);
-                                //console.log(result.ExtraInfoOther);
+                                
+                                
+                                
                             } catch (e) {
                                 console.log(e);
                                 console.log(extraInfo);
@@ -598,7 +598,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
         editEvent: function (e) {
             var idevent = $(e.currentTarget).closest(".datarow").data("id");
             var event = api.getViewCache("leadContext").CalendarEvents.filter(function (ele) { return ele.IdCalendarEvent == idevent; });
-            //console.log(event[0]);
+            
             var title = event[0].Title;
             var status = event[0].IdEventStatus;
             var description = event[0].Description;
@@ -608,7 +608,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
             var date = event[0].StartDate.split(" ")[0];
             var starttime = calendarManager.formatTime(event[0].StartDate);
             var endtime = calendarManager.formatTime(event[0].EndDate);
-            //console.log(date + ", " + starttime + ", " + endtime);
+            
 
             var loadLeadData = $.proxy(this.loadLeadData, this);
 

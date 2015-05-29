@@ -166,7 +166,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/filter-listings"
                         }
                     }
                 }
-                console.log(displayFilters);
+                
                 var arrCampaignNameParts = [];
                 if (displayFilters.location.length != 0)
                     arrCampaignNameParts.push(displayFilters.location);
@@ -209,9 +209,9 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/filter-listings"
 
 
                 var params = $.extend({}, formDataFilters, { "filters": JSON.stringify(filtersNoCustom), name: campaignName, idlead: api.getViewCache("idLead"), "status": false });
-                //console.log(params);
+                
                 api.addLeadCampaign(params, function (data) {
-                    console.log(data);
+                    
                     if (data.Status) {
                         Growl.success({ title: "Add Listing Alert", text: "Add Listing Alert succeeded" });
                         loadLeadData();
@@ -254,7 +254,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/filter-listings"
                                 var oButton = $(e.currentTarget);
                                 var id = oButton.parent().data("id");
                                 var params = $.extend({}, { idlead: api.getViewCache("idLead"), IdDripMarketingWorkflow: id });
-                                console.log(params);
+                                
                                 api.addDripMarketingCampaign(params, function (result) {
                                     if (result.Status) {
                                         oButton.parent().html('<button type="button" class="btn btn-gray" disabled="disabled">In Progress</button>');
@@ -325,7 +325,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/filter-listings"
 
             toggleShowAll: function (e) {
                 var ele = $(e.currentTarget);
-                console.log(ele.data("action"));
+                
                 if (ele.data("action") == "show") {
                     //show all the records
                     $("#activityHistory table").find('tr.datarow').show();
@@ -388,7 +388,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/filter-listings"
                                     //var matches = found[0].Value.match(/\b(\w)/g);
                                     //var acronym = matches.join('');
                                     result.DisplayFlag.push({ Key: found[0].Key, Value: found[0].Value });
-                                    console.log(result.DisplayFlag);
+                                    
                                 }
                             });
 
@@ -414,7 +414,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/filter-listings"
                                     result.LeadStatus = getKeyByValue(api.getLeadStatus(), result.LeadStatus);
                                 }
                                 if (result.LeadType) {
-                                    //console.log(api.getLeadType());
+                                    
                                     result.LeadType = getKeyByValue(api.getLeadType(), result.LeadType);
                                 }
                                 var regexPhoneUsa = /^\(?([0-9]{3})\)?[-. ]?([0-9]{3})[-. ]?([0-9]{4})$/;
@@ -427,7 +427,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/filter-listings"
                                 var camp = [];
                                 if (result.ListingSearchCampaigns.length > 0) {
                                     $.each(result.ListingSearchCampaigns, function (ind, ele) {
-                                        //console.log(ele);
+                                        
                                         //ele.SerializedFilters = JSON.parse(ele.SerializedFilters);
                                         ele.Active = (ele.Active) ? 'Active' : 'Inactive';
                                         ele.Ratio = ((ele.EmailOpened / ele.EmailSent) * 100).toFixed();
@@ -452,7 +452,6 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/filter-listings"
                                     return item.Type != ActivityTypeEnum.STATUSCHANGED;
                                 });
                                 result.ActivityCount = result.ActivitiesFiltered.length;
-                                console.log(result.Activities);
                                 result.ContactsCount = result.ChildContacts.length;
 
                                 result.ChildContacts = result.ChildContacts.map(function (ele) {
@@ -477,7 +476,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/filter-listings"
                                             }
                                         } catch (err) {
 
-                                            //console.log(err);
+                                            
                                         }
                                     }
                                     return ele;
@@ -512,7 +511,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/filter-listings"
                                     }
                                 });
 
-                                    //console.log(result);
+                                    
                                     //dummy data for extra info
                                     //var extraInfo = [{ "othername": "ACCOUNTID", "othervalue": "A6UJ9A0012ND", "control": "other" }, { "othername": "Work Time", "othervalue": "9am - 5pm", "control": "other"}];
                                     //ExtraInfo for phone, address and email is having different structure - so, not all have the same structure...
@@ -613,9 +612,9 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/filter-listings"
                                                     }
                                             }
                                         });
-                                        //console.log(result.URL);
-                                        //console.log(result.Location);
-                                        //console.log(result.ExtraInfoOther);
+                                        
+                                        
+                                        
                                     } catch (e) {
                                         console.log(e);
                                         console.log(extraInfo);
@@ -672,7 +671,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/filter-listings"
                                     $("#dataLead").html("Invalid Lead");
                                 }
                                 var verificationcode = api.getViewCache("leadContext")["LeadRoutingVerificationCode"];
-                                console.log(verificationcode);
+                                
                                 if (verificationcode != "") {
                                     var modal = UIManager.loadModal('modal-lead-alert', {}, {}, function (formData, modalComplete) {
                                         api.AcknowledgeLeadRouting({ IdLead: api.getViewCache("idLead"), VerificationCode: verificationcode },
@@ -739,7 +738,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/filter-listings"
             { "title": "Edit Details","leadMode":true, "leadstatus": api.getLeadStatus(), "leadtype": api.getLeadType(), showAgents: null },
             { idagent: "", "Name": name, "Email": email, "Phone": phone, "Comments": "", "LastActive": lastActive, "LeadStatus": leadStatus, "LeadType": leadType },
             function (formData, modalComplete) {
-            //console.log(formData);
+            
             api.updateLead(api.getViewCache("idLead"), formData, function (result) {
             modalComplete(result);
             loadLeadData();
@@ -861,7 +860,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/filter-listings"
             editEvent: function (e) {
                 var idevent = $(e.currentTarget).closest(".datarow").data("id");
                 var event = api.getViewCache("leadContext").CalendarEvents.filter(function (ele) { return ele.IdCalendarEvent == idevent });
-                //console.log(event[0]);
+                
                 var title = event[0].Title;
                 var status = event[0].IdEventStatus;
                 var description = event[0].Description;
@@ -871,7 +870,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/filter-listings"
                 var date = event[0].StartDate.split(" ")[0];
                 var starttime = calendarManager.formatTime(event[0].StartDate);
                 var endtime = calendarManager.formatTime(event[0].EndDate);
-                //console.log(date + ", " + starttime + ", " + endtime);
+                
 
                 var loadLeadData = $.proxy(this.loadLeadData, this);
 

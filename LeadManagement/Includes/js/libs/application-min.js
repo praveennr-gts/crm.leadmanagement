@@ -32088,8 +32088,8 @@ Za(E,1);Z||(n.afterShow||xb)();F--}}function S(k){if(j()){F++;pa();o===ma&&u();v
                 this.container.removeClass('select2-drop-auto-width');
             }
 
-            //console.log("below/ droptop:", dropTop, "dropHeight", dropHeight, "sum", (dropTop+dropHeight)+" viewport bottom", viewportBottom, "enough?", enoughRoomBelow);
-            //console.log("above/ offset.top", offset.top, "dropHeight", dropHeight, "top", (offset.top-dropHeight), "scrollTop", this.body().scrollTop(), "enough?", enoughRoomAbove);
+            
+            
 
             // fix positioning when body has an offset and is not position: static
 
@@ -35804,7 +35804,7 @@ Thanks to Philip Thrasher for the jquery plugin boilerplate for coffee script
 				newKey = key.replace( match[0], match[2].toLowerCase() );
 				map[ newKey ] = key;
 	
-				//console.log( key, match );
+				
 				if ( match[1] === 'o' )
 				{
 					_fnHungarianMap( o[key] );
@@ -64560,7 +64560,7 @@ Editableform based on Twitter Bootstrap 3
 								e.preventDefault();
 								break;
 							default:
-								//console.log(e.which);
+								
 								break;
 						}
 					})

@@ -31,7 +31,7 @@
             } else {
                 api.getUtilityServiceContext({ IdFileType: fileManagerDefaults.IdFileType }, function (result) {
                     fileManagerContext = $.extend({}, fileManagerDefaults, result);
-                    console.log(fileManagerContext);
+                   
                     modal = UIManager.loadModal('modal-upload-protected',
                                                 { "ServiceUrl": fileManagerContext.ServiceUrl,
                                                     IdFileType: fileManagerDefaults.IdFileType,
@@ -137,7 +137,7 @@
                     var data = response.Data.files;
                     //api.setViewCache("totalUploads", data.length);
                     //var totalUploads = data.length;
-                    console.log(data.length);
+                    
                     
                     data.forEach(function (ele) {
                         ele = processData(ele);
