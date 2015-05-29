@@ -11,7 +11,7 @@
         },
         settings);
 
-        
+
 
         var modalCallback = function (formData, modalComplete) {
             $("#lblLead").validationEngine('hide');
@@ -38,16 +38,21 @@
             });
         };
         if (modalDefaults.lead) {
+            var idlead = modalDefaults.lead.IdLead;
             var token = modalDefaults.lead["RecommendedLeadToken"];
+            
             if (token) {
                 api.getUtilityServiceContext({}, function (context) {
                     var url = context.XcelerateConnectUrl + "?token=" + token + "&ref=" + context.Token;
-                    modalDefaults = $.extend({}, modalDefaults, { xcelerateConnectAdminUrl: url, idlead: modalDefaults.lead.IdLead });
+                    modalDefaults = $.extend({}, modalDefaults, { xcelerateConnectAdminUrl: url, idlead: idlead });
+                    console.log("modaldefaults");
+                    console.log(modalDefaults);
                     loadModal([modalDefaults.lead], modalDefaults, modalCallback);
                 });
             } else {
-                loadModal([modalDefaults.lead], modalDefaults, modalCallback);
+                loadModal([modalDefaults.lead], $.extend({}, modalDefaults, {idlead:idlead}), modalCallback);
             }
+
         } else {
             api.getLeads({ "mode": 0 }, function (result) {
                 loadModal(result.Data.leads, modalDefaults, modalCallback);
@@ -66,7 +71,7 @@
             modal.on("click", ".btn-search", function () {
                 $(".search-listing").find(".form-group").html('');
                 var value = $("[name='searchlisting']").val();
-                
+
                 var searchin = $("#searchin").val();
                 if (searchin == "") {
                     searchin = "address";
@@ -76,7 +81,7 @@
                     if (searchin == "address") {
                         api.getListings({ keyword: value }, function (response) {
                             var listings = response.Data.listings;
-                            
+
 
                             if (listings.length == 0) {
                                 $(".js-nolisting").attr("visible", true);
