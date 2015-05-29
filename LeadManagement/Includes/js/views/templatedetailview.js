@@ -184,7 +184,7 @@
             
             api.previewTemplate({ "body": api.getViewCache("ckeditor").getData() }, $(".btn-preview > span"), $("<span/>").append("<i class='icon-spinner icon-spin'></i>"), function (result) {
                 if (result.Status) {
-                    var previewWindow = window.open('', '', "width=800, height=900, scrollbars=yes");
+                    var previewWindow = window.open('', 'Previwer', "width=800, height=900, scrollbars=yes");
                     previewWindow.document.body.innerHTML = result.Data.html;
                 }
             });
