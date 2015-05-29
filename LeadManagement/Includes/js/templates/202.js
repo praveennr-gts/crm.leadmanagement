@@ -50,8 +50,8 @@ var template = {
       }
    ],
    addData : function (generateBrochure, data) {
-        var listingData = generateBrochure.ListingData;
-        var agentData = (data != undefined) ? data : generateBrochure.AgentData;
+        var listingData = generateBrochure.listingData;
+        var agentData = (data != undefined) ? data : generateBrochure.agentData;
         var main = $(".js-main-table:visible");
         var el = undefined;
         var me = generateBrochure;
@@ -98,7 +98,7 @@ var template = {
 
         //add property description
         var data = listingData.CommentsLong.replace(/<\/?[^>]+(>|$)/g, "");
-            me.FlyerContent.propertyDetail = data;
+            me.flyerContent.propertyDetail = data;
         main.find($(".js-property-description")).html(data);
    },
    changeAgentLayout : function (layout, documentType) {

@@ -1,36 +1,32 @@
 define(["uimanager", "api", "config"], function (UIManager, api, config) {
     var generateBrochure = {};
 
-    generateBrochure.DocumentTypes = [{ Title: "Property Flyer", Subtitle: "Flat Print Document" },
+    generateBrochure.documentTypes = [{ Title: "Property Flyer",    Subtitle: "Flat Print Document" },
                                       { Title: "Property Brochure", Subtitle: "Folding Print" },
-                                      { Title: "HTML Newsletter", Subtitle: "Dynamic HTML Content"}];
-    generateBrochure.Options = [{ option: "Header", class: "option-header" },
-                                { option: "Image", class: "option-images" },
-                                { option: "Text", class: "option-text" },
-                                { option: "Agent", class: "option-agent" },
-                                { option: "Footer", class: "option-footer"}];
-    generateBrochure.StepNames = [{ value: "Select document type" },
-                                  { value: "Customize document" },
-                                  { value: "Print/Email document"}];
-    generateBrochure.Step = { currentStep: 0 };      //set first step to 0 as default  
-    generateBrochure.StepOne = { currentDocument: 0,
-        enableNext: false,  //enableNext is true if user can proceed to the next step
-        selectedDocumentType: ''
-    };
-    generateBrochure.StepTwo = { enableNext: false,
-        visited: false
-    }; //use this to load listing and agent data only once
+                                      { Title: "HTML Newsletter",   Subtitle: "Dynamic HTML Content"}];
 
-    //storing the current template
-    generateBrochure.template = '';
+    generateBrochure.menu = [{ option: "Header", class: "option-header" },
+                             { option: "Image",  class: "option-images" },
+                             { option: "Text",   class: "option-text" },
+                             { option: "Agent",  class: "option-agent" },
+                             { option: "Footer", class: "option-footer"}];
 
-    generateBrochure.imgTemp = ''; //store current dragged image
+    generateBrochure.steps = [{ value: "Select document type" },
+                              { value: "Customize document" },
+                              { value: "Print/Email document"}];
+
+    generateBrochure.Step = { currentStep: 0 }; //set first step to 0 as default  
+    generateBrochure.StepOne = { currentDocument: 0, enableNext: false, selectedDocumentType: ''}; //enableNext is true if user can proceed to the next step
+    generateBrochure.StepTwo = { enableNext: false, visited: false }; //use this to load listing and agent data only once
+
+    generateBrochure.template = ''; //storing the current template e.g 001.js
+    generateBrochure.imgTemp = '';  //store current dragged image
     generateBrochure.navigationCreated = false;
     generateBrochure.templateContent = '';
-    generateBrochure.ListingData = '';
-    generateBrochure.AgentData = '';
-    generateBrochure.AgentDataCustom = '';
-    generateBrochure.FlyerContent = { agentDetail: '', propertyDetail: '' };
+    generateBrochure.listingData = '';
+    generateBrochure.agentData = '';
+    generateBrochure.agentDataCustom = '';
+    generateBrochure.flyerContent = { agentDetail: '', propertyDetail: '' };
     generateBrochure.editTextButton = '<div class="js-button-edit placeholder"><span class="text" title="Edit Text"><i class="icon-pencil"></i></span></div>';
 
     //modal parameters
@@ -49,60 +45,60 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
     };
 
     generateBrochure.render = function (listingData, agentData, agentDataCustom) {
-        generateBrochure.ListingData = listingData;
-        generateBrochure.AgentData = agentData;
-        generateBrochure.AgentDataCustom = agentDataCustom;
+        var me = this;
+
+        me.listingData = listingData;
+        me.agentData = agentData;
+        me.agentDataCustom = agentDataCustom;
         var modal = UIManager.loadModal('modal-brochure',
             { title: 'Generate Template',
-                documentTypes: generateBrochure.DocumentTypes,
-                steps: generateBrochure.StepNames,
-                options: generateBrochure.Options,
-                photos: generateBrochure.ListingData.Photos,
+                documentTypes: me.documentTypes,
+                steps: me.steps,
+                options: me.menu,
+                photos: me.listingData.Photos,
                 enablePremiumBrochureProcessing: config.enablePremiumBrochureProcessing
             },
             modalDefaults, modalCallback);
 
         modal.modal("show");
         if (!modal.loaded) {
-            this.selectStep();
-            this.bindEvents();
-            this.selectDocumentType();
+            me.selectStep();
+            me.bindEvents();
+            me.selectDocumentType();
         }
 
     };
 
     generateBrochure.selectStep = function (index) {
+        var me = this;
         var item = $(".js-subheader-item");
 
         //remove current state 
-        if (index != undefined && index != generateBrochure.Step.currentStep) {
-            $(item[generateBrochure.Step.currentStep]).removeClass("current");
-            generateBrochure.Step.currentStep = index;
-
-            //change step
-            this.changeStep();
+        if (index != undefined && index != me.Step.currentStep) {
+            $(item[me.Step.currentStep]).removeClass("current");
+            me.Step.currentStep = index;
+            me.changeStep();
         }
 
         //add current state 
-        $(item[generateBrochure.Step.currentStep]).addClass("current");
+        $(item[me.Step.currentStep]).addClass("current");
 
         //display available buttons for each step
-        this.buttonSelection();
+        me.buttonSelection();
     };
 
     generateBrochure.selectDocumentType = function (index) {
+        var me = this;
         var item = $(".js-document-type");
 
         //remove current state 
-        if (index != undefined && index != generateBrochure.StepOne.currentDocument) {
-            $(item[generateBrochure.StepOne.currentDocument]).removeAttr("active");
-            generateBrochure.StepOne.currentDocument = index;
-
-            //change document type
+        if (index != undefined && index != me.StepOne.currentDocument) {
+            $(item[me.StepOne.currentDocument]).removeAttr("active");
+            me.StepOne.currentDocument = index;
             this.changeDocumentType();
         }
 
-        $(item[generateBrochure.StepOne.currentDocument]).attr('active', 'true');
+        $(item[me.StepOne.currentDocument]).attr('active', 'true');
     };
 
     generateBrochure.triggerMenuClick = function (i) {
@@ -115,7 +111,7 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
 
         $(".js-subheader-item").on('click', function () {
             //test if first step is completed 
-            if (generateBrochure.StepOne.enableNext == true || generateBrochure.StepTwo.enableNext == true) {
+            if (me.StepOne.enableNext == true || me.StepTwo.enableNext == true) {
                 var index = $(".js-brochure-subheader").children().index($(this).parent());
                 me.selectStep(index);
             } else {
@@ -129,10 +125,10 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
         });
 
         $(".js-next-step").on('click', function () {
-            if ((generateBrochure.StepOne.enableNext == true && generateBrochure.Step.currentStep == 0)) {
+            if ((me.StepOne.enableNext == true && me.Step.currentStep == 0)) {
                 me.triggerMenuClick(1);
             }
-            if ((generateBrochure.StepTwo.enableNext == true && generateBrochure.Step.currentStep == 1)) {
+            if ((me.StepTwo.enableNext == true && me.Step.currentStep == 1)) {
                 me.triggerMenuClick(2);
             }
         });
@@ -148,10 +144,10 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
             me.active(subtype, $(this));
 
             //enable next step    
-            generateBrochure.StepOne.enableNext = true;
+            me.StepOne.enableNext = true;
 
             //save name for the next step
-            generateBrochure.StepOne.selectedDocumentType = $(this).attr('type');
+            me.StepOne.selectedDocumentType = $(this).attr('type');
 
             //for the case when you get back and select another document type
             if ($(".js-preview-area[active='true']").length > 0) {
@@ -208,31 +204,35 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
     };
 
     generateBrochure.changeStep = function () {
+        var me = this;
+
         var step = $(".js-brochure-step");
 
         //initialize step 3
-        if (generateBrochure.Step.currentStep == 2) {
-            this.initializeStepThree(generateBrochure.StepOne.selectedDocumentType);
+        if (me.Step.currentStep == 2) {
+            this.initializeStepThree(me.StepOne.selectedDocumentType);
         };
 
         step.attr('active', 'false');
-        $(step[generateBrochure.Step.currentStep]).attr('active', 'true');
+        $(step[me.Step.currentStep]).attr('active', 'true');
 
-        if (generateBrochure.Step.currentStep == 2) {
+        if (me.Step.currentStep == 2) {
             this.wrap($(".js-main-table:visible")[0]);
         };
 
-        if (generateBrochure.Step.currentStep == 1) {
+        if (me.Step.currentStep == 1) {
             //initialize step 2
             this.initializeStepTwo();
         };
 
-        if (generateBrochure.Step.currentStep == 0) {
-            generateBrochure.StepTwo.enableNext = false;
+        if (me.Step.currentStep == 0) {
+            me.StepTwo.enableNext = false;
         };
     };
 
     generateBrochure.wrap = function (element) {
+        var me = this;
+
         var rectangle = element.getBoundingClientRect();
         /* the element "js-size-wrapper" was created with the purpose of keeping 
         the scaled template center aligned and fit it in the main container */
@@ -244,7 +244,7 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
         var page = $(".js-multiple-page:visible");
         if (page[0] != undefined){
             var value = 0;
-            if (generateBrochure.Step.currentStep == 2){
+            if (me.Step.currentStep == 2){
                 page.each(function(){
                     value += this.getBoundingClientRect().height;
                 })
@@ -259,10 +259,11 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
     };
 
     generateBrochure.changeDocumentType = function () {
+        var me = this;
         var view = $(".js-document-view");
 
         view.attr('active', 'false');
-        $(view[generateBrochure.StepOne.currentDocument]).attr('active', 'true');
+        $(view[me.StepOne.currentDocument]).attr('active', 'true');
     };
 
     generateBrochure.generateLayoutOptions = function () {
@@ -290,7 +291,7 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
                     } else {
                         html += '<li style="text-transform:lowercase">not available</li>';
                     };
-                html += (layouts[i].name == "agent" && generateBrochure.AgentDataCustom != '') ? 
+                html += (layouts[i].name == "agent" && me.agentDataCustom != '') ? 
                 '<li class="title">Content:</li>' + 
                 '<li><a class="js-agent-change" layout="default" active="true">Default</a></li>' +
                 '<li><a class="js-agent-change" layout="listing-agent">Listing Agent</a></li>':'';
@@ -301,7 +302,7 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
         };
 
         //TODO:rdumitrescu remove when this will be available for all types of documents 
-        if (me.StepOne.currentDocument == 2 && generateBrochure.AgentDataCustom != '') {
+        if (me.StepOne.currentDocument == 2 && me.agentDataCustom != '') {
             $(".hidden-option").show();
         }
     };
@@ -320,12 +321,12 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
 
         //enable next step
         setTimeout(function () {
-            generateBrochure.StepTwo.enableNext = true;
+            me.StepTwo.enableNext = true;
         }, 1000);
 
-        if (!generateBrochure.navigationCreated) {
+        if (!me.navigationCreated) {
             me.generateLayoutOptions();
-            generateBrochure.navigationCreated = true;
+            me.navigationCreated = true;
         };
 
         //activate first visible options
@@ -347,8 +348,8 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
 
             //manage flyer and newsletter options
             //each section can use custom layouts defined in each template
-            if (generateBrochure.StepOne.selectedDocumentType == 0 || generateBrochure.StepOne.selectedDocumentType == 2) {
-                var documentType = generateBrochure.StepOne.selectedDocumentType;
+            if (me.StepOne.selectedDocumentType == 0 || me.StepOne.selectedDocumentType == 2) {
+                var documentType = me.StepOne.selectedDocumentType;
                 switch (element) {
                     case "header": me.changeHeaderLayout(layout, documentType);
                         break;
@@ -366,7 +367,7 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
             };
 
             //manage brochure options
-            if (generateBrochure.StepOne.selectedDocumentType == 1) {
+            if (me.StepOne.selectedDocumentType == 1) {
                 var el = $(".js-preview-area[active='true']");
                 if (element == "image") el.attr('image', layout);
                 if (element == "text") el.attr('text', layout);
@@ -379,9 +380,9 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
 
         //TODO:rdumitrescu review this section
         $(".js-agent-change").on('click', function(){
-            var data = ($(this).attr("layout") == "listing-agent") ? me.AgentDataCustom[0] : me.AgentData;
+            var data = ($(this).attr("layout") == "listing-agent") ? me.agentDataCustom[0] : me.agentData;
             //if the data needs to be handled in a different way call the addData method from the current template file
-            (me.template.addData != undefined && $(this).attr("layout") == "listing-agent") ? me.template.addData(me, me.AgentDataCustom[0]) : me.addAgentData(data);
+            (me.template.addData != undefined && $(this).attr("layout") == "listing-agent") ? me.template.addData(me, me.agentDataCustom[0]) : me.addAgentData(data);
             me.modifySource($(this), $(".js-agent-change"), "active");
             $(".js-edit-text[data-type='agent']").append(me.editTextButton).on('click', function (event) {
                 me.textEditor(event);
@@ -392,7 +393,7 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
         changeLayer.on('click', function () {
             changeLayer.removeAttr('active');
             $(this).attr('active', true);
-            generateBrochure.modifyTarget($(".js-preview__sides"), "active", changeLayer.index($(this)));
+            me.modifyTarget($(".js-preview__sides"), "active", changeLayer.index($(this)));
         })
 
         //zoom brochure
@@ -432,10 +433,10 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
             };
         });
 
-        generateBrochure.imageID();
+        me.imageID();
 
         //show the drop area for the selected document type
-        $($(".js-preview-area")[generateBrochure.StepOne.selectedDocumentType]).attr('active', true);
+        $($(".js-preview-area")[me.StepOne.selectedDocumentType]).attr('active', true);
 
         //add data to the template 
         if (!me.StepTwo.visited) {
@@ -450,7 +451,7 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
         };
 
         //limit the size of the flyer
-        if (generateBrochure.StepOne.selectedDocumentType == "0") {
+        if (me.StepOne.selectedDocumentType == "0") {
             var container = $(".js-main-container:visible");
             var textContainer = $(".js-agent");
             var flyerHeight = 1449; //for a height of 11.13 inch and page width of 8.63inch we have 1124 by 1449 px
@@ -484,17 +485,19 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
 
         dropzone.on('drop', function (event) {
             event.preventDefault();
-            generateBrochure.drop(event);
+            me.drop(event);
         });
 
         $(".js-draggable").on('dragstart', function (event) {
-            generateBrochure.drag(event)
+            me.drag(event)
         });
     };
 
     generateBrochure.addEditTags = function () {
+        var me = this;
         var button = $(".js-button-edit");
-        if (button.length == 0 && generateBrochure.Step.currentStep == 1) {
+
+        if (button.length == 0 && me.Step.currentStep == 1) {
             $(".js-edit-text:visible").append(this.editTextButton);
         } else {
             button.remove();
@@ -502,6 +505,8 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
     };
 
     generateBrochure.pageNavigation = function (){
+        var me = this;
+
         $(".js-arrow-navigation").remove();
         if ($(".js-multiple-page:visible").length > 0){
             var target = $(".js-preview-area[active='true']");
@@ -529,11 +534,11 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
     };
 
     generateBrochure.addData = function () {
-        var listingData = generateBrochure.ListingData;
-        var agentData = generateBrochure.AgentData;
+        var me = this;
+        var listingData = me.listingData;
+        var agentData = me.agentData;
         var main = $(".js-main-table:visible");
         var el = undefined;
-        var me = this;
 
         //add logo
         me.addAgentLogo(agentData, ".js-header-logo", "white");
@@ -542,10 +547,12 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
 
         //add property description
         var data = listingData.CommentsLong.replace(/<\/?[^>]+(>|$)/g, "");
-            this.FlyerContent.propertyDetail = data;
+            this.flyerContent.propertyDetail = data;
 
-        if (generateBrochure.StepOne.currentDocument == 0 && this.template.layouts[2].layouts[0].wordsnumber != undefined) {
-            main.find($(".js-property-description")).html('<div class="js-edit-text edit-text" data-type="text">' + this.limitWords(data, this.template.layouts[2].layouts[0].wordsnumber) + '</div>');
+        if (me.StepOne.currentDocument == 0 && me.template.layouts[2].layouts[0].wordsnumber != undefined) {
+            main.find($(".js-property-description")).html('<div class="js-edit-text edit-text" data-type="text">' + 
+                                                                me.limitWords(data, me.template.layouts[2].layouts[0].wordsnumber) + 
+                                                          '</div>');
         } else {
             main.find($(".js-property-description")).html(data);
         };
@@ -597,13 +604,15 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
     };
 
     generateBrochure.addAgentData = function (agentData) {
+        var me = this;       
         var main = $(".js-main-table:visible"), el;
 
         //add agent photo
         el = main.find($(".js-agent-photo"));
         el.empty();
         if (agentData.AgentPhoto != '') {
-            el.html("<img src='" + this.generateImage(80, 102, agentData.AgentPhoto) + "'/>");
+            var flyer = (me.StepOne.currentDocument == 0) ? true : false;
+            el.html('<img width="80px" height="102px" src="' + me.generateImage(80, 102, agentData.AgentPhoto, flyer) + '"/>');
             el.show();
         } else {
             el.hide();
@@ -641,8 +650,8 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
         el.empty();
         if (agentData.AgentProfile != '' && el != undefined && agentData.AgentProfile != null) {
             var data = agentData.AgentProfile.replace(/<\/?[^>]+(>|$)/g, "");
-            this.FlyerContent.agentDetail = data;
-            if (this.StepOne.currentDocument == 0) {
+            this.flyerContent.agentDetail = data;
+            if (me.StepOne.currentDocument == 0) {
                 el.append('<div class="js-edit-text edit-text" data-type="agent">' + this.limitWords(data, 70) + '</div>');
             } else {
                 el.append(data);
@@ -658,13 +667,13 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
             reg2 = /<br\s*[\/]?>/gi,  // used to replace br tags with line brakes each time the text is edited for the 2nd time ++
             reg3 = /\r\n|\r|\n/g;     // used to replace line brakes with br tags when the text is added back the html template
 
-        var agentDetail = me.FlyerContent.agentDetail != '' ?
-                me.FlyerContent.agentDetail.replace(reg2, "\n") :
-                this.AgentData.AgentProfile.replace(reg1, ""),
+        var agentDetail = me.flyerContent.agentDetail != '' ?
+                me.flyerContent.agentDetail.replace(reg2, "\n") :
+                this.agentData.AgentProfile.replace(reg1, ""),
 
-            propertyDetail = me.FlyerContent.propertyDetail != '' ?
-                me.FlyerContent.propertyDetail.replace(reg2, "\n") :
-                this.ListingData.CommentsLong.replace(reg1, ""),
+            propertyDetail = me.flyerContent.propertyDetail != '' ?
+                me.flyerContent.propertyDetail.replace(reg2, "\n") :
+                this.listingData.CommentsLong.replace(reg1, ""),
 
             content = (el.attr("data-type") == "agent") ? agentDetail : propertyDetail;
 
@@ -699,8 +708,8 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
             //add br tags to the html 
             var content = $('.js-editing-textarea').val().replace(reg3, "<br/>");
             (type == "agent") ?
-                me.FlyerContent.agentDetail = content :
-                me.FlyerContent.propertyDetail = content;
+                me.flyerContent.agentDetail = content :
+                me.flyerContent.propertyDetail = content;
             //TODO:rdumitrescu add description
             el.empty().html(me.limitWords(content, wordNumber - (me.occurrences(content, '<br/>', false) * 6)) + me.editTextButton);
             $(".js-edit-box").remove();
@@ -731,7 +740,7 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
         me.template.templayouts[type] = layout;
 
         //based on the layout change make sure the text doesn't go out of bounds
-        var content = (type == "agent") ? me.FlyerContent.agentDetail : me.FlyerContent.propertyDetail;
+        var content = (type == "agent") ? me.flyerContent.agentDetail : me.flyerContent.propertyDetail;
         var obj = me.template.layouts.filter(function (obj) {
             return obj.name == type;
         });
@@ -1008,11 +1017,11 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
     };
 
     generateBrochure.generateTemplateContent = function () {
-        
-        var mainTable = $(".js-main-table:visible");
         var me = this;
-        mainTable.find($(".js-small-image:hidden")).remove();
+        var mainTable = $(".js-main-table:visible");
+        var flyer = false; //this is false because we don't use the flyer size since this is converted to an email template
 
+        mainTable.find($(".js-small-image:hidden")).remove();
         mainTable.after('<div class="js-final-template js-remove-main final-template">' + mainTable.parent().clone().html() + '</div>');
         var source = $(".js-final-template");
         //custom image handling for image flyer
@@ -1020,7 +1029,7 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
             source.find($(".js-agent-photo")).remove();
         };
 
-        if (generateBrochure.StepOne.selectedDocumentType == "0") {
+        if (me.StepOne.selectedDocumentType == "0") {
             //default width for email template is 640
             var mainImageWidth = 640,
                 mainImageHeight = 400,
@@ -1029,8 +1038,11 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
                 logoMaxWidth = 310;
 
             source.find($(".js-main-container")).attr("width", mainImageWidth);
-            this.generateImage(mainImageWidth, mainImageHeight, source.find($(".js-big-image img")).attr("originalImage"));
-            source.find($(".js-big-image img")).attr("src", url);
+            source.find($(".js-big-image img")).attr({
+                "src": this.generateImage(mainImageWidth, mainImageHeight, source.find($(".js-big-image img")).attr("originalImage"), flyer),
+                "width": mainImageWidth,
+                "height": mainImageHeight
+            });
             source.find($(".js-big-image")).attr("height", mainImageHeight);
 
             //change svg to png, compatibility reasons
@@ -1054,13 +1066,17 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
             };
 
             source.find($(".js-small-image img")).each(function () {
-                me.generateImage(smallImageWidth, smallImageHeight, source.find($(this)).attr("originalImage"));
-                source.find($(this)).attr("src", url);
+                me.generateImage(smallImageWidth, smallImageHeight, source.find($(this)).attr("originalImage"), flyer);
+                source.find($(this)).attr({
+                    "src": url,
+                    "width": smallImageWidth,
+                    "height": smallImageHeight
+                });
             });
         }
 
         //TODO:rdumitrescu strip comments and hidden html elements
-        generateBrochure.templateContent = source.html();
+        me.templateContent = source.html();
 
     };
 
@@ -1071,7 +1087,12 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
         }
     };
 
-    generateBrochure.generateImage = function (width, height, src) {
+    generateBrochure.generateImage = function (width, height, src, flyer) {
+        //flyer needs to have bigger images (2 x original size)
+        if (flyer) {
+            width += width;
+            height += height;
+        };
         url = 'http://gimagesr.gabriels.net/RENO/ImageReader.aspx?IDListing=CRM&W=' + width + '&H=' + height + '&ImageUrl=' + src + '&BestFit=true';
         return url;
     };
@@ -1093,11 +1114,14 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
     };
 
     generateBrochure.drag = function (event) {
-        generateBrochure.imgTemp = $(event.currentTarget).attr('originalImage');
+        var me = this; 
+        me.imgTemp = $(event.currentTarget).attr('originalImage');
     };
 
     generateBrochure.drop = function (event) {
+        var me = this;
         var target = event.target;
+        var flyer = (me.StepOne.currentDocument == 0) ? true : false;
 
         //avoiding appending inside another image
         if (target.tagName === "IMG") {
@@ -1108,8 +1132,8 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
         $(target).empty();
 
         //generate new image
-        this.generateImage($(target).width(), $(target).height(), generateBrochure.imgTemp);
-        $(target).append('<img class="js-dropped-image" originalImage="' + generateBrochure.imgTemp + '" src="' + url + '"></img>');
+        me.generateImage($(target).width(), $(target).height(), me.imgTemp, flyer);
+        $(target).append('<img class="js-dropped-image" width="'+ $(target).width() +'" height="'+ $(target).height() +'" originalImage="' + me.imgTemp + '" src="' + url + '"></img>');
     };
 
     generateBrochure.imageID = function () {
@@ -1123,9 +1147,11 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
     };
 
     generateBrochure.buttonSelection = function () {
+        var me = this;
         var el = $(".js-brochure-footer");
-        el.attr("step", generateBrochure.Step.currentStep);
-        el.attr("document-type", generateBrochure.StepOne.selectedDocumentType);
+
+        el.attr("step", me.Step.currentStep);
+        el.attr("document-type", me.StepOne.selectedDocumentType);
     };
     //helper functions
     function getBrochureContent() {
@@ -1148,7 +1174,7 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
     function getListingTitle(delimiter) {
         delimiter = delimiter || "-";
         var title = [];
-        var listingData = generateBrochure.ListingData;
+        var listingData = generateBrochure.listingData;
         title.push(listingData["AddressDisplay"] ? listingData["AddressFormatted"].replace(/\s+/g, delimiter) : "");
         title.push(listingData["AddrCity"] ? listingData["AddrCity"].replace(/\s+/g, delimiter) : "");
         title.push(listingData["AddrStateAbbr"] ? listingData["AddrStateAbbr"] : "");

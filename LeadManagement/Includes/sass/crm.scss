@@ -3047,6 +3047,50 @@ $brochure-width: 1200px;
    }
 }
 
+.xcelerate-connect {
+    .tagsinput {
+        height: 120px;
+    }
+    input[type="radio"] {
+        width: auto;
+        padding: 0;
+        margin: 0 0 0 5px;
+        vertical-align: middle;
+    }
+    .spacing {
+        margin-left: 4px;
+    }
+    .btn-search {
+        float: right;
+    }
+    .no-listing {
+        &[visible="true"]{
+            @include transition(opacity 1s ease);
+            opacity: 1;
+            height: auto;
+        }
+        &[visible="false"]{
+            @include transition(opacity 1s ease);
+            opacity: 0; 
+            height: 0;
+            overflow: hidden;
+        }
+        p { 
+            color: #AE0B07;
+            font-weight: 600;
+            padding: 3px;
+        }
+    }
+    .tag { width: 97%; }
+    .view-website {
+        float: left;
+    }
+    .no-padding {
+        @include respond-to(min-width, 750px) {
+            padding: 0;
+        }
+    }
+}
 
 //TODO:rdumitrescu remove and use clearfix instead
 .group{

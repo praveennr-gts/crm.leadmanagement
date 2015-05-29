@@ -32,8 +32,8 @@ var template = {
       }
    ],
    addData : function (generateBrochure, data) {
-        var listingData = generateBrochure.ListingData;
-        var agentData = (data != undefined) ? data : generateBrochure.AgentData;
+        var listingData = generateBrochure.listingData;
+        var agentData = (data != undefined) ? data : generateBrochure.agentData;
         var main = $(".js-main-table:visible");
         var el = undefined;
         var me = generateBrochure;
@@ -47,12 +47,13 @@ var template = {
 
         //add property description
         var data = listingData.CommentsLong.replace(/<\/?[^>]+(>|$)/g, "");
-            me.FlyerContent.propertyDetail = data;
+            me.flyerContent.propertyDetail = data;
         main.find($(".js-property-description")).html(data);
         me.addAgentLogo(agentData, ".js-second-logo", "black");
    },
    generateTemplateContent : function(me){
         var mainTable = $(".js-main-table:visible");
+        var flyer = false;
 
         mainTable.after('<div class="js-final-template js-remove-main final-template">' + mainTable.parent().clone().html() + '</div>');
         var source = $(".js-final-template");
@@ -68,8 +69,12 @@ var template = {
 
             source.find($(".js-multiple-page")).attr({"width": mainImageWidth,
                                                       "height": "auto" });
-            me.generateImage(mainImageWidth, mainImageHeight, source.find($(".js-big-image img")).attr("originalImage"));
-            source.find($(".js-big-image img")).attr("src", url);
+            me.generateImage(mainImageWidth, mainImageHeight, source.find($(".js-big-image img")).attr("originalImage"), flyer);
+            source.find($(".js-big-image img")).attr({
+              "src": url,
+              "height": mainImageHeight,
+              "width": mainImageWidth
+            });
             source.find($(".js-big-image")).attr("height", mainImageHeight);
 
             this.handleLogo(source.find($(".js-header-logo img")));

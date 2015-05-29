@@ -41,8 +41,8 @@ var template = {
       }
    ],
    addData : function (generateBrochure, data) {
-        var listingData = generateBrochure.ListingData;
-        var agentData = (data != undefined) ? data : generateBrochure.AgentData;
+        var listingData = generateBrochure.listingData;
+        var agentData = (data != undefined) ? data : generateBrochure.agentData;
         var main = $(".js-main-table:visible");
         var el = undefined;
         var me = generateBrochure;

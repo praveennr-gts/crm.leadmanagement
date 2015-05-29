@@ -78,18 +78,18 @@
                             var listings = response.Data.listings;
                             
 
-                            if (listings.length == 0) $(".search-listing").find(".form-group").html("<p>No matching listings found.</p>").end().show();
-                            else {
+                            if (listings.length == 0) {
+                                $(".js-nolisting").attr("visible", true);
+                            } else {
+                                $(".js-nolisting").attr("visible", false);
                                 var listingdata = "";
                                 $.each(listings, function (ind, listing) {
                                     //listingdata += ("<li class='listing' data-idlisting='" + listing.IdListing + "'  data-mlsid='" + listing.IdMLS + "'><a>" + listing.AddressDisplay + "</a></li>");
-
                                     suggestedListings.append(listingEle(listing));
                                 });
                                 if (listingdata.length > 0) {
-
                                     $(".search-listing").find(".form-group").html("<ul>" + listingdata + "</ul>").end().show();
-                                }
+                                };
                             }
 
                         });
@@ -101,10 +101,13 @@
                                     //var listingdata = ("<li class='listing' data-idlisting='" + listing.IdListing + "'  data-mlsid='" + listing.IdMLS + "'><a>" + listing.AddressDisplay + "</a></li>");
                                     //$(".search-listing").find(".form-group").html("<ul>" + listingdata + "</ul>").end().show();
                                     suggestedListings.append(listingEle(listing));
+                                    $(".js-nolisting").attr("visible", false);
                                 }
                                 else {
-                                    $(".search-listing").find(".form-group").html("<p>No matching listings found.</p>").end().show();
+                                    $(".js-nolisting").attr("visible", true);
                                 }
+                            } else {
+                                $(".js-nolisting").attr("visible", true);
                             }
                         });
                     }
