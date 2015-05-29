@@ -7,7 +7,6 @@ define(["uimanager", "api", "config", "addonmanager", "backbone"], function (UIM
             AddonManager.getAddon(options.view, options, function (addon) {
                 api.setViewCache("addon", addon);
                 me.render(options);
-                console.log(config);
                 api.setViewCache("selectedActivities", [ActivityTypeEnum.CALLED, ActivityTypeEnum.EMAILSENT]);
             });
         },
@@ -26,8 +25,6 @@ define(["uimanager", "api", "config", "addonmanager", "backbone"], function (UIM
 
         renderBrowser: function (options) {
             var view = this;
-            console.log("config");
-            console.log(config);
             var adminMode = (api.getUserType() == "Broker");
             var getUpcomingEvents = $.proxy(this.getUpcomingEvents, this);
             var getCountChart = $.proxy(this.getCountChart, this);

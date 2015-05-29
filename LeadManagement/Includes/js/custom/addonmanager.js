@@ -37,13 +37,12 @@ define(["config"], function (config) {
             var idWebsite = options.UserDetail.IdWebsite;
 
             if (idWebsite) {
-                require(["custom/addons/" + idWebsite], function (custom) {
-                    $.extend(addon, custom[view]);
-                    callback(addon);
-                }, function (err) {
-                    console.log(err);
-                    callback(addon);
-                });
+                    require(["custom/addons/" + idWebsite], function (custom) {
+                        $.extend(addon, custom[view]);
+                        callback(addon);
+                    }, function (err) {
+                        callback(addon);
+                    });
             }
         }
     };
