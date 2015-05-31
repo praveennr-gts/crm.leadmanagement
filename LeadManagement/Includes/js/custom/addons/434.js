@@ -306,7 +306,7 @@ define(["config", "api", "uimanager"], function (config, api, UIManager) {
             { "Reason": "", Competitor: "", Comments: "", LeadStatus: leadstatus },
             function (formData, modalComplete) {
                 var selectedStatus = getKeyByValue(api.getLeadStatus(), formData["LeadStatus"]);
-                var params = $.extend({}, formData, { IdLead: api.getViewCache("idLead") });
+                var params = $.extend({}, formData);
                 switch (selectedStatus) {
                     case "Lost":
                         {
@@ -332,7 +332,7 @@ define(["config", "api", "uimanager"], function (config, api, UIManager) {
                     default:
                         {
 
-                            var leadData = $.extend({}, { IdLead: api.getViewCache("idLead"), Name: lead.Name, Email: lead.Email, Phone: lead.Phone, LeadType: getValueByKey(api.getLeadType(), lead.LeadType) }, formData);
+                            var leadData = $.extend({}, { Name: lead.Name, Email: lead.Email, Phone: lead.Phone, LeadType: getValueByKey(api.getLeadType(), lead.LeadType) }, formData);
                             api.updateLead(api.getViewCache("idLead"), leadData, function(response) {
                                 if (response.Status) {
                                     $("body").trigger("loadLeadData.addon");
