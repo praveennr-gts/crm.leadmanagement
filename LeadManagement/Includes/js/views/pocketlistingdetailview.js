@@ -43,10 +43,10 @@
             if (form.validationEngine("validate")) {
                 var formData = form.serializeObject();
                 params = $.extend({}, formData, { "Photos": api.getViewCache("photos").length ? api.getViewCache("photos").join('^') : "" });
-                console.log(params);
+                
                 if (params["Address"] == "" || params["AddrCity"] == "" || params["AddrCountry"] == "") {
 
-                    $("#AddrDisplay").validationEngine('showPrompt', 'Incomplete property address. Please provide more details to the address field.', 'load');
+                    $("#Address").validationEngine('showPrompt', 'Incomplete property address. Please provide more details to the address field.', 'load');
                     this.showHideAddressDetails("show");
                     return false;
                 }
