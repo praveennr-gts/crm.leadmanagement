@@ -16,7 +16,8 @@
         },
 
         events: {
-            "click .submit": "processListing"
+            "click .submit": "processListing",
+            "click #btn-addressDetail": "handleBtnAddressDetail"
 
         },
 
@@ -42,11 +43,11 @@
             if (form.validationEngine("validate")) {
                 var formData = form.serializeObject();
                 params = $.extend({}, formData, { "Photos": api.getViewCache("photos").length ? api.getViewCache("photos").join('^') : "" });
-
+                console.log(params);
                 if (params["Address"] == "" || params["AddrCity"] == "" || params["AddrCountry"] == "") {
 
                     $("#AddrDisplay").validationEngine('showPrompt', 'Incomplete property address. Please provide more details to the address field.', 'load');
-
+                    this.showHideAddressDetails("show");
                     return false;
                 }
                 params = { listinginfo: JSON.stringify(params) };
@@ -75,7 +76,27 @@
                         }
                     });
                 }
+            } else {
+                this.showHideAddressDetails("show");
             }
+            return false;
+        },
+        handleBtnAddressDetail: function (e) {
+            var isVisible = $('#addressDetail').is(':visible');
+            var action = isVisible ? "hide" : "show";
+            this.showHideAddressDetails(action);
+            return false;
+        },
+        showHideAddressDetails: function (action) {
+
+            var buttontitle = "Show Address Detail";
+            if (action == "show") {
+                buttontitle = "Hide Address Detail";
+                $('#addressDetail').show();
+            } else {
+                $('#addressDetail').hide();
+            }
+            $("#btn-addressDetail").html(buttontitle);
             return false;
         },
         renderBrowser: function (options) {
@@ -83,14 +104,17 @@
             var self = this;
             var $el = this.$el;
             var title = "";
+
             if (action == "Update") {
                 title = "Edit Listing";
             } else {
                 title = "New Listing";
             }
+
             var loadGoogleMap = $.proxy(this.loadGoogleMap, this);
             var showListingPhotos = $.proxy(this.showListingPhotos, this);
             var generateImage = $.proxy(this.generateImage, this);
+            var showHideAddressDetails = $.proxy(this.showHideAddressDetails, this);
             api.getPocketListing({ "idlisting": api.getViewCache("idListing"), type: ListingTypeEnum.POCKET }, function (response) {
                 if (response.Status) {
                     var data = response.Data;
@@ -102,9 +126,11 @@
                     }
                     var templateData = $.extend({}, options, { title: title, ServiceUrl: data.ServiceUrl }, filtercontext);
                     api.setViewCache("ServiceUrl", data.ServiceUrl);
-                    
+
                     $el.html(UIManager.getTemplate({ template: "pocketlistingdetail", data: templateData }));
                     UIManager.formatView(self);
+                    showHideAddressDetails("hide");
+
                     $("#frmListing").deserializeJSON(data.Listing);
                     api.setViewCache("photos", data.Listing && data.Listing.Photos ? data.Listing.Photos.split('^') : []);
                     showListingPhotos();
@@ -114,7 +140,7 @@
 
                     //custom button-group click event for accelerating mobile devices
                     $(self).on('click', '[data-toggle=crm-buttons]', function (e) {
-                        
+
                         var $btn = $(e.target);
                         var $btngroup = $(e.currentTarget);
 
@@ -140,7 +166,7 @@
                         }
                         $(e.currentTarget).parent().remove();
 
-                        
+
                     });
                     var imageDropZone = $(".js-dotted"),
                         selectImage = $(".js-select-image");
@@ -246,7 +272,7 @@
                 sortable.append('<li class="image">' + '<a class="remove js-remove-photo"></a>' + '<img src="' + val.target.result + '"/>' + '</li>');
                 sortable.sortable({ items: ".image" });
             };
-           
+
             reader.readAsDataURL(file);
             return false;
         },
@@ -273,7 +299,7 @@
             require(["goog!maps,3,other_params:sensor=false&libraries=places"], function () {
                 var map, marker;
 
-                
+
 
                 var mapOptions = {
                     center: new google.maps.LatLng(51.5073509, -0.12775829999998223),
@@ -305,7 +331,7 @@
 
 
                 var address = $('#_propertyAddress').val();
-                
+
                 // Get latLng from property address and grab it with callback, as geocode calls asynchonous
                 function getLatLng(callback) {
                     var geocoder = new google.maps.Geocoder();
@@ -335,7 +361,6 @@
                 var autocompleteInput = document.getElementById('_propertyAddress');
                 var autocomplete = new google.maps.places.Autocomplete(autocompleteInput);
 
-                // Autocomplete
                 google.maps.event.addListener(autocomplete, 'place_changed', function () {
 
                     marker.setVisible(false);
@@ -343,6 +368,18 @@
                     if (!place.geometry) {
                         return;
                     }
+                    $("#Address").val("");
+                    $("#AddrNeighborhoodPrimary").val("");
+                    $("#AddrNeighborhood").val("");
+                    $("#AddrCity").val("");
+                    $("#AddrCounty").val("");
+                    $("#AddrState").val("");
+                    $("#AddrStateAbbr").val("");
+                    $("#AddrCountry").val("");
+                    $("#AddrZip").val("");
+                    $("#Latitude").val("");
+                    $("#Longitude").val("");
+                    $('#_propertyCoordinates').val("");
 
                     var addressComponent = {
                         street_number: 'short_name',
@@ -355,6 +392,7 @@
                         country: 'long_name',
                         postal_code: 'short_name'
                     };
+                    //Clear address fields
 
                     // Get each component of the address from the place details
                     var oAddress = {};
@@ -370,7 +408,7 @@
 
                         }
                     }
-                    
+
                     var arrAddress = [];
 
                     if (oAddress["street_number"]) {
@@ -386,30 +424,35 @@
                         $("#AddrNeighborhoodPrimary").val(oAddress['neighborhood']);
                         $("#AddrNeighborhood").val(oAddress['neighborhood']);
                     }
+
                     //which one do we use for city? 
                     if (oAddress["locality"]) {
                         $("#AddrCity").val(oAddress["locality"]);
+                    } else if (oAddress["sublocality_level_1"]) {
+                        $("#AddrCity").val(oAddress["sublocality_level_1"]);
                     }
 
-                    if (oAddress["sublocality_level_1"]) {
-                        $("#AddrCity").val(oAddress["sublocality_level_1"]); //Brooklyn is not locality ?
-                    }
+
 
                     if (oAddress["administrative_area_level_2"]) {
                         $("#AddrCounty").val(oAddress["administrative_area_level_2"]);
                     }
+
                     if (oAddress["state"]) {
                         $("#AddrState").val(oAddress["state"]);
                     }
+
                     if (oAddress["state_abbr"]) {
                         $("#AddrStateAbbr").val(oAddress["state_abbr"]);
                     }
+
                     if (oAddress["country"]) {
                         $("#AddrCountry").val(oAddress["country"]);
                     }
                     if (oAddress["postal_code"]) {
                         $("#AddrZip").val(oAddress["postal_code"]);
                     }
+
                     if ($("#AddrDisplay").val() == "") {
                         $("#AddrDisplay").val($("#_propertyAddress").val());
                     }
@@ -433,17 +476,19 @@
 
 
                     var form = $("#frmListing");
-                    form.validationEngine("validate");
+                    if (!form.validationEngine("validate")) {
+                        showHideAddressDetails("show");
+                    }
                 });
 
                 // After Marker Has Been Dragged To Exact Location
                 google.maps.event.addListener(marker, 'dragend', function () {
                     var newCoordinatesAfterDragging = String(marker.getPosition());
                     newCoordinatesAfterDragging = newCoordinatesAfterDragging.substring(1, newCoordinatesAfterDragging.length - 1);
-                    
+
                     $("#Latitude").val(marker.getPosition().lat());
                     $("#Longitude").val(marker.getPosition().lng());
-                    
+
                     $('#_propertyCoordinates').val(newCoordinatesAfterDragging);
                 });
 
