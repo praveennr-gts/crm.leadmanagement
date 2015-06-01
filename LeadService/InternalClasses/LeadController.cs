@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Data;
 using System.Data.SqlClient;
 using System.Linq;
 using System.Text.RegularExpressions;
@@ -43,18 +44,15 @@ namespace Gabriels.CRM.LeadService
             {
                 strSqlProcedureLog = "usp_CRM_SaveLead " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
            
-                SqlDataReader reader = DbHelperSQL.RunProcedure("usp_CRM_SaveLead", parameters);
-            
-                if(reader.Read())
+                DataSet ds = DbHelperSQL.RunProcedure("usp_CRM_SaveLead", parameters, "Lead");
+                if (ds != null && ds.Tables[0] != null)
                 {
-                    int idLead = Convert.ToInt32(reader["Result"]);
-                    if(idLead > 0)
+                    int idLead = Convert.ToInt32(ds.Tables[0].Rows[0]["Result"]);
+                    if (idLead > 0)
                     {
                         result.IdLead = idLead;
                         result.Success = true;
                         result.Message = "Success";
-
-                        
                     }
                     else
                     {
