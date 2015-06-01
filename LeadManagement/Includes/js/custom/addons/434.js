@@ -333,7 +333,8 @@ define(["config", "api", "uimanager"], function (config, api, UIManager) {
                         {
 
                             var leadData = $.extend({}, { Name: lead.Name, Email: lead.Email, Phone: lead.Phone, LeadType: getValueByKey(api.getLeadType(), lead.LeadType) }, formData);
-                            api.updateLead(api.getViewCache("idLead"), leadData, function(response) {
+                            api.updateLead(api.getViewCache("idLead"), leadData, function (response) {
+                                modalComplete(response);
                                 if (response.Status) {
                                     $("body").trigger("loadLeadData.addon");
                                 }
