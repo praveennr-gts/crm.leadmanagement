@@ -4,13 +4,7 @@ define(["config", "api", "uimanager"], function (config, api, UIManager) {
 
     leaddetailview.init = function () {
 
-        $("body").on('click', "#btn_toCustomer", function (e) {
-            convertToCustomer();
-        });
-        $("body").on('click', "#btn_toLost", function (e) {
-            convertToLost();
-        });
-        $("body").on('click', "#btn_change_status", function (e) {
+       $("body").on('click', "#btn_change_status", function (e) {
             changeStatus();
         });
 
@@ -257,39 +251,7 @@ define(["config", "api", "uimanager"], function (config, api, UIManager) {
     //DASHBOARD
 
     //LEADDETAIL
-    function convertToCustomer() {
-        //we will update the lead status to convert to customer
-        //and redirect to customer detail page
-        var idLead = api.getViewCache("idLead");
-        var modal = UIManager.loadModal('modal-convert-customer', { "title": "Convert To Customer" }, {}, function (formData, modalComplete) {
-            api.convertToCustomer(idLead, formData, function (result) {
-                modalComplete(result);
-                if (result.Status) {
-                    setTimeout(function () { UIManager.navigateTo("customerdetail", { id: idLead }); }, 500);
-                }
-            });
-        });
-        modal.modal("show");
-    }
-    function convertToLost() {
-        var modal = UIManager.loadModal(
-            'modal-convert-lost',
-            { "title": "Convert To Lost", "reasons": ["Missing Feature", "Too Expensive", "Another Vendor", "Other"],
-                competitors: ["Superlative", "Boston Logic", "Union Street", "Tribus", "Delta", "Other"]
-            },
-            { "Reason": "", Competitor: "", Comments: "" }, function (formData, modalComplete) {
-                var params = $.extend({}, formData, { IdLead: api.getViewCache("idLead") });
-                api.convertToLost(params, function (response) {
-                    modalComplete(response);
-                    if (response.Status) {
-                        $("body").trigger("loadLeadData.addon");
-                    }
-
-                });
-            });
-        modal.modal("show");
-
-    }
+    
 
     function changeStatus() {
         var lead = api.getViewCache("leadContext");
@@ -334,6 +296,7 @@ define(["config", "api", "uimanager"], function (config, api, UIManager) {
 
                             var leadData = $.extend({}, { Name: lead.Name, Email: lead.Email, Phone: lead.Phone, LeadType: getValueByKey(api.getLeadType(), lead.LeadType) }, formData);
                             api.updateLead(api.getViewCache("idLead"), leadData, function (response) {
+                                console.log(response);
                                 modalComplete(response);
                                 if (response.Status) {
                                     $("body").trigger("loadLeadData.addon");
@@ -354,6 +317,7 @@ define(["config", "api", "uimanager"], function (config, api, UIManager) {
         }
         modal.find(".more-details").hide();
         modal.modal("show");
+       
 
     }
     //ENDLEADDETAIL
