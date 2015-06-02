@@ -536,25 +536,30 @@ namespace Gabriels.CRM.LeadManagement
            }
            return false;
        }
-       public static bool ConvertToCustomer(int IdLead, string Comments)
+       public static bool UpdateLeadStatus(string AuthToken, int IdLead, int LStatus, string Reason, string Competitor, string Comments)
        {
            SqlParameter[] parameters = new SqlParameter[]
                                         {
                                             new SqlParameter("@IdLead", IdLead),
+                                            new SqlParameter("@IdLeadStatus", LStatus),
+                                            new SqlParameter("@AuthenticationToken", AuthToken),
+                                            new SqlParameter("@Reason", Reason),
+                                            new SqlParameter("@Competitor", Competitor),
                                             new SqlParameter("@Comments", Comments)
                                         };
            try
            {
                int rowsAffected = 0;
-               DbHelperSQL.RunProcedure("usp_GTS_ConvertToCustomer", parameters, out rowsAffected);
+               DbHelperSQL.RunProcedure("usp_GTS_UpdateLeadStatus", parameters, out rowsAffected);
                return (rowsAffected > 0);
            }
            catch (Exception ex)
            {
-               ExceptionLogger.LogException(new CRMException(String.Format("Convert Lead {0}", IdLead), ex));
+               ExceptionLogger.LogException(new CRMException(String.Format("Update GTSLead Status {0}", IdLead), ex));
            }
            return false;
        }
+       
 
        public static bool DeleteLead(int IdLead, int IdContact)
        {
@@ -939,34 +944,7 @@ namespace Gabriels.CRM.LeadManagement
         }
         #endregion
 
-        public static bool ConvertToLost(string Token, int IdLead, string Reason, string Competitor, string Comments)
-        {
-            bool result = false;
-            string lineBreak = "(\\r\\n)+";
-            Regex reg = new Regex(lineBreak);
-            Comments = reg.Replace(Comments, "--");
-
-            List<SqlParameter> parameters = new List<SqlParameter>
-                                        {
-                                            new SqlParameter("@IdLead", IdLead),
-                                            new SqlParameter("@AuthenticationToken", Token),
-                                            new SqlParameter("@Reason", Reason ),
-                                            new SqlParameter("@Comments", Comments),
-                                            new SqlParameter("@Competitor", Competitor)
-                                        };
-            try
-            {                
-                DbHelperSQL.RunProcedure("usp_GTS_ConvertToLostLead", parameters.ToArray(), "LostLead");
-                result = true;
-            }
-            catch (Exception ex)
-            {
-                ExceptionLogger.LogException(new CRMException(String.Format("ConvertToLost Lead {0}[{1}]", IdLead, Token), ex));
-            }
-
-            return result; 
-        }
-
+        
         public static bool XcelerateConnect(int IdLead, string IdListingsList)
         {
             bool result = false;

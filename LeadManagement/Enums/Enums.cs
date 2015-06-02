@@ -143,7 +143,6 @@
         GetActivityType,
         GetActivityCount,
         DeleteDeal,
-        ConvertToCustomer,
         GetAgentActivitySummary,
         GetShowingAgents,
         GetCustomerInfo,
@@ -193,12 +192,12 @@
         GetPredefinedTagValues,
         GetLeadFlag,
         GetWorkflowData,
-        ConvertToLost,
         GetAllActivityType,
         GetTagCount,
         ViewMyListings,
         SendTestEmail,
-        XcelerateConnect
+        XcelerateConnect,
+        UpdateLeadStatus
     }
 
     

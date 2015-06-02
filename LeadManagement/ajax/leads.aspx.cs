@@ -265,11 +265,11 @@ namespace LeadManagement.Includes.ajax
                         break;
                     }
                 #endregion
-                #region Reassign, Update, Delete, ConvertToCustomer
+                #region Reassign, Update, Delete, ConvertToCustomer,UpdateLeadStatus
                 case PageAction.ReassignLead:
                 case PageAction.Update:
                 case PageAction.DeleteLead:
-                case PageAction.ConvertToCustomer:
+                case PageAction.UpdateLeadStatus:
                 case PageAction.XcelerateConnect:
                     {
                         Lead lead = curLoginUser.GetLead(ActionParameters.GetInt("idlead"));
@@ -286,7 +286,6 @@ namespace LeadManagement.Includes.ajax
                         }
                         break;
                     }
-                case PageAction.ConvertToLost:
                 case PageAction.CreateLead:
                 case PageAction.ImportLead:  //TODO - to be removed the functionality is being moved to utility
                 {
@@ -374,7 +373,6 @@ namespace LeadManagement.Includes.ajax
                         break;
                     }
                     #endregion
-               
                 #region LeadRouting
                 case PageAction.GetLeadRoutingList:
                     if (curLoginUser.UserType == UserType.Agent)
@@ -415,7 +413,6 @@ namespace LeadManagement.Includes.ajax
                     returnValue = LeadManagementHelper.Serialize(curLoginUser.ProcessAction(Action, ActionParameters));
                     break;
                 #endregion
-               
 
             }
 
@@ -423,7 +420,6 @@ namespace LeadManagement.Includes.ajax
             // TODO: enable for loader testing and then remove it!
             // Thread.Sleep((int)TimeSpan.FromSeconds(5).TotalMilliseconds);
             returnValue = returnValue.Trim();
-
             Response.Write(returnValue);
         }
 

@@ -85,10 +85,7 @@ define(['config'], function (config) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/leads.aspx", "ConvertPortfolioUserToLead", params, callback);
     };
-    api.convertToLost = function (formData, callback) {
-        var params = $.extend({}, formData);
-        apiRequest("/ajax/leads.aspx", "ConvertToLost", params, callback);
-    };
+    
     api.getWizardContext = function (formData, callback, spinnerTarget, spinnerEle) {
         var params = $.extend({ "mode": 0 }, formData);
         apiRequest("/ajax/leads.aspx", "GetWizardContext", params, callback, false, spinnerTarget, spinnerEle);
@@ -176,9 +173,9 @@ define(['config'], function (config) {
         apiRequest("/ajax/leads.aspx", "Update", params, callback);
     };
 
-    api.convertToCustomer = function (idLead, formData, callback) {
+    api.updateLeadStatus = function (idLead, formData, callback) {
         var params = $.extend({}, { "idlead": idLead }, formData);
-        apiRequest("/ajax/leads.aspx", "ConvertToCustomer", params, callback);
+        apiRequest("/ajax/leads.aspx", "UpdateLeadStatus", params, callback);
     };
     api.reassignLead = function (idLead, formData, callback) {
         var params = $.extend({}, { "idlead": idLead }, formData);

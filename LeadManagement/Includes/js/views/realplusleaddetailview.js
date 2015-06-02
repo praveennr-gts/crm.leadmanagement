@@ -130,12 +130,9 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
             //and redirect to customer detail page
             var idLead = api.getViewCache("idLead");
             var status = getValueByKey(api.getLeadStatus(2), "Active Customer");
-            var name = api.getViewCache("leadContext").Name;
-            var email = api.getViewCache("leadContext").Email;
-            var phone = api.getViewCache("leadContext").Phone;
-
+            
             modal = UIManager.loadModal('modal-convert-customer', { "title": "Convert To Customer" }, {}, function (formData, modalComplete) {
-                api.convertToCustomer(idLead, formData, function (result) {
+                api.updateLeadStatus(idLead, $.extend({},formData, {leadstatus:status}), function (result) {
                     modalComplete(result);
                     if (result.Status) {
                         setTimeout(function () { UIManager.navigateTo("customerdetail", { id: idLead }); }, 500);

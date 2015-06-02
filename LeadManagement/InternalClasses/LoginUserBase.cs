@@ -1441,13 +1441,17 @@ namespace Gabriels.CRM.LeadManagement
                         
                         #endregion
 
-                        #region Case Convert Lead To Customer
-                    case PageAction.ConvertToCustomer:
-                        status = LeadController.ConvertToCustomer(Parameters.GetInt("idlead"),
-                                                                  Parameters.GetString("comments"));
-                        message = (status) ? "" : "Error Converting Lead";
-                        return new ProcessActionResult{Status = status, Message = message};
-                    #endregion
+                        #region UpdateLeadStatus (Converts GTSLead To Customer, Converts GTSLead to Lost)
+                        case PageAction.UpdateLeadStatus:
+
+                        status = LeadController.UpdateLeadStatus(this.Token, Parameters.GetInt("IdLead"),
+                                                              Parameters.GetInt("leadstatus"),
+                                                              Parameters.GetString("Reason"),
+                                                              Parameters.GetString("Competitor"),
+                                                              Parameters.GetString("Comments"));
+                        return new ProcessActionResult { Status = status, Message = (status) ? "" : "Success converting the lead", Data = null };
+
+                        #endregion
 
                         #region Case ReassignLead - agent is not authorized
 
@@ -2191,16 +2195,7 @@ namespace Gabriels.CRM.LeadManagement
                     #endregion
 
 
-                    #region ConvertToLost
-                    case PageAction.ConvertToLost:
-
-                        status = LeadController.ConvertToLost(this.Token, Parameters.GetInt("IdLead"),
-                                                              Parameters.GetString("Reason"),
-                                                              Parameters.GetString("Competitor"),
-                                                              Parameters.GetString("Comments"));
-                        return new ProcessActionResult { Status = status, Message = (status) ? "" : "Success converting the lead", Data=null };
-
-                    #endregion
+                   
 
                         #region AddEventTemplateAssociation
                         case PageAction.AddEventTemplateAssociation:

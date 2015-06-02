@@ -340,13 +340,10 @@
             var phone = api.getViewCache("leadContext").Phone;
 
             modal = UIManager.loadModal('modal-convert-customer', { "title": "Convert To Customer" }, {}, function (formData, modalComplete) {
-                api.updateLead(idLead,
+                api.updateLeadStatus(idLead,
                     $.extend({
                         "LeadStatus": status,
-                        "LeadType": "10",
-                        "Name": name,
-                        "Email": email,
-                        "Phone": phone
+                        "LeadType": "10"
                     }, formData),
                     function (result) {
                         modalComplete(result);
