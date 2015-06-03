@@ -1612,8 +1612,9 @@ namespace Gabriels.CRM.LeadManagement
                                                                  Parameters.GetString("Email"),
                                                                  Parameters.GetString("Phone"),
                                                                  Parameters.GetString("ExtraInfo"),
+                                                                 Parameters.GetIntOrNull("IdEmailPreference"),
                                                                  Parameters.GetString("Tag"),
-                                                                Parameters.GetString("Active"));
+                                                                 Parameters.GetString("Active"));
                         
                         bool includeLeadData = Parameters.GetInt("IdLead") > 0;
                         if(includeLeadData & status)

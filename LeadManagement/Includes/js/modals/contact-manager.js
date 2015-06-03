@@ -51,11 +51,12 @@
     }
     };*/
 
-    contactManager.showEditLeadEditor = function (idLead, adminMode, enableGTS,   callback) {
+    contactManager.showEditLeadEditor = function (idLead, adminMode, enableGTS, callback) {
         loadExtraInfoTemplates();
         api.getLeadDetail(idLead, function (response) {
             if (response.Status) {
                 var lead = response.Data.lead;
+                console.log(lead);
                 var extraInfo = [];
                 try {
                     if (lead.ExtraInfo)
@@ -69,7 +70,7 @@
                     if (typeof (formData["LeadFlag"]) == "object") {
                         formData["LeadFlag"] = formData["LeadFlag"].join(",");
                     }
-                    formData = $.extend({"LeadFlag": ""}, formData, { "idcontact": lead.IdContact, "idlead": idLead, "LeadMode": true, "extraInfo": JSON.stringify(info) });
+                    formData = $.extend({ "LeadFlag": "" }, formData, { "idcontact": lead.IdContact, "idlead": idLead, "LeadMode": true, "extraInfo": JSON.stringify(info) });
                     api.updateContact(formData, function (result) {
                         if (result.Status) {
                             if (callback) callback(formData, result);
@@ -89,11 +90,11 @@
                     "LeadMode": true,
                     "LeadType": lead.LeadType,
                     "LeadStatus": lead.LeadStatus,
-                    "LeadStatusName":lead.LeadStatusName,
+                    "LeadStatusName": lead.LeadStatusName,
                     "Flag": lead.Flag,
                     "showAgents": null,
                     "showLeadFlag": { "leadflag": api.getLeadFlag(), "adminMode": adminMode },
-                    "enableGTS":enableGTS
+                    "enableGTS": enableGTS
                 });
                 modalLoad(modalOptions, modalCallback, extraInfo);
             }
@@ -172,24 +173,36 @@
             "showAgents": null,
             "PredefinedTagValues": api.getPredefinedTagValues(),
             "showLeadFlag": null,
-            "enableGTS":false,
+            "enableGTS": false,
             "Flag": ""
         }, modalOptions);
 
         api.getContactGroups({}, function (data) {
+
             var modal = UIManager.loadModal('modal-contact',
                 { "contactgroup": data,
                     "ChildContact": modalOptions.ChildContact,
-                    "leadstatus":  api.getLeadStatus(),
-                    "enableGTS":modalOptions.enableGTS,
+                    "leadstatus": api.getLeadStatus(),
+                    "enableGTS": modalOptions.enableGTS,
                     "LeadStatusName": modalOptions.LeadStatusName,
                     "leadtype": api.getLeadType(),
                     "LeadMode": modalOptions.LeadMode,
                     "showAgents": modalOptions.showAgents,
-                    "showLeadFlag": modalOptions.showLeadFlag
+                    "showLeadFlag": modalOptions.showLeadFlag,
+                    "showUnsubscribe": (modalOptions.IdEmailPreference != -1)
                 }, modalOptions, modalCallback, true);
-            
+
+            modal.find(".unsubscribed").show();
+            $("#unsubscribe").iCheck("uncheck");
+
             if (!modal.loaded) {
+                modal.on("ifChanged", "#Unsubscribe", function () {
+                    if ($(this).prop("checked")) {
+                        $("[name='IdEmailPreference']").val("-1");
+                    } else {
+                        $("[name='IdEmailPreference']").val("1");
+                    }
+                });
                 modal.on("click.addMode", ".btn-add", function () {
                     var form = $(this).closest(".form-group");
                     var template = "#tpl_" + $(this).data("field");
@@ -219,7 +232,8 @@
                     $(this).closest(".extra").remove();
                 });
             }
-            //lead flags initialization
+            //lead unsubscribe initialization
+
             if (modalOptions.showLeadFlag) {
                 modal.find(".leadflag").iCheck("uncheck");
                 var adminMode = modalOptions.showLeadFlag["adminMode"];
@@ -245,10 +259,11 @@
 
             modalInit(modal, extraInfo);
 
-            if (modalOptions.IdEmailPreference == -1) modal.find(".unsubscribed").show();
-            else modal.find(".unsubscribed").hide();
+            //if (modalOptions.IdEmailPreference == -1) modal.find(".unsubscribed").show();
+            //else modal.find(".unsubscribed").hide();
 
             modal.modal("show");
+
         });
 
     }

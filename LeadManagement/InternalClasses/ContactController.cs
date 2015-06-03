@@ -263,8 +263,15 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region Update Contact
-        public static bool UpdateContact(int IdContact, int IdContactGroup, string Name, string Email, string Phone, string ExtraInfo,
-            string Tag=null, string Active = null)
+        public static bool UpdateContact(int IdContact, 
+                                            int IdContactGroup, 
+                                            string Name, 
+                                            string Email, 
+                                            string Phone, 
+                                            string ExtraInfo,
+                                            int? IdEmailPreference = null,
+                                            string Tag=null, 
+                                            string Active = null)
         {
             if(!String.IsNullOrEmpty(Tag) )
             {
@@ -280,6 +287,7 @@ namespace Gabriels.CRM.LeadManagement
                                                 new SqlParameter("@Phone", Phone),
                                                 new SqlParameter("@ExtraInfo", ExtraInfo),
                                                 new SqlParameter("@Tag", Tag),
+                                                new SqlParameter("@IdEmailPreference",IdEmailPreference),
                                                 new SqlParameter("@ACTIVE", String.IsNullOrEmpty(Active) ? null : Convert.ToBoolean(Active) ? "Y" : "N")
                                             };
             try

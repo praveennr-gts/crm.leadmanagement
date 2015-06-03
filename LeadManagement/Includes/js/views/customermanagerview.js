@@ -356,6 +356,7 @@
                 $("#myLeads table").DataTable().row(nRow).data(aData).draw();
             };
             var adminMode = (api.getUserType() == "Broker");
+            
             contactManager.showEditLeadEditor(lead["IdLead"], adminMode, true, callback);
         },
        

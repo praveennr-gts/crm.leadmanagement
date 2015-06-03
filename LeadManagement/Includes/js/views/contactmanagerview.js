@@ -620,7 +620,7 @@
                 $("#myContacts table").DataTable().row(nRow).data(aData).draw();
             };
 
-            contactManager.showEditLeadEditor($(e.currentTarget).data("id"), callback);
+            contactManager.showEditContactEditor($(e.currentTarget).data("id"), callback);
 
         },
 

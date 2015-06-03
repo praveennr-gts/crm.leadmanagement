@@ -1,4 +1,4 @@
-﻿define(["mustache", "uimanager", "api", "backbone"], function (Mustache, UIManager, api) {
+﻿define(["mustache", "uimanager","modals/contact-manager", "api", "backbone"], function (Mustache, UIManager, contactManager,api) {
     return Backbone.View.extend({
         el: "#mainContentView",
 
@@ -19,7 +19,7 @@
         },
 
         events: {
-            "click #toolBar #btn_edit": "processContact",
+            "click #toolBar #btn_edit": "editContact",
             "click #btn_delete": "deleteContact",
             "click #btn_convertToLead": "convertToLead",
             "click #btn_leadDetails": "navigateToLead"
@@ -211,115 +211,10 @@
                 }
             });
         },
-        processContact: function () {
-            var id = api.getViewCache("idContact");
-            var extraInfo = [];
-            var loadContactData = $.proxy(this.loadContactData, this);
-            var getContactInfo = $.proxy(this.getContactInfo, this);
+        editContact: function (e) {
+            var callback = $.proxy(this.loadContactData, this);
+            contactManager.showEditContactEditor(api.getViewCache("idContact"), callback);
 
-            try {
-                if (api.getViewCache("contactContext").ExtraInfo)
-                    extraInfo = JSON.parse(api.getViewCache("contactContext").ExtraInfo);
-            } catch (err) {
-                // potential ExtraInfo serialization bug
-                // ignore all Extrainfo.
-            }
-
-            var modal = UIManager.getModal(
-                'modal-contact',
-                { "Name": api.getViewCache("contactContext").Name, "Tag": api.getViewCache("contactContext").Tag, "Email": api.getViewCache("contactContext").Email, "Phone": api.getViewCache("contactContext").Phone, "IdContactGroup": api.getViewCache("contactContext").IdContactGroup },
-                function (formData, modalComplete) {
-                    var contact = $("#contactDetails");
-                    var info = getContactInfo(contact);
-                    formData = $.extend(formData, { "idcontact": id, "extraInfo": JSON.stringify(info) });
-
-                    api.updateContact(formData, function (result) {
-                        if (result.Status) {
-                            //reload the table 
-                            loadContactData();
-                        }
-                        modalComplete(result);
-                    });
-
-                });
-
-            this.configContactModal(modal, extraInfo);
-
-            if (api.getViewCache("contactContext").IdEmailPreference == -1) modal.find(".unsubscribed").show();
-            else modal.find(".unsubscribed").hide();
-
-            modal.modal("show");
-        },
-
-        getContactInfo: function (newContact) {
-            var info = [];
-
-            newContact.find(".phone").each(function () {
-                var control = $.extend($(this).serializeObjectById(), { "control": "phone" });
-                if (control.phonenumber)
-                    info.push(control);
-            });
-
-            newContact.find(".email").each(function () {
-                var control = $.extend($(this).serializeObjectById(), { "control": "email" });
-                if (control.email)
-                    info.push(control);
-            });
-
-            newContact.find(".address").each(function () {
-                var address = $.extend($(this).serializeObjectById(), { "control": "address" });
-                //Save address only if there is at least one address field set
-                if (address.address1 || address.address2 || address.city || address.state || address.zip) {
-                    info.push(address);
-                }
-            });
-
-            newContact.find(".other").each(function () {
-                var other = $.extend($(this).serializeObjectById(), { "control": "other" });
-                //do not save any of the empty controls
-                if (other.othervalue !== '') {
-                    other.othername = other.othername || "Other";
-                    info.push(other);
-                }
-            });
-
-            return info;
-        },
-
-        configContactModal: function (modal, extraInfo) {
-            // Reset Logic
-            modal.find(".btn-green").removeClass("btn-green").addClass("btn-red").find("i").removeClass("icon-ok").addClass("icon-pencil");
-            modal.find(".deleting").removeClass("deleting").end().find(".btn-delete").hide();
-            modal.find(".extra").remove();
-
-            // Apply Values
-            try {
-                $.each(extraInfo, function (ind, ele) {
-                    ele.ptSelected = function () {
-                        return function (val, render) {
-                            return (ele.phonetype == val) ? "selected" : "";
-                        };
-                    };
-                    var template = $("#tpl_" + ele.control).text();
-                    var html = Mustache.render(template, ele);
-
-                    modal.find(".btn-add[data-field='" + ele.control + "']").closest(".form-group").append(html).find(".uniform").uniform().end().find(".btn-delete").show();
-
-                });
-            } catch (err) {
-                console.log(err);
-            }
-
-            // PlaceHolder Logic
-            if (modal.find(".address").length === 0) {
-                modal.find(".btn-add[data-field='address']").trigger("click");
-                modal.find(".btn-add[data-field='address']").closest(".form-group").find(".btn-delete").hide().end().find(".icon-remove-sign").hide().end().find(".edit").css("width", "100%");
-            }
-
-            if (modal.find(".other").length === 0) {
-                modal.find(".btn-add[data-field='other']").trigger("click");
-                modal.find(".btn-add[data-field='other']").closest(".form-group").find(".btn-delete").hide().end().find(".icon-remove-sign").hide().end().find(".edit").css("width", "100%");
-            }
         }
 
     });

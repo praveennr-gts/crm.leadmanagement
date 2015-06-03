@@ -34,14 +34,14 @@
                                     <input type="text" name="Phone" placeholder="Phone number"  />
                                 </div>
                             </div>
-							{{#LeadMode}}
+                            {{#LeadMode}}
                             <div class="form-group">
                                 {{#enableGTS}}
                                 {{#LeadStatusName}}<label>Lead Status: </label><p><span class="label label-default" style="padding-left: 10px; padding-right:10px">{{LeadStatusName}}</span></p>{{/LeadStatusName}}
                                 <input type="hidden" name="LeadStatus" />
                                 {{/enableGTS}}
-								{{^enableGTS}}
-                                 <label id="requiredStatus">Lead Status:</label>
+                                {{^enableGTS}}
+                                <label id="requiredStatus">Lead Status:</label>
                                 <div class="btn-group clearfix" data-toggle="crm-buttons">
                                     {{#leadstatus}}
                                     <div class="btn btn-default" style="width:25%">
@@ -51,7 +51,7 @@
                                 </div>
                                 {{/enableGTS}}
                             </div>
-							<div class="form-group">
+                            <div class="form-group">
                                 <label>Lead Type:</label>
                                 <select class="uniform" name="LeadType">
                                     {{#leadtype}}
@@ -60,7 +60,7 @@
                                 </select>
                             </div> 
                             {{/LeadMode}}
-							{{#showAgents}}
+                            {{#showAgents}}
                             <div class="form-group">
                                 <label>Agent:</label>
                                 <select class="uniform" name="idagent">
@@ -72,19 +72,19 @@
                                 </select>
                             </div>
                             {{/showAgents}}
-							{{#showLeadFlag}}
-								<div class="form-group">
-									{{#adminMode}}
-										{{#leadflag}}
-											<div><input type="checkbox" name="LeadFlag" value="{{Value}}" class="icheck leadflag"  /><label class="text-info">{{Value}}</label></div>
-										{{/leadflag}}
-									{{/adminMode}}
-									{{^adminMode}}
-											<div id="LeadFlag"></div>
-									{{/adminMode}}
-								</div>
-							{{/showLeadFlag}}
-							</div>
+                            {{#showLeadFlag}}
+                            <div class="form-group">
+                                {{#adminMode}}
+                                {{#leadflag}}
+                                <div><input type="checkbox" name="LeadFlag" value="{{Value}}" class="icheck leadflag"  /><label class="text-info">{{Value}}</label></div>
+                                {{/leadflag}}
+                                {{/adminMode}}
+                                {{^adminMode}}
+                                <div id="LeadFlag"></div>
+                                {{/adminMode}}
+                            </div>
+                            {{/showLeadFlag}}
+                        </div>
                         <div class="col-lg-6">
                             <div class="form-group">
                                 <label>Contact Group:</label>
@@ -100,14 +100,14 @@
                                 <input type="text" placeholder="Tags" name="Tag" class="tagsInput" />
                             </div>
                             
-							<div class="form-group">
+                            <div class="form-group">
                                 <div class="addfield clearfix">
                                     <label>Address:</label>
                                     <button class="btn btn-xs btn-blue btn-add" data-field="address"><i class="icon-plus"></i></button>
                                     <button class="btn btn-xs btn-red btn-delete"><i class="icon-pencil"></i></button>
                                 </div>
                             </div>
-							<div class="form-group">
+                            <div class="form-group">
                                 <div class="addfield clearfix">
                                     <label>Other (e.g. Spouse, Pets, etc):</label>
                                     <button class="btn btn-xs btn-blue btn-add" data-field="other"><i class="icon-plus"></i></button>
@@ -116,9 +116,13 @@
                             </div>    
                         </div> 
                     </div>
+					
+				
                     <div class="row">
                         <div class="col-lg-12 unsubscribed">
-                            <i class="icon-warning-sign"></i> The contact has unsubscribed from the email marketing service.
+                            <input type="hidden" name="IdEmailPreference"/>
+                            {{#showUnsubscribe}}<div><input type="checkbox" id="Unsubscribe" class="icheck"  /><label class="text-info">Unsubscribe</label></div>{{/showUnsubscribe}}
+                            {{^showUnsubscribe}}<i class="icon-warning-sign"></i> The contact has unsubscribed from the email marketing service.{{/showUnsubscribe}}
                         </div>
                     </div>         
                 </form>
