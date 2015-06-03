@@ -85,10 +85,13 @@ namespace Gabriels.CRM.LeadManagement
         /// </summary>
         /// <param name="IdCampaign"></param>
         /// <param name="RegionId"></param>
-        /// <param name="Keyword"></param>
+        /// <param name="SearchAddress"></param>
+        /// <param name="SearchKeyword"></param>
         /// <param name="PropertyType"></param>
         /// <param name="LifeStyles"></param>
         /// <param name="Channel"></param>
+        /// <param name="OpenHouse"></param>
+        /// <param name="DataSourceType"></param>
         /// <param name="Beds"></param>
         /// <param name="Baths"></param>
         /// <param name="PriceMin"></param>
@@ -96,8 +99,9 @@ namespace Gabriels.CRM.LeadManagement
         /// <param name="SerializedFilters"></param>
         /// <returns></returns>
         public static bool UpdateFilters(int IdCampaign,
-            string RegionId, 
-            string Keyword, 
+            string RegionId,
+            string SearchAddress, 
+            string SearchKeyword, 
             string PropertyType,
             string LifeStyles,
             string Channel,
@@ -113,8 +117,9 @@ namespace Gabriels.CRM.LeadManagement
 
             return UpdateCampaign(IdCampaign, 
                                   Type:CampaignType.ListingSearch,
-                                  SearchRegionId: RegionId, 
-                                  SearchKeyword: Keyword,
+                                  SearchRegionId: RegionId,
+                                   SearchAddress: SearchAddress,
+                                  SearchKeyword: SearchKeyword,
                                   SearchPropertyTypes: PropertyType, 
                                   SearchLifeStyles:LifeStyles ,
                                   SearchChannel: Channel,
@@ -485,7 +490,8 @@ namespace Gabriels.CRM.LeadManagement
         /// <param name="PriceMin"></param>
         /// <param name="Beds"></param>
         /// <param name="Baths"></param>
-        /// <param name="Keyword"></param>
+        /// <param name="SearchKeyword"></param>
+        /// <param name="SearchAddress"></param>
         /// <param name="SerializedFilters"></param>
         /// <returns></returns>
         public static bool AddLeadCompaign(int IdLead, 
@@ -502,7 +508,8 @@ namespace Gabriels.CRM.LeadManagement
                                             string PriceMin, 
                                             string Beds, 
                                             string Baths, 
-                                            string Keyword, 
+                                            string SearchAddress,
+                                            string SearchKeyword,
                                             string SerializedFilters)
         {
             Int32 priceMax = 999000000;
@@ -518,7 +525,8 @@ namespace Gabriels.CRM.LeadManagement
                                                 new SqlParameter("@IdLead", IdLead),
                                                 new SqlParameter("@Frequency ", Mode ),
                                                 new SqlParameter("@SearchRegionId", IdRegion),
-                                                new SqlParameter("@SearchKeyword", Keyword),
+                                                new SqlParameter("@SearchKeyword", SearchKeyword),
+                                                new SqlParameter("@SearchAddress", SearchAddress),
                                                 new SqlParameter("@SearchPropertyType", PropertyTypes),
                                                 new SqlParameter("@SearchLifeStyle", LifeStyles),
                                                 new SqlParameter("@SearchChannel", Channel ),
@@ -574,6 +582,7 @@ namespace Gabriels.CRM.LeadManagement
                             int? IdLead = null,
                             int? Frequency = null,
                             string SearchRegionId = null,
+                            string SearchAddress = null,
                             string SearchKeyword = null,
                             string SearchPropertyTypes = null,
                             string SearchLifeStyles = null,
@@ -599,6 +608,7 @@ namespace Gabriels.CRM.LeadManagement
                                                 new SqlParameter("@Frequency ", Frequency ),
                                                 new SqlParameter("@SearchRegionId", SearchRegionId),
                                                 new SqlParameter("@SearchKeyword", SearchKeyword),
+                                                new SqlParameter("@SearchAddress", SearchAddress),
                                                 new SqlParameter("@SearchPropertyType", SearchPropertyTypes),
                                                 new SqlParameter("@SearchLifeStyle", SearchLifeStyles),
                                                 new SqlParameter("@SearchChannel", SearchChannel ),

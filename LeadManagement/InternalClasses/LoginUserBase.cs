@@ -1080,6 +1080,12 @@ namespace Gabriels.CRM.LeadManagement
                         string searchIdregion = "";
                         string openHouse = "";
                         string datasource = "";
+
+                        string searchIdRegionCounty = "";
+                        string searchInterface = "";
+                        string searchKeyword = "";
+                        string searchAddress = "";
+
                         string searchPriceMax = String.IsNullOrEmpty(Parameters.GetString("pricemax"))
                                                     ? "999000000"
                                                     : Parameters.GetString("pricemax");
@@ -1092,9 +1098,21 @@ namespace Gabriels.CRM.LeadManagement
                         string searchBaths = String.IsNullOrEmpty(Parameters.GetString("baths"))
                                                  ? ""
                                                  : Parameters.GetString("baths");
-                        string searchKeyword = String.IsNullOrEmpty(Parameters.GetString("keyword"))
-                                                   ? ""
-                                                   : Parameters.GetString("keyword");
+                        
+                        if(!String.IsNullOrEmpty(Parameters.GetString("keyword")))
+                        {
+                            searchInterface = String.IsNullOrEmpty(Parameters.GetString("si"))
+                                                  ? "address"
+                                                  : Parameters.GetString("si");
+                            if(searchInterface=="address")
+                            {
+                                searchAddress = Parameters.GetString("keyword");
+                            }else
+                            {
+                                searchKeyword = Parameters.GetString("keyword");
+                            }
+                        }
+                                                   
                         string searchFilters = String.IsNullOrEmpty(Parameters.GetString("filters"))
                                                    ? "{}"
                                                    : Parameters.GetString("filters");
@@ -1165,8 +1183,26 @@ namespace Gabriels.CRM.LeadManagement
                             }
                             
                         }
+                        if (!String.IsNullOrEmpty(Parameters.GetString("tcounty")))
+                        {
+                            string county = Parameters.GetString("tcounty");
+                            if (county.Contains(","))
+                            {
+                                string[] counties = Parameters.GetString("tcounty").Split(',');
+                                string[] c = counties.Select(L => L.Split(':')[1]).ToArray();
+                                searchIdRegionCounty = String.Join(",", c);
+                            }
+                            else
+                            {
+                                searchIdRegionCounty = county.Split(':')[1];
+                            }
+                        }
 
-                        status = CampaignController.UpdateFilters(Parameters.GetInt("idcampaign"), searchIdregion,
+                        List<string> searchregions = new List<string> {searchIdregion, searchIdRegionCounty};
+                        searchIdregion = String.Join(",", searchregions.Where(S => !string.IsNullOrWhiteSpace(S)).Distinct().ToArray());
+                        
+
+                        status = CampaignController.UpdateFilters(Parameters.GetInt("idcampaign"), searchIdregion, searchAddress,
                                                                   searchKeyword, searchPropertyTypes, searchLifeStyles,
                                                                   searchChannel, openHouse, datasource,
                                                                   Convert.ToInt32(searchBeds),
@@ -1197,7 +1233,9 @@ namespace Gabriels.CRM.LeadManagement
                         string channel = "";
                         string idregion = "";
                         string idregioncounty = "";
-                        string searchInterface = "";
+                        string sInterface = "";
+                        string sKeyword = "";
+                        string sAddress = "";
                         string priceMax = String.IsNullOrEmpty(Parameters.GetString("pricemax"))
                                               ? ""
                                               : Parameters.GetString("pricemax");
@@ -1215,9 +1253,16 @@ namespace Gabriels.CRM.LeadManagement
                                              : Parameters.GetString("keyword");
                         if(!String.IsNullOrEmpty(keyword))
                         {
-                            searchInterface = String.IsNullOrEmpty(Parameters.GetString("si"))
+                            sInterface = String.IsNullOrEmpty(Parameters.GetString("si"))
                                                   ? "address"
                                                   : Parameters.GetString("si");
+                            if(sInterface=="address")
+                            {
+                                sAddress = keyword;
+                            }else
+                            {
+                                sKeyword = keyword;
+                            }
                         }
                         string serializedFilters = String.IsNullOrEmpty(Parameters.GetString("filters"))
                                                        ? "{}"
@@ -1274,6 +1319,7 @@ namespace Gabriels.CRM.LeadManagement
                                     Kvp => Kvp.Value.Split('|')[0] == Parameters.GetString("channel"));
                             channel = (kvChannel.Equals(default(KeyValuePair<string, string>))) ? "" : kvChannel.Key;
                         }
+                        
                         if (!String.IsNullOrEmpty(Parameters.GetString("location")))
                         {
                             //idregion = Parameters.GetString("location").Split(':')[1];
@@ -1292,8 +1338,6 @@ namespace Gabriels.CRM.LeadManagement
                         }
                         if (!String.IsNullOrEmpty(Parameters.GetString("tcounty")))
                         {
-                            //idregioncounty = Parameters.GetString("tcounty").Split(':')[1];
-
                             string county = Parameters.GetString("tcounty");
                             if (county.Contains(","))
                             {
@@ -1307,14 +1351,15 @@ namespace Gabriels.CRM.LeadManagement
                             }
                         }
 
-                        //TODO: once Gordon ready pass searchInterface and county...
-                        //TODO: once Gordon ready pass idregioncount - as part of idregion or new field...
-
+                        List<string> regions = new List<string> {idregion, idregioncounty};
+                        idregion = String.Join(",", regions.Where(S => !string.IsNullOrWhiteSpace(S)).Distinct().ToArray());
+                        
                         status = CampaignController.AddLeadCompaign(Parameters.GetInt("idlead"), IdUser,
                                                                     Parameters.GetString("name"),
                                                                     Parameters.GetInt("mode"), propertyTypes, lifeStyles,
                                                                     channel, oHouse, datasourcetype,
-                                                                    idregion, priceMax, priceMin, beds, baths, keyword,
+                                                                    idregion, priceMax, priceMin, beds, baths, sAddress,
+                                                                    sKeyword,
                                                                     serializedFilters);
 
                         return new ProcessActionResult
