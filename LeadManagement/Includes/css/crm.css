@@ -1716,6 +1716,10 @@
   height: 91px;
   overflow-y: auto;
 }
+.modal[data-type="contact"] .unsubscribed {
+    float: left;
+    margin-top: 5px;
+}
 
 /* line 934, ../sass/crm.scss */
 #tableTagFilter {

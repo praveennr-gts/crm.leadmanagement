@@ -8,6 +8,7 @@
 
             <div class="modal-body">
                 <form id="contactDetails" class="fill-up">
+                    <input type="hidden" name="IdEmailPreference"/>
                     <div class="row">
                         <div class="col-lg-6">
                             <div class="form-group">
@@ -118,17 +119,15 @@
                     </div>
 					
 				
-                    <div class="row">
-                        <div class="col-lg-12 unsubscribed">
-                            <input type="hidden" name="IdEmailPreference"/>
-                            {{#showUnsubscribe}}<div><input type="checkbox" id="Unsubscribe" class="icheck"  /><label class="text-info">Unsubscribe</label></div>{{/showUnsubscribe}}
-                            {{^showUnsubscribe}}<i class="icon-warning-sign"></i> The contact has unsubscribed from the email marketing service.{{/showUnsubscribe}}
-                        </div>
-                    </div>         
+                         
                 </form>
             </div>
           
             <div class="modal-footer">
+                 <div class="unsubscribed" >
+                        {{#showUnsubscribe}}<div><input type="checkbox" id="Unsubscribe" class="icheck"  /><label class="text-info">Unsubscribe</label></div>{{/showUnsubscribe}}
+                        {{^showUnsubscribe}}<i class="icon-warning-sign"></i> Unsubscribed from the email marketing service.{{/showUnsubscribe}}
+                 </div>
                 {{#ChildContact}}<button type="button" class="btn btn-red btn-submit" data-submittype="delete" style="float:left;" >Delete</button>{{/ChildContact}}
                 <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
                 <button type="button" class="btn btn-blue btn-submit">Save changes</button>

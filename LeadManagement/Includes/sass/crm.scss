@@ -929,6 +929,11 @@ $backgroundcolor: #002c61;
     .icon-remove-sign { display: none; float: left; display: none; color: #B95D5D; margin-top: 3px; font-size: 18px; cursor: pointer; }
     .edit { width: 100%; float: right; }
     .tagsinput { width: 100% !important; height: 91px; overflow-y: auto; }
+	
+}
+
+.modal[data-type="contact"] {
+.unsubscribed {float:left; margin-top: 5px;
 }
 
 #tableTagFilter {
