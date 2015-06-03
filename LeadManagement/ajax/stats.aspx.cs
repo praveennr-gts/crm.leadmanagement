@@ -83,7 +83,7 @@ namespace LeadManagement.Includes.ajax
                 case PageAction.GetLeadStatusCount:
                     {
                         //TODO: should we modify here as well to load the data by team - that requires changes from Brians side
-                        List<KeyValuePair<string, int>> leadStatusCount = curLoginUser.GetLeadStatusCount(curLoginUser.IdUser);
+                        List<KeyValuePair<string, int>> leadStatusCount = curLoginUser.GetLeadStatusCount(ActionParameters.GetString("IdAgent"));
                         var result = leadStatusCount.Select(Kvp => new
                                                                                 {
                                                                                     name = Kvp.Key, count = Kvp.Value
