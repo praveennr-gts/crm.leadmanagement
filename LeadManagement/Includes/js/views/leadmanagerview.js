@@ -37,9 +37,14 @@ define(["mustache", "uimanager", "api", "modals/contact-manager", "mobile", "con
         renderBrowser: function (options) {
             var showLeadRouting = !config.enableGTS && api.getUserType() == "Broker";
             var showAllPortfolioUsers = !config.enableGTS && api.getUserType() == "Broker";
-            api.getUserDetail(function(user) {
-                console.log(user);
-            });
+            if (config.allowAgentAccessBrokerContacts) {
+                api.getUserDetail(function (user) {
+                    api.setViewCache("agentIdUser", user.IdUser);
+                });
+            }else {
+                api.setViewCache("agentIdUser", "unassigned");
+            }
+
             var showUploadContact = !config.enableContactManager;
             var data = $.extend({}, options, { showAllPortfolioUsers: showAllPortfolioUsers, showUploadContact: showUploadContact, showLeadRouting: showLeadRouting, showDownload: !config.allowAgentAccessBrokerContacts || api.getUserType() == "Broker" });
             this.$el.html(UIManager.getTemplate({ template: "leadmanager", data: data }));
@@ -49,7 +54,7 @@ define(["mustache", "uimanager", "api", "modals/contact-manager", "mobile", "con
                 // special handling                
                 if (status.split("_")[0] == "Unassigned") {
                     var arr = status.split("_");
-                    $("#agents").find("input").select2("val", "unassigned");
+                    $("#agents").find("input").select2("val",  api.getViewCache("agentIdUser"));
                     $("#agents").find("input[type=hidden]").trigger("change");
 
                     if (arr.length > 1) {
@@ -261,7 +266,8 @@ define(["mustache", "uimanager", "api", "modals/contact-manager", "mobile", "con
                     });
                     history.pushState('', document.title, window.location.pathname);
                 }
-                if ($("#agents").find("input").select2("val") !== 0) $("#agents").find("input").select2("val", 0);
+                if ($("#agents").find("input").select2("val") !== 0)  $("#agents").find("input").select2("val", api.getViewCache("agentIdUser"));
+                
                 if ($("#contactTags").find("input").select2("val") !== 0) $("#contactTags").find("input").select2("val", 0);
                 if ($("#leadType").find("select").val() !== "") {
                     $("#leadType").find("select").val("");
@@ -935,6 +941,10 @@ define(["mustache", "uimanager", "api", "modals/contact-manager", "mobile", "con
                     data.push({ id: agents[i].Key, text: agents[i].Value });
                 }
                 $("#myLeads .table-header").find("#agents > input").select2({ data: data, placeholder: "Select Agent" });
+
+                //api.getViewCache("agentIdUser") is either unassigned or logged agent iduser (for allowAgentAccessBrokerContacts)
+                $("#agents").find("input").select2("val", api.getViewCache("agentIdUser"));
+                $("#agents").find("input[type=hidden]").trigger("change");
 
             };
             if (usertype == "Agent" && config.allowAgentAccessBrokerContacts) {
