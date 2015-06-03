@@ -6,7 +6,7 @@
                 <h6 id="modal-formLabel">{{title}}</h6>
             </div>
             <div class="modal-body">
-                <form id="userDetails" class="fill-up">
+                <form id="editGroups" class="fill-up">
                     <div class="row">
                         <div class="col-lg-12">
                             <div class="form-group">

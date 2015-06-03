@@ -639,7 +639,7 @@
             api.getContactGroups({ forcerefresh: forcerefresh }, function (data) {
                 if ($("#contactGroups")) $("#contactGroups").find(".btn-group").empty();
                 if ($("#moveGroup")) $("#moveGroup").find(".btn-group").empty();
-                if ($("#userDetails")) $("#userDetails").find(".groups").empty();
+                if ($("#editGroups")) $("#editGroups").find(".groups").empty();
 
                 var r = '<div class="btn-group"><button class="btn btn-default dropdown-toggle" data-toggle="dropdown"><span class="title">All</span><i class="icon-group"></i>  <span class="caret"></span></button><ul class="dropdown-menu">';
                 $.each(data, function (ind, ele) {
@@ -670,7 +670,7 @@
 
                 if ($("#contactGroups")) $("#contactGroups").append(r).find(".title").hide(); //group dropdown
                 if ($("#moveGroup")) $("#moveGroup").append(s); //move group drop down
-                if ($("#userDetails")) $("#userDetails").find(".groups").append(t); //modal
+                if ($("#editGroups")) $("#editGroups").find(".groups").append(t); //modal
             });
         },
 
@@ -692,16 +692,16 @@
             if (!modal.loaded) {
 
                 modal.on("click.addGroup", "#addNewGroup", function () {
-                    var group = $("#userDetails .name");
+                    var group = $("#editGroups .name");
                     if (group.val() !== '') {
-                        var formData = $("#userDetails").serializeObject();
+                        var formData = $("#editGroups").serializeObject();
                         api.addContactGroup(formData, function () {
                             initGroups(true);
                             group.val('');
                         });
                     }
                 });
-                $("body").on("click.removeGroup", "#userDetails .icon-remove-sign", function () {
+                $("body").on("click.removeGroup", "#editGroups .icon-remove-sign", function () {
                     var id = $(this).closest(".btn").data("id");
                     var formData = { "IdContactGroup": id };
                     api.deleteContactGroup(formData, function () {

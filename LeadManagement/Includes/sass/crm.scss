@@ -937,20 +937,7 @@ $backgroundcolor: #002c61;
     .select2-container-multi .select2-choices { height: 31px !important; }
 } 
 
-#userDetails {
-    .groups {
-        .btn { 
-            margin-right: 3px; margin-bottom: 10px; position: relative; padding-right: 22px; cursor: default; 
-            &:first-child { padding-right: 12px; }
-        }
-        .icon-remove-sign { color: #B95D5D; position: absolute; z-index: 10; right: 5px; cursor: pointer; }
-    }
-    .name { 
-        margin-right: 15px; width: 87%; 
-        @include respond-to(max-width, 991px) {
-            margin-bottom: 10px; width: 100%;
-        }
-    }
+#userDetails {    
     .new-agent { 
         display: none; background-color: white; padding-top: 10px; margin-bottom: 10px; position: relative; 
         &:before {
@@ -959,7 +946,21 @@ $backgroundcolor: #002c61;
         }
     }
 }
-
+#editGroups{
+	.groups {
+			.btn { 
+				margin-right: 3px; margin-bottom: 10px; position: relative; padding-right: 22px; cursor: default; 
+				&:first-child { padding-right: 12px; }
+			}
+			.icon-remove-sign { color: #B95D5D; position: absolute; z-index: 10; right: 5px; cursor: pointer; }
+	}
+	.name { 
+			margin-right: 15px; width: 87%; 
+			@include respond-to(max-width, 991px) {
+				margin-bottom: 10px; width: 100%;
+			}
+	}
+}
 
 /* Contact Details */
 #detailContact .address {

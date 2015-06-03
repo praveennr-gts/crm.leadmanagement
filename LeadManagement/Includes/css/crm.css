@@ -1731,7 +1731,7 @@
 }
 
 /* line 942, ../sass/crm.scss */
-#userDetails .groups .btn {
+#editGroups .groups .btn {
   margin-right: 3px;
   margin-bottom: 10px;
   position: relative;
@@ -1739,11 +1739,11 @@
   cursor: default;
 }
 /* line 944, ../sass/crm.scss */
-#userDetails .groups .btn:first-child {
+#editGroups .groups .btn:first-child {
   padding-right: 12px;
 }
 /* line 946, ../sass/crm.scss */
-#userDetails .groups .icon-remove-sign {
+#editGroups .groups .icon-remove-sign {
   color: #B95D5D;
   position: absolute;
   z-index: 10;
@@ -1751,13 +1751,13 @@
   cursor: pointer;
 }
 /* line 948, ../sass/crm.scss */
-#userDetails .name {
+#editGroups .name {
   margin-right: 15px;
   width: 87%;
 }
 @media (max-width: 991px) {
   /* line 948, ../sass/crm.scss */
-  #userDetails .name {
+  #editGroups .name {
     margin-bottom: 10px;
     width: 100%;
   }
