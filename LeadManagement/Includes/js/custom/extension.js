@@ -40,6 +40,15 @@ $.fn.deserializeJSON = function (json) {
         }
     }
 };
+
+$.urlParam = function(name) {
+    var results = new RegExp('[\?&]' + name + '=([^&#]*)').exec(window.location.href);
+    if (results == null) {
+        return null;
+    } else {
+        return results[1] || 0;
+    }
+};
 var CacheTypeEnum = { LEADRESULTS: 1010, LEADRESULTSFULL:1020, CUSTOMERRESULTS:1030, CONTACTRESULTS: 2000 };
 var ListingTypeEnum = { ACTIVE: 1, EXPIRED: 2, POCKET: 3 };
 var FileTypeEnum = {

@@ -66,7 +66,7 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
         },
 
         navigateToSignup: function () {
-            
+
             UIManager.navigateTo("signup");
         },
         onLoginClicked: function () {
@@ -81,7 +81,15 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
             api.loginUser(data, function (result) {
                 if (result.success) {
                     api.getUserDetail(function () {
-                        UIManager.navigateTo("dashboard");
+                        if ($.urlParam('redirectUrl')) {
+
+                            window.location = $.urlParam('redirectUrl');
+
+                        } else {
+                            
+                            UIManager.navigateTo("dashboard");
+                        }
+                       
                         mobile.registerPushNotification();
                     });
                 } else {
@@ -95,7 +103,6 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
                 }
             });
         },
-
         enterDetect: function (e) {
             if (e.which == 13) this.onLoginClicked();
         }

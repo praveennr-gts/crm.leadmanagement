@@ -31,12 +31,13 @@ namespace LeadManagement
                 config = new Dictionary<string, object>();
                
                 config["view"] = (context.Request["view"] + "View").ToLower();
-
+                
                 if (curLoginUser == null)
                 {
                     if (config["view"].ToString() != "homeview" && config["view"].ToString() != "signupview")
                     {
-                        context.Response.Redirect(DEFAULT_LOGIN_PAGE, true);
+                        var redirectUrl = context.Request["view"] + (!String.IsNullOrEmpty(context.Request["id"]) ? "/" + context.Request["id"]:"");
+                        context.Response.Redirect(DEFAULT_LOGIN_PAGE + "?redirectUrl=" + redirectUrl, true);
                         return;
                     }
                 }
@@ -47,6 +48,8 @@ namespace LeadManagement
                         context.Response.Redirect(DEFAULT_LANDING_PAGE, true);
                         return;
                     }
+                    
+
                     config["curUser"] = curLoginUser.Name;
 
                     config["UserDetail"] = 
@@ -66,6 +69,7 @@ namespace LeadManagement
                             };
                     
                     config["id"] = context.Request["id"];
+                    
 
                 };
                 configuration = LeadManagementHelper.Serialize(config);
