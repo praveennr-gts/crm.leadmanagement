@@ -178,15 +178,16 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
             me.printableFlyer();
         });
 
-
         $(".js-download-pdf").on('click', function () {
             me.downloadPdf();
         });
+
         $(".js-share-pdf").on('click', function (e) {
             if (e.target !== this)
                 return;
             me.sharePdf();
         });
+
         $(".js-email-pdf").on('click', function () {
             me.emailPdf();
         });
@@ -319,6 +320,9 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
         //remove additional html created for step 3
         $(".js-remove-main").remove();
 
+        //remove previously navigation created for templates with multiple pages
+        $(".js-arrow-navigation").remove();
+
         //enable next step
         setTimeout(function () {
             me.StepTwo.enableNext = true;
@@ -385,6 +389,10 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
             (me.template.addData != undefined && $(this).attr("layout") == "listing-agent") ? me.template.addData(me, me.agentDataCustom[0]) : me.addAgentData(data);
             me.modifySource($(this), $(".js-agent-change"), "active");
             $(".js-edit-text[data-type='agent']").append(me.editTextButton).on('click', function (event) {
+                me.textEditor(event);
+            });
+            me.addEditTags(true);
+            $(".js-edit-text[data-type='text']").on('click', function (event) {
                 me.textEditor(event);
             });
         });
@@ -493,27 +501,31 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
         });
     };
 
-    generateBrochure.addEditTags = function () {
+    generateBrochure.addEditTags = function (keep) {
         var me = this;
         var button = $(".js-button-edit");
 
         if (button.length == 0 && me.Step.currentStep == 1) {
             $(".js-edit-text:visible").append(this.editTextButton);
         } else {
-            button.remove();
+            if (!keep){
+                button.remove();
+            }
         };
     };
 
     generateBrochure.pageNavigation = function (){
         var me = this;
+        var main = $(".js-main-table:visible");
 
-        $(".js-arrow-navigation").remove();
         if ($(".js-multiple-page:visible").length > 0){
             var target = $(".js-preview-area[active='true']");
             var container = $(".js-multiple-page:visible");
             var html = '';
             if (container != undefined){
-                html = '<div class="arrow-navigation js-arrow-navigation"><a class="left js-prev-next" active="false"></a>' + 1 + ' of ' + container.length + '<a class="right js-prev-next" active="true"></a></div>';
+                html = ($(".js-multiple-page[active='true']").attr("page-number") == 0) ? 
+                '<div class="arrow-navigation js-arrow-navigation"><a class="left js-prev-next" active="false"></a>' + '<span class="js-navigation-counter">1</span>' + ' of ' + container.length + '<a class="right js-prev-next" active="true"></a></div>' :
+                '<div class="arrow-navigation js-arrow-navigation"><a class="left js-prev-next" active="true"></a>' + '<span class="js-navigation-counter">2</span>' + ' of ' + container.length + '<a class="right js-prev-next" active="false"></a></div>';
             };
             target.after(html);
             $(".js-prev-next").on('click', function(){
@@ -522,12 +534,14 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
                     $(container[1]).attr("active", false);
                     $(this).attr("active", false);
                     $(".js-prev-next.right").attr("active", true);
+                    $(".js-navigation-counter").text("1");
                 };
                 if ($(this).hasClass("right") && $(this).attr("active") == "true"){
                     $(container[1]).attr("active", true);
                     $(container[0]).attr("active", false);
                     $(this).attr("active", false);
                     $(".js-prev-next.left").attr("active", true);
+                    $(".js-navigation-counter").text("2");
                 }
             })
         }
@@ -703,7 +717,7 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
             var obj = me.template.layouts.filter(function (obj) {
                 return obj.name == type;
             });
-            var wordNumber = obj[0].layouts[me.template.templayouts[type]].wordsnumber;
+            var wordNumber = (me.template.wordsnumber!= undefined) ? me.template.wordsnumber : obj[0].layouts[me.template.templayouts[type]].wordsnumber;
 
             //add br tags to the html 
             var content = $('.js-editing-textarea').val().replace(reg3, "<br/>");
@@ -761,6 +775,9 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
         } else
             return textToLimit;
     };
+
+    //TODO: rdumitrescu me.template.pdfsettings (conversion api call)
+
     ///TODO: IRINA - create function to read content and title as use the same code in 4 functions...
     generateBrochure.emailPdf = function () {
         var title = getListingTitle();
@@ -781,6 +798,7 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
             }
         });
     };
+
     generateBrochure.sharePdf = function () {
         var title = getListingTitle();
         var content = getBrochureContent();
@@ -800,6 +818,7 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
             }
         });
     };
+
     generateBrochure.downloadPdf = function () {
         var title = getListingTitle();
         var content = getBrochureContent();
@@ -821,6 +840,7 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
             }
         });
     };
+
     generateBrochure.printableFlyer = function () {
         var content = getBrochureContent();
         var printShowingWindow = window.open("", 'printFlyer', "width=800, height=500, scrollbars=yes");
@@ -873,7 +893,6 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
                     $(smallImage[1]).css("padding", "4px 2px 0 2px");
                     imageSize = (mainContainerWidth - 8) / 3; // 8px total padding of the 3 small images
                     smallImage.find("img").css("max-width", imageSize);
-                    ;
                     break;
                 case "1":
                     smallImage.attr("width", "50%");
@@ -881,7 +900,6 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
                     $(smallImage[1]).css("padding", "4px 0 0 2px");
                     imageSize = (mainContainerWidth - 4) / 2; // 4px total padding of the 2 small images
                     smallImage.find("img").css("max-width", imageSize);
-                    ;
                     break;
             }
         } else {

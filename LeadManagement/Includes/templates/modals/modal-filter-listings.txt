@@ -19,14 +19,19 @@
                         <div class="col-lg-6">
                             <div class="form-group">
                                 <label>Keyword :</label>
-                                <input type="text" name="keyword" id="keyword" placeholder="Keyword" />
-                                <select class="uniform"  name="si">
-                                    <option value="address">Address</option>
-                                    <option value="idmls">MLS Id</option>
-                                    <option value="keyword">Other</option>
-                                </select>
-                                
-                            </div>         
+                                <div class="row">
+                                    <div class="col-lg-6 padding-modifier left">
+                                        <input type="text" name="keyword" id="keyword" placeholder="Keyword" />
+                                    </div>
+                                    <div class="col-lg-6 padding-modifier right">
+                                        <select class="uniform" name="si">
+                                            <option value="address">Address</option>
+                                            <option value="idmls">MLS Id</option>
+                                            <option value="keyword">Other</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>       
                         </div>
                     </div>
 

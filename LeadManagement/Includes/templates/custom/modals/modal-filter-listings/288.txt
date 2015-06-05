@@ -1,5 +1,5 @@
 ﻿<div class="modal fade" data-title="Filter Listings">
-    <div class="modal-dialog">
+    <div class="modal-dialog custom-filter-dialog">
         <div class="modal-content">
             <div class="modal-header">
                 <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
@@ -9,7 +9,14 @@
             <div class="modal-body">
                 <form id="filterListings" class="fill-up">
                     <div class="row">
-                        <div class="col-lg-6">
+                        <div class="col-lg-4">
+                            <div class="form-group" style="position:relative;">
+                                <label>Location:</label>
+                                <input type="text" class="autocomplete-location" value="" allowdefault="false"></input>
+                                <div id="suggestBox"></div>
+                            </div>
+                        </div>
+                        <div class="col-lg-4">
                             <div class="form-group">
                                <label>County:</label>
                                <select class="chzn-select" multiple="multiple" name="tcounty" id="tcounty" data-placeholder="County">
@@ -21,30 +28,24 @@
 							  </select>
                             </div>
                         </div>
-                    </div>
-                    <div class="row">
-                        <div class="col-lg-6">
-                            <div class="form-group" style="position:relative;">
-                                <label>Location:</label>
-                                <input type="text" class="autocomplete-location" value="" allowdefault="false"></input>
-                                <div id="suggestBox"></div>
-                            </div>
-                        </div>
-                        <div class="col-lg-6">
+                        <div class="col-lg-4">
                             <div class="form-group">
                                 <label>Keyword :</label>
-                                <input type="text" name="keyword" id="keyword" placeholder="Keyword" />
-                                <select class="uniform"  name="si">
-                                    <option value="address">Address</option>
-                                    <option value="idmls">MLS Id</option>
-                                    <option value="keyword">Other</option>
-                                </select>
-                                
+                                <div class="row">
+                                    <div class="col-lg-6 padding-modifier left">
+                                        <input type="text" name="keyword" id="keyword" placeholder="Keyword" />
+                                    </div>
+                                    <div class="col-lg-6 padding-modifier right">
+                                        <select class="uniform" name="si">
+                                            <option value="address">Address</option>
+                                            <option value="idmls">MLS Id</option>
+                                            <option value="keyword">Other</option>
+                                        </select>
+                                    </div>
+                                </div>
                             </div>         
                         </div>
                     </div>
-
-                    <div class="divider"><span></span></div>
 
                     <div class="row">
                         <div class="col-lg-12">

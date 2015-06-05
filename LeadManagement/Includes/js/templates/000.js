@@ -4,6 +4,11 @@ var template = {
       "agent": 0,
       "text": 0 
    },
+   "pdfsettings": {
+      "page-height" : "11.13in",
+      "page-width" : "8.63in",
+      "page-count" : 1
+   },
    "layouts":[
       {
          "name":"header",

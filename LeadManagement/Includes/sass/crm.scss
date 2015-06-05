@@ -745,8 +745,24 @@ $backgroundcolor: #002c61;
 }
 #saveCampaignFilters > span { display: inline-block; margin-right: 3px; margin-bottom: 3px; }
 
+#filterListings div.selector { height: 26px; line-height: 26px; }
+
 #filterListings {
-    .select2-container-multi .select2-choices .select2-search-field input { color: #B4B4B4 !important; }
+    .select2-container-multi .select2-choices .select2-search-field input { 
+        color: #B4B4B4 !important;
+        padding-top: 0 !important;
+        padding-bottom: 0 !important;
+        height: 24px !important;
+        margin:0 !important; 
+    }
+    .select2-container-multi .select2-choices .select2-search-choice {
+        padding-top: 2px !important;
+        padding-bottom: 2px !important;
+    }
+    .select2-container-multi .select2-search-choice-close {
+        top: 2px !important;
+    }
+
     .arrow {
         @include arrow-shape;
         border-width: 8px; 
@@ -763,7 +779,17 @@ $backgroundcolor: #002c61;
             left: -7px; 
         }
     }
+}
 
+.padding-modifier {
+    @include respond-to(min-width, 1170px) {
+        &.left {
+            padding-right: 4px;
+        }
+        &.right {
+            padding-left: 0;
+        }
+    }
 }
 
 #myListings {
@@ -1712,9 +1738,11 @@ $status-colors : (1: #E8EEF1, 2: #C6DBEF, 3: #9ECAE1, 4: #6BAED6, 5: #5198CB, 6:
 		i {font-size: 10px; margin-right:5px}
 	}
 }
-.modal[data-title="Filter Listings"] .modal-dialog {
-	 @include respond-to(min-width, 770px) {
-        width: 770px;
+
+.custom-filter-dialog {
+    width:721px;
+    @include respond-to(max-width, 768px) {
+        width:auto;
     }
 }
 
@@ -2269,7 +2297,7 @@ $brochure-width: 1200px;
 
 .edit-box {
     position: absolute;
-    bottom: 36%;
+    bottom: 15%;
     height: initial;
     left: 10%;
     background-color: #FFF;

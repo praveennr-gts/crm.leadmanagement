@@ -1243,9 +1243,28 @@
   margin-bottom: 3px;
 }
 
-/* line 749, ../sass/crm.scss */
+/* line 732, ../sass/crm.scss */
+#filterListings div.selector {
+  height: 26px;
+  line-height: 26px;
+}
+
+/* line 735, ../sass/crm.scss */
 #filterListings .select2-container-multi .select2-choices .select2-search-field input {
   color: #B4B4B4 !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  height: 24px !important;
+  margin: 0 !important;
+}
+/* line 742, ../sass/crm.scss */
+#filterListings .select2-container-multi .select2-choices .select2-search-choice {
+  padding-top: 2px !important;
+  padding-bottom: 2px !important;
+}
+/* line 746, ../sass/crm.scss */
+#filterListings .select2-container-multi .select2-search-choice-close {
+  top: 2px !important;
 }
 /* line 750, ../sass/crm.scss */
 #filterListings .arrow {
@@ -1278,7 +1297,18 @@
   left: -7px;
 }
 
-/* line 769, ../sass/crm.scss */
+@media (min-width: 1170px) {
+  /* line 770, ../sass/crm.scss */
+  .padding-modifier.left {
+    padding-right: 4px;
+  }
+  /* line 773, ../sass/crm.scss */
+  .padding-modifier.right {
+    padding-left: 0;
+  }
+}
+
+/* line 779, ../sass/crm.scss */
 #myListings {
   position: relative;
 }
@@ -3265,10 +3295,14 @@
   margin-right: 5px;
 }
 
-@media (min-width: 770px) {
+/* line 1709, ../sass/crm.scss */
+.custom-filter-dialog {
+  width: 721px;
+}
+@media (max-width: 768px) {
   /* line 1709, ../sass/crm.scss */
-  .modal[data-title="Filter Listings"] .modal-dialog {
-    width: 770px;
+  .custom-filter-dialog {
+    width: auto;
   }
 }
 
@@ -3974,7 +4008,7 @@ div[data-toggle=crm-buttons] .btn input[type=radio] {
 /* line 2264, ../sass/crm.scss */
 .edit-box {
   position: absolute;
-  bottom: 36%;
+  bottom: 15%;
   height: initial;
   left: 10%;
   background-color: #FFF;

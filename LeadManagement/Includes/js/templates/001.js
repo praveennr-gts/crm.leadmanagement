@@ -4,6 +4,12 @@ var template = {
       "agent": 0,
       "text": 0 
    },
+   "pdfsettings": {
+      "page-height" : "5.63in",
+      "page-width" : "8.63in",
+      "page-count" : 2
+   },
+   "wordsnumber": 160, 
    "layouts":[
       {
          "name":"header",
@@ -48,7 +54,15 @@ var template = {
         //add property description
         var data = listingData.CommentsLong.replace(/<\/?[^>]+(>|$)/g, "");
             me.flyerContent.propertyDetail = data;
-        main.find($(".js-property-description")).html(data);
+
+        if (me.StepOne.currentDocument == 0 && me.template.wordsnumber != undefined) {
+            main.find($(".js-property-description")).html('<div class="js-edit-text edit-text" data-type="text">' + 
+                                                                me.limitWords(data, me.template.wordsnumber) + 
+                                                          '</div>');
+        } else {
+            main.find($(".js-property-description")).html(data);
+        };
+
         me.addAgentLogo(agentData, ".js-second-logo", "black");
    },
    generateTemplateContent : function(me){

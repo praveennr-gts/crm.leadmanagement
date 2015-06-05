@@ -24,20 +24,34 @@
                     </div>
                     <div class="col-md-8">
                         <dl class="info">
-                            <dt>Address:</dt>
-                            <dd>{{Address}}</dd>
-                            <dt>Price:</dt>
-                            <dd>{{Price}}</dd>
-                            <dt>Bedrooms:</dt>
-                            <dd>{{Bedroom}}</dd>
-                            <dt>Full Baths:</dt>
-                            <dd>{{BathsFull}}</dd>
-                            <dt>Property Type:</dt>
-                            <dd>{{DecodePropertyType}}</dd>
-                            <dt>MLS Id:</dt>
-                            <dd>{{IdMLS}}</dd>
-                            <dt>Lisitng Agent:</dt>
-                            <dd>{{AgentDirectoryName}}</dd>
+                            {{#Address}}
+                                <dt>Address:</dt>
+                                <dd>{{Address}}</dd>
+                            {{/Address}}
+                            {{#Price}}
+                                <dt>Price:</dt>
+                                <dd>{{Price}}</dd>
+                            {{/Price}}
+                            {{#Bedroom}}
+                                <dt>Bedrooms:</dt>
+                                <dd>{{Bedroom}}</dd>
+                            {{/Bedroom}}
+                            {{#BathsFull}}
+                                <dt>Full Baths:</dt>
+                                <dd>{{BathsFull}}</dd>
+                            {{/BathsFull}}
+                            {{#DecodePropertyType}}
+                                <dt>Property Type:</dt>
+                                <dd>{{DecodePropertyType}}</dd>
+                            {{/DecodePropertyType}}
+                            {{#IdMLS}}
+                                <dt>MLS Id:</dt>
+                                <dd>{{IdMLS}}</dd>
+                            {{/IdMLS}}
+                            {{#AgentDirectoryName}}
+                                <dt>Listing Agent:</dt>
+                                <dd>{{AgentDirectoryName}}</dd>
+                            {{/AgentDirectoryName}}
                         </dl>
                     </div>
                 </div>
