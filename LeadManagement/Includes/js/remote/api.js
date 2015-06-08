@@ -85,7 +85,7 @@ define(['config'], function (config) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/leads.aspx", "ConvertPortfolioUserToLead", params, callback);
     };
-    
+
     api.getWizardContext = function (formData, callback, spinnerTarget, spinnerEle) {
         var params = $.extend({ "mode": 0 }, formData);
         apiRequest("/ajax/leads.aspx", "GetWizardContext", params, callback, false, spinnerTarget, spinnerEle);
@@ -205,7 +205,11 @@ define(['config'], function (config) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/leads.aspx", "XcelerateConnect", params, callback);
     };
-    
+    api.xcelerateConnectSendLink = function(formData, callback) {
+        var params = $.extend({ }, formData);
+        apiRequest("/ajax/email.aspx", "XcelerateConnectSendLink", params, callback);
+    };
+
     //---------------------------END LEADS---------------------------------------------------
 
     //---------------------------CONTACTS----------------------------------------------------
@@ -291,7 +295,7 @@ define(['config'], function (config) {
             apiRequest("/ajax/contacts.aspx", "ViewAll", params, function (data) {
                 if (data.Status) {
                     var saved = api.saveSessionData(idCacheType, jQuery.extend(true, {}, data));
-                    
+
                     if (saved) {
                         var sessionData = api.loadSessionData(idCacheType);
                         if (sessionData) {
@@ -464,7 +468,7 @@ define(['config'], function (config) {
     api.getListings = function (formData, callback) {
         var params = $.extend({}, { type: ListingTypeEnum.ACTIVE }, formData);
         if (api.getViewCache("getListingsRequest")) {
-            
+
             api.getViewCache("getListingsRequest").abort();
         }
         api.setViewCache("getListingsRequest", apiRequest("/ajax/listings.aspx", "ViewAll", params,
@@ -1007,7 +1011,7 @@ define(['config'], function (config) {
             (register) ? "RegisterPushNotification" : "UnRegisterPushNotification",
             params,
             function (result) {
-                
+
             }
         );
     };
@@ -1063,7 +1067,7 @@ define(['config'], function (config) {
 
     //--------------------------------SESSION STORAGE--------------------------------------
     api.saveSessionData = function (k, v) {
-        
+
         try {
             if (window.sessionStorage) {
                 v = JSON.stringify(v);
@@ -1095,7 +1099,7 @@ define(['config'], function (config) {
     api.getSessionDataSignature = function (k) {
         var data = api.loadSessionData(k);
         if (data) {
-            
+
             return data["Signature"] || null;
         }
         return null;
@@ -1159,6 +1163,27 @@ define(['config'], function (config) {
         apiRequest("/ajax/email.aspx", "Email", params, callback);
     };
     //-----------------------END EMAIL-----------------------------------------------
+
+
+    //---------------------------WEBSITE SETUP FUNCTIONALITY-----------------------
+    //step 1
+    api.generateIdWebsite = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/utility.aspx", "GenerateIdWebsite", params, callback);
+    };
+    //step 2
+    api.configureAdminSetup = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/utility.aspx", "ConfigureAdminSetup", params, callback);
+    };
+    //step 3
+    api.completeBetaSiteSetup = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/utility.aspx", "CompleteBetaSiteSetup", params, callback);
+    };
+    //-----------------------END WEBSITE SETUP FUNCTIONALITY-----------------------
+
+
     //---------------------------UTILITY-----------------------------------------------
     api.getEmailRecipientsCount = function (formData, callback) {
         var params = $.extend({}, formData);
@@ -1312,7 +1337,9 @@ define(['config'], function (config) {
                 if (action == "ViewAllNotifications") {
                     clearInterval(cache["refreshId"]);
                 } else {
-                    window.location.href = "/home";
+                    console.log(window.location.pathname);
+                    var redirectUrl = window.location.pathname;
+                    window.location.href = "/home" + "?redirectUrl=" + redirectUrl.substr(1);
 
                 }
 

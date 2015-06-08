@@ -37,6 +37,7 @@ define(["mustache", "uimanager", "api", "modals/contact-manager", "mobile", "con
         renderBrowser: function (options) {
             var showLeadRouting = !config.enableGTS && api.getUserType() == "Broker";
             var showAllPortfolioUsers = !config.enableGTS && api.getUserType() == "Broker";
+            //setting leads to agent's filtered leads by default for agent login
             if (config.allowAgentAccessBrokerContacts) {
                 api.getUserDetail(function (user) {
                     api.setViewCache("agentIdUser", user.IdUser);

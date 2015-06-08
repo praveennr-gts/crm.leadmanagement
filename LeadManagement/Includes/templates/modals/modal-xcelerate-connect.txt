@@ -66,8 +66,10 @@
 
             <div class="modal-footer">
                 {{#xcelerateConnectAdminUrl}}
-                    <a href="{{xcelerateConnectAdminUrl}}" target="_blank" class="btn btn-green view-website">View Site</a>
+					<a href="{{xcelerateConnectAdminUrl}}" target="_blank" class="btn btn-green view-website">View Site</a>
+					<button class="btn btn-green btn-submit view-website" data-submittype="sendlink">Send Link</button>	
                 {{/xcelerateConnectAdminUrl}}
+
                 <button class="btn btn-default" data-dismiss="modal">Cancel</button>
                 <button class="btn btn-blue btn-submit">Submit</button>
             </div>

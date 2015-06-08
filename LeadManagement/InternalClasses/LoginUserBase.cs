@@ -1107,7 +1107,8 @@ namespace Gabriels.CRM.LeadManagement
                             if(searchInterface=="address")
                             {
                                 searchAddress = Parameters.GetString("keyword");
-                            }else
+                            }
+                            else if (searchInterface == "keyword")
                             {
                                 searchKeyword = Parameters.GetString("keyword");
                             }
@@ -1259,7 +1260,8 @@ namespace Gabriels.CRM.LeadManagement
                             if(sInterface=="address")
                             {
                                 sAddress = keyword;
-                            }else
+                            }
+                            else if (sInterface == "keyword")
                             {
                                 sKeyword = keyword;
                             }
@@ -2225,7 +2227,8 @@ namespace Gabriels.CRM.LeadManagement
                             Parameters.GetInt("IdContractTerm"),
                             Parameters.GetInt("IdWebsite"),
                             Parameters.GetInt("ImplementationCycle"),
-                            Parameters.GetIntOrNull("Powering"),
+                            Parameters.GetIntOrNull("Powering_Affinity"),
+                             Parameters.GetIntOrNull("Powering_Xcelerate"),
                             Parameters.GetString("BetaSiteUrl"),
                             Parameters.GetString("ProductionLaunchUrl"));
                         return new ProcessActionResult { Status = status, Message = (status) ? "" : "Error saving customer info", Data = null };

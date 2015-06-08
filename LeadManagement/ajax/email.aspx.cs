@@ -19,6 +19,45 @@ namespace LeadManagement.Includes.ajax
             bool childContactsOnly = false;
             switch (Action)
             {
+              #region XcelerateConnectSendLink
+                case PageAction.XcelerateConnectSendLink:
+                    {
+                       int idlead = ActionParameters.GetInt("idlead");
+                       
+                       Lead lead = curLoginUser.GetLead(idlead);
+                       if (lead != null)
+                       {
+                           string url = LeadManagementHelper.XcelerateConnectUrl + "?token=" + lead.RecommendedLeadToken;
+                           string body = string.Format("<a href=\"{0}\" target=\"_blank\">{0}</a>",url );
+
+                           PushDripCampaignQueue(
+                                Convert.ToString(lead.IdContact),
+                                "",
+                                "",
+                                "",
+                                "",
+                                curLoginUser.Token,
+                                0,
+                                "XcelerateConnect link has been sent",
+                                body,
+                                "XcelerateConnect - Recommended Listings",
+                                "",
+                                "", 
+                                "",
+                                "",
+                                "",
+                                false);
+                           
+                       }
+                       else
+                       {
+                           //set error 500
+                           HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized lead");
+                       }
+
+                       break;
+                    }
+               #endregion
                 
               #region Email
                 case PageAction.Email:
@@ -244,6 +283,7 @@ namespace LeadManagement.Includes.ajax
 
             return recipients;
         }
+        
         private void PushDripCampaignQueue( string IdContacts,
                                             string IdStatusGroups,
                                             string IdContactGroups,

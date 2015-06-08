@@ -14,33 +14,40 @@
 
 
         var modalCallback = function (formData, modalComplete) {
-            $("#lblLead").validationEngine('hide');
-            $("#lblConnectedListings").validationEngine('hide');
-            var ids = [];
-            var connectedListings = $("[data-section='connectedlistings'] ");
-            $.each(connectedListings.find(".tagsinput > span"), function (i, listing) {
-                var idListing = $(listing).data("id");
-                ids.push($(listing).data("id"));
-            });
-            if (formData["idlead"] == "") {
-                $("#lblLead").validationEngine('showPrompt', 'Please select lead to recommend  selected listings', 'load');
-                return;
-            }
-            if (ids.length == 0) {
-                $("#lblConnectedListings").validationEngine('showPrompt', 'Please select listings to recommend to selected lead', 'load');
-                return;
-            }
-            var params = $.extend({}, formData, { IdListings: ids.join(",") });
+            console.log(formData.submittype);
+            if (formData.submittype == "sendlink") {
+                console.log(formData);
+                api.xcelerateConnectSendLink(formData, function (result) {
+                    console.log(result);
+                    UIManager.promptResult(result, "Send lead XcelerateConnect link ", null);
+                });
+            } else {
+                $("#lblLead").validationEngine('hide');
+                $("#lblConnectedListings").validationEngine('hide');
+                var ids = [];
+                var connectedListings = $("[data-section='connectedlistings'] ");
+                $.each(connectedListings.find(".tagsinput > span"), function (i, listing) {
+                    var idListing = $(listing).data("id");
+                    ids.push($(listing).data("id"));
+                });
 
-            api.xcelerateConnect(params, function (data) {
-                modalComplete(data);
-                if (callback) callback(data);
-            });
+                if (ids.length == 0) {
+                    $("#lblConnectedListings").validationEngine('showPrompt', 'Please select listings to recommend to selected lead', 'load');
+                    return;
+                }
+                var params = $.extend({}, formData, { IdListings: ids.join(",") });
+
+                api.xcelerateConnect(params, function (data) {
+                    modalComplete(data);
+                    if (callback) callback(data);
+                });
+            }
+
         };
         if (modalDefaults.lead) {
             var idlead = modalDefaults.lead.IdLead;
             var token = modalDefaults.lead["RecommendedLeadToken"];
-            
+
             if (token) {
                 api.getUtilityServiceContext({}, function (context) {
                     var url = context.XcelerateConnectUrl + "?token=" + token + "&ref=" + context.Token;
@@ -50,7 +57,7 @@
                     loadModal([modalDefaults.lead], modalDefaults, modalCallback);
                 });
             } else {
-                loadModal([modalDefaults.lead], $.extend({}, modalDefaults, {idlead:idlead}), modalCallback);
+                loadModal([modalDefaults.lead], $.extend({}, modalDefaults, { idlead: idlead }), modalCallback);
             }
 
         } else {

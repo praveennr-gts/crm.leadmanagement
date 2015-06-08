@@ -197,7 +197,11 @@
         ViewMyListings,
         SendTestEmail,
         XcelerateConnect,
-        UpdateLeadStatus
+        UpdateLeadStatus,
+        GenerateIdWebsite,
+        ConfigureAdminSetup,
+        CompleteBetaSiteSetup,
+        XcelerateConnectSendLink
     }
 
     
