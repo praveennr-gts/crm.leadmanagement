@@ -163,12 +163,13 @@
                                 {
                                     name = wf.Title;
                                     type = "email";
+                                    color = "beige";
                                     description = wf.Description;
                                     break;
                                 }
                             case 20:
                                 {
-                                    name = wf.CalendarEvent_Title;
+                                    name = wf.CalendarEvent_Title != '' ? wf.CalendarEvent_Title : wf.Title;
                                     type = "calendar";
                                     color = "gold";
                                     description = wf.CalendarEvent_Description;
@@ -208,28 +209,6 @@
                     };
 
 
-                    /*                     dripMarketing.steps = [{
-                    "id": 0,
-                    "eventtype": "calendar",
-                    "name": "recap event",
-                    "description": "Introducing agent, discussing any questions about inquired property and criteria in general. Email available open houses that match clients criteria.",
-                    "date": "11/23/2015"
-                    }, {
-                    "id": 1,
-                    "eventtype": "email",
-                    "name": "event summary email",
-                    "image": ""
-                    }, {
-                    "id": 2,
-                    "eventtype": "calendar",
-                    "name": "paper offer",
-                    "description": "Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium, totam rem aperiam, eaque ipsa quae ab illo inventore veritatis et quasi architecto beatae vitae dicta sunt explicabo. Nemo enim ipsam voluptatem quia voluptas sit aspernatur aut odit aut fugit, sed quia consequuntur magni dolores eos qui ratione voluptatem sequi nesciunt.",
-                    "date": "11/23/2015"
-                    }];
-                    "Template": [{ id: 0, time: "5 days", figure: "calendar", color: "gold", name: "recap event" },
-                    { id: 1, time: "2 days", figure: "email", color: "beige", name: "event summary email" },
-                    { id: 2, time: "4 hours", figure: "calendar", color: "gold", name: "paper offer"}]*/
-
                     var modal = UIManager.loadModal('modal-drip-workflow',
                 { title: 'Drip Marketing Workflow', "Template": templates },
                  modalDefaults,
@@ -237,10 +216,24 @@
 
                     modal.modal("show");
                     if (!modal.loaded) {
+                        
+                        //scroll follow
+                        var offset = $(".js-marketing-details").offset();
+                        var topPadding = 15;
+                        modal.scroll(function() {
+                            if (modal.scrollTop() > offset.top) {
+                                $(".js-marketing-details").stop().animate({
+                                    marginTop: modal.scrollTop() - offset.top + topPadding
+                                });
+                            } else {
+                                $(".js-marketing-details").stop().animate({
+                                    marginTop: 0
+                                });
+                            };
+                        });
+
                         $(".js-event-figure").on('click', function () {
-
                             var obj = dripMarketing.steps[this.id];
-
                             var html = '';
                             if (obj.eventtype == 'calendar') {
                                 //TODO: rdumitrescu test if values are available
@@ -279,9 +272,7 @@
                                     $(".js-marketing-details").empty().append(html).addClass("visible");
                                     $(".js-marketing-notice").hide();
                                 });
-
                             };
-
                         });
                     }
                 }
