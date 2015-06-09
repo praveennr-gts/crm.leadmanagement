@@ -4,6 +4,7 @@ using System.Data.SqlClient;
 using System.Diagnostics;
 using System.Net;
 using System.Net.Mail;
+using System.Text.RegularExpressions;
 using Gabriels.CRM.LeadCore.Exceptions;
 using Gabriels.CRM.LeadCore.Utilities;
 using Gabriels.CRM.LeadManagement;
@@ -114,19 +115,29 @@ namespace LeadManagement.Includes.ajax
                         renderPushData.Add("Listings", listings);
                         renderPushData.Add("IdRecords", (listings != null) ? String.Join(",", listings.Select(L => L.IdListing).ToArray()) : "");
 
+                       string message = String.IsNullOrEmpty(ActionParameters.GetString("body"))
+                                             ? ""
+                                             : ActionParameters.GetString("body");
                         
+                        //there could be extended tokens (standard are returned by GetEmailTemplateTokens), but contact extra info related tokens 
+                        //are the one we can't replace that simple - so, we first will try to see if template uses any of the ContactInfo.TOKEN and add
+                        //only these to a collection of tokens then replace them... 
+                        Regex regex = new Regex(@"{{ContactInfo.([\w]*)}}", RegexOptions.Compiled);
+                        Match m = regex.Match(message);
+                        while (m.Success)
+                        {
+                            Group extToken = m.Groups[1];
+                            tokens.Add("ContactInfo." + extToken);
+                            m = m.NextMatch();
+                        }
+                        //now when contact related tokes are all added in tokens list we can safely push the values - they will not be replaced 
+                        //by nustache
                         foreach (string token in tokens)
                         {
                             renderPushData.Add(token,  "{{" + token +"}}");
                         }
-                        
-                        string message = String.IsNullOrEmpty(ActionParameters.GetString("body"))
-                                             ? ""
-                                             : ActionParameters.GetString("body");
-                        
-
                         string body = Nustache.Core.Render.StringToString(message, renderPushData);
-                        
+                    
                         string subject = ActionParameters.GetString("Subject");
                         string cc = ActionParameters.GetString("DefaultCC");
                         string bcc = ActionParameters.GetString("DefaultBCC");

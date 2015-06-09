@@ -913,7 +913,8 @@ namespace Gabriels.CRM.LeadManagement
                                             int IdContractTerm, 
                                             int IdWebsite,
                                             int ImplementationCycle,
-                                            int? Powering = null,
+                                            int? Powering_Affinity = null,
+                                            int? Powering_Xcelerate = null,
                                             string BetaSiteUrl = null,
                                             string ProductionLaunchUrl = null)
         {
@@ -926,7 +927,8 @@ namespace Gabriels.CRM.LeadManagement
                                             new SqlParameter("@IdContractTerm", IdContractTerm),
                                             new SqlParameter("@IdWebsite", IdWebsite),
                                             new SqlParameter("@ImplementationCycle", ImplementationCycle),
-                                            new SqlParameter("@Powering", Powering),
+                                            new SqlParameter("@Powering_Affinity", Powering_Affinity),
+                                            new SqlParameter("@Powering_Xcelerate", Powering_Xcelerate),
                                             new SqlParameter("@BetaSiteUrl", BetaSiteUrl),
                                             new SqlParameter("@ProductionLaunchUrl", ProductionLaunchUrl)
                                         };

@@ -18,7 +18,7 @@
             this.showLaunchStatus();
 
             api.getCustomerDocumentTypes({}, function (data) {
-                
+
                 var file = new protectedUpload({ IdSource: api.getViewCache("idLead"),
                     IdFileType: FileTypeEnum.LEAD,
                     displayFilesEle: $("#Docs"),
@@ -34,15 +34,15 @@
 
             this.loadLeadData();
 
-//            $("body").on("click", ".arrow", function () {
-//                if ($(this).hasClass("arrow-down")) {
-//                    $(this).removeClass("arrow-down").addClass("arrow-up");
-//                    $("#extraInfo").show();
-//                } else {
-//                    $(this).removeClass("arrow-up").addClass("arrow-down");
-//                    $("#extraInfo").hide();
-//                }
-//            });
+            //            $("body").on("click", ".arrow", function () {
+            //                if ($(this).hasClass("arrow-down")) {
+            //                    $(this).removeClass("arrow-down").addClass("arrow-up");
+            //                    $("#extraInfo").show();
+            //                } else {
+            //                    $(this).removeClass("arrow-up").addClass("arrow-down");
+            //                    $("#extraInfo").hide();
+            //                }
+            //            });
             //upload, add, delete files - event handlers for filemanager
             $("body").on("mouseover", ".doc", function () {
                 $(this).find(".download").show();
@@ -102,13 +102,222 @@
             "click .extra-info": "navigageToContactDetail",
             "click #btn_addEvent": "addEvent",
             "click .edit-event": "editEvent",
-            "click .toContactDetail" : "editChildContact",
+            "click .toContactDetail": "editChildContact",
             "click #btn_add_contact": "addContact",
             "click .js-edit-chart": "updateLaunchStatus",
             "click .js-update-status": "updateStatus",
-            "click .js-cancel-update": "cancelUpdatingStatus"
+            "click .js-cancel-update": "cancelUpdatingStatus",
+            "click #btn_betasitesetup": "setupBetaSite"
         },
+        setupBetaSite: function () {
+            //ask question site setup status
+            api.getCustomerInfo({ idlead: api.getViewCache("idLead"), forcerefresh: true }, function (info) {
+                console.log(info);
+                var pipelineGroups = [{ Key: "SIR", Value: 1 },
+                                        { Key: "RENO CMS", Value: 2 },
+                                        { Key: "CIRE", Value: 3 },
+                                        { Key: "Brokers", Value: 5 },
+                                        { Key: "RENO CMS G3", Value: 6 }
+                                    ];
 
+
+                var siteName = info["SiteName"] || "";
+                var idWebsite = info["IdWebsite"] || 0;
+                var idAccountGroup = info["IdAccountGroup"] || 0;
+                var adminGroupId = info["AdminGroupId"] || 0;
+                var pipelineGroup = getKeyByValue(adminGroupId) || "";
+                var adminToolUrl = info["AdminSiteUrl"] || "";
+                var siteUrl = info["BetaSiteUrl"] || "";
+                var adminSiteUrl = info["AdminSiteUrl"] || "";
+
+                var step1completed = false;
+                var step2completed = false;
+                var step3completed = false;
+
+                var status = info["BetaSiteStatus"] || 0;
+
+                switch (status) {
+                    case 1:
+                        {
+                            step1completed = true;
+                            break;
+                        }
+                    case 2:
+                        {
+                            step1completed = true;
+                            step2completed = true;
+                            break;
+                        }
+                    case 3:
+                        {
+                            step1completed = true;
+                            step2completed = true;
+                            step3completed = true;
+                            break;
+                        }
+                    default:
+                        {
+                            step1completed = false;
+                            step2completed = false;
+                            step3completed = false;
+                            break;
+                        }
+                }
+                var steps = [];
+                var step1 = { completed: step1completed,
+                    name: "Step1 - Generate Website Id",
+                    showPipelineGroups: (step1completed ? false : true),
+                    pipelineGroups: pipelineGroups,
+                    step: "step1",
+                    params: [{ name: "IdWebsite", value: idWebsite },
+                            { name: "Site Name", value: siteName},
+                            { name: "IdAccountGroup", value: idAccountGroup },
+                            { name: "PipelineGroup", value: pipelineGroup },
+                            { name: "AdminGroupId", value: adminGroupId}]
+
+                };
+
+                steps.push(step1);
+                var step2 = { completed: step2completed,
+                    name: "Step2 - Configure Admin Website",
+                    showPipelineGroups: false,
+                    pipelineGroups: null,
+                    step: "step2",
+                    params: [{ name: "AdminSiteUrl", value: adminSiteUrl}]
+
+                };
+                steps.push(step2);
+                var step3 = { completed: step3completed,
+                    name: "Step3 - Finalize Beta Site Setup",
+                    showPipelineGroups: false,
+                    pipelineGroups: null,
+                    step: "step3",
+                    params: [{ name: "Website Url", value: siteUrl }]
+
+                };
+                steps.push(step3);
+
+                var modal = UIManager.loadModal('modal-site-setup', { steps: steps }, {}, null, true);
+                if (!modal.loaded) {
+                    modal.on("click", ".btn-step", function (e) {
+                        var oButton = $(e.currentTarget);
+                        var step = oButton.data("step");
+                        switch (step) {
+                            case "step1":
+                                {
+                                    if ($("#pipelinegroup").val() == "") return;
+                                    var data = {
+                                        idlead: api.getViewCache("idLead"),
+                                        siteName: api.getViewCache("leadContext").Name,
+                                        pipelineGroup: $("#pipelinegroup").val()
+                                    };
+                                    ///TODO: add waiting icon...
+                                    api.generateIdWebsite(data, function (response) {
+                                        console.log(response);
+                                        if (response.Status) {
+                                            oButton.removeClass("btn-green").addClass("btn-gray").prop("disabled", "disabled");
+                                            oButton.find("i").addClass("icon-check").removeClass("icon-check-empty");
+                                            $("#uniform-pipelinegroup").hide();
+                                            $.each(response.Data, function (i, param) {
+                                                $("#step1-params").append('<label><span><i class="icon-check"></i></span></label> ' + param.name + " : " + param.value + "<br/>");
+                                                if (param.name == "IdWebsite") idWebsite = param.value;
+                                                if (param.name == "IdAccountGroup") idAccountGroup = param.value;
+                                                if (param.name == "PipelineGroup") pipelineGroup = param.value;
+                                                if (param.name == "AdminGroupId") adminGroupId = param.value;
+                                            });
+
+                                            $("#step2").find("button").addClass("btn-green").removeClass("btn-gray").prop("disabled", "");
+                                        } else {
+
+                                        }
+                                    });
+                                    break;
+                                }
+                            case "step2":
+                                {
+                                    adminToolUrl = api.getViewCache("leadContext").Name.replace(/\W/g, '') + ".realestate-admin.gabriels.net";
+                                    var params = {
+                                        "IdAccountGroup": idAccountGroup,
+                                        "SiteName": api.getViewCache("leadContext").Name,
+                                        "idlead": api.getViewCache("idLead"),
+                                        "AdminGroupId": adminGroupId,
+                                        "AdminToolUrl": adminToolUrl
+                                    };
+                                    ///TODO: add waiting icon...
+                                    api.configureAdminSetup(params, function (response) {
+                                        console.log(response);
+                                        if (response.Status) {
+                                            oButton.removeClass("btn-green").addClass("btn-gray").prop("disabled", "disabled");
+                                            oButton.find("i").addClass("icon-check").removeClass("icon-check-empty");
+                                            $.each(response.Data, function (i, param) {
+                                                if (param.name == "SiteName") {
+                                                    siteName = param.value;
+                                                }
+                                                if (param.name == "AdminToolUrl") {
+                                                    adminToolUrl = param.value;
+                                                }
+                                                $("#step2-params").append('<label><span><i class="icon-check"></i></span></label>' + param.name + " : " + param.value + "<br/>");
+                                            });
+                                            $("#step3").find("button").addClass("btn-green").removeClass("btn-gray").prop("disabled", "");
+                                        } else {
+
+                                        }
+                                    });
+                                    break;
+                                } case "step3":
+                                {
+                                    var prefix = "";
+                                    if (pipelineGroup == "SIR" || pipelineGroup == "CIRE") {
+                                        prefix = pipelineGroup;
+                                    } else {
+                                        prefix = "Brokers";
+                                    }
+                                    siteUrl = prefix + "_" + api.getViewCache("leadContext").Name.replace(/\W/g, '') + ".beta.gabriels.net";
+                                    siteUrl = siteUrl.toLowerCase();
+
+                                    var paramData = {
+                                        "siteUrl": siteUrl,
+                                        "siteName": siteName,
+                                        "idlead": api.getViewCache("idLead"),
+                                        "AdminToolUrl": adminToolUrl
+                                    };
+                                    console.log(paramData);
+                                    ///TODO: add waiting icon...
+                                    api.completeBetaSiteSetup(paramData, function (response) {
+                                        console.log(response);
+                                        if (response.Status) {
+                                            oButton.removeClass("btn-green").addClass("btn-gray").prop("disabled", "disabled");
+                                            oButton.find("i").addClass("icon-check").removeClass("icon-check-empty");
+                                            $.each(response.Data, function (i, param) {
+                                                if (param.name == "SiteUrl") {
+                                                    siteUrl = param.value;
+                                                }
+                                                $("#step3-params").append('<label><span><i class="icon-check"></i></span></label>' + param.name + " : " + param.value + "<br/>");
+                                            });
+                                        } else {
+
+                                        }
+                                    });
+                                    break;
+                                }
+
+
+                        }
+
+                    });
+
+                    if (status + 2 <= steps.length) {
+                        for (var ind = status + 1; ind < steps.length; ind++) {
+                            $("#" + steps[ind].step).find("button").removeClass("btn-green").addClass("btn-gray").prop("disabled", "disabled");
+                        }
+                    }
+
+                    modal.find(".uniform").uniform();
+                    modal.modal("show");
+                }
+
+            });
+        },
         setCustomerInfo: function () {
             api.getCustomerInfo({ idlead: api.getViewCache("idLead"), forcerefresh: true }, function (info) {
                 var terms = [{ Value: 10, Key: "Standard 2 Yr Auto Renewal" }, { Value: 20, Key: "Standard 3 Yr Auto Renewal"}]; //api call later...
@@ -121,7 +330,8 @@
                                 "idContractTerm": info["IdContractTerm"], //question what is the values?
                                 "idWebsite": info["IdWebsite"],
                                 "ImplementationCycle": info["ImplementationCycle"],
-                                "Powering": info["Powering"],
+                                "Powering_Xcelerate": info["Powering_Xcelerate"],
+                                "Powering_Affinity": info["Powering_Affinity"],
                                 "BetaSiteUrl": info["BetaSiteUrl"],
                                 "ProductionLaunchUrl": info["ProductionLaunchUrl"]
                             }, function (formData, modalComplete) {
@@ -316,7 +526,7 @@
 
         addContact: function (e) {
             var loadLeadData = this.loadLeadData;
-            contactManager.showAddContactEditor({ idParentContact: $(e.currentTarget).data("id"), enableGTS:true }, loadLeadData);
+            contactManager.showAddContactEditor({ idParentContact: $(e.currentTarget).data("id"), enableGTS: true }, loadLeadData);
         },
 
         editContact: function (e) {
@@ -414,7 +624,7 @@
                 function (formData, modalComplete) {
                     api.deleteLead($.extend({}, formData, { idlead: api.getViewCache("idLead") }), function (result) {
                         modalComplete(result);
-                        if (result.Status) {                            
+                        if (result.Status) {
                             setTimeout(function () { UIManager.navigateTo("customermanager"); }, 500);
                         }
                     });
@@ -444,7 +654,7 @@
                                 //var matches = found[0].Value.match(/\b(\w)/g);
                                 //var acronym = matches.join('');
                                 result.DisplayFlag.push({ Key: found[0].Key, Value: found[0].Value });
-                                
+
                             }
                         });
 
@@ -499,7 +709,7 @@
                                         ele.ExtraInfo = JSON.parse(ele.ExtraInfo);
                                         for (var i = 0; i < ele.ExtraInfo.length; i++) {
                                             if ((ele.ExtraInfo[i].control == "other") && (ele.ExtraInfo[i].othername.toLowerCase() == "title"))
-                                                    ele.Title = ele.ExtraInfo[i].othervalue;
+                                                ele.Title = ele.ExtraInfo[i].othervalue;
                                         }
                                     } catch (err) {
                                         console.log("ExtraInfo Parse Error.");
@@ -549,7 +759,7 @@
 
 
 
-                                
+
                                 //dummy data for extra info
                                 //var extraInfo = [{ "othername": "ACCOUNTID", "othervalue": "A6UJ9A0012ND", "control": "other" }, { "othername": "Work Time", "othervalue": "9am - 5pm", "control": "other"}];
                                 //ExtraInfo for phone, address and email is having different structure - so, not all have the same structure...
@@ -649,9 +859,9 @@
                                                 }
                                         }
                                     });
-                                    
-                                    
-                                    
+
+
+
                                 } catch (e) {
                                     console.log(e);
                                     console.log(extraInfo);
@@ -702,7 +912,7 @@
                         }
 
                     });
-                    
+
                 } //end responsedata.Status
 
             });
@@ -722,7 +932,7 @@
         },
 
         editLeadContact: function () {
-            
+
             var loadLeadData = $.proxy(this.loadLeadData, this);
             var callback = function () {
                 $("#extraInfo").hide();
@@ -730,7 +940,7 @@
             };
             var adminMode = (api.getUserType() == "Broker");
             contactManager.showEditLeadEditor(api.getViewCache("leadContext").IdLead, adminMode, true, callback);
-           
+
         },
 
         addToContacts: function () {
@@ -770,8 +980,8 @@
                                     loadLeadData();
                                 });
                             });
-                            modal.modal("show");
-                            modal.find(".notification").iCheck("check");
+                        modal.modal("show");
+                        modal.find(".notification").iCheck("check");
                     });
                     break;
                 case ActivityTypeEnum.ADDNOTE:
@@ -784,7 +994,7 @@
                             return (activity.Value != ActivityTypeEnum.REASSIGNLEAD &&
                                     activity.Value != ActivityTypeEnum.ADDNOTE &&
                                     activity.Value != ActivityTypeEnum.STATUSCHANGED &&
-                                    ((activity.Value <= 3000 && activity.Value >= 2000) || (activity.Value<1000)));
+                                    ((activity.Value <= 3000 && activity.Value >= 2000) || (activity.Value < 1000)));
                         })
                         }
                     };
@@ -830,7 +1040,7 @@
         editEvent: function (e) {
             var idevent = $(e.currentTarget).closest(".datarow").data("id");
             var event = api.getViewCache("leadContext").CalendarEvents.filter(function (ele) { return ele.IdCalendarEvent == idevent });
-            
+
             var title = event[0].Title;
             var status = event[0].IdEventStatus;
             var description = event[0].Description;
@@ -840,7 +1050,7 @@
             var date = event[0].StartDate.split(" ")[0];
             var starttime = calendarManager.formatTime(event[0].StartDate);
             var endtime = calendarManager.formatTime(event[0].EndDate);
-            
+
 
             var loadLeadData = $.proxy(this.loadLeadData, this);
 

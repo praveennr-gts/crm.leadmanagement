@@ -23,6 +23,38 @@ namespace LeadManagement.Includes.ajax
             string url = "";
             switch (Action)
             {
+                #region CompleteBetaSiteSetup
+                case PageAction.CompleteBetaSiteSetup:
+                    postData = "siteName=" + ActionParameters.GetString("siteName");
+                    postData += "&siteUrl=" + ActionParameters.GetString("siteUrl");
+                    postData += "&idlead=" + ActionParameters.GetString("idLead");
+                    postData += "&adminToolUrl=" + ActionParameters.GetString("AdminToolUrl");
+                    url = LeadManagementHelper.FileServiceUrl + "/completeBetaSiteSetup";
+                    returnValue = GetUtilityActionResult(url, postData);
+                    break;
+                #endregion    
+                #region ConfigureAdminSetup
+                case PageAction.ConfigureAdminSetup:
+                    postData = "idAccountGroup=" + ActionParameters.GetString("IdAccountGroup");
+                    postData += "&siteName=" + ActionParameters.GetString("siteName");
+                    postData += "&idlead=" + ActionParameters.GetString("IdLead");
+                    postData += "&adminGroupId=" + ActionParameters.GetString("AdminGroupId");
+                    postData += "&adminToolUrl=" + ActionParameters.GetString("AdminToolUrl");
+                    url = LeadManagementHelper.FileServiceUrl + "/configureAdminSetup";
+                    returnValue = GetUtilityActionResult(url, postData);
+                    break;
+                #endregion     
+                #region GenerateIdWebsite
+                    
+                case PageAction.GenerateIdWebsite:
+                    postData = "websiteName=" + ActionParameters.GetString("siteName");
+                    postData += "&pipelineGroup=" + ActionParameters.GetString("pipelineGroup");
+                    postData += "&idlead=" + ActionParameters.GetString("idlead");
+                    url = LeadManagementHelper.FileServiceUrl + "/generateIdWebsite";
+                    
+                    returnValue = GetUtilityActionResult(url, postData);
+                    break;
+                #endregion
                 #region emailPdfBrochure
                 case PageAction.EmailPdfBrochure:
                     postData = "content=" + ActionParameters.GetString("content");
@@ -141,6 +173,8 @@ namespace LeadManagement.Includes.ajax
                         break;
                     }
                 #endregion
+               
+                    
                 #region PreviewGeneratedTemplate
                 case PageAction.PreviewGeneratedTemplate:
                     {

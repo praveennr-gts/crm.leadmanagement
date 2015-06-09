@@ -14,10 +14,15 @@ namespace Gabriels.CRM.LeadManagement
         public int IdContractTerm { get; set; }
         public int IdWebsite { get; set; }
         public int ImplementationCycle { get; set; }
-        public int Powering { get; set; }
+        public int Powering_Affinity { get; set; }
+        public int Powering_Xcelerate { get; set; }
         public string BetaSiteUrl { get; set; }
         public string ProductionLaunchUrl { get; set; }
-
+        public int IdAccountGroup { get; set; }
+        public string AdminSiteUrl { get; set; }
+        public string SiteName { get; set; }
+        public int AdminGroupId { get; set; }
+        public int BetaSiteStatus { get; set; }
         #endregion
 
         #region Constructor
@@ -33,9 +38,15 @@ namespace Gabriels.CRM.LeadManagement
             IdContractTerm = Convert.ToInt32(Record["IdContractTerm"]);
             IdWebsite = Convert.ToInt32(Record["IdWebsite"]);
             ImplementationCycle = Convert.ToInt32(Record["ImplementationCycle"]);
-            Powering = Convert.ToInt32(Record["Powering"]);
+            Powering_Affinity = Convert.ToInt32(Record["Powering_Affinity"]);
+            Powering_Xcelerate = Convert.ToInt32(Record["Powering_Xcelerate"]);
             BetaSiteUrl = Convert.ToString(Record["BetaSiteUrl"]);
             ProductionLaunchUrl = Convert.ToString(Record["ProductionLaunchUrl"]);
+            IdAccountGroup = Convert.ToInt32(Record["IdAccountGroup"]);
+            AdminSiteUrl = Convert.ToString(Record["AdminSiteUrl"]);
+            SiteName = Convert.ToString(Record["SiteName"]);
+            BetaSiteStatus = Convert.ToInt32(Record["BetaSiteStatus"]);
+            AdminGroupId = Convert.ToInt32(Record["AdminGroupId"]);
         }
 
 

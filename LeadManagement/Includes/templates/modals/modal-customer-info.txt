@@ -113,11 +113,20 @@
                             </div>
                         </div>
                     </div>
+                    <div class="row">
+                        <div class="col-lg-6">
+                            <div class="form-group">
+                                <label>Powering Affinity:</label>
+                                <input type="text" name = "Powering_Affinity" class="validate[required, custom[number]]" data-prompt-position="topLeft" />
+                            </div>
+                        </div>
+                        
+                    </div>
 					<div class="row">
                         <div class="col-lg-6">
                             <div class="form-group">
-                                <label>Powering:</label>
-                                <input type="text" name = "Powering" class="validate[required, custom[number]]" data-prompt-position="topLeft" />
+                                <label>Powering Xcelerate:</label>
+                                <input type="text" name = "Powering_Xcelerate" class="validate[required, custom[number]]" data-prompt-position="topLeft" />
                             </div>
                         </div>
                         
