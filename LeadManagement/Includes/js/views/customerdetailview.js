@@ -125,7 +125,7 @@
                 var idWebsite = info["IdWebsite"] || 0;
                 var idAccountGroup = info["IdAccountGroup"] || 0;
                 var adminGroupId = info["AdminGroupId"] || 0;
-                var pipelineGroup = getKeyByValue(adminGroupId) || "";
+                var pipelineGroup = getKeyByValue(pipelineGroups, adminGroupId) || "";
                 var adminToolUrl = info["AdminSiteUrl"] || "";
                 var siteUrl = info["BetaSiteUrl"] || "";
                 var adminSiteUrl = info["AdminSiteUrl"] || "";
@@ -170,7 +170,7 @@
                     pipelineGroups: pipelineGroups,
                     step: "step1",
                     params: [{ name: "IdWebsite", value: idWebsite },
-                            { name: "Site Name", value: siteName},
+                            { name: "SiteName", value: siteName },
                             { name: "IdAccountGroup", value: idAccountGroup },
                             { name: "PipelineGroup", value: pipelineGroup },
                             { name: "AdminGroupId", value: adminGroupId}]
@@ -183,17 +183,18 @@
                     showPipelineGroups: false,
                     pipelineGroups: null,
                     step: "step2",
-                    params: [{ name: "AdminSiteUrl", value: adminSiteUrl}]
+                    params: [{ name: "AdminSiteUrl", value: adminSiteUrl }, { name: "WebsiteUrl", value: siteUrl}]
 
                 };
                 steps.push(step2);
+               
                 var step3 = { completed: step3completed,
-                    name: "Step3 - Finalize Beta Site Setup",
+                    name: "Step3 - Finalize Beta Site System Setup",
                     showPipelineGroups: false,
                     pipelineGroups: null,
                     step: "step3",
-                    params: [{ name: "Website Url", value: siteUrl }]
-
+                    params: []
+	                	
                 };
                 steps.push(step3);
 
@@ -206,9 +207,18 @@
                             case "step1":
                                 {
                                     if ($("#pipelinegroup").val() == "") return;
+                                    var namep = (api.getViewCache("leadContext").Name).split(" ");
+                                    $.each(namep, function (ind, ele) {
+                                        if (ele.toLowerCase() == "sir")
+                                            ele = "Sotheby's International Realty";
+                                        if (ele.toLowerCase() == "cire")
+                                            ele = "‎";
+
+                                    });
+
                                     var data = {
                                         idlead: api.getViewCache("idLead"),
-                                        siteName: api.getViewCache("leadContext").Name,
+                                        siteName: namep.join(' ').replace(/[^\w\s]/g, ''), //leave space for site names - e.g. List Sothebys International Realty
                                         pipelineGroup: $("#pipelinegroup").val()
                                     };
                                     ///TODO: add waiting icon...
@@ -224,6 +234,7 @@
                                                 if (param.name == "IdAccountGroup") idAccountGroup = param.value;
                                                 if (param.name == "PipelineGroup") pipelineGroup = param.value;
                                                 if (param.name == "AdminGroupId") adminGroupId = param.value;
+                                                if (param.name == "SiteName") siteName = param.value;
                                             });
 
                                             $("#step2").find("button").addClass("btn-green").removeClass("btn-gray").prop("disabled", "");
@@ -235,10 +246,25 @@
                                 }
                             case "step2":
                                 {
-                                    adminToolUrl = api.getViewCache("leadContext").Name.replace(/\W/g, '') + ".realestate-admin.gabriels.net";
+                                    var siteUrlParts = (api.getViewCache("leadContext").Name).split(" ");
+                                    var urlParts = siteUrlParts.filter(function (ele) {
+                                        return ele.toLowerCase() != "sir" || ele.toLowerCase() != "cire";
+                                    });
+                                    var url = urlParts.join('').replace(/\W/g, '').toLowerCase();
+                                    siteUrl = url + ".beta.gabriels.net";
+                                    if (pipelineGroup == "SIR") {
+                                        //All SIR clients
+                                        adminToolUrl = "sirdms-admin.gabriels.net";
+                                    }else {
+                                        adminToolUrl = api.getViewCache("leadContext").Name.replace(/\W/g, '') + ".realestate-admin.gabriels.net";
+                                    }
+                                   
+
                                     var params = {
+                                        "IdWebsite": idWebsite,
                                         "IdAccountGroup": idAccountGroup,
-                                        "SiteName": api.getViewCache("leadContext").Name,
+                                        "SiteName": siteName,
+                                        "SiteUrl": siteUrl,
                                         "idlead": api.getViewCache("idLead"),
                                         "AdminGroupId": adminGroupId,
                                         "AdminToolUrl": adminToolUrl
@@ -250,11 +276,11 @@
                                             oButton.removeClass("btn-green").addClass("btn-gray").prop("disabled", "disabled");
                                             oButton.find("i").addClass("icon-check").removeClass("icon-check-empty");
                                             $.each(response.Data, function (i, param) {
-                                                if (param.name == "SiteName") {
-                                                    siteName = param.value;
-                                                }
                                                 if (param.name == "AdminToolUrl") {
                                                     adminToolUrl = param.value;
+                                                }
+                                                if (param.name == "BetaSiteUrl") {
+                                                    siteUrl = param.value;
                                                 }
                                                 $("#step2-params").append('<label><span><i class="icon-check"></i></span></label>' + param.name + " : " + param.value + "<br/>");
                                             });
@@ -264,7 +290,8 @@
                                         }
                                     });
                                     break;
-                                } case "step3":
+                                }
+                            case "step3":
                                 {
                                     var prefix = "";
                                     if (pipelineGroup == "SIR" || pipelineGroup == "CIRE") {
@@ -272,14 +299,20 @@
                                     } else {
                                         prefix = "Brokers";
                                     }
-                                    siteUrl = prefix + "_" + api.getViewCache("leadContext").Name.replace(/\W/g, '') + ".beta.gabriels.net";
-                                    siteUrl = siteUrl.toLowerCase();
-
+                                    var siteNameParts = (api.getViewCache("leadContext").Name).split(" ");
+                                    var nameParts = siteNameParts.filter(function (ele) {
+                                        return ele.toLowerCase() != "sir" && ele.toLowerCase() != "cire";
+                                    });
+                                    var systemSiteName = nameParts.join(" ");
+                                    systemSiteName = systemSiteName.toProperCase();
+                                    systemSiteName = systemSiteName.replace(/\W/g, '');
+                                    systemSiteName = prefix + "_" + systemSiteName;
+                                   
                                     var paramData = {
                                         "siteUrl": siteUrl,
-                                        "siteName": siteName,
+                                        "siteName": systemSiteName,
                                         "idlead": api.getViewCache("idLead"),
-                                        "AdminToolUrl": adminToolUrl
+                                        "AdminToolUrl": pipelineGroup=="SIR" ? "": adminToolUrl
                                     };
                                     console.log(paramData);
                                     ///TODO: add waiting icon...
@@ -288,14 +321,9 @@
                                         if (response.Status) {
                                             oButton.removeClass("btn-green").addClass("btn-gray").prop("disabled", "disabled");
                                             oButton.find("i").addClass("icon-check").removeClass("icon-check-empty");
-                                            $.each(response.Data, function (i, param) {
-                                                if (param.name == "SiteUrl") {
-                                                    siteUrl = param.value;
-                                                }
-                                                $("#step3-params").append('<label><span><i class="icon-check"></i></span></label>' + param.name + " : " + param.value + "<br/>");
-                                            });
+                                            
                                         } else {
-
+                                            //todo:error...
                                         }
                                     });
                                     break;

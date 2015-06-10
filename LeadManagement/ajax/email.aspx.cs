@@ -59,7 +59,6 @@ namespace LeadManagement.Includes.ajax
                        break;
                     }
                #endregion
-                
               #region Email
                 case PageAction.Email:
                 {
@@ -79,64 +78,19 @@ namespace LeadManagement.Includes.ajax
                             scheduledDateTime = ActionParameters.GetString("calendardate") + " " + ActionParameters.GetString("calendartime");
                         }
 
-                   
+                    string body = String.IsNullOrEmpty(ActionParameters.GetString("body"))
+                                                 ? ""
+                                                 : ActionParameters.GetString("body");
+                    string bodyNoContactRender = String.IsNullOrEmpty(ActionParameters.GetString("bodyNoContactRender"))
+                                                 ? ""
+                                                 : ActionParameters.GetString("bodyNoContactRender");
+                    string idRecords = String.IsNullOrEmpty(ActionParameters.GetString("idRecords"))
+                                                 ? ""
+                                                 : ActionParameters.GetString("idRecords");
+
                     if (ActionParameters.Exists("childContactsOnly"))
                             childContactsOnly = ActionParameters.GetBool("childContactsOnly");
-                        //get processing context
-                        List<string> tokens = TemplateController.GetEmailTemplateTokens(curLoginUser.IdAccount, curLoginUser.IdAccountGroup);
                         
-                        Dictionary<string, object> renderPushData = new Dictionary<string, object>();
-                        List<Listing> listings = null;
-
-                        
-                        if (!String.IsNullOrEmpty(ActionParameters.GetString("idlistings")))
-                        {
-                            if (ActionParameters.GetString("listingType")=="PocketListing")
-                            {
-                                listings = curLoginUser.GetPocketListings();
-                                List<string> arrIds = ActionParameters.GetString("idlistings").Split(',').ToList<string>();
-                                listings =
-                                    listings.Where(L => arrIds.Contains(L.IdListing)).ToList();
-                            }
-                            else
-                            {
-                                listings = curLoginUser.GetListingsByIds(ActionParameters.GetString("idlistings"));
-                            }
-                            
-                        }
-
-                        // special type - single listing template (type is 11)
-                        bool isSingleListingTemplate = ActionParameters.GetInt("type") == 11;
-                        listings = (isSingleListingTemplate && listings != null && listings.Count > 0)
-                                   ? new List<Listing> {listings[0]}
-                                   : listings;
-                        // use only one listing for rendering the template body
-
-                        renderPushData.Add("Listings", listings);
-                        renderPushData.Add("IdRecords", (listings != null) ? String.Join(",", listings.Select(L => L.IdListing).ToArray()) : "");
-
-                       string message = String.IsNullOrEmpty(ActionParameters.GetString("body"))
-                                             ? ""
-                                             : ActionParameters.GetString("body");
-                        
-                        //there could be extended tokens (standard are returned by GetEmailTemplateTokens), but contact extra info related tokens 
-                        //are the one we can't replace that simple - so, we first will try to see if template uses any of the ContactInfo.TOKEN and add
-                        //only these to a collection of tokens then replace them... 
-                        Regex regex = new Regex(@"{{ContactInfo.([\w]*)}}", RegexOptions.Compiled);
-                        Match m = regex.Match(message);
-                        while (m.Success)
-                        {
-                            Group extToken = m.Groups[1];
-                            tokens.Add("ContactInfo." + extToken);
-                            m = m.NextMatch();
-                        }
-                        //now when contact related tokes are all added in tokens list we can safely push the values - they will not be replaced 
-                        //by nustache
-                        foreach (string token in tokens)
-                        {
-                            renderPushData.Add(token,  "{{" + token +"}}");
-                        }
-                        string body = Nustache.Core.Render.StringToString(message, renderPushData);
                     
                         string subject = ActionParameters.GetString("Subject");
                         string cc = ActionParameters.GetString("DefaultCC");
@@ -164,32 +118,8 @@ namespace LeadManagement.Includes.ajax
                         int campaignId = 0;
                         if (!String.IsNullOrEmpty(ActionParameters.GetString("campaignname")))
                         {
-                            Dictionary<string, object> contactContext;
-                            List<Recipient> recipients = GetRecipients();
-                            List<Dictionary<string, object>> recipientData = new List<Dictionary<string, object>>();
-
-                            if (recipients.Count > 0)
-                            {
-                                recipientData = curLoginUser.GetContactsContext(recipients[0].Id.ToString(), childContactsOnly);
-
-                            }
-                            if (recipientData.Count > 0)
-                            {
-                                contactContext = new Dictionary<string, object>(recipientData[0]);
-                            }
-                            else
-                            {
-                                contactContext = new Dictionary<string, object>(curLoginUser.RenderContext);
-                                contactContext.Add("ContactName", "John Smith");
-                                contactContext.Add("ContactEmail", "john.smith@somewhere.com");
-                            }
-
-                            string html = Nustache.Core.Render.StringToString(body, contactContext);
-
                             campaignId =
-                            curLoginUser.AddMassEmailCampaign(ActionParameters.GetString("campaignname"), html, subject);
-
-
+                            curLoginUser.AddMassEmailCampaign(ActionParameters.GetString("campaignname"), body, subject);
                         }
                     string auth_token = curLoginUser.Token;
 
@@ -213,12 +143,12 @@ namespace LeadManagement.Includes.ajax
                                 auth_token,
                                 campaignId,
                                 activityComments,
-                                body,
+                                bodyNoContactRender,
                                 subject,
                                 from,
                                 cc, 
                                 bcc,
-                                renderPushData["IdRecords"].ToString(),
+                                idRecords,
                                 scheduledDateTime,
                                 childContactsOnly);
                        
@@ -228,73 +158,6 @@ namespace LeadManagement.Includes.ajax
             }
             
         }
-        
-        private List<Recipient> GetRecipients()
-        {
-            //TODO: pass childContactsOnly parameter to where??? not sure if I know what to do here....
-
-            List<Recipient> recipients = new List<Recipient>();
-            string idAgent = ActionParameters.GetString("idagent");
-
-            ProcessActionResult contactResults = !String.IsNullOrEmpty(ActionParameters.GetString("idcontacts")) ? curLoginUser.GetContacts() : curLoginUser.GetContacts(IdAgent:idAgent);
-            List<BaseContact> contacts = ((List<BaseContact>)contactResults.Data).Where(C => C.IdEmailPreference == 1).ToList();
-            List<string> arrGroupIds;
-
-            
-            if (!String.IsNullOrEmpty(ActionParameters.GetString("idcontacts")))
-            {
-
-                List<string> arrContactIds = ActionParameters.GetString("idcontacts").Split(',').ToList<string>();
-                recipients =
-                   contacts.Where(C => arrContactIds.Contains(C.IdContact.ToString())).ToList().Select(
-                       L => new Recipient { Name = L.Name, Id = L.IdContact, Email = L.Email}).ToList();
-            }
-            
-            if (!String.IsNullOrEmpty(ActionParameters.GetString("idgroups")))
-            {
-                arrGroupIds = ActionParameters.GetString("idgroups").Split(',').ToList<string>();
-                recipients =
-                    contacts.Where(C => arrGroupIds.Contains(C.IdContactGroup.ToString()) ).ToList().Select(
-                        L => new Recipient { Name = L.Name, Id = L.IdContact, Email = L.Email}).ToList();
-            }
-            if (!String.IsNullOrEmpty(ActionParameters.GetString("idtaggroups")))
-            {
-                arrGroupIds = ActionParameters.GetString("idtaggroups").Split(',').ToList<string>();
-                foreach (string t in arrGroupIds)
-                {
-                    recipients.AddRange(contacts.Where(C => C.Tag.Split(',').ToList().IndexOf(t) >= 0).
-                                            Select(L => new Recipient { Name = L.Name, Id = L.IdContact, Email = L.Email }).ToList());
-                }
-            }
-
-            List<Lead> leads = new List<Lead>();
-            if (!String.IsNullOrEmpty(ActionParameters.GetString("idstatusgroups")) ||
-                !String.IsNullOrEmpty(ActionParameters.GetString("idleadtypegroups")))
-            {
-                leads = ((List<Lead>)curLoginUser.GetLeads(0, IdAgent:idAgent).Data).Where(L => L.IdEmailPreference == 1).ToList(); //return all leads whose IdEmailPreference is 1..
-            }
-
-            if (!String.IsNullOrEmpty(ActionParameters.GetString("idstatusgroups")))
-            {
-                arrGroupIds = ActionParameters.GetString("idstatusgroups").Split(',').ToList<string>();
-                recipients.AddRange(leads.Where(C => arrGroupIds.Contains(C.LeadStatus.ToString())).
-                    Select(L => new Recipient { Name = L.Name, Id = L.IdContact, Email = L.Email }).ToList());
-            }
-
-            if (!String.IsNullOrEmpty(ActionParameters.GetString("idleadtypegroups")))
-            {
-                arrGroupIds = ActionParameters.GetString("idleadtypegroups").Split(',').ToList<string>();
-                recipients.AddRange(leads.Where(C => arrGroupIds.Contains(C.LeadType.ToString())).
-                    Select(L => new Recipient { Name = L.Name, Id = L.IdContact, Email = L.Email }).ToList());
-            }
-            
-            recipients = recipients.GroupBy(p => p.Id).Select(g => g.First()).ToList();
-            recipients = recipients.Where(R => !String.IsNullOrEmpty(R.Email)).ToList();
-            recipients = recipients.GroupBy(p => p.Email).Select(g => g.First()).ToList();
-
-            return recipients;
-        }
-        
         private void PushDripCampaignQueue( string IdContacts,
                                             string IdStatusGroups,
                                             string IdContactGroups,
@@ -362,18 +225,11 @@ namespace LeadManagement.Includes.ajax
             ProcessActionResult result = new ProcessActionResult() { Status = true };
             Response.Write(LeadManagementHelper.Serialize(result));
 
-
         }
        
 
     }
-    public class Recipient 
-    {
-        public String Email { get; set; }
-        public String Name { get; set; }
-        public int Id { get; set; }
-        public string IdAgent { get; set; }
-    }
+    
    
 } 
 

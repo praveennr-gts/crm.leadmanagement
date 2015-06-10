@@ -41,10 +41,16 @@
             }, defaults);
         var templateType = wizardDefaults.type;
 
+        //data returned from preview - we will keep it for the last step and submit for .net processing
+        //no render will be needed on .net 
+        api.setViewCache("body", null);
+        api.setViewCache("bodyNoContactRender", null);
+        api.setViewCache("idRecords", null);
+
         this.showWizard = function (options, spinnerTarget, spinnerEle) {
 
             if (wizard) {
-                
+
                 if (wizard != {}) {
                     wizard.selectedListings = options ? options.selectedListings : null;
                     wizard.listingType = options ? options.listingType : null;
@@ -56,7 +62,7 @@
                 }
             }
             else { //first time initializing wizard
-                
+
                 wizard = {}; //prevent user double-click 
                 api.getWizardContext({ "mode": 0, type: wizardDefaults.type }, function (result) {
                     if (result.Status) {
@@ -204,12 +210,15 @@
                 });
                 data = $.extend(data, { "idleadtypegroups": leadtypegroups.join(",") });
 
-                data = $.extend(data, { "body": myEditor.getData() });
+                //data = $.extend(data, { "body": myEditor.getData() });
+                data = $.extend(data, { "body": api.getViewCache("body") });
+                data = $.extend(data, { "bodyNoContactRender": api.getViewCache("bodyNoContactRender") });
+                data = $.extend(data, { "idRecords": api.getViewCache("idRecords") });
 
                 data = $.extend(data, { "listingType": wizardModal.listingType });
                 return data;
             };
-            
+
 
             /* pre-select contact as recipients */
             wizardModal.preselectContact = function () {
@@ -289,7 +298,7 @@
 
                 card.el.find("#addcontact-inline > button").on("click", function () {
                     //add growl for empty names?
-                   
+
                     var newContactContainer = card.el.find("#addcontact-inline > div");
                     newContactContainer.show();
                     $(this).hide();
@@ -301,21 +310,21 @@
 
                     if (name.val() != "" && email.val()) {
                         api.addContact({ Email: email.val(), Name: name.val() }, function (response) {
-                        if (response.Data.contact) {
-                            var contactsContainer = $('div[id="' + recipientType + '"]').find(".contacts");
-                            var contact = response.Data.contact;
-                            var newContactEle = $("<span data-id='" + contact.IdContact + "' class='tag contact'><span>" + contact.Name + "</span><a class='remove' title='Adding tag'><i class='icon-remove-sign'></i></a></span>");
-                            newContactEle.appendTo(contactsContainer);
-                            card.el.find("#addcontact-inline > button").show();
-                            name.val("");
-                            email.val("");
-                            card.el.find(".popover").remove();
-                            card.el.find("#addcontact-inline > div").hide();
-                            $(".wizard-modal-footer").find(".wizard-next").removeClass("disabled");
-                        }
-                    });
-                    } 
-                    
+                            if (response.Data.contact) {
+                                var contactsContainer = $('div[id="' + recipientType + '"]').find(".contacts");
+                                var contact = response.Data.contact;
+                                var newContactEle = $("<span data-id='" + contact.IdContact + "' class='tag contact'><span>" + contact.Name + "</span><a class='remove' title='Adding tag'><i class='icon-remove-sign'></i></a></span>");
+                                newContactEle.appendTo(contactsContainer);
+                                card.el.find("#addcontact-inline > button").show();
+                                name.val("");
+                                email.val("");
+                                card.el.find(".popover").remove();
+                                card.el.find("#addcontact-inline > div").hide();
+                                $(".wizard-modal-footer").find(".wizard-next").removeClass("disabled");
+                            }
+                        });
+                    }
+
                 });
                 card.el.find("#childContacts .icheck").on("ifChanged", function () {
                     if ($(this).prop("checked")) {
@@ -409,7 +418,7 @@
                             return ele.IdLeadType !== id;
                         });
                     }
-                    
+
 
                     if (contacts.length > 0 && contacts.find(".tag").attr("class") !== ele.closest(".tag").attr("class"))
                         contacts.find(".remove").trigger("click");
@@ -442,7 +451,7 @@
                         wizardContext.contacts.push({ IdContact: id, Name: name });
                     }
 
-                    
+
 
                     if (recipientType == "contact") {
                         name = " " + name.toLowerCase();
@@ -535,7 +544,7 @@
 
             });
             wizardModal.cards["templates"].on("validate", function (card) {
-                
+
                 var valid = true;
                 card.el.find(".popover").remove();
 
@@ -544,7 +553,7 @@
                     card.wizard.errorPopover($("#advanced"), "Template content is empty. Please use  editor to update the template or choose another template.");
                     valid = false;
                 }
-                
+
                 return valid;
             });
             wizardModal.cards["confirm"].on("loaded", function (card) {
@@ -585,10 +594,15 @@
                 api.previewTemplate($.extend({ "type": wizardDefaults.type,
                     "childContactsOnly": wizardDefaults.childContactsOnly
                 }, data, { "body": myEditor.getData() }), null, null, function (result) {
-                    
+
                     if (result.Status) {
                         $("#preview-loader").fadeOut();
-                        document.getElementById('previewer').contentWindow.document.body.innerHTML = result.Data.html;
+                        document.getElementById('previewer').contentWindow.document.body.innerHTML = result.Data.header + result.Data.body;
+                        
+                        api.setViewCache("bodyNoContactRender", result.Data.bodyNoContactRender);
+                        api.setViewCache("body", result.Data.body);
+                        api.setViewCache("idRecords", result.Data.idRecords);
+                        
                         wizard.enableNextButton();
                     } else {
                         $("#preview-loader").html("<h3 style='color:red'>Error generating preview. Please contact technical support.</h3>");
@@ -665,7 +679,7 @@
                     //other controls on the wizard ui
                     if (response.Status) {
                         wizard.enableNextButton();
-                        
+
                         var confirmation = {
                             "showListings": (wizardModal.selectedListings) ? "show" : "",
                             "listings": wizardModal.selectedListings,
@@ -704,7 +718,7 @@
             });
 
             wizardModal.cards["confirm"].on("validate", function (card) {
-                
+
                 var valid = true;
                 var campaignname = card.el.find("input[name=campaignname]");
                 var calendardate = card.el.find("input[name=calendardate]");
@@ -728,7 +742,7 @@
                         valid = false;
                     }
                 }
-                
+
                 return valid;
             });
 
