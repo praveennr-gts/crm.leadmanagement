@@ -205,8 +205,8 @@ define(['config'], function (config) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/leads.aspx", "XcelerateConnect", params, callback);
     };
-    api.xcelerateConnectSendLink = function(formData, callback) {
-        var params = $.extend({ }, formData);
+    api.xcelerateConnectSendLink = function (formData, callback) {
+        var params = $.extend({}, formData);
         apiRequest("/ajax/email.aspx", "XcelerateConnectSendLink", params, callback);
     };
 
@@ -914,6 +914,9 @@ define(['config'], function (config) {
             callback(cache.Agents);
         }
     };
+    api.allowSiteSetup = function (callback) {
+        apiRequest("/ajax/user.aspx", "AllowSiteSetup",{}, callback);
+    };
     api.getAgentsByIdTeam = function (params, callback) {
         params = $.extend({}, params);
         apiRequest("/ajax/user.aspx", "GetTeamAgentsByTeamId", params, callback);
@@ -922,6 +925,7 @@ define(['config'], function (config) {
         //todo - IMPLEMENT CACHING MAKE SURE THE FORCERELOAD IS SENT FROM TEAMS PAGE...
         apiRequest("/ajax/user.aspx", "GetTeams", {}, callback);
     };
+
     api.createTeam = function (params, callback) {
         params = $.extend({}, params);
         apiRequest("/ajax/user.aspx", "CreateTeam", params, callback);

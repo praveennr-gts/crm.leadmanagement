@@ -12,38 +12,38 @@
         },
 
         render: function (options) {
-            this.$el.html(UIManager.getTemplate({ template: "customerdetail", data: options }));
-            //if (options.UserDetail.UserType == "Agent") $(".activity[data-type='1']").hide();
-            UIManager.formatView(this);
-            this.showLaunchStatus();
 
-            api.getCustomerDocumentTypes({}, function (data) {
+            var callback = $.proxy(function (allowSiteSetup) {
+                this.$el.html(UIManager.getTemplate({ template: "customerdetail", data: $.extend({}, options, { allowSiteSetup: allowSiteSetup }) }));
+                UIManager.formatView(this);
+                this.showLaunchStatus();
 
-                var file = new protectedUpload({ IdSource: api.getViewCache("idLead"),
-                    IdFileType: FileTypeEnum.LEAD,
-                    displayFilesEle: $("#Docs"),
-                    colNum: 4,
-                    documentTypes: data,
-                    enableDelete: true
+                api.getCustomerDocumentTypes({}, function (data) {
+
+                    var file = new protectedUpload({
+                        IdSource: api.getViewCache("idLead"),
+                        IdFileType: FileTypeEnum.LEAD,
+                        displayFilesEle: $("#Docs"),
+                        colNum: 4,
+                        documentTypes: data,
+                        enableDelete: true
+                    });
+                    api.setViewCache("file", file);
+                    api.getViewCache("file").getFiles();
+
                 });
-                api.setViewCache("file", file);
-                api.getViewCache("file").getFiles();
 
+
+                this.loadLeadData();
+            }, this);
+
+            api.allowSiteSetup(function (response) {
+                if (response.Status) {
+                    callback(response.Data.allowSiteSetup);
+                }
             });
 
 
-            this.loadLeadData();
-
-            //            $("body").on("click", ".arrow", function () {
-            //                if ($(this).hasClass("arrow-down")) {
-            //                    $(this).removeClass("arrow-down").addClass("arrow-up");
-            //                    $("#extraInfo").show();
-            //                } else {
-            //                    $(this).removeClass("arrow-up").addClass("arrow-down");
-            //                    $("#extraInfo").hide();
-            //                }
-            //            });
-            //upload, add, delete files - event handlers for filemanager
             $("body").on("mouseover", ".doc", function () {
                 $(this).find(".download").show();
             }).on("mouseout", ".doc", function () {
@@ -187,14 +187,14 @@
 
                 };
                 steps.push(step2);
-               
+
                 var step3 = { completed: step3completed,
                     name: "Step3 - Finalize Beta Site System Setup",
                     showPipelineGroups: false,
                     pipelineGroups: null,
                     step: "step3",
                     params: []
-	                	
+
                 };
                 steps.push(step3);
 
@@ -255,10 +255,10 @@
                                     if (pipelineGroup == "SIR") {
                                         //All SIR clients
                                         adminToolUrl = "sirdms-admin.gabriels.net";
-                                    }else {
+                                    } else {
                                         adminToolUrl = api.getViewCache("leadContext").Name.replace(/\W/g, '') + ".realestate-admin.gabriels.net";
                                     }
-                                   
+
 
                                     var params = {
                                         "IdWebsite": idWebsite,
@@ -307,12 +307,12 @@
                                     systemSiteName = systemSiteName.toProperCase();
                                     systemSiteName = systemSiteName.replace(/\W/g, '');
                                     systemSiteName = prefix + "_" + systemSiteName;
-                                   
+
                                     var paramData = {
                                         "siteUrl": siteUrl,
                                         "siteName": systemSiteName,
                                         "idlead": api.getViewCache("idLead"),
-                                        "AdminToolUrl": pipelineGroup=="SIR" ? "": adminToolUrl
+                                        "AdminToolUrl": pipelineGroup == "SIR" ? "" : adminToolUrl
                                     };
                                     console.log(paramData);
                                     ///TODO: add waiting icon...
@@ -321,7 +321,7 @@
                                         if (response.Status) {
                                             oButton.removeClass("btn-green").addClass("btn-gray").prop("disabled", "disabled");
                                             oButton.find("i").addClass("icon-check").removeClass("icon-check-empty");
-                                            
+
                                         } else {
                                             //todo:error...
                                         }

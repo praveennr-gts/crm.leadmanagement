@@ -40,6 +40,14 @@ namespace LeadManagement.Includes.ajax
                     }
                 #endregion
                 #region Teams
+                case PageAction.AllowSiteSetup:
+                    List<AgentInfo> agents = curLoginUser.GetTeamAgentsByTeamId(2);
+                    AgentInfo a = agents.FirstOrDefault(A => A.AgentId == curLoginUser.IdUser);
+
+                    actionResult = new ProcessActionResult {Status = true, Data = new {allowSiteSetup = ((a != null) || (curLoginUser.UserType == UserType.Broker))}};
+                    returnValue = LeadManagementHelper.Serialize(actionResult);
+                    break;
+
                 case PageAction.GetTeamAgentsByTeamId:
                     var idTeam = ActionParameters.GetInt("idTeam");
                     List<AgentInfo> teamAgents = curLoginUser.GetTeamAgentsByTeamId(idTeam);

@@ -171,9 +171,9 @@
         MoveEmailTemplateGroup,
         GetAgentContactInfo,
         GetPropertyWebsite,
-        GeneratePropertyWebsite,
+        
         CreatePropertyWebsite,
-        UpdatePropertyWebsite,
+        
         PreviewGeneratedTemplate,
         GenerateTemplate,
         ViewAllCategories,
@@ -183,7 +183,7 @@
         GetLeadRoutingList,
         CreateTeam,
         UpdateTeam,
-        GetTeamDetails,
+       
         GetTeamAgentsByTeamId,
         GetDealStatus,
         ProcessPdfBrochure,
@@ -195,13 +195,15 @@
         GetAllActivityType,
         GetTagCount,
         ViewMyListings,
-        SendTestEmail,
+       
         XcelerateConnect,
         UpdateLeadStatus,
         GenerateIdWebsite,
         ConfigureAdminSetup,
         CompleteBetaSiteSetup,
-        XcelerateConnectSendLink
+        XcelerateConnectSendLink,
+       
+        AllowSiteSetup
     }
 
     

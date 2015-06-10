@@ -85,12 +85,14 @@
                     </a>
                     <span class="triangle-button green"><i class="icon-money"></i></span>
                 </div>
-				<div class="col-sm-2 action-nav-button">
+				{{#allowSiteSetup}}
+                <div class="col-sm-2 action-nav-button">
                     <a href="javascript:void(0);" id="btn_betasitesetup">
                         <span>Beta Site Setup </span>
                     </a>
                     <span class="triangle-button blue"><i class="icon-home"></i></span>
                 </div>
+				{{/allowSiteSetup}}
                 <div class="col-sm-2 action-nav-button">
                     <div class="dropdown-toggle" data-toggle="dropdown">
                         <a href="javascript:void(0);">
