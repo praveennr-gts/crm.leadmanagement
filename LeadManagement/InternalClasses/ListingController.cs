@@ -273,7 +273,7 @@ namespace Gabriels.CRM.LeadManagement
             actPar.Add("openhouse", filters["Open House"][0].Value.Split('|')[0]);
             return GetFilteredListings(Website, actPar);
         }
-        public static KeyValuePair<Int64, List<Listing>> GetFilteredListings(Website Website, ActionParams Parameters, string IdUser = null)
+        public static KeyValuePair<Int64, List<Listing>> GetFilteredListings(Website Website, ActionParams Parameters, string IdAgent = null, bool BrokerListingsOnly = false)
         {
             List<Listing> listings = new List<Listing>();
             Int64 totalRecords = 0;
@@ -379,7 +379,7 @@ namespace Gabriels.CRM.LeadManagement
                                                                      "OpenHouse1Time",
                                                                      "OpenHouse2Time",
                                                                      "OpenHouse3Time"
-                                                                 }, customFilters, SearchInterface: Parameters.GetString("si"), IdAgent: IdUser);
+                                                                 }, customFilters, SearchInterface: Parameters.GetString("si"), IdAgent: IdAgent, ShowBrokerListingsOnly: BrokerListingsOnly);
                 /*if (!String.IsNullOrEmpty(Parameters.GetString("beds")) && Convert.ToInt32(Parameters.GetString("beds"))>0)
                 {
                     eneResult = eneResult.Where(

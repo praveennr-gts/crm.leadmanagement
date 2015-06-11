@@ -537,7 +537,8 @@ namespace Gabriels.CRM.LeadCore.Utilities
             string CustomFilters = null, 
             Pipeline PipelineType = Pipeline.ActiveListings, 
             string SearchInterface = null,
-            string IdAgent = null)
+            string IdAgent = null,
+            bool ShowBrokerListingsOnly = false)
         {
             List<Dictionary<string, string>> recList = new List<Dictionary<string, string>>();
             TotalRecords = 0;
@@ -618,10 +619,18 @@ namespace Gabriels.CRM.LeadCore.Utilities
                 i++;
                 
             }
+
             if(!String.IsNullOrEmpty(IdAgent))
             {
                 erecSearchList.Add(i, new ERecSearch("IdAgents", string.Format("{0}-a-{1}", IdWebsite, IdAgent)));
+                i++;
             }
+
+            if (ShowBrokerListingsOnly)
+            {
+                erecSearchList.Add(i, new ERecSearch("IdBroker", string.Format("{0}-b", IdWebsite)));
+            }
+
 
             eneQuery.NavERecSearches = erecSearchList;
             //last step - custom filters

@@ -689,9 +689,9 @@ namespace Gabriels.CRM.LeadManagement
         }
         public KeyValuePair<Int64, List<Listing>> GetFilteredListings(ActionParams Parameters, bool ShowLoginUserListingsOnly = false)
         {
-            if(ShowLoginUserListingsOnly && UserType==UserType.Agent )
+            if(ShowLoginUserListingsOnly)
             {
-                return ListingController.GetFilteredListings(this.Website, Parameters, IdUser);
+                return ListingController.GetFilteredListings(this.Website, Parameters, UserType==UserType.Agent? IdUser : null, (UserType==UserType.Broker));
             }
             return ListingController.GetFilteredListings(this.Website, Parameters);
         }

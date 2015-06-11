@@ -99,13 +99,13 @@
                 <span>Listings<i class="icon-caret-down"></i></span>
             </a>
             <ul id="Listings" class="collapse">
-                {{^AdminMode}}
+                
                 <li>
                     <a data-ref="mylistingmanager">
                         My Listings
                     </a>
                 </li>
-                {{/AdminMode}}
+                
                 <li>
                     <a data-ref="listingmanager">
                         Active Listings

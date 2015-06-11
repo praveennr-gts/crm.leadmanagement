@@ -37,6 +37,10 @@ namespace LeadManagement
                     if (config["view"].ToString() != "homeview" && config["view"].ToString() != "signupview")
                     {
                         var redirectUrl = context.Request["view"] + (!String.IsNullOrEmpty(context.Request["id"]) ? "/" + context.Request["id"]:"");
+                        if(redirectUrl=="ListingManager/AgentListings")
+                        {
+                            redirectUrl = "MyListingManager";
+                        }
                         context.Response.Redirect(DEFAULT_LOGIN_PAGE + "?redirectUrl=" + redirectUrl, true);
                         return;
                     }
