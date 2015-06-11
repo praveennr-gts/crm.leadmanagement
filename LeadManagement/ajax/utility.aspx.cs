@@ -61,11 +61,11 @@ namespace LeadManagement.Includes.ajax
                 case PageAction.EmailPdfBrochure:
                     postData = "content=" + ActionParameters.GetString("content");
                     postData += "&title=" + ActionParameters.GetString("title");
+                    postData += "&pdfsettings=" + ActionParameters.GetString("pdfsettings");
                     postData += "&to=" + ActionParameters.GetString("to");
                     postData += "&cc=" + ActionParameters.GetString("cc");
                     postData += "&body=" + ActionParameters.GetString("body");
                     postData += "&subject=" + ActionParameters.GetString("subject");
-                    postData += "&documenttype=" + ActionParameters.GetString("documenttype");
                     url = LeadManagementHelper.FileServiceUrl + "/emailPdfBrochure";
                     returnValue = GetUtilityActionResult(url, postData);
                     break;
@@ -74,7 +74,7 @@ namespace LeadManagement.Includes.ajax
                 case PageAction.ProcessPdfBrochure:
                         postData = "content=" + ActionParameters.GetString("content");
                         postData += "&title=" + ActionParameters.GetString("title");
-                        postData += "&documenttype=" + ActionParameters.GetString("documenttype");
+                        postData += "&pdfsettings=" + ActionParameters.GetString("pdfsettings");
                         url = LeadManagementHelper.FileServiceUrl + "/processPdfBrochure"; 
                         returnValue = GetUtilityActionResult(url, postData);
                     break;
@@ -83,7 +83,7 @@ namespace LeadManagement.Includes.ajax
                 case PageAction.SharePdfBrochure:
                     postData = "content=" + ActionParameters.GetString("content");
                     postData += "&title=" + ActionParameters.GetString("title");
-                    postData += "&documenttype=" + ActionParameters.GetString("documenttype");
+                    postData += "&pdfsettings=" + ActionParameters.GetString("pdfsettings");
                     url = LeadManagementHelper.FileServiceUrl + "/sharePdfBrochure";
                     returnValue = GetUtilityActionResult(url, postData);
                     break;
