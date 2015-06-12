@@ -74,6 +74,18 @@ var template = {
                "name":"left aligned"
             }
          ]
+      },{
+         "name":"theme",
+         "layouts":[
+            {
+               "id":0,
+               "name":"marine blue"
+            },
+            {
+               "id":1,
+               "name":"burgundy"
+            }
+         ]
       }
    ],
    "html":'<table class="main-table js-main-table" style="background-color:#FFF" width="100%" border="0" cellspacing="0" cellpadding="0" bgcolor="#FFFFFF">' + 
@@ -81,7 +93,7 @@ var template = {
         '<td>'+
             '<table bgcolor="#FFF" class="js-main-container" width="1124" align="center" border="0" cellpadding="0" cellspacing="0">'+
 
-                '<tr class="js-header flyer-header" bgcolor="#002B5E">'+
+                '<tr class="js-header flyer-header js-theme-modifier" modifier-type="background" bgcolor="#002B5E">'+
                     '<td valign="middle" style="padding: 20px;">'+
                         '<table width="100%" border="0" cellpadding="0" cellspacing="0">'+
                             '<tr style="font-size:14px;">'+
@@ -143,7 +155,7 @@ var template = {
                                     '<table width="100%" border="0" cellpadding="0" cellspacing="0">'+
                                         '<tr>' +
                                             '<td style="padding:10px 0; font-size:14px; color:#222"></td>' +
-                                            '<a style="color:#002B5E; font-weight:bold; text-decoration:none;" class="js-agent-name" target="_blank"></a>' +
+                                            '<a style="color:#002B5E; font-weight:bold; text-decoration:none;" class="js-agent-name js-theme-modifier" modifier-type="text" target="_blank"></a>' +
                                         '</tr>' +
 
                                         '<tr>' +
@@ -176,7 +188,7 @@ var template = {
                                 '<td width="50%" valign="top" style="padding:10px">' +
                                     '<table class="js-text" width="100%" align="right" border="0" cellpadding="0" cellspacing="0">' +
                                         '<tr>' +
-                                            '<td class="js-property-price" align="right" style="color:#002B5E; font-weight:bold; padding:0 0 10px"></td>' +
+                                            '<td class="js-property-price js-theme-modifier" modifier-type="text" align="right" style="color:#002B5E; font-weight:bold; padding:0 0 10px"></td>' +
                                         '</tr>'+
                                         '<tr>'+
                                             '<td align="right" class="js-property-description" style="font-size:15px"></td>' +
@@ -188,7 +200,7 @@ var template = {
                     '</td>'+
                 '</tr>'+
 
-                '<tr bgcolor="#002B5E" style="color:#FFFFFF;">'+
+                '<tr bgcolor="#002B5E" class="js-theme-modifier" modifier-type="background" style="color:#FFFFFF;">'+
                     '<td class="js-footer" valign="top" style="padding: 20px 20px 25px; font-size:15px; text-align:center"></td>' +
                 '</tr>'+
             '</table>'+

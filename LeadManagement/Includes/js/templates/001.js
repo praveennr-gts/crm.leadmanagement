@@ -35,6 +35,18 @@ var template = {
       },{
          "name":"footer",
          "layouts":''
+      },{
+         "name":"theme",
+         "layouts":[
+            {
+               "id":0,
+               "name":"marine blue"
+            },
+            {
+               "id":1,
+               "name":"burgundy"
+            }
+         ]
       }
    ],
    addData : function (generateBrochure, data) {
@@ -117,7 +129,7 @@ var template = {
       '<tr>' +
       '<td valign="top">' +
         '<table border="0" cellpadding="0" cellspacing="0" width="100%">' +
-        '<tr class="js-header flyer-header" bgcolor="#002B5E"> <td valign="middle" style="padding: 20px;"> <table width="100%" border="0" cellpadding="0" cellspacing="0"> <tr style="font-size:15px; height:100px"> <td class="js-header-address" valign="middle" width="50%" align="left" style="color:#FFFFFF;"> <table width="100%" border="0" cellpadding="0" cellspacing="0"> <tr style="color:#FFF"> <td>Recently Sold Over Asking With Multiple Offers</td></tr><tr style="color:#FFF"> <td>185 Via Lerida, Greenbrae</td></tr></table> </td><td class="js-header-logo" valign="middle" width="50%" align="right" style="color:#FFFFFF;"> <a href="#" target="_blank"></a> </td></tr></table> </td></tr><tr class="js-images"> <td valign="top"> <table width="100%" border="0" cellpadding="0" cellspacing="0"> <tr> <td class="js-drop-zone js-big-image" height="593" bgcolor="#DDD" align="center" style="color:#FFFFFF; font-size:12px;"> Drop image here </td></tr></table> </td></tr>' +
+        '<tr class="js-header flyer-header js-theme-modifier" modifier-type="background" bgcolor="#002B5E"> <td valign="middle" style="padding: 20px;"> <table width="100%" border="0" cellpadding="0" cellspacing="0"> <tr style="font-size:15px; height:100px"> <td class="js-header-address" valign="middle" width="50%" align="left" style="color:#FFFFFF;"> <table width="100%" border="0" cellpadding="0" cellspacing="0"> <tr style="color:#FFF"> <td>Recently Sold Over Asking With Multiple Offers</td></tr><tr style="color:#FFF"> <td>185 Via Lerida, Greenbrae</td></tr></table> </td><td class="js-header-logo" valign="middle" width="50%" align="right" style="color:#FFFFFF;"> <a href="#" target="_blank"></a> </td></tr></table> </td></tr><tr class="js-images"> <td valign="top"> <table width="100%" border="0" cellpadding="0" cellspacing="0"> <tr> <td class="js-drop-zone js-big-image" height="593" bgcolor="#DDD" align="center" style="color:#FFFFFF; font-size:12px;"> Drop image here </td></tr></table> </td></tr>' +
         '</table>' +
       '</td>' +
       '</tr>' +
@@ -126,18 +138,18 @@ var template = {
       '<tr>' +
       '<td valign="top">' +
         '<table border="0" cellpadding="0" cellspacing="0" width="100%">' +
-          '<tr><td><table width="100%" border="0" cellspacing="0" cellpadding="0"> <tr> <td width="50%" style="padding: 20px 0; vertical-align:top"> <table width="100%" border="0" cellspacing="0" cellpadding="0" style="border-right: 1px dashed #002B5E">' + 
-          '<tr> <td class="js-property-price" style="padding:10px 20px; color: #002B5E; font-size: 16px;"></td></tr>'+
-          '<tr> <td style="padding:10px 20px; color: #002B5E; font-size: 16px;"> <div class="js-property-description"></div><br><a class="js-property-details" style="color: #002B5E; text-decoration:none;" href=""></a></td></tr>' + 
+          '<tr><td><table width="100%" border="0" cellspacing="0" cellpadding="0"> <tr> <td width="50%" style="padding: 20px 0; vertical-align:top"> <table class="js-theme-modifier" modifier-type="border" width="100%" border="0" cellspacing="0" cellpadding="0" style="border-right: 1px dashed #002B5E">' + 
+          '<tr> <td class="js-property-price js-theme-modifier" modifier-type="text" style="padding:10px 20px; color: #002B5E; font-size: 16px;"></td></tr>'+
+          '<tr> <td class="js-theme-modifier" modifier-type="text" style="padding:10px 20px; color: #002B5E; font-size: 16px;"> <div class="js-property-description"></div><br><a class="js-property-details js-theme-modifier" modifier-type="text" style="color: #002B5E; text-decoration:none;" href=""></a></td></tr>' + 
           '<tr> <td style="padding:10px 20px; color: #002B5E; font-size: 16px;"> <table width="100%" border="0" cellspacing="0" cellpadding="0">' +
             '<tr> <td class="js-agent-photo"></td></tr>' +
-            '<tr> <td class="js-agent-name" style="color: #002B5E; font-size: 16px; padding-top:5px;"></td></tr>' + 
-            '<tr> <td class="js-agent-phoneM" style="color: #002B5E; font-size: 16px;"></td></tr>' + 
-            '<tr> <td class="js-agent-phoneO" style="color: #002B5E; font-size: 16px;"></td></tr>' + 
-            '<tr> <td class="js-agent-email" style="color: #002B5E; font-size: 16px;"></td></tr>' +
+            '<tr> <td class="js-agent-name js-theme-modifier" modifier-type="text" style="color: #002B5E; font-size: 16px; padding-top:5px;"></td></tr>' + 
+            '<tr> <td class="js-agent-phoneM js-theme-modifier" modifier-type="text" style="color: #002B5E; font-size: 16px;"></td></tr>' + 
+            '<tr> <td class="js-agent-phoneO js-theme-modifier" modifier-type="text" style="color: #002B5E; font-size: 16px;"></td></tr>' + 
+            '<tr> <td class="js-agent-email js-theme-modifier" modifier-type="text" style="color: #002B5E; font-size: 16px;"></td></tr>' +
             '</table> </td></tr></table> </td>' + 
             '<td width="50%" style="padding: 20px 0; vertical-align:top">' + 
-              '<table width="100%" border="0" cellspacing="0" cellpadding="0"> <tr> <td class="js-second-logo" style="padding:10px 0 10px 20px; color: #002B5E"><a href="#" target="_blank"></a></td></tr></table> </td></tr></table> </td></tr>' +
+              '<table width="100%" border="0" cellspacing="0" cellpadding="0"> <tr> <td class="js-second-logo js-theme-modifier" modifier-type="text" style="padding:10px 0 10px 20px; color: #002B5E"><a href="#" target="_blank"></a></td></tr></table> </td></tr></table> </td></tr>' +
         '</table>' +
       '</td>' +
       '</tr>' +

@@ -56,6 +56,9 @@ var template = {
                "name":"left aligned"
             }
          ]
+      },{
+         "name":"theme",
+         "layouts":''
       }
    ],
    "html": '<table class="js-main-table main-table" bgcolor="#FFFFFF" style="background-color:#FFF" border="0" cellpadding="0" cellspacing="0" width="100%">' + 

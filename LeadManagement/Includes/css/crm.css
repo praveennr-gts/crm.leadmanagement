@@ -3902,6 +3902,11 @@ div[data-toggle=crm-buttons] .btn input[type=radio] {
 }
 
 /* line 2177, ../sass/crm.scss */
+.option-theme {
+  background-position: -160px 0;
+}
+
+/* line 2179, ../sass/crm.scss */
 .step-two__center {
   width: 58%;
   padding: 0 20px;

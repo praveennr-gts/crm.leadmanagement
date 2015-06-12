@@ -71,8 +71,9 @@
 <div class="primary-sidebar">
 
     <!-- Main nav -->
-    <ul class="nav navbar-collapse collapse navbar-collapse-primary">
-        <li>
+   
+ <ul class="nav navbar-collapse navbar-collapse-primary collapse" style="height: 1px;">
+        <li> 
             <span class="glow"></span>
             <a data-ref="dashboard">
                 <i class="icon-dashboard icon-2x"></i>

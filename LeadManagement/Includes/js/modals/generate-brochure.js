@@ -9,7 +9,8 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
                              { option: "Image", class: "option-images" },
                              { option: "Text", class: "option-text" },
                              { option: "Agent", class: "option-agent" },
-                             { option: "Footer", class: "option-footer"}];
+                             { option: "Footer", class: "option-footer"},
+                             { option: "Theme",  class: "option-theme"}];
 
     generateBrochure.steps = [{ value: "Select document type" },
                               { value: "Customize document" },
@@ -292,6 +293,7 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
                 } else {
                     html += '<li style="text-transform:lowercase">not available</li>';
                 };
+                
                 html += (layouts[i].name == "agent" && me.agentDataCustom != '') ?
                 '<li class="title">Content:</li>' +
                 '<li><a class="js-agent-change" layout="default" active="true">Default</a></li>' +
@@ -336,6 +338,7 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
         //activate first visible options
         var el = $(".js-document-option:visible");
         me.modifySource($(el[0]), el, "active");
+        me.modifyTarget($(".js-document-suboption"), "active", 0);
 
         //bind to events
         el.on('click', function () {
@@ -367,6 +370,8 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
                     case "footer": me.template.changeFooterLayout != undefined ?
                                    me.template.changeFooterLayout(layout, documentType) : me.changeFooterLayout(layout, documentType);
                         break;
+                    case "theme": me.changeThemeLayout(layout, documentType);
+                        break;
                 }
             };
 
@@ -386,13 +391,11 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
         $(".js-agent-change").on('click', function () {
             var data = ($(this).attr("layout") == "listing-agent") ? me.agentDataCustom[0] : me.agentData;
             //if the data needs to be handled in a different way call the addData method from the current template file
-            (me.template.addData != undefined && $(this).attr("layout") == "listing-agent") ? me.template.addData(me, me.agentDataCustom[0]) : me.addAgentData(data);
+            (me.template.addData != undefined && $(this).attr("layout") == "listing-agent") ? 
+                me.addAgentData(me.agentDataCustom[0]) : 
+                me.addAgentData(data);
             me.modifySource($(this), $(".js-agent-change"), "active");
             $(".js-edit-text[data-type='agent']").append(me.editTextButton).on('click', function (event) {
-                me.textEditor(event);
-            });
-            me.addEditTags(true);
-            $(".js-edit-text[data-type='text']").on('click', function (event) {
                 me.textEditor(event);
             });
         });
@@ -508,9 +511,7 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
         if (button.length == 0 && me.Step.currentStep == 1) {
             $(".js-edit-text:visible").append(this.editTextButton);
         } else {
-            if (!keep) {
-                button.remove();
-            }
+            button.remove();
         };
     };
 
@@ -991,6 +992,29 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
                 break;
             case "1":
                 footer.css("text-align", "left");
+                break;
+        }
+    };
+
+    generateBrochure.changeThemeLayout = function (layout, documentType) {
+        var backgroundModifier = $(".js-theme-modifier[modifier-type='background']"),
+            textModifier = $(".js-theme-modifier[modifier-type='text']"),
+            borderModifier = $(".js-theme-modifier[modifier-type='border']"),
+            blue =     "#002B5E",
+            burgundy = "#791029";
+
+        switch (layout) {
+            //marine blue
+            case "0":
+                backgroundModifier.attr("bgcolor", blue).css("background-color", blue);
+                textModifier.css("color", blue);
+                borderModifier.css("border-color", blue);
+                break;
+            //burgundy
+            case "1":
+                backgroundModifier.attr("bgcolor", burgundy).css("background-color", burgundy);
+                textModifier.css("color", burgundy);
+                borderModifier.css("border-color", burgundy);
                 break;
         }
     };
