@@ -29,7 +29,6 @@ CKEDITOR.dialog.add('mediaDialog', function (editor) {
 				                api.getUtilityServiceContext({}, function (result) {
 
 				                    var uploadHtml = '<div class="media-upload"><div class="upload-ui"><h3>Drop files anywhere to upload</h3><div><iframe name="upload_target" src="about:blank" style="display:none; height:0px; width:0px; "></iframe><form class="upload-form" method="post" action="' + result.ServiceUrl + '/uploadpublic" target="upload_target" enctype="multipart/form-data" ><div class="upload-bar"><input type="file" name="uploadedFile" accept="image/jpeg, image/jpg, image/gif, image/png"/><a class="btn btn-default btn-upload" href="#">Select Files</a></div><input type="hidden" name="IdFileType" value="' + FileTypeEnum.MEDIA + '"/><input type="hidden" name="Token" value="' + result.Token + '" /><span class="error"></span></form></div><p>Maximum upload file size: 5MB.</p></div></div>';
-
 				                    $('#' + element.domId).find(".media-uploadui").html(uploadHtml);
 
 				                });
