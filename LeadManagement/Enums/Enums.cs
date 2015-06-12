@@ -203,7 +203,8 @@
         CompleteBetaSiteSetup,
         XcelerateConnectSendLink,
        
-        AllowSiteSetup
+        AllowSiteSetup,
+        CompleteBetaSiteCMSSetup
     }
 
     

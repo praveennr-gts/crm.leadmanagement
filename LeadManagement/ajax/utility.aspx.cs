@@ -23,6 +23,16 @@ namespace LeadManagement.Includes.ajax
             string url = "";
             switch (Action)
             {
+                //CompleteBetaSiteCMSSetup
+                #region CompleteBetaSiteCMSSetup
+                case PageAction.CompleteBetaSiteCMSSetup:
+                    postData = "idlead=" + ActionParameters.GetString("idlead");
+                    postData += "&siteUrl=" + ActionParameters.GetString("siteUrl");
+                    postData += "&idWebsite=" + ActionParameters.GetString("idWebsite");
+                    url = LeadManagementHelper.FileServiceUrl + "/completeBetaSiteCMSSetup";
+                    returnValue = GetUtilityActionResult(url, postData);
+                    break;
+                #endregion
                 #region CompleteBetaSiteSetup
                 case PageAction.CompleteBetaSiteSetup:
                     postData = "siteName=" + ActionParameters.GetString("siteName");

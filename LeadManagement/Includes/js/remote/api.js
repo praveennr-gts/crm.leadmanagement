@@ -1185,6 +1185,11 @@ define(['config'], function (config) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/utility.aspx", "CompleteBetaSiteSetup", params, callback);
     };
+    //step 4
+    api.completeBetaSiteCMSSetup = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/utility.aspx", "CompleteBetaSiteCMSSetup", params, callback);
+    };
     //-----------------------END WEBSITE SETUP FUNCTIONALITY-----------------------
 
 

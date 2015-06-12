@@ -133,6 +133,7 @@
                 var step1completed = false;
                 var step2completed = false;
                 var step3completed = false;
+                var step4completed = false;
 
                 var status = info["BetaSiteStatus"] || 0;
 
@@ -155,11 +156,20 @@
                             step3completed = true;
                             break;
                         }
+                    case 4:
+                        {
+                            step1completed = true;
+                            step2completed = true;
+                            step3completed = true;
+                            step4completed = true;
+                            break;
+                        }
                     default:
                         {
                             step1completed = false;
                             step2completed = false;
                             step3completed = false;
+                            step4completed = false;
                             break;
                         }
                 }
@@ -176,8 +186,8 @@
                             { name: "AdminGroupId", value: adminGroupId}]
 
                 };
-
                 steps.push(step1);
+                
                 var step2 = { completed: step2completed,
                     name: "Step2 - Configure Admin Website",
                     showPipelineGroups: false,
@@ -198,6 +208,16 @@
                 };
                 steps.push(step3);
 
+                var step4 = { completed: step4completed,
+                    name: "Step4 - Finalize Beta Site CMS Setup",
+                    showPipelineGroups: false,
+                    pipelineGroups: null,
+                    step: "step4",
+                    params: []
+
+                };
+                steps.push(step4);
+                
                 var modal = UIManager.loadModal('modal-site-setup', { steps: steps }, {}, null, true);
                 if (!modal.loaded) {
                     modal.on("click", ".btn-step", function (e) {
@@ -316,12 +336,32 @@
                                     };
                                     console.log(paramData);
                                     ///TODO: add waiting icon...
-                                    api.completeBetaSiteSetup(paramData, function (response) {
+                                    api.completeBetaSiteCMSSetup(paramData, function (response) {
                                         console.log(response);
                                         if (response.Status) {
                                             oButton.removeClass("btn-green").addClass("btn-gray").prop("disabled", "disabled");
                                             oButton.find("i").addClass("icon-check").removeClass("icon-check-empty");
 
+                                        } else {
+                                            //todo:error...
+                                        }
+                                    });
+                                    break;
+                                }
+                            case "step4":
+                                {
+                                    var paramData = {
+                                        "siteUrl": siteUrl,
+                                        "idWebsite": idWebsite,
+                                        "idlead": api.getViewCache("idLead")
+                                    };
+                                    console.log(paramData);
+                                    ///TODO: add waiting icon...
+                                    api.completeBetaSiteCMSSetup(paramData, function (response) {
+                                        console.log(response);
+                                        if (response.Status) {
+                                            oButton.removeClass("btn-green").addClass("btn-gray").prop("disabled", "disabled");
+                                            oButton.find("i").addClass("icon-check").removeClass("icon-check-empty");
                                         } else {
                                             //todo:error...
                                         }
