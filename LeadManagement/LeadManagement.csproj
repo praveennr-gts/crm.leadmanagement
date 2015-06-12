@@ -530,6 +530,7 @@
     <Content Include="Includes\js\views\contactdetailview.js" />
     <Content Include="Includes\js\views\contactmanagerview.js" />
     <Content Include="Includes\js\views\expiredlistingmanagerview.js" />
+    <Content Include="Includes\js\views\mediaview.js" />
     <Content Include="Includes\js\views\pocketlistingdetailview.js" />
     <Content Include="Includes\js\views\pocketlistingmanagerview.js" />
     <Content Include="Includes\js\views\realplusleadmanagerview.js" />
@@ -595,6 +596,7 @@
     <Content Include="Includes\templates\custom\misc\tagcount\479.txt" />
     <Content Include="Includes\templates\custom\modals\modal-filter-listings\288.txt" />
     <Content Include="Includes\templates\expiredlistingmanager.txt" />
+    <Content Include="Includes\templates\media.txt" />
     <Content Include="Includes\templates\misc\chartwidget.txt" />
     <Content Include="Includes\templates\misc\printshowings.txt" />
     <Content Include="Includes\templates\misc\serviceprovider.txt" />

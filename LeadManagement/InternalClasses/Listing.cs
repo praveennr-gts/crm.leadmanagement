@@ -100,6 +100,27 @@ namespace Gabriels.CRM.LeadManagement
         
         public string BathsPartial { get { return !_EneListing.ContainsKey("BathsPartial") ? "" : Convert.ToString(_EneListing["BathsPartial"]); } set { }
         }
+        public string BathsCombined
+        {
+            get
+            {
+                string bf = "0";
+                string bp = ".0";
+
+                if ((_EneListing.ContainsKey("BathsFull")) && (_EneListing["BathsFull"] != "-1"))
+                {
+                    bf = Convert.ToString(_EneListing["BathsFull"]);
+                }
+                if (_EneListing.ContainsKey("BathsPartial") && Convert.ToInt16(_EneListing["BathsPartial"])>0)
+                {
+                    bp = ".5";
+
+                }
+                return bf + bp;
+            }
+
+            set { }
+        }
         
         public string Bedroom {
             get { return ((!_EneListing.ContainsKey("Bedroom")) || (_EneListing["Bedroom"] == "-1")) ? "" : Convert.ToString(_EneListing["Bedroom"]); }
