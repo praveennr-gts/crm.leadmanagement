@@ -161,7 +161,7 @@
                     } else {
                         $('td:eq(0)', nRow).html('<img src="http://gimagesr.gabriels.net/RENO/ImageReader.aspx?IDListing=CRM&W=160&H=120&ImageUrl=' + aData.PropertyThumbnail + '" class="thumb">');
                     }
-                    $('td:eq(1)', nRow).html(aData.AddrDisplay);
+                    $('td:eq(1)', nRow).html(aData.AddrDisplay + '<span class="label label-warning" style="margin-left:10px">Expired</span>');
                     $('td:eq(2)', nRow).html(aData.Price);
                     $('td:eq(3)', nRow).html(aData.Bedroom);
                     $('td:eq(4)', nRow).html(aData.BathsFull);
