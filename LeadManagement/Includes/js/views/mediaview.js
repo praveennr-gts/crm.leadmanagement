@@ -17,7 +17,8 @@ define(["uimanager", "mustache", "api", "backbone"], function (UIManager, Mustac
         },
 
         events: {
-            "click .js-delete": "deleteImage"
+            "click .js-delete": "deleteImage",
+            "keyup .js-search-image": "searchImage",
         },
 
         renderBrowser: function (options) {
@@ -44,7 +45,6 @@ define(["uimanager", "mustache", "api", "backbone"], function (UIManager, Mustac
             var me = this;
 
             imageDropZone.on('drop dragdrop', function () {
-
                 imageDropZone.removeClass("is-hovered");
                 event.preventDefault();
                 var file = event.dataTransfer.files[0];
@@ -70,6 +70,10 @@ define(["uimanager", "mustache", "api", "backbone"], function (UIManager, Mustac
                 selectImage.trigger('click');
             });
 
+            selectImage.on('click', function(){
+                $(this).val("");
+            });
+
             selectImage.on('change', function () {
                 var file = this.files[0];
                 me.generateImage(this, file);
@@ -84,68 +88,80 @@ define(["uimanager", "mustache", "api", "backbone"], function (UIManager, Mustac
             var id = $(event.currentTarget).attr("data-id");
             api.deleteFile({ "IdFile": id }, function (result) {
                 if (result.Status) {
-                    $(event.currentTarget).parent().parent().remove();
+                    $(event.currentTarget).parent().parent().parent().remove();
+                    Growl.success({ title: "Deleted", text: "The image was deleted" });
                 }
             });
         },
-        createEle: function (ele) {
-            var imgEle = '<li class="media-container__photo js-photo">' +
-                                    '<div class="thumb">' +
-                                        '<div class="centered">' +
-                                            '<img src="' + ele.Url + '">' +
-                                        '</div>' +
-                                    '</div>' +
-                                    '<div class="media-container__wrap">' +
-                                        '<div class="photo-info">' +
-                                            '<div class="name">' + ele.FileName + '</div>' +
-                                            '<div class="date">' + ele.DateCreated + '</div>' +
-                                        '</div>' +
-                                        '<div class="buttons">' +
-                                            '<a href="' + ele.url + '" class="circle" title="Download" download>' +
-                                                '<i class="icon-download-alt"></i>' +
-                                            '</a>' +
-                                            '<a class="circle js-delete" title="Delete" data-id="' + ele.IdFile + '">' +
-                                                '<i class="icon-trash"></i>' +
-                                            '</a>' +
-                                        '</div>' +
-                                    '</div>' +
-                                '</li>';
+
+        createEle: function (ele, preload) {
+            var date = ele.DateCreated.substring(0, 10);
+            var preloader = (preload === true) ? '<i class="icon-spinner icon-spin js-loader"></i>' : '';
+            var imgEle = '<li class="media-container__photo js-photo">' + preloader +
+                            '<div class="thumb">' +
+                                '<div class="centered">' +
+                                    '<img src="' + ele.Url + '">' +
+                                '</div>' +
+                            '</div>' +
+                            '<div class="media-container__wrap">' +
+                                '<div class="photo-info">' +
+                                    '<div class="name js-name">' + ele.FileName + '</div>' +
+                                    '<div class="date">' + date.replace(/-/g, "/") + '</div>' +
+                                '</div>' +
+                                '<div class="buttons">' +
+                                    '<a href="' + ele.url + '" class="circle" title="Download" download>' +
+                                        '<i class="icon-download-alt"></i>' +
+                                    '</a>' +
+                                    '<a class="circle js-delete" title="Delete" data-id="' + ele.IdFile + '">' +
+                                        '<i class="icon-trash"></i>' +
+                                    '</a>' +
+                                '</div>' +
+                            '</div>' +
+                        '</li>';
             return imgEle;
         },
+
+        searchImage: function (event) {
+            var name = $(event.currentTarget).val().toLowerCase();
+            var photo = $(".js-photo");
+            if (name == ''){
+                photo.show();
+            } else {
+                photo.each(function () {
+                    $(this).find($(".js-name")).text().toLowerCase().indexOf(name) !== -1 ? $(this).show() : $(this).hide();
+                });
+            }
+        },
+
         generateImage: function (e, file) {
-            var uri, token, type;
             var createEle = $.proxy(this.createEle, this);
             api.getUtilityServiceContext({}, function (result) {
-                uri = result.ServiceUrl + '/uploadpublic';
-                token = result.Token;
-                type = FileTypeEnum.MEDIA;
-
+            var uri = result.ServiceUrl + '/uploadpublic',
+                token = result.Token,
+                type = FileTypeEnum.MEDIA,
+                imageContainer = $(".js-image-container");
 
                 var xmlHttpRequest = new XMLHttpRequest();
                 xmlHttpRequest.onreadystatechange = function (e) {
-                    console.log(e);
                     //we cant access status or most of the xmlHttpRequest data...
 
                     if (xmlHttpRequest.readyState == 4 && xmlHttpRequest.status == 200) {
                         try {
                             var message = JSON.parse(xmlHttpRequest.responseText);
-                            console.log(message);
                             if (message.status) {
-                                Growl.success({ title: message.title, text: message.text });
-
-                                var eleImg = createEle(message);
-                                $(".js-image-container li").last().before($(eleImg));
-                                console.log(message.url);
-
+                                var eleImg = createEle(message, true);
+                                imageContainer.find("li").last().before($(eleImg));
+                                imageContainer.find("li img").last().on("load", function(){
+                                    imageContainer.find($(".js-loader")).remove();
+                                    Growl.success({ title: message.title, text: message.text });
+                                })
                             }
                             else {
-                                console.log(message.error);
                                 Growl.error({ title: message.title, text: message.text });
                             }
                         } catch (ex) {
                             console.log("ex");
                         }
-
                     }
                 };
 
@@ -157,8 +173,6 @@ define(["uimanager", "mustache", "api", "backbone"], function (UIManager, Mustac
                 formData.append("postMessageToParent", false);
                 xmlHttpRequest.send(formData);
             });
-
-
         }
     });
 });

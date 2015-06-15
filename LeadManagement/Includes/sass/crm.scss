@@ -3139,6 +3139,7 @@ $brochure-width: 1200px;
 .media-container {
     margin: 0;
     padding: 0 10px 10px;
+    list-style: none;
 }
 
 .media-container__photo {
@@ -3177,7 +3178,15 @@ $brochure-width: 1200px;
         width: auto; 
         height: 100px;
         @include translate(-50%,-50%);
-    }    
+    }   
+    .icon-spinner {
+        color: #FFF;
+        position: absolute;
+        z-index: 1;
+        font-size: 35px;
+        left: 29px;
+        top: 29px;
+    } 
 }
 
 .media-container__wrap {

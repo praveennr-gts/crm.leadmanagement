@@ -5081,6 +5081,7 @@ div[data-toggle=crm-buttons] .btn input[type=radio] {
 .media-container {
   margin: 0;
   padding: 0 10px 10px;
+  list-style: none;
 }
 
 /* line 3105, ../sass/crm.scss */
@@ -5135,8 +5136,17 @@ div[data-toggle=crm-buttons] .btn input[type=radio] {
   -webkit-transform: translate(-50%, -50%);
   transform: translate(-50%, -50%);
 }
+/* line 3143, ../sass/crm.scss */
+.media-container__photo .icon-spinner {
+  color: #FFF;
+  position: absolute;
+  z-index: 1;
+  font-size: 35px;
+  left: 29px;
+  top: 29px;
+}
 
-/* line 3144, ../sass/crm.scss */
+/* line 3153, ../sass/crm.scss */
 .media-container__wrap {
   opacity: 0;
   -moz-transition: opacity 0.4s ease-out;
