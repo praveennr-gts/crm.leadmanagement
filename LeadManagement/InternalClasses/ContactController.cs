@@ -88,7 +88,7 @@ namespace Gabriels.CRM.LeadManagement
                 if (groups != null)
                 {
                     contactsGroups.AddRange(from DataRow record in groups.Tables[0].Rows select new KeyValuePair<int, string>(Convert.ToInt32(record["IdContactGroup"]), Convert.ToString(record["Name"])));
-                    //old sort order
+                    #region "old sort order"
                     ////order alphabeticaly
                     //contactsGroups = contactsGroups.OrderBy(Group => Group.Value).ToList();
                     ////but keep "Default" on top
@@ -97,10 +97,11 @@ namespace Gabriels.CRM.LeadManagement
                     //contactsGroups.RemoveAt(ind);
                     //contactsGroups.Insert(0, defaultGroup);
 
+                    
+                    #endregion
                     //new sort order
                     //order first 10 by id 
                     //order the rest alphabetically
-                   
                     var systemGroups = contactsGroups.Where(Group => Group.Key <= 10).OrderBy(Group => Group.Key).ToList();
                     var customGroups = contactsGroups.Where(Group => Group.Key > 10).OrderBy(Group => Group.Value).ToList();
 
