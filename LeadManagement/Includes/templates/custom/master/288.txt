@@ -166,12 +166,12 @@
                 </li>
                 <li>
                     <a data-ref="media">
-                        Agent Listing (sortable active and sold)
+                        Agent Listing
                     </a>
                 </li>
                 <li>
                     <a data-ref="media">
-                        Agent Headshot – default color
+                        Agent Headshot
                     </a>
                 </li>
                 <li>
