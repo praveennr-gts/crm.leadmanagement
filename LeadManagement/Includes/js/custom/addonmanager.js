@@ -22,6 +22,12 @@ define(["config"], function (config) {
             },
             setDefaultTemplateGroup:function() {
             }
+        },
+        contactmanagerview: {
+            init: function () {
+            },
+            setDefaultGroup: function () {
+            } 
         }
     };
 

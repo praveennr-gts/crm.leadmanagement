@@ -1,10 +1,16 @@
-﻿define(["mustache", "uimanager", "api", "mobile", "config", "modals/contact-manager", "backbone"], function (Mustache, UIManager, api, mobile, config, contactManager) {
+﻿define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "modals/contact-manager", "backbone"], function (Mustache, UIManager, AddonManager, api, mobile, config, contactManager) {
     return Backbone.View.extend({
         el: "#mainContentView",
 
         initialize: function (options) {
-            api.setViewCache("selectedContacts", []);
-            this.render(options);
+            var me = this;
+            AddonManager.getAddon(options.view, options, function (addon) {
+                api.setViewCache("addon", addon);
+                api.setViewCache("selectedContacts", []);
+                me.render(options);
+            });
+
+
         },
 
         render: function (options) {
@@ -72,6 +78,7 @@
                     fullyLoaded = true;
                     var tag = window.location.hash.substr(1);
                     if (tag) onTagChange(tag);
+                    api.getViewCache("addon").setDefaultGroup();
                 },
                 "pagingType": "full_numbers",
                 "dom": "<\"table-header\"l>t<\"table-footer\"ip>",
@@ -367,7 +374,7 @@
                                 path += "&tag=" + tagVal;
                             }
 
-                            
+
                             $("<iframe/>").attr({
                                 src: data.ServiceUrl + path,
                                 style: "visibility:hidden;display:none"
@@ -480,7 +487,7 @@
         },
 
         loadRowData: function (nRow, aData) {
-            
+
             var checked = "";
             var match = $.grep(api.getViewCache("selectedContacts"), function (e) { return e == aData.IdContact; });
 

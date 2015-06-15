@@ -2,6 +2,12 @@
     var dashboardview = {};
     var leaddetailview = {};
     var templatemanagerview = {};
+    var contactmanagerview = {};
+    //CONCTACTMANAGER
+    contactmanagerview.setDefaultGroup = function() {
+        $("#contactGroups a[data-statusdisplay='Default']").parent().click();
+    };
+    //END CONTACTMANAGER
     //LEADDETAIL
     leaddetailview.toggleActivityButton = function () {
         $(".iButton-icons").iButton("toggle");
@@ -47,6 +53,7 @@
     return {
         dashboardview: dashboardview,
         leaddetailview: leaddetailview,
-        templatemanagerview: templatemanagerview
+        templatemanagerview: templatemanagerview,
+        contactmanagerview: contactmanagerview
     };
 });
