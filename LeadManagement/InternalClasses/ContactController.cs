@@ -88,14 +88,27 @@ namespace Gabriels.CRM.LeadManagement
                 if (groups != null)
                 {
                     contactsGroups.AddRange(from DataRow record in groups.Tables[0].Rows select new KeyValuePair<int, string>(Convert.ToInt32(record["IdContactGroup"]), Convert.ToString(record["Name"])));
-                    //order alphabeticaly
-                    contactsGroups = contactsGroups.OrderBy(Group => Group.Value).ToList();
-                    //but keep "Default" on top
-                    var ind = contactsGroups.FindIndex(Group => Group.Key == 0); //Key (IdContactGroup for DEFAULT group for each client)
-                    var defaultGroup = contactsGroups[ind];
-                    contactsGroups.RemoveAt(ind);
-                    contactsGroups.Insert(0, defaultGroup);
+                    //old sort order
+                    ////order alphabeticaly
+                    //contactsGroups = contactsGroups.OrderBy(Group => Group.Value).ToList();
+                    ////but keep "Default" on top
+                    //var ind = contactsGroups.FindIndex(Group => Group.Key == 0); //Key (IdContactGroup for DEFAULT group for each client)
+                    //var defaultGroup = contactsGroups[ind];
+                    //contactsGroups.RemoveAt(ind);
+                    //contactsGroups.Insert(0, defaultGroup);
 
+                    //new sort order
+                    //order first 10 by id 
+                    //order the rest alphabetically
+                   
+                    var systemGroups = contactsGroups.Where(Group => Group.Key <= 10).OrderBy(Group => Group.Key).ToList();
+                    var customGroups = contactsGroups.Where(Group => Group.Key > 10).OrderBy(Group => Group.Value).ToList();
+
+                    for (int ind = 0; ind < systemGroups.Count; ind++ )
+                    {
+                        customGroups.Insert(ind, systemGroups[ind]);
+                    }
+                    return customGroups;
                 }
 
 
