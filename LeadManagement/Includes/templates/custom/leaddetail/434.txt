@@ -153,7 +153,7 @@
                         <div class="dropdown-menu"> 
                             <div class="arrow">&nbsp;</div>
                             <ul>
-                                {{#AdminMode}}<li><a href="javascript:void(0);" class="activity" data-type='1'><i class="icon-hand-right"></i>Reassgin</a></li>{{/AdminMode}}
+                                {{#AdminMode}}<li><a href="javascript:void(0);" class="activity" data-type='1'><i class="icon-hand-right"></i>Reassign</a></li>{{/AdminMode}}
                                 <li><a href="javascript:void(0);" class="activity" data-type='30'><i class="icon-plus-sign"></i>Add Note</a></li>
 								<li><a href="javascript:void(0);" id="btn_delete" data-type='40'><i class="icon-remove-sign"></i>Delete Lead</a></li>
 

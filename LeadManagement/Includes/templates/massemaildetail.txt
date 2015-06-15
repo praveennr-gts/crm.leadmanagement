@@ -59,7 +59,7 @@
                 <span class="label label-green"><i class="icon-ok"></i></span>
             </div>
             <div class="col-sm-3 action-nav-button">
-                <a class="email-unsubscribed" data-email="{{#wrapped}}{{unsubscribed}}{{/wrapped}}">{{unsubscribed}}<span>Emails Unubscribed</span></a>
+                <a class="email-unsubscribed" data-email="{{#wrapped}}{{unsubscribed}}{{/wrapped}}">{{unsubscribed}}<span>Emails Unsubscribed</span></a>
                 <span class="label label-green"><i class="icon-ok"></i></span>
             </div>
         </div>   
