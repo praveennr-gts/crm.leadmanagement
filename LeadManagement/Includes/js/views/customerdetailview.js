@@ -107,7 +107,37 @@
             "click .js-edit-chart": "updateLaunchStatus",
             "click .js-update-status": "updateStatus",
             "click .js-cancel-update": "cancelUpdatingStatus",
-            "click #btn_betasitesetup": "setupBetaSite"
+            "click #btn_betasitesetup": "setupBetaSite",
+            "click #btn_change_status": "changeStatus"
+        },
+        changeStatus: function () {
+            var lead = api.getViewCache("leadContext");
+            var leadstatus = "";
+            if (lead.LeadStatus) {
+                leadstatus = getValueByKey(api.getLeadStatus(2), lead.LeadStatus);
+            }
+            console.log(leadstatus);
+            var loadLeadData = $.proxy(this.loadLeadData, this);
+            var modal = UIManager.loadModal(
+            'modal-change-status',
+            { "title": "Change Customer Status",
+                leadstatus: api.getLeadStatus(2)
+            },
+            { "Reason": "", Competitor: "", Comments: "", LeadStatus: leadstatus },
+            function (formData, modalComplete) {
+                var params = $.extend({}, formData);
+                api.updateLeadStatus(api.getViewCache("idLead"), params, function (response) {
+                    modalComplete(response);
+                    if (response.Status) {
+                        loadLeadData();
+                    }
+                });
+
+            });
+            modal.find(".more-details").hide();
+            modal.modal("show");
+
+
         },
         setupBetaSite: function () {
             //ask question site setup status
@@ -187,7 +217,7 @@
 
                 };
                 steps.push(step1);
-                
+
                 var step2 = { completed: step2completed,
                     name: "Step2 - Configure Admin Website",
                     showPipelineGroups: false,
@@ -217,7 +247,7 @@
 
                 };
                 steps.push(step4);
-                
+
                 var modal = UIManager.loadModal('modal-site-setup', { steps: steps }, {}, null, true);
                 if (!modal.loaded) {
                     modal.on("click", ".btn-step", function (e) {
@@ -701,6 +731,7 @@
         },
 
         loadLeadData: function () {
+            console.log("here");
             var idLead = api.getViewCache("idLead");
 
             api.getLeadDetail(idLead, function (responsedata) {

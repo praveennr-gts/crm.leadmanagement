@@ -50,7 +50,12 @@
                     </a>
                     <span class="triangle-button red"><i class="icon-pencil"></i></span>
                 </div>
-
+				 <div class="col-sm-2 action-nav-button">
+                        <a href="javascript:void(0);" id="btn_change_status">                      
+                            <span>Change Status</span>
+                        </a>
+                        <span class="triangle-button gold"><i class="icon-bolt"></i></span>
+                    </div>
                 <div class="col-sm-2 action-nav-button">
                     <a href="javascript:void(0);" id="btn_info" data-type='40'>
                         <span>Customer Info</span>
