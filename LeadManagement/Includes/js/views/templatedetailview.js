@@ -41,7 +41,7 @@
                     var result = response.Data.template;
 
                     options = $.extend(options, { "update": (result.AllowUpdate != "N") });
-                    
+
                     this.$el.html(UIManager.getTemplate({ template: "templatedetail", data: options }));
 
                     $("#templateDetails").deserializeJSON(result);
@@ -75,7 +75,7 @@
                 var modal = UIManager.loadModal('modal-template', { templateGroups: api.getViewCache("templateGroups") }, $.extend({ title: "Edit Template" }, response.Data.template),
                         function (formData, modalComplete) {
                             var params = $.extend({ IdEmailTemplate: id, IsShared: $('.isShared').prop('checked') ? "Y" : "N" }, formData);
-                            
+
                             api.updateTemplate(params, function (result) {
                                 modalComplete(result);
                                 if (result.Status) {
@@ -120,7 +120,7 @@
                 var form = modal.find("form:first");
                 modal.on("click.modalManager", ".js-send-email", function () {
                     if (form.validationEngine("validate")) {
-                        
+
                         api.sendTestEmail({
                             "subject": $("#templateDetails").find("input[name='Subject']").val(),
                             "to": modal.find('input').val(),
@@ -140,7 +140,7 @@
 
         updateTemplate: function () {
             var templateDetails = $("#templateDetails");
-            
+
             if (templateDetails.validationEngine("validate")) {
                 var params = $.extend({}, templateDetails.serializeObject(), { IdEmailTemplate: this.id, Body: api.getViewCache("ckeditor").getData() });
 
@@ -168,7 +168,7 @@
                 if (api.getUserType() == "Agent") {
                     params.IsShared = 'N';
                 }
-                
+
                 api.addTemplate(params, function (response) {
                     if (response.Status) {
                         UIManager.promptResult({ Status: true }, "Cloning template");
@@ -181,11 +181,12 @@
 
         previewTemplate: function () {
             // Initialize new window before ajax in order to fix the bug "window.open(...) is null" in firefox
-            
+
             api.previewTemplate({ "body": api.getViewCache("ckeditor").getData() }, $(".btn-preview > span"), $("<span/>").append("<i class='icon-spinner icon-spin'></i>"), function (result) {
-                if (result.Status) {
+                if (result.Status && result.Data) {
                     var previewWindow = window.open('', 'Previwer', "width=800, height=900, scrollbars=yes");
-                    previewWindow.document.body.innerHTML = result.Data.html;
+                    //previewWindow.document.body.innerHTML = result.Data.html;
+                    previewWindow.document.body.innerHTML = result.Data.header + result.Data.body;
                 }
             });
         },
@@ -194,7 +195,7 @@
             api.deleteTemplate({ IdEmailTemplate: this.id }, function (result) {
                 //redirect to template manager if success
                 if (result.Status) {
-                    
+
                     setTimeout(function () { UIManager.navigateTo("templatemanager"); }, 500);
                 }
             });
