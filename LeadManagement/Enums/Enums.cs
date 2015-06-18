@@ -204,7 +204,8 @@
         XcelerateConnectSendLink,
        
         AllowSiteSetup,
-        CompleteBetaSiteCMSSetup
+        CompleteBetaSiteCMSSetup,
+        SendTestEmail
     }
 
     
