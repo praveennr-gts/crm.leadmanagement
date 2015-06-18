@@ -598,11 +598,11 @@
                     if (result.Status) {
                         $("#preview-loader").fadeOut();
                         document.getElementById('previewer').contentWindow.document.body.innerHTML = result.Data.header + result.Data.body;
-                        
+
                         api.setViewCache("bodyNoContactRender", result.Data.bodyNoContactRender);
                         api.setViewCache("body", result.Data.body);
                         api.setViewCache("idRecords", result.Data.idRecords);
-                        
+
                         wizard.enableNextButton();
                     } else {
                         $("#preview-loader").html("<h3 style='color:red'>Error generating preview. Please contact technical support.</h3>");
@@ -657,7 +657,12 @@
 
                 var selectedTagGroups = $.grep(wizardModal.taggroups, function (group) {
                     return ($.inArray(group.IdTag, selectedTagIds) > -1);
-                });
+                }).concat($.grep(wizardModal.predefinedtaggroups, function (group) {
+                    return ($.inArray(group.IdTag, selectedTagIds) > -1);
+                }));
+                
+                console.log(selectedTagGroups);
+
                 var selectedLeadTypesIds;
                 selectedLeadTypesIds = $.map(wizardModal.el.find(".contacts .tag.leadtype"), function (ele) {
                     return $(ele).data("id");
