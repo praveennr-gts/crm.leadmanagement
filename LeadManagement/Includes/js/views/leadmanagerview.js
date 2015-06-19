@@ -888,7 +888,8 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
             var modal = UIManager.loadModal('modal-csv-format',
                     { "title": "Download Format",
                         "includesStandard": "Lead's Name, Email, Phone, Lead Status, Lead Type, Date Last Active, Agent Name and Tags",
-                        "includesMailing": "Lead's Name, Email, Phone, Lead Status, Lead Type, Date Last Active, Agent Name, Tags and Address"
+                        "includesMailing": "Lead's Name, Email, Phone, Lead Status, Lead Type, Date Last Active, Agent Name, Tags and Address",
+                        "includesExtraInfoRaw": "Lead's Name, Email, Phone, Lead Status, Lead Type, Date Last Active, Agent Name, Tags and all raw data from ExtraInfo"
                     },
                     { "IdFormat": 1 },
                     function (formData, modalComplete) {
@@ -917,18 +918,27 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
                 modal.on("change", ".uniform", function () {
                     if ($(this).val() == 10) {//mailing
                         modal.find(".standard").find(".label").removeClass('label-green').addClass('label-default').find("i").removeClass("icon-check").addClass("icon-check-empty");
+                        modal.find(".raw").find(".label").removeClass('label-green').addClass('label-default').find("i").removeClass("icon-check").addClass("icon-check-empty");
                         modal.find(".mailing").find(".label").removeClass('label-default').addClass('label-green').find("i").removeClass("icon-check-empty").addClass("icon-check");
-                    } else {
+                        
+                    } else if($(this).val() == 1){
                         modal.find(".mailing").find(".label").removeClass('label-green').addClass('label-default').find("i").removeClass("icon-check").addClass("icon-check-empty");
+                        modal.find(".raw").find(".label").removeClass('label-green').addClass('label-default').find("i").removeClass("icon-check").addClass("icon-check-empty");
                         modal.find(".standard").find(".label").removeClass('label-default').addClass('label-green').find("i").removeClass("icon-check-empty").addClass("icon-check");
+                    }else {
+                        modal.find(".raw").find(".label").removeClass('label-default').addClass('label-green').find("i").removeClass("icon-check-empty").addClass("icon-check");
+                        modal.find(".mailing").find(".label").removeClass('label-green').addClass('label-default').find("i").removeClass("icon-check").addClass("icon-check-empty");
+                        modal.find(".standard").find(".label").removeClass('label-green').addClass('label-default').find("i").removeClass("icon-check").addClass("icon-check-empty");
                     }
 
                 });
                 modal.on("click", ".format-option", function (e) {
                     if (this.className.indexOf("mailing") > -1) {
                         modal.find(".uniform").val("10").change();
-                    } else {
+                    } else if (this.className.indexOf("standard") > -1) {
                         modal.find(".uniform").val("1").change();
+                    } else {
+                        modal.find(".uniform").val("20").change();
                     }
                     $.uniform.update();
                 });

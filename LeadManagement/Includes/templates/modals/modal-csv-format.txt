@@ -15,6 +15,8 @@
 	                                <select class="uniform" name="IdFormat">
 	                                    <option value="1">Standard (Excel)</option>
 	                                    <option value="10">Mailing (Excel)</option>
+										<option value="20">Raw (Excel)</option>
+	                                    
 	                                </select>
 	                            </div>
 	                        </div>
@@ -32,8 +34,14 @@
 	                                <label><span class="label label-default "><i class="icon-check-empty"></i>Mailing (Excel)</span></label>
 	                                <blockquote class="note" style="padding:5px">Excel / CSV File. Includes {{includesMailing}}</blockquote>
 	                            </div>
+						</div> 
+						<div class="col-lg-6 raw format-option">
+	                            <div class="form-group">
+	                                <label><span class="label label-default "><i class="icon-check-empty"></i>Raw (Excel)</span></label>
+	                                <blockquote class="note" style="padding:5px">Excel / CSV File. Includes {{includesExtraInfoRaw}}</blockquote>
+	                            </div>
 	                    </div> 
-	                </div>
+		                </div>
                 </form>
 				
             </div>
