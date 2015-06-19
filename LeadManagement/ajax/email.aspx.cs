@@ -28,9 +28,11 @@ namespace LeadManagement.Includes.ajax
                        Lead lead = curLoginUser.GetLead(idlead);
                        if (lead != null)
                        {
-                           string url = LeadManagementHelper.XcelerateConnectUrl + "?token=" + lead.RecommendedLeadToken;
-                           string body = string.Format("<a href=\"{0}\" target=\"_blank\">{0}</a>",url );
-
+                           string connectUrl = LeadManagementHelper.XcelerateConnectUrl + "?token=" + lead.RecommendedLeadToken;
+                           
+                           Template dbtemplate = TemplateController.GetNotificationTemplate(30);
+                           string body = dbtemplate.Body.Replace("@XcelerateConnectUrl@", connectUrl);
+                           
                            PushDripCampaignQueue(
                                 Convert.ToString(lead.IdContact),
                                 "",
