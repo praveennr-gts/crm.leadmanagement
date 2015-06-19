@@ -229,7 +229,7 @@
                         api.getViewCache("campaignContext").SerializedFilters = selectedFilters;
                         filterCallback();
                     } else {
-                        UIManager.promptResult({ Status: false }, "Error Updating Campaign Filters");
+                        UIManager.promptResult({ Status: false, Message:'' }, "Error Updating Campaign Filters");
                     }
 
                 });

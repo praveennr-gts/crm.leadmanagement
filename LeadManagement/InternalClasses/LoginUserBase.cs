@@ -1180,7 +1180,8 @@ namespace Gabriels.CRM.LeadManagement
                             }
                             else
                             {
-                                searchIdregion = loc.Split(':')[1];
+                                string[] arr = loc.Split(':');
+                                searchIdregion = (arr.Length > 1) ? loc.Split(':')[1] : loc;
                             }
                             
                         }
