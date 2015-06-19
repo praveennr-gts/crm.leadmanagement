@@ -10,6 +10,13 @@ define(["config"], function (config) {
             loadTab: function (tab) {
             }
         },
+        leadmanagerview: {
+
+            init: function () {
+            },
+            sortDefaultByLeadStatus: function () {
+            }
+        },
         leaddetailview: {
            
             init: function () {

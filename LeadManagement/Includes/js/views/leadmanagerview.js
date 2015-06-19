@@ -1,13 +1,20 @@
-define(["mustache", "uimanager", "api", "modals/contact-manager", "mobile", "config", "backbone"], function (Mustache, UIManager, api, contactManager, mobile, config) {
+define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager", "mobile", "config", "backbone"],
+    function (Mustache, UIManager, AddonManager, api, contactManager, mobile, config) {
     return Backbone.View.extend({
         el: "#mainContentView",
 
         initialize: function (options) {
-            this.render(options);
-            this.portfolioUsers = [];
-            this.agents = [];
-            api.setViewCache("idagent", "");
-            api.setViewCache("tag", "");
+
+            var me = this;
+            AddonManager.getAddon(options.view, options, function (addon) {
+                api.setViewCache("addon", addon);
+                me.render(options);
+                me.portfolioUsers = [];
+                me.agents = [];
+                api.setViewCache("idagent", "");
+                api.setViewCache("tag", "");
+            });
+           
         },
 
         render: function (options) {
@@ -42,7 +49,7 @@ define(["mustache", "uimanager", "api", "modals/contact-manager", "mobile", "con
                 api.getUserDetail(function (user) {
                     api.setViewCache("agentIdUser", user.IdUser);
                 });
-            }else {
+            } else {
                 api.setViewCache("agentIdUser", "unassigned");
             }
 
@@ -51,11 +58,11 @@ define(["mustache", "uimanager", "api", "modals/contact-manager", "mobile", "con
             this.$el.html(UIManager.getTemplate({ template: "leadmanager", data: data }));
             UIManager.formatView(this);
 
-            var onLeadStatusChange = function (status) {
+            var onLeadStatusChange = function (status, ele) {
                 // special handling                
                 if (status.split("_")[0] == "Unassigned") {
                     var arr = status.split("_");
-                    $("#agents").find("input").select2("val",  api.getViewCache("agentIdUser"));
+                    $("#agents").find("input").select2("val", api.getViewCache("agentIdUser"));
                     $("#agents").find("input[type=hidden]").trigger("change");
 
                     if (arr.length > 1) {
@@ -75,7 +82,8 @@ define(["mustache", "uimanager", "api", "modals/contact-manager", "mobile", "con
                         $("#leadStatus").find(".title").text(status).show();
                         $("#leadStatus").find(".icon-magic").hide();
                         $("#leadStatus").find(".icon-check").removeClass("icon-check").addClass("icon-check-empty");
-                        $(this).find("i").removeClass("icon-check-empty").addClass("icon-check");
+                        $("#leadStatus").find("[data-status='" + status + "']").find("i").removeClass("icon-check-empty").addClass("icon-check");
+                        //$(this).find("i").removeClass("icon-check-empty").addClass("icon-check");
 
                         if (status === "") {
                             history.pushState('', document.title, window.location.pathname);
@@ -110,6 +118,7 @@ define(["mustache", "uimanager", "api", "modals/contact-manager", "mobile", "con
                         var leads = $.each(result.Data.leads, function (ind, ele) {
                             ele.LeadType = paddingWithZeros(ele.LeadType);
                         });
+                        
                         callback({ "data": leads });
                         $(".js-overlay").remove();
                     });
@@ -122,7 +131,8 @@ define(["mustache", "uimanager", "api", "modals/contact-manager", "mobile", "con
                     { "data": "AgentName" },
                     { "data": "LeadType" },
                     { "data": null, "width": "130px" },
-                    { "data": "Flag" }
+                    { "data": "Flag" },
+                    { "data": "LeadStatus" }
                 ],
                 "columnDefs": [
                     { "orderable": false, "targets": [1, 5, 6] },
@@ -182,6 +192,7 @@ define(["mustache", "uimanager", "api", "modals/contact-manager", "mobile", "con
                         $('td:eq(5)', nRow).html(actionhtml);
                         $('td:eq(6)', nRow).remove();
                     }
+
                     $(nRow).find(".tip").tooltip("destroy").tooltip();
                 },
                 "footerCallback": function (thead, data, start, end, display) {
@@ -189,7 +200,13 @@ define(["mustache", "uimanager", "api", "modals/contact-manager", "mobile", "con
                 }
             });
 
+
+            api.getViewCache("addon").sortDefaultByLeadStatus();
             oTable.column(7).visible(false);
+            oTable.column(8).visible(false);
+
+
+
             $(".dataTables_length select").uniform();
 
             $("#myLeads .table-header").append('<div id="tableFilter" class="clearfix"><input type="text" placeholder="Search" /></div>');
@@ -267,8 +284,8 @@ define(["mustache", "uimanager", "api", "modals/contact-manager", "mobile", "con
                     });
                     history.pushState('', document.title, window.location.pathname);
                 }
-                if ($("#agents").find("input").select2("val") !== 0)  $("#agents").find("input").select2("val", api.getViewCache("agentIdUser"));
-                
+                if ($("#agents").find("input").select2("val") !== 0) $("#agents").find("input").select2("val", api.getViewCache("agentIdUser"));
+
                 if ($("#contactTags").find("input").select2("val") !== 0) $("#contactTags").find("input").select2("val", 0);
                 if ($("#leadType").find("select").val() !== "") {
                     $("#leadType").find("select").val("");
