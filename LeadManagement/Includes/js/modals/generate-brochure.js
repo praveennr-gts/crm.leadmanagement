@@ -297,7 +297,7 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
                 html += (layouts[i].name == "agent" && me.agentDataCustom != '') ?
                 '<li class="title">Content:</li>' +
                 '<li><a class="js-agent-change" layout="default" active="true">Default</a></li>' +
-                '<li><a class="js-agent-change" layout="listing-agent">Listing Agent</a></li>' : '';
+                '<li><a class="js-agent-change" layout="other">Other</a></li>' : '';
                 html += '</ul>';
             };
 
@@ -387,14 +387,18 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
             me.wrap($(".js-main-table:visible")[0]);
         });
 
-        //TODO:rdumitrescu review this section
         $(".js-agent-change").on('click', function () {
-            var data = ($(this).attr("layout") == "listing-agent") ? me.agentDataCustom[0] : me.agentData;
-            //if the data needs to be handled in a different way call the addData method from the current template file
-            (me.template.addData != undefined && $(this).attr("layout") == "listing-agent") ? 
-                me.addAgentData(me.agentDataCustom[0]) : 
-                me.addAgentData(data);
+            var agentData = ($(this).attr("layout") == "default") ? me.agentDataCustom[0] : me.agentData;
+
+            //add agent information
+            me.addAgentData(agentData);
+            //add company logo
+            me.companyLogo(agentData, ".js-header-logo", "white");
+            me.companyLogo(agentData, ".js-second-logo", "black");
+            me.companyLogo(agentData, ".js-footer-logo", "white");
+
             me.modifySource($(this), $(".js-agent-change"), "active");
+
             $(".js-edit-text[data-type='agent']").append(me.editTextButton).on('click', function (event) {
                 me.textEditor(event);
             });
@@ -457,7 +461,8 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
             }
 
             //if the data needs to be handled in a different way call the addData method from the current template file
-            me.template.addData != undefined ? me.template.addData(me) : this.addData();
+            var data = (me.agentDataCustom != '') ? me.agentDataCustom[0] : me.agentData;
+            me.template.addData != undefined ? me.template.addData(me, data) : this.addData();
             me.StepTwo.visited = true;
         };
 
@@ -551,12 +556,12 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
     generateBrochure.addData = function () {
         var me = this;
         var listingData = me.listingData;
-        var agentData = me.agentData;
+        var agentData = (me.agentDataCustom != '') ? me.agentDataCustom[0] : me.agentData; 
         var main = $(".js-main-table:visible");
-        var el = undefined;
 
-        //add logo
-        me.addAgentLogo(agentData, ".js-header-logo", "white");
+        //add logos, agent details and listing details
+        me.companyLogo(agentData, ".js-header-logo", "white");
+        me.companyLogo(agentData, ".js-second-logo", "black");
         me.addAgentData(agentData);
         me.addCustomDetails(listingData);
 
@@ -564,6 +569,7 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
         var data = listingData.CommentsLong.replace(/<\/?[^>]+(>|$)/g, "");
         this.flyerContent.propertyDetail = data;
 
+        //limit the description words number 
         if (me.StepOne.currentDocument == 0 && me.template.layouts[2].layouts[0].wordsnumber != undefined) {
             main.find($(".js-property-description")).html('<div class="js-edit-text edit-text" data-type="text">' +
                                                                 me.limitWords(data, me.template.layouts[2].layouts[0].wordsnumber) +
@@ -573,29 +579,32 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
         };
     };
 
-    generateBrochure.addAgentLogo = function (agentData, el, color) {
+    generateBrochure.companyLogo = function (agentData, el, color) {
+        //logo handling
         var me = this;
-        var el = $(".js-main-table:visible").find($(el));
+        var el = $(".js-main-table:visible").find($(el)).empty();
 
         if (agentData.TemplateHeaderLogo != '' && agentData.TemplateHeaderLogo != null && el != undefined) {
             if (agentData.WebsiteURL != '') {
-                el.find('a').attr("href", 'http://' + agentData.WebsiteURL);
+                el.append('<a href="' + agentData.WebsiteURL + '" target="_blank"></a>');
             };
 
             var url = (color == "black") ? agentData.TemplateHeaderLogo.replace(/bright/g, "dark") : agentData.TemplateHeaderLogo;
 
-            //svg logo
+            //svg logo path
             var svgPath = url.substr(0, url.lastIndexOf(".")) + ".svg";
             var link = el.find('a');
 
+        //case: flyer
             if (me.StepOne.currentDocument == 0) {
                 link.empty().append('<img src="' + svgPath + '" height="100px"/>');
-                //if svg image is not available load the png file
-                if (el.find('img').width() == 0) {
-                    link.empty().append('<img src="' + url + '" height="100px"/>');
-                };
+                el.find('img').on("error", function(){
+                    //load the png file if the svg file is not available
+                    el.find('img').attr("src", url);
+                });
+        //case: newsletters, other
             } else {
-                //loading the original image, max height will be 100
+                //loading the original image
                 link.empty().append('<img src="' + url + '" style="max-height:100px; max-width:' + el.width() + 'px"/>');
                 //set height and width of the image
                 el.find('img').load(function () {
@@ -605,7 +614,7 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
                     }).removeAttr("style");
                 });
             }
-        }
+        } 
     };
 
     generateBrochure.addCustomDetails = function (listingData) {
@@ -660,19 +669,18 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
             el.append('O:' + agentData.AgentPhoneOffice);
         };
 
-        //TODO replace the harcoded values with the one from the js template files
         el = main.find($(".js-agent-description"));
         el.empty();
         if (agentData.AgentProfile != '' && el != undefined && agentData.AgentProfile != null) {
             var data = agentData.AgentProfile.replace(/<\/?[^>]+(>|$)/g, "");
             this.flyerContent.agentDetail = data;
-            if (me.StepOne.currentDocument == 0) {
-                el.append('<div class="js-edit-text edit-text" data-type="agent">' + this.limitWords(data, 70) + '</div>');
+            if (me.StepOne.currentDocument == 0 && me.template.layouts[3].layouts != '') {
+                el.append('<div class="js-edit-text edit-text" data-type="agent">' + this.limitWords(data, me.template.layouts[3].layouts[me.template.templayouts.agent].wordsnumber) + '</div>');
             } else {
                 el.append(data);
             };
         };
-    }
+    };
 
     generateBrochure.textEditor = function (e) {
         var me = this,

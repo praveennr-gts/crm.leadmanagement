@@ -9,7 +9,7 @@ var template = {
       "page-width" : "8.63in",
       "page-count" : 2
    },
-   "wordsnumber": 160, 
+   "wordsnumber": 150, 
    "layouts":[
       {
          "name":"header",
@@ -49,6 +49,7 @@ var template = {
          ]
       }
    ],
+
    addData : function (generateBrochure, data) {
         var listingData = generateBrochure.listingData;
         var agentData = (data != undefined) ? data : generateBrochure.agentData;
@@ -56,8 +57,6 @@ var template = {
         var el = undefined;
         var me = generateBrochure;
 
-        //add logo
-        me.addAgentLogo(agentData, ".js-header-logo", "white");
         me.addAgentData(agentData);
         me.addCustomDetails(listingData);
 
@@ -75,8 +74,10 @@ var template = {
             main.find($(".js-property-description")).html(data);
         };
 
-        me.addAgentLogo(agentData, ".js-second-logo", "black");
+        me.companyLogo(agentData, ".js-header-logo", "white");
+        me.companyLogo(agentData, ".js-second-logo", "black");
    },
+
    generateTemplateContent : function(me){
         var mainTable = $(".js-main-table:visible");
         var flyer = false;
@@ -109,6 +110,7 @@ var template = {
 
         me.templateContent = source.html();
    },
+
    handleLogo : function(el){
         var logoMaxWidth = 280;
         //change svg to png, compatibility reasons
@@ -129,7 +131,7 @@ var template = {
       '<tr>' +
       '<td valign="top">' +
         '<table border="0" cellpadding="0" cellspacing="0" width="100%">' +
-        '<tr class="js-header flyer-header js-theme-modifier" modifier-type="background" bgcolor="#002B5E"> <td valign="middle" style="padding: 20px;"> <table width="100%" border="0" cellpadding="0" cellspacing="0"> <tr style="font-size:15px; height:100px"> <td class="js-header-address" valign="middle" width="50%" align="left" style="color:#FFFFFF;"> <table width="100%" border="0" cellpadding="0" cellspacing="0"> <tr style="color:#FFF"> <td>Recently Sold Over Asking With Multiple Offers</td></tr><tr style="color:#FFF"> <td>185 Via Lerida, Greenbrae</td></tr></table> </td><td class="js-header-logo" valign="middle" width="50%" align="right" style="color:#FFFFFF;"> <a href="#" target="_blank"></a> </td></tr></table> </td></tr><tr class="js-images"> <td valign="top"> <table width="100%" border="0" cellpadding="0" cellspacing="0"> <tr> <td class="js-drop-zone js-big-image" height="593" bgcolor="#DDD" align="center" style="color:#FFFFFF; font-size:12px;"> Drop image here </td></tr></table> </td></tr>' +
+        '<tr class="js-header flyer-header js-theme-modifier" modifier-type="background" bgcolor="#002B5E"> <td valign="middle" style="padding: 20px;"> <table width="100%" border="0" cellpadding="0" cellspacing="0"> <tr style="font-size:15px; height:100px"> <td class="js-header-address" valign="middle" width="50%" align="left" style="color:#FFFFFF;"> <table width="100%" border="0" cellpadding="0" cellspacing="0"> <tr style="color:#FFF"> <td>Recently Sold Over Asking With Multiple Offers</td></tr><tr style="color:#FFF"> <td>185 Via Lerida, Greenbrae</td></tr></table> </td><td class="js-header-logo" valign="middle" width="50%" align="right" style="color:#FFFFFF;"></td></tr></table> </td></tr><tr class="js-images"> <td valign="top"> <table width="100%" border="0" cellpadding="0" cellspacing="0"> <tr> <td class="js-drop-zone js-big-image" height="593" bgcolor="#DDD" align="center" style="color:#FFFFFF; font-size:12px;"> Drop image here </td></tr></table> </td></tr>' +
         '</table>' +
       '</td>' +
       '</tr>' +
@@ -149,7 +151,7 @@ var template = {
             '<tr> <td class="js-agent-email js-theme-modifier" modifier-type="text" style="color: #002B5E; font-size: 16px;"></td></tr>' +
             '</table> </td></tr></table> </td>' + 
             '<td width="50%" style="padding: 20px 0; vertical-align:top">' + 
-              '<table width="100%" border="0" cellspacing="0" cellpadding="0"> <tr> <td class="js-second-logo js-theme-modifier" modifier-type="text" style="padding:10px 0 10px 20px; color: #002B5E"><a href="#" target="_blank"></a></td></tr></table> </td></tr></table> </td></tr>' +
+              '<table width="100%" border="0" cellspacing="0" cellpadding="0"> <tr> <td class="js-second-logo js-theme-modifier" modifier-type="text" style="padding:10px 0 10px 20px; color: #002B5E"></td></tr></table> </td></tr></table> </td></tr>' +
         '</table>' +
       '</td>' +
       '</tr>' +

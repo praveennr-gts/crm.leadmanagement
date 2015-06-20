@@ -59,21 +59,6 @@ var template = {
         var el = undefined;
         var me = generateBrochure;
 
-        //add logo
-        el = main.find($(".js-header-logo"));
-        if (agentData.TemplateHeaderLogo != '' && agentData.TemplateHeaderLogo != null && el != undefined) {
-          if (agentData.WebsiteURL != '') {
-            el.find('a').attr("href", 'http://' + agentData.WebsiteURL);
-          };
-          el.find('a').empty().append('<img src="' + agentData.TemplateHeaderLogo + '" style="max-height:100px; max-width:250px"/>');
-          el.find('img').load(function () {
-            $(this).attr({
-              height: $(this).height(),
-              width: $(this).width()
-            }).removeAttr("style");
-          });
-        };
-
         var text = listingData.Price != '' ? 'Offered at ' + listingData.Price : '';
         main.find($(".js-address-price")).html(listingData.AddressDisplay + '<br>' + text);
         main.find($(".js-property-details")).attr('href', listingData.SeoURL);
@@ -119,9 +104,28 @@ var template = {
         };
 
         $(".js-footer:visible").html(listingData.AdvertiserName);
+
+        me.companyLogo(agentData, ".js-header-logo", "white");
     },
    "html": '<table class="js-main-table main-table" bgcolor="#FFFFFF" style="background-color:#FFF" border="0" cellpadding="0" cellspacing="0" width="100%">' + 
-     '<tr> <td bgcolor="#E9E9E9"> <div align="center"> <table class="js-header js-theme-modifier" modifier-type="background" bgcolor="#002349" border="0" cellspacing="0" cellpadding="0" width="600" style="background-color:#002349"> <tr> <td class="js-header-logo" width="50%" style="border:none; padding: 0px;"> <table border="0" cellspacing="0" cellpadding="0" width="100%"> <tr> <td style="padding:25px 25px 20px"> <p><span style="font-size:18.0pt;font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;color:#195D93"><a href="http://heritagesir.com/" style="text-decoration:none"><img border="0" src="https://s3.amazonaws.com/gtsmedia/%5b191a13fd-884f-4b05-8863-570324075059%5dHSIR_logo_blue.png"></a></span> </p></td></tr></table> </td><td class="js-header-title" width="50%" style="border:none; padding:0px; text-align:center;"> <table border="0" cellspacing="0" cellpadding="0" width="100%"> <tr> <td style="padding:0 25px"><strong><span style="font-family:&#39;Arial&#39;,&#39;sans-serif&#39;; color:#fff; font-size:15px;">NEW REAL ESTATE LISTING</span></strong></td></tr></table> </td></tr></table> </div></td></tr><tr bgcolor="#E9E9E9"> <td style="padding: 0 0 10px"> <div align="center"> <table border="0" cellspacing="0" cellspacing="0" width="600" bgcolor="#FFF" style="background-color:#FFF"> <tr> <td class="js-drop-zone js-big-image" height="400" width="600" bgcolor="#DDD" align="center" style="color:#FFFFFF; font-size:12px; padding:0">Drop image here</td></tr><tr> <td style="padding:25px 25px 20px"> <p style="line-height:27.0pt"><span class="js-address-price" style="font-size:20.5pt; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; color:#666666"></span></p></td></tr><tr> <td style="padding: 0 25px 15px">' + 
+     '<tr> <td bgcolor="#E9E9E9"> <div align="center">'+
+     ' <table class="js-header js-theme-modifier" modifier-type="background" bgcolor="#002349" border="0" cellspacing="0" cellpadding="0" width="600" style="background-color:#002349">'+
+                '<tr>' +
+                    '<td>' +
+                        '<table border="0" cellpadding="0" cellspacing="0" width="100%" bgcolor="#002349" style="background-color:#002349">' +
+                            '<tr width="100%">' +
+                                '<td class="js-header-logo" style="margin: 0; padding: 10px; width:250px">' +
+                                    '<a href="#" target="_blank"></a>' +
+                                '</td>' +
+                                '<td class="js-header-title" align="center" style="margin:0; padding:10px; width:310px; font-family: times new roman,times,serif; font-size: 20px; color:#FFF;">' +
+                                    'NEW REALESTATE LISTING' +
+                                '</td>' +
+                            '</tr>' +
+                        '</table>' +
+                    '</td>' +
+                '</tr>' +
+          '</table>' +
+           '</div></td></tr><tr bgcolor="#E9E9E9"> <td style="padding: 0 0 10px"> <div align="center"> <table border="0" cellspacing="0" cellspacing="0" width="600" bgcolor="#FFF" style="background-color:#FFF"> <tr> <td class="js-drop-zone js-big-image" height="400" width="600" bgcolor="#DDD" align="center" style="color:#FFFFFF; font-size:12px; padding:0">Drop image here</td></tr><tr> <td style="padding:25px 25px 20px"> <p style="line-height:27.0pt"><span class="js-address-price" style="font-size:20.5pt; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; color:#666666"></span></p></td></tr><tr> <td style="padding: 0 25px 15px">' + 
      '<p style="line-height:15.0pt">' + 
        '<span class="js-property-description" style="font-size:9.0pt; font-family:&#39;Arial&#39;,&#39;sans-serif&#39;; color:#777777"></span>' + 
        '<br><br>' + 

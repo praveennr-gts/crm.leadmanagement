@@ -68,21 +68,6 @@ var template = {
         var el = undefined;
         var me = generateBrochure;
 
-        //add logo
-        el = main.find($(".js-header-logo, .js-second-logo"));
-        if (agentData.TemplateHeaderLogo != '' && agentData.TemplateHeaderLogo != null && el != undefined) {
-          if (agentData.WebsiteURL != '') {
-            el.find('a').attr("href", 'http://' + agentData.WebsiteURL);
-          };
-          el.find('a').empty().append('<img src="' + agentData.TemplateHeaderLogo + '" style="max-height:100px; max-width:250px"/>');
-          el.find('img').load(function () {
-            $(this).attr({
-              height: $(this).height(),
-              width: $(this).width()
-            }).removeAttr("style");
-          });
-        };
-
         me.addAgentData(agentData);
         
         main.find($(".js-property-details")).attr('href', listingData.SeoURL);
@@ -112,6 +97,9 @@ var template = {
         var data = listingData.CommentsLong.replace(/<\/?[^>]+(>|$)/g, "");
             me.flyerContent.propertyDetail = data;
         main.find($(".js-property-description")).html(data);
+
+        me.companyLogo(agentData, ".js-header-logo", "white");
+        me.companyLogo(agentData, ".js-footer-logo", "white");
    },
    changeAgentLayout : function (layout, documentType) {
         var photo = $(".js-agent-photo:visible");
@@ -128,7 +116,7 @@ var template = {
    },
    changeFooterLayout : function (layout, documentType) {
         var info = $(".js-footer-information:visible");
-        var logo = $(".js-second-logo:visible");
+        var logo = $(".js-footer-logo:visible");
 
         switch (layout) {
             case "0":
@@ -144,7 +132,23 @@ var template = {
         }
    },
    "html": '<table class="js-main-table main-table" bgcolor="#FFFFFF" style="background-color:#FFF" border="0" cellpadding="0" cellspacing="0" width="100%">' + 
-     '<tr> <td> <div align="center"> <table class="js-header js-theme-modifier" modifier-type="background" bgcolor="#002349" border="0" cellspacing="0" cellpadding="0" width="600" style="background-color:#002349"> <tr> <td class="js-header-logo" width="50%" style="border:none; padding: 0px;"> <table border="0" cellspacing="0" cellpadding="0" width="100%"> <tr> <td style="padding:15px 25px"> <p><span style="font-size:18.0pt;font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;color:#195D93"><a href="http://heritagesir.com/" style="text-decoration:none"><img border="0" src="https://s3.amazonaws.com/gtsmedia/%5b191a13fd-884f-4b05-8863-570324075059%5dHSIR_logo_blue.png"></a></span> </p></td></tr></table> </td><td class="js-header-title" width="50%" style="border:none; padding:0px; text-align:center;"> <table border="0" cellspacing="0" cellpadding="0" width="100%"> <tr> <td style="padding:0 25px"><strong><span style="font-family:&#39;Arial&#39;,&#39;sans-serif&#39;; color:#fff; font-size:15px;">NEW REAL ESTATE LISTING</span></strong></td></tr></table> </td></tr></table> </div></td></tr>'+
+     '<tr> <td> <div align="center">'+ 
+     ' <table class="js-header js-theme-modifier" modifier-type="background" bgcolor="#002349" border="0" cellspacing="0" cellpadding="0" width="600" style="background-color:#002349">'+
+                '<tr>' +
+                    '<td>' +
+                        '<table border="0" cellpadding="0" cellspacing="0" width="100%" bgcolor="#002349" style="background-color:#002349">' +
+                            '<tr width="100%">' +
+                                '<td class="js-header-logo" style="margin: 0; padding: 10px; width:250px">' +
+                                '</td>' +
+                                '<td class="js-header-title" align="center" style="margin:0; padding:10px; width:310px; font-family: times new roman,times,serif; font-size: 20px; color:#FFF;">' +
+                                    'NEW REALESTATE LISTING' +
+                                '</td>' +
+                            '</tr>' +
+                        '</table>' +
+                    '</td>' +
+                '</tr>' +
+          '</table>' +
+      '</div></td></tr>'+
      '<tr> <td style="padding: 0 0 10px"> <div align="center"> <table border="0" cellspacing="0" cellspacing="0" width="600" bgcolor="#FFF" style="background-color:#FFF"> '+
      '<tr> <td class="js-drop-zone js-big-image" height="400" width="600" bgcolor="#DDD" align="center" style="color:#FFFFFF; font-size:12px; padding:0">Drop image here</td></tr>'+
      '</table></div></td></tr>'+
@@ -215,11 +219,11 @@ var template = {
             '<div style="font-size:15px; font-family:&#39;Georgia&#39;,&#39;sans-serif&#39;; font-size:13px; color:#FFF;">'+
               '<table border="0" cellspacing="0" cellspacing="0" width="100%">' + 
                 '<tr>' +
-                  '<td width="50%" valign="top" class="js-footer-information" style="padding: 5px 0">'+
+                  '<td width="60%" valign="top" class="js-footer-information" style="padding: 5px 0">'+
                     '<div style="font-family:&#39;Georgia&#39;,&#39;sans-serif&#39;; font-size:11px; color:#FFF;" class="js-advertiser-name"></div>' +
                     '<div style="font-family:&#39;Georgia&#39;,&#39;sans-serif&#39;; font-size:11px; color:#FFF;" class="js-website"><a style="color:#FFF; text-decoration:none;" href=""></a></div>' +
                   '</td>' +
-                  '<td width="50%" valign="top" class="js-second-logo js-theme-modifier" modifier-type="text" style="color: #002B5E; text-align:right"><a href="#" target="_blank"></a></td>' +
+                  '<td width="40%" valign="top" class="js-footer-logo js-theme-modifier" modifier-type="text" style="color: #002B5E; text-align:right"></td>' +
                 '</tr>' +
               '</table>'+
             '</div>' +

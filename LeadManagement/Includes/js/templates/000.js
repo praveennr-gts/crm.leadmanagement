@@ -59,7 +59,7 @@ var template = {
             {
                "id":1,
                "name":"custom",
-               "wordsnumber":55
+               "wordsnumber":50
             }
          ]
       },{
@@ -99,7 +99,6 @@ var template = {
                             '<tr style="font-size:14px;">'+
                                 '<td class="js-header-address" valign="middle" width="50%" align="left" style="color:#FFFFFF;"></td>'+
                                 '<td class="js-header-logo" valign="middle" width="50%" height="100" align="right" style="color:#FFFFFF;">'+
-                                    '<a href="#" target="_blank"></a>'+
                                 '</td>'+
                             '</tr>'+
                         '</table>'+
