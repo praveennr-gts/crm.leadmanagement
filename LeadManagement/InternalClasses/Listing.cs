@@ -11,6 +11,12 @@ namespace Gabriels.CRM.LeadManagement
         
         private Dictionary<string, string> _EneListing = new Dictionary<string, string>();
         private Dictionary<string, string> _Source = new Dictionary<string, string>();
+        //"AgentDirectoryNames",
+        //"AgentDirectoryEmails",
+        //"AgentDirectoryPhonePrimaries",
+        //"AgentDirectoryPhoneSecondaries",
+        //"AgentDirectorySubDomains",
+        //"AgentDirectoryTitles",
         public string PropertyThumbnail { get { return !_EneListing.ContainsKey("PropertyThumbnail") ? "" : Convert.ToString(_EneListing["PropertyThumbnail"]); } set { }
         }
         
@@ -157,9 +163,69 @@ namespace Gabriels.CRM.LeadManagement
             set { }
         }
 
+        public string[] AgentDirectoryNames
+        {
+            get
+            {
+                string name = ((!_EneListing.ContainsKey("AgentDirectoryNames")) ? "" : Convert.ToString(_EneListing["AgentDirectoryNames"]));
+                return (!name.Contains("^")) ? new string[]{name}  : name.Split('^');
+
+            }
+            set { }
+        }
+        public string[] AgentDirectoryEmails
+        {
+            get
+            {
+                string email = ((!_EneListing.ContainsKey("AgentDirectoryEmails")) ? "" : Convert.ToString(_EneListing["AgentDirectoryEmails"]));
+                return (!email.Contains("^")) ? new string[] { email } : email.Split('^');
+
+            }
+            set { }
+        }
+        public string[] AgentDirectoryPhonePrimaries
+        {
+            get
+            {
+                string phone = ((!_EneListing.ContainsKey("AgentDirectoryPhonePrimaries")) ? "" : Convert.ToString(_EneListing["AgentDirectoryPhonePrimaries"]));
+                return (!phone.Contains("^")) ? new string[] { phone } : phone.Split('^');
+
+            }
+            set { }
+        }
+        public string[] AgentDirectoryPhoneSecondaries
+        {
+            get
+            {
+                string phone = ((!_EneListing.ContainsKey("AgentDirectoryPhoneSecondaries")) ? "" : Convert.ToString(_EneListing["AgentDirectoryPhoneSecondaries"]));
+                return (!phone.Contains("^")) ? new string[] { phone } : phone.Split('^');
+
+            }
+            set { }
+        }
+        public string[] AgentDirectorySubDomains
+        {
+            get
+            {
+                string domain = ((!_EneListing.ContainsKey("AgentDirectorySubDomains")) ? "" : Convert.ToString(_EneListing["AgentDirectorySubDomains"]));
+                return (!domain.Contains("^")) ? new string[] { domain } : domain.Split('^');
+
+            }
+            set { }
+        }
+        public string[] AgentDirectoryTitles
+        {
+            get
+            {
+                string dir_titles = ((!_EneListing.ContainsKey("AgentDirectoryTitles")) ? "" : Convert.ToString(_EneListing["AgentDirectoryTitles"]));
+                return (!dir_titles.Contains("^")) ? new string[] { dir_titles } : dir_titles.Split('^');
+
+            }
+            set { }
+        }
         public List<ListingAgent> ContactListingAgentInfo { get; set; }
 
-        public string AgentDirectoryEmails
+        /*public string AgentDirectoryEmails
         {
             get
             {
@@ -168,7 +234,7 @@ namespace Gabriels.CRM.LeadManagement
                 //return (!name.Contains("^")) ? name : name.Split('^')[0];
             }
             set { }
-        }
+        }*/
 
         public string OpenHouseDate
         {
