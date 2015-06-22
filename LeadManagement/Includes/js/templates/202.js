@@ -136,12 +136,12 @@ var template = {
      ' <table class="js-header js-theme-modifier" modifier-type="background" bgcolor="#002349" border="0" cellspacing="0" cellpadding="0" width="600" style="background-color:#002349">'+
                 '<tr>' +
                     '<td>' +
-                        '<table border="0" cellpadding="0" cellspacing="0" width="100%" bgcolor="#002349" style="background-color:#002349">' +
+                        '<table border="0" cellpadding="0" cellspacing="0" width="100%">' +
                             '<tr width="100%">' +
                                 '<td class="js-header-logo" style="margin: 0; padding: 10px; width:250px">' +
                                 '</td>' +
                                 '<td class="js-header-title" align="center" style="margin:0; padding:10px; width:310px; font-family: times new roman,times,serif; font-size: 20px; color:#FFF;">' +
-                                    'NEW REALESTATE LISTING' +
+                                    'NEW REAL ESTATE LISTING' +
                                 '</td>' +
                             '</tr>' +
                         '</table>' +
