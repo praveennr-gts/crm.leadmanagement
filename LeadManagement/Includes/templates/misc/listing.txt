@@ -48,10 +48,10 @@
                                 <dt>MLS Id:</dt>
                                 <dd>{{IdMLS}}</dd>
                             {{/IdMLS}}
-                            {{#AgentDirectoryName}}
-                                <dt>Listing Agent:</dt>
-                                <dd>{{AgentDirectoryName}}</dd>
-                            {{/AgentDirectoryName}}
+                            {{#AgentDirectoryNames}}
+                                <dt>Listing Agents:</dt>
+                                <dd>{{AgentDirectoryNames}}</dd>
+                            {{/AgentDirectoryNames}}
                         </dl>
                     </div>
                 </div>

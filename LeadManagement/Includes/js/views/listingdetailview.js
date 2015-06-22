@@ -80,14 +80,16 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/showing-mana
                      if (api.getViewCache("listingType") == ListingTypeEnum.POCKET) {
                          showingPermissions = PermissionsEnum.NONE;
                      }
-
+                     if (listingResult.AgentDirectoryNames) {
+                         listingResult.AgentDirectoryNames = listingResult.AgentDirectoryNames.join(", ");
+                     }
                      var listinghtml = UIManager.getTemplate({ path: "misc/", template: "listing", data: $.extend({}, { enablePropertyWebsite: config.enablePropertyWebsite }, listingResult) });
 
                      $("#dataListing").html(listinghtml);
                      var file = new protectedUpload({ IdSource: api.getViewCache("idListing"), IdFileType: FileTypeEnum.LISTING, "displayFilesEle": $("#dataListing").find("#Docs") });
                      api.setViewCache("file", file);
                      api.getViewCache("file").getFiles();
-                     var listingData = { Channel:listingResult.Channel, IdListing: api.getViewCache("idListing"), Thumbnail: listingResult.PropertyThumbnail, Title: listingResult.AddressDisplay, IdAgents: listingResult.IdAgents, ListingAgentEmail: listingResult.AgentDirectoryEmails };
+                     var listingData = { Channel: listingResult.Channel, IdListing: api.getViewCache("idListing"), Thumbnail: listingResult.PropertyThumbnail, Title: listingResult.AddressDisplay, IdAgents: listingResult.IdAgents, ListingAgentEmail: listingResult.AgentDirectoryEmails };
 
 
                      if (showingPermissions != PermissionsEnum.FULL) {
@@ -97,22 +99,22 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/showing-mana
                          $("#btn_printShowing").parent().hide();
                      }
 
-                    showingManager.render($("#dataListing"), $.extend({}, { Permissions: showingPermissions }, listingData));
-                    api.setViewCache("channel", listingResult.Channel);
-                    api.setViewCache("addressDisplay", listingResult.AddressDisplay);
-                    api.setViewCache("propertyThumbnail", listingResult.PropertyThumbnail);
-                    api.setViewCache("listingPrice", listingResult.PriceUnformatted);
-                    api.setViewCache("listingData", listingResult);
-                    api.setViewCache("agentContactInfoCustom", listingResult.ContactListingAgentInfo);
-                    //preload images for "generate brochure"
-                    for (i=0; i<listingResult.Photos.length; i++){
-                        $('<img src="'+ 'http://gimagesr.gabriels.net/RENO/ImageReader.aspx?IDListing=CRM&Option=O&ImageUrl=' + listingResult.Photos[i].Value +'"/>');
-                    };
-                }
-            });
-            $("body").on("change", "#Start", function () {
-                var value = $(this).val();
-                var index = timeArr.indexOf(value);
+                     showingManager.render($("#dataListing"), $.extend({}, { Permissions: showingPermissions }, listingData));
+                     api.setViewCache("channel", listingResult.Channel);
+                     api.setViewCache("addressDisplay", listingResult.AddressDisplay);
+                     api.setViewCache("propertyThumbnail", listingResult.PropertyThumbnail);
+                     api.setViewCache("listingPrice", listingResult.PriceUnformatted);
+                     api.setViewCache("listingData", listingResult);
+                     api.setViewCache("agentContactInfoCustom", listingResult.ContactListingAgentInfo);
+                     //preload images for "generate brochure"
+                     for (i = 0; i < listingResult.Photos.length; i++) {
+                         $('<img src="' + 'http://gimagesr.gabriels.net/RENO/ImageReader.aspx?IDListing=CRM&Option=O&ImageUrl=' + listingResult.Photos[i].Value + '"/>');
+                     };
+                 }
+             });
+             $("body").on("change", "#Start", function () {
+                 var value = $(this).val();
+                 var index = timeArr.indexOf(value);
 
                  $("#End option").removeAttr("disabled").removeAttr("selected");
                  for (var i = 0; i < index + 1; i++) {
@@ -247,8 +249,8 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/showing-mana
              printShowingWindow.document.write(content);
          },
 
-        generateBrochure: function () {
-            generateBrochure.render(api.getViewCache("listingData"), api.getViewCache("agentContactInfo"), api.getViewCache("agentContactInfoCustom"));
-        }
+         generateBrochure: function () {
+             generateBrochure.render(api.getViewCache("listingData"), api.getViewCache("agentContactInfo"), api.getViewCache("agentContactInfoCustom"));
+         }
      });
  });

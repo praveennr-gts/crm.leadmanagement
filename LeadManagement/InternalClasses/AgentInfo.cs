@@ -45,27 +45,30 @@ namespace Gabriels.CRM.LeadManagement
         public int IdWebsite { get; set; }
         public string AgentPhoto { get; set; }
 
-        public string AgentPhonePriimary { get; set; }
+        public string AgentPhonePrimary { get; set; }
         public string AgentPhoneOffice { get; set; }
         public string AgentPhoneMobile { get; set; }
 
         public string AgentUrl { get; set; }
         public string AgentProfile { get; set; }
+        public string AgentTitle { get; set; }
+        public string AgentDestination { get; set; }
+
         public ListingAgent()
         {
         }
         public ListingAgent(DataRow Record, bool SetToken = false)
             : base(Record, SetToken)
         {
-               
-         IdWebsite = (Record.Table.Columns.Contains("IdWebsite")) ? Convert.ToInt16(Record["IdWebsite"]) : 0;
-         AgentPhoto = (Record.Table.Columns.Contains("AgentPhoto")) ? Convert.ToString(Record["AgentPhoto"]) : "";
-         AgentPhonePriimary = (Record.Table.Columns.Contains("AgentPhonePriimary")) ? Convert.ToString(Record["AgentPhonePriimary"]) : "";
-         AgentPhoneOffice = (Record.Table.Columns.Contains("AgentPhoneOffice")) ? Convert.ToString(Record["AgentPhoneOffice"]) : "";
-         AgentPhoneMobile = (Record.Table.Columns.Contains("AgentPhoneMobile")) ? Convert.ToString(Record["AgentPhoneMobile"]) : "";
-         AgentUrl = (Record.Table.Columns.Contains("AgentUrl")) ? Convert.ToString(Record["AgentUrl"]) : "";
-         AgentProfile = (Record.Table.Columns.Contains("AgentProfile")) ? Convert.ToString(Record["AgentProfile"]) : "";  
- 
+             IdWebsite = (Record.Table.Columns.Contains("IdWebsite")) ? Convert.ToInt16(Record["IdWebsite"]) : 0;
+             AgentPhoto = (Record.Table.Columns.Contains("AgentPhoto")) ? Convert.ToString(Record["AgentPhoto"]) : "";
+             AgentPhonePrimary = (Record.Table.Columns.Contains("AgentPhonePrimary")) ? Convert.ToString(Record["AgentPhonePrimary"]) : "";
+             AgentPhoneOffice = (Record.Table.Columns.Contains("AgentPhoneOffice")) ? Convert.ToString(Record["AgentPhoneOffice"]) : "";
+             AgentPhoneMobile = (Record.Table.Columns.Contains("AgentPhoneMobile")) ? Convert.ToString(Record["AgentPhoneMobile"]) : "";
+             AgentUrl = (Record.Table.Columns.Contains("AgentUrl")) ? Convert.ToString(Record["AgentUrl"]) : "";
+             AgentProfile = (Record.Table.Columns.Contains("AgentProfile")) ? Convert.ToString(Record["AgentProfile"]) : "";  
+             AgentTitle = (Record.Table.Columns.Contains("AgentTitle")) ? Convert.ToString(Record["AgentTitle"]) : "";
+             AgentDestination = (Record.Table.Columns.Contains("AgentDestination")) ? Convert.ToString(Record["AgentDestination"]) : "";  
         }
         
 
