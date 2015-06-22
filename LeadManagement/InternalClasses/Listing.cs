@@ -117,9 +117,10 @@ namespace Gabriels.CRM.LeadManagement
                 {
                     bf = Convert.ToString(_EneListing["BathsFull"]);
                 }
-                if (_EneListing.ContainsKey("BathsPartial") && !String.IsNullOrEmpty(_EneListing["BathsPartial"]) &&  Convert.ToInt16(_EneListing["BathsPartial"])>0)
+                Int16 value;
+                if (_EneListing.ContainsKey("BathsPartial") && Int16.TryParse(_EneListing["BathsPartial"], out value))
                 {
-                    bp = ".5";
+                    if(value > 0 ) bp = ".5";
 
                 }
                 return bf + bp;
