@@ -98,16 +98,7 @@
         </li>
         {{/enableBHS}}
 		 
-        {{#enableGTS}}
-        <li>
-            <span class="glow"></span>
-            <a data-ref="customermanager">
-                <i class="icon-globe icon-2x"></i>
-                <span>Customers</span>
-            </a>
-        </li>
-        {{/enableGTS}}
-        {{^enableGTS}}
+        
         <li class="dark-nav">
             <span class="glow"></span>
             <a class="accordion-toggle collapsed" data-toggle="collapse" href="#Listings">
@@ -134,7 +125,7 @@
                 {{/enablePocketListing}}
             </ul>
         </li>
-        {{/enableGTS}}
+       
         <li class="dark-nav">
             <span class="glow"></span>
             <a class="accordion-toggle collapsed" data-toggle="collapse" href="#Campaigns">
