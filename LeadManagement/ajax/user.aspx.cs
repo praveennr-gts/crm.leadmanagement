@@ -151,7 +151,7 @@ namespace LeadManagement.Includes.ajax
                     {
                         List<UploadedFile> result = curLoginUser.GetFiles(ActionParameters.GetInt("IdFileType"));
                         
-                        string tag = String.IsNullOrEmpty(ActionParameters.GetString("Tag")) ? "" : ActionParameters.GetString("Tag").Replace("_"," ");
+                        string tag = String.IsNullOrEmpty(ActionParameters.GetString("Tag")) ? "" : ActionParameters.GetString("Tag");
                         List<string> tags = result.Select(R => R.Tag).Distinct().ToList();
                         tags.RemoveAll(String.IsNullOrEmpty);
 

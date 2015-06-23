@@ -170,12 +170,12 @@
                     </a>
                 </li>
                 <li>
-                    <a data-ref="media/headshot">
+                    <a data-ref="media/agent_headshot">
                         Agent Headshot
                     </a>
                 </li>
                 <li>
-                    <a data-ref="media/marketing">
+                    <a data-ref="media/agent_marketing">
                         Agent Marketing
                     </a>
                 </li>

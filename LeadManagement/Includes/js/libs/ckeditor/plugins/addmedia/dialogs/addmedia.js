@@ -58,7 +58,7 @@ CKEDITOR.dialog.add('mediaDialog', function (editor) {
 				                            var mediaTypeDropDown = "<div>Media Type: <select class='tags' data-domid='" + element.domId + "'>";
 				                            mediaTypeDropDown += "<option value=''>Default</option>";
 				                            for (var i = 0; i < tags.length; i++) {
-				                                mediaTypeDropDown += "<option value='" + tags[i] + "'>" + tags[i].toProperCase() + "</option>";
+				                                mediaTypeDropDown += "<option value='" + tags[i] + "'>" + tags[i].replace("_"," ").toProperCase() + "</option>";
 				                            }
 				                            mediaTypeDropDown += "</select></div>";
 				                            $('#' + element.domId).find(".media-library").before(mediaTypeDropDown);
