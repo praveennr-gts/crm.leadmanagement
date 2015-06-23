@@ -11,7 +11,7 @@ namespace Gabriels.CRM.LeadManagement
     public static class FileController
     {
         #region Get files
-
+       
         public static int CreateFolder(int IdFileType, string AuthenticationToken, string FileName,int IdParentFile)
         {
           

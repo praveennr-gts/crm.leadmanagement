@@ -160,7 +160,7 @@
             </a>
             <ul id="Media" class="collapse">
                 <li>
-                    <a data-ref="media">
+                    <a data-ref="media/company">
                         Company
                     </a>
                 </li>
@@ -170,12 +170,12 @@
                     </a>
                 </li>
                 <li>
-                    <a data-ref="media">
+                    <a data-ref="media/headshot">
                         Agent Headshot
                     </a>
                 </li>
                 <li>
-                    <a data-ref="media">
+                    <a data-ref="media/marketing">
                         Agent Marketing
                     </a>
                 </li>

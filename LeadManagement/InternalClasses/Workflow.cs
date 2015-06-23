@@ -76,14 +76,14 @@ namespace Gabriels.CRM.LeadManagement
         {
             IdDripMarketingWorkflowTask = (Record.Table.Columns.Contains("IdDripMarketingWorkflowTask")) ? Convert.ToInt32(Record["IdDripMarketingWorkflowTask"]) : 0;
             IdDripMarketingWorkflow = (Record.Table.Columns.Contains("IdDripMarketingWorkflow")) ? Convert.ToInt32(Record["IdDripMarketingWorkflow"]) : 0;
+            Title = (Record.Table.Columns.Contains("Title")) ? Convert.ToString(Record["Title"]) : "";
+            Description = (Record.Table.Columns.Contains("Description")) ? Convert.ToString(Record["Description"]) : ""; 
             Sequence = (Record.Table.Columns.Contains("Sequence")) ? Convert.ToInt32(Record["Sequence"]) : 0;
-            Email_IdEmailTemplate = (Record.Table.Columns.Contains("Email_IdEmailTemplate")) ? Convert.ToInt32(Record["Email_IdEmailTemplate"]) : 0;
             TaskType = (Record.Table.Columns.Contains("TaskType")) ? Convert.ToInt32(Record["TaskType"]) : 0;
             DelayInDays = (Record.Table.Columns.Contains("DelayInDays")) ? Convert.ToInt32(Record["DelayInDays"]) : 0;
+            Email_IdEmailTemplate = (Record.Table.Columns.Contains("Email_IdEmailTemplate")) ? Convert.ToInt32(Record["Email_IdEmailTemplate"]) : 0;
             CalendarEvent_Title = (Record.Table.Columns.Contains("CalendarEvent_Title")) ? Convert.ToString(Record["CalendarEvent_Title"]) : "";
             CalendarEvent_Description = (Record.Table.Columns.Contains("CalendarEvent_Description")) ? Convert.ToString(Record["CalendarEvent_Description"]) : "";
-            Title = (Record.Table.Columns.Contains("Title")) ? Convert.ToString(Record["Title"]) : "";
-            Description = (Record.Table.Columns.Contains("Description")) ? Convert.ToString(Record["Description"]) : "";
             Completed = (Record.Table.Columns.Contains("Completed")) ? (Convert.ToString(Record["Completed"])=="Y"?"true":"false" ): "";
             TaskTime = 0;
         }

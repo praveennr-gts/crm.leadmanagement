@@ -3,6 +3,7 @@ define(["uimanager", "mustache", "api", "backbone"], function (UIManager, Mustac
         el: "#mainContentView",
 
         initialize: function (options) {
+            api.setViewCache("tag", options["id"]);
             this.render(options);
         },
 
@@ -18,17 +19,18 @@ define(["uimanager", "mustache", "api", "backbone"], function (UIManager, Mustac
 
         events: {
             "click .js-delete": "deleteImage",
-            "keyup .js-search-image": "searchImage",
+            "keyup .js-search-image": "searchImage"
         },
 
         renderBrowser: function (options) {
             var createEle = $.proxy(this.createEle, this);
-            api.getPublicFiles({ IdFileType: FileTypeEnum.MEDIA }, function (response) {
+            api.getPublicFiles({ IdFileType: FileTypeEnum.MEDIA, tag: api.getViewCache("tag") }, function (response) {
                 if (response.Status) {
                     var result = response.Data.files;
                     var imgArr = '';
-
+                    console.log(response.Data.tags);
                     result.forEach(function (ele, ind) {
+                        console.log(ele);
                         imgArr += createEle(ele);
                     });
 
@@ -70,7 +72,7 @@ define(["uimanager", "mustache", "api", "backbone"], function (UIManager, Mustac
                 selectImage.trigger('click');
             });
 
-            selectImage.on('click', function(){
+            selectImage.on('click', function () {
                 $(this).val("");
             });
 
@@ -109,7 +111,7 @@ define(["uimanager", "mustache", "api", "backbone"], function (UIManager, Mustac
                                     '<div class="date">' + date.replace(/-/g, "/") + '</div>' +
                                 '</div>' +
                                 '<div class="buttons">' +
-                                    '<a href="' + ele.url + '" class="circle" title="Download" download>' +
+                                    '<a href="' + ele.Url + '" class="circle" title="Download" download>' +
                                         '<i class="icon-download-alt"></i>' +
                                     '</a>' +
                                     '<a class="circle js-delete" title="Delete" data-id="' + ele.IdFile + '">' +
@@ -124,7 +126,7 @@ define(["uimanager", "mustache", "api", "backbone"], function (UIManager, Mustac
         searchImage: function (event) {
             var name = $(event.currentTarget).val().toLowerCase();
             var photo = $(".js-photo");
-            if (name == ''){
+            if (name == '') {
                 photo.show();
             } else {
                 photo.each(function () {
@@ -136,7 +138,7 @@ define(["uimanager", "mustache", "api", "backbone"], function (UIManager, Mustac
         generateImage: function (e, file) {
             var createEle = $.proxy(this.createEle, this);
             api.getUtilityServiceContext({}, function (result) {
-            var uri = result.ServiceUrl + '/uploadpublic',
+                var uri = result.ServiceUrl + '/uploadpublic',
                 token = result.Token,
                 type = FileTypeEnum.MEDIA,
                 imageContainer = $(".js-image-container");
@@ -151,10 +153,10 @@ define(["uimanager", "mustache", "api", "backbone"], function (UIManager, Mustac
                             if (message.status) {
                                 var eleImg = createEle(message, true);
                                 imageContainer.find("li").last().before($(eleImg));
-                                imageContainer.find("li img").last().on("load", function(){
+                                imageContainer.find("li img").last().on("load", function() {
                                     imageContainer.find($(".js-loader")).remove();
                                     Growl.success({ title: message.title, text: message.text });
-                                })
+                                });
                             }
                             else {
                                 Growl.error({ title: message.title, text: message.text });
@@ -170,6 +172,7 @@ define(["uimanager", "mustache", "api", "backbone"], function (UIManager, Mustac
                 formData.append("uploadedFile", file);
                 formData.append("Token", token);
                 formData.append("IdFileType", type);
+                formData.append("Tag", api.getViewCache("tag"));
                 formData.append("postMessageToParent", false);
                 xmlHttpRequest.send(formData);
             });

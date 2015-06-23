@@ -50,9 +50,19 @@ CKEDITOR.dialog.add('mediaDialog', function (editor) {
 				            var element = this;
 
 				            require(["api"], function (api) {
-				                api.getPublicFiles({ IdFileType: FileTypeEnum.MEDIA }, function (response) {
+				                api.getPublicFiles({ IdFileType: FileTypeEnum.MEDIA, tag: "" }, function (response) {
 				                    if (response.Status) {
 				                        var result = response.Data.files;
+				                        var tags = response.Data.tags;
+				                        if (tags.length) {
+				                            var mediaTypeDropDown = "<div>Media Type: <select class='tags' data-domid='" + element.domId + "'>";
+				                            mediaTypeDropDown += "<option value=''>Default</option>";
+				                            for (var i = 0; i < tags.length; i++) {
+				                                mediaTypeDropDown += "<option value='" + tags[i] + "'>" + tags[i].toProperCase() + "</option>";
+				                            }
+				                            mediaTypeDropDown += "</select></div>";
+				                            $('#' + element.domId).find(".media-library").before(mediaTypeDropDown);
+				                        }
 				                        var imgArr = '<div><ul class="attachments clearfix">';
 
 				                        result.forEach(function (ele, ind) {
@@ -79,14 +89,38 @@ CKEDITOR.dialog.add('mediaDialog', function (editor) {
 		],
 
         onLoad: function () {
-            
+
             var dialog = this;
             var dom = dialog.getElement().$;
             var $dom = $(dom);
 
             dialog.uploaded = false;
             dialog.setupContent();
+            $dom.on("change", ".tags", function (e) {
+                var tag = $dom.find(".tags").val();
+                var domId = $dom.find(".tags").data("domid");
+                var element = $('#' + domId);
+                console.log(tag);
+                require(["api"], function (api) {
+                    api.getPublicFiles({ IdFileType: FileTypeEnum.MEDIA, tag: tag }, function (response) {
+                        if (response.Status) {
+                            var result = response.Data.files;
+                            var imgArr = '<div><ul class="attachments clearfix">';
 
+                            result.forEach(function (ele, ind) {
+                                console.log(ele);
+                                imgArr += '<li class="attachment"><div class="attachment-preview"><div class="thumbnail"><div class="centered"><img src="' + ele.Url + '" data-date="' + ele.DateCreated + '" data-name="' + ele.FileName + '" data-id="' + ele.IdFile + '"></div></div><a class="check" title="Deselect"><i class="icon-ok"></i></a></div></li>';
+                            });
+                            imgArr += '</ul></div>';
+
+                            element.find(".media-lib").html(imgArr);
+
+                       }
+
+                    });
+                });
+                e.preventDefault();
+            });
             $dom.on("click", ".btn-delete-file", function (e) {
                 console.log($dom.find("input[name=idfile]").val());
                 require(["api"], function (api) {
@@ -232,10 +266,10 @@ CKEDITOR.dialog.add('mediaDialog', function (editor) {
                     }
                     else {
                         $dom.find(".upload-bar").append("<span class='error'>" + message.error + "</span>");
-                    } 
+                    }
                 });
             });
-            
+
             /*
             window.addEventListener("message", function (event) {
             var message = event.data;

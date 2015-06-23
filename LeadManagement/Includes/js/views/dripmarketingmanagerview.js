@@ -36,6 +36,7 @@
                 "ajax": function (data, callback) {
                     api.getCampaigns({ campaigntype: CampaignTypeEnum.DRIPMARKETING }, function (response) {
                         if (response.Status) {
+                            console.log(response.Data);
                             var result = response.Data.campaigns;
                             callback({ "data": result });
                         }
@@ -139,7 +140,7 @@
         //        },
 
         displayWorkflow: function (e) {
-            
+
             var idcampaign = $(e.currentTarget).data("id");
             var startdate = $(e.currentTarget).data("start");
             var fromStart = new Date(startdate);
@@ -148,7 +149,7 @@
             dripMarketing.steps = [];
             var templates = [];
             api.getWorkflowData({ "idcampaign": idcampaign }, function (response) {
-
+                console.log(response.Data.workflowdata);
                 if (response.Status) {
                     $.each(response.Data.workflowdata, function (ind, wf) {
                         var date = new Date();
@@ -216,11 +217,11 @@
 
                     modal.modal("show");
                     if (!modal.loaded) {
-                        
+
                         //scroll follow
                         var offset = $(".js-marketing-details").offset();
                         var topPadding = 15;
-                        modal.scroll(function() {
+                        modal.scroll(function () {
                             if (modal.scrollTop() > offset.top) {
                                 $(".js-marketing-details").stop().animate({
                                     marginTop: modal.scrollTop() - offset.top + topPadding
@@ -259,7 +260,7 @@
                                 api.getTemplate({ IdEmailTemplate: obj.idemailtemplate }, function (data) {
                                     if (data.Status) {
                                         var temp = data.Data.template;
-                                        
+
                                         if (temp.PreviewImageUrl) {
                                             imgSrc = temp.PreviewImageUrl;
                                             name = temp.Subject;

@@ -347,7 +347,7 @@
                                     if (pipelineGroup == "SIR" || pipelineGroup == "CIRE") {
                                         prefix = pipelineGroup;
                                     } else {
-                                        prefix = "Brokers";
+                                        prefix = "Broker";
                                     }
                                     var siteNameParts = (api.getViewCache("leadContext").Name).split(" ");
                                     var nameParts = siteNameParts.filter(function (ele) {
@@ -362,16 +362,16 @@
                                         "siteUrl": siteUrl,
                                         "siteName": systemSiteName,
                                         "idlead": api.getViewCache("idLead"),
-                                        "AdminToolUrl": pipelineGroup == "SIR" ? "" : adminToolUrl
+                                        "adminToolUrl": pipelineGroup == "SIR" ? "" : adminToolUrl
                                     };
                                     console.log(paramData);
                                     ///TODO: add waiting icon...
-                                    api.completeBetaSiteCMSSetup(paramData, function (response) {
+                                    api.completeBetaSiteSetup(paramData, function (response) {
                                         console.log(response);
                                         if (response.Status) {
                                             oButton.removeClass("btn-green").addClass("btn-gray").prop("disabled", "disabled");
                                             oButton.find("i").addClass("icon-check").removeClass("icon-check-empty");
-
+                                            $("#step4").find("button").addClass("btn-green").removeClass("btn-gray").prop("disabled", "");
                                         } else {
                                             //todo:error...
                                         }

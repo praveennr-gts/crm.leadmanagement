@@ -150,7 +150,14 @@ namespace LeadManagement.Includes.ajax
                 case PageAction.GetFiles:
                     {
                         List<UploadedFile> result = curLoginUser.GetFiles(ActionParameters.GetInt("IdFileType"));
-                        actionResult = new ProcessActionResult { Status = true, Data = new { files = result } };
+                        
+                        string tag = String.IsNullOrEmpty(ActionParameters.GetString("Tag")) ? "" : ActionParameters.GetString("Tag").Replace("_"," ");
+                        List<string> tags = result.Select(R => R.Tag).Distinct().ToList();
+                        tags.RemoveAll(String.IsNullOrEmpty);
+
+                        result = result.Where(R => R.Tag == tag).ToList();
+
+                        actionResult = new ProcessActionResult { Status = true, Data = new { files = result, tags = tags} };
                         returnValue = LeadManagementHelper.Serialize(actionResult);
                         break;
                     }

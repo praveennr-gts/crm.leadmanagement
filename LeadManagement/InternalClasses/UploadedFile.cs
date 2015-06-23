@@ -18,6 +18,7 @@ namespace Gabriels.CRM.LeadManagement
         public string FileName { get; set; }
         public string Url { get; set; }
         public string DateCreated { get; set; }
+        public string Tag { get; set; }
 
         #endregion
         #region Constructor
@@ -27,6 +28,7 @@ namespace Gabriels.CRM.LeadManagement
             parent = (Record.Table.Columns.Contains("IdParentFile")) ? Convert.ToString(Record["IdParentFile"]) : "";
             text = FileName = (Record.Table.Columns.Contains("FileName")) ? Convert.ToString(Record["FileName"]) : "";
             Url = (Record.Table.Columns.Contains("Url")) ? Convert.ToString(Record["Url"]) : "";
+            Tag = (Record.Table.Columns.Contains("Tag")) ? Convert.ToString(Record["Tag"]) : "";
             if(String.IsNullOrEmpty(Url))
             {
                 type = "folder";
