@@ -4,7 +4,7 @@
     var UIManager = {};
     var navHistory = [];
     var notificationData = {};
-
+    
     UIManager.bindMessageEvents = function (eventType, callback) {
         window.addEventListener("message", function (event) {
             console.log("UIManager.bindMessageEvents|in window event listener");
@@ -68,7 +68,7 @@
 
         $("#Profile").on("click", function () {
             api.getUserDetail(function (result) {
-                
+
                 var modal = UIManager.loadModal(
                     'modal-profile',
                     $.extend(result, { isAdmin: result.UserType == "Broker" }, config),
@@ -336,7 +336,7 @@
 
         //custom button-group click event for accelerating mobile devices
         modal.on('click', '[data-toggle=crm-buttons]', function (e) {
-            
+
             var $btn = $(e.target);
             var $btngroup = $(e.currentTarget);
 
@@ -481,8 +481,9 @@
     };
 
     function getTemplateAjax(params) {
+        
         var options = $.extend({}, defaults, params);
-
+       
         var customTKey = options.path == "" ? options.template : "/" + options.path + options.template;
 
         var t = config.templates[customTKey] || (options.path + options.template);

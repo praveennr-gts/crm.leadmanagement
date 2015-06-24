@@ -38,6 +38,7 @@ namespace Gabriels.CRM.LeadManagement
             foreach(string path in paths)
             {
                 string searchPath = TemplatesPath + "\\" + path;
+
                 if (!Directory.Exists(searchPath)) continue;
                 
                 string[] templates = Directory.GetDirectories(searchPath);
@@ -71,8 +72,6 @@ namespace Gabriels.CRM.LeadManagement
                                     tempCollection[idWebsite].Add(templatekey, template);
                                 }
                             }
-                        
-                        
                     }
                 }
             }

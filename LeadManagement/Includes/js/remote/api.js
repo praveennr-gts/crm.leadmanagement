@@ -458,13 +458,13 @@ define(['config'], function (config) {
     };
 
     //this is not used currently but if we will use it we need to move the logic to utility? not sure about this one...
-    api.filteredAgentsToCSV = function (filters) {
+    /*api.filteredAgentsToCSV = function (filters) {
         return host + 'ajax/listings.aspx?action=FilteredAgentsToCSV&agentfilter=' + $.param(filters).replace(/&/g, ';');
     };
     api.filteredAgents = function (filters, callback) {
         var params = { "agentfilter": $.param(filters).replace(/&/g, ';') };
         apiRequest("/ajax/listings.aspx", "FilteredAgents", params, callback);
-    };
+    };*/
     api.getListings = function (formData, callback) {
         var params = $.extend({}, { type: ListingTypeEnum.ACTIVE }, formData);
         if (api.getViewCache("getListingsRequest")) {

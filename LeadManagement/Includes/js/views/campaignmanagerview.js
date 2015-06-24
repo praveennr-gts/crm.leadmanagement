@@ -470,10 +470,13 @@
                             //for multiselect 
                             $.each(selectedFilters[key], function (ind, o) {
                                 arrKeyValues.push(o.split("|")[0]);
-                                arrKeyNames.push(o.split("|")[1]);
+                                if (key == "tcounty") {
+                                    arrKeyNames.push(o.split("|")[1].split(":")[0]);
+                                } else {
+                                    arrKeyNames.push(o.split("|")[1]);
+                                }
                             });
                             formDataFilters[key] = arrKeyValues.join(",");
-
                         } else {
 
                             if (selectedFilters[key].indexOf("|") > 0) {

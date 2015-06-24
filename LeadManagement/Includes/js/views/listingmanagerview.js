@@ -27,7 +27,7 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
             $("#btn_showAgentList").hide();
             return this;
         },
-
+        
         events: {
             "click .icheck": "toggleCheck",
             "click .checkRow": "toggleCheckRow",
@@ -72,7 +72,7 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
                 "dom": "<\"table-header\">t<\"table-footer\"p>",
                 "ajax": function (data, callback) {
                     var filters = $("#filters").data("filters");
-                    
+
                     var listingsCallback = function (response) {
                         if (response.Status) {
                             var result = response.Data.listings;
@@ -118,7 +118,7 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
                     if (totalListingCount != display.length) {
                         displayFooter = "Showing " + start + " to " + end + " of " + totalListingCount + " matched listings. (Displaying up to 500)<br/><span style='font-size:0.9em'>* Narrow down filter criteria to display ALL matched listings</span>";
                     }
-                    
+
                     $(".dataTables_info").html(displayFooter);
                 }
             });
@@ -282,7 +282,7 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
                     if (sectionEle.is(':visible')) {
                         //if control is visible
                         $.each(sectionEle.find(".tagsinput > span"), function (i, listing) {
-                            
+
                             var idListing = $(listing).data("id");
 
                             ids.push($(listing).data("id"));
@@ -429,7 +429,7 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
             });
         },
         filterCallback: function (selectedFilters) {
-            
+
             var formDataFilters = {};
             var displayFilters = {};
 
@@ -499,7 +499,14 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
             $("#saveCampaignFilters").html("");
             var display = [];
             for (key in displayFilters) {
-                if (displayFilters[key] !== "" && displayFilters[key] !== "$0" && displayFilters[key] !== "$Max" && displayFilters[key] !== "0+") {
+                if (displayFilters[key] !== "" &&
+                    displayFilters[key] !== "$0" &&
+                    displayFilters[key] !== "$Max" &&
+                    displayFilters[key] !== "0+" &&
+                    displayFilters[key] !== "0 sq.ft." &&
+                    displayFilters[key] !== "Max sq.ft." &&
+                    displayFilters[key] !== "0 sq.m." && 
+                    displayFilters[key] !== "Max sq.m.") {
 
                     var ele = $("<a/>").data("filter", key).addClass("filter label label-blue").attr("href", "javascript:void(0)").html("<i class='icon-remove'></i>");
 
@@ -536,7 +543,7 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
 
         removeFilter: function (e) {
             var filterkey = $(e.currentTarget).closest(".filter").data("filter");
-            
+
             this.filter.remove(filterkey, this.filterCallback);
         },
         showFilteredAgents: function () {
@@ -610,7 +617,7 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
                             //remove customfilters...
                             var filtersNoCustom = $.extend({}, filters);
                             delete filtersNoCustom["customfilters"];
-                            
+
                             api.addLeadCampaign($.extend({}, formData, params, { "filters": JSON.stringify(filtersNoCustom) }), function (data) {
                                 modalComplete(data);
                             });
@@ -691,12 +698,12 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
                 $(".action-nav-button").removeClass("btn-disabled");
                 $(".sel-counter").removeClass("label-default").addClass("label-blue");
                 $(".btn-drip-email").removeClass("disabled").addClass("gold");
-                
+
             } else {
                 $(".action-nav-button").addClass("btn-disabled");
                 $(".sel-counter").addClass("label-default").removeClass("label-blue");
                 $(".btn-drip-email").addClass("disabled").removeClass("gold");
-                
+
             }
         },
 

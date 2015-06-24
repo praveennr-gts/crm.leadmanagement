@@ -40,7 +40,7 @@ namespace Gabriels.CRM.LeadManagement
         List<ListingAgent> GetContactListingAgentInfo(string ListingIdAgents);
 
         List<AgentInfo> GetRegisteredAgents();
-        List<CSVAgentInfo> GetFitleredAgents(string Filters);
+        //List<CSVAgentInfo> GetFitleredAgents(string Filters);
         List<MyPortfolioUser> GetPortfolioUsers();
 
         ProcessActionResult GetLeads(int Mode = 1, string IdLeads = null, string IdAgent = null);

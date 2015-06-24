@@ -1,6 +1,9 @@
 ﻿define(["uimanager", "api"], function (UIManager, api) {
     return function (title, defaults, spinnerTarget, spinnerEle) {
         var priceLookup = [0, 500, 1000, 1500, 2000, 2500, 3000, 3500, 4000, 5000, 6000, 7000, 8000, 9000, 10000, 100000, 200000, 250000, 300000, 350000, 400000, 450000, 500000, 550000, 600000, 650000, 700000, 750000, 800000, 850000, 900000, 950000, 1000000, 2000000, 3000000, 4000000, 5000000, 6000000, 7000000, 8000000, 9000000, 10000000, 100000000, 999000000];
+        var sqfeetLookup = [0, 500, 1100, 1200, 1300, 1400, 1500, 1600, 1700, 1800, 1900, 2000, 2100, 2200, 2300, 2400, 2500, 2600, 2700, 2800, 2900, 3000, 3100, 3200, 3300, 3400, 3500, 4000, 4500, 5000, 6000, 7000, 8000, 9000, 10000, 20000, 30000, 40000, 50000, 100000, 200000, 500000, 1000000, 999000000];
+        var sqmeterLookup = [0, 50, 60, 70, 80, 100, 120, 140, 160, 200, 250, 300, 350, 400, 450, 500, 600, 700, 800, 900, 1000, 1500, 2000, 3000, 4000, 5000, 6000, 7000, 8000, 9000, 1000, 5000, 10000, 20000, 50000, 100000, 200000, 500000, 1000000, 5000000, 10000000, 50000000, 92810097];
+
         var wizardContext = null; //contains ajax filters to load initialy into dropdowns
         //defaults = JSON.parse('{ "location": "31844:2000310000463|ATLANTA,MS,USA", "pricemin": "0|$0", "pricemax": "800000|$800.0K", "keyword": "drive", "propertytype": ["114612|Single Family Home", "114587|Townhouse"], "channel": "119603|Sales", "beds": "2|2+", "baths": "3|3+" }');
         var wizardDefaults = $.extend({},
@@ -15,6 +18,8 @@
                 "location": "",
                 "pricemin": "0|$0",
                 "pricemax": "999000000|$Max",
+                "sizemin": "0|0 sq.ft.",
+                "sizemax": "999000000|Max sq.ft.",
                 "openhouse": "",
                 "datasourcetype": "",
                 "customfilters": "",
@@ -42,7 +47,7 @@
                 //these are jquery custom controls that are not part of serialization
                 var modal = UIManager.getModal(name, selectedFilters,
                     function (formData, modalComplete) {
-                        
+
                         modalComplete(formData, false);
                         selectedFilters = getSelectedFilters(formData);
                         callback(selectedFilters);
@@ -59,7 +64,8 @@
                 var pricemin = selectedFilters["pricemin"];
                 var pricemax = selectedFilters["pricemax"];
 
-                $(".ranged-slider-label").html(pricemin.split("|")[1] + "-" + pricemax.split("|")[1]);
+
+                $(".ranged-slider-label.price").html(pricemin.split("|")[1] + "-" + pricemax.split("|")[1]);
 
                 var min = 0;
                 var max = priceLookup.length - 1;
@@ -71,7 +77,47 @@
                         max = ind;
                     }
                 });
-                $(".ranged-slider-ui.normal").slider('option', 'values', [min, max]);
+                $(".ranged-slider-ui.normal.price").slider('option', 'values', [min, max]);
+
+                var minparts = selectedFilters["sizemin"].split("|");
+                var maxparts = selectedFilters["sizemax"].split("|");
+
+                if ($(".ranged-slider-label.sqfeetinterior").length > 0) {
+                    $(".ranged-slider-label.sqfeetinterior").html(minparts[1] + "-" + maxparts[1]);
+                    var smin = 0;
+                    var smax = sqfeetLookup.length - 1;
+                    $.each(sqfeetLookup, function (ind, value) {
+                        if (value == minparts[0]) {
+                            smin = ind;
+                        }
+                        if (value == maxparts[0]) {
+                            smax = ind;
+                        }
+                    });
+                    $(".ranged-slider-ui.normal.sqfeetinterior").slider('option', 'values', [smin, smax]);
+                } else if ($(".ranged-slider-label.sqmeterinterior").length > 0) {
+
+
+                    var sqmetermin = minparts[0] * 0.092903;
+                    var sqmetermax = maxparts[0] * 0.092903;
+
+                    $(".ranged-slider-label.sqmeterinterior").html(minparts[1] + "-" + maxparts[1]);
+
+                    var mmin = 0;
+                    var mmax = sqmeterLookup.length - 1;
+                    $.each(sqmeterLookup, function (ind, value) {
+                        //since we calculating back and forth sometimes the result of calculation is not an exact match 
+                        //thats why we do not exactly match value from lookup but allow approximation
+                        if ( ((value - 2) < sqmetermin) && (sqmetermin < (value + 2))) {
+                            mmin = ind;
+                        }
+                        if (((value - 2) < sqmetermax) && (sqmetermax < (value + 2))) {
+                            mmax = ind;
+                        }
+                    });
+                    $(".ranged-slider-ui.normal.sqmeterinterior").slider('option', 'values', [mmin, mmax]);
+                }
+
             } else {
                 api.getSearchFilters(function (result) {
                     if (result.Status) {
@@ -137,7 +183,7 @@
 
             $('.autocomplete-location').val(null);
             $("#multilocation").html("");
-            
+
 
             //this is to make sure that old (single location) filter will open - multilocation saves the filter as array
             //single saved it as flat string value
@@ -177,24 +223,70 @@
             var min = $.inArray(defaultPriceMin, priceLookup);
             var max = $.inArray(defaultPriceMax, priceLookup);
 
-            $(".ranged-slider-ui.normal").slider({
+            $(".ranged-slider-ui.normal.price").slider({
                 range: true,
                 min: 0,
                 max: priceLookup.length - 1,
                 step: 1,
                 values: [min, max],
                 slide: function (event, ui) {
-                    updateSliderLabel(ui.values[0], ui.values[1]);
+                    updatePriceSliderLabel(ui.values[0], ui.values[1]);
                 }
             });
 
-            updateSliderLabel(min, max);
+            var defaulSqFeetMin = parseInt(wizardDefaults["sizemin"].split("|")[0]);
+            var defaulSqFeetMax = parseInt(wizardDefaults["sizemax"].split("|")[0]);
+            var smin = $.inArray(defaulSqFeetMin, sqfeetLookup);
+            var smax = $.inArray(defaulSqFeetMax, sqfeetLookup);
+
+            $(".ranged-slider-ui.normal.sqfeetinterior").slider({
+                range: true,
+                min: 0,
+                max: sqfeetLookup.length - 1,
+                step: 1,
+                values: [smin, smax],
+                slide: function (event, ui) {
+                    updateSqFeetSliderLabel(ui.values[0], ui.values[1]);
+                }
+            });
+
+            var defaulSqMeterMin = Number(wizardDefaults["sizemin"].split("|")[0]) * 0.092903;
+            var defaulSqMeterMax = Number(wizardDefaults["sizemax"].split("|")[0]) * 0.092903;
+            var mmin = $.inArray(defaulSqMeterMin, sqmeterLookup);
+            var mmax = $.inArray(defaulSqMeterMax, sqmeterLookup);
+
+            console.log(mmin, mmax);
+            $(".ranged-slider-ui.normal.sqmeterinterior").slider({
+                range: true,
+                min: 0,
+                max: sqmeterLookup.length - 1,
+                step: 1,
+                values: [mmin, mmax],
+                slide: function (event, ui) {
+                    updateSqMeterSliderLabel(ui.values[0], ui.values[1]);
+                }
+            });
+
+
+            updatePriceSliderLabel(min, max);
+            updateSqFeetSliderLabel(smin, smax);
+            updateSqMeterSliderLabel(mmin, mmax);
+
             modal.modal("show");
         };
 
-        function updateSliderLabel(min, max) {
-            var sliderLabel = $(".ranged-slider-label");
+        function updatePriceSliderLabel(min, max) {
+            var sliderLabel = $(".ranged-slider-label.price");
             sliderLabel.html(nFormatter(priceLookup[min]) + "-" + nFormatter(priceLookup[max]));
+        };
+        function updateSqFeetSliderLabel(min, max) {
+            var sliderLabel = $(".ranged-slider-label.sqfeetinterior");
+            sliderLabel.html(formatSqFt(sqfeetLookup[min]) + "-" + formatSqFt(sqfeetLookup[max]));
+        };
+
+        function updateSqMeterSliderLabel(min, max) {
+            var sliderLabel = $(".ranged-slider-label.sqmeterinterior");
+            sliderLabel.html(formatSqMeter(sqmeterLookup[min]) + "-" + formatSqMeter(sqmeterLookup[max]));
         };
 
         function locationEle(id, displayValue) {
@@ -220,16 +312,35 @@
             });
             //pricemin, pricemax
 
-            var priceRangeArr = $(".ranged-slider-ui.normal").slider("values");
+            var priceRangeArr = $(".ranged-slider-ui.normal.price").slider("values");
             var pricemin = priceLookup[priceRangeArr[0]];
             pricemin = pricemin + "|" + nFormatter(pricemin);
             var pricemax = priceLookup[priceRangeArr[1]];
             pricemax = pricemax + "|" + nFormatter(pricemax);
 
+            //sqfeetmin, sqfeetmax
+            var sqfeetmin = wizardDefaults["sizemin"];
+            var sqfeetmax = wizardDefaults["sizemax"];
+
+            if ($(".ranged-slider-ui.normal.sqfeetinterior").length > 0) {
+                var sqfeetRangeArr = $(".ranged-slider-ui.normal.sqfeetinterior").slider("values");
+                sqfeetmin = sqfeetLookup[sqfeetRangeArr[0]];
+                sqfeetmin = sqfeetmin + "|" + formatSqFt(sqfeetmin);
+                sqfeetmax = sqfeetLookup[sqfeetRangeArr[1]];
+                sqfeetmax = sqfeetmax + "|" + formatSqFt(sqfeetmax);
+            } else if ($(".ranged-slider-ui.normal.sqmeterinterior").length > 0) {
+                var sqmeterRangeArr = $(".ranged-slider-ui.normal.sqmeterinterior").slider("values");
+                sqfeetmin = sqmeterLookup[sqmeterRangeArr[0]] / 0.092903;
+                sqfeetmin = sqfeetmin + "|" + formatSqMeter(sqmeterLookup[sqmeterRangeArr[0]]);
+                sqfeetmax = sqmeterLookup[sqmeterRangeArr[1]] / 0.092903;
+                sqfeetmax = sqfeetmax + "|" + formatSqMeter(sqmeterLookup[sqmeterRangeArr[1]]);
+            }
+
+
             if (formData["keyword"] == "") {
                 formData["si"] = "";
             }
-            var sel = $.extend({}, wizardDefaults, { pricemin: pricemin, pricemax: pricemax, location: JSON.stringify(locations) }, formData);
+            var sel = $.extend({}, wizardDefaults, { pricemin: pricemin, pricemax: pricemax, sizemin: sqfeetmin, sizemax: sqfeetmax, location: JSON.stringify(locations) }, formData);
             return sel;
         };
 

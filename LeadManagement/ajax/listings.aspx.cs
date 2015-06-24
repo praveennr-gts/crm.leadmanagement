@@ -21,28 +21,28 @@ namespace LeadManagement.Includes.ajax
                 //ajax/listings.aspx?action=ToCSV&filters=location=&pricemin=0&pricemax=500000&keyword=&beds=2&baths=3&channel=119604&openhouse=&datasourcetype=119212
                 //The list of agents for filtered listings - if listings are to be downloaded as CSV then we will need more spec. page action definitions
                 #region FilteredAgents and FilteredAgentsToCSV
-                case PageAction.FilteredAgentsToCSV :
-                case PageAction.FilteredAgents:
-                    {
-                        List<CSVAgentInfo> agents = curLoginUser.GetFitleredAgents(ActionParameters.GetString("agentfilter"));
-                        if (Action == PageAction.FilteredAgents)
-                        {
-                            result = new ProcessActionResult {Status = true, Data = new {filteredAgents = agents}};
-                            returnValue = LeadManagementHelper.Serialize(result);
-                        }
-                        else
-                        {
-                            returnValue = LeadManagementHelper.ToCsv<CSVAgentInfo>(",", agents,
-                                                   new List<string> { "AdvertiserName", 
-                                "AgentName", 
-                                "AgentEmail1",
-                                "AgentPhone1",
-                                "AgentPhone2"
-                            });
-                        }
+                //case PageAction.FilteredAgentsToCSV :
+                //case PageAction.FilteredAgents:
+                //    {
+                //        List<CSVAgentInfo> agents = curLoginUser.GetFitleredAgents(ActionParameters.GetString("agentfilter"));
+                //        if (Action == PageAction.FilteredAgents)
+                //        {
+                //            result = new ProcessActionResult {Status = true, Data = new {filteredAgents = agents}};
+                //            returnValue = LeadManagementHelper.Serialize(result);
+                //        }
+                //        else
+                //        {
+                //            returnValue = LeadManagementHelper.ToCsv<CSVAgentInfo>(",", agents,
+                //                                   new List<string> { "AdvertiserName", 
+                //                "AgentName", 
+                //                "AgentEmail1",
+                //                "AgentPhone1",
+                //                "AgentPhone2"
+                //            });
+                //        }
                        
-                        break;
-                    }
+                //        break;
+                //    }
                 #endregion
                 #region ViewAll
                 case PageAction.ViewAll:

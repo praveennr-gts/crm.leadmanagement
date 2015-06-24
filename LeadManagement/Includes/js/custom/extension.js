@@ -153,6 +153,33 @@ function nFormatter(num) {
     return "$" + num;
 };
 
+formatSqFt = function (n) {
+    var d = "",
+    t = ",",
+    s = n < 0 ? "-" : "",
+    i = parseInt(n = Math.abs(+n || 0).toFixed(0)) + "",
+    j = (j = i.length) > 3 ? j % 3 : 0;
+    if (n == 999000000) {
+        return "Max sq.ft.";
+    }
+
+    var formatted = s + (j ? i.substr(0, j) + t : "") + i.substr(j).replace(/(\d{3})(?=\d)/g, "$1" + t) + (d + Math.abs(n - i).toFixed(0).slice(2));
+    return formatted + " sq.ft.";
+};
+formatSqMeter = function (n) {
+    var d = "" ,
+    t = "," ,
+    s = n < 0 ? "-" : "",
+    i = parseInt(n = Math.abs(+n || 0).toFixed(0)) + "",
+    j = (j = i.length) > 3 ? j % 3 : 0;
+    if (n == 92810097) {
+        return "Max sq.m.";
+    }
+
+    var formatted = s + (j ? i.substr(0, j) + t : "") + i.substr(j).replace(/(\d{3})(?=\d)/g, "$1" + t) + (d + Math.abs(n - i).toFixed(0).slice(2));
+    return formatted + " sq.m.";
+};
+
 function formatMoney(n, c, d, t, prefix) {
     //n - the number to format
     //c - number of decimal points

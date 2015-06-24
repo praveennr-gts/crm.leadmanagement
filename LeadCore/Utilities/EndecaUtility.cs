@@ -530,6 +530,8 @@ namespace Gabriels.CRM.LeadCore.Utilities
             string Keyword, 
             double PriceMin, 
             double PriceMax, 
+            double SqFeetMin,
+            double SqFeetMax,
             out Int64 TotalRecords, 
             int Bedroom = 0, 
             int BathsFul = 0, 
@@ -572,6 +574,19 @@ namespace Gabriels.CRM.LeadCore.Utilities
                     eneQuery.NavRangeFilters.Add(ind,
                                                  new RangeFilter(String.Format("Price|BTWN {0} {1}", PriceMin.ToString(),
                                                                                PriceMax.ToString())));
+                    ind++;
+
+                }
+            }
+
+            if (SqFeetMax != 999000000 || SqFeetMin != 0)
+            {
+                if (SqFeetMax >= SqFeetMin) //valid filter values
+                {
+
+                    eneQuery.NavRangeFilters.Add(ind,
+                                                 new RangeFilter(String.Format("SqFeetInterior|BTWN {0} {1}", SqFeetMin.ToString(),
+                                                                               SqFeetMax.ToString())));
                     ind++;
 
                 }

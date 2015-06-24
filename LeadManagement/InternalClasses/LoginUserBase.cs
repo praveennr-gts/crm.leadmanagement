@@ -667,10 +667,10 @@ namespace Gabriels.CRM.LeadManagement
         {
             return FileController.GetProtectedFiles(this.Token , IdSource, IdFileType);
         }
-        public List<CSVAgentInfo> GetFitleredAgents(string Filters)
-        {
-            return ListingController.GetFitleredAgents(Website, Filters);
-        }
+        //public List<CSVAgentInfo> GetFitleredAgents(string Filters)
+        //{
+        //    return ListingController.GetFitleredAgents(Website, Filters);
+        //}
         public List<CalendarEvent> GetCalendarEvents()
         {
             return CalendarController.GetEvents(IdAccountGroup, IdAccount, (UserType == UserType.Agent) ? IdUser : null);
