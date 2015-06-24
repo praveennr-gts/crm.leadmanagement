@@ -4,7 +4,7 @@
     var UIManager = {};
     var navHistory = [];
     var notificationData = {};
-    
+
     UIManager.bindMessageEvents = function (eventType, callback) {
         window.addEventListener("message", function (event) {
             console.log("UIManager.bindMessageEvents|in window event listener");
@@ -36,7 +36,29 @@
         } else { $("#Leads").removeClass("new-alert"); }
     };
 
-    UIManager.setupNavbar = function (view, name) {
+    UIManager.setupNavbar = function (view, name, restrictedViews) {
+
+        console.log(restrictedViews);
+        $.each(restrictedViews, function (ind, ele) {
+            $(".primary-sidebar  a[data-ref^='" + ele + "']").parent().remove();
+        });
+        console.log($(".primary-sidebar li.dark-nav").length);
+        $.each($(".primary-sidebar li.dark-nav"), function (i, eleLI) {
+            var navlinks = $(eleLI).find("a");
+            var remove = true;
+            $.each(navlinks, function (j, link) {
+                if ($(link).data("ref")) {
+                    remove = false;
+                    return false;
+                }
+            });
+            if (remove) {
+                eleLI.remove();
+            }
+        });
+
+
+
         $("#Logout").on("click", function () {
             api.logoutUser(function (result) {
                 if (result.success) {
@@ -481,9 +503,9 @@
     };
 
     function getTemplateAjax(params) {
-        
+
         var options = $.extend({}, defaults, params);
-       
+
         var customTKey = options.path == "" ? options.template : "/" + options.path + options.template;
 
         var t = config.templates[customTKey] || (options.path + options.template);

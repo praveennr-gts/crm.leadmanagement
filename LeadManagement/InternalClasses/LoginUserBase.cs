@@ -76,7 +76,18 @@ namespace Gabriels.CRM.LeadManagement
             get { return _Token; }
         }
 
+        private int _IdPermissionGroup { get; set; }
+        public int IdPermissionGroup
+        {
+            get { return _IdPermissionGroup; }
+        }
 
+        private string _RestrictedViews { get; set; }
+
+        public List<string> RestrictedViews
+        {
+            get { return String.IsNullOrEmpty(_RestrictedViews) ? new List<string>() : _RestrictedViews.Split(',').ToList(); }
+        }
 
         public string IdUser { get; set; }
 
@@ -166,6 +177,8 @@ namespace Gabriels.CRM.LeadManagement
                                 int IdAccount,
                                 string UserEmail,
                                 string Token,
+                                int IdPermissionGroup,
+                                string RestrictedViews,
                                 string UserFacebookUrl,
                                 string UserTwitterUrl,
                                 string UserLinkedInUrl,
@@ -180,7 +193,8 @@ namespace Gabriels.CRM.LeadManagement
             _idAccount = IdAccount;
             _idAccountGroup = IdAccountGroup;
             _EneRecord = new Dictionary<string, string>();
-            
+            _IdPermissionGroup = IdPermissionGroup;
+            _RestrictedViews = RestrictedViews;
             switch (RecordType)
             {
                 case RecordType.Virtual:

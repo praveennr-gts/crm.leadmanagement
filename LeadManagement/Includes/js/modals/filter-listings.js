@@ -103,6 +103,7 @@
 
                     $(".ranged-slider-label.sqmeterinterior").html(minparts[1] + "-" + maxparts[1]);
 
+                    
                     var mmin = 0;
                     var mmax = sqmeterLookup.length - 1;
                     $.each(sqmeterLookup, function (ind, value) {

@@ -47,32 +47,42 @@ namespace LeadManagement
                 }
                 else
                 {
-                    if (config["view"].ToString() == "homeview" || config["view"].ToString() == "signupview")
+                    if(curLoginUser.RestrictedViews.Contains(context.Request["view"].ToLower()))
                     {
+                        //TODO: should we create different page? PermissionError perhaps?
                         context.Response.Redirect(DEFAULT_LANDING_PAGE, true);
                         return;
                     }
-                    
+                    else
+                    {
+                        if (config["view"].ToString() == "homeview" || config["view"].ToString() == "signupview")
+                        {
+                            context.Response.Redirect(DEFAULT_LANDING_PAGE, true);
+                            return;
+                        }
 
-                    config["curUser"] = curLoginUser.Name;
 
-                    config["UserDetail"] = 
-                            new
-                            {
-                                IdAccount = curLoginUser.IdAccount,
-                                IdUser = curLoginUser.IdUser,
-                                UserType = Enum.GetName(typeof(UserType), curLoginUser.UserType),
-                                Name = curLoginUser.Name,
-                                Email = curLoginUser.Email,
-                                TwitterUrl = curLoginUser.TwitterUrl,
-                                FacebookUrl = curLoginUser.FacebookUrl,
-                                LinkedInUrl = curLoginUser.LinkedInUrl,
-                                IdWebsite = curLoginUser.Website.IdWebsite,
-                                TemplateHeaderLogo = curLoginUser.HeaderLogo
-                                
-                            };
+                        config["curUser"] = curLoginUser.Name;
+                        config["RestrictedViews"] = curLoginUser.RestrictedViews;
+                        config["UserDetail"] =
+                                new
+                                {
+                                    IdAccount = curLoginUser.IdAccount,
+                                    IdUser = curLoginUser.IdUser,
+                                    UserType = Enum.GetName(typeof(UserType), curLoginUser.UserType),
+                                    Name = curLoginUser.Name,
+                                    Email = curLoginUser.Email,
+                                    TwitterUrl = curLoginUser.TwitterUrl,
+                                    FacebookUrl = curLoginUser.FacebookUrl,
+                                    LinkedInUrl = curLoginUser.LinkedInUrl,
+                                    IdWebsite = curLoginUser.Website.IdWebsite,
+                                    TemplateHeaderLogo = curLoginUser.HeaderLogo
+
+                                };
+
+                        config["id"] = context.Request["id"];
+                    }
                     
-                    config["id"] = context.Request["id"];
                     
 
                 };

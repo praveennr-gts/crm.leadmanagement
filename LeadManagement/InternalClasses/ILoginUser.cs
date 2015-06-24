@@ -13,6 +13,8 @@ namespace Gabriels.CRM.LeadManagement
         string IdUser { get; }
         int IdAccount { get; }
         int IdAccountGroup { get; }
+        int IdPermissionGroup { get; }
+        List<string> RestrictedViews { get; }
         string AdvertiserName { get; }
         UserType UserType { get; }
         string AgentWebsite { get; }

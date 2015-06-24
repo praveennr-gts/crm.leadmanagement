@@ -63,6 +63,9 @@ namespace Gabriels.CRM.LeadManagement
                         string leadRoutingEnabled = Convert.ToString(record["LeadRoutingEnabled"]);
                         string templateHeaderLogo = Convert.ToString(record["TemplateHeaderLogo"]);
                         bool googleSyncEnabled = Convert.ToString(record["GoogleSyncEnabled"]) == "Y";
+                        int idPermissionGroup = Convert.ToInt32(record["IdPermissionGroup"]);
+                        string restrictedViews = Convert.ToString(record["RestrictedViews"]);
+
                         Website website = LeadManagementHelper.GetAccountWebsite(idAccountGroup, idAccount);
 
                         if (website != null)
@@ -76,13 +79,13 @@ namespace Gabriels.CRM.LeadManagement
                                     {
                                         user =
                                             (ILoginUser)
-                                            new Broker(idAccountGroup, idAccount, email, token, facebookUrl,  twitterUrl,
+                                            new Broker(idAccountGroup, idAccount, email, token, idPermissionGroup, restrictedViews, facebookUrl, twitterUrl,
                                                        linkedInUrl, leadRoutingEnabled, website, recordType, featureConfiguration, googleSyncEnabled, templateHeaderLogo);
                                      break; 
                                     }
                                    
                                 case RecordType.Agent:
-                                    user = (ILoginUser)new Agent(idAccountGroup, idRecord, idAccount, token, email, facebookUrl, twitterUrl, linkedInUrl, leadRoutingEnabled, website, featureConfiguration, googleSyncEnabled, templateHeaderLogo);
+                                    user = (ILoginUser)new Agent(idAccountGroup, idRecord, idAccount, token, idPermissionGroup, restrictedViews, email, facebookUrl, twitterUrl, linkedInUrl, leadRoutingEnabled, website, featureConfiguration, googleSyncEnabled, templateHeaderLogo);
                                     break;
                                
 

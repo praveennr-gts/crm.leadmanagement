@@ -3,6 +3,7 @@ define(["uimanager", "api", "config", "addonmanager", "backbone"], function (UIM
         el: "#mainContentView",
 
         initialize: function (options) {
+            console.log(config);
             var me = this;
             AddonManager.getAddon(options.view, options, function (addon) {
                 api.setViewCache("addon", addon);
@@ -147,7 +148,7 @@ define(["uimanager", "api", "config", "addonmanager", "backbone"], function (UIM
         },
 
         getLeadStatusCount: function () {
-           
+
             var data = {};
             api.getLeadStatusCount(data, function (response) {
                 if (response.Status) {
@@ -277,7 +278,7 @@ define(["uimanager", "api", "config", "addonmanager", "backbone"], function (UIM
                             return (new Date(evt.StartDate)).getTime() >= today.getTime();
                         });
                     }
-                    
+
 
                     result.sort(function (a, b) {
                         var x = new Date(a.StartDate);
@@ -297,7 +298,7 @@ define(["uimanager", "api", "config", "addonmanager", "backbone"], function (UIM
                             wrappedDate: function () {
                                 return function (text, render) {
                                     var timeArr = render(text).split(" ")[0].split("/");
-                                    
+
                                     var month = ["", "jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
                                     var day = (timeArr[1].length == 1) ? "0" + timeArr[1] : timeArr[1];
                                     month = month[timeArr[0]];
