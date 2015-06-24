@@ -3792,6 +3792,7 @@ div[data-toggle=crm-buttons] .btn input[type=radio] {
   background-color: #FFF;
   border: 1px solid #DDD;
   height: 580px;
+  overflow-y: auto;
 }
 
 /* line 2142, ../sass/crm.scss */

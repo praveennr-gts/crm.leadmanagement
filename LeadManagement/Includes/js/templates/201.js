@@ -4,6 +4,7 @@ var template = {
       "agent": 0,
       "text": 0 
    },
+   "agentcontentmodifier": true,
    "layouts":[
       {
          "name":"header",
@@ -105,7 +106,7 @@ var template = {
 
         $(".js-footer:visible").html(listingData.AdvertiserName);
 
-        me.companyLogo(agentData, ".js-header-logo", "white");
+        me.companyLogo(me.agentData, ".js-header-logo", "white");
     },
    "html": '<table class="js-main-table main-table" bgcolor="#FFFFFF" style="background-color:#FFF" border="0" cellpadding="0" cellspacing="0" width="100%">' + 
      '<tr> <td bgcolor="#E9E9E9"> <div align="center">'+

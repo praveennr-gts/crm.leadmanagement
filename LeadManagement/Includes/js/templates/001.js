@@ -4,6 +4,7 @@ var template = {
       "agent": 0,
       "text": 0 
    },
+   "agentcontentmodifier": true,
    "pdfsettings": {
       "page-height" : "5.63in",
       "page-width" : "8.63in",
@@ -74,8 +75,8 @@ var template = {
             main.find($(".js-property-description")).html(data);
         };
 
-        me.companyLogo(agentData, ".js-header-logo", "white");
-        me.companyLogo(agentData, ".js-second-logo", "black");
+        me.companyLogo(me.agentData, ".js-header-logo", "white");
+        me.companyLogo(me.agentData, ".js-second-logo", "black");
    },
 
    generateTemplateContent : function(me){

@@ -286,15 +286,18 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
                 html += (i == 0) ? ' active="true">' : '>';
                 html += '<li class="title">Layouts:</li>';
                 if (layouts[i].layouts != '') {
-                    for (j = 0; j < layouts[i].layouts.length; j++) {
-                        var active = (j == 0) ? 'active="true"' : '';
-                        html += '<li><a class="js-activate-suboption" layout="' + j + '" element="' + layouts[i].name + '"' + active + '>' + layouts[i].layouts[j].name + '</a></li>';
-                    };
+                    if ((me.agentDataCustom == '' || me.agentData == '') && me.template.agentcontentmodifier == false && layouts[i].name == "agent"){
+                        html += '<li style="text-transform:lowercase">not available</li>';
+                    } else {
+                        for (j = 0; j < layouts[i].layouts.length; j++) {
+                            var active = (j == 0) ? 'active="true"' : '';
+                            html += '<li><a class="js-activate-suboption" layout="' + j + '" element="' + layouts[i].name + '"' + active + '>' + layouts[i].layouts[j].name + '</a></li>';
+                        };
+                    }
                 } else {
                     html += '<li style="text-transform:lowercase">not available</li>';
                 };
-                
-                html += (layouts[i].name == "agent" && me.agentDataCustom != '') ?
+                html += (layouts[i].name == "agent" && me.agentDataCustom != '' && me.template.agentcontentmodifier == true) ?
                 '<li class="title">Content:</li>' +
                 '<li><a class="js-agent-change" layout="default" active="true">Default</a></li>' +
                 '<li><a class="js-agent-change" layout="other">Other</a></li>' : '';
@@ -358,7 +361,8 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
             if (me.StepOne.selectedDocumentType == 0 || me.StepOne.selectedDocumentType == 2) {
                 var documentType = me.StepOne.selectedDocumentType;
                 switch (element) {
-                    case "header": me.changeHeaderLayout(layout, documentType);
+                    case "header": me.template.changeHeaderLayout != undefined ?
+                                   me.template.changeHeaderLayout(layout, documentType) : me.changeHeaderLayout(layout, documentType);
                         break;
                     case "image": me.changeImageLayout(layout, documentType);
                         break;
@@ -393,9 +397,10 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
             //add agent information
             me.addAgentData(agentData);
             //add company logo
-            me.companyLogo(agentData, ".js-header-logo", "white");
-            me.companyLogo(agentData, ".js-second-logo", "black");
-            me.companyLogo(agentData, ".js-footer-logo", "white");
+            //CLM-1226 since we don't have any logo available for me.agentDataCustom we will use me.agentData logo as default
+            me.companyLogo(me.agentData, ".js-header-logo", "white");
+            me.companyLogo(me.agentData, ".js-second-logo", "black");
+            me.companyLogo(me.agentData, ".js-footer-logo", "white");
 
             me.modifySource($(this), $(".js-agent-change"), "active");
 
@@ -560,8 +565,9 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
         var main = $(".js-main-table:visible");
 
         //add logos, agent details and listing details
-        me.companyLogo(agentData, ".js-header-logo", "white");
-        me.companyLogo(agentData, ".js-second-logo", "black");
+        //CLM-1226 since we don't have any logo available for me.agentDataCustom we will use me.agentData logo as default
+        me.companyLogo(me.agentData, ".js-header-logo", "white");
+        me.companyLogo(me.agentData, ".js-second-logo", "black");
         me.addAgentData(agentData);
         me.addCustomDetails(listingData);
 
@@ -1047,10 +1053,16 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
                 target.attr("document-type", "newsletter");
                 break;
         };
+        this.removeHidden();
         this.templateEmailSettings();
         this.template.generateTemplateContent != undefined ? this.template.generateTemplateContent(this) : this.generateTemplateContent();
         this.addEditTags();
         this.addKerning(target);
+    };
+
+    generateBrochure.removeHidden = function () {
+        var removable = $(".js-hidden-empty");
+        removable.remove();
     };
 
     generateBrochure.templateEmailSettings = function () {

@@ -44,6 +44,7 @@ namespace Gabriels.CRM.LeadManagement
     {
         public int IdWebsite { get; set; }
         public string AgentPhoto { get; set; }
+        public string AgentEmail { get; set; }
 
         public string AgentPhonePrimary { get; set; }
         public string AgentPhoneOffice { get; set; }
@@ -62,6 +63,7 @@ namespace Gabriels.CRM.LeadManagement
         {
              IdWebsite = (Record.Table.Columns.Contains("IdWebsite")) ? Convert.ToInt16(Record["IdWebsite"]) : 0;
              AgentPhoto = (Record.Table.Columns.Contains("AgentPhoto")) ? Convert.ToString(Record["AgentPhoto"]) : "";
+             AgentEmail = (Record.Table.Columns.Contains("AgentEmail")) ? Convert.ToString(Record["AgentEmail"]) : "";
              AgentPhonePrimary = (Record.Table.Columns.Contains("AgentPhonePrimary")) ? Convert.ToString(Record["AgentPhonePrimary"]) : "";
              AgentPhoneOffice = (Record.Table.Columns.Contains("AgentPhoneOffice")) ? Convert.ToString(Record["AgentPhoneOffice"]) : "";
              AgentPhoneMobile = (Record.Table.Columns.Contains("AgentPhoneMobile")) ? Convert.ToString(Record["AgentPhoneMobile"]) : "";

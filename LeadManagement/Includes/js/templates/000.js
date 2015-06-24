@@ -4,6 +4,7 @@ var template = {
       "agent": 0,
       "text": 0 
    },
+   "agentcontentmodifier": true,
    "pdfsettings": {
       "page-height" : "11.13in",
       "page-width" : "8.63in",

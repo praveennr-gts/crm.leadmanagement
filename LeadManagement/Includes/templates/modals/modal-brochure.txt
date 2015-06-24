@@ -106,8 +106,18 @@
 				  				</figure> Newsletter #3
 				  				<div class="dimensions">600px × based on content</div>
 				  			</a>
+				  			<a class="newsletter-type common-type js-select-type" id="203" type="2">
+				  				<figure style="height:220px">
+				  					<span class="inside-object text" style="height: 7%; margin-top: 10%;"></span>
+				  					<span class="inside-object image" style="height: 30%; margin-top: 2%; margin-bottom: 0;"></span>
+				  					<span class="inside-object text" style="width: 77%; height: 17%; margin-top:2%"></span>
+				  					<span class="inside-object text" style="margin-top: 0;width: 37.5%;height: 17%;"></span>
+				  					<span class="inside-object text" style="width: 37.5%;display: inline-block;margin-top: 0;height: 17%;"></span>
+				  					<span class="inside-object text" style="margin-top: 0;"></span>
+				  				</figure> Newsletter #4
+				  				<div class="dimensions">600px × based on content</div>
+				  			</a>
 				  		</div>
-
 				  	</div>
 				  	<div class="note">* please select your option from the list above</div>
 				  </div>

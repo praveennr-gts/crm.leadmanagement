@@ -4,6 +4,7 @@ var template = {
       "agent": 0,
       "text": 0 
    },
+   "agentcontentmodifier": true,
    "layouts":[
       {
          "name":"header",
@@ -98,8 +99,8 @@ var template = {
             me.flyerContent.propertyDetail = data;
         main.find($(".js-property-description")).html(data);
 
-        me.companyLogo(agentData, ".js-header-logo", "white");
-        me.companyLogo(agentData, ".js-footer-logo", "white");
+        me.companyLogo(me.agentData, ".js-header-logo", "white");
+        me.companyLogo(me.agentData, ".js-footer-logo", "white");
    },
    changeAgentLayout : function (layout, documentType) {
         var photo = $(".js-agent-photo:visible");
