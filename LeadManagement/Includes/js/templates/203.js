@@ -85,7 +85,7 @@ var template = {
           el = mainEl.find(".name");
           (data.AgentName != '' && data.AgentName != null) ? el.text(data.AgentName) : el.remove();
           el = mainEl.find(".email");
-          (data.Email != '' && data.Email != null) ? el.text(data.Email) : el.remove();
+          (data.AgentEmail != '' && data.AgentEmail != null) ? el.text(data.AgentEmail) : el.remove();
           el = mainEl.find(".phoneM");
           (data.AgentPhoneMobile != '' && data.AgentPhoneMobile != null) ? el.text(data.AgentPhoneMobile) : el.remove();
           el = mainEl.find(".phoneO");
