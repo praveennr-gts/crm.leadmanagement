@@ -1,0 +1,277 @@
+var template = {
+   "documenttype":"newsletter",
+   "templayouts": { 
+      "agent": 0,
+      "text": 0 
+   },
+   "agentcontentmodifier": false,
+   "layouts":[
+      {
+         "name":"header",
+         "layouts":[
+            {
+               "id":0,
+               "name":"logo right"
+            },
+            {
+               "id":1,
+               "name":"logo left"
+            }
+         ]
+      },{
+         "name":"image",
+         "layouts":''
+      },{
+         "name":"text",
+         "layouts":''
+      },{
+         "name":"agent",
+         "layouts":[
+            {
+               "id":0,
+               "name":"two agents"
+            },
+            {
+               "id":1,
+               "name":"one agent"
+            }
+         ]
+      },{
+         "name":"footer",
+         "layouts":[
+            {
+               "id":0,
+               "name":"logo centered"
+            },
+            {
+               "id":1,
+               "name":"logo left"
+            }
+         ]
+      },{
+         "name":"theme",
+         "layouts":[
+            {
+               "id":0,
+               "name":"marine blue"
+            },
+            {
+               "id":1,
+               "name":"burgundy"
+            }
+         ]
+      }
+   ],
+   addData : function (generateBrochure, data) {
+        var listingData = generateBrochure.listingData;
+        var main = $(".js-main-table:visible");
+        var el = undefined;
+        var me = generateBrochure;
+
+        var reg1 = /<\/?[^>]+(>|$)/g ; //remove html tags
+        main.find($(".js-property-description")).html(listingData.CommentsLong.replace(reg1, ""));
+
+        if (me.agentDataCustom != ''){
+          generateAgentData(main.find($(".js-left-agent")), me.agentDataCustom[0]);
+          generateAgentData(main.find($(".js-right-agent")), me.agentData);
+        } else {
+          generateAgentData(main.find($(".js-left-agent")), me.agentData);
+
+        };
+
+        function generateAgentData(mainEl, data){
+          el = mainEl.find(".photo");
+          (data.AgentPhoto != '' && data.AgentPhoneOffice != null) ? el.html("<img src='" + me.generateImage(100, 130, data.AgentPhoto) + "'/>") : el.remove();
+          el = mainEl.find(".name");
+          (data.AgentName != '' && data.AgentName != null) ? el.text(data.AgentName) : el.remove();
+          el = mainEl.find(".email");
+          (data.Email != '' && data.Email != null) ? el.text(data.Email) : el.remove();
+          el = mainEl.find(".phoneM");
+          (data.AgentPhoneMobile != '' && data.AgentPhoneMobile != null) ? el.text(data.AgentPhoneMobile) : el.remove();
+          el = mainEl.find(".phoneO");
+          (data.AgentPhoneOffice != '' && data.AgentPhoneOffice != null) ? el.text(data.AgentPhoneOffice) : el.remove();
+        };
+
+        //add website
+        el = main.find($(".js-website"));
+        if (me.agentData.WebsiteURL != '' && el != undefined && me.agentData.WebsiteURL != null) {
+          el.find('a').attr("href", me.agentData.WebsiteURL).text(me.agentData.WebsiteURL);
+        };
+
+        me.companyLogo(me.agentData, ".js-header-logo", "white");
+
+        var details = main.find(".js-property-details");
+        el = details.find(".address");
+        (listingData.AddressDisplay != '' && listingData.AddressDisplay != null) ? el.text(listingData.AddressDisplay) : el.remove();
+        el = details.find(".price");
+        (listingData.Price != '' && listingData.Price != null) ? el.text("Price: " + listingData.Price) : el.remove();
+
+        el = details.find(".mls");
+        (listingData.IdMLS != '' && listingData.IdMLS != null) ? el.text("MLS#: " + listingData.IdMLS) : el.remove();
+        el = details.find(".bedrooms");
+        (listingData.Bedroom != '' && listingData.Bedroom != null) ? el.text("Bedrooms: " + listingData.Bedroom) : el.remove();
+        el = details.find(".baths");
+        (listingData.BathsCombined != '' && listingData.BathsCombined != null) ? el.text("Baths: " + listingData.BathsCombined) : el.remove();
+        el = details.find(".exterior");
+        (listingData.LotSizeDisplay != '' && listingData.LotSizeDisplay != null) ? el.text("Land Area: " + listingData.LotSizeDisplay + " Acres") : el.remove();
+        el = details.find(".interior");
+        (listingData.SqFeetInteriorDisplay != '' && listingData.SqFeetInteriorDisplay != null) ? el.text("Living Area: " + listingData.SqFeetInteriorDisplay + ' Sq Ft.') : el.remove();
+        el = details.find(".built");
+        (listingData.BuiltYear != '' && listingData.BuiltYear != null) ? el.text("Year Built: " + listingData.BuiltYear) : el.remove();
+
+        el = main.find(".js-more");
+        (listingData.SeoURL != '' && listingData.SeoURL != null) ? el.find('a').attr("href", listingData.SeoURL) : el.remove();
+   },
+   changeHeaderLayout : function (layout, documentType) {
+        var title = $(".js-header-title:visible"),
+            logo = $(".js-header-logo:visible");
+
+        switch (layout) {
+            case "0":
+                logo.before(title);
+                title.attr("align", "left");
+                break;
+            case "1":
+                title.before(logo).attr("align", "right");
+                break;
+        }
+   },
+   changeAgentLayout : function (layout, documentType) {
+        var photo = $(".js-agent-photo:visible");
+        var details = $(".js-agent-details:visible");
+        var right = $(".js-right-agent");
+
+        switch (layout) {
+            case "0":
+                photo.before(details);
+                right.css("visibility", "visible").removeClass("js-hidden-empty");
+                $(".js-left-agent .left").attr("width", 184);
+                break;
+            case "1":
+                details.before(photo);
+                right.css("visibility", "hidden").addClass("js-hidden-empty");
+                $(".js-left-agent .left").attr("width", "auto");
+                break;
+        }
+   },
+   "html": '<table class="js-main-table main-table" bgcolor="#FFFFFF" style="background-color:#FFF" border="0" cellpadding="0" cellspacing="0" width="100%">' + 
+     '<tr> <td> <div align="center">'+ 
+     ' <table class="js-header js-theme-modifier" modifier-type="background" bgcolor="#002349" border="0" cellspacing="0" cellpadding="0" width="600" style="background-color:#002349">'+
+                '<tr>' +
+                    '<td>' +
+                        '<table border="0" cellpadding="0" cellspacing="0" width="100%">' +
+                            '<tr width="100%">' +
+                                '<td class="js-header-title" align="left" style="margin:0; padding:10px; width:310px; font-family: times new roman,times,serif; font-size: 20px; color:#FFF;">' +
+                                    '<div style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size:22px;">PRICE REDUCTION</div>' +
+                                    '<div style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; color: #888; font-size: 15px;">Shown by Appointment Only</div>' +
+                                '</td>' + 
+                                '<td class="js-header-logo" style="margin: 0; padding: 10px; width:250px">' +
+                                '</td>' +
+                            '</tr>' +
+                        '</table>' +
+                    '</td>' +
+                '</tr>' +
+          '</table>' +
+      '</div></td></tr>'+
+     '<tr> <td style="padding: 0 0 10px"> <div align="center"> <table border="0" cellspacing="0" cellspacing="0" width="600" bgcolor="#FFF" style="background-color:#FFF"> '+
+     '<tr> <td class="js-drop-zone js-big-image" height="400" width="600" bgcolor="#DDD" align="center" style="color:#FFFFFF; font-size:12px; padding:0">Drop image here</td></tr>'+
+     '</table></div></td></tr>'+
+
+     '<tr>'+
+       '<td style="margin: 0 0 5px">' +
+          '<div align="center">' + 
+                '<table border="0" cellspacing="0" cellspacing="0" width="600" bgcolor="#FFF" style="background-color:#FFF">' +
+
+                    '<tr><td style="padding: 0 10px"><table border="0" cellspacing="0" cellspacing="0" style="border: 1px solid #EEE">' +
+                        '<tr>' + 
+                              '<td width="580" style="padding:10px 10px 5px; text-align:center; color: #000;">' +
+                                  '<table class="js-property-details" border="0" cellspacing="0" cellspacing="0" width="100%">' + 
+                                      '<tr><td style="padding-bottom:5px"><table border="0" cellspacing="0" cellspacing="0" width="100%">' +
+                                        '<tr>' +
+                                          '<td align="left" class="address js-theme-modifier" modifier-type="text" width="60%" valign="top" style="font-weight: 600; font-size: 15px; color: #002349; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;"></td>' +
+                                          '<td align="right" class="price js-theme-modifier" modifier-type="text" width="40%" valign="top" style="font-weight: 600; font-size: 15px; color: #002349; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;"></td>' +
+                                        '</tr>' +
+                                      '</tr></td></table>' +
+                                      '<tr>' +
+                                        '<td><table border="0" cellspacing="0" cellspacing="0" width="100%"><tr>' +
+                                              '<td align="left" width="50%" valign="top">' +
+                                                '<div class="mls" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;"></div>' +
+                                                '<div class="bedrooms" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;"></div>' +
+                                                '<div class="baths" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;"></div>' +
+                                              '</td>' +
+                                              '<td align="right" width="50%" valign="top">' +
+                                                '<div class="exterior" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;"></div>' +
+                                                '<div class="interior" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;"></div>' +
+                                                '<div class="built" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;"></div>' +
+                                              '</td>' +
+                                         '</tr></table></td>' +
+                                      '</tr>' +
+                                  '</table>' +
+                              '</td>' +
+                        '</tr>' +
+                        '<tr>' + 
+                              '<td class="js-property-description" width="580" style="padding:10px 10px 5px; text-align: justify; color: #000; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;"></td>' +
+                        '</tr>' +
+                        '<tr class="js-more"><td align="center" style="padding:5px 0 15px">' + 
+                          '<table class="js-theme-modifier" modifier-type="background" bgcolor="#002349" border="0" cellspacing="0" cellspacing="0" style="background-color: #002349">' +
+                            '<tr><td style="padding:5px 10px 5px 10px;"><a target="_blank" style="color:#FFF; text-decoration:none; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">View more info</a></td></tr>' + 
+                          '</table>' +
+                        '</td></tr>' +
+                        '</table></td></tr>' +
+
+                  '<tr>' + 
+                    '<td>' +
+                      '<table border="0" cellspacing="0" cellspacing="0" width="100%">' + 
+                        '<tr>' +
+                          '<td class="js-left-agent" width="290" style="padding-left:10px">' +
+                            '<table border="0" cellspacing="0" cellspacing="0" width="100%">' +
+                              '<tr>' +
+                                '<td align="left" class="photo" valign="bottom" width="100" style="padding-top:10px"></td>' +
+                                '<td class="left" align="left" valign="bottom" width="184" style="padding-left:6px">' +
+                                    '<div class="name" style="color: #000; font-size: 17px; font-weight: 600; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;"></div>' +
+                                    '<div class="email" style="color: #000; word-break: break-all; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;"></div>' +
+                                    '<div class="phoneM" style="color: #000; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;"></div>' +
+                                    '<div class="phoneO" style="color: #000; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;"></div>' +
+                                '</td>' +
+                              '</tr>' +
+                            '</table>' + 
+                          '</td>' + 
+                          '<td class="js-right-agent" style="text-align:right; padding-right:10px" width="290">'+
+                            '<table border="0" cellspacing="0" cellspacing="0" width="100%">' +
+                              '<tr>' +
+                                '<td align="right" valign="bottom" width="184" style="padding-right:6px">' +
+                                    '<div class="name" style="color: #000; font-size: 17px; font-weight: 600; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;"></div>' +
+                                    '<div class="email" style="color: #000; word-break: break-all; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;"></div>' +
+                                    '<div class="phoneM" style="color: #000; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;"></div>' +
+                                    '<div class="phoneO" style="color: #000; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;"></div>' +
+                                '</td>' +
+                                '<td align="right" class="photo" valign="bottom" width="100" style="padding-top:10px"></td>' +
+                              '</tr>' +
+                            '</table>' + 
+                          '</td>' +
+                        '</tr>' +
+                      '</table>' +
+                    '</td>' +
+                  '</tr>' +
+                '</table>' +
+           '</div>' +
+       '</td>' +
+     '</tr>'+
+
+     '<tr> <td style="padding: 10px 0 0"> <div align="center"> <table class="js-theme-modifier" modifier-type="background" border="0" cellspacing="0" cellspacing="0" width="600" style="background:#002349;">'+
+        '<tr>' + 
+          '<td style="border:none; padding:10px 20px">' + 
+            '<div style="font-size:15px; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size:13px; color:#FFF;">'+
+              '<table border="0" cellspacing="0" cellspacing="0" width="100%">' + 
+                '<tr>' +
+                  '<td valign="top" class="js-footer" style="padding: 5px 0; text-align:center">'+
+                    '<div style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size:11px; color:#FFF;" class="js-website"><a style="color:#FFF; text-decoration:none;" href=""></a></div>' +
+                  '</td>' +
+                '</tr>' +
+              '</table>'+
+            '</div>' +
+          '</td>' + 
+        '</tr>'+
+     '</table> </div></td></tr>'+
+'</table>'
+}
