@@ -38,25 +38,25 @@
 
     UIManager.setupNavbar = function (view, name, restrictedViews) {
 
-        console.log(restrictedViews);
-        $.each(restrictedViews, function (ind, ele) {
-            $(".primary-sidebar  a[data-ref^='" + ele + "']").parent().remove();
-        });
-        console.log($(".primary-sidebar li.dark-nav").length);
-        $.each($(".primary-sidebar li.dark-nav"), function (i, eleLI) {
-            var navlinks = $(eleLI).find("a");
-            var remove = true;
-            $.each(navlinks, function (j, link) {
-                if ($(link).data("ref")) {
-                    remove = false;
-                    return false;
+        if(restrictedViews.length>0) {
+            $.each(restrictedViews, function (ind, ele) {
+                $(".primary-sidebar  a[data-ref^='" + ele + "']").parent().remove();
+            });
+            console.log($(".primary-sidebar li.dark-nav").length);
+            $.each($(".primary-sidebar li.dark-nav"), function (i, eleLI) {
+                var navlinks = $(eleLI).find("a");
+                var remove = true;
+                $.each(navlinks, function (j, link) {
+                    if ($(link).data("ref")) {
+                        remove = false;
+                        return false;
+                    }
+                });
+                if (remove) {
+                    eleLI.remove();
                 }
             });
-            if (remove) {
-                eleLI.remove();
-            }
-        });
-
+        }
 
 
         $("#Logout").on("click", function () {

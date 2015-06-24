@@ -914,8 +914,8 @@ define(['config'], function (config) {
             callback(cache.Agents);
         }
     };
-    api.allowSiteSetup = function (callback) {
-        apiRequest("/ajax/user.aspx", "AllowSiteSetup",{}, callback);
+    api.allowSiteSetup = function (idlead, callback) {
+        apiRequest("/ajax/user.aspx", "AllowSiteSetup",{idlead:idlead}, callback);
     };
     api.getAgentsByIdTeam = function (params, callback) {
         params = $.extend({}, params);

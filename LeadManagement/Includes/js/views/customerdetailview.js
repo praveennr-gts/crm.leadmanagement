@@ -37,7 +37,7 @@
                 this.loadLeadData();
             }, this);
 
-            api.allowSiteSetup(function (response) {
+            api.allowSiteSetup(api.getViewCache("idLead"), function (response) {
                 if (response.Status) {
                     callback(response.Data.allowSiteSetup);
                 }
