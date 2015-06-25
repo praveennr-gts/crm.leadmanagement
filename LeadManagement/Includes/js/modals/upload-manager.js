@@ -38,8 +38,8 @@
                         var typesPrompt = "* Only image/jpeg, image/jpg, image/gif, image/png";
 
                         if (fileManagerDefaults.IdFileType == FileTypeEnum.DOCUMENT) {
-                            types = ['image/jpeg', 'image/jpg', 'image/gif', 'image/png', 'image/bmp', 'application/pdf', 'application/msword'];
-                            typesPrompt = "* Only image/jpeg, image/jpg, image/gif, image/bmp, application/pdf, application/msword files are allowed";
+                            types = ['image/jpeg', 'image/jpg', 'image/gif', 'image/png', 'image/bmp', 'application/pdf', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'application/msword', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet','application/vnd.ms-excel'];
+                            typesPrompt = "* Only image/jpeg, image/jpg, image/gif, image/bmp, application/pdf, application/msword and application/excel files are allowed";
                         }
                         //TODO: more types? 
                         $.each(e.target.files, function (key, value) {
