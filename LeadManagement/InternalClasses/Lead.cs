@@ -29,7 +29,7 @@ namespace Gabriels.CRM.LeadManagement
         public int IdUser { get; set; }
         public string LeadTypeName { get; set; }
         public string Flag { get; set; }
-
+        public string ExtraInfo { get; set;  }
     }
 
     public class Lead : Contact
@@ -95,6 +95,7 @@ namespace Gabriels.CRM.LeadManagement
             lw.SavedListingsCount = SavedListingsCount;
             lw.SavedSearchesCount = SavedSearchesCount;
             lw.Flag = Flag;
+            lw.ExtraInfo = ExtraInfo;
             return lw;
         }
        

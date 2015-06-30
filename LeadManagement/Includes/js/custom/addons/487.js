@@ -3,7 +3,7 @@
     var leadmanagerview = {};
     //LEADMANAGER
     leadmanagerview.sortDefaultByLeadStatus = function () {
-        $("#myLeads table").DataTable().order([8, 'asc']).draw();
+        $("#myLeads table").DataTable().order([10, 'asc']).draw();
     };
     //END LEADMANAGER
     

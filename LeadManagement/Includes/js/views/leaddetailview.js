@@ -594,7 +594,9 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/filter-listings"
                                                                 result.URL = control.othervalue;
                                                             } else if (control.othername.toLowerCase() == "location") {
                                                                 result.Location = control.othervalue;
-                                                            } else {
+                                                            } else if(control.othername.toLowerCase() == "agent count") {
+                                                                result.AgentCount = control.othervalue;
+                                                            } else  {
                                                                 result.ExtraInfoOther = $.grep(extraInfo, function (o) {
                                                                     return o.control == "other";
                                                                 });

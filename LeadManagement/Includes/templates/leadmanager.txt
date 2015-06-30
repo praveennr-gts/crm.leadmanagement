@@ -133,6 +133,11 @@
                             <th>
                                 <div>Agent Name</div>
                             </th>
+							{{#enableGTS}}
+                            <th>
+                                <div>Agent #</div>
+                            </th>
+                            {{/enableGTS}}
                             {{^enableGTS}}
                             <th>
                                 <div>My Portfolio</div>
