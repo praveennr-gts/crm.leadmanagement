@@ -35,6 +35,16 @@ var template = {
                "id":1,
                "name":"photo left"
             }
+         ],
+         "content":[
+            {
+               "id":0,
+               "name":"standard a"
+            },
+            {
+               "id":1,
+               "name":"standard b"
+            }
          ]
       },{
          "name":"footer",
@@ -82,10 +92,13 @@ var template = {
           el.html(listingData.Address + ' - ');
         };
 
+        el = main.find(".js-agent-title");
+        (agentData.AgentTitle != '' && agentData.AgentTitle != null) ? el.text(agentData.AgentTitle) : el.empty();
+
         //add website
         el = main.find($(".js-website"));
         if (agentData.WebsiteURL != '' && el != undefined && agentData.WebsiteURL != null) {
-          el.find('a').attr("href", agentData.WebsiteURL).text(agentData.WebsiteURL);
+          el.find('a').attr("href", 'http://' + agentData.WebsiteURL).text(agentData.WebsiteURL);
         };
 
         //advertiser name
@@ -170,10 +183,10 @@ var template = {
                                             '<div style="color:#001F50; font-size:15px; font-family:&#39;Georgia&#39;,&#39;sans-serif&#39;; padding-top:5px; font-weight:bold;">' +
                                                 '<a style="color:#001F50; text-decoration:none;" class="js-agent-name" target="_blank"></a>' +
                                             '</div>' +
-                                            '<div style="padding-top:2px; font-family:&#39;Georgia&#39;,&#39;sans-serif&#39;; font-size:13px; color:#001F50;" class="js-agent-phoneM"></div>' +
-                                            '<div style="padding-top:2px; font-family:&#39;Georgia&#39;,&#39;sans-serif&#39;; font-size:13px; color:#001F50;" class="js-agent-phoneO"></div>' +
+                                            '<div style="padding-top:2px; font-family:&#39;Georgia&#39;,&#39;sans-serif&#39;; font-size:13px; color:#001F50; display:none;" class="js-agent-title js-hidden-empty"></div>' +
                                             '<div style="padding-top:2px; font-family:&#39;Georgia&#39;,&#39;sans-serif&#39;; font-size:13px; color:#001F50; text-decoration:none;" class="js-agent-email"></div>' +
-                                            '<div style="padding-top:2px; font-family:&#39;Georgia&#39;,&#39;sans-serif&#39;; font-size:13px; color:#001F50;" class="js-website"><a style="color:#001F50; text-decoration:none;" href=""></a></div>' +
+                                            '<div style="padding-top:2px; font-family:&#39;Georgia&#39;,&#39;sans-serif&#39;; font-size:13px; color:#001F50;" class="js-agent-phoneM"></div>' +
+                                            '<div style="padding-top:2px; font-family:&#39;Georgia&#39;,&#39;sans-serif&#39;; font-size:13px; color:#001F50;" class="js-website"><a target="_blank" style="color:#001F50; text-decoration:none;" href=""></a></div>' +
                                         '</tr>' +
                                     '</table>' +
                                 '</td>' +
@@ -222,7 +235,7 @@ var template = {
                 '<tr>' +
                   '<td width="60%" valign="top" class="js-footer-information" style="padding: 5px 0">'+
                     '<div style="font-family:&#39;Georgia&#39;,&#39;sans-serif&#39;; font-size:11px; color:#FFF;" class="js-advertiser-name"></div>' +
-                    '<div style="font-family:&#39;Georgia&#39;,&#39;sans-serif&#39;; font-size:11px; color:#FFF;" class="js-website"><a style="color:#FFF; text-decoration:none;" href=""></a></div>' +
+                    '<div style="font-family:&#39;Georgia&#39;,&#39;sans-serif&#39;; font-size:11px; color:#FFF;" class="js-website"><a target="_blank" style="color:#FFF; text-decoration:none;" href=""></a></div>' +
                   '</td>' +
                   '<td width="40%" valign="top" class="js-footer-logo js-theme-modifier" modifier-type="text" style="color: #002B5E; text-align:right"></td>' +
                 '</tr>' +

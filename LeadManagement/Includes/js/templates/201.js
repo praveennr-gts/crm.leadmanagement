@@ -26,7 +26,17 @@ var template = {
          "layouts":''
       },{
          "name":"agent",
-         "layouts":''
+         "layouts":'',
+         "content":[
+            {
+               "id":0,
+               "name":"standard a"
+            },
+            {
+               "id":1,
+               "name":"standard b"
+            }
+         ]
       },{
          "name":"footer",
          "layouts":[
@@ -83,13 +93,16 @@ var template = {
             el.attr("href", url);
         };
 
+        el = main.find(".js-agent-title");
+        (agentData.AgentTitle != '' && agentData.AgentTitle != null) ? el.text(agentData.AgentTitle) : el.empty();
+
         el = main.find($(".js-agent-email"));
         el.empty();
         if (agentData.AgentEmail != '' && el != undefined && agentData.AgentEmail != null) {
             el.append(agentData.AgentEmail).attr("href", 'mailto:' + agentData.AgentEmail);
         };
 
-        el = main.find($(".js-agent-phone"));
+        el = main.find($(".js-agent-phoneM"));
         el.empty();
         if (agentData.AgentPhoneMobile != '' && el != undefined && agentData.AgentPhoneMobile != null) {
           el.append('<div style="margin-bottom:5px;">' + agentData.AgentPhoneMobile + '</div>');
@@ -101,7 +114,7 @@ var template = {
         el = main.find($(".js-website-url"));
         el.empty();
         if (agentData.WebsiteURL != '' && el != undefined && agentData.WebsiteURL != null) {
-          el.append(agentData.WebsiteURL).attr("href", agentData.WebsiteURL);
+          el.append(agentData.WebsiteURL).attr("href", 'http://' + agentData.WebsiteURL);
         };
 
         $(".js-footer:visible").html(listingData.AdvertiserName);
@@ -136,8 +149,9 @@ var template = {
      '<span class="js-agent-name" style="color:#195D93; font-size:20px; line-height:120%; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-weight:normal"></span></h2>'+
      '<span style="font-size:9.0pt; font-family:&#39;Arial&#39;,&#39;sans-serif&#39;; color:#195D93">'+
         '<span>' +
-          '<div class="js-agent-phone"></div>'+
-          '<a class="js-agent-email" href="" style="text-decoration:none; color:#195D93;"></a>'+
+          '<div class="js-agent-title js-hidden-empty" style="font-family:&#39;Arial&#39;,&#39;sans-serif&#39;; display:none;"></div>' + 
+          '<a class="js-agent-email" href="" style="text-decoration:none; color:#195D93; font-family:&#39;Arial&#39;,&#39;sans-serif&#39;;"></a>'+
+          '<div class="js-agent-phoneM" style="font-family:&#39;Arial&#39;,&#39;sans-serif&#39;;"></div>'+
         '</span>' +
      '</span>' + 
      '<div style="font-size:9.0pt; margin-top:5px; font-family:&#39;Arial&#39;,&#39;sans-serif&#39;; color:#195D93"><a class="js-website-url" href="" style="text-decoration:none; color:#195D93;"></a></div><br></td></tr></table> </td></tr></table> </td></tr></table> </div></td></tr><tr bgcolor="#E9E9E9"> <td style="padding: 10px 0 0"> <div align="center"> <table border="0" cellspacing="0" cellspacing="0" width="600" style="background:#F4F4F4;"> <tr> <td colspan="2" style="border:none; padding:15px 20px"><div class="js-footer" style="font-size:15px; font-family:&#39;Arial&#39;,&#39;sans-serif&#39;; color:#195D93; text-align:center"></div></td></tr></table> </div></td></tr>'+

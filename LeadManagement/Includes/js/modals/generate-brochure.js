@@ -286,7 +286,7 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
                 html += (i == 0) ? ' active="true">' : '>';
                 html += '<li class="title">Layouts:</li>';
                 if (layouts[i].layouts != '') {
-                    if ((me.agentDataCustom == '' || me.agentData == '') && me.template.agentcontentmodifier == false && layouts[i].name == "agent"){
+                    if (me.agentDataCustom.length < 2 && me.template.agentcontentmodifier == false && layouts[i].name == "agent"){
                         html += '<li style="text-transform:lowercase">not available</li>';
                     } else {
                         for (j = 0; j < layouts[i].layouts.length; j++) {
@@ -297,10 +297,10 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
                 } else {
                     html += '<li style="text-transform:lowercase">not available</li>';
                 };
-                html += (layouts[i].name == "agent" && me.agentDataCustom != '' && me.template.agentcontentmodifier == true) ?
+                html += (layouts[i].name == "agent" && layouts[i].content != undefined) ?
                 '<li class="title">Content:</li>' +
-                '<li><a class="js-agent-change" layout="default" active="true">Default</a></li>' +
-                '<li><a class="js-agent-change" layout="other">Other</a></li>' : '';
+                '<li><a class="js-agent-content" layout="0" active="true">'+ layouts[i].content[0].name +'</a></li>' +
+                '<li><a class="js-agent-content" layout="1">'+ layouts[i].content[1].name +'</a></li>' : '';
                 html += '</ul>';
             };
 
@@ -391,11 +391,15 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
             me.wrap($(".js-main-table:visible")[0]);
         });
 
-        $(".js-agent-change").on('click', function () {
+        /*$(".js-agent-change").on('click', function () {
             var agentData = ($(this).attr("layout") == "default") ? me.agentDataCustom[0] : me.agentData;
 
             //add agent information
-            me.addAgentData(agentData);
+            if (me.template.agentcontentmodifier == false && me.template.addAgentData != undefined) {
+                me.template.addAgentData(me, $(this).attr("layout"));
+            } else {
+                me.addAgentData(agentData);
+            }
             //add company logo
             //CLM-1226 since we don't have any logo available for me.agentDataCustom we will use me.agentData logo as default
             me.companyLogo(me.agentData, ".js-header-logo", "white");
@@ -407,6 +411,29 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
             $(".js-edit-text[data-type='agent']").append(me.editTextButton).on('click', function (event) {
                 me.textEditor(event);
             });
+        });*/
+
+        $(".js-agent-content").on('click', function () {
+            var layout = $(this).attr("layout");
+            var main = $(".js-main-table:visible");
+            var title = main.find(".js-agent-title");
+            var email = main.find(".js-agent-email");
+            var phone = main.find(".js-agent-phoneM");
+
+            switch (layout) {
+                case "0": 
+                    title.hide().addClass("js-hidden-empty");
+                    $(email[0]).insertBefore($(phone[0]));
+                    if ($(phone[1]) != undefined && $(email[1]) != undefined) $(email[1]).insertBefore($(phone[1]));
+                    break;
+                case "1":
+                    title.show().removeClass("js-hidden-empty");
+                    $(phone[0]).insertBefore($(email[0]));
+                    if ( $(phone[1]) != undefined && $(email[1]) != undefined) $(phone[1]).insertBefore($(email[1]));
+                    break;
+                };
+
+                me.modifySource($(this), $(".js-agent-content"), "active");
         });
 
         //brochure change layer interior/exterior 
@@ -414,7 +441,7 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
             changeLayer.removeAttr('active');
             $(this).attr('active', true);
             me.modifyTarget($(".js-preview__sides"), "active", changeLayer.index($(this)));
-        })
+        });
 
         //zoom brochure
         $(".js-zoom").on('click', function () {
@@ -592,7 +619,7 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
 
         if (agentData.TemplateHeaderLogo != '' && agentData.TemplateHeaderLogo != null && el != undefined) {
             if (agentData.WebsiteURL != '') {
-                el.append('<a href="' + agentData.WebsiteURL + '" target="_blank"></a>');
+                el.append('<a href="' + 'http://' + agentData.WebsiteURL + '" target="_blank"></a>');
             };
 
             var url = (color == "black") ? agentData.TemplateHeaderLogo.replace(/bright/g, "dark") : agentData.TemplateHeaderLogo;
@@ -657,6 +684,9 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
             el.attr("href", url);
         };
 
+        el = main.find(".js-agent-title");
+        (agentData.AgentTitle != '' && agentData.AgentTitle != null) ? el.text(agentData.AgentTitle) : el.empty();
+
         el = main.find($(".js-agent-email"));
         el.empty();
         if (agentData.AgentEmail != '' && el != undefined && agentData.AgentEmail != null) {
@@ -665,15 +695,15 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
 
         el = main.find($(".js-agent-phoneM"));
         el.empty();
-        if (agentData.AgentPhoneMobile != '' && el != undefined && agentData.AgentPhoneMobile != null) {
-            el.append('M:' + agentData.AgentPhoneMobile);
+        if (agentData.AgentPhonePrimary != '' && el != undefined && agentData.AgentPhonePrimary != null) {
+            el.append('M:' + agentData.AgentPhonePrimary);
         };
 
-        el = main.find($(".js-agent-phoneO"));
+        /*el = main.find($(".js-agent-phoneO"));
         el.empty();
         if (agentData.AgentPhoneOffice != '' && el != undefined && agentData.AgentPhoneOffice != null) {
             el.append('O:' + agentData.AgentPhoneOffice);
-        };
+        };*/
 
         el = main.find($(".js-agent-description"));
         el.empty();

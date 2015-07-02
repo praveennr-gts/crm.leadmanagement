@@ -44,6 +44,16 @@ var template = {
                "id":1,
                "name":"custom"
             }
+         ],
+         "content":[
+            {
+               "id":0,
+               "name":"standard a"
+            },
+            {
+               "id":1,
+               "name":"standard b"
+            }
          ]
       },{
          "name":"footer",
@@ -148,18 +158,14 @@ var template = {
                                 '<td class="js-agent-details" width="480" align="left" valign="top" style="padding:10px;">' +
                                     '<table style="font-family: times new roman,times,serif;" border="0" cellpadding="0" cellspacing="0">' +
                                         '<tr>' +
-                                            '<td style="color:#333; font-size:15px; padding:0 0 3px 3px; font-weight:bold; border-bottom:1px solid #333;">' +
-                                                '<a style="color:#333; text-decoration:none;" class="js-agent-name" target="_blank"></a>' +
+                                            '<td>' + 
+                                                '<div style="color:#333; font-size:15px; padding:0 0 3px 3px; font-weight:bold; border-bottom:1px solid #333;">' +
+                                                    '<a style="color:#333; text-decoration:none;" class="js-agent-name" target="_blank"></a>' +
+                                                '</div>' +
+                                                '<div class="js-agent-title js-hidden-empty" style="padding-top:5px; padding-left:3px; font-size:13px; color:#333; display: none;"></div>' +
+                                                '<div class="js-agent-email" style="padding-top:2px; padding-left:3px; font-size:13px; color:#333;"></div>' +
+                                                '<div class="js-agent-phoneM" style="padding-top:2px; padding-left:3px; font-size:13px; color:#333;"></div>' +
                                             '</td>' +
-                                        '</tr>' +
-                                        '<tr>' +
-                                            '<td style="padding-top:5px; padding-left:3px; font-size:13px; color:#333;" class="js-agent-email"></td>' +
-                                        '</tr>' +
-                                        '<tr>' +
-                                            '<td style="padding-top:2px; padding-left:3px; font-size:13px; color:#333;" class="js-agent-phoneM"></td>' +
-                                        '</tr>' +
-                                        '<tr>' +
-                                            '<td style="padding-top:2px; padding-left:3px; font-size:13px; color:#333;" class="js-agent-phoneO"></td>' +
                                         '</tr>' +
                                     '</table>' +
                                 '</td>' +
