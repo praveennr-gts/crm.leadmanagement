@@ -1,0 +1,194 @@
+﻿
+
+<div class="container">
+    <div class="row">
+      <div class="area-top clearfix">
+        <div class="pull-left header">
+          <h3 class="title"><i class="icon-book"></i>Lead Detail</h3>
+        </div>
+      </div>
+    </div>
+</div>
+
+{{^isMobile}}
+<div class="container padded">
+    <div class="row">
+
+        <!-- Breadcrumb line -->
+        <div id="breadcrumbs">         
+             <div class="breadcrumb-button blue">
+                <a class="nav-link" data-ref="dashboard">
+                    <span class="breadcrumb-label"><i class="icon-inbox"></i> Home</span>
+                </a>
+                <span class="breadcrumb-arrow"><span></span></span>
+            </div>
+      
+            <div class="breadcrumb-button">
+                <a class="nav-link" data-ref="leadmanager"><span class="breadcrumb-label"><i class="icon-user"></i> Leads</span></a>
+                <span class="breadcrumb-arrow"><span></span></span>
+            </div>
+
+            <div class="breadcrumb-button">
+                <span class="breadcrumb-label">
+                <i class="icon-book"></i> Lead Detail
+                </span>
+                <span class="breadcrumb-arrow"><span></span></span>
+            </div>
+        </div>
+    </div>
+</div>
+{{/isMobile}}
+
+<div class="container">
+    <div class="row">
+        <div id="toolBar" class="col-md-12 action-nav-normal action-nav-line">
+            <div class="row action-nav-row">
+                {{#isMobile}}
+                    <div class="col-sm-2 action-nav-button">
+                        <a href="javascript:void(0);" id="btn_call" data-type='30'>
+                            <span>Call</span>
+                        </a>
+                        <span class="triangle-button green"><i class="icon-phone"></i></span>
+                    </div>
+
+                    <!--<div class="col-sm-2 action-nav-button">
+                        <a href="javascript:void(0);" id="btn_addContact" data-type='30'>
+                            <span>Add To Phonebook</span>
+                        </a>
+                        <span class="triangle-button blue"><i class="icon-book"></i></span>
+                    </div>-->
+
+                    <div class="col-sm-2 action-nav-button">
+                        <a href="javascript:void(0);" id="btn_edit">                      
+                            <span>Edit Details</span>
+                        </a>
+                        <span class="triangle-button red"><i class="icon-pencil"></i></span>
+                    </div>
+
+                    <div class="col-sm-2 action-nav-button">
+                        <a href="javascript:void(0);" class="activity" data-type='0'>
+                            <span>Log Activity</span>
+                        </a>
+                        <span class="triangle-button orange"><i class="icon-table"></i></span>
+                    </div> 
+
+                    <div class="col-sm-2 action-nav-button">
+                        <a href="javascript:void(0);" id="btn_addEvent">
+                            <span>Add Event</span>
+                        </a>
+                        <span class="triangle-button gold"><i class="icon-plus-sign"></i></span>
+                    </div>
+
+                    <div class="col-sm-2 action-nav-button">
+                        <a href="javascript:void(0);" class="activity" data-type='30'>
+                            <span>Add Note</span>
+                        </a>
+                        <span class="triangle-button grey"><i class="icon-plus-sign"></i></span>
+                    </div>
+
+
+                    <div class="col-sm-2 action-nav-button">
+                        <a href="javascript:void(0);" class="activity" data-type='1'>
+                            <span>Reassign</span>
+                        </a>
+                        <span class="triangle-button grey"><i class="icon-hand-right"></i></span>
+                    </div> 
+   
+                {{/isMobile}}
+
+                {{^isMobile}}
+                    <div class="col-sm-2 action-nav-button">
+                        <a href="javascript:void(0);" id="btn_edit">                      
+                            <span>Edit Details</span>
+                        </a>
+                        <span class="triangle-button red"><i class="icon-pencil"></i></span>
+                    </div>
+
+                    <div class="col-sm-2 action-nav-button">
+                        <a href="javascript:void(0);" class="activity" data-type='0'>
+                            <span>Log Activity</span>
+                        </a>
+                        <span class="triangle-button orange"><i class="icon-table"></i></span>
+                    </div> 
+
+                <div class="col-sm-2 action-nav-button">
+                    <a href="javascript:void(0);" id="btn_drip">                      
+                        <span>Drip Email</span>
+                    </a>
+                    <span class="triangle-button gold"><i class="icon-envelope"></i></span>
+                </div>
+				{{#enableDripMarketing}}
+					<div class="col-sm-2 action-nav-button">
+						<a href="javascript:void(0);" id="btn_drip_campaign">                      
+							<span>Drip Campaign</span>
+						</a>
+						<span class="triangle-button blue"><i class="icon-cogs"></i></span>
+					</div>
+                {{/enableDripMarketing}}
+				{{#enableLeadListingAlert}}
+                <div class="col-sm-2 action-nav-button">
+                    <a href="javascript:void(0);" id="btn_filter">
+                        <span>Listing Alert<span id="spinner_filter"/></span>
+                    </a>
+                    <span class="triangle-button gold"><i class="icon-filter"></i></span>
+                </div>
+
+				{{/enableLeadListingAlert}}
+				{{#enableXcelerateConnect}}
+                <div class="col-sm-2 action-nav-button ">
+                    <a href="javascript:void(0);" id="btn_xcelerate">                      
+                        <span>Xcelerate Connect</span>
+                    </a>
+                    <span class="triangle-button blue btn_xcelerate-connect"><i class="icon-thumbs-up"></i></span>
+                </div>
+				{{/enableXcelerateConnect}}
+                    <div class="col-sm-2 action-nav-button">
+                        <a href="javascript:void(0);" id="btn_addEvent">
+                            <span>Add Event</span>
+                        </a>
+                        <span class="triangle-button green"><i class="icon-plus-sign"></i></span>
+                    </div>
+					
+                {{^AdminMode}}
+						<div class="col-sm-2 action-nav-button">
+							<a href="javascript:void(0);"id="btn_associateListings">
+								<span>Associate Listings</span>
+							</a>
+							<span class="triangle-button green"><i class="icon-home"></i></span>
+						</div>    
+					{{/AdminMode}}  
+                    <div class="col-sm-2 action-nav-button">
+                        <div class="dropdown-toggle" data-toggle="dropdown">
+                            <a href="javascript:void(0);">
+                                <span>More</span>
+                            </a>
+                            <span class="triangle-button grey"><i class="icon-link"></i></span>
+                        </div>
+                        <div class="dropdown-menu"> 
+                            <div class="arrow">&nbsp;</div>
+                            <ul>
+                                {{#AdminMode}}<li><a href="javascript:void(0);" class="activity" data-type='1'><i class="icon-hand-right"></i>Reassign</a></li>{{/AdminMode}}
+                                <li><a href="javascript:void(0);" class="activity" data-type='30'><i class="icon-plus-sign"></i>Add Note</a></li>
+
+                                
+								<li><a href="javascript:void(0);" id="btn_addDeal"><i class="icon-plus-sign"></i>Add Deal</a></li>
+                                				
+                                {{#AdminMode}}<li><a href="javascript:void(0);" id="btn_delete" data-type='40'><i class="icon-remove-sign"></i>Delete Lead</a></li>{{/AdminMode}}
+
+                            </ul>
+                        </div>
+                    </div>
+
+                {{/isMobile}}
+
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container">
+    <div id="dataLead"></div>
+</div>
+
+
+
