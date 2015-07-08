@@ -701,7 +701,6 @@
     <Content Include="Includes\templates\teammanager.txt" />
     <Content Include="Includes\templates\templatedetail.txt" />
     <Content Include="Includes\templates\templatemanager.txt" />
-    <Content Include="snippet.html" />
     <Content Include="Web.config">
       <SubType>Designer</SubType>
     </Content>
