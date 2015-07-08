@@ -67,7 +67,7 @@
 
             };
             var fullyLoaded = false;
-
+            var typingFlag = false;
             var oTable = this.$("#myContacts table").DataTable({
                 "autoWidth": false,
                 "language": {
@@ -79,6 +79,9 @@
                     var tag = window.location.hash.substr(1);
                     if (tag) onTagChange(tag);
                     api.getViewCache("addon").setDefaultGroup();
+                },
+                "preDrawCallback": function (settings) {
+                    if (typingFlag) return false;
                 },
                 "pagingType": "full_numbers",
                 "dom": "<\"table-header\"l>t<\"table-footer\"ip>",
@@ -146,9 +149,23 @@
             }
             $("#myContacts .dataTables_length").before('<div id="Reset"><button class="btn btn-sm btn-blue">Reset</button></div>');
 
-
+            var doneTypingInterval = 200;
+            var timer = setTimeout(function () { return true; }, 1);
+            
+            api.setViewCache("timer", timer);
             $("#tableFilter").on('keyup change', 'input', function () {
-                oTable.search(this.value).draw();
+                typingFlag = false;
+                if (api.getViewCache("timer")) clearTimeout(api.getViewCache("timer"));
+                var value = this.value;
+                timer = setTimeout(function () {
+                    oTable.column(1).search(value).draw();
+                }, doneTypingInterval);
+                api.setViewCache("timer", timer);
+
+            });
+            $("#tableFilter").on('keydown', 'input', function () {
+                typingFlag = true;
+                if (api.getViewCache("timer")) clearTimeout(api.getViewCache("timer"));
             });
 
             $("#tableTagFilter").on('change', 'input', function (e) {

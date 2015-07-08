@@ -38,7 +38,7 @@
 
     UIManager.setupNavbar = function (view, name, restrictedViews) {
 
-        if(restrictedViews.length>0) {
+        if (restrictedViews.length > 0) {
             $.each(restrictedViews, function (ind, ele) {
                 $(".primary-sidebar  a[data-ref^='" + ele + "']").parent().remove();
             });
@@ -509,16 +509,16 @@
         var customTKey = options.path == "" ? options.template : "/" + options.path + options.template;
 
         var t = config.templates[customTKey] || (options.path + options.template);
-
         var template = mustache_templates[t];
-
+        
+        
         if (!template) {
             $.ajax({
                 url: tplBaseUrl + t + options.extension + "?v=" + APP_VERSION,
                 dataType: "text",
                 async: false,
                 success: function (data) {
-                    mustache_templates[options.template] = template = data;
+                    mustache_templates[t] = template = data;
                 }
             });
         }

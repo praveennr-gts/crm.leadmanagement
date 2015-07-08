@@ -45,6 +45,8 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
                 var showLeadRouting = !config.enableGTS && api.getUserType() == "Broker";
                 var showAllPortfolioUsers = !config.enableGTS && api.getUserType() == "Broker";
                 //setting leads to agent's filtered leads by default for agent login
+
+                var typingFlag = false;
                 if (config.allowAgentAccessBrokerContacts) {
                     api.getUserDetail(function (user) {
                         api.setViewCache("agentIdUser", user.IdUser);
@@ -126,7 +128,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
                         { "data": "Flag", "orderable": true },
                         { "data": "LeadStatus", "orderable": true }
                     ];
-                    
+
                 var oTable = this.$("#myLeads table").DataTable({
                     "autoWidth": false,
                     "language": {
@@ -137,6 +139,9 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
                         fullyLoaded = true;
                         var status = window.location.hash.substr(1);
                         if (status) onLeadStatusChange(status);
+                    },
+                    "preDrawCallback": function (settings) {
+                        if (typingFlag) return false;
                     },
                     "pagingType": "full_numbers",
                     "dom": "<\"table-header\"l>t<\"table-footer\"ip>",
@@ -224,7 +229,6 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
                             var infoContext = { ContactListingsCount: aData.ContactListingsCount, SavedListingsCount: aData.SavedListingsCount, SavedSearchesCount: aData.SavedSearchesCount };
                             var infohtml = UIManager.getTemplate({ path: "misc/", template: "portfolio", data: infoContext });
                             $('td:eq(5)', nRow).html(infohtml);
-
                         }
                         $('td:eq(6)', nRow).html(actionhtml);
 
@@ -237,11 +241,11 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
 
 
                 api.getViewCache("addon").sortDefaultByLeadStatus();
-                oTable.column(7).visible(false);//Tag
-                oTable.column(8).visible(false);//LeadType
-                oTable.column(9).visible(false);//Flag
-                oTable.column(10).visible(false);//LeadStatus
-                
+                oTable.column(7).visible(false); //Tag
+                oTable.column(8).visible(false); //LeadType
+                oTable.column(9).visible(false); //Flag
+                oTable.column(10).visible(false); //LeadStatus
+
                 $.each($(".show-browser th"), function (ind, oTh) {
                     $(oTh).html($("<div/>").html($(oTh).html()));
                 });
@@ -264,9 +268,29 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
 
 
                 //TODO: add overlay on table header up until data is ready to prevent user from interactions...
+                /*$("#tableFilter").on('keyup change', 'input', function () {
+                oTable.column(0).search(this.value).draw();
+                });*/
+
+
+                var doneTypingInterval = 200;
+                var timer = setTimeout(function () { return true; }, 1);
+                api.setViewCache("timer", timer);
                 $("#tableFilter").on('keyup change', 'input', function () {
-                    oTable.column(0).search(this.value).draw();
+                    typingFlag = false;
+                    if (api.getViewCache("timer")) clearTimeout(api.getViewCache("timer"));
+                    var value = this.value;
+                    timer = setTimeout(function () {
+                        oTable.column(0).search(value).draw();
+                    }, doneTypingInterval);
+                    api.setViewCache("timer", timer);
+
                 });
+                $("#tableFilter").on('keydown', 'input', function () {
+                    typingFlag = true;
+                    if (api.getViewCache("timer")) clearTimeout(api.getViewCache("timer"));
+                });
+
 
                 var showAdvanced = false;
                 $("#Advanced").on("click", function () {

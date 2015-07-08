@@ -205,7 +205,9 @@
        
         AllowSiteSetup,
         CompleteBetaSiteCMSSetup,
-        SendTestEmail
+        SendTestEmail,
+        GetForm,
+        GetToken
     }
 
     
