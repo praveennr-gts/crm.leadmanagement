@@ -209,16 +209,20 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
             } else {
 
                 if ($('td', nRow).length == 2) {
-                    $('td:eq(1)', nRow).html('<a style="text-decoration:underline" class="text-info" href="' + aData.SeoURL + '" target="_blank">' + aData.AddressDisplay + '</a>');
+                    $('td:eq(1)', nRow).html(aData.AddressDisplay);
+                    //$('td:eq(1)', nRow).html('<a style="text-decoration:underline" class="text-info" href="' + aData.SeoURL + '" target="_blank">' + aData.AddressDisplay + '</a>');
                 }
                 else {
 
                     if (aData.PropertyThumbnail === "") {
-                        $('td:eq(1)', nRow).html('<a  href="' + aData.SeoURL + '" target="_blank"><div class="no-image"><i class="icon-picture icon-4x"></i></div></a>');
+                        //$('td:eq(1)', nRow).html('<a  href="' + aData.SeoURL + '" target="_blank"><div class="no-image"><i class="icon-picture icon-4x"></i></div></a>');
+                        $('td:eq(1)', nRow).html('<div class="no-image"><i class="icon-picture icon-4x"></i></div>');
                     } else {
-                        $('td:eq(1)', nRow).html('<a  href="' + aData.SeoURL + '" target="_blank"><img src="http://gimagesr.gabriels.net/RENO/ImageReader.aspx?IDListing=CRM&W=160&H=120&ImageUrl=' + aData.PropertyThumbnail + '" class="thumb"></a>');
+                        //$('td:eq(1)', nRow).html('<a  href="' + aData.SeoURL + '" target="_blank"><img src="http://gimagesr.gabriels.net/RENO/ImageReader.aspx?IDListing=CRM&W=160&H=120&ImageUrl=' + aData.PropertyThumbnail + '" class="thumb"></a>');
+                        $('td:eq(1)', nRow).html('<img src="http://gimagesr.gabriels.net/RENO/ImageReader.aspx?IDListing=CRM&W=160&H=120&ImageUrl=' + aData.PropertyThumbnail + '" class="thumb">');
                     }
-                    $('td:eq(2)', nRow).html('<a style="text-decoration:underline" class="text-info" href="' + aData.SeoURL + '" target="_blank">' + aData.AddressDisplay + '</a>');
+                    //$('td:eq(2)', nRow).html('<a style="text-decoration:underline" class="text-info" href="' + aData.SeoURL + '" target="_blank">' + aData.AddressDisplay + '</a>');
+                    $('td:eq(2)', nRow).html(aData.AddressDisplay);
                     $('td:eq(3)', nRow).html(aData.DecodePropertyType);
                     $('td:eq(4)', nRow).html(aData.Price);
                     $('td:eq(5)', nRow).html(aData.Bedroom);
