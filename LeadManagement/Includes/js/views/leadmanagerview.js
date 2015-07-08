@@ -313,7 +313,8 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
 
                 $("#agents").on('change', 'input[type="hidden"]', function () {
                     var agent = $("#agents").find("input").select2("data").text;
-                    oTable.column(4).search(agent).draw();
+                    var searchvalue = agent == "[all]" ? "" : agent;
+                    oTable.column(4).search(searchvalue).draw();
                 });
 
                 $("#contactTags").on('change', 'input[type="hidden"]', function () {
@@ -1027,7 +1028,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
                 var callback = function (result) {
                     result.unshift({ "Key": "unassigned", "Value": "[unassigned]" });
                     var agents = $.extend(true, [], result);
-                    agents.unshift({ "Key": "", "Value": "" });
+                    agents.unshift({ "Key": "", "Value": "[all]" });
 
                     var data = [];
 

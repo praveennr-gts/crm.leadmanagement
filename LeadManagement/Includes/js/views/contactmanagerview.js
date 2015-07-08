@@ -450,7 +450,7 @@
             var callback = function (result) {
                 result.unshift({ "Key": "unassigned", "Value": "[unassigned]" });
                 var agents = $.extend(true, [], result);
-                agents.unshift({ "Key": "", "Value": "" });
+                agents.unshift({ "Key": "", "Value": "[all]" });
 
                 var data = [];
 
