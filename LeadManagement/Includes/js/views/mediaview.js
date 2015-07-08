@@ -4,6 +4,7 @@ define(["uimanager", "mustache", "api", "backbone"], function (UIManager, Mustac
 
         initialize: function (options) {
             api.setViewCache("tag", options["id"]);
+            api.setViewCache("isAdminMode", api.getUserType() == "Broker");
             this.render(options);
         },
 
@@ -19,7 +20,8 @@ define(["uimanager", "mustache", "api", "backbone"], function (UIManager, Mustac
 
         events: {
             "click .js-delete": "deleteImage",
-            "keyup .js-search-image": "searchImage"
+            "keyup .js-search-image": "searchImage",
+            "click .js-agent": "addAgentImageAssociation"
         },
 
         renderBrowser: function (options) {
@@ -85,7 +87,22 @@ define(["uimanager", "mustache", "api", "backbone"], function (UIManager, Mustac
         renderMobile: function (options) {
             //TBD
         },
+        addAgentImageAssociation: function (event) {
+            var id = $(event.currentTarget).attr("data-id");
+            api.getAgents(function (result) {
+                var modal = UIManager.loadModal('modal-agents',
+                            { "title": "Add Agent", "agents": result },
+                            { "idagent": "" }, function (formData, modalComplete) {
+                                var params = $.extend({}, {idfile:id}, formData);
+                                console.log(params);
+//                                api.addAgentImageAssociation(params, function (data) {
+//                                    modalComplete(data);
+//                                });
+                            });
+                modal.modal("show");
+            });
 
+        },
         deleteImage: function (event) {
             var id = $(event.currentTarget).attr("data-id");
             api.deleteFile({ "IdFile": id }, function (result) {
@@ -99,6 +116,10 @@ define(["uimanager", "mustache", "api", "backbone"], function (UIManager, Mustac
         createEle: function (ele, preload) {
             var date = ele.DateCreated.substring(0, 10);
             var preloader = (preload === true) ? '<i class="icon-spinner icon-spin js-loader"></i>' : '';
+            var allowAddAgentImageAssociation = api.getViewCache("tag") == "agent_headshot" && api.getViewCache("isAdminMode");
+            var addAgentIcon = allowAddAgentImageAssociation ? '<a class="circle js-agent" title="Agent" data-id="' + ele.IdFile + '">' +
+                                                                            '<i class="icon-user"></i>' +
+                                                                '</a>' : '';
             var imgEle = '<li class="media-container__photo js-photo">' + preloader +
                             '<div class="thumb">' +
                                 '<div class="centered">' +
@@ -111,6 +132,7 @@ define(["uimanager", "mustache", "api", "backbone"], function (UIManager, Mustac
                                     '<div class="date">' + date.replace(/-/g, "/") + '</div>' +
                                 '</div>' +
                                 '<div class="buttons">' +
+                                    addAgentIcon +
                                     '<a href="' + ele.Url + '" class="circle" title="Download" download>' +
                                         '<i class="icon-download-alt"></i>' +
                                     '</a>' +
@@ -153,7 +175,7 @@ define(["uimanager", "mustache", "api", "backbone"], function (UIManager, Mustac
                             if (message.status) {
                                 var eleImg = createEle(message, true);
                                 imageContainer.find("li").last().before($(eleImg));
-                                imageContainer.find("li img").last().on("load", function() {
+                                imageContainer.find("li img").last().on("load", function () {
                                     imageContainer.find($(".js-loader")).remove();
                                     Growl.success({ title: message.title, text: message.text });
                                 });
