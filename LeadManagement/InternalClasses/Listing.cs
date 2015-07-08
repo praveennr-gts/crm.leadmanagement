@@ -32,9 +32,10 @@ namespace Gabriels.CRM.LeadManagement
         }
         public string AddressDisplay
         {
-            get { 
-                
-                List<string> parts = new List<string> {Address, AddrCity, AddrStateAbbr, AddrZip};
+            get
+            {
+                string addr = !String.IsNullOrEmpty(Address)? Address : AddrDisplay;
+                List<string> parts = new List<string> { addr, AddrCity, AddrStateAbbr, AddrZip };
                 return String.Join( ", ", parts.Where(Part => !string.IsNullOrWhiteSpace(Part)).Distinct().ToArray());
                 
             }
@@ -43,7 +44,9 @@ namespace Gabriels.CRM.LeadManagement
         {
             get
             {
-                return (String.IsNullOrEmpty(Address) ? "": Address.Replace("#", "")); }
+                string addr = !String.IsNullOrEmpty(Address) ? Address : AddrDisplay;
+                return (String.IsNullOrEmpty(addr) ? "" : addr.Replace("#", ""));
+            }
         }
 
         public string Price
