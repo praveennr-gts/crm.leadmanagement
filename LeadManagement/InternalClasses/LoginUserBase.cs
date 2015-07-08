@@ -1426,7 +1426,7 @@ namespace Gabriels.CRM.LeadManagement
                         #endregion
 
                         #region Case CreateLead - No IdUser is passed for Broker
-
+                        
                         case PageAction.CreateLead:
                         int idLead = LeadController.CreateLead(this.Token, IdAccount, IdAccountGroup, Parameters.GetString("name"),
                                                                Parameters.GetString("email"),
@@ -2284,6 +2284,27 @@ namespace Gabriels.CRM.LeadManagement
                         return new ProcessActionResult { Status = status, Message = (status) ? "" : "Success connecting listings", Data=null };
 
                     #endregion
+
+                        #region AddLeadListingAssociation
+                        case PageAction.AddLeadListingAssociation:
+                        Lead lead = GetLead(Parameters.GetInt("IdLead"));
+                        status = LeadController.AddLeadListingAssociation(this.Website.IdWebsite, 
+                            this.IdAccount,
+                            lead.Name,
+                            lead.Email,
+                            lead.Phone,
+                            Parameters.GetString("message"),
+                            IdUser, //Ask Brian what value should we use for contactIdAgent
+                            Parameters.GetString("IdListing"),
+                            lead.IdUser,
+                            Parameters.GetString("title"),
+                            Parameters.GetString("PropertyThumbnail"),
+                            Parameters.GetString("Channel")
+
+                            );
+                        return new ProcessActionResult { Status = status, Message = (status) ? "" : "Success adding lead listing association", Data = null };
+
+                        #endregion
 
                         
                 }

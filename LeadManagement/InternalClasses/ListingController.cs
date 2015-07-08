@@ -359,6 +359,7 @@ namespace Gabriels.CRM.LeadManagement
                                                                      "PropertyThumbnail",
                                                                      "Photos",
                                                                      "RecordType",
+                                                                     "AddrDisplay",
                                                                      "Address",
                                                                      "AddrStateAbbr",
                                                                      "AddrCity",

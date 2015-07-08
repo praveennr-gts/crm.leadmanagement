@@ -22,6 +22,8 @@ define(["config"], function (config) {
             init: function () {
             },
             toggleActivityButton: function () {
+            },
+            associateLeadListings:function() {
             }
         },
         templatemanagerview: {

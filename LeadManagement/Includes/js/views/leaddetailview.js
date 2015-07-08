@@ -122,7 +122,11 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/filter-listings"
                 "click #btn_addDeal": "addDeal",
                 "click .btn_detailDripMarketingCampaign": "displayWorkflow",
                 "click #btn_filter": "showFilterListingsWizard",
-                "click #btn_xcelerate": "xcelerateConnect"
+                "click #btn_xcelerate": "xcelerateConnect",
+                "click #btn_associateListings": "associateListings"
+            },
+            associateListings: function () {
+                api.getViewCache("addon").addLeadListingAssociation();
             },
             xcelerateConnect: function () {
                 console.log(api.getViewCache("leadContext"));
@@ -594,9 +598,9 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/filter-listings"
                                                                 result.URL = control.othervalue;
                                                             } else if (control.othername.toLowerCase() == "location") {
                                                                 result.Location = control.othervalue;
-                                                            } else if(control.othername.toLowerCase() == "agent count") {
+                                                            } else if (control.othername.toLowerCase() == "agent count") {
                                                                 result.AgentCount = control.othervalue;
-                                                            } else  {
+                                                            } else {
                                                                 result.ExtraInfoOther = $.grep(extraInfo, function (o) {
                                                                     return o.control == "other";
                                                                 });

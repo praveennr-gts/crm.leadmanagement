@@ -21,8 +21,17 @@ define(['config'], function (config) {
     };
 
 
-    //---------------------------LEADS----------------------------------------------
+    //---------------------------PAYMENTS-------------------------------------------
+    api.getClientToken = function (callback) {
+        apiRequest("/ajax/payment.aspx", "GetToken", {}, callback);
+    };
+    //---------------------------END PAYMENTS---------------------------------------
 
+    //---------------------------LEADS----------------------------------------------
+    api.addLeadListingAssociation = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/leads.aspx", "AddLeadListingAssociation", params, callback);
+    };
     api.getLeads = function (formData, callback) {
         var params = $.extend({ "mode": 1 }, formData);
         var idCacheType = CacheTypeEnum.LEADRESULTS;
@@ -459,11 +468,11 @@ define(['config'], function (config) {
 
     //this is not used currently but if we will use it we need to move the logic to utility? not sure about this one...
     /*api.filteredAgentsToCSV = function (filters) {
-        return host + 'ajax/listings.aspx?action=FilteredAgentsToCSV&agentfilter=' + $.param(filters).replace(/&/g, ';');
+    return host + 'ajax/listings.aspx?action=FilteredAgentsToCSV&agentfilter=' + $.param(filters).replace(/&/g, ';');
     };
     api.filteredAgents = function (filters, callback) {
-        var params = { "agentfilter": $.param(filters).replace(/&/g, ';') };
-        apiRequest("/ajax/listings.aspx", "FilteredAgents", params, callback);
+    var params = { "agentfilter": $.param(filters).replace(/&/g, ';') };
+    apiRequest("/ajax/listings.aspx", "FilteredAgents", params, callback);
     };*/
     api.getListings = function (formData, callback) {
         var params = $.extend({}, { type: ListingTypeEnum.ACTIVE }, formData);
@@ -915,7 +924,7 @@ define(['config'], function (config) {
         }
     };
     api.allowSiteSetup = function (idlead, callback) {
-        apiRequest("/ajax/user.aspx", "AllowSiteSetup",{idlead:idlead}, callback);
+        apiRequest("/ajax/user.aspx", "AllowSiteSetup", { idlead: idlead }, callback);
     };
     api.getAgentsByIdTeam = function (params, callback) {
         params = $.extend({}, params);

@@ -47,6 +47,9 @@
     <OutputPath>bin\</OutputPath>
   </PropertyGroup>
   <ItemGroup>
+    <Reference Include="Braintree-2.43.0">
+      <HintPath>..\..\Users\irinak\Downloads\Braintree-2.43.0.dll</HintPath>
+    </Reference>
     <Reference Include="CsvHelper, Version=2.0.0.0, Culture=neutral, PublicKeyToken=8c4959082be5c823, processorArchitecture=MSIL">
       <HintPath>..\packages\CsvHelper.2.10.0\lib\net40-client\CsvHelper.dll</HintPath>
     </Reference>
@@ -83,6 +86,7 @@
     <Content Include="ajax\misc.aspx" />
     <Content Include="ajax\mobile.aspx" />
     <Content Include="ajax\notifications.aspx" />
+    <Content Include="ajax\payment.aspx" />
     <Content Include="ajax\reports.aspx" />
     <Content Include="ajax\serviceproviders.aspx" />
     <Content Include="ajax\stats.aspx" />
@@ -148,6 +152,7 @@
     <Content Include="Billing\js\vendor\jqueryui-editable.min.js" />
     <Content Include="Billing\js\vendor\modernizr.js" />
     <Content Include="Billing\js\vendor\placeholder.js" />
+    <Content Include="credits.aspx" />
     <Content Include="Impersonate.aspx" />
     <Content Include="Includes\css\application.css" />
     <Content Include="Includes\css\crm.css" />
@@ -530,6 +535,7 @@
     <Content Include="Includes\js\views\campaignmanagerview.js" />
     <Content Include="Includes\js\views\contactdetailview.js" />
     <Content Include="Includes\js\views\contactmanagerview.js" />
+    <Content Include="Includes\js\views\credits.js" />
     <Content Include="Includes\js\views\expiredlistingmanagerview.js" />
     <Content Include="Includes\js\views\mediaview.js" />
     <Content Include="Includes\js\views\pocketlistingdetailview.js" />
@@ -587,10 +593,12 @@
     <Content Include="Includes\templates\campaigndetail.txt" />
     <Content Include="Includes\templates\contactdetail.txt" />
     <Content Include="Includes\templates\campaignmanager.txt" />
+    <Content Include="Includes\templates\credits.txt" />
     <Content Include="Includes\templates\custom\dashboard\288.txt" />
     <Content Include="Includes\templates\custom\dashboard\434.txt" />
     <Content Include="Includes\templates\custom\dashboard\479.txt" />
     <Content Include="Includes\templates\custom\leaddetail\434.txt" />
+    <Content Include="Includes\templates\custom\leaddetail\487.txt" />
     <Content Include="Includes\templates\custom\master\288.txt" />
     <Content Include="Includes\templates\custom\master\434.txt" />
     <Content Include="Includes\templates\custom\master\479.txt" />
@@ -609,6 +617,7 @@
     <Content Include="Includes\templates\modals\modal-add-deal.txt" />
     <Content Include="Includes\templates\modals\modal-add-drip.txt" />
     <Content Include="Includes\templates\modals\modal-add-event.txt" />
+    <Content Include="Includes\templates\modals\modal-associate-listings.txt" />
     <Content Include="Includes\templates\modals\modal-association.txt" />
     <Content Include="Includes\templates\modals\modal-brochure.txt" />
     <Content Include="Includes\templates\modals\modal-change-status.txt" />
@@ -692,6 +701,7 @@
     <Content Include="Includes\templates\teammanager.txt" />
     <Content Include="Includes\templates\templatedetail.txt" />
     <Content Include="Includes\templates\templatemanager.txt" />
+    <Content Include="snippet.html" />
     <Content Include="Web.config">
       <SubType>Designer</SubType>
     </Content>
@@ -726,6 +736,10 @@
     </Compile>
     <Compile Include="ajax\notifications.aspx.cs">
       <DependentUpon>notifications.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="ajax\payment.aspx.cs">
+      <DependentUpon>payment.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
     </Compile>
     <Compile Include="ajax\reports.aspx.cs">
@@ -775,6 +789,10 @@
       <SubType>ASPXCodeBehind</SubType>
     </Compile>
     <Compile Include="Billing\InternalClasses\BillingController.cs" />
+    <Compile Include="credits.aspx.cs">
+      <DependentUpon>credits.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
     <Compile Include="Impersonate.aspx.cs">
       <DependentUpon>Impersonate.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>

@@ -38,7 +38,7 @@
 
     UIManager.setupNavbar = function (view, name, restrictedViews) {
 
-        if (restrictedViews.length > 0) {
+        if (restrictedViews && restrictedViews.length > 0) {
             $.each(restrictedViews, function (ind, ele) {
                 $(".primary-sidebar  a[data-ref^='" + ele + "']").parent().remove();
             });

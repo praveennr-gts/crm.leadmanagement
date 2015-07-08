@@ -207,7 +207,8 @@
         CompleteBetaSiteCMSSetup,
         SendTestEmail,
         GetForm,
-        GetToken
+        GetToken,
+        AddLeadListingAssociation
     }
 
     

@@ -60,6 +60,8 @@ namespace LeadManagement.Includes.ajax
 
                     }
                 #endregion
+                
+                    
                 #region GetChildContacts
                 case PageAction.GetChildContacts:
                     {
@@ -286,10 +288,11 @@ namespace LeadManagement.Includes.ajax
                         }
                         break;
                     }
+
+                case PageAction.AddLeadListingAssociation:
                 case PageAction.CreateLead:
                 case PageAction.ImportLead:  //TODO - to be removed the functionality is being moved to utility
                 {
-
                     actionResult = curLoginUser.ProcessAction(Action, ActionParameters);
                     returnValue = LeadManagementHelper.Serialize(actionResult);
                     break;

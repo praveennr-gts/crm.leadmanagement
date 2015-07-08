@@ -965,8 +965,66 @@ namespace Gabriels.CRM.LeadManagement
                 ExceptionLogger.LogException(new CRMException(String.Format("XcelerateConnect Lead {0}[{1}]", IdLead, IdListingsList), ex));
             }
 
-            return result; 
+            return result;
         }
+
+        #region AssociateLeadListings
+        public static bool AddLeadListingAssociation(int IdWebsite, 
+                                                    int IdAccount, 
+                                                    string Name, 
+                                                    string Email, 
+                                                    string Phone, 
+                                                    string Message, 
+                                                    string ContactIdAgent, 
+                                                    string IdListing, 
+                                                    int IdUser, 
+                                                    string Title,
+                                                    string PropertyThumbnail, 
+                                                    string Channel
+                                                    )
+        {
+            string strSqlProcedureLog = "";
+            SqlParameter[] parameters = new SqlParameter[]
+                                        {
+                                            new SqlParameter("@IdWebsite", IdWebsite),
+                                            new SqlParameter("@IdAccount", IdAccount),
+                                            new SqlParameter("@Name", Name),
+                                            new SqlParameter("@Email", Email),
+                                            new SqlParameter("@Phone", Phone),
+                                            new SqlParameter("@Message", Message),
+                                            new SqlParameter("@ContactIdAgent", ContactIdAgent),
+                                            new SqlParameter("@IdRecord", IdListing),
+                                            new SqlParameter("@IdUser", IdUser),
+                                            new SqlParameter("@Title", Title),
+                                            new SqlParameter("@PropertyThumbnail", PropertyThumbnail),
+                                            new SqlParameter("@Channel", Channel),
+                                            new SqlParameter("@RecordType", 1)
+                                        };
+            try
+            {
+                strSqlProcedureLog = "usp_CRM_SaveLead " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
+           
+                DataSet ds = DbHelperSQL.RunProcedure("usp_CRM_SaveLead", parameters, "Lead");
+                if (ds != null && ds.Tables[0] != null)
+                {
+                    int idLead = Convert.ToInt32(ds.Tables[0].Rows[0]["Result"]);
+                    return idLead > 0;
+                }
+                else
+                {
+                    ExceptionLogger.LogException(new CRMException(String.Format("CRM AssociateLeadListings DB handled Error: [{0}]", strSqlProcedureLog)), true);
+                }
+                    
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("CRM AssociateLeadListings DB Error: [{0}]", strSqlProcedureLog), ex), true);
+               
+            }
+            return false;
+
+        }
+        #endregion
     }
 
 }
