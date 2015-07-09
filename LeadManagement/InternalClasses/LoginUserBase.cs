@@ -791,7 +791,7 @@ namespace Gabriels.CRM.LeadManagement
         }
         public List<LatestLeadMessage> GetLatestLeadMessage(int RecordCount)
         {
-            return LeadController.GetLatestLeadMessage(IdAccountGroup, Website, (UserType == UserType.Agent) ? -1 : IdAccount, RecordCount, (UserType == UserType.Agent) ? IdUser : null);
+            return LeadController.GetLatestLeadMessage(IdAccountGroup, Website, IdAccount, RecordCount, (UserType == UserType.Agent) ? IdUser : null);
 
         }
         public Listing GetListing(string IdListing)
