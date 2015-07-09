@@ -665,9 +665,9 @@ namespace Gabriels.CRM.LeadManagement
         {
             return ListingController.GetShowings(IdListing);
         }
-        public List<UploadedFile> GetFiles(int IdFileType)
+        public List<UploadedFile> GetFiles(int IdFileType, string Tag = null)
         {
-            return FileController.GetFiles(IdFileType,this.IdAccount, this.IdAccountGroup, this.UserType == UserType.Agent ? IdUser: null);
+            return FileController.GetFiles(IdFileType,Tag, this.IdAccount, this.IdAccountGroup, this.UserType == UserType.Agent ? IdUser: null);
         }
         public List<ReportConfig> GetReports()
         {
@@ -2133,7 +2133,7 @@ namespace Gabriels.CRM.LeadManagement
                         #region Case UpdateFile
 
                     case PageAction.UpdateFile:
-                        status = FileController.UpdateFile(Parameters.GetInt("IdFile"),Parameters.GetInt("IdParentFile"), Parameters.GetString("FileName") , Parameters.GetString("IdAgent"), Parameters.GetString("Tag") ,Token );
+                        status = FileController.UpdateFile(Parameters.GetInt("IdFile"),Parameters.GetInt("IdParentFile"), Parameters.GetString("FileName") , Parameters.GetString("IdAgent"),Token );
                         return new ProcessActionResult
                         {
                             Status = status,

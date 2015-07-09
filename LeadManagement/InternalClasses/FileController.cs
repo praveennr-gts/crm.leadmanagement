@@ -89,7 +89,7 @@ namespace Gabriels.CRM.LeadManagement
             return files;
 
         }
-        public static List<UploadedFile> GetFiles(int IdFileType, int IdAccount, int IdAccountGroup, string IdAgent = null)
+        public static List<UploadedFile> GetFiles(int IdFileType,string Tag, int IdAccount, int IdAccountGroup, string IdAgent = null)
         {
             // either one parameter is null - if you pass idlisting the files would be retrieved for idlisting
             // if you pass idlead the files for lead will be retrieved
@@ -100,6 +100,7 @@ namespace Gabriels.CRM.LeadManagement
                                                    new SqlParameter("@IdFileType", IdFileType),
                                                    new SqlParameter("@IdAccount", IdAccount),
                                                    new SqlParameter("@IdAccountGroup", IdAccountGroup),
+                                                   new SqlParameter("@Tag", Tag),
                                                    new SqlParameter("@IdAgent", IdAgent), 
                                                 };
 
@@ -123,7 +124,7 @@ namespace Gabriels.CRM.LeadManagement
 
         }
 
-        public static bool UpdateFile(int IdFile, int IdParentFile, string FileName, string IdAgent,string Tag, string AuthenticationToken)
+        public static bool UpdateFile(int IdFile, int IdParentFile, string FileName, string IdAgent,string AuthenticationToken)
         {
             SqlParameter[] parameters = new SqlParameter[]
                                             {
@@ -131,7 +132,6 @@ namespace Gabriels.CRM.LeadManagement
                                                 new SqlParameter("@IdFile", IdFile),
                                                 new SqlParameter("@FileName", FileName),
                                                 new SqlParameter("@IdParentFile", IdParentFile),
-                                                new SqlParameter("@Tag", Tag),
                                                 new SqlParameter("@AuthenticationToken", AuthenticationToken)
                                             };
             try

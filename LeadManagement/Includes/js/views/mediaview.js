@@ -28,7 +28,20 @@ define(["uimanager", "mustache", "api", "backbone"], function (UIManager, Mustac
             this.$el.html(UIManager.getTemplate({ template: "media", data: options }));
             UIManager.formatView(this);
 
-            this.loadFiles();
+            var createEle = $.proxy(this.createEle, this);
+            api.getPublicFiles({ IdFileType: FileTypeEnum.MEDIA, tag: api.getViewCache("tag") }, function (response) {
+                if (response.Status) {
+                    var result = response.Data.files;
+                    var imgArr = '';
+                    console.log(response.Data.tags);
+                    result.forEach(function (ele, ind) {
+                        console.log(ele);
+                        imgArr += createEle(ele);
+                    });
+
+                    $(".js-image-container").prepend(imgArr);
+                }
+            });
             //options = $.extend({}, options, { });
 
             var imageDropZone = $(".js-dotted"),
@@ -75,23 +88,7 @@ define(["uimanager", "mustache", "api", "backbone"], function (UIManager, Mustac
         renderMobile: function (options) {
             //TBD
         },
-        loadFiles: function () {
-            var createEle = $.proxy(this.createEle, this);
-            api.getPublicFiles({ IdFileType: FileTypeEnum.MEDIA, tag: api.getViewCache("tag") }, function (response) {
-                if (response.Status) {
-                    var result = response.Data.files;
-                    var imgArr = '';
-                    console.log(response.Data.tags);
-                    result.forEach(function (ele, ind) {
-                        console.log(ele);
-                        imgArr += createEle(ele);
-                    });
 
-                    $(".js-image-container").prepend(imgArr);
-                }
-            });
-
-        },
         addAgentImageAssociation: function (event) {
             var id = $(event.currentTarget).attr("data-id");
             var idAgent = $(event.currentTarget).attr("data-idagent");
@@ -100,13 +97,14 @@ define(["uimanager", "mustache", "api", "backbone"], function (UIManager, Mustac
                 var agents = $.extend(true, [], result);
                 agents.unshift({ "Key": "", "Value": "" });
                 var modal = UIManager.loadModal('modal-agents',
-                            { "title": "Add Agent", "agents": agents },
+                            { "title": "Add/Change Agent", "agents": agents },
                             { "idagent": idAgent }, function (formData, modalComplete) {
                                 var params = $.extend({}, { idfile: id }, formData);
                                 api.updateFile(params, function (data) {
                                     modalComplete(data);
                                     if (data.Status) {
-                                        loadFiles();
+                                        console.log(params["idagent"]);
+                                        $(event.currentTarget).attr("data-idagent", params["idagent"]);
                                     }
                                 });
                             });
