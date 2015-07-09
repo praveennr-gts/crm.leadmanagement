@@ -668,7 +668,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
                         modal.find("[name='RoutingMode']").on("change", function (e) {
 
 
-                            if ($(this).val() == 0) {
+                            if (($(this).val() == 0)||($(this).val() == 2)) {
                                 modal.find(".routing-mode").html("Add agents to routing agent list:");
                                 modal.find(".source-mode").html("Routing Agent List:");
                                 api.getAgents(function (agents) {
@@ -764,7 +764,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
                             var mode = $(".modal[data-title='Lead Routing']").find('[name="RoutingMode"]').val();
 
 
-                            if (mode == 0) {
+                            if ((mode == 0) ||  (mode == 2))  {
                                 $(this).removeClass("remove").addClass("add").find("i").removeClass("icon-remove-sign").addClass("icon-circle-arrow-right").end().parent(".tag").appendTo(".source").hide();
                             }
                             else {
@@ -788,7 +788,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
 
 
 
-                    if (data.routing.RoutingMode == 0) {
+                    if ((data.routing.RoutingMode == 0) || (data.routing.RoutingMode == 2)) {
                         modal.find(".routing-mode").html("Add agents to routing agent list:");
                         modal.find(".source-mode").html("Routing Agent List:");
                         api.getAgents(function (agents) {
