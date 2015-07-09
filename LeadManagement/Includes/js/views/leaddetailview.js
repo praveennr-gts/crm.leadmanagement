@@ -873,6 +873,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/filter-listings"
                 var description = event[0].Description;
                 var idlead = event[0].IdLead;
                 var isprivate = event[0].IsPrivate;
+                var allowUpdate = event[0].AllowUpdate;
                 var isallday = event[0].IsAllDay;
                 var date = event[0].StartDate.split(" ")[0];
                 var starttime = calendarManager.formatTime(event[0].StartDate);
@@ -885,15 +886,16 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/filter-listings"
                     "title": "Edit/Delete Event",
                     "eventTitle": title,
                     "description": description,
-                    "date": date, "idLead": idlead,
+                    "date": date,
+                    "idLead": idlead,
                     "isPrivate": isprivate,
                     "startTime": starttime,
                     "endTime": endtime,
                     "status": status,
                     "isallday": isallday,
+                    "allowUpdate": allowUpdate == "N" ? false : true,
                     "idevent": idevent,
-                    "leadName": api.getViewCache("leadContext").Name,
-                    "idLead": idlead
+                    "leadName": api.getViewCache("leadContext").Name
                 };
 
                 var modal = calendarManager.editEvent(event, modalOptions, loadLeadData);

@@ -424,6 +424,7 @@
                                     modalComplete(result);
                                     if(result.Status) {
                                         var aData = result.Data.lead;
+                                        aData["LeadType"] = paddingWithZeros(aData["LeadType"]);
                                         myTable.row(nRow).data(aData).draw();
                                         //loadRowData(nRow, aData);   
                                     }
@@ -469,6 +470,7 @@
                                 modalComplete(responsedata);
                                 if (responsedata.Status) {
                                     var aData = responsedata.Data.lead;
+                                    aData["LeadType"] = paddingWithZeros(aData["LeadType"]);
                                     myTable.row(nRow).data(aData).draw();
                                     //loadRowData(nRow, aData);
                                 }

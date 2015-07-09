@@ -1107,6 +1107,29 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
                                     modalComplete(result);
                                     if (result.Status) {
                                         var aData = result.Data.lead;
+                                        aData["LeadType"] = paddingWithZeros(aData["LeadType"]);
+                                        if (config.enableGTS) {
+                                            aData["AgentCount"] = 0;
+                                            try {
+
+                                                if (aData["ExtraInfo"]) {
+                                                    var extraInfo = JSON.parse(aData["ExtraInfo"]);
+                                                    var extraInfoOther = $.grep(extraInfo, function (o) {
+                                                        return o.control == "other";
+                                                    });
+                                                    var agentcount = extraInfoOther.filter(function (o) {
+                                                        return o.othername.toLowerCase() == "agents";
+                                                    });
+                                                    if (agentcount.length > 0) {
+                                                        aData["AgentCount"] = parseInt(agentcount[0].othervalue);
+                                                    }
+                                                }
+
+                                            } catch (ex) {
+
+                                            }
+                                        }
+
                                         myTable.row(nRow).data(aData).draw();
                                     }
 
@@ -1154,6 +1177,28 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
                                     modalComplete(result);
                                     if (result.Status) {
                                         var aData = result.Data.lead;
+                                        aData["LeadType"] = paddingWithZeros(aData["LeadType"]);
+                                        if (config.enableGTS) {
+                                            aData["AgentCount"] = 0;
+                                            try {
+
+                                                if (aData["ExtraInfo"]) {
+                                                    var extraInfo = JSON.parse(aData["ExtraInfo"]);
+                                                    var extraInfoOther = $.grep(extraInfo, function (o) {
+                                                        return o.control == "other";
+                                                    });
+                                                    var agentcount = extraInfoOther.filter(function (o) {
+                                                        return o.othername.toLowerCase() == "agents";
+                                                    });
+                                                    if (agentcount.length > 0) {
+                                                        aData["AgentCount"] = parseInt(agentcount[0].othervalue);
+                                                    }
+                                                }
+
+                                            } catch (ex) {
+
+                                            }
+                                        }
                                         myTable.row(nRow).data(aData).draw();
                                     }
 
@@ -1207,6 +1252,27 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
                     });
 
                     aData["LeadType"] = paddingWithZeros(aData["LeadType"]);
+                    if (config.enableGTS) {
+                        aData["AgentCount"] = 0;
+                        try {
+
+                            if (aData["ExtraInfo"]) {
+                                var extraInfo = JSON.parse(aData["ExtraInfo"]);
+                                var extraInfoOther = $.grep(extraInfo, function (o) {
+                                    return o.control == "other";
+                                });
+                                var agentcount = extraInfoOther.filter(function (o) {
+                                    return o.othername.toLowerCase() == "agents";
+                                });
+                                if (agentcount.length > 0) {
+                                    aData["AgentCount"] = parseInt(agentcount[0].othervalue);
+                                }
+                            }
+
+                        } catch (ex) {
+
+                        }
+                    }
                     $("#myLeads table").DataTable().row(nRow).data(aData).draw();
                 };
                 var adminMode = (api.getUserType() == "Broker");

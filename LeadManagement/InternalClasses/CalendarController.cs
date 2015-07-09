@@ -132,7 +132,7 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region DeleteEvent, Mark as Completed
-        public static bool UpdateEventStatus(int IdCalendarEvent, EventStatus EventStatus)
+        public static bool UpdateEventStatus(string AuthenticationToken, int IdCalendarEvent, EventStatus EventStatus)
         {
             //return true;
             //TODO: the procedure
@@ -140,6 +140,7 @@ namespace Gabriels.CRM.LeadManagement
             SqlParameter[] parameters = new SqlParameter[]
                                             {
                                                 new SqlParameter("@IdCalendarEvent", IdCalendarEvent),
+                                                new SqlParameter("@AuthenticationToken", AuthenticationToken),
                                                 new SqlParameter("@IdEventStatus", (int)EventStatus)
                                             };
             try

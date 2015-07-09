@@ -651,6 +651,7 @@
                         api.getViewCache("tags").push(e);
                 });
                 populateTags();
+                aData.IdContactGroup = paddingWithZeros(aData.IdContactGroup);
                 $("#myContacts table").DataTable().row(nRow).data(aData).draw();
             };
 

@@ -94,7 +94,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
                             var oButton = $(e.currentTarget);
                             var id = oButton.parent().data("id");
                             var params = $.extend({}, { idlead: api.getViewCache("idLead"), IdDripMarketingWorkflow: id });
-                            
+
                             api.addDripMarketingCampaign(params, function (result) {
                                 if (result.Status) {
                                     oButton.parent().html("<label><span class='label label-red'>Active</span></label>");
@@ -130,9 +130,9 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
             //and redirect to customer detail page
             var idLead = api.getViewCache("idLead");
             var status = getValueByKey(api.getLeadStatus(2), "Active Customer");
-            
+
             modal = UIManager.loadModal('modal-convert-customer', { "title": "Convert To Customer" }, {}, function (formData, modalComplete) {
-                api.updateLeadStatus(idLead, $.extend({},formData, {leadstatus:status}), function (result) {
+                api.updateLeadStatus(idLead, $.extend({}, formData, { leadstatus: status }), function (result) {
                     modalComplete(result);
                     if (result.Status) {
                         setTimeout(function () { UIManager.navigateTo("customerdetail", { id: idLead }); }, 500);
@@ -238,7 +238,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
                         });
                         result = $.extend(result, rpactivities);
                         api.setViewCache("leadContext", result);
-                        
+
 
                         if (result.LeadStatus) {
                             result.LeadStatus = getKeyByValue(api.getLeadStatus(), result.LeadStatus);
@@ -322,7 +322,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
                                 }
                             });
 
-                            
+
                             //ExtraInfo for phone, address and email is having different structure - so, not all have the same structure...
                             var extraInfo = [];
                             try {
@@ -420,9 +420,9 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
                                             }
                                     }
                                 });
-                                
-                                
-                                
+
+
+
                             } catch (e) {
                                 console.log(e);
                                 console.log(extraInfo);
@@ -535,8 +535,8 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
                                     loadLeadData();
                                 });
                             });
-                            modal.modal("show");
-                            modal.find(".notification").iCheck("check");
+                        modal.modal("show");
+                        modal.find(".notification").iCheck("check");
                     });
                     break;
                 case ActivityTypeEnum.ADDNOTE:
@@ -595,17 +595,18 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
         editEvent: function (e) {
             var idevent = $(e.currentTarget).closest(".datarow").data("id");
             var event = api.getViewCache("leadContext").CalendarEvents.filter(function (ele) { return ele.IdCalendarEvent == idevent; });
-            
+
             var title = event[0].Title;
             var status = event[0].IdEventStatus;
             var description = event[0].Description;
             var idlead = event[0].IdLead;
             var isprivate = event[0].IsPrivate;
             var isallday = event[0].IsAllDay;
+            var allowUpdate = event[0].AllowUpdate;
             var date = event[0].StartDate.split(" ")[0];
             var starttime = calendarManager.formatTime(event[0].StartDate);
             var endtime = calendarManager.formatTime(event[0].EndDate);
-            
+
 
             var loadLeadData = $.proxy(this.loadLeadData, this);
 
@@ -613,15 +614,16 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
                 "title": "Edit/Delete Event",
                 "eventTitle": title,
                 "description": description,
-                "date": date, "idLead": idlead,
+                "date": date,
+                "idLead": idlead,
                 "isPrivate": isprivate,
                 "startTime": starttime,
                 "endTime": endtime,
                 "status": status,
                 "isallday": isallday,
+                "allowUpdate": allowUpdate == "N" ? false : true,
                 "idevent": idevent,
-                "leadName": api.getViewCache("leadContext").Name,
-                "idLead": idlead
+                "leadName": api.getViewCache("leadContext").Name
             };
 
             var modal = calendarManager.editEvent(event, modalOptions, loadLeadData);

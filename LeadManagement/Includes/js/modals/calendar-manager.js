@@ -12,46 +12,59 @@
             "date": "",
             "idLead": "",
             "isPrivate": "N",
+            "allowUpdate": false,
             "startTime": "9:00 AM",
             "endTime": "9:30 AM"
         }, modalOptions);
+        var modalCallback;
+        if (!modalOptions.allowUpdate) {
 
-        var modalCallback = function (formData, modalComplete) {
-            if (!formData.isAllDay) formData.isAllDay = "N";
+            modalOptions.title = "View Event";
+            modalCallback = function (formData, modalComplete) {
+                return;
+            };
+        } else {
+            modalCallback = function (formData, modalComplete) {
+                if (!formData.isAllDay) formData.isAllDay = "N";
 
-            formData = $.extend({}, formData, { "title": formData.eventTitle,
-                "startDate": formData.date + " " + formData.startTime,
-                "endDate": formData.date + " " + formData.endTime,
-                "idevent": modalOptions.idevent,
-                "IdEventStatus": modalOptions.status
-            });
-            if (formData.submittype == "delete") {
-                api.deleteCalendarEvent({ "idevent": modalOptions.idevent }, function (result) {
-                    //TODO: should we change the title to Edit/Delete - this way the prompt will say success Edit/Delete...?
-                    modalComplete(result);
-                    if (result.Status)
-                        if (callback) callback(formData, event);
+                formData = $.extend({}, formData, { "title": formData.eventTitle,
+                    "startDate": formData.date + " " + formData.startTime,
+                    "endDate": formData.date + " " + formData.endTime,
+                    "idevent": modalOptions.idevent,
+                    "IdEventStatus": modalOptions.status
                 });
+                if (formData.submittype == "delete") {
+                    api.deleteCalendarEvent({ "idevent": modalOptions.idevent }, function (result) {
+                        //TODO: should we change the title to Edit/Delete - this way the prompt will say success Edit/Delete...?
+                        modalComplete(result);
+                        if (result.Status)
+                            if (callback) callback(formData, event);
+                    });
 
-            } else if (formData.submittype == "completed") {
-                api.markCalendarEventAsCompleted({ "idevent": modalOptions.idevent }, function (result) {
-                    modalComplete(result);
-                    if (result.Status)
-                        if (callback) callback(formData, event);
-                });
+                } else if (formData.submittype == "completed") {
+                    api.markCalendarEventAsCompleted({ "idevent": modalOptions.idevent }, function (result) {
+                        modalComplete(result);
+                        if (result.Status)
+                            if (callback) callback(formData, event);
+                    });
 
-            } else {
-                api.editCalendarEvent(formData, function (result) {
-                    modalComplete(result);
-                    if (result.Status)
-                        if (callback) callback(formData, event);
-                });
-            }
-        };
+                } else {
+                    api.editCalendarEvent(formData, function (result) {
+                        modalComplete(result);
+                        if (result.Status)
+                            if (callback) callback(formData, event);
+                    });
+                }
+            };
+        }
+
+
 
         var modalInit = function (modal) {
+
             if (modalOptions.status == 10) modal.find(".modal-footer .btn").show();
             if (modalOptions.status == 100) modal.find(".modal-footer .btn").hide().end().find(".btn[data-submittype='delete'], .btn[data-dismiss='modal']").show();
+            if (!modalOptions.allowUpdate) modal.find(".modal-footer .btn").hide().end().find(".btn-close").html("Close").show();
             if (modalOptions.isallday == "Y") {
                 modal.find(".icheck").iCheck("check");
                 $("#frm_activity").find(".ev-time").hide();
@@ -81,7 +94,7 @@
         var modalCallback = function (formData, modalComplete) {
             if (!formData.isAllDay) formData.isAllDay = "N";
             formData = $.extend({}, formData, { "title": formData.eventTitle, "startDate": formData.date + " " + formData.startTime, "endDate": formData.date + " " + formData.endTime });
-            
+
             api.addCalendarEvent(formData, function (result) {
                 modalComplete(result);
                 if (result.Status) {
@@ -104,6 +117,7 @@
         };
 
         var modalInit = function (modal) {
+
             modal.find(".modal-footer .btn").show().end().find(".btn[data-submittype='delete'], .btn[data-submittype='completed']").hide();
             modal.find(".icheck").iCheck("uncheck");
             modal.find(".ev-time").show();
@@ -112,7 +126,7 @@
         modalLoad(modalCallback, modalOptions, modalInit);
     };
 
-    calendarManager.validateTime = function (value, autoSetEndTime) {        
+    calendarManager.validateTime = function (value, autoSetEndTime) {
         var index = timeArr.indexOf(value);
         $("#End option").removeAttr("disabled");
         for (var i = 0; i < index + 1; i++) {
@@ -121,7 +135,7 @@
 
         if (autoSetEndTime != false)
             $("#End").val(timeArr[index + 1]);
-        
+
         $.uniform.update(".uniform");
     };
 
@@ -143,6 +157,7 @@
             "date": "",
             "idLead": "",
             "isPrivate": "N",
+            "allowUpdate": false,
             "startTime": "9:00 AM",
             "endTime": "9:30 AM"
         }, modalOptions);
@@ -178,7 +193,9 @@
                 });
             }
 
+            modal.find(".modal-footer .btn-close").html("Cancel");
             modal.find(".modal-footer .btn").show().end().find("[data-submittype='delete']").hide();
+
             calendarManager.validateTime(modalOptions.startTime, false);
             modalInit(modal);
 

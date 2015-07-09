@@ -29,6 +29,7 @@
                             idlead: l.IdLead,
                             leadname: l.LeadName,
                             isprivate: l.IsPrivate,
+                            allowUpdate: l.AllowUpdate,
                             idevent: l.IdCalendarEvent,
                             eventstatus: l.IdEventStatus
                         });
@@ -50,6 +51,7 @@
                                 event.editable = false;
                                 element.addClass("completed");
                             }
+
                             if ($(".iButton-icons").is(":checked")) element.css("visibility", "visible");
                         },
                         eventClick: function (event) {
@@ -66,7 +68,7 @@
 
                     });
                 }
-                
+
             });
 
             $(".iButton-icons").iButton({
@@ -111,6 +113,7 @@
             var starttime = calendarManager.formatTime(startdate);
             var endtime;
             var setAllDay = { "N": false, "Y": true };
+            var allowUpdate = event.allowUpdate;
 
             if (!enddate) endtime = date + " 11:30:00 PM";
             else endtime = calendarManager.formatTime(enddate);
@@ -126,10 +129,16 @@
                 "endTime": endtime,
                 "idevent": idevent,
                 "status": status,
+                "allowUpdate": allowUpdate == "N" ? false : true,
                 "isallday": (isallday) ? "Y" : "N"
             };
-
-            var callback = function (formData, event) {
+            var callback;
+            if (allowUpdate == "N") {
+                callback = function(formdata, event) {
+                    return;
+                };
+            }else {
+                callback = function (formData, event) {
                 switch (formData.submittype) {
                     case "delete":
                         $("#myCalendar").fullCalendar('removeEvents', event._id);
@@ -149,9 +158,11 @@
                         event.idevent = formData.idevent;
                         $('#myCalendar').fullCalendar('updateEvent', event);
                         break;
-                }
-            };
+                    }
+                };
 
+            }
+            
             calendarManager.editEvent(event, modalOptions, callback);
 
         },
@@ -170,6 +181,7 @@
 
             if (isallday) isAllDay = "Y";
             else isAllDay = "N";
+
             formData = { "title": title, "description": description, "startDate": startdate, "endDate": (isAllDay == "Y") ? enddate.split(" ")[0] + " 11:30:00 PM" : enddate, "idLead": idlead, "isPrivate": isprivate, "isAllDay": isAllDay, "idevent": idevent, "IdEventStatus": status };
 
             api.editCalendarEvent(formData, function (result) {
