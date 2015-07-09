@@ -2,7 +2,7 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
     var generateBrochure = {};
 
     generateBrochure.documentTypes = [{ Title: "Property Flyer", Subtitle: "Flat Print Document" },
-                                      { Title: "Property Brochure", Subtitle: "Folding Print" },
+                                      //{ Title: "Property Brochure", Subtitle: "Folding Print" },
                                       { Title: "HTML Newsletter", Subtitle: "Dynamic HTML Content"}];
 
     generateBrochure.menu = [{ option: "Header", class: "option-header" },
@@ -314,12 +314,7 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
     };
 
     generateBrochure.initializeStepTwo = function () {
-        //TODO performance 48.00 ms to execute
         var me = this,
-            changeLayer = $(".js-change-layer"),
-            zoom = $(".js-zoom"),
-            prev = $(".js-arrow-previous"),
-            next = $(".js-arrow-next"),
             suboption = $(".js-document-suboption");
 
         //remove additional html created for step 3
@@ -412,50 +407,6 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
                 };
 
                 me.modifySource($(this), $(".js-agent-content"), "active");
-        });
-
-        //brochure change layer interior/exterior 
-        changeLayer.on('click', function () {
-            changeLayer.removeAttr('active');
-            $(this).attr('active', true);
-            me.modifyTarget($(".js-preview__sides"), "active", changeLayer.index($(this)));
-        });
-
-        //zoom brochure
-        $(".js-zoom").on('click', function () {
-            if ($(this).attr('zoom') == undefined) {
-                zoom.attr('zoom', 'center');
-                next.show();
-                prev.show();
-            } else {
-                zoom.removeAttr('zoom');
-                next.hide();
-                prev.hide();
-            }
-        });
-
-        //zoom previous
-        prev.on('click', function () {
-            if (zoom.attr('zoom') == 'center') {
-                zoom.attr('zoom', 'left');
-                prev.hide();
-            };
-            if (zoom.attr('zoom') == 'right') {
-                zoom.attr('zoom', 'center');
-                next.show();
-            };
-        });
-
-        //zoom next
-        next.on('click', function () {
-            if (zoom.attr('zoom') == 'center') {
-                zoom.attr('zoom', 'right');
-                next.hide();
-            };
-            if (zoom.attr('zoom') == 'left') {
-                zoom.attr('zoom', 'center');
-                prev.show();
-            };
         });
 
         me.imageID();
@@ -590,7 +541,7 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
         };
     };
 
-    generateBrochure.companyLogo = function (agentData, el, color) {
+    generateBrochure.companyLogo = function (agentData, el, color, maxWidth) {
         //logo handling
         var me = this;
         var el = $(".js-main-table:visible").find($(el)).empty();
@@ -608,12 +559,24 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
 
         //case: flyer
             if (me.StepOne.currentDocument == 0) {
-                link.empty().append('<img src="' + svgPath + '" height="100px"/>');
+                var h = "100px"
+                link.empty().append('<img src="' + svgPath + '" height="'+ h +'"/>');
                 el.find('img').on("error", function(){
                     //load the png file if the svg file is not available
                     el.find('img').attr("src", url);
                 });
-        //case: newsletters, other
+                //we are trying to keep the logo at max-height at 100px and max-width at maxWidth parameter value
+                if (maxWidth != undefined){
+                    el.find('img').load(function () {
+                        if ($(this).width() > parseInt(maxWidth)){
+                            $(this).attr({
+                                height: "auto",
+                                width: maxWidth
+                            })
+                        }
+                    });
+                }
+        //case: newsletters
             } else {
                 //loading the original image
                 link.empty().append('<img src="' + url + '" style="max-height:100px; max-width:' + el.width() + 'px"/>');
@@ -920,19 +883,6 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
                     smallImage.find("img").css("max-width", imageSize);
                     break;
             }
-        } else {
-            //newsletter 
-            /*var bigImage = $(".js-big-image:visible");
-            switch (layout) {
-            case "0":
-            bigImage.attr("height", 400);
-            bigImage.find('img').attr("max-height", 400);
-            break;
-            case "1":
-            bigImage.attr("height", 300);
-            bigImage.find('img').attr("height", 300);
-            break;
-            }*/
         }
     };
 
@@ -1048,9 +998,9 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
                 target.append(source);
                 target.attr("document-type", "flyer");
                 break;
-            case "1":
+            /*case "1":
                 target.attr("document-type", "brochure");
-                break;
+                break;*/
             case "2":
                 target.append(source);
                 target.attr("document-type", "newsletter");
@@ -1173,6 +1123,7 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
             height += height;
         };
         url = 'http://gimagesr.gabriels.net/RENO/ImageReader.aspx?IDListing=CRM&W=' + width + '&H=' + height + '&ImageUrl=' + src + '&BestFit=true';
+
         return url;
     };
 

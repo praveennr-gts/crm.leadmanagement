@@ -57,10 +57,34 @@
 				  				</figure> Real Estate Flyer 
 				  				<div class="dimensions">8.5" × 5.5" (2 pages)</div>
 				  			</a>
+				  			<a class="flyer-type common-type js-select-type" id="002" type="0">
+				  				<figure>
+				  					<span class="inside-object text" style="height: 7%; margin-top: 10%;"></span>
+				  					<div style="height: 24%; margin-left: 11.5%; margin-right: 11.5%; margin-bottom: 2%;">
+					  					<span class="inside-object text" style="width: 57%; float:left; margin-top: 0; margin-right: 2%; height: 100%;"></span>
+					  					<span class="inside-object text" style="margin-top: 0; width: 40%; height: 47%; float:right; margin-left: 1%;"></span>
+					  					<span class="inside-object text" style="margin-top: 0; width: 40%; height: 47%; float:right; margin-left: 1%; margin-top: 2%;"></span>
+				  					</div>
+				  					<div style="height: 12%; margin-left: 11.5%; margin-right: 11.5%; margin-bottom: 2%;">
+					  					<span class="inside-object text" style="width: 57%; float:left; margin-top: 0; margin-right: 2%; height: 100%;"></span>
+					  					<span class="inside-object text" style="margin-top: 0; width: 40%; height: 100%; float:right; margin-left: 1%; "></span>
+				  					</div>
+				  					<div style="height: 13%; margin-left: 11.5%; margin-right: 11.5%; margin-bottom: 2%;">
+					  					<span class="inside-object text" style="width: 57%; float:left; margin-top: 0; margin-right: 2%; height: 100%;"></span>
+					  					<span class="inside-object text" style="margin-top: 0; width: 40%; height: 100%; float:right; margin-left: 1%;"></span>
+				  					</div>
+				  					<div style="height: 12%; margin-left: 11.5%; margin-right: 11.5%; margin-bottom: 2%;">
+					  					<span class="inside-object text" style="width: 57%; float:left; margin-top: 0; margin-right: 2%; height: 100%;"></span>
+					  					<span class="inside-object text" style="margin-top: 0; width: 40%; height: 100%; float:right; margin-left: 1%;"></span>
+				  					</div>
+				  					<span class="inside-object text" style="margin-top: 0; height: 9%;"></span>
+				  				</figure> Real Estate Flyer 
+				  				<div class="dimensions">8.5" × 11"</div>
+				  			</a>
 				  		</div>
 
 				  		<!-- Property Brochure Section-->
-				  		<div class="document-view js-document-view">
+				  		<!--<div class="document-view js-document-view">
 				  			<a class="brochure-type common-type js-select-type" id="100" type="1">
 				  				<figure>
 				  					<div class="inside-brochure"></div>
@@ -69,7 +93,7 @@
 				  				</figure> Real Estate Brochure 
 				  				<div class="dimensions">29.7cm x 21cm</div>
 				  			</a>
-				  		</div>
+				  		</div>-->
 
 				  		<!-- HTML Newsletter Section-->
 				  		<div class="document-view js-document-view">
@@ -170,70 +194,7 @@
 	            		</div>
 
 	            		<!-- brochure preview area -->
-	            		<div class="preview-area brochure-preview js-preview-area" imageLayout="0" textLayout="0" agentLayout="0">
-	            			<div class="brochure-preview__title clearfix">
-		            			<a class="js-change-layer" active="true">Exterior</a>
-		            			<a class="js-change-layer">Interior</a>
-	            			</div>
-
-	            			<a class="arrow previous js-arrow-previous"></a>
-	            			<a class="arrow next js-arrow-next"></a>
-
-	            			<!-- exterior -->
-	            			<div class="brochure-preview__exterior brochure-preview__sides js-preview__sides" active="true">
-		            			<div class="brochure-preview__scale js-zoom">
-		            				<div id="exterior-panel__first" class="brochure-preview__panel">
-		            					<div class="contact">
-			            					<p class="text-placeholder subheader">Contact</p>
-			            					<p class="text-placeholder content"><b>Phone:</b>212-741-0700 x186</p>
-			            					<p class="text-placeholder content"><b>Address:</b>Porto Cervo Marina Costa Smeralda Porto Cervo, Olbia Tempio 07021 Italy </p>
-		            					</div>
-		            				</div>
-		            				<div id="exterior-panel__second" class="brochure-preview__panel">
-		            					<p class="text-placeholder content">The villa Il Forte is located in Porto Cervo, on the north shore of the Italian island of Sardinia. Porto Cervo represents the heart of the Costa Smeralda, one of the most exclusive place of the Mediterranean Sea. Porto Cervo has its own helipad and is 40 minutes by car from Olbia International Airport, which is 30 minutes by plane from Rome, or 2 hours and a half from London and Paris, and 4 hours from Moscow. </p>
-		            					<div class="image-placeholder js-drop-zone"></div>
-		            					<p class="text-placeholder content">The Property is located on the north part of the bay of Porto Cervo, facing the whole bay. The villa is built on a 23 000 sqm land, on which the housing part represents 1 100 sqm including the main house of 820 sqm, the guardian house, garages and the pool house. The main house consists of three floors. </p>
-		            				</div>
-		            				<div id="exterior-panel__third" class="brochure-preview__panel">
-		            					<div class="image-placeholder js-drop-zone"></div>
-		            					<p class="text-placeholder header">A bit of country</p>
-		            					<p class="text-placeholder subheader">A modest home in the country</p>
-		            					<p class="text-placeholder content">The villa Il Forte was built in 1965 at the beginning of the development of the Costa Smeralda by the Prince Karim Aga Khan. Jacques Couelle was one of the first architects to work thoroughly on incorporating houses in the landscape and to introduce round shapes in houses design.</p>
-		            				</div>
-		            			</div>
-	            			</div>
-
-	            			<!-- interior -->
-	            			<div class="brochure-preview__interior brochure-preview__sides js-preview__sides">
-		            			<div class="brochure-preview__scale js-zoom">
-		            				<div id="interior-panel__first" class="brochure-preview__panel">
-		            					<div class="image-placeholder js-drop-zone"></div>
-		            					<p class="text-placeholder content">The fully equipped kitchen was done by BOFFI, the best Italian kitchen designer. It includes air conditioning and semi professional equipment. The property includes a heated swimming pool with a view on the bay of Porto Cervo and a tennis court. </p>
-		            					<p class="text-placeholder content">According to a recent law enforced in Italy, an extension of 100 sqm can be built on the property. Summary: • 820 sqm main house; • 7 guests bedrooms with independent bathroom; • 1 master suite bedroom; • Air conditioning in all bedrooms and kitchen; • Fully equipped gourmet kitchen; • Swimming pool; • Tennis court; • Private beach and deck; • Guardian's house and garages; • 5 service bedrooms.</p>
-		            				</div>
-		            				<div id="interior-panel__second" class="brochure-preview__panel">
-		            					<p class="text-placeholder content">The villa is built on a 23 000 sqm land, on which the housing part represents 1 100 sqm including the main house of 820 sqm, the guardian house, garages and the pool house. The main house consists of three floors. The main ground floor includes the living area and two bedrooms on the patio. The first floor includes Three bedrooms on the patio and a master suite bedroom with a direct view on the bay. The main ground floor includes the living area and two bedrooms on the patio. The first floor includes Three bedrooms on the patio and a master suite bedroom with a direct view on the bay. </p>
-		            					<p class="text-placeholder content">The main ground floor includes the living area and two bedrooms on the patio. The first floor includes Three bedrooms on the patio and a master suite bedroom with a direct view on the bay. The main ground floor includes the living area and two bedrooms on the patio. The first floor includes Three bedrooms on the patio and a master suite bedroom with a direct view on the bay. The lower floor (side of hill beneath the terrace) consists of two guest bedrooms, two service bedrooms, cellar, laundry and living area for the staff.</p>
-		            				</div>
-		            				<div id="interior-panel__third" class="brochure-preview__panel">
-
-			            				<div class="agent">
-											<div class="agent__details clearfix">
-												<div class="details">
-													<p class="name">Steven A. Culbreath</p>
-													<p class="office-name">Real Estate Professional in St. Petersburg, Florida United States</p>
-													<p class="address">102 2nd Avenue NE St. Petersburg, Florida 33701</p>
-												</div>
-												<div class="photo">
-													<img src="http://imagescdn.gabriels.net/nova/imagereader.aspx?ImageURL=http%3A%2F%2Fm.sothebysrealty.com%2F4i0%2Fm9yz6m0pgjgfmwjvv2rv8bekh4i&IDClient=180&IDListing=180-a-3357-4034076&W=80&H=102&Option=B&JpgCompressionQuality=90"/>
-												</div>
-											</div>
-										    <div class="agent__description">Steve Culbreath spent 20 of his formative years in Germany. The son of a U.S. military serviceman and government contractor, he attended and completed school in the German school system, until his graduation with an "Abitur" in 1994. He immediately relocated to St. Petersburg thereafter and attended St. Petersburg College, followed by the University of South Florida (St. Petersburg), and finally, Stetson University College of Law, earning his Juris Doctorate law degree. </div>
-										</div>
-		            				</div>
-		            			</div>
-	            			</div>
-	            		</div>
+	            		<div class="preview-area brochure-preview js-preview-area" imageLayout="0" textLayout="0" agentLayout="0"></div>
 
 	            		<!-- newsletter preview area -->
 	            		<div class="preview-area newsletter-preview js-preview-area js-html-template">

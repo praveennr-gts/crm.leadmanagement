@@ -80,7 +80,7 @@ var template = {
       var el = undefined;
 
       //add logo    
-      me.companyLogo(me.agentData, ".js-header-logo", "white");
+      me.companyLogo(me.agentData, ".js-header-logo", "white", "400px");
 
       //add title
       el = main.find(".js-property-address");
@@ -125,6 +125,19 @@ var template = {
       if (me.agentData.BrokerName != '' && me.agentData.BrokerName != null) el.text(me.agentData.BrokerName);
       el = main.find(".js-broker-website");
       (me.agentData.WebsiteURL != '' && me.agentData.WebsiteURL != null) ? el.find('a').attr("href", 'http://' + me.agentData.WebsiteURL).text(me.agentData.WebsiteURL) : el.empty();
+      if (agentData.IdWebsite == 479) {
+        html = '<td class="js-footer js-font-bottom" valign="top" style="padding: 20px 50px 25px; font-size:15px; text-align:center">' +
+                '<div style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 16px; font-weight:bold; padding-bottom:10px;">KAHALA OFFICE: 4211 Waialae Avenue, Suite 100 | Honolulu, HI 96816 | t 808.735.2411 | f 808.739.4411</div>' +
+                '<div style="padding-bottom:10px">' +
+                  '<span style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-weight:bold; font-size: 16px; color: #FFFFFF;">WEBSITE/EMAIL: <a style="color: #FFFFFF; text-decoration:none;" href="mailto:info@listsothebysrealty.com">info@listsothebysrealty.com</a> | <a href="www.listsothebysrealty.com" style="color: #FFFFFF; text-decoration:none;">www.listsothebysrealty.com</a> | Each Office is Independently Owned and Operated.</span>' + 
+                '</div>' +
+                '<div class="js-font-small" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 13px; font-style: italic; color: #FFFFFF;">The above information was gathered from sources deemed reliable but is not guaranteed by LIST Sotheby&#39;s International Realty or its agents. All square footage is approximate and may not match tax office records</div>' + 
+              '</td>';
+        el = main.find(".js-footer");
+        main.find(".js-content-footer").attr("height", "141px");
+        main.find(".js-content-body").attr("height", "1173px");
+        el.replaceWith(html);
+      };
    },
    generateTemplateContent : function(me){
       //for "Save as template" case
@@ -146,32 +159,32 @@ var template = {
 
       //change font size
       source.find(".js-property-address, .js-property-price").css("font-size", "18px");
-      source.find(".js-property-description, .js-property-details td, .js-font > div, .js-broker-website").css("font-size", "14px");
-      source.find(".js-font-bottom > *").css("font-size", "12px");
-      source.find(".js-font-small").css("font-size", "9px");
+      source.find(".js-property-description, .js-property-details td, .js-font > div").css("font-size", "14px");
+      source.find(".js-font-bottom span, .js-font-bottom div").css("font-size", "11px");
+      source.find(".js-font-small").css("font-size", "8px");
 
       me.resizeAgentImage();
       me.templateContent = source.html();
    },
    handleLogo : function(el){
-        var logoMaxWidth = 280;
         //change svg to png, compatibility reasons
         if (el.attr("src")) {
             el.attr("src", el.attr("src").substr(0, el.attr("src").lastIndexOf(".")) + ".png");
         }
-        //process logo
-        if (el.width() > logoMaxWidth) {
-            var newHeight = (el.height() / el.width()) * logoMaxWidth;
-            el.attr("height", Math.floor(newHeight));
-        };
+        //change logo width and height
+        el.attr({
+          "height": "auto",
+          "width": "280px"
+        });
+        el.parent().parent().attr("height","auto");
    },
    "html":'<table class="main-table js-main-table" style="background-color:#FFF" width="100%" border="0" cellspacing="0" cellpadding="0" bgcolor="#FFFFFF">' + 
     '<tr>'+
         '<td>'+
             '<table bgcolor="#FFF" class="js-main-container" width="1124" align="center" border="0" cellpadding="0" cellspacing="0">'+
 
-                '<tr class="js-content-section js-theme-modifier" height="130" modifier-type="background" bgcolor="#002B5E">'+
-                    '<td valign="middle" style="padding: 25px 25px 5px;">'+
+                '<tr class="js-content-section js-theme-modifier" height="135" modifier-type="background" bgcolor="#002B5E">'+
+                    '<td valign="middle" style="padding: 30px 55px 5px;">'+
                         '<table width="100%" border="0" cellpadding="0" cellspacing="0">'+
                             '<tr style="font-size:14px;">'+
                                 '<td class="js-header-logo" valign="middle" width="50%" height="100" align="left" style="color:#FFFFFF;"></td>'+
@@ -180,7 +193,7 @@ var template = {
                     '</td>'+
                 '</tr>'+
 
-                '<tr class="js-content-section" height="1210">' +
+                '<tr class="js-content-section js-content-body" height="1205">' +
                   '<td style="padding: 2% 4%; vertical-align: top;">' +
                     '<table width="100%" border="0" cellpadding="0" cellspacing="0">' +
                       '<tr>' + 
@@ -291,13 +304,13 @@ var template = {
                   '</td>' +
                 '</tr>' +
 
-                '<tr class="js-content-section js-theme-modifier" height="109" bgcolor="#002B5E" modifier-type="background" style="color:#FFFFFF;">'+
+                '<tr class="js-content-section js-content-footer js-theme-modifier" height="109" bgcolor="#002B5E" modifier-type="background" style="color:#FFFFFF;">'+
                     '<td class="js-footer js-font-bottom" valign="top" style="padding: 20px 20px 25px; font-size:15px; text-align:center">' +
                       '<div style="padding-bottom:5px">' +
                       '<span style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-weight:bold; font-size: 16px;">WEBSITE: </span>' +
-                      '<span class="js-broker-website" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-weight:bold; font-size: 16px;"><a target="_blank" style="color:#FFF; text-decoration:none;" href=""></a></span>' +
+                      '<span class="js-broker-website" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-weight:bold; font-size: 16px; color: #FFFFFF;"><a target="_blank" style="color:#FFF; text-decoration:none;" href=""></a></span>' +
                       /*'<span style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-weight:bold; font-size: 16px;"> | Each Office is Independently Owned and Operated.</span>*/'</div>' +
-                      '<div class="js-font-small" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 14px; font-style: italic;">The above information was gathered from sources deemed reliable but is not guaranteed by ' +
+                      '<div class="js-font-small" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 13px; font-style: italic;">The above information was gathered from sources deemed reliable but is not guaranteed by ' +
                         '<span class="js-broker-name"></span>' + 
                       ' or its agents. All square footage is approximate and may not match tax office records. </div>' + 
                     '</td>' +
