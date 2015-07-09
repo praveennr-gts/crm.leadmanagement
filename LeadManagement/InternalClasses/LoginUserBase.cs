@@ -789,7 +789,7 @@ namespace Gabriels.CRM.LeadManagement
         {
             return DealController.GetDeal(IdDeal, this.Website, Token);
         }
-        public List<LatestLeadMessage> GetLatestLeadMessage(int RecordCount)
+        public ProcessActionResult GetLatestLeadMessage(int RecordCount)
         {
             return LeadController.GetLatestLeadMessage(IdAccountGroup, Website, IdAccount, RecordCount, (UserType == UserType.Agent) ? IdUser : null);
 
@@ -1798,7 +1798,7 @@ namespace Gabriels.CRM.LeadManagement
                         #region Case Delete Calendar Event
 
                     case PageAction.DeleteEvent:
-                        status = CalendarController.UpdateEventStatus(Parameters.GetInt("idevent"), EventStatus.Deleted);
+                        status = CalendarController.UpdateEventStatus(this.Token, Parameters.GetInt("idevent"), EventStatus.Deleted);
                         return new ProcessActionResult
                                    {
                                        Status = status,
@@ -1811,7 +1811,7 @@ namespace Gabriels.CRM.LeadManagement
                         #region Case MarkAsCompleted Calendar Event
 
                     case PageAction.MarkAsCompleted:
-                        status = CalendarController.UpdateEventStatus(Parameters.GetInt("idevent"),
+                        status = CalendarController.UpdateEventStatus(this.Token, Parameters.GetInt("idevent"),
                                                                       EventStatus.Completed);
                         return new ProcessActionResult
                                    {

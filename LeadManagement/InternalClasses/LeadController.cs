@@ -48,35 +48,64 @@ namespace Gabriels.CRM.LeadManagement
        }
        #endregion
        #region LatestLeadMessages
-       public static List<LatestLeadMessage> GetLatestLeadMessage(int IdAccountGroup, Website Website, int IdAccount = -1, int RecordCount = 10, string IdAgent = null)
+       public static ProcessActionResult GetLatestLeadMessage(int IdAccountGroup, Website Website, int IdAccount = -1, int RecordCount = 10, string IdAgent = null)
        {
+           ProcessActionResult result = new ProcessActionResult();
            List<LatestLeadMessage> leads = new List<LatestLeadMessage>();
            SqlParameter[] parameters = new SqlParameter[]
                                            {
                                               new SqlParameter("@IdAgent", IdAgent),
                                               new SqlParameter("@IdAccountGroup", IdAccountGroup),
                                               new SqlParameter("@IdAccount", IdAccount),
-                                              new SqlParameter("@RecordCount", RecordCount)
+                                              new SqlParameter("@RecordCount", RecordCount + 1)
                                            };
            
            
            try
            {
-               DataSet latestLeadMessages = DbHelperSQL.RunProcedure("usp_CRM_GetLatestLeadMessage", parameters, "LatestLeadMessages");
-               if (latestLeadMessages != null)
+               DataSet latestLeadMessages = DbHelperSQL.RunProcedure("usp_CRM_GetLatestLeadMessage", parameters,
+                                                                     "LatestLeadMessages");
+               if (latestLeadMessages != null && latestLeadMessages.Tables.Count > 0)
                {
-                   leads.AddRange((from DataRow record in latestLeadMessages.Tables[0].Rows select new LatestLeadMessage(record, Website)).Reverse().Take(10).Reverse());
+                   int pageNumber = RecordCount/10;
+                   bool eof = false;
+                   leads.AddRange(
+                       (from DataRow record in latestLeadMessages.Tables[0].Rows
+                        select new LatestLeadMessage(record, Website)).Skip((pageNumber - 1)*10));
 
+                   if (leads.Count > 10)
+                   {
+                       leads = leads.Take(10).ToList();
+                       eof = false;
+                   }
+                   else 
+                   {
+                       leads = leads.Take(leads.Count).ToList();
+                       eof = true;
+                   }
+                   
+
+                   result.Status = true;
+                   result.Data = new {leadMessage = leads.ToArray(), eof = eof};
+                   result.Message = "";
+
+               } else {
+
+                    result.Status = false;
+                    result.Data = null;
+                    result.Message = "";
                }
 
            }
            catch (Exception ex)
            {
                ExceptionLogger.LogException(new CRMException(String.Format("LeadController GetAgentLatestLeadMessage  Error {0} {1}", IdAgent, IdAccountGroup), ex));
-
+               result.Status = false;
+               result.Data = null;
+               result.Message = "Error";
            }
 
-           return leads;
+           return result;
 
        }
        #endregion

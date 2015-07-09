@@ -365,10 +365,12 @@ define(["uimanager", "api", "config", "addonmanager", "backbone"], function (UIM
             //this function is called on click of btnMore as well as first time from the render
             if ($("#latestMessages").length > 0) {
                 var count = $("#latestMessages > div").length + 9;
+                
 
                 api.getLeadMessage(count, function (response) {
                     if (response.Status) {
                         var result = response.Data.leadMessage;
+                        var eof = response.Data.eof;
                         var context = {
                             message: result,
                             wrapped: function () {
@@ -387,8 +389,7 @@ define(["uimanager", "api", "config", "addonmanager", "backbone"], function (UIM
                         var btn_more = $("#latestMessages > div:last");
                         btn_more.before(UIManager.getTemplate({ path: "misc/", template: "message", data: context }));
 
-                        if (result.length < 10) btn_more.hide();
-
+                        if (eof) btn_more.hide();
                         $("#mesNum").html($("#latestMessages > div").length - 1);
                     }
 

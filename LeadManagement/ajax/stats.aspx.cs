@@ -19,9 +19,10 @@ namespace LeadManagement.Includes.ajax
                 case PageAction.GetLeadMessage:
                     {
                         int recordCount = (ActionParameters.GetInt("count") == 0) ? 10 : ActionParameters.GetInt("count");
-                        List<LatestLeadMessage> latestLeadMessage = curLoginUser.GetLatestLeadMessage(recordCount);
-                        actionResult = new ProcessActionResult
-                                           {Status = true, Data = new {leadMessage = latestLeadMessage.ToArray()}};
+                        actionResult = curLoginUser.GetLatestLeadMessage(recordCount);
+                        //List<LatestLeadMessage> latestLeadMessage = curLoginUser.GetLatestLeadMessage(recordCount);
+                        //actionResult = new ProcessActionResult
+                        //                   {Status = true, Data = new {leadMessage = latestLeadMessage.ToArray()}};
                         returnValue = LeadManagementHelper.Serialize(actionResult);
                         break;
                     }
