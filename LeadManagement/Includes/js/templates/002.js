@@ -1,0 +1,309 @@
+var template = {
+   "documenttype":"flyer",          //specify document type (value: flyer or newsletter)
+   "templayouts": { 
+      "agent": 0,                   // this property is used to store selected agent layout (value: 0 or 1; mostly used for flyer document type)
+      "text": 0                     // this property is used to store selected text layout (value: 0 or 1; mostly used for flyer document type)
+   },
+   "multipleagents": false,         // for layouts with multiple agents (value: true or false)
+   "pdfsettings": {
+      "page-height" : "11.13in",
+      "page-width" : "8.63in",
+      "page-count" : 1
+   },
+   "wordsnumber": 200, 
+   "layouts":[
+      {
+         "name":"header",
+         "layouts":[
+            {
+               "id":0,
+               "name":"logo left"
+            },
+            {
+               "id":1,
+               "name":"logo right"
+            }
+         ]
+      },{
+         "name":"image",
+         "layouts":''
+      },{
+         "name":"text",
+         "layouts":''
+      },{
+         "name":"agent",
+         "layouts":''
+      },{
+         "name":"footer",
+         "layouts":[
+            {
+               "id":0,
+               "name":"centered"
+            },
+            {
+               "id":1,
+               "name":"left aligned"
+            }
+         ]
+      },{
+         "name":"theme",
+         "layouts":[
+            {
+               "id":0,
+               "name":"marine blue"
+            },
+            {
+               "id":1,
+               "name":"burgundy"
+            }
+         ]
+      }
+   ],
+   changeHeaderLayout : function (layout, documentType) {
+        var logo = $(".js-header-logo:visible");
+
+        switch (layout) {
+            case "0":
+              logo.attr("align", "left");
+              break;
+            case "1":
+              logo.attr("align", "right");
+              break;
+        }
+   },
+   addData : function (generateBrochure, data) {
+      var me = generateBrochure;
+
+      var listingData = me.listingData;
+      var agentData = (data != undefined) ? data : me.agentData;
+      var main = $(".js-main-table:visible");
+      var el = undefined;
+
+      //add logo    
+      me.companyLogo(me.agentData, ".js-header-logo", "white");
+
+      //add title
+      el = main.find(".js-property-address");
+      if (listingData.Address != '' && listingData.Address != null) el.text(listingData.Address + ' | ');
+      el = main.find(".js-property-price");
+      if (listingData.Price != '' && listingData.Price != null) el.text(listingData.Price);
+
+      //add property description
+      if (listingData.CommentsLong != '' && listingData.CommentsLong != null) {
+        var data = listingData.CommentsLong.replace(/<\/?[^>]+(>|$)/g, ""); // used to remove all html tags
+        me.flyerContent.propertyDetail = data;
+        main.find($(".js-property-description")).html('<div class="js-edit-text edit-text" data-type="text">' + me.limitWords(data, me.template.wordsnumber) + '</div>');
+      };
+
+      //add property details
+      var content = '';
+      var x = ['MLS#', 'BEDROOM', 'BATH', 'INTERIOR AREA', 'LAND AREA', 'YEAR BUILT'];
+      var y = [listingData.IdMLS, listingData.Bedroom, listingData.BathsCombined, listingData.SqFeetInteriorDisplay, listingData.LotSizeDisplay, listingData.BuiltYear];
+
+      for ( i=0; i < x.length; i++) {
+        switch(x[i]) {
+          case 'INTERIOR AREA':
+            units = 'SF';
+          break;
+          case 'LAND AREA':
+            units = 'Acres';
+          break;
+          default:
+            units = '';
+        };
+
+        content += (y[i] != '' && y[i] != null) ? '<tr><td style="text-align:right; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 18px; color: #000;" width="50%">'+ x[i] +':</td><td style="text-align:left; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 20px; color: #000; padding-left:2%;" width="48%">'+ y[i] + ' ' + units +'</td></tr>' : '';
+      };
+
+      main.find(".js-property-details").html(content);
+
+      //add agent details
+      me.addAgentData(agentData);
+
+      //footer information
+      el = main.find(".js-broker-name");
+      if (me.agentData.BrokerName != '' && me.agentData.BrokerName != null) el.text(me.agentData.BrokerName);
+      el = main.find(".js-broker-website");
+      (me.agentData.WebsiteURL != '' && me.agentData.WebsiteURL != null) ? el.find('a').attr("href", 'http://' + me.agentData.WebsiteURL).text(me.agentData.WebsiteURL) : el.empty();
+   },
+   generateTemplateContent : function(me){
+      //for "Save as template" case
+      var mainTable = $(".js-main-table:visible");
+      var flyer = false;
+
+      mainTable.after('<div class="js-final-template js-remove-main final-template">' + mainTable.parent().clone().html() + '</div>');
+      var source = $(".js-final-template");
+
+      this.handleLogo(source.find($(".js-header-logo img")));
+
+      //change image dimensions and main containers size
+      source.find(".js-content-section").attr("height", "auto");
+      source.find(".js-main-container").attr("width", "640");
+      source.find(".js-big-image").attr("height", "200");
+      source.find(".js-big-image img").attr({"width": "390", "height": "200"});
+      source.find(".js-small-image").attr("height", "120").css("padding-bottom", "12px");
+      source.find(".js-small-image img, .js-small-image > table").attr({"height": "120", "width": "196"});
+
+      //change font size
+      source.find(".js-property-address, .js-property-price").css("font-size", "18px");
+      source.find(".js-property-description, .js-property-details td, .js-font > div, .js-broker-website").css("font-size", "14px");
+      source.find(".js-font-bottom > *").css("font-size", "12px");
+      source.find(".js-font-small").css("font-size", "9px");
+
+      me.resizeAgentImage();
+      me.templateContent = source.html();
+   },
+   handleLogo : function(el){
+        var logoMaxWidth = 280;
+        //change svg to png, compatibility reasons
+        if (el.attr("src")) {
+            el.attr("src", el.attr("src").substr(0, el.attr("src").lastIndexOf(".")) + ".png");
+        }
+        //process logo
+        if (el.width() > logoMaxWidth) {
+            var newHeight = (el.height() / el.width()) * logoMaxWidth;
+            el.attr("height", Math.floor(newHeight));
+        };
+   },
+   "html":'<table class="main-table js-main-table" style="background-color:#FFF" width="100%" border="0" cellspacing="0" cellpadding="0" bgcolor="#FFFFFF">' + 
+    '<tr>'+
+        '<td>'+
+            '<table bgcolor="#FFF" class="js-main-container" width="1124" align="center" border="0" cellpadding="0" cellspacing="0">'+
+
+                '<tr class="js-content-section js-theme-modifier" height="130" modifier-type="background" bgcolor="#002B5E">'+
+                    '<td valign="middle" style="padding: 25px 25px 5px;">'+
+                        '<table width="100%" border="0" cellpadding="0" cellspacing="0">'+
+                            '<tr style="font-size:14px;">'+
+                                '<td class="js-header-logo" valign="middle" width="50%" height="100" align="left" style="color:#FFFFFF;"></td>'+
+                            '</tr>'+
+                        '</table>'+
+                    '</td>'+
+                '</tr>'+
+
+                '<tr class="js-content-section" height="1210">' +
+                  '<td style="padding: 2% 4%; vertical-align: top;">' +
+                    '<table width="100%" border="0" cellpadding="0" cellspacing="0">' +
+                      '<tr>' + 
+
+                        //left column
+                        '<td width="65%" style="vertical-align:top;">' +
+                          '<table width="100%" border="0" cellpadding="0" cellspacing="0">' +
+                            '<tr>' +
+                              '<td class="js-drop-zone js-big-image" height="414" bgcolor="#DDD" align="center" style="color:#FFFFFF; font-size:12px;">' +
+                                'Drop image here' +
+                              '</td>' +
+                            '</tr>' +
+                            '<tr>' +
+                              '<td style="text-align:center; padding: 5px 0;">' +
+                                '<span class="js-property-address" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 23px; font-weight: bold; color: #000;"></span>' + 
+                                '<span class="js-property-price" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 23px; font-weight: bold; color: #000;"></span>' +
+                              '</td>' +
+                            '</tr>' +
+                            '<tr>' +
+                             '<td class="js-property-description" style="text-align:justify; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 18px; color: #000;">' +
+                             '</td>' +
+                            '</tr>' +
+                            '<tr>' +
+                              '<td style="padding-top:10px">' +
+                                '<table class="js-property-details" width="100%" border="0" cellpadding="0" cellspacing="0">' +
+                                  //content goes here
+                                '</table>' +
+                              '</td>' +
+                            '</tr>' +
+                            //agent details
+                            '<tr>' +
+                              '<td style="padding-top:10px;">' +
+                                '<table width="100%" border="0" cellpadding="0" cellspacing="0">' +
+                                  '<tr>' +
+                                    '<td width="50%" style="text-align: right;" valign="top">' +
+                                      '<table width="100%" border="0" cellpadding="0" cellspacing="0">' +
+                                        '<tr>' +
+                                          '<td height="102"></td>' +
+                                          '<td class="js-agent-photo" align="right" width="100" height="102"></td>' +
+                                        '</tr>' +
+                                      '</table>' +
+                                    '</td>' +
+                                    '<td class="js-font" width="48%" style="text-align:left; padding-left:2%;">' +
+                                      '<div style="font-weight:bold; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 17px; color:#000;">LISTED BY</div>' +
+                                      '<div class="js-agent-name" style="font-weight:bold; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 18px; color:#000;"></div>' +
+                                      '<div class="js-agent-phoneM" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 18px; color: #000;"></div>' +
+                                      '<div class="js-agent-email" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 18px; color: #000; word-break: break-word;"></div>' +
+                                    '</td>' +
+                                  '</tr>' +
+                                '</table>' +
+                              '</td>' +
+                            '</tr>' +
+                          '</table>' +
+                        '</td>' +
+
+                        //right column
+                        '<td width="33.5%" style="padding-left:1.5%; vertical-align:top;">' +
+                          '<table width="100%" border="0" cellpadding="0" cellspacing="0">' +
+                            '<tr>' +
+                              '<td class="js-small-image" height="217" style="padding-bottom: 6%">'+
+                                '<table border="0" cellpadding="0" cellspacing="0" bgcolor="#DDD" height="100%" width="100%">'+
+                                    '<tr>'+
+                                      '<td class="js-drop-zone" align="center" bgcolor="#DDD" height="100%" width="100%" style="color:#FFFFFF; font-size:12px;">Drop image here</td>'+
+                                    '</tr>'+
+                                '</table>'+
+                              '</td>'+
+                            '</tr>' +
+                            '<tr>' +
+                              '<td class="js-small-image" height="217" style="padding-bottom: 6%">'+
+                                '<table border="0" cellpadding="0" cellspacing="0" bgcolor="#DDD" height="100%" width="100%">'+
+                                    '<tr>'+
+                                      '<td class="js-drop-zone" align="center" bgcolor="#DDD" height="100%" width="100%" style="color:#FFFFFF; font-size:12px;">Drop image here</td>'+
+                                    '</tr>'+
+                                '</table>'+
+                              '</td>'+
+                            '</tr>' +
+                            '<tr>' +
+                              '<td class="js-small-image" height="217" style="padding-bottom: 6%">'+
+                                '<table border="0" cellpadding="0" cellspacing="0" bgcolor="#DDD" height="100%" width="100%">'+
+                                    '<tr>'+
+                                      '<td class="js-drop-zone" align="center" bgcolor="#DDD" height="100%" width="100%" style="color:#FFFFFF; font-size:12px;">Drop image here</td>'+
+                                    '</tr>'+
+                                '</table>'+
+                              '</td>'+
+                            '</tr>' +
+                            '<tr>' +
+                              '<td class="js-small-image" height="217" style="padding-bottom: 6%">'+
+                                '<table border="0" cellpadding="0" cellspacing="0" bgcolor="#DDD" height="100%" width="100%">'+
+                                    '<tr>'+
+                                      '<td class="js-drop-zone" align="center" bgcolor="#DDD" height="100%" width="100%" style="color:#FFFFFF; font-size:12px;">Drop image here</td>'+
+                                    '</tr>'+
+                                '</table>'+
+                              '</td>'+
+                            '</tr>' +
+                            '<tr>' +
+                              '<td class="js-small-image" height="217">'+
+                                '<table border="0" cellpadding="0" cellspacing="0" bgcolor="#DDD" height="100%" width="100%">'+
+                                    '<tr>'+
+                                      '<td class="js-drop-zone" align="center" bgcolor="#DDD" height="100%" width="100%" style="color:#FFFFFF; font-size:12px;">Drop image here</td>'+
+                                    '</tr>'+
+                                '</table>'+
+                              '</td>'+
+                            '</tr>' +
+                          '</table>' +
+                        '</td>' +
+                      '</tr>' +
+                    '</table>' +
+                  '</td>' +
+                '</tr>' +
+
+                '<tr class="js-content-section js-theme-modifier" height="109" bgcolor="#002B5E" modifier-type="background" style="color:#FFFFFF;">'+
+                    '<td class="js-footer js-font-bottom" valign="top" style="padding: 20px 20px 25px; font-size:15px; text-align:center">' +
+                      '<div style="padding-bottom:5px">' +
+                      '<span style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-weight:bold; font-size: 16px;">WEBSITE: </span>' +
+                      '<span class="js-broker-website" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-weight:bold; font-size: 16px;"><a target="_blank" style="color:#FFF; text-decoration:none;" href=""></a></span>' +
+                      /*'<span style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-weight:bold; font-size: 16px;"> | Each Office is Independently Owned and Operated.</span>*/'</div>' +
+                      '<div class="js-font-small" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 14px; font-style: italic;">The above information was gathered from sources deemed reliable but is not guaranteed by ' +
+                        '<span class="js-broker-name"></span>' + 
+                      ' or its agents. All square footage is approximate and may not match tax office records. </div>' + 
+                    '</td>' +
+                '</tr>'+
+            '</table>'+
+        '</td>'+ 
+    '</tr>'+
+'</table>'
+}

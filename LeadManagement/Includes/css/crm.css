@@ -5223,7 +5223,23 @@ div[data-toggle=crm-buttons] .btn input[type=radio] {
   font-size: 18px;
 }
 
-/* line 3210, ../sass/crm.scss */
+/* line 3233, ../sass/crm.scss */
+.add-media-container {
+  color: #666 !important;
+  margin: 5px 0 !important;
+}
+/* line 3236, ../sass/crm.scss */
+.add-media-container select {
+  border: 1px solid #BBB;
+  -moz-border-radius: 2px;
+  -webkit-border-radius: 2px;
+  border-radius: 2px;
+  color: #666;
+  height: 22px;
+  margin-left: 5px;
+}
+
+/* line 3247, ../sass/crm.scss */
 .group:after {
   clear: both;
   content: "";

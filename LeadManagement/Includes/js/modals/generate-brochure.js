@@ -286,7 +286,7 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
                 html += (i == 0) ? ' active="true">' : '>';
                 html += '<li class="title">Layouts:</li>';
                 if (layouts[i].layouts != '') {
-                    if (me.agentDataCustom.length < 2 && me.template.agentcontentmodifier == false && layouts[i].name == "agent"){
+                    if (me.agentDataCustom.length < 2 && me.template.multipleagents == true && layouts[i].name == "agent"){
                         html += '<li style="text-transform:lowercase">not available</li>';
                     } else {
                         for (j = 0; j < layouts[i].layouts.length; j++) {
@@ -362,17 +362,17 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
                 var documentType = me.StepOne.selectedDocumentType;
                 switch (element) {
                     case "header": me.template.changeHeaderLayout != undefined ?
-                                   me.template.changeHeaderLayout(layout, documentType) : me.changeHeaderLayout(layout, documentType);
+                        me.template.changeHeaderLayout(layout, documentType) : me.changeHeaderLayout(layout, documentType);
                         break;
                     case "image": me.changeImageLayout(layout, documentType);
                         break;
                     case "text": me.changeTextLayout(layout, documentType);
                         break;
                     case "agent": me.template.changeAgentLayout != undefined ?
-                                  me.template.changeAgentLayout(layout, documentType) : me.changeAgentLayout(layout, documentType);
+                        me.template.changeAgentLayout(layout, documentType) : me.changeAgentLayout(layout, documentType);
                         break;
                     case "footer": me.template.changeFooterLayout != undefined ?
-                                   me.template.changeFooterLayout(layout, documentType) : me.changeFooterLayout(layout, documentType);
+                        me.template.changeFooterLayout(layout, documentType) : me.changeFooterLayout(layout, documentType);
                         break;
                     case "theme": me.changeThemeLayout(layout, documentType);
                         break;
@@ -390,28 +390,6 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
             //wrap template
             me.wrap($(".js-main-table:visible")[0]);
         });
-
-        /*$(".js-agent-change").on('click', function () {
-            var agentData = ($(this).attr("layout") == "default") ? me.agentDataCustom[0] : me.agentData;
-
-            //add agent information
-            if (me.template.agentcontentmodifier == false && me.template.addAgentData != undefined) {
-                me.template.addAgentData(me, $(this).attr("layout"));
-            } else {
-                me.addAgentData(agentData);
-            }
-            //add company logo
-            //CLM-1226 since we don't have any logo available for me.agentDataCustom we will use me.agentData logo as default
-            me.companyLogo(me.agentData, ".js-header-logo", "white");
-            me.companyLogo(me.agentData, ".js-second-logo", "black");
-            me.companyLogo(me.agentData, ".js-footer-logo", "white");
-
-            me.modifySource($(this), $(".js-agent-change"), "active");
-
-            $(".js-edit-text[data-type='agent']").append(me.editTextButton).on('click', function (event) {
-                me.textEditor(event);
-            });
-        });*/
 
         $(".js-agent-content").on('click', function () {
             var layout = $(this).attr("layout");
@@ -669,7 +647,7 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
         el.empty();
         if (agentData.AgentPhoto != '') {
             var flyer = (me.StepOne.currentDocument == 0) ? true : false;
-            el.html('<img width="80px" height="102px" src="' + me.generateImage(80, 102, agentData.AgentPhoto, flyer) + '"/>');
+            el.html('<img width="80px" height="102px" src="' + me.generateImage(80, 102, agentData.AgentPhoto, flyer) + '" source="' + agentData.AgentPhoto +'"/>');
             el.show();
         } else {
             el.hide();
@@ -698,12 +676,6 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
         if (agentData.AgentPhonePrimary != '' && el != undefined && agentData.AgentPhonePrimary != null) {
             el.append('M:' + agentData.AgentPhonePrimary);
         };
-
-        /*el = main.find($(".js-agent-phoneO"));
-        el.empty();
-        if (agentData.AgentPhoneOffice != '' && el != undefined && agentData.AgentPhoneOffice != null) {
-            el.append('O:' + agentData.AgentPhoneOffice);
-        };*/
 
         el = main.find($(".js-agent-description"));
         el.empty();
@@ -1041,9 +1013,10 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
     };
 
     generateBrochure.changeThemeLayout = function (layout, documentType) {
-        var backgroundModifier = $(".js-theme-modifier[modifier-type='background']"),
-            textModifier = $(".js-theme-modifier[modifier-type='text']"),
-            borderModifier = $(".js-theme-modifier[modifier-type='border']"),
+        var main = $(".js-main-table:visible");
+        var backgroundModifier = main.find(".js-theme-modifier[modifier-type='background']"),
+            textModifier = main.find(".js-theme-modifier[modifier-type='text']"),
+            borderModifier = main.find(".js-theme-modifier[modifier-type='border']"),
             blue =     "#002B5E",
             burgundy = "#791029";
 
@@ -1088,6 +1061,18 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
         this.template.generateTemplateContent != undefined ? this.template.generateTemplateContent(this) : this.generateTemplateContent();
         this.addEditTags();
         this.addKerning(target);
+    };
+
+    generateBrochure.resizeAgentImage = function () {
+        var me = this;
+        //we need to resize flyer agent photo when users choose to save as template
+        if (me.StepOne.currentDocument == 0){
+            var main = $(".js-final-template");
+
+            var el = main.find(".js-agent-photo img");
+            var url = 'http://gimagesr.gabriels.net/RENO/ImageReader.aspx?IDListing=CRM&W=' + el.width() + '&H=' + el.height() + '&ImageUrl=' + el.attr("source") + '&BestFit=true';
+            el.attr("src", url);
+        }
     };
 
     generateBrochure.removeHidden = function () {
@@ -1165,7 +1150,9 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
                     "height": smallImageHeight
                 });
             });
-        }
+        };
+
+        me.resizeAgentImage();
 
         //TODO:rdumitrescu strip comments and hidden html elements
         me.templateContent = source.html();

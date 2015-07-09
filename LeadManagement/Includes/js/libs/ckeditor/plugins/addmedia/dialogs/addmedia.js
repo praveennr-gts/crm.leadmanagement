@@ -55,7 +55,7 @@ CKEDITOR.dialog.add('mediaDialog', function (editor) {
 				                        var result = response.Data.files;
 				                        var tags = response.Data.tags;
 				                        if (tags.length) {
-				                            var mediaTypeDropDown = "<div>Media Type: <select class='tags' data-domid='" + element.domId + "'>";
+				                            var mediaTypeDropDown = "<div class='add-media-container'>Media Type: <select class='tags' data-domid='" + element.domId + "'>";
 				                            mediaTypeDropDown += "<option value=''>Default</option>";
 				                            for (var i = 0; i < tags.length; i++) {
 				                                mediaTypeDropDown += "<option value='" + tags[i] + "'>" + tags[i].replace("_"," ").toProperCase() + "</option>";

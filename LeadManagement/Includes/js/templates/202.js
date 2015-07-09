@@ -1,13 +1,13 @@
 var template = {
-   "documenttype":"newsletter",
+   "documenttype":"newsletter", //specify document type (value: flyer or newsletter)
    "templayouts": { 
-      "agent": 0,
-      "text": 0 
+      "agent": 0,               // this property is used to store selected agent layout (value: 0 or 1; mostly used for flyer document type)
+      "text": 0                 // this property is used to store selected text layout (value: 0 or 1; mostly used for flyer document type)
    },
-   "agentcontentmodifier": true,
+   "multipleagents": false,     // for layouts with multiple agents (value: true or false)
    "layouts":[
       {
-         "name":"header",
+         "name":"header",       // name of the option and the available layouts
          "layouts":[
             {
                "id":0,
@@ -36,7 +36,7 @@ var template = {
                "name":"photo left"
             }
          ],
-         "content":[
+         "content":[              // there are two options (in the cotent section) which change the amount of information and the order of the information (only for newsletter agent)
             {
                "id":0,
                "name":"standard a"
@@ -44,7 +44,7 @@ var template = {
             {
                "id":1,
                "name":"standard b"
-            }
+            }           
          ]
       },{
          "name":"footer",
@@ -73,46 +73,36 @@ var template = {
       }
    ],
    addData : function (generateBrochure, data) {
-        var listingData = generateBrochure.listingData;
-        var agentData = (data != undefined) ? data : generateBrochure.agentData;
+        var me = generateBrochure, el;
+
+        var listingData = me.listingData;
+        var agentData = (data != undefined) ? data : me.agentData;
         var main = $(".js-main-table:visible");
-        var el = undefined;
-        var me = generateBrochure;
 
-        me.addAgentData(agentData);
-        
-        main.find($(".js-property-details")).attr('href', listingData.SeoURL);
-        main.find($(".js-header-address")).html(listingData.AddressDisplay);
-        main.find($(".js-property-price")).html(listingData.Price);
-        main.find($(".js-city")).text(listingData.AddrCity);
-        main.find($(".js-property-details")).text("Visit " + listingData.SeoURL);
-
-        el = main.find($(".js-short-address"));
-        if (listingData.Address != '' && el != undefined && listingData.Address != null) {
-          el.html(listingData.Address + ' - ');
-        };
-
-        el = main.find(".js-agent-title");
-        (agentData.AgentTitle != '' && agentData.AgentTitle != null) ? el.text(agentData.AgentTitle) : el.empty();
-
-        //add website
-        el = main.find($(".js-website"));
-        if (agentData.WebsiteURL != '' && el != undefined && agentData.WebsiteURL != null) {
-          el.find('a').attr("href", 'http://' + agentData.WebsiteURL).text(agentData.WebsiteURL);
-        };
-
-        //advertiser name
-        el = main.find($(".js-advertiser-name"));
-        if (listingData.AdvertiserName != '' && el != undefined && listingData.AdvertiserName != null) {
-          el.text(listingData.AdvertiserName);
-        };
-
-        //add property description
-        var data = listingData.CommentsLong.replace(/<\/?[^>]+(>|$)/g, "");
-            me.flyerContent.propertyDetail = data;
-        main.find($(".js-property-description")).html(data);
-
+        //adding header logo
         me.companyLogo(me.agentData, ".js-header-logo", "white");
+
+        //adding listing data
+        el = main.find(".js-city");
+          (listingData.AddrCity != '' && listingData.AddrCity != null) ? el.html(listingData.AddrCity) : el.remove();
+        el = main.find(".js-property-price");
+          (listingData.Price != '' && listingData.Price != null) ? el.html(listingData.Price) : el.remove();
+        el = main.find(".js-short-address");
+          (listingData.Address != '' &&  listingData.Address != null) ? el.html(listingData.Address + ' - ') : el.remove();
+        el = main.find(".js-advertiser-name");
+          (listingData.AdvertiserName != '' && listingData.AdvertiserName != null) ? el.text(listingData.AdvertiserName) : el.remove();
+        el = main.find(".js-property-description");
+          if (listingData.CommentsLong != '' && listingData.CommentsLong != null) {
+            var data = listingData.CommentsLong.replace(/<\/?[^>]+(>|$)/g, ""); 
+                me.flyerContent.propertyDetail = data;
+                el.html(data); } 
+
+        //adding agent data
+        me.addAgentData(agentData);
+        el = main.find(".js-website");
+          (agentData.WebsiteURL != '' && agentData.WebsiteURL != null) ? el.find('a').attr("href", 'http://' + agentData.WebsiteURL).text(agentData.WebsiteURL) : el.empty();     
+
+        //adding footer logo
         me.companyLogo(me.agentData, ".js-footer-logo", "white");
    },
    changeAgentLayout : function (layout, documentType) {

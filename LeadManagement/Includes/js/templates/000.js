@@ -1,10 +1,10 @@
 var template = {
-   "documenttype":"flyer",
+   "documenttype":"flyer",          //specify document type (value: flyer or newsletter)
    "templayouts": { 
-      "agent": 0,
-      "text": 0 
+      "agent": 0,                   // this property is used to store selected agent layout (value: 0 or 1; mostly used for flyer document type)
+      "text": 0                     // this property is used to store selected text layout (value: 0 or 1; mostly used for flyer document type)
    },
-   "agentcontentmodifier": true,
+   "multipleagents": false,         // for layouts with multiple agents (value: true or false)
    "pdfsettings": {
       "page-height" : "11.13in",
       "page-width" : "8.63in",
@@ -94,7 +94,7 @@ var template = {
         '<td>'+
             '<table bgcolor="#FFF" class="js-main-container" width="1124" align="center" border="0" cellpadding="0" cellspacing="0">'+
 
-                '<tr class="js-header flyer-header js-theme-modifier" modifier-type="background" bgcolor="#002B5E">'+
+                '<tr class="js-theme-modifier" modifier-type="background" bgcolor="#002B5E">'+
                     '<td valign="middle" style="padding: 20px;">'+
                         '<table width="100%" border="0" cellpadding="0" cellspacing="0">'+
                             '<tr style="font-size:14px;">'+

@@ -3253,6 +3253,17 @@ $brochure-width: 1200px;
     }
 }
 
+.add-media-container {
+    color: #666 !important;
+    margin: 5px 0 !important;
+    select {
+        border: 1px solid #BBB;
+        @include border-radius (2px);
+        color: #666;
+        height: 22px;
+        margin-left: 5px;
+    }
+}
 
 //TODO:rdumitrescu remove and use clearfix instead
 .group{

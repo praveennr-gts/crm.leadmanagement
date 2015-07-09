@@ -4,7 +4,7 @@ var template = {
       "agent": 0,
       "text": 0 
    },
-   "agentcontentmodifier": true,
+   "multipleagents": false,
    "layouts":[
       {
          "name":"header",

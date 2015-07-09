@@ -4,7 +4,7 @@ var template = {
       "agent": 0,
       "text": 0 
    },
-   "agentcontentmodifier": false,
+   "multipleagents": true,
    "layouts":[
       {
          "name":"header",
@@ -137,8 +137,6 @@ var template = {
         (data.AgentEmail != '' && data.AgentEmail != null) ? el.text(data.AgentEmail) : el.empty();
         el = mainEl.find(".js-agent-phoneM");
         (data.AgentPhonePrimary != '' && data.AgentPhonePrimary != null) ? el.text(data.AgentPhonePrimary) : el.empty();
-        /*el = mainEl.find(".js-agent-phoneO");
-        (data.AgentPhoneOffice != '' && data.AgentPhoneOffice != null) ? el.text(data.AgentPhoneOffice) : el.empty();*/
       };
 
       //add website
@@ -167,6 +165,7 @@ var template = {
         var photo = $(".js-agent-photo:visible");
         var details = $(".js-agent-details:visible");
         var right = $(".js-right-agent");
+        var left = $(".js-left-agent");
 
         switch (layout) {
             case "0":

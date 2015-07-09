@@ -4,7 +4,7 @@ var template = {
       "agent": 0,
       "text": 0 
    },
-   "agentcontentmodifier": true,
+   "multipleagents": false,
    "pdfsettings": {
       "page-height" : "5.63in",
       "page-width" : "8.63in",
@@ -85,6 +85,7 @@ var template = {
 
         mainTable.after('<div class="js-final-template js-remove-main final-template">' + mainTable.parent().clone().html() + '</div>');
         var source = $(".js-final-template");
+
         //custom image handling for image flyer
         if (source.find($(".js-agent-photo")).html() == ''){
             source.find($(".js-agent-photo")).remove();
@@ -109,6 +110,7 @@ var template = {
             this.handleLogo(source.find($(".js-second-logo img")));
         };
 
+        me.resizeAgentImage();
         me.templateContent = source.html();
    },
 
@@ -125,40 +127,40 @@ var template = {
         };
    },
    "html":'<div class="main-table js-main-table">'+
-'<table width="100%" border="0" cellspacing="0" cellpadding="0">' + 
-  '<tr>'+
-    '<td>' +
-    '<table class="js-multiple-page multiple-page" style="background-color:#FFF" page-number="0" active="true" align="center" bgcolor="#FFF" width="1124" height="733" border="0" cellpadding="0" cellspacing="0">' + 
-      '<tr>' +
-      '<td valign="top">' +
-        '<table border="0" cellpadding="0" cellspacing="0" width="1124">' +
-        '<tr class="js-header flyer-header js-theme-modifier" modifier-type="background" bgcolor="#002B5E"> <td valign="middle" style="padding: 20px;"> <table width="100%" border="0" cellpadding="0" cellspacing="0"> <tr style="font-size:15px; height:100px"> <td class="js-header-address" valign="middle" width="50%" align="left" style="color:#FFFFFF;"> <table width="100%" border="0" cellpadding="0" cellspacing="0"> <tr style="color:#FFF"> <td>Recently Sold Over Asking With Multiple Offers</td></tr><tr style="color:#FFF"> <td>185 Via Lerida, Greenbrae</td></tr></table> </td><td class="js-header-logo" valign="middle" width="50%" align="right" style="color:#FFFFFF;"></td></tr></table> </td></tr><tr class="js-images"> <td valign="top"> <table width="100%" border="0" cellpadding="0" cellspacing="0"> <tr> <td class="js-drop-zone js-big-image" height="593" bgcolor="#DDD" align="center" style="color:#FFFFFF; font-size:12px;"> Drop image here </td></tr></table> </td></tr>' +
+    '<table width="100%" border="0" cellspacing="0" cellpadding="0">' + 
+      '<tr>'+
+        '<td>' +
+        '<table class="js-multiple-page multiple-page" style="background-color:#FFF" page-number="0" active="true" align="center" bgcolor="#FFF" width="1124" height="733" border="0" cellpadding="0" cellspacing="0">' + 
+          '<tr>' +
+          '<td valign="top">' +
+            '<table border="0" cellpadding="0" cellspacing="0" width="1124">' +
+            '<tr class="js-theme-modifier" modifier-type="background" bgcolor="#002B5E"> <td valign="middle" style="padding: 20px;"> <table width="100%" border="0" cellpadding="0" cellspacing="0"> <tr style="font-size:15px; height:100px"> <td class="js-header-address" valign="middle" width="50%" align="left" style="color:#FFFFFF;"> <table width="100%" border="0" cellpadding="0" cellspacing="0"> <tr style="color:#FFF"> <td>Recently Sold Over Asking With Multiple Offers</td></tr><tr style="color:#FFF"> <td>185 Via Lerida, Greenbrae</td></tr></table> </td><td class="js-header-logo" valign="middle" width="50%" align="right" style="color:#FFFFFF;"></td></tr></table> </td></tr><tr class="js-images"> <td valign="top"> <table width="100%" border="0" cellpadding="0" cellspacing="0"> <tr> <td class="js-drop-zone js-big-image" height="593" bgcolor="#DDD" align="center" style="color:#FFFFFF; font-size:12px;"> Drop image here </td></tr></table> </td></tr>' +
+            '</table>' +
+          '</td>' +
+          '</tr>' +
         '</table>' +
-      '</td>' +
-      '</tr>' +
-    '</table>' +
-    '<table class="js-multiple-page multiple-page" style="background-color:#FFF" page-number="1" active="false" align="center" bgcolor="#FFF" width="1124" height="733" border="0" cellpadding="0" cellspacing="0">' + 
-      '<tr>' +
-      '<td valign="top">' +
-        '<table border="0" cellpadding="0" cellspacing="0" width="1124">' +
-          '<tr><td><table width="100%" border="0" cellspacing="0" cellpadding="0"> <tr> <td width="50%" style="padding: 20px 0; vertical-align:top"> <table class="js-theme-modifier" modifier-type="border" width="100%" border="0" cellspacing="0" cellpadding="0" style="border-right: 1px dashed #002B5E">' + 
-          '<tr> <td class="js-property-price js-theme-modifier" modifier-type="text" style="padding:10px 20px; color: #002B5E; font-size: 16px;"></td></tr>'+
-          '<tr> <td class="js-theme-modifier" modifier-type="text" style="padding:10px 20px; color: #002B5E; font-size: 16px;"> <div class="js-property-description"></div><br><a class="js-property-details js-theme-modifier" modifier-type="text" style="color: #002B5E; text-decoration:none;" href=""></a></td></tr>' + 
-          '<tr> <td style="padding:10px 20px; color: #002B5E; font-size: 16px;"> <table width="100%" border="0" cellspacing="0" cellpadding="0">' +
-            '<tr> <td class="js-agent-photo"></td></tr>' +
-            '<tr> <td class="js-agent-name js-theme-modifier" modifier-type="text" style="color: #002B5E; font-size: 16px; padding-top:5px;"></td></tr>' + 
-            '<tr> <td class="js-agent-phoneM js-theme-modifier" modifier-type="text" style="color: #002B5E; font-size: 16px;"></td></tr>' + 
-            '<tr> <td class="js-agent-phoneO js-theme-modifier" modifier-type="text" style="color: #002B5E; font-size: 16px;"></td></tr>' + 
-            '<tr> <td class="js-agent-email js-theme-modifier" modifier-type="text" style="color: #002B5E; font-size: 16px;"></td></tr>' +
-            '</table> </td></tr></table> </td>' + 
-            '<td width="50%" style="padding: 20px 0; vertical-align:top">' + 
-              '<table width="100%" border="0" cellspacing="0" cellpadding="0"> <tr> <td class="js-second-logo js-theme-modifier" modifier-type="text" style="padding:10px 0 10px 20px; color: #002B5E"></td></tr></table> </td></tr></table> </td></tr>' +
+        '<table class="js-multiple-page multiple-page" style="background-color:#FFF" page-number="1" active="false" align="center" bgcolor="#FFF" width="1124" height="733" border="0" cellpadding="0" cellspacing="0">' + 
+          '<tr>' +
+          '<td valign="top">' +
+            '<table border="0" cellpadding="0" cellspacing="0" width="1124">' +
+              '<tr><td><table width="100%" border="0" cellspacing="0" cellpadding="0"> <tr> <td width="50%" style="padding: 20px 0; vertical-align:top"> <table class="js-theme-modifier" modifier-type="border" width="100%" border="0" cellspacing="0" cellpadding="0" style="border-right: 1px dashed #002B5E">' + 
+              '<tr> <td class="js-property-price js-theme-modifier" modifier-type="text" style="padding:10px 20px; color: #002B5E; font-size: 16px;"></td></tr>'+
+              '<tr> <td class="js-theme-modifier" modifier-type="text" style="padding:10px 20px; color: #002B5E; font-size: 16px;"> <div class="js-property-description"></div><br><a class="js-property-details js-theme-modifier" modifier-type="text" style="color: #002B5E; text-decoration:none;" href=""></a></td></tr>' + 
+              '<tr> <td style="padding:10px 20px; color: #002B5E; font-size: 16px;"> <table width="100%" border="0" cellspacing="0" cellpadding="0">' +
+                '<tr> <td class="js-agent-photo"></td></tr>' +
+                '<tr> <td class="js-agent-name js-theme-modifier" modifier-type="text" style="color: #002B5E; font-size: 16px; padding-top:5px;"></td></tr>' + 
+                '<tr> <td class="js-agent-phoneM js-theme-modifier" modifier-type="text" style="color: #002B5E; font-size: 16px;"></td></tr>' + 
+                '<tr> <td class="js-agent-phoneO js-theme-modifier" modifier-type="text" style="color: #002B5E; font-size: 16px;"></td></tr>' + 
+                '<tr> <td class="js-agent-email js-theme-modifier" modifier-type="text" style="color: #002B5E; font-size: 16px;"></td></tr>' +
+                '</table> </td></tr></table> </td>' + 
+                '<td width="50%" style="padding: 20px 0; vertical-align:top">' + 
+                  '<table width="100%" border="0" cellspacing="0" cellpadding="0"> <tr> <td class="js-second-logo js-theme-modifier" modifier-type="text" style="padding:10px 0 10px 20px; color: #002B5E"></td></tr></table> </td></tr></table> </td></tr>' +
+            '</table>' +
+          '</td>' +
+          '</tr>' +
+        '</table>' + 
+        '</td>' +
+        '</tr>' + 
         '</table>' +
-      '</td>' +
-      '</tr>' +
-    '</table>' + 
-    '</td>' +
-    '</tr>' + 
-    '</table>' +
    '</div>'
 }
