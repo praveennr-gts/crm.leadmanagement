@@ -107,9 +107,9 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
                     { "data": "Phone", "title": "Phone", "width": "146px", "orderable": false },
                     { "data": "LeadStatusName", "width": "78px", "title": "Status", "orderable": true },
                     { "data": "LastActive", "width": "103px", "title": "Last Active", "orderable": true },
-                    { "data": "AgentName", "title": "Agent Name", "orderable": true },
-                    { "data": "AgentCount", "title": "AgentCount", "orderable": true },
-                    { "data": null, "width": "130px", "title": "Action", "orderable": false },
+                    { "data": "AgentName", "title": "Sales", "orderable": true },
+                    { "data": "AgentCount",  "width": "95px", "title": "# Agents", "orderable": true },
+                    { "data": null, "width": "70px", "title": "Action", "orderable": false },
                     { "data": "Tag", "orderable": true },
                     { "data": "LeadType", "orderable": true },
                     { "data": "Flag", "orderable": true },
@@ -122,7 +122,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
                         { "data": "LastActive", "width": "103px", "title": "Last Active", "orderable": true },
                         { "data": "AgentName", "title": "Agent Name", "orderable": true },
                         { "data": null, "title": "My Portfolio", "orderable": false },
-                        { "data": null, "width": "130px", "title": "Action", "orderable": false },
+                        { "data": null, "width": "70px", "title": "Action", "orderable": false },
                         { "data": "Tag", "orderable": true },
                         { "data": "LeadType", "orderable": true },
                         { "data": "Flag", "orderable": true },
@@ -159,7 +159,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
                                                 return o.control == "other";
                                             });
                                             var agentcount = extraInfoOther.filter(function (o) {
-                                                return o.othername.toLowerCase() == "agent count";
+                                                return o.othername.toLowerCase() == "agents";
                                             });
                                             if (agentcount.length > 0) {
                                                 ele["AgentCount"] = parseInt(agentcount[0].othervalue);

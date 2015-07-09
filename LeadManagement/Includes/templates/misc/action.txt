@@ -13,20 +13,23 @@
         </button>
         <ul class="dropdown-menu">
             <li>
-                <a href="javascript:void(0)" class="edit" data-id="{{idlead}}">Edit</a>
+                <a href="javascript:void(0)" class="btn-lead-detail" data-id="{{idlead}}">View Detail</a>
+            </li>
+            <li class="divider"></li>
+            <li>
+                <a href="javascript:void(0)" class="edit" data-id="{{idlead}}">Edit Detail</a>
             </li>
 			<li class="divider"></li>
             <li>
                 <a href="javascript:void(0)" class="activity" data-type='0'>Log Activity</a>
-            </li>        
-            <li class="divider"></li>
+            </li>
             <li>
                 <a href="javascript:void(0)" class="activity" data-type='1' >Reassign</a>
             </li>
             <li>
                 <a href="javascript:void(0)" class="activity" data-type='30'>Add Note</a>
             </li>
-    		
+
             {{#ActivityType}}
             <li>
                 <a href="javascript:void(0)" class="activity" data-type='{{Key}}'>{{Value}}</a>
@@ -34,9 +37,6 @@
             {{/ActivityType}}
             
         </ul>
-        <button class="tip btn btn-blue btn-contact-detail btn-lead-detail" title="Details" data-id="{{idlead}}">
-            <i class="icon-book"></i>
-        </button>
     </div>
 	{{/isMobile}}
 {{/row}}

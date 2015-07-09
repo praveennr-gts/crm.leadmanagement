@@ -92,7 +92,7 @@
                    
                     
                     <tr>
-                        <td class="blue"><div>Agent Assigned</div></td>
+                        <td class="blue"><div>Sales Assigned</div></td>
                         <td><div>{{#AgentName}}{{AgentName}}{{/AgentName}}{{^AgentName}}[unassigned]{{/AgentName}}</div></td>                     
                         <td class="blue"><div class="bold">Lead Flags</div></td>
                         <td><div>
@@ -103,7 +103,7 @@
                         </td>
                     </tr>
 					 <tr>
-                        <td class="blue"><div>Agent Count</div></td>
+                        <td class="blue"><div># Agents</div></td>
                         <td><div>{{#AgentCount}}{{AgentCount}}{{/AgentCount}}</div></td>
                     </tr>
                     {{/isMobile}}
