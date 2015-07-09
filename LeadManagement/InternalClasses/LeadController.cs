@@ -57,7 +57,7 @@ namespace Gabriels.CRM.LeadManagement
                                               new SqlParameter("@IdAgent", IdAgent),
                                               new SqlParameter("@IdAccountGroup", IdAccountGroup),
                                               new SqlParameter("@IdAccount", IdAccount),
-                                              new SqlParameter("@RecordCount", RecordCount + 1)
+                                              new SqlParameter("@RecordCount", RecordCount + 1) //we are checking if there are more records for the next page set - see logic for eof
                                            };
            
            
@@ -83,7 +83,6 @@ namespace Gabriels.CRM.LeadManagement
                        leads = leads.Take(leads.Count).ToList();
                        eof = true;
                    }
-                   
 
                    result.Status = true;
                    result.Data = new {leadMessage = leads.ToArray(), eof = eof};
