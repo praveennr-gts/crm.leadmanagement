@@ -208,7 +208,8 @@
         SendTestEmail,
         GetForm,
         GetToken,
-        AddLeadListingAssociation
+        AddLeadListingAssociation,
+        GetRegisteredAgents
     }
 
     

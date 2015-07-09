@@ -131,6 +131,8 @@ namespace LeadManagement.Includes.ajax
                     {
                         AgentInfo agentSelected =
                             curLoginUser.GetRegisteredAgents().FirstOrDefault(A => A.AgentId == ActionParameters.GetString("idagent"));
+                        //ask Brian
+
                         if(agentSelected != null)
                         {
                             auth_token = agentSelected.Token; 

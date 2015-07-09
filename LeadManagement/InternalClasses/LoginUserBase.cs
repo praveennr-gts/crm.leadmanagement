@@ -2133,7 +2133,7 @@ namespace Gabriels.CRM.LeadManagement
                         #region Case UpdateFile
 
                     case PageAction.UpdateFile:
-                        status = FileController.UpdateFile(Parameters.GetInt("IdFile"),Parameters.GetInt("IdParentFile"), Parameters.GetString("FileName") , Token );
+                        status = FileController.UpdateFile(Parameters.GetInt("IdFile"),Parameters.GetInt("IdParentFile"), Parameters.GetString("FileName") , Parameters.GetString("IdAgent"), Parameters.GetString("Tag") ,Token );
                         return new ProcessActionResult
                         {
                             Status = status,

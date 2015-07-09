@@ -25,24 +25,11 @@ define(["uimanager", "mustache", "api", "backbone"], function (UIManager, Mustac
         },
 
         renderBrowser: function (options) {
-            var createEle = $.proxy(this.createEle, this);
-            api.getPublicFiles({ IdFileType: FileTypeEnum.MEDIA, tag: api.getViewCache("tag") }, function (response) {
-                if (response.Status) {
-                    var result = response.Data.files;
-                    var imgArr = '';
-                    console.log(response.Data.tags);
-                    result.forEach(function (ele, ind) {
-                        console.log(ele);
-                        imgArr += createEle(ele);
-                    });
-
-                    $(".js-image-container").prepend(imgArr);
-                }
-            });
-
-            //options = $.extend({}, options, { });
             this.$el.html(UIManager.getTemplate({ template: "media", data: options }));
             UIManager.formatView(this);
+
+            this.loadFiles();
+            //options = $.extend({}, options, { });
 
             var imageDropZone = $(".js-dotted"),
                 selectImage = $(".js-select-image");
@@ -82,22 +69,46 @@ define(["uimanager", "mustache", "api", "backbone"], function (UIManager, Mustac
                 var file = this.files[0];
                 me.generateImage(this, file);
             });
+
         },
 
         renderMobile: function (options) {
             //TBD
         },
+        loadFiles: function () {
+            var createEle = $.proxy(this.createEle, this);
+            api.getPublicFiles({ IdFileType: FileTypeEnum.MEDIA, tag: api.getViewCache("tag") }, function (response) {
+                if (response.Status) {
+                    var result = response.Data.files;
+                    var imgArr = '';
+                    console.log(response.Data.tags);
+                    result.forEach(function (ele, ind) {
+                        console.log(ele);
+                        imgArr += createEle(ele);
+                    });
+
+                    $(".js-image-container").prepend(imgArr);
+                }
+            });
+
+        },
         addAgentImageAssociation: function (event) {
             var id = $(event.currentTarget).attr("data-id");
+            var idAgent = $(event.currentTarget).attr("data-idagent");
+            var loadFiles = $.proxy(this.loadFiles, this);
             api.getAgents(function (result) {
+                var agents = $.extend(true, [], result);
+                agents.unshift({ "Key": "", "Value": "" });
                 var modal = UIManager.loadModal('modal-agents',
-                            { "title": "Add Agent", "agents": result },
-                            { "idagent": "" }, function (formData, modalComplete) {
-                                var params = $.extend({}, {idfile:id}, formData);
-                                console.log(params);
-//                                api.addAgentImageAssociation(params, function (data) {
-//                                    modalComplete(data);
-//                                });
+                            { "title": "Add Agent", "agents": agents },
+                            { "idagent": idAgent }, function (formData, modalComplete) {
+                                var params = $.extend({}, { idfile: id }, formData);
+                                api.updateFile(params, function (data) {
+                                    modalComplete(data);
+                                    if (data.Status) {
+                                        loadFiles();
+                                    }
+                                });
                             });
                 modal.modal("show");
             });
@@ -117,7 +128,7 @@ define(["uimanager", "mustache", "api", "backbone"], function (UIManager, Mustac
             var date = ele.DateCreated.substring(0, 10);
             var preloader = (preload === true) ? '<i class="icon-spinner icon-spin js-loader"></i>' : '';
             var allowAddAgentImageAssociation = api.getViewCache("tag") == "agent_headshot" && api.getViewCache("isAdminMode");
-            var addAgentIcon = allowAddAgentImageAssociation ? '<a class="circle js-agent" title="Agent" data-id="' + ele.IdFile + '">' +
+            var addAgentIcon = allowAddAgentImageAssociation ? '<a class="circle js-agent" title="Agent" data-idagent="' + (ele.IdAgent ? ele.IdAgent : '') + '" data-id="' + ele.IdFile + '">' +
                                                                             '<i class="icon-user"></i>' +
                                                                 '</a>' : '';
             var imgEle = '<li class="media-container__photo js-photo">' + preloader +

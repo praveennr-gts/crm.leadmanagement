@@ -123,13 +123,15 @@ namespace Gabriels.CRM.LeadManagement
 
         }
 
-        public static bool UpdateFile(int IdFile, int IdParentFile, string FileName, string AuthenticationToken)
+        public static bool UpdateFile(int IdFile, int IdParentFile, string FileName, string IdAgent,string Tag, string AuthenticationToken)
         {
             SqlParameter[] parameters = new SqlParameter[]
                                             {
+                                                new SqlParameter("@IdAgent", IdAgent),
                                                 new SqlParameter("@IdFile", IdFile),
                                                 new SqlParameter("@FileName", FileName),
                                                 new SqlParameter("@IdParentFile", IdParentFile),
+                                                new SqlParameter("@Tag", Tag),
                                                 new SqlParameter("@AuthenticationToken", AuthenticationToken)
                                             };
             try
