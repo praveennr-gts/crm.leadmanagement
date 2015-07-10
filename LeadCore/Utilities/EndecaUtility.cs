@@ -474,22 +474,27 @@ namespace Gabriels.CRM.LeadCore.Utilities
         public static List<Dictionary<string, string>> GetExpiredListingsBySearchTerm(int IdWebsite, string SearchId, string Term, List<string> RecordAttributes = null)
         {
             List<Dictionary<string, string>> recList = new List<Dictionary<string, string>>();
-            if (String.IsNullOrEmpty(SearchId))
-            {
-                return recList;
-            }
-           
-            
 
             ENEQuery eneQuery = new ENEQuery
             {
                 NavDescriptors = new DimValIdList(),
+                NavRangeFilters = new RangeFilterList(),
                 NavNumERecs = 500
             };
             //that will create a navigation query?
             eneQuery.NavDescriptors.AddDimValueId(0);
+            ERecSearchList erecSearchList = new ERecSearchList { { 0, new ERecSearch("IdWebsite", IdWebsite.ToString()) } };;
+           
+            if (!String.IsNullOrEmpty(SearchId))
+            {
+                erecSearchList.Add(1, new ERecSearch(Term, SearchId ));
 
-            ERecSearchList erecSearchList = new ERecSearchList { { 0, new ERecSearch(Term, SearchId) }, { 1, new ERecSearch("IdWebsite", IdWebsite.ToString()) } };
+            }
+            DateTime twoDaysAgo = DateTime.Now.AddDays(-2);
+            double twoDaysAgoLoaded = twoDaysAgo.ToUniversalTime().Subtract(new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc)).TotalMilliseconds;
+
+            eneQuery.NavRangeFilters.Add(0,new RangeFilter(String.Format("DateLastLoaded|LTEQ {0}", Math.Round(twoDaysAgoLoaded).ToString())));
+            
             eneQuery.NavERecSearches = erecSearchList;
             try
             {

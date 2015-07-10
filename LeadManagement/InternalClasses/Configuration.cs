@@ -42,7 +42,8 @@ namespace Gabriels.CRM.LeadManagement
                     enablePremiumBrochureProcessing = false,
                     enableContactManager = true,
                     enableLeadListingAlert = false,
-                    enableXcelerateConnect = false
+                    enableXcelerateConnect = false,
+                    enableExpiredListingsOnLoad = false
                 };
         #endregion
 

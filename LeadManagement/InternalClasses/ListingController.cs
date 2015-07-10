@@ -434,15 +434,16 @@ namespace Gabriels.CRM.LeadManagement
         {
             List<Listing> listings = new List<Listing>();
             //Basically we need to 
-            DateTime twoDaysAgo = DateTime.Now.AddDays(-2);
-            double twoDaysAgoLoaded = twoDaysAgo.ToUniversalTime().Subtract(new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc)).TotalMilliseconds;
+            //DateTime twoDaysAgo = DateTime.Now.AddDays(-2);
+            //double twoDaysAgoLoaded = twoDaysAgo.ToUniversalTime().Subtract(new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc)).TotalMilliseconds;
 
             try
             {
                 //TODO: switch back to private - temp solution
                 IEnumerable<Dictionary<string, string>> eneResult =
                 EndecaUtility.GetExpiredListingsBySearchTerm(Website.IdWebsite, AddressDisplay, "AddrDisplay");
-                listings.AddRange(eneResult.Where(ENERecord => Convert.ToDouble(ENERecord["DateLastLoaded"]) <= twoDaysAgoLoaded).Select(ENERecord => new Listing(ENERecord, Website.WebsiteUrl)));
+                //listings.AddRange(eneResult.Where(ENERecord => Convert.ToDouble(ENERecord["DateLastLoaded"]) <= twoDaysAgoLoaded).Select(ENERecord => new Listing(ENERecord, Website.WebsiteUrl)));
+                listings.AddRange(eneResult.Select(ENERecord => new Listing(ENERecord, Website.WebsiteUrl)));
 
             }
             catch (Exception ex)

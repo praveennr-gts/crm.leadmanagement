@@ -713,11 +713,11 @@ namespace Gabriels.CRM.LeadManagement
         public List<Listing> GetExpiredListings(ActionParams Parameters)
         {
             string addressDisplay = Parameters.GetString("addressDisplay");
-            if(String.IsNullOrEmpty(addressDisplay))
+
+            if (String.IsNullOrEmpty(addressDisplay) && !this.Configuration.GetBool("enableExpiredListingsOnLoad"))
             {
                 return new List<Listing>();
             }
-            
             return ListingController.GetExpiredListings(this.Website, addressDisplay);            
         }
         public List<Listing> GetPocketListings()
