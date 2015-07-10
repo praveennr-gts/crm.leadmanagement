@@ -1870,7 +1870,20 @@ namespace Gabriels.CRM.LeadManagement
                         #region Case UpdateTemplate
 
                     case PageAction.UpdateTemplate:
-                        status = TemplateController.UpdateTemplate(this.Token, Parameters.GetInt("IdEmailTemplate"),
+                        string defaultFromName = null; 
+                        if(Parameters.Exists("DefaultFromName"))
+                        {
+                            if(!String.IsNullOrEmpty(Parameters.GetString("DefaultFromName")))
+                            {
+                                defaultFromName = Parameters.GetString("DefaultFromName") + " <crm@gabriels.net>";
+
+                            } else
+                            {
+                                defaultFromName = "";
+                            }
+                        }
+                                                   
+                      status = TemplateController.UpdateTemplate(this.Token, Parameters.GetInt("IdEmailTemplate"),
                                                                    (Parameters.Exists("Name")
                                                                         ? Parameters.GetString("Name")
                                                                         : null),
@@ -1881,6 +1894,7 @@ namespace Gabriels.CRM.LeadManagement
                                                                    (Parameters.Exists("DefaultBCC")
                                                                         ? Parameters.GetString("DefaultBCC")
                                                                         : null),
+                                                                    defaultFromName,
                                                                    (Parameters.Exists("IsShared")
                                                                    ? Parameters.GetString("IsShared")
                                                                    : null),

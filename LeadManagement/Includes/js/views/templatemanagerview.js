@@ -190,7 +190,12 @@
                 $.extend({ title: "Edit Template" }, editTemplate[0]),
                 function (formData, modalComplete) {
                     var params = $.extend({ IdEmailTemplate: id, IsShared: $('.isShared').prop('checked') ? "Y" : "N" }, formData);
-                    
+                    //validation on defaultfromname field
+                    if (!(params["DefaultFromName"] == "" || /^[0-9a-zA-Z\s]*$/.test(params["DefaultFromName"]))) {
+
+                        $("#defaultFrmName").validationEngine('showPrompt', 'Only letters, numbers and space for DefaultFromName field. ', 'load');
+                        return;
+                    }
                     api.updateTemplate(params, function (result) {
                         modalComplete(result);
                         if (result.Status) {

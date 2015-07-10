@@ -200,6 +200,7 @@ namespace Gabriels.CRM.LeadManagement
                                             int? IdEmailTemplateGroup, 
                                             string DefaultCC, 
                                             string DefaultBCC,
+                                            string DefaultFrom,
                                             string IsShared,
                                             string Subject, 
                                             string Body)
@@ -209,9 +210,10 @@ namespace Gabriels.CRM.LeadManagement
                                                 new SqlParameter("@AuthenticationToken", AuthenticationToken),
                                                 new SqlParameter("@IdEmailTemplate", ID),
                                                 new SqlParameter("@Name", Name),
-                                               new SqlParameter("@IdEmailTemplateGroup", IdEmailTemplateGroup),
+                                                new SqlParameter("@IdEmailTemplateGroup", IdEmailTemplateGroup),
                                                 new SqlParameter("@DefaultCC", DefaultCC),
                                                 new SqlParameter("@DefaultBCC", DefaultBCC),
+                                                new SqlParameter("@DefaultFrom", DefaultFrom),
                                                 new SqlParameter("@IsShared", IsShared),
                                                 new SqlParameter("@Subject", Subject),
                                                 new SqlParameter("@Body", Body)

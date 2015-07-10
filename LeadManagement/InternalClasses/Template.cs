@@ -9,6 +9,7 @@ namespace Gabriels.CRM.LeadManagement
         public string Name { get; set; }
         public string DefaultCC { get; set; }
         public string DefaultBCC { get; set; }
+        public string DefaultFromName { get; set; }
         public string Subject { get; set; }
         public string Body { get; set; }
         public string DefaultFrom { get; set; }
@@ -26,9 +27,15 @@ namespace Gabriels.CRM.LeadManagement
             Name = Convert.ToString(Record["Name"]);
             DefaultCC = Convert.ToString(Record["DefaultCC"]);
             DefaultBCC = Convert.ToString(Record["DefaultBCC"]);
+            DefaultFromName = (Record.Table.Columns.Contains("DefaultFromName")) ? Convert.ToString(Record["DefaultFromName"]) : "";
+
             Body = Convert.ToString(Record["Body"]);
             Subject = Convert.ToString(Record["Subject"]);
             DefaultFrom = (Record.Table.Columns.Contains("DefaultFrom")) ? Convert.ToString(Record["DefaultFrom"]) : "";
+            if (!String.IsNullOrEmpty(DefaultFrom) && DefaultFrom.Contains(" <crm@gabriels.net>"))
+            {
+                DefaultFromName = DefaultFrom.Substring(0, DefaultFrom.IndexOf(" <crm@gabriels.net>"));
+            }
             DateModified = Convert.ToString(Record["DateModified"]);
             IsShared = (Record.Table.Columns.Contains("IsShared")) ? Convert.ToString(Record["IsShared"]) : null;
             PreviewImageUrl = (Record.Table.Columns.Contains("PreviewImageUrl")) ? Convert.ToString(Record["PreviewImageUrl"]) : null;

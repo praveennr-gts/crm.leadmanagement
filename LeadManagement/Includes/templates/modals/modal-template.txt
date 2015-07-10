@@ -26,6 +26,27 @@
                     <div class="divider"><span></span></div>
 
                     <div class="row">
+                        
+						<div class="col-lg-6">
+                            <div class="form-group">
+                                <label id="defaultFrmName">DefaultFromName:</label>
+                                <input type="text" placeholder="DefaultFromName" name="DefaultFromName" />
+                            </div>
+                        </div>
+						<div class="col-lg-6">
+                            <div class="form-group">
+                                <label>Template Group:</label>
+                                <select class="uniform" name="IdEmailTemplateGroup">
+                                    {{#templateGroups}}
+                                    <option value="{{Value}}">{{Key}}</option>
+                                    {{/templateGroups}}
+                                </select> 
+                            </div>
+                        </div>
+                       
+                    </div>
+                    <div class="divider"><span></span></div>
+                    <div class="row">
                         <div class="col-lg-6">
                             <div class="form-group">
                                 <label>DefaultCC:</label>
@@ -38,20 +59,9 @@
                                 <input type="text" placeholder="DefaultBCC" name="DefaultBCC" />
                             </div>
                         </div>
+						
                     </div>
-                    <div class="divider"><span></span></div>
-					<div class="row">
-                        <div class="col-lg-6">
-                            <div class="form-group">
-                                <label>Template Group:</label>
-                                <select class="uniform" name="IdEmailTemplateGroup">
-									{{#templateGroups}}
-										<option value="{{Value}}">{{Key}}</option>
-									{{/templateGroups}}
-								</select> 
-                            </div>
-                        </div>
-                    </div>
+					
                     <div class="divider"><span></span></div>
 					
                 </form>

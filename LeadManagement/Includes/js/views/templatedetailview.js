@@ -69,13 +69,16 @@
 
         editTemplate: function (e) {
             var id = this.id;
-
-
             api.getTemplate({ IdEmailTemplate: id }, function (response) {
                 var modal = UIManager.loadModal('modal-template', { templateGroups: api.getViewCache("templateGroups") }, $.extend({ title: "Edit Template" }, response.Data.template),
                         function (formData, modalComplete) {
                             var params = $.extend({ IdEmailTemplate: id, IsShared: $('.isShared').prop('checked') ? "Y" : "N" }, formData);
-
+                            //validation on defaultfromname field
+                            if (! (params["DefaultFromName"] == "" || /^[a-zA-Z\s]*$/.test(params["DefaultFromName"])) ) {
+                                
+                                $("#defaultFrmName").validationEngine('showPrompt', 'Only letters and space for DefaultFromName field. ', 'load');
+                                return;
+                            }
                             api.updateTemplate(params, function (result) {
                                 modalComplete(result);
                                 if (result.Status) {
@@ -84,6 +87,7 @@
                                     $("#templateDetails").find("input[name='Subject']").val(params["Subject"]);
                                     $("#templateDetails").find("input[name='DefaultCC']").val(params["DefaultCC"]);
                                     $("#templateDetails").find("input[name='DefaultBCC']").val(params["DefaultBCC"]);
+                                    $("#templateDetails").find("input[name='DefaultFromName']").val(params["DefaultFromName"]);
                                     $("#templateDetails").find("input[name='IsShared']").val(params["IsShared"]);
                                     $("#templateDetails").find("#IdEmailTemplateGroup").val(params["IdEmailTemplateGroup"]);
                                 }
