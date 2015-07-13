@@ -143,6 +143,7 @@
 
             var idcampaign = $(e.currentTarget).data("id");
             var startdate = $(e.currentTarget).data("start");
+            console.log(startdate);
             var fromStart = new Date(startdate);
 
             var dripMarketing = {};
@@ -155,10 +156,16 @@
                         var date = new Date();
                         date.setDate(fromStart.getDate() + wf.DelayInDays);
                         date = getShortDateString(date) + " " + getShortTimeString(date);
+
+                        var today = new Date();
+                        today.setHours(0, 0, 0, 0);
+
                         var name = "";
                         var type = "";
                         var description = "";
                         var color = "";
+                        var dripEmailDetails = null;
+                        var calendarEventDetails = null;
                         switch (wf.TaskType) {
                             case 10:
                                 {
@@ -166,6 +173,13 @@
                                     type = "email";
                                     color = "beige";
                                     description = wf.Description;
+                                    dripEmailDetails = {};
+                                    dripEmailDetails["IdDripEmail"] = wf.IdDripEmail;
+                                    dripEmailDetails["ScheduledDate"] = wf.DripEmail_ScheduledDate;
+                                    dripEmailDetails["Body"] = wf.DripEmail_Body;
+                                    dripEmailDetails["Subject"] = wf.DripEmail_Subject;
+                                    dripEmailDetails["ProcessStatus"] = wf.DripEmail_ProcessStatus;
+                                    dripEmailDetails["IdEmailTemplate"] = wf.Email_IdEmailTemplate;
                                     break;
                                 }
                             case 20:
@@ -174,6 +188,33 @@
                                     type = "calendar";
                                     color = "gold";
                                     description = wf.CalendarEvent_Description;
+                                    calendarEventDetails = {};
+                                    var cStartdate = new Date(wf.Calendar_StartDate);
+                                    var cEnddate = new Date(wf.Calendar_EndDate);
+                                    calendarEventDetails["StartDate"] = getShortDateString(cStartdate) + " " + getShortTimeString(cStartdate);
+                                    calendarEventDetails["EndDate"] = getShortDateString(cEnddate) + " " + getShortTimeString(cEnddate);
+                                    var eventstatus = {};
+                                    if (wf.Calendar_IdEventStatus == 10) {
+                                        if (cStartdate.getDate() < today.getDate()) {
+                                            eventstatus["label"] = "label-warning";
+                                            eventstatus["title"] = "Past Due";
+                                        } else if (cStartdate.getDate() == today.getDate()) {
+                                            eventstatus["label"] = "label-primary";
+                                            eventstatus["title"] = "Current";
+                                        } else {
+                                            eventstatus["label"] = "label-primary";
+                                            eventstatus["title"] = "Future";
+                                        }
+                                    } else if (wf.Calendar_IdEventStatus == 100) {
+                                        eventstatus["label"] = "label-success";
+                                        eventstatus["title"] = "Completed";
+                                    } else // -10
+                                    {
+                                        eventstatus["label"] = "label-error";
+                                        eventstatus["title"] = "Deleted";
+                                    }
+                                    calendarEventDetails["eventstatus"] = eventstatus;
+                                    calendarEventDetails["IdCalendarEvent"] = wf.IdCalendarEvent;
                                     break;
                                 }
                             default:
@@ -191,7 +232,9 @@
                             "name": name,
                             "description": description,
                             "date": date,
-                            "idemailtemplate": wf.Email_IdEmailTemplate
+                            "idemailtemplate": wf.Email_IdEmailTemplate,
+                            "dripEmailDetails": dripEmailDetails,
+                            "calendarEventDetails": calendarEventDetails
                         });
 
 
@@ -211,9 +254,9 @@
 
 
                     var modal = UIManager.loadModal('modal-drip-workflow',
-                { title: 'Drip Marketing Workflow', "Template": templates },
-                 modalDefaults,
-                 modalCallback);
+                                { title: 'Drip Marketing Workflow', "Template": templates },
+                                modalDefaults,
+                                modalCallback, true);
 
                     modal.modal("show");
                     if (!modal.loaded) {
@@ -248,31 +291,35 @@
                                     '<div>' + obj.date + '</div>' +
                                 '</div>' +
                                 '<div class="details__type details__common">' +
+                                    '<h2>Status:</h2>' +
+                                    '<span class="label ' + obj.calendarEventDetails.eventstatus.label + '">' + obj.calendarEventDetails.eventstatus.title + '</span>' +
+                                '</div>' +
+                                '<div class="details__type details__common">' +
                                     '<h2>Type:</h2>' +
                                     '<div>' + obj.eventtype + '</div>' +
                                 '</div>';
                                 $(".js-marketing-details").empty().append(html).addClass("visible");
                                 $(".js-marketing-notice").hide();
                             } else {
-                                var imgSrc = "/includes/images/templatescreen-sample.png";
-                                var name = obj.name;
-                                //176 has preview url
-                                api.getTemplate({ IdEmailTemplate: obj.idemailtemplate }, function (data) {
-                                    if (data.Status) {
-                                        var temp = data.Data.template;
 
-                                        if (temp.PreviewImageUrl) {
-                                            imgSrc = temp.PreviewImageUrl;
-                                            name = temp.Subject;
-                                        }
-                                    }
-                                    html += '<h1 class="beige">' + name + '</h1>' +
-                                    '<div class="details__image">' +
-                                    '<img src="' + imgSrc + '">' +
+                                html += '<h1 class="beige">' + obj.name + '</h1>' +
+                                    '<div class="details__description details__common">' +
+                                        '<h2>Decription:</h2>' +
+                                            '<div>' + obj.description + '</div>' +
+                                    '</div>' +
+                                    '<div class="details__date details__common">' +
+                                        '<h2>Date:</h2>' +
+                                        '<div>' + obj.dripEmailDetails["ScheduledDate"] + '</div>' +
+                                    '</div>' +
+                                    '<div class="details__type details__common">' +
+                                        '<h2>Subject:</h2>' +
+                                        '<div>' + obj.dripEmailDetails["Subject"] + '</div>' +
+                                        '<h2>Body:</h2>' +
+                                        '<div>' + obj.dripEmailDetails["Body"] + '</div>' +
                                     '</div>';
-                                    $(".js-marketing-details").empty().append(html).addClass("visible");
-                                    $(".js-marketing-notice").hide();
-                                });
+
+                                $(".js-marketing-details").empty().append(html).addClass("visible");
+                                $(".js-marketing-notice").hide();
                             };
                         });
                     }
