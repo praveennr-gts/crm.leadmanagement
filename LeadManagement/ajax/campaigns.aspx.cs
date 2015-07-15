@@ -96,6 +96,9 @@ namespace LeadManagement.Includes.ajax
                         if (campaign != null)
                         {
                             DataRowCollection data = CampaignController.GetCampaignEmails(id);
+                            DataRowCollection impressions = CampaignController.GetCampaignEmailImpressions(id);
+
+                            List<DataRow> impressionsData = impressions.OfType<DataRow>().ToList();
                             List<Object> campaignEmails = new List<object>();
                             List<DataRow> lstRows = data.OfType<DataRow>().ToList();
                             List<int> ids =
@@ -104,8 +107,22 @@ namespace LeadManagement.Includes.ajax
 
                             foreach (int i in ids)
                             {
+                                
                                 List<DataRow> rows = lstRows.Where(R => Convert.ToInt32(R["IdCampaignEmail"]) == i).ToList();
+                              
+                                List<ListingImpressions> campaignListingImpressions = impressionsData
+                                    .Where(R => Convert.ToInt32(R["IdCampaignEmail"]) == i) //take only records for corresponding IdCampaignEmail
+                                    .Select(M => new ListingImpressions{IdRecord = Convert.ToString(M["ClickThroughURL"]).Split(new string[] {"/id/"}, StringSplitOptions.None)[1],
+                                                                        DateLogged  = Convert.ToString(M["DateLogged"])}) //create listingImpressions object
+                                    .GroupBy(I => I.IdRecord) //group same objects by IdRecord
+                                    .Select(G => new ListingImpressions
+                                                     {
+                                                         IdRecord = G.Key,
+                                                         DateLogged = String.Join(",", G.Select(D => D.DateLogged).ToArray()) //join the dates each listing was clicked by ,
+                                                     }).ToList();
 
+                               
+                                
                                 var campaignEmail = new
                                 {
                                     IdCampaignEmail = i,
@@ -138,16 +155,25 @@ namespace LeadManagement.Includes.ajax
                                 var listing =
                                     rows.Select(
                                         L =>
-                                        new
+                                        new CampaignEmailListing
                                         {
                                             IdRecord = Convert.ToString(L["IdRecord"]),
                                             Title = Convert.ToString(L["Title"]),
                                             SEOUrl =
                                         String.Format("http://{0}/id/{1}", curLoginUser.Website.WebsiteUrl,
                                                       Convert.ToString(L["IdRecord"])),
-                                            Thumbnail = Convert.ToString(L["PropertyThumbnail"])
-                                        }).Cast<object>();
+                                            Thumbnail = Convert.ToString(L["PropertyThumbnail"]),
+                                            DateLogged = campaignListingImpressions
+                                            .Where(R => R.IdRecord == Convert.ToString(L["IdRecord"]))
+                                            .Select(M => String.IsNullOrEmpty(M.DateLogged) ? new string[]{""} : M.DateLogged.Split(','))
+                                            .FirstOrDefault()
+                                            
+                                           
+                                        });
+
                                 campaignEmail.Listings.AddRange(listing);
+                               
+                                
                                 campaignEmails.Add(campaignEmail);
                             }
                             actionResult = new ProcessActionResult
@@ -186,5 +212,21 @@ namespace LeadManagement.Includes.ajax
             Response.Write(returnValue);
         }
     }
+
+    public class CampaignEmailListing
+    {
+        public string IdRecord { get; set; }
+        public string Title { get; set; }
+        public string SEOUrl { get; set; }
+        public string Thumbnail { get; set; }
+        public string[] DateLogged { get; set; }
+    }
+
+    public class ListingImpressions
+    {
+        public string IdRecord { get; set; }
+        public string DateLogged { get; set; }
+    }
+
 
 }

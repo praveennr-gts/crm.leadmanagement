@@ -470,6 +470,30 @@ namespace Gabriels.CRM.LeadManagement
 
             return null;
         }
+        public static DataRowCollection GetCampaignEmailImpressions(int ID)
+        {
+            SqlParameter[] parameters = new SqlParameter[]
+                                           {
+                                               new SqlParameter("@IdCampaign", ID)
+                                           };
+
+            try
+            {
+                DataSet emails = DbHelperSQL.RunProcedure("usp_CRM_GetCampaignEmailImpressions", parameters, "Emails");
+                if (emails != null)
+                {
+                    return emails.Tables[0].Rows;
+                }
+            }
+            catch (Exception ex)
+            {
+
+                ExceptionLogger.LogException(new CRMException(String.Format("Retrieving listing impressions for Campaign id {0} Error ", ID, ex)));
+
+            }
+
+            return null;
+        }
         #endregion
 
         #region Add Campaign

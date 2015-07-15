@@ -65,7 +65,18 @@
                     $(nRow).data("ValidationGuid", aData.ValidationGuid);
                     var html = "";
                     $.each(aData.Listings, function (ind, ele) {
-                        html += "<div style='padding:2px'><img class='thumb' src='http://gimagesr.gabriels.net/RENO/ImageReader.aspx?IDListing=CRM&Option=O&ImageUrl=" + ele.Thumbnail + "'/><a href='" + ele.SEOUrl + "' target='_blank' class='text-info'> " + ele.Title + "<a></div>";
+                        var dateLogged = "";
+                        if (ele.DateLogged) {
+                            for (var i = 0; i < ele.DateLogged.length; i++) {
+                                dateLogged += "<span class='label label-green'>CLICK</span> " + ele.DateLogged[i] + "<br/>";
+                            }
+                        }
+                        html += "<div class='clearfix' style='padding:2px' >" +
+                                    "<img class='thumb' style='float:left' src='http://gimagesr.gabriels.net/RENO/ImageReader.aspx?IDListing=CRM&Option=O&ImageUrl=" + ele.Thumbnail + "'/>" +
+                                    "<p style='float:left;margin-left:5px;'><a href='" + ele.SEOUrl + "' target='_blank' class='text-info'> " + ele.Title + "</a><br/>" +
+                                    (dateLogged ? dateLogged : "") +
+                                    "</p>" +
+                                 "</div>";
                     });
                     $('td:eq(1)', nRow).html(html);
 
@@ -229,7 +240,7 @@
                         api.getViewCache("campaignContext").SerializedFilters = selectedFilters;
                         filterCallback();
                     } else {
-                        UIManager.promptResult({ Status: false, Message:'' }, "Error Updating Campaign Filters");
+                        UIManager.promptResult({ Status: false, Message: '' }, "Error Updating Campaign Filters");
                     }
 
                 });
@@ -270,7 +281,7 @@
                     }
                 }
             }
-            
+
             $("#campaignFilters").html("");
             var ele = "";
             for (var key in displayFilters) {
