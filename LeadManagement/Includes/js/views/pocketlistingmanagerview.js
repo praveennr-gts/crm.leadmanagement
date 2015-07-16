@@ -1,14 +1,17 @@
-﻿define(["uimanager", "mustache", "api", "modals/drip-email-new", "backbone"], function (UIManager, Mustache, api, dripEmail) {
+﻿define(["uimanager", "addonmanager", "mustache", "api", "modals/drip-email-new", "backbone"], function (UIManager, AddonManager, Mustache, api, dripEmail) {
     return Backbone.View.extend({
         el: "#mainContentView",
 
         initialize: function (options) {
-            api.setViewCache("selectedListingIds", []);
-            api.setViewCache("leads", null);
-            api.setViewCache("listingsLookup", []);
+            var me = this;
+            AddonManager.getAddon(options.view, options, function (addon) {
+                api.setViewCache("addon", addon);
+                api.setViewCache("selectedListingIds", []);
+                api.setViewCache("leads", null);
+                api.setViewCache("listingsLookup", []); me.wizardDripEmail = null;
 
-            this.wizardDripEmail = null;
-            this.render(options);
+                me.render(options);
+            });
         },
 
         render: function (options) {
@@ -49,7 +52,7 @@
                 api.setViewCache("listingsLookup", result);
                 callback({ "data": result });
             }, this);
-
+            
             var myListings = $("#myListings table").DataTable({
                 "autoWidth": false,
                 "lengthChange": false,
@@ -60,11 +63,12 @@
                 "pagingType": "full_numbers",
                 "dom": "<\"table-header\">t<\"table-footer\"ip>",
                 "ajax": function (data, callback) {
-                    api.getPocketListings({}, function (response) {
+                    api.getViewCache("addon").getPocketListings(data, function (response) {
                         if (response.Status) {
                             var result = response.Data.listings;
                             loadCallback(result, callback);
                         }
+
                     });
                 },
                 "columns": [
@@ -112,7 +116,6 @@
                 callback({ "data": result });
             }, this);
 
-
             var myListings = $("#myListings table").DataTable({
                 "autoWidth": false,
                 "lengthChange": false,
@@ -123,12 +126,12 @@
                 "pagingType": "full_numbers",
                 "dom": "<\"table-header\"fl>t<\"table-footer\"ip>",
                 "ajax": function (data, callback) {
-                    api.getPocketListings({}, function (response) {
+                    api.getViewCache("addon").getPocketListings(data, function (response) {
                         if (response.Status) {
                             var result = response.Data.listings;
                             loadCallback(result, callback);
                         }
-                       
+
                     });
                 },
                 "columns": [

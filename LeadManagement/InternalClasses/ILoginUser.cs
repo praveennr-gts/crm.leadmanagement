@@ -72,6 +72,7 @@ namespace Gabriels.CRM.LeadManagement
         Template GetTemplate(int ID);
         KeyValuePair<Int64, List<Listing>> GetFilteredListings(ActionParams Parameters, bool ShowLoginUserListingsOnly=false);
         List<Listing> GetPocketListings();
+        KeyValuePair<Int64, List<Listing>> GetOfflineListings();
         List<Listing> GetExpiredListings(ActionParams Parameters);
 
         Dictionary<string, List<KeyValuePair<string, string>>> GetSearchFilters();

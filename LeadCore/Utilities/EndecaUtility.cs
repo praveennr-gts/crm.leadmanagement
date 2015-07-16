@@ -469,7 +469,6 @@ namespace Gabriels.CRM.LeadCore.Utilities
         /// <param name="SearchId"></param>
         /// <param name="Term"></param>
         /// <param name="RecordAttributes"></param>
-        /// <param name="PipelineType"></param>
         /// <returns></returns>
         public static List<Dictionary<string, string>> GetExpiredListingsBySearchTerm(int IdWebsite, string SearchId, string Term, List<string> RecordAttributes = null)
         {
@@ -528,6 +527,61 @@ namespace Gabriels.CRM.LeadCore.Utilities
 
         }
 
+        #endregion
+        #region Offline Listings
+        public static IEnumerable< Dictionary< string, string>> GetOfflineListings(int IdWebsite, out Int64 TotalRecords, List<string> RecordAttributes = null)
+        {
+            List<Dictionary<string, string>> recList = new List<Dictionary<string, string>>();
+            TotalRecords = 0;
+            ENEQuery eneQuery = new ENEQuery
+            {
+                NavRecordStructureExpr = String.Format("collection()/record[RecordType=\"L\" and IdClient={0}]", IdWebsite.ToString()),
+                NavDescriptors = new DimValIdList(),
+                NavNumERecs = 500,
+
+            };
+            eneQuery.NavDescriptors.AddDimValueId(0);
+            try
+            {
+                if (RecordAttributes != null && RecordAttributes.Any())
+                {
+                    eneQuery.Selection = SetIncludedRecordAttributes(RecordAttributes);
+                }
+                var watch1 = Stopwatch.StartNew();
+                HttpENEConnection httpEneConnection = SetConnection(IdWebsite, Pipeline.OfflineListings);
+                ENEQueryResults eneQueryResults = httpEneConnection.Query(eneQuery);
+                watch1.Stop();
+                var elapsedMs1 = watch1.ElapsedMilliseconds;
+                if (eneQueryResults == null)
+                {
+                    return recList;
+                }
+                if (!eneQueryResults.ContainsNavigation())
+                {
+                    return recList;
+                }
+                if (eneQueryResults.Navigation.ERecs == null) { return recList; }
+                ERecList records = eneQueryResults.Navigation.ERecs;
+                TotalRecords = eneQueryResults.Navigation.TotalNumERecs;
+
+                var watch2 = Stopwatch.StartNew();
+                recList.AddRange(from ERec rec in records
+                                 select
+                                     rec.Properties.Keys.Cast<string>().ToDictionary(Key => Key, Key => rec.Properties[Key].ToString()));
+                watch2.Stop();
+                var elapsedMs2 = watch2.ElapsedMilliseconds;
+                ExceptionLogger.LogException(new CRMException(String.Format("querying endeca - {0}; casting to return result - {1}", elapsedMs1, elapsedMs2)));
+
+                return recList;
+
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("Querying Endeca GetFilteredListings IdWebsite = {0}", IdWebsite)));
+                TotalRecords = 0;
+                return recList;
+            }
+        }
         #endregion
         #region Filtered Listings
         public static IEnumerable<Dictionary<string, string>> GetFilteredListings(int IdWebsite, 

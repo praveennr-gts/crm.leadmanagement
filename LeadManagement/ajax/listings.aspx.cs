@@ -73,6 +73,12 @@ namespace LeadManagement.Includes.ajax
                             mylistings = curLoginUser.GetPocketListings();
                             totalListingCount = mylistings.Count;
                         }
+                        else if(type==4)
+                        {
+                            KeyValuePair<Int64, List<Listing>> offlinelistingsResult = curLoginUser.GetOfflineListings();
+                            totalListingCount = offlinelistingsResult.Key;
+                            mylistings = offlinelistingsResult.Value;
+                        }
 
                         if (ActionParameters.GetInt("count") > 0)
                             mylistings = mylistings.Take(ActionParameters.GetInt("count")).ToList();

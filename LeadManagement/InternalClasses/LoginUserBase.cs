@@ -701,6 +701,10 @@ namespace Gabriels.CRM.LeadManagement
         {
             return TemplateController.GetTemplate(ID, Token);
         }
+        public KeyValuePair<Int64, List<Listing>> GetOfflineListings()
+        {
+            return ListingController.GetOfflineListings(this.Website);
+        }
         public KeyValuePair<Int64, List<Listing>> GetFilteredListings(ActionParams Parameters, bool ShowLoginUserListingsOnly = false)
         {
             if(ShowLoginUserListingsOnly)
@@ -723,7 +727,8 @@ namespace Gabriels.CRM.LeadManagement
         public List<Listing> GetPocketListings()
         {
            return ListingController.GetPocketListings(IdAccountGroup, IdAccount, UserType==UserType.Agent?IdUser:null);
-        } 
+        }
+        
         public int ConvertPortfolioUserToLead(int IdUser)
         {
             return LeadController.ConvertPortfolioUserToLead(IdUser, Website, IdAccount, IdAccountGroup);

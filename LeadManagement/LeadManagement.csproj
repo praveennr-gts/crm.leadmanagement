@@ -178,6 +178,7 @@
     <Content Include="Includes\images\xcellerate.png" />
     <Content Include="Includes\index.html" />
     <Content Include="Includes\js\custom\addonmanager.js" />
+    <Content Include="Includes\js\custom\addons\288.js" />
     <Content Include="Includes\js\custom\addons\434.js" />
     <Content Include="Includes\js\custom\addons\479.js" />
     <Content Include="Includes\js\custom\addons\487.js" />

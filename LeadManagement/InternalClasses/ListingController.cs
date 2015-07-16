@@ -396,19 +396,7 @@ namespace Gabriels.CRM.LeadManagement
                                                                      "OpenHouse2Time",
                                                                      "OpenHouse3Time"
                                                                  }, customFilters, SearchInterface: Parameters.GetString("si"), IdAgent: IdAgent, ShowBrokerListingsOnly: BrokerListingsOnly);
-                /*if (!String.IsNullOrEmpty(Parameters.GetString("beds")) && Convert.ToInt32(Parameters.GetString("beds"))>0)
-                {
-                    eneResult = eneResult.Where(
-                        S => (S.ContainsKey("Bedroom") && Convert.ToInt32(S["Bedroom"]) >= Convert.ToInt32(Parameters.GetString("beds")))).ToList();
-                }
-
-                if (!String.IsNullOrEmpty(Parameters.GetString("baths")) && Convert.ToInt32(Parameters.GetString("baths")) > 0)
-                {
-                    eneResult = eneResult.Where(
-                        S => (S.ContainsKey("BathsFull") && Convert.ToInt32(S["BathsFull"]) >= Convert.ToInt32(Parameters.GetString("baths")))).ToList();
-                }*/
-
-                listings.AddRange(eneResult.Select(ENERecord => new Listing(ENERecord, Website.WebsiteUrl)));
+              listings.AddRange(eneResult.Select(ENERecord => new Listing(ENERecord, Website.WebsiteUrl)));
 
             }
             catch (Exception ex)
@@ -429,6 +417,67 @@ namespace Gabriels.CRM.LeadManagement
 
             Dictionary<string, string> eneListing = EndecaUtility.GetRecord(Website.IdWebsite, IdListing, PipelineType:Pipeline.ExpiredListings);
             return new Listing(eneListing, Website.WebsiteUrl, int.MaxValue);
+        }
+
+        public static KeyValuePair<long, List<Listing>> GetOfflineListings(Website Website)
+        {
+            List<Listing> listings = new List<Listing>();
+            long totalRecords = 0;
+            try
+            {
+                IEnumerable<Dictionary<string, string>> eneResult  =
+                EndecaUtility.GetOfflineListings(Website.IdWebsite, out totalRecords, new List<string>{
+                                                                     "PropertyThumbnail",
+                                                                     "Photos",
+                                                                     "RecordType",
+                                                                     "AddrDisplay",
+                                                                     "Address",
+                                                                     "AddrStateAbbr",
+                                                                     "AddrCity",
+                                                                     "AddrZip",
+                                                                     "AddrCountry",
+                                                                     "AddrCounty",
+                                                                     "SqFeetInteriorDisplay",
+                                                                     "LotSizeDisplay",
+                                                                     "NameCountryISO3",
+                                                                     "BathsFull",
+                                                                     "BathsPartial",
+                                                                     "Bedroom",
+                                                                     "BuiltYear",
+                                                                     "CommentsLong",
+                                                                     "CodeListingType",
+                                                                     "DaysOnMarket",
+                                                                     "DecodePropertyType",
+                                                                     "IdAccount",
+                                                                     "IdAccountGroup",
+                                                                     "IdListing",
+                                                                     "IdClient",
+                                                                     "IdBroker",
+                                                                     "IdAgents",
+                                                                     "AgentDirectoryNames",
+                                                                     "AgentDirectoryEmails",
+                                                                     "AdvertiserName",
+                                                                     "IdMLS",
+                                                                     "Price",
+                                                                     "PriceDisplay",
+                                                                     "OpenHouse1Date",
+                                                                     "OpenHouse2Date",
+                                                                     "OpenHouse3Date",
+                                                                     "OpenHouse1Time",
+                                                                     "OpenHouse2Time",
+                                                                     "OpenHouse3Time"
+                                                                 });
+                listings.AddRange(eneResult.Select(ENERecord => new Listing(ENERecord, Website.WebsiteUrl)));
+
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(
+                    new CRMException(String.Format("ListingController GetOfflineListings {0}", Website.IdWebsite.ToString()), ex));
+            }
+
+            return new KeyValuePair<long, List<Listing>>(totalRecords, listings);
+
         }
         public static List<Listing> GetExpiredListings(Website Website, string AddressDisplay)
         {

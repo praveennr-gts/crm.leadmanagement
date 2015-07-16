@@ -55,7 +55,7 @@ $.urlParam = function(name) {
     }
 };
 var CacheTypeEnum = { LEADRESULTS: 1010, LEADRESULTSFULL:1020, CUSTOMERRESULTS:1030, CONTACTRESULTS: 2000 };
-var ListingTypeEnum = { ACTIVE: 1, EXPIRED: 2, POCKET: 3 };
+var ListingTypeEnum = { ACTIVE: 1, EXPIRED: 2, POCKET: 3, OFFLINE:4 };
 var FileTypeEnum = {
     LISTING:1,
     LEAD: 2,
