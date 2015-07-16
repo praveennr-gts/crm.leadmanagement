@@ -32,15 +32,6 @@ define(["config","api"], function (config, api) {
             setDefaultTemplateGroup: function () {
             }
         },
-        pocketlistingmanagerview: {
-
-            getPocketListings: function (data, callback) {
-                //console.log("calling default getPocketListings");
-                api.getPocketListings({}, function (response) {
-                    callback(response);
-                });
-            }
-        },
         contactmanagerview: {
             init: function () {
             },

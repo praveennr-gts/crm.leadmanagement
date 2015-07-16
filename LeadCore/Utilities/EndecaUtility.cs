@@ -429,6 +429,7 @@ namespace Gabriels.CRM.LeadCore.Utilities
         /// <param name="IdWebsite"></param>
         /// <param name="Id"></param>
         /// <param name="RecordAttributes"></param>
+        /// <param name="PipelineType"></param>
         /// <returns></returns>
         public static Dictionary<string, string> GetRecord(int IdWebsite, string Id, List<string> RecordAttributes = null, Pipeline  PipelineType = Pipeline.ActiveListings)
         {

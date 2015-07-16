@@ -164,9 +164,20 @@ namespace LeadManagement.Includes.ajax
                 case PageAction.Detail:
                     {
                         if (!String.IsNullOrEmpty(ActionParameters.GetString("idlisting"))){
-                            Listing listing = ActionParameters.GetInt("type") == 3 ? 
-                                curLoginUser.GetPocketListing(ActionParameters.GetInt("idlisting")) : 
-                                curLoginUser.GetListing(ActionParameters.GetString("idlisting"));
+                            int type = ActionParameters.GetInt("type");
+                            Listing listing;
+                            if(type==3)
+                            {
+                                listing = curLoginUser.GetPocketListing(ActionParameters.GetInt("idlisting"));
+                            }else if(type==4)
+                            {
+                                listing = curLoginUser.GetOfflineListing(ActionParameters.GetString("idlisting"));
+                            }else
+                            {
+                                listing = curLoginUser.GetListing(ActionParameters.GetString("idlisting"));
+                            }
+
+
                             listing.ContactListingAgentInfo =  curLoginUser.GetContactListingAgentInfo(listing.IdAgents);
                             result = new ProcessActionResult {Status = (listing != null), Data = new {listing=listing}};
                             returnValue = LeadManagementHelper.Serialize(result);

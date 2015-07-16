@@ -812,6 +812,10 @@ namespace Gabriels.CRM.LeadManagement
             }
             
         }
+        public Listing GetOfflineListing(string IdListing)
+        {
+            return ListingController.GetOfflineListing(IdListing, this._Website);
+        }
         public Listing GetListingByIdMLS(string IdMLS, Pipeline PipelineInfo = Pipeline.ActiveListings)
         {
             return ListingController.GetListingByIdMLS(IdMLS, this._Website, PipelineInfo);

@@ -538,6 +538,7 @@
     <Content Include="Includes\js\views\credits.js" />
     <Content Include="Includes\js\views\expiredlistingmanagerview.js" />
     <Content Include="Includes\js\views\mediaview.js" />
+    <Content Include="Includes\js\views\offlinelistingmanagerview.js" />
     <Content Include="Includes\js\views\pocketlistingdetailview.js" />
     <Content Include="Includes\js\views\pocketlistingmanagerview.js" />
     <Content Include="Includes\js\views\realplusleadmanagerview.js" />
@@ -665,6 +666,7 @@
     <Content Include="Includes\templates\modals\wizard-drip-email-new.txt" />
     <Content Include="Includes\templates\modals\wizard-filter-listings.txt" />
     <Content Include="Includes\templates\modals\wizard-listing-picker.txt" />
+    <Content Include="Includes\templates\offlinelistingmanager.txt" />
     <Content Include="Includes\templates\pocketlistingdetail.txt" />
     <Content Include="Includes\templates\pocketlistingmanager.txt" />
     <Content Include="Includes\templates\realplusleadmanager.txt" />

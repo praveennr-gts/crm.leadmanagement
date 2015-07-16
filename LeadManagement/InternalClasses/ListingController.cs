@@ -13,7 +13,11 @@ namespace Gabriels.CRM.LeadManagement
     {
 
         #region Endeca Related Methods
-        public static Listing GetListing(string IdListing, Website Website)
+        public static Listing GetOfflineListing(string IdListing, Website Website)
+        {
+            return GetListing(IdListing, Website, Pipeline.OfflineListings);
+        }
+        public static Listing GetListing(string IdListing, Website Website, Pipeline Pipeline = Pipeline.ActiveListings )
         {
             Dictionary<string, string> eneListing = EndecaUtility.GetRecord(Website.IdWebsite, IdListing, new List<string>
                                                                  {
@@ -21,6 +25,7 @@ namespace Gabriels.CRM.LeadManagement
                                                                      "Photos",
                                                                      "RecordType",
                                                                      "Address",
+                                                                     "AddrDisplay",
                                                                      "AddrStateAbbr",
                                                                      "AddrCity",
                                                                      "AddrZip",
@@ -55,7 +60,7 @@ namespace Gabriels.CRM.LeadManagement
                                                                      "OpenHouse2Time",
                                                                      "OpenHouse3Time"
 
-                                                                 });
+                                                                 }, Pipeline);
             return new Listing(eneListing, Website.WebsiteUrl, int.MaxValue);
         }
         public static Listing GetListingByIdMLS(string IdMLS, Website Website, Pipeline PipelineInfo = Pipeline.ActiveListings)

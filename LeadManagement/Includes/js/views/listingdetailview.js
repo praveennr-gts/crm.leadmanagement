@@ -29,6 +29,10 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/showing-mana
              } else if (options["id"].indexOf("pocket") > -1) {
                  listingType = ListingTypeEnum.POCKET;
                  api.setViewCache("idListing", options["id"].split("-pocket")[0]);
+             }
+             else if (options["id"].indexOf("offline") > -1) {
+                 listingType = ListingTypeEnum.OFFLINE;
+                 api.setViewCache("idListing", options["id"].split("-offline")[0]);
              } else {
                  listingType = ListingTypeEnum.ACTIVE;
              }
@@ -42,7 +46,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/showing-mana
                              return "Listings";
                          } else if (type == 2) {
                              return "Expired Listings";
-                         } else if (type == 3) {
+                         } else if (type == 3 || type == 4) {
                              return "Pocket Listings";
                          }
                      };
@@ -56,6 +60,8 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/showing-mana
                                  return "expiredlistingmanager";
                              } else if (type == 3) {
                                  return "pocketlistingmanager";
+                             } else if (type == 4) {
+                                 return "offlinelistingmanager";
                              }
                          };
                      }
@@ -89,9 +95,14 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/showing-mana
                      var file = new protectedUpload({ IdSource: api.getViewCache("idListing"), IdFileType: FileTypeEnum.LISTING, "displayFilesEle": $("#dataListing").find("#Docs") });
                      api.setViewCache("file", file);
                      api.getViewCache("file").getFiles();
-                     var listingData = { Channel: listingResult.Channel, IdListing: api.getViewCache("idListing"), Thumbnail: listingResult.PropertyThumbnail, Title: listingResult.AddressDisplay, IdAgents: listingResult.IdAgents, ListingAgentEmail: listingResult.AgentDirectoryEmails };
+                     var listingData = { Channel: listingResult.Channel,
+                         IdListing: api.getViewCache("idListing"),
+                         Thumbnail: listingResult.PropertyThumbnail,
+                         Title: listingResult.AddressDisplay,
+                         IdAgents: listingResult.IdAgents,
+                         ListingAgentEmail: listingResult.AgentDirectoryEmails };
 
-
+                     console.log(listingData);
                      if (showingPermissions != PermissionsEnum.FULL) {
                          $("#btn_addShowing").parent().hide();
                      }

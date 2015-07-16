@@ -134,7 +134,7 @@
                     </a>
                 </li>
                 <li>
-                    <a data-ref="pocketlistingmanager">
+                    <a data-ref="offlinelistingmanager">
                         Pocket
                     </a>
                 </li>
