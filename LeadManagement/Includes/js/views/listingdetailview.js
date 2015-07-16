@@ -83,7 +83,8 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/showing-mana
                          showingPermissions = PermissionsEnum.READONLY;
                      }
 
-                     if (api.getViewCache("listingType") == ListingTypeEnum.POCKET) {
+                     if (api.getViewCache("listingType") == ListingTypeEnum.POCKET ||
+                         api.getViewCache("listingType") == ListingTypeEnum.OFFLINE) {
                          showingPermissions = PermissionsEnum.NONE;
                      }
                      if (listingResult.AgentDirectoryNames) {
@@ -92,7 +93,9 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/showing-mana
                      var listinghtml = UIManager.getTemplate({ path: "misc/", template: "listing", data: $.extend({}, { enablePropertyWebsite: config.enablePropertyWebsite }, listingResult) });
 
                      $("#dataListing").html(listinghtml);
-                     var file = new protectedUpload({ IdSource: api.getViewCache("idListing"), IdFileType: FileTypeEnum.LISTING, "displayFilesEle": $("#dataListing").find("#Docs") });
+                     var file = new protectedUpload({ IdSource: api.getViewCache("idListing"),
+                         IdFileType: FileTypeEnum.LISTING, 
+                         "displayFilesEle": $("#dataListing").find("#Docs") });
                      api.setViewCache("file", file);
                      api.getViewCache("file").getFiles();
                      var listingData = { Channel: listingResult.Channel,
