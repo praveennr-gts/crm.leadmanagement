@@ -1184,24 +1184,24 @@ define(['config'], function (config) {
 
     //---------------------------WEBSITE SETUP FUNCTIONALITY-----------------------
     //step 1
-    api.generateIdWebsite = function (formData, callback) {
+    api.generateIdWebsite = function (formData, callback, spinnerTarget, spinnerEl) {
         var params = $.extend({}, formData);
-        apiRequest("/ajax/utility.aspx", "GenerateIdWebsite", params, callback);
+        apiRequest("/ajax/utility.aspx", "GenerateIdWebsite", params, callback, false, spinnerTarget, spinnerEl);
     };
     //step 2
-    api.configureAdminSetup = function (formData, callback) {
+    api.configureAdminSetup = function (formData, callback, spinnerTarget, spinnerEl) {
         var params = $.extend({}, formData);
-        apiRequest("/ajax/utility.aspx", "ConfigureAdminSetup", params, callback);
+        apiRequest("/ajax/utility.aspx", "ConfigureAdminSetup", params, callback, false, spinnerTarget, spinnerEl);
     };
     //step 3
-    api.completeBetaSiteSetup = function (formData, callback) {
+    api.completeBetaSiteSetup = function (formData, callback, spinnerTarget, spinnerEl) {
         var params = $.extend({}, formData);
-        apiRequest("/ajax/utility.aspx", "CompleteBetaSiteSetup", params, callback);
+        apiRequest("/ajax/utility.aspx", "CompleteBetaSiteSetup", params, callback, false, spinnerTarget, spinnerEl);
     };
     //step 4
-    api.completeBetaSiteCMSSetup = function (formData, callback) {
+    api.completeBetaSiteCMSSetup = function (formData, callback, spinnerTarget, spinnerEl) {
         var params = $.extend({}, formData);
-        apiRequest("/ajax/utility.aspx", "CompleteBetaSiteCMSSetup", params, callback);
+        apiRequest("/ajax/utility.aspx", "CompleteBetaSiteCMSSetup", params, callback, false, spinnerTarget, spinnerEl);
     };
     //-----------------------END WEBSITE SETUP FUNCTIONALITY-----------------------
 

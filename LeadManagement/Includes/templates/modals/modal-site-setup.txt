@@ -12,34 +12,36 @@
 						<div id="{{step}}">
 						
 								 <div class="row">
-									<div class="col-lg-6">
-										<div class="form-group">
-										    {{#showPipelineGroups}}
-												<select class="uniform" name="pipelinegroup" id="pipelinegroup">
-													<option value="">--Select Pipeline Group--</option>
-													{{#pipelineGroups}}
-													<option value="{{Key}}">{{Key}}</option>
-													{{/pipelineGroups}}
-												</select>
-											{{/showPipelineGroups}}
-										    {{#params}}
-											<div id="{{step}}-params">
-												{{#value}}
-													<label><span><i class="icon-check"></i></span></label>{{name}} : {{value}}<br/>
-											    {{/value}}
-											</div>
-											{{/params}}
+								     <div class="col-lg-6">
+								         <div class="form-group">
+								             {{#showPipelineGroups}}
+								             <select class="uniform" name="pipelinegroup" id="pipelinegroup">
+								                 <option value="">--Select Pipeline Group--</option>
+								                 {{#pipelineGroups}}
+								                 <option value="{{Key}}">{{Key}}</option>
+								                 {{/pipelineGroups}}
+								             </select>
+								             {{/showPipelineGroups}}
+								             {{#params}}
+								             <div id="{{step}}-params">
+								                 {{#value}}
+								                 <label><span><i class="icon-check"></i></span></label>{{name}} : {{value}}<br/>
+								                 {{/value}}
+								             </div>
+								             {{/params}}
 						        
-										</div>
-									</div>
+								         </div>
+								     </div>
 									<div class="col-lg-6">
 									    <div class="form-group" >
+									        
 									        {{#completed}}
-												<button type="button" class="btn btn-gray " disabled="disabled"><i class="icon-check"></i>  {{name}}</button>
+									        <button type="button" class="btn btn-gray " style='width: 257px;text-align: left;' disabled="disabled"><i class="icon-check"></i>  {{name}}<span id="{{step}}_loading"/></button>
 									        {{/completed}}
-											{{^completed}}
-												<button type="button" class="btn btn-green btn-step" data-step="{{step}}" ><i class="icon-check-empty"></i>  {{name}}</button>
-											{{/completed}}
+									        {{^completed}}
+									        <button type="button" class="btn btn-green btn-step" style='width: 257px;text-align: left;' data-step="{{step}}" ><i class="icon-check-empty"></i>  {{name}} <span id="{{step}}_loading"/></button>
+									        {{/completed}}
+										
 									    </div>
 									</div>
 								</div>

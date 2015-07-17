@@ -291,7 +291,7 @@
                                         } else {
 
                                         }
-                                    });
+                                    }, $("#step1_loading"), $("<i class='icon-spinner icon-spin'></i>"));
                                     break;
                                 }
                             case "step2":
@@ -338,7 +338,7 @@
                                         } else {
 
                                         }
-                                    });
+                                    }, $("#step2_loading"), $("<i class='icon-spinner icon-spin'></i>" ));
                                     break;
                                 }
                             case "step3":
@@ -375,7 +375,7 @@
                                         } else {
                                             //todo:error...
                                         }
-                                    });
+                                    },$("#step3_loading"), $("<i class='icon-spinner icon-spin'></i>" ));
                                     break;
                                 }
                             case "step4":
@@ -395,7 +395,7 @@
                                         } else {
                                             //todo:error...
                                         }
-                                    });
+                                    }, $("#step4_loading"), $("<i class='icon-spinner icon-spin'></i>"));
                                     break;
                                 }
 
