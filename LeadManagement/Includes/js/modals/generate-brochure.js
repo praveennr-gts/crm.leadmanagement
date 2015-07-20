@@ -301,6 +301,17 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
                 '<li class="title">Content:</li>' +
                 '<li><a class="js-agent-content" layout="0" active="true">'+ layouts[i].content[0].name +'</a></li>' +
                 '<li><a class="js-agent-content" layout="1">'+ layouts[i].content[1].name +'</a></li>' : '';
+                if (layouts[i].name == "agent" && me.agentDataCustom != ''){
+                    html += '<li class="title">Source:</li>';
+                    if (me.agentDataCustom.length > 1 && me.template.multipleagents == false) {
+                        html += '<li><a class="js-agent-change" layout="0" active="true">Listing Agent 1</a></li>' + 
+                                '<li><a class="js-agent-change" layout="1">Listing Agent 2</a></li>' +
+                                '<li><a class="js-agent-change" layout="2">Current Agent</a></li>';
+                    } else {
+                        html += '<li><a class="js-agent-change" layout="0" active="true">Listing Agent</a></li>' +
+                                '<li><a class="js-agent-change" layout="1">Current Agent</a></li>';
+                    }
+                };
                 html += '</ul>';
             };
 
@@ -386,6 +397,40 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
             me.wrap($(".js-main-table:visible")[0]);
         });
 
+        $(".js-agent-change").on('click', function () {
+
+            //select the desired agent information 
+            var n = $(".js-agent-change").length;
+            var agentData;
+            if (n == 2) {
+                agentData = ($(this).attr("layout") == 0) ? me.agentDataCustom[0] : me.agentData;
+            } else if (n == 3){
+                switch (parseInt($(this).attr("layout"))){
+                    case 0:
+                        agentData = me.agentDataCustom[0];
+                    break;
+                    case 1:
+                        agentData = me.agentDataCustom[1];
+                    break;
+                    case 2:
+                        agentData = me.agentData;
+                    break;
+                }
+            };
+
+            //add agent information
+            if (me.template.addAgentData != undefined && me.agentDataCustom[0] != '') {
+                me.template.addAgentData(me, $(this).attr("layout"));
+            } else {
+                me.addAgentData(agentData);
+            };
+
+            me.modifySource($(this), $(".js-agent-change"), "active");
+            $(".js-edit-text[data-type='agent']").append(me.editTextButton).on('click', function (event) {
+                me.textEditor(event);
+            });
+        });
+
         $(".js-agent-content").on('click', function () {
             var layout = $(this).attr("layout");
             var main = $(".js-main-table:visible");
@@ -441,7 +486,7 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
 
         //add editing event
         $(".js-edit-text").on('click', function (event) {
-            me.textEditor(event);
+            $(this).attr("type") == "custom" ? me.template.textEditor(event, me) : me.textEditor(event);
         });
 
         this.addEditTags();
@@ -672,10 +717,10 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
             content = (el.attr("data-type") == "agent") ? agentDetail : propertyDetail;
 
         var html = '' +
-            '<div class="js-edit-box edit-box">' + '<textarea class="js-editing-textarea">' + content + '</textarea>' +
+            '<div class="js-edit-box edit-box">' + '<textarea class="js-editing-textarea textarea">' + content + '</textarea>' +
                 '<div class="wrap-btn">' +
                     '<button type="button" class="js-cancel-editing btn btn-default">Cancel</button>' +
-                    '<button type="button" class="js-done-editing btn btn-blue">Done editing</button>' +
+                    '<button type="button" class="js-done-editing btn btn-blue">Save</button>' +
                 '</div>' +
             '</div>';
 

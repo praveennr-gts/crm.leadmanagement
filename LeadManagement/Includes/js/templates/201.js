@@ -128,7 +128,7 @@ var template = {
                     '<td>' +
                         '<table border="0" cellpadding="0" cellspacing="0" width="100%">' +
                             '<tr width="100%">' +
-                                '<td class="js-header-logo" style="margin: 0; padding: 10px; width:250px">' +
+                                '<td class="js-header-logo" style="border:none;margin: 0; padding: 10px; width:250px">' +
                                     '<a href="#" target="_blank"></a>' +
                                 '</td>' +
                                 '<td class="js-header-title" align="center" style="margin:0; padding:10px; width:310px; font-family: times new roman,times,serif; font-size: 20px; color:#FFF;">' +

@@ -80,9 +80,9 @@ var template = {
                     '<td>' +
                         '<table border="0" cellpadding="0" cellspacing="0" width="100%" bgcolor="#002349" style="background-color:#002349">' +
                             '<tr width="100%">' +
-                                '<td class="js-header-logo" style="margin: 0; padding: 10px; width:280px">' +
+                                '<td class="js-header-logo" style="border:none;margin: 0; padding: 10px; width:280px">' +
                                 '</td>' +
-                                '<td class="js-header-title" align="center" style="margin:0; padding:10px; width:280px; font-family: times new roman,times,serif; font-size: 20px; color:#FFF;">' +
+                                '<td class="js-header-title" align="center" style="border:none;margin:0; padding:10px; width:280px; font-family: times new roman,times,serif; font-size: 20px; color:#FFF;">' +
                                     'Debuting to the Market' +
                                 '</td>' +
                             '</tr>' +

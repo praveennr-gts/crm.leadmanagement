@@ -98,8 +98,8 @@ var template = {
                     '<td valign="middle" style="padding: 20px;">'+
                         '<table width="100%" border="0" cellpadding="0" cellspacing="0">'+
                             '<tr style="font-size:14px;">'+
-                                '<td class="js-header-address" valign="middle" width="50%" align="left" style="color:#FFFFFF;"></td>'+
-                                '<td class="js-header-logo" valign="middle" width="50%" height="100" align="right" style="color:#FFFFFF;">'+
+                                '<td class="js-header-address" valign="middle" width="50%" align="left" style="border:none;color:#FFFFFF;"></td>'+
+                                '<td class="js-header-logo" valign="middle" width="50%" height="100" align="right" style="border:none;color:#FFFFFF;">'+
                                 '</td>'+
                             '</tr>'+
                         '</table>'+

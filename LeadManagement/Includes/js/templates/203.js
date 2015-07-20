@@ -81,7 +81,7 @@ var template = {
         var reg1 = /<\/?[^>]+(>|$)/g ; //remove html tags
         main.find($(".js-property-description")).html(listingData.CommentsLong.replace(reg1, ""));
 
-        me.template.addAgentData(me, "default");
+        me.template.addAgentData(me, 0);
 
         var details = main.find(".js-property-details");
         el = details.find(".address");
@@ -110,7 +110,7 @@ var template = {
       var main = $(".js-main-table:visible");
 
       //TODO: rdumitrescu review and refactor
-      if (me.agentDataCustom.length > 1 && layout == "default"){
+      if (me.agentDataCustom.length > 1 && layout == 0){
         generateAgentData(main.find(".js-left-agent"), me.agentDataCustom[0]);
         generateAgentData(main.find(".js-right-agent"), me.agentDataCustom[1]);
         if ($(".js-activate-suboption[layout='0'][element='agent']").attr("active") != undefined){
@@ -119,7 +119,7 @@ var template = {
         $(".js-activate-suboption[element='agent']").parent().show();
         $(".js-not-available").remove();
       } else {
-        var agentData = (me.agentDataCustom != '' && layout == "default") ? me.agentDataCustom[0] : me.agentData;
+        var agentData = (me.agentDataCustom != '' && layout == 0) ? me.agentDataCustom[0] : me.agentData;
         generateAgentData(main.find($(".js-left-agent")), agentData);
         main.find(".js-right-agent").css("visibility", "hidden").addClass("js-hidden-empty");
         $(".js-activate-suboption[element='agent']").parent().hide();
@@ -185,11 +185,11 @@ var template = {
                     '<td>' +
                         '<table border="0" cellpadding="0" cellspacing="0" width="100%">' +
                             '<tr width="100%">' +
-                                '<td class="js-header-title" align="left" style="margin:0; padding:10px; width:310px; font-family: times new roman,times,serif; font-size: 20px; color:#FFF;">' +
+                                '<td class="js-header-title" align="left" style="border:none;margin:0; padding:10px; width:310px; font-family: times new roman,times,serif; font-size: 20px; color:#FFF;">' +
                                     '<div style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size:22px;">PRICE REDUCTION</div>' +
                                     '<div style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; color: #888; font-size: 15px;">Shown by Appointment Only</div>' +
                                 '</td>' + 
-                                '<td class="js-header-logo" style="margin: 0; padding: 10px; width:250px">' +
+                                '<td class="js-header-logo" style="border:none;margin: 0; padding: 10px; width:250px">' +
                                 '</td>' +
                             '</tr>' +
                         '</table>' +

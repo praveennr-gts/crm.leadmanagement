@@ -10,7 +10,7 @@ var template = {
       "page-width" : "8.63in",
       "page-count" : 1
    },
-   "wordsnumber": 200, 
+   "wordsnumber": 180, 
    "layouts":[
       {
          "name":"header",
@@ -79,7 +79,7 @@ var template = {
       var main = $(".js-main-table:visible");
       var el = undefined;
 
-      //add logo    
+      //add logo
       me.companyLogo(me.agentData, ".js-header-logo", "white", "400px");
 
       //add title
@@ -178,6 +178,101 @@ var template = {
         });
         el.parent().parent().attr("height","auto");
    },
+   textEditor : function (e, generateBrochure) {
+        var me = generateBrochure,
+            el = $(e.currentTarget),
+            content = '',
+            listingData = me.listingData;
+        var x = [], y = [], i;
+
+        $.each($(".js-property-details tr"), function(index, value ) {
+          x[index] = $(value).find("td:first-child").text();
+          y[index] = $(value).find("td:last-child").text();
+        });
+
+        for ( i=0; i < x.length; i++) {
+          content += '<div><i class="icon-move"></i><label>'+ x[i] +'</label><input type="text" value="'+ y[i] + '"/><i class="js-remove-item icon-minus-sign"></i></div>';
+        };
+
+        var html = '' +
+            '<div class="js-edit-box edit-box small" style="min-height: 120px;"">' + '<div class="js-editing-textarea textarea">' + content + '</div>' +
+                '<div class="js-add-info add-info">Add new</div>' +
+                '<div class="wrap-btn">' +
+                    '<button type="button" class="js-cancel-editing btn btn-default">Cancel</button>' +
+                    '<button type="button" class="js-done-editing btn btn-blue">Save</button>' +
+                '</div>' +
+                '<div class="js-info-overlay info-overlay">'+
+                  '<div><input name="name" type="text" placeholder="Name"></div>' +
+                  '<div><input name="value" type="text" placeholder="Value"></div>' +
+                  '<div>' +
+                    '<button style="margin-right: 4px;" type="button" class="js-cancel-adding btn btn-default">Cancel</button>' +
+                    '<button type="button" class="js-add-input btn btn-blue">Add</button>' +
+                  '</div>' +
+                '</div>'
+            '</div>';
+
+        //avoid having multiple boxes opened
+        if (typeof $(".js-edit-box") != undefined) {
+            $(".js-edit-box").remove();
+        };
+
+        //generate box content
+        $(".js-preview-area:visible").append(html);
+
+        //make it sortable
+        $(".js-editing-textarea").sortable();
+
+        //button events
+        $('.js-cancel-editing').on('click', function () {
+            $(".js-edit-box").remove();
+        });
+
+        //remove item
+        $('.js-editing-textarea').on('click', '.js-remove-item', function () {
+            $(this).parent().remove();
+        });
+
+        $('.js-done-editing').on('click', function () {
+              var content = '';
+              var i = 0;
+              var j = 0;
+              var x = [];
+              var y = [];
+            $.each($(".js-editing-textarea > div"), function(index, value ) {
+              if ($(value).find('input').val() != ''){
+                x[index] = $(value).find('input').val();
+                y[index] = $(value).find('label').text().toUpperCase();
+              };
+            });
+            $(".js-edit-box").remove();
+            for ( i=0; i < x.length; i++) {
+              content += (x[i] != '' && x[i] != null) ? '<tr><td style="text-align:right; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 18px; color: #000;" width="50%">'+ y[i] +'</td><td style="text-align:left; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 20px; color: #000; padding-left:2%;" width="48%">'+ x[i] + '</td></tr>' : '';
+            };
+            $(".js-property-details tbody").empty().html(content);
+        });
+
+        $('.js-add-info').on('click', function () {
+          if ($(".js-editing-textarea input").length < 10){
+            $(".js-info-overlay").show();
+          }
+        });
+
+        $('.js-add-input').on('click', function () {
+          var overlay = $(".js-info-overlay");
+          var name = overlay.find("input[name='name']").val();
+          var value = overlay.find("input[name='value']").val();
+          if (name != '') {
+            $(".js-editing-textarea").append('<div><i class="icon-move"></i><label style="text-transform: uppercase;">'+ name +' :</label><input type="text" value="'+ value + '"/><i class="js-remove-item icon-minus-sign"></i></div>')
+          };
+          overlay.find("input").val('');
+          overlay.hide();
+        });
+
+        $('.js-cancel-adding').on('click', function () {
+          $(".js-info-overlay").hide();
+        });
+        
+   },
    "html":'<table class="main-table js-main-table" style="background-color:#FFF" width="100%" border="0" cellspacing="0" cellpadding="0" bgcolor="#FFFFFF">' + 
     '<tr>'+
         '<td>'+
@@ -187,7 +282,7 @@ var template = {
                     '<td valign="middle" style="padding: 30px 55px 5px;">'+
                         '<table width="100%" border="0" cellpadding="0" cellspacing="0">'+
                             '<tr style="font-size:14px;">'+
-                                '<td class="js-header-logo" valign="middle" width="50%" height="100" align="left" style="color:#FFFFFF;"></td>'+
+                                '<td class="js-header-logo" valign="middle" width="50%" height="100" align="left" style="border:none;color:#FFFFFF;"></td>'+
                             '</tr>'+
                         '</table>'+
                     '</td>'+
@@ -218,7 +313,7 @@ var template = {
                             '</tr>' +
                             '<tr>' +
                               '<td style="padding-top:10px">' +
-                                '<table class="js-property-details" width="100%" border="0" cellpadding="0" cellspacing="0">' +
+                                '<table class="js-property-details js-edit-text edit-text" type="custom" width="100%" border="0" cellpadding="0" cellspacing="0">' +
                                   //content goes here
                                 '</table>' +
                               '</td>' +

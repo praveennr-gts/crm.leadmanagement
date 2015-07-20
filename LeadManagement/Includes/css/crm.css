@@ -3952,7 +3952,7 @@ div[data-toggle=crm-buttons] .btn input[type=radio] {
 }
 /* line 2244, ../sass/crm.scss */
 .step-two__center .edit-text .placeholder .text i {
-  font-size: 1.9em;
+  font-size: 33px;
   line-height: 60px;
 }
 /* line 2248, ../sass/crm.scss */
@@ -4039,12 +4039,74 @@ div[data-toggle=crm-buttons] .btn input[type=radio] {
   -webkit-box-shadow: 0px 0px 7px #333;
   box-shadow: 0px 0px 7px #333;
 }
-/* line 2317, ../sass/crm.scss */
-.edit-box textarea {
-  width: 500px;
-  height: 200px;
+/* line 2294, ../sass/crm.scss */
+.edit-box.small {
+  left: 20%;
 }
-/* line 2321, ../sass/crm.scss */
+/* line 2296, ../sass/crm.scss */
+.edit-box.small .textarea {
+  width: 350px;
+}
+/* line 2297, ../sass/crm.scss */
+.edit-box.small .textarea .icon-move {
+  cursor: pointer;
+  margin-right: 4px;
+  font-size: 11px;
+  color: #333;
+}
+/* line 2303, ../sass/crm.scss */
+.edit-box.small .textarea .icon-minus-sign {
+  color: #9E2421;
+  margin-left: 4px;
+  cursor: pointer;
+}
+/* line 2309, ../sass/crm.scss */
+.edit-box.small .textarea > div {
+  margin-bottom: 2px;
+}
+/* line 2310, ../sass/crm.scss */
+.edit-box.small .textarea label {
+  margin-right: 2px;
+  width: 34%;
+}
+/* line 2311, ../sass/crm.scss */
+.edit-box.small .textarea input {
+  width: 54%;
+}
+/* line 2314, ../sass/crm.scss */
+.edit-box .add-info {
+  padding: 5px;
+  border: 1px dashed #EEE;
+  background-color: #CCC;
+  text-align: center;
+  font-size: 13px;
+  margin: 5px 0 0;
+  cursor: pointer;
+  width: 93%;
+  color: #FFF;
+}
+/* line 2325, ../sass/crm.scss */
+.edit-box textarea {
+  height: 200px;
+  width: 500px;
+}
+/* line 2329, ../sass/crm.scss */
+.edit-box .info-overlay {
+  padding: 10px;
+  text-align: center;
+  background-color: rgba(255, 255, 255, 0.8);
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: none;
+}
+/* line 2313, ../sass/crm.scss */
+.edit-box .info-overlay > div {
+  margin-top: 5px;
+}
+/* line 2317, ../sass/crm.scss */
 .edit-box .wrap-btn {
   padding: 10px 0 0;
   text-align: right;
