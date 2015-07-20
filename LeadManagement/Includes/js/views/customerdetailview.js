@@ -108,7 +108,84 @@
             "click .js-update-status": "updateStatus",
             "click .js-cancel-update": "cancelUpdatingStatus",
             "click #btn_betasitesetup": "setupBetaSite",
-            "click #btn_change_status": "changeStatus"
+            "click #btn_change_status": "changeStatus",
+            "click #btn_survey": "makeSurveyCall"
+        },
+        makeSurveyCall: function () {
+            var lead = api.getViewCache("leadContext");
+
+            var questionnaire = [
+              { isMultiple: true,
+                  name: "RatingOverall",
+                  question: "Overall, how satisfied or dissatisfied are you with Gabriels Technology Solutions?",
+                  answers: [{ key: "Very satisfied", value: "5" },
+                        { key: "Somewhat satisfied", value: "4" },
+                        { key: "Neither satisfied nor dissatisfied", value: "3" },
+                        { key: "Somewhat dissatisfied ", value: "2" },
+                        { key: "Very dissatisfied", value: "1"}]
+              },
+                 { isMultiple: true,
+                     name: "RatingAffinity",
+                     question: "How would you rate the Affinity Website Platform?",
+                     answers: [{ key: "Excellent ", value: "5" },
+                        { key: "Very Good ", value: "4" },
+                        { key: "Good", value: "3" },
+                        { key: "Fair", value: "2" },
+                        { key: "Poor", value: "1"}]
+                 },
+                 { isMultiple: false,
+                     name: "CommentsAffinity",
+                     question: "What specifically can we do to improve your rating?"
+                 },
+                 { isMultiple: true,
+                     name: "RatingCustomerService",
+                     question: "How would you rate your Customer Service Experience?",
+                     answers: [{ key: "Excellent ", value: "5" },
+                        { key: "Very Good ", value: "4" },
+                        { key: "Good", value: "3" },
+                        { key: "Fair", value: "2" },
+                        { key: "Poor", value: "1"}]
+                 },
+                 { isMultiple: false,
+                     name: "CommentsCustomerService",
+                     question: "What specifically can we do to improve your rating?"
+                 },
+                { isMultiple: false,
+                    name: "CommentsOverall",
+                    question: " Do you have any other comments, questions, or concerns?"
+                }
+            ];
+
+            //var loadLeadData = $.proxy(this.loadLeadData, this);
+            var modal = UIManager.loadModal(
+            'modal-survey',
+            { "title": "Account Health Call Survey", "questionnaire": questionnaire },
+            {
+                "RatingOverall": "",
+                "RatingAffinity": "",
+                "CommentsAffinity": "",
+                "RatingCustomerService": "",
+                "CommentsCustomerService": "",
+                "CommentsOverall": ""
+
+            },
+            function (formData, modalComplete) {
+                var params = $.extend({idlead:api.getViewCache("idLead")}, formData);
+                //validation?
+                console.log(params);
+                api.saveCustomerAccountHealthSurvey(params, function (response) {
+                    modalComplete(response);
+                    if (response.Status) {
+                        //loadLeadData();//will we have some sort of UI for account health - if so, we can reload the lead data
+                    }
+                });
+
+            });
+            if (!modal.loaded) {
+
+            }
+            modal.find(".uniform").uniform();
+            modal.modal("show");
         },
         changeStatus: function () {
             var lead = api.getViewCache("leadContext");
@@ -338,7 +415,7 @@
                                         } else {
 
                                         }
-                                    }, $("#step2_loading"), $("<i class='icon-spinner icon-spin'></i>" ));
+                                    }, $("#step2_loading"), $("<i class='icon-spinner icon-spin'></i>"));
                                     break;
                                 }
                             case "step3":
@@ -375,7 +452,7 @@
                                         } else {
                                             //todo:error...
                                         }
-                                    },$("#step3_loading"), $("<i class='icon-spinner icon-spin'></i>" ));
+                                    }, $("#step3_loading"), $("<i class='icon-spinner icon-spin'></i>"));
                                     break;
                                 }
                             case "step4":
@@ -1165,7 +1242,7 @@
                 "endTime": endtime,
                 "status": status,
                 "isallday": isallday,
-                "allowUpdate":allowUpdate=="N"? false : true,
+                "allowUpdate": allowUpdate == "N" ? false : true,
                 "idevent": idevent,
                 "leadName": api.getViewCache("leadContext").Name
             };

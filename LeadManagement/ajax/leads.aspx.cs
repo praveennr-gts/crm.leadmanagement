@@ -273,6 +273,7 @@ namespace LeadManagement.Includes.ajax
                 case PageAction.DeleteLead:
                 case PageAction.UpdateLeadStatus:
                 case PageAction.XcelerateConnect:
+                case PageAction.SaveCustomerAccountHealthSurvey:
                     {
                         Lead lead = curLoginUser.GetLead(ActionParameters.GetInt("idlead"));
                         if (lead == null)
@@ -404,6 +405,8 @@ namespace LeadManagement.Includes.ajax
                     break;
 
                     #endregion
+
+              
                 #region GetCustomerInfo
                 case PageAction.GetCustomerInfo:
                     CustomerInfo info = curLoginUser.GetCustomerInfo(ActionParameters.GetInt("idlead"));

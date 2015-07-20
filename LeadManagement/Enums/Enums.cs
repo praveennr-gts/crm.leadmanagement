@@ -209,7 +209,9 @@
         GetForm,
         GetToken,
         AddLeadListingAssociation,
-        GetRegisteredAgents
+        GetRegisteredAgents,
+       
+        SaveCustomerAccountHealthSurvey
     }
 
     

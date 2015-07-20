@@ -103,6 +103,7 @@
                         <ul>
                             <li class="show-browser"><a href="javascript:void(0);" class="activity" data-type='1'><i class="icon-hand-right"></i> Reassign</a></li>
                             <li><a href="javascript:void(0);" class="activity" data-type='30'><i class="icon-plus-sign"></i> Add Note</a></li>
+							<li><a href="javascript:void(0);" id="btn_survey"><i class="icon-phone"></i> Account Health Call Survey</a></li>
                             <li><a href="javascript:void(0);" id="btn_delete" data-type='40'><i class="icon-remove-sign"></i> Delete Customer</a></li>
 							<li><a href="javascript:void(0);" id="btn_managebilling" data-type='40'><i class="icon-money"></i> Manage Billing</a></li>                                                        
                         </ul>

@@ -1053,6 +1053,46 @@ namespace Gabriels.CRM.LeadManagement
 
         }
         #endregion
+
+        public static bool SaveCustomerAccountHealthSurvey(int IdLead, 
+            string CreatedBy, 
+            int RatingOverall, 
+            string CommentsOverall, 
+            int RatingAffinity, 
+            string CommentsAffinity, 
+            int RatingCustomerService, 
+            string CommentsCustomerService)
+        {
+            string strSqlProcedureLog = "";
+            bool result = false;
+            SqlParameter[] parameters = new SqlParameter[]
+                                        {
+                                            new SqlParameter("@IdLead", IdLead),
+                                            new SqlParameter("@CreatedBy", CreatedBy),
+                                            new SqlParameter("@RatingOverall", RatingOverall),
+                                            new SqlParameter("@CommentsOverall", CommentsOverall),
+                                            new SqlParameter("@RatingAffinity", RatingAffinity),
+                                            new SqlParameter("@CommentsAffinity", CommentsAffinity),
+                                            new SqlParameter("@RatingCustomerService", RatingCustomerService),
+                                            new SqlParameter("@CommentsCustomerService", CommentsCustomerService)
+                                           
+                                        };
+
+
+            try
+            {
+                strSqlProcedureLog = "usp_GTS_SaveCustomerAccountHealthSurvey " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
+                DbHelperSQL.RunProcedure("usp_GTS_SaveCustomerAccountHealthSurvey", parameters.ToArray(), "Survey");
+                result = true;
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("SaveCustomerAccountHealthSurvey DB ERROR  [{0}]", strSqlProcedureLog), ex));
+            }
+
+            return result;
+
+        }
     }
 
 }

@@ -2304,10 +2304,25 @@ namespace Gabriels.CRM.LeadManagement
 
                         status = LeadController.XcelerateConnect(Parameters.GetInt("IdLead"),
                                                               Parameters.GetString("IdListings"));
-                        return new ProcessActionResult { Status = status, Message = (status) ? "" : "Success connecting listings", Data=null };
+                        return new ProcessActionResult { Status = status, Message = (status) ? "" : "Error connecting listings", Data=null };
 
                     #endregion
+                        #region SubmitSurveyData
+                        case PageAction.SaveCustomerAccountHealthSurvey:
 
+                        status = LeadController.SaveCustomerAccountHealthSurvey(Parameters.GetInt("IdLead"),
+                                                                 IdUser,
+                                                                 Parameters.GetInt("RatingOverall"),
+                                                                 Parameters.GetString("CommentsOverall"),
+                                                                 Parameters.GetInt("RatingAffinity"),
+                                                                 Parameters.GetString("CommentsAffinity"),
+                                                                 Parameters.GetInt("RatingCustomerService"),
+                                                                 Parameters.GetString("CommentsCustomerService")
+                                                                 );
+                        return new ProcessActionResult { Status = status, Message = (status) ? "" : "Error Saving Customer Account Health Survey", Data=null };
+
+                    #endregion
+                        
                         #region AddLeadListingAssociation
                         case PageAction.AddLeadListingAssociation:
                         Lead lead = GetLead(Parameters.GetInt("IdLead"));

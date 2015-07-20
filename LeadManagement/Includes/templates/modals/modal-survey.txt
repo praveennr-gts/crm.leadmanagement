@@ -1,0 +1,47 @@
+﻿<div class="modal fade" data-title="{{title}}">
+    <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header">
+            <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
+            <h6 class="modal-title">{{title}}</h6>
+          </div>
+
+            <div class="modal-body">
+                <form id="surveyCall" class="fill-up">
+                    {{#questionnaire}}
+                    <div class="row">
+                        <div class="col-lg-6">
+                            <div class="form-group">
+                                <span class="text-info">{{question}}</span>
+                            </div>
+                        </div>
+                        <div class="col-lg-6">
+                            <div class="form-group" >
+                                {{#isMultiple}}
+                                <select class="uniform" name="{{name}}" id="{{name}}">
+                                    <option value="">--Select Answer--</option>
+                                    {{#answers}}
+                                    <option value="{{value}}">{{key}}</option>
+                                    {{/answers}}
+                                </select>
+                                {{/isMultiple}}
+                                {{^isMultiple}}
+                                <textarea name="{{name}}" rows="6" >&nbsp;</textarea> 
+                                {{/isMultiple}}
+                            </div>
+                        </div>
+                    </div>
+					 <div class="divider" style="margin-bottom:10px"><span></span></div>
+				{{/questionnaire}}
+                   
+                </form>
+				
+            </div>
+          
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+				<button type="button" class="btn btn-submit btn-blue" >Submit</button>
+            </div>
+        </div>
+    </div>
+</div>

@@ -28,6 +28,10 @@ define(['config'], function (config) {
     //---------------------------END PAYMENTS---------------------------------------
 
     //---------------------------LEADS----------------------------------------------
+    api.saveCustomerAccountHealthSurvey = function (formData, callback) {
+        var params = $.extend({ }, formData);
+        apiRequest("/ajax/leads.aspx", "SaveCustomerAccountHealthSurvey", params, callback);
+    };
     api.addLeadListingAssociation = function (formData, callback) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/leads.aspx", "AddLeadListingAssociation", params, callback);
