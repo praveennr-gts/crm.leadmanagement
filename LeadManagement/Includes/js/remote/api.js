@@ -29,7 +29,7 @@ define(['config'], function (config) {
 
     //---------------------------LEADS----------------------------------------------
     api.saveCustomerAccountHealthSurvey = function (formData, callback) {
-        var params = $.extend({ }, formData);
+        var params = $.extend({}, formData);
         apiRequest("/ajax/leads.aspx", "SaveCustomerAccountHealthSurvey", params, callback);
     };
     api.addLeadListingAssociation = function (formData, callback) {
@@ -152,7 +152,12 @@ define(['config'], function (config) {
             });
         }
     };
-
+    api.getAgentsOnDuty = function (formData, callback) {
+        var params = $.extend({ }, formData);
+        apiRequest("/ajax/leads.aspx", "GetAgentsOnDuty", params, function (result) {
+            callback(result);
+        });
+    };
     api.getLeadRouting = function (formData, callback) {
         var params = $.extend({}, formData);
         var refresh = (typeof params.forcerefresh === "undefined") ? false : params.forcerefresh;
@@ -173,6 +178,14 @@ define(['config'], function (config) {
     api.updateLeadRouting = function (formData, callback) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/leads.aspx", "UpdateLeadRouting", params, callback);
+    };
+    api.getFloorDutySchedule = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/leads.aspx", "GetFloorDutySchedule", params, callback);
+    };
+    api.requestFloorDuty = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/leads.aspx", "RequestFloorDuty", params, callback);
     };
     api.createLead = function (formData, callback) {
         apiRequest("/ajax/leads.aspx", "CreateLead", formData, callback);

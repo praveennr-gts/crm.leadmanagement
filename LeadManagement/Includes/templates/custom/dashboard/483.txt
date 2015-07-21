@@ -80,26 +80,18 @@
                     </div>
 					<div class="tab-pane" id="floorduty">
                         <div class="row">
-                            <div style="margin-top: 5px;" class="col-md-5 separate-sections">
+                            <div style="margin-top: 5px;" class="col-md-10 separate-sections">
                                 <!--h6 style="margin-top:0;">Floor Duty</h6-->
-                                <div class="row" id="floordutyinfo">
-                                   
-                                    <div class="col-md-3">
-                                        <span class="label label-green">Off Duty</span>
-                                    </div>
-                                    <div class="col-md-3">
-                                        <button class="btn btn-default btn-floor-duty">Request floor duty</button>
-                                    </div>
+                                <div id="floordutyschedule"/>
                             </div>
-                        </div>
-                    </div>
-                    
-                </div>
-            </div>
-        </div>
+							<div style="margin-top: 5px;" class="col-md-2 separate-sections">
+							    <div id="floordutyinfo" />
+							
+						</div>
+					 </div>
 
-    </div>
-</div>
+				 </div>
+			</div>
 
 <div class="row">
     <div class="col-md-6">

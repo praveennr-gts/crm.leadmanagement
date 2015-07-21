@@ -450,6 +450,33 @@ namespace Gabriels.CRM.LeadManagement
        }
        #endregion
        #region LeadRouting
+        public static List<FloorDuty>  GetFloorDutySchedule (int IdAccount, int IdAccountGroup,  string StartDate = null, string EndDate = null)
+        {
+            List<FloorDuty> result = new List<FloorDuty>();
+            SqlParameter[] parameters = new SqlParameter[]
+                                           {
+                                               new SqlParameter("@IdAccountGroup", IdAccountGroup),
+                                               new SqlParameter("@IdAccount", IdAccount),
+                                               new SqlParameter("@StartDate", StartDate),
+                                               new SqlParameter("@EndDate", EndDate)
+                                           };
+            try
+            {
+                DataSet floorduty = DbHelperSQL.RunProcedure("usp_CRM_GetLeadRoutingFloorDutySchedule", parameters, "floorduty");
+                if (floorduty != null && floorduty.Tables.Count>0 && floorduty.Tables[0].Rows.Count > 0)
+                {
+                    result.AddRange(from DataRow record in floorduty.Tables[0].Rows select new FloorDuty(record));
+                }
+
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("CRM user Retrieving floorduty schedule for {0}-{1} Error ", IdAccountGroup, IdAccount), ex));
+
+            }
+            return result; 
+
+        } 
         public static List<KeyValuePair<int, string>> GetLeadRoutingType(int IdAccountGroup, int IdAccount)
         {
            List<KeyValuePair<int, string>> lrTypes = new List<KeyValuePair<int, string>>();
@@ -506,7 +533,8 @@ namespace Gabriels.CRM.LeadManagement
                                             bool Active, 
                                             int RoutingMode, 
                                             string RoutingAgentList, 
-                                            DateTime DateTimeModified)
+                                            DateTime DateTimeModified,
+                                            string AuthenticationToken = null)
        {
            SqlParameter[] parameters = new SqlParameter[]
                                         {
@@ -1054,6 +1082,9 @@ namespace Gabriels.CRM.LeadManagement
         }
         #endregion
 
+
+
+        
         public static bool SaveCustomerAccountHealthSurvey(int IdLead, 
             string CreatedBy, 
             int RatingOverall, 

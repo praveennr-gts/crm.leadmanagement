@@ -249,6 +249,7 @@ namespace Gabriels.CRM.LeadCore.Utilities
                                                       "LifeStyle",
                                                       "Open House",
                                                       "DataSourceType",
+                                                      "Pet Policy",
                                                       "TCounty"
                                                   };
             if (!RefinementsLookup.ContainsKey(IdWebsite) || RefinementsLookup[IdWebsite] == null)

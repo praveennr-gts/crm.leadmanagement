@@ -153,7 +153,7 @@
 								<div name="sqfeet" class="ranged-slider-ui normal sqmeterinterior"></div>
                             </div>          
                         </div-->
-						<div class="col-lg-6">
+                        <div class="col-lg-6">
                             <div class="form-group channel">
                                 <label>Channel:</label>
                                 <div class="btn-group clearfix" data-toggle="crm-buttons">
@@ -165,6 +165,21 @@
                                         <input type="radio" name="channel" value="{{Value}}"> <div>{{Key}}</div>
                                     </div>
                                     {{/channel}}
+                                </div>
+                            </div>                 
+                        </div>
+						<div class="col-lg-6">
+                            <div class="form-group channel">
+                                <label>Pet Policy:</label>
+                                <div class="btn-group clearfix" data-toggle="crm-buttons">
+                                    <div class="btn btn-default" style="width:25%">
+                                        <input type="radio" name="petpolicy" value=""> <div>All</div>
+                                    </div>
+                                    {{#petpolicy}}
+                                    <div class="btn btn-default" style="width:25%">
+                                        <input type="radio" name="petpolicy" value="{{Value}}"> <div>{{Key}}</div>
+                                    </div>
+                                    {{/petpolicy}}
                                 </div>
                             </div>                 
                         </div>

@@ -65,11 +65,7 @@ namespace Gabriels.CRM.LeadManagement
             return LeadController.GetPortfolioUser(Website, IdAccount, IdAccountGroup);
         }
 
-        public override LeadRouting GetLeadRouting()
-        {
-            LeadRouting lRouting = LeadController.GetLeadRouting(IdAccount, IdAccountGroup);
-            return lRouting;
-        }
+      
         
         public override Lead GetLead(int IdLead)
         {

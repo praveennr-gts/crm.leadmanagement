@@ -211,7 +211,10 @@
         AddLeadListingAssociation,
         GetRegisteredAgents,
        
-        SaveCustomerAccountHealthSurvey
+        SaveCustomerAccountHealthSurvey,
+        RequestFloorDuty,
+        GetFloorDutySchedule,
+        GetAgentsOnDuty
     }
 
     

@@ -334,6 +334,9 @@ namespace Gabriels.CRM.LeadManagement
         {
             throw new NotImplementedException();
         }
+
+      
+
         public virtual Lead GetLead(int IdLead)
         {
             throw new NotImplementedException();
@@ -350,10 +353,7 @@ namespace Gabriels.CRM.LeadManagement
         {
             throw new NotSupportedException();
         }
-        public virtual LeadRouting GetLeadRouting()
-        {
-            throw new NotImplementedException();
-        }
+      
         public virtual Notification GetLeadRoutingList()
         {
             throw new NotImplementedException();
@@ -425,6 +425,15 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region Methods
+        public virtual LeadRouting GetLeadRouting()
+        {
+            LeadRouting lRouting = LeadController.GetLeadRouting(IdAccount, IdAccountGroup);
+            return lRouting;
+        }
+        public List<FloorDuty> GetFloorDutySchedule(string StartDate = null, string EndDate = null)
+        {
+            return LeadController.GetFloorDutySchedule(IdAccount, IdAccountGroup, StartDate, EndDate);
+        }
         public List<Team> GetAgentTeams()
         {
             return TeamController.GetAgentTeams(IdAccountGroup, IdAccount, UserType == UserType.Agent ? IdUser : null);
@@ -1957,6 +1966,23 @@ namespace Gabriels.CRM.LeadManagement
                                    };
 
                         #endregion
+
+                    
+                    #region RequestFloorDuty
+
+                    case PageAction.RequestFloorDuty:
+                        if (this.UserType == UserType.Agent)
+                        {
+                           status = LeadController.UpdateLeadRouting(this.IdAccountGroup, this.IdAccount, true, 2, this.IdUser, DateTime.Now, this.Token);
+                           
+                        }
+                        return new ProcessActionResult
+                        {
+                            Status = status,
+                            Message = (status) ? "Success requesting floor duty" : "Error requesting floor duty"
+                        };
+
+                    #endregion
 
                         #region Case AcknowledgeLeadRouting
 

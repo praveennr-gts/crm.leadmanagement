@@ -386,13 +386,21 @@ namespace LeadManagement.Includes.ajax
                     curLoginUser.GetLeadRoutingList();
                     break;
                 case PageAction.GetLeadRouting:
-                    if (curLoginUser.UserType == UserType.Agent)
+                
+                    if ( curLoginUser.UserType == UserType.Agent)
                     {
                        HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized action - cannot set lead routing");
                     }
                     LeadRouting lRouter = curLoginUser.GetLeadRouting();
                     List<KeyValuePair<int, string>> routingTypes = curLoginUser.GetLeadRoutingType();
                     actionResult = new ProcessActionResult { Status = true, Data = new { routing = lRouter, routingType = routingTypes.ToArray() } };
+                    returnValue = LeadManagementHelper.Serialize(actionResult);
+                    break;
+                case PageAction.GetAgentsOnDuty:
+                    LeadRouting routingconfig = curLoginUser.GetLeadRouting();
+                    //List<string> agentlist = routingconfig.RoutingAgentList;
+
+                    actionResult = new ProcessActionResult { Status = true, Data = new { routingConfig = routingconfig } };
                     returnValue = LeadManagementHelper.Serialize(actionResult);
                     break;
                 case PageAction.UpdateLeadRouting:
@@ -403,6 +411,19 @@ namespace LeadManagement.Includes.ajax
                     
                     returnValue = LeadManagementHelper.Serialize(curLoginUser.ProcessAction(Action, ActionParameters));
                     break;
+                case PageAction.RequestFloorDuty:
+                    if (curLoginUser.UserType == UserType.Broker)
+                    {
+                        HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized action - cannot request floor duty");
+                    }
+
+                    returnValue = LeadManagementHelper.Serialize(curLoginUser.ProcessAction(Action, ActionParameters));
+                    break;
+                case PageAction.GetFloorDutySchedule:
+                    List<FloorDuty> floordutySchedule = curLoginUser.GetFloorDutySchedule();
+                    returnValue = LeadManagementHelper.Serialize(new ProcessActionResult { Message = "", Status = true, Data = new { floorDutySchedule = floordutySchedule.ToArray() } });
+                   
+                   break;
 
                     #endregion
 

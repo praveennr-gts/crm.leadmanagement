@@ -26,7 +26,7 @@
                                 </select>
                                 {{/isMultiple}}
                                 {{^isMultiple}}
-                                <textarea name="{{name}}" rows="6" >&nbsp;</textarea> 
+									<textarea name="{{name}}" rows="6" >&nbsp;</textarea> 
                                 {{/isMultiple}}
                             </div>
                         </div>

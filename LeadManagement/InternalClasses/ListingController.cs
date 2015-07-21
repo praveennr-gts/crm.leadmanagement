@@ -301,6 +301,10 @@ namespace Gabriels.CRM.LeadManagement
                 {
                     refinements.Add(Convert.ToInt64(Parameters.GetString("channel")));
                 }
+                if (!String.IsNullOrEmpty(Parameters.GetString("petpolicy")))
+                {
+                    refinements.Add(Convert.ToInt64(Parameters.GetString("petpolicy")));
+                }
                 if (!String.IsNullOrEmpty(Parameters.GetString("location")))
                 {
                     string[] locations = Parameters.GetString("location").Split(',');

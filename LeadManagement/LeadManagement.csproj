@@ -180,6 +180,7 @@
     <Content Include="Includes\js\custom\addonmanager.js" />
     <Content Include="Includes\js\custom\addons\434.js" />
     <Content Include="Includes\js\custom\addons\479.js" />
+    <Content Include="Includes\js\custom\addons\483.js" />
     <Content Include="Includes\js\custom\addons\487.js" />
     <Content Include="Includes\js\custom\extension.js" />
     <Content Include="Includes\js\custom\uimanager.js" />
@@ -604,6 +605,7 @@
     <Content Include="Includes\templates\custom\master\288.txt" />
     <Content Include="Includes\templates\custom\master\434.txt" />
     <Content Include="Includes\templates\custom\master\479.txt" />
+    <Content Include="Includes\templates\custom\misc\floorduty\483.txt" />
     <Content Include="Includes\templates\custom\misc\lead\434.txt" />
     <Content Include="Includes\templates\custom\misc\tagcount\479.txt" />
     <Content Include="Includes\templates\custom\modals\modal-filter-listings\288.txt" />
@@ -809,6 +811,7 @@
     <Compile Include="InternalClasses\Deal.cs" />
     <Compile Include="InternalClasses\DealController.cs" />
     <Compile Include="InternalClasses\FileController.cs" />
+    <Compile Include="InternalClasses\FloorDuty.cs" />
     <Compile Include="InternalClasses\GoogleSync.cs" />
     <Compile Include="InternalClasses\GTSCustomerLaunchStatus.cs" />
     <Compile Include="InternalClasses\MassEmail.cs" />
