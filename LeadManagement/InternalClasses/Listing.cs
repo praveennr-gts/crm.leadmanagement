@@ -101,6 +101,11 @@ namespace Gabriels.CRM.LeadManagement
             get { return !_EneListing.ContainsKey("SqFeetInteriorDisplay") ? "" : Convert.ToString(_EneListing["SqFeetInteriorDisplay"]); }
             set { }
         }
+        public string Inclusions
+        {
+            get { return !_EneListing.ContainsKey("DecodePopularFeature") ? "" : Convert.ToString(_EneListing["DecodePopularFeature"]).Replace("^", ","); }
+            set { }
+        }
         public string BathsFull
         {
             get { return ((!_EneListing.ContainsKey("BathsFull")) || (_EneListing["BathsFull"]=="-1")) ? "" : Convert.ToString(_EneListing["BathsFull"]); }
