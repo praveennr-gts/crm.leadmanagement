@@ -17,6 +17,7 @@ namespace Gabriels.CRM.LeadManagement
     {
         public int IdWebsite;
         public string WebsiteUrl;
+        public string WebsiteName;
     }
    
     public static class LeadManagementHelper
@@ -235,10 +236,14 @@ namespace Gabriels.CRM.LeadManagement
             if (ds.Tables[0].Rows.Count > 0)
             {
                 DataRow row = ds.Tables[0].Rows[0];
+                string websitename = row["WebsiteUrl"].ToString();
+                websitename = websitename.Replace("www.", "").Replace(".com", "");
+                
                 result = new Website()
                 {
                     IdWebsite = Int32.Parse(row["IdWebsite"].ToString()),
-                    WebsiteUrl = row["WebsiteUrl"].ToString()
+                    WebsiteUrl = row["WebsiteUrl"].ToString(),
+                    WebsiteName = websitename
                 };
             }
 
