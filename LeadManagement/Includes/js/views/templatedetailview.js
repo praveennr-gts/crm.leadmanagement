@@ -74,8 +74,8 @@
                         function (formData, modalComplete) {
                             var params = $.extend({ IdEmailTemplate: id, IsShared: $('.isShared').prop('checked') ? "Y" : "N" }, formData);
                             //validation on defaultfromname field
-                            if (! (params["DefaultFromName"] == "" || /^[a-zA-Z\s]*$/.test(params["DefaultFromName"])) ) {
-                                
+                            if (!(params["DefaultFromName"] == "" || /^[0-9a-zA-Z\s]*$/.test(params["DefaultFromName"]))) {
+
                                 $("#defaultFrmName").validationEngine('showPrompt', 'Only letters and space for DefaultFromName field. ', 'load');
                                 return;
                             }
@@ -119,15 +119,21 @@
 
         sendTestEmail: function () {
             var modal = UIManager.loadModal('modal-test-email', $.extend({ title: "Send test email" }),
-                function (formData, modalComplete) { }, true);
+            function (formData, modalComplete) { }, true);
             if (!modal.loaded) {
                 var form = modal.find("form:first");
                 modal.on("click.modalManager", ".js-send-email", function () {
                     if (form.validationEngine("validate")) {
+                        var defaultFromName = modal.find('input[name="DefaultFromName"]').val();
+                        if (!(defaultFromName == "" || /^[0-9a-zA-Z\s]*$/.test(defaultFromName))) {
 
+                            $("#defaultFrmName").validationEngine('showPrompt', 'Only letters and space for DefaultFromName field. ', 'load');
+                            return;
+                        }
                         api.sendTestEmail({
                             "subject": $("#templateDetails").find("input[name='Subject']").val(),
-                            "to": modal.find('input').val(),
+                            "to": modal.find('input[name="Name"]').val(),
+                            "defaultFromName": defaultFromName,
                             "body": api.getViewCache("ckeditor").getData()
                         },
                             $(".btn-preview > span"),
