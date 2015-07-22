@@ -20,7 +20,10 @@ ul, li {list-style-type:none; font-size:14px; font-weight:600;}
 							<thead>
 								<tr>
 									<td>Date & Time</td>
-									<td>Showing Agent</td>
+								    <td>Showing Agent</td>
+								    <td>Phone</td>
+								    <td>Email</td>
+									<td>Company</td>
 									<td>Status</td>
 								</tr>
 							</thead>
@@ -28,7 +31,10 @@ ul, li {list-style-type:none; font-size:14px; font-weight:600;}
 								{{#showings}}
 								<tr>
 									<td>{{#wrappedDate}}{{{StartDate}}},{{{EndDate}}}{{/wrappedDate}}</td>
-									<td>{{ShowingAgentName}}</td>
+								    <td>{{ShowingAgentName}}</td>
+								    <td>{{ShowingAgentPhone}}</td>
+								    <td>{{ShowingAgentEmail}}</td>
+									<td>{{ShowingAgentCompany}}</td>
 									<td>{{#wrappedStatus}}{{IdShowingStatusOption}}{{/wrappedStatus}}</td>
 								</tr>
 								{{/showings}}

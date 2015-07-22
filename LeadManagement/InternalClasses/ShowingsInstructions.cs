@@ -47,7 +47,9 @@ namespace Gabriels.CRM.LeadManagement
         public string Note { get; set; }
         public int IdContactShowingAgent { get; set; }
         public string ShowingAgentName { get; set; }
-
+        public string ShowingAgentEmail { get; set; }
+        public string ShowingAgentPhone { get; set; }
+        public string ShowingAgentCompany { get; set; }
        #endregion
 
         #region Constructor
@@ -65,6 +67,11 @@ namespace Gabriels.CRM.LeadManagement
            Note = Convert.ToString(Record["Note"]);
            IdContactShowingAgent = Convert.ToInt32(Record["IdContactShowingAgent"]);
            ShowingAgentName = Convert.ToString(Record["ShowingAgentName"]);
+
+           ShowingAgentEmail = Convert.ToString(Record["ShowingAgentEmail"]);
+           ShowingAgentPhone = Convert.ToString(Record["ShowingAgentPhone"]);
+           ShowingAgentCompany = Convert.ToString(Record["ShowingAgentCompany"]);
+
         }
 
 
