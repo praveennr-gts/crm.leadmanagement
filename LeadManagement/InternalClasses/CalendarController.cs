@@ -11,7 +11,8 @@ namespace Gabriels.CRM.LeadManagement
     public static class CalendarController
     {
         #region Update Calendar Event
-        public static bool UpdateEvent(int IdCalendarEvent, 
+        public static bool UpdateEvent(string AuthenticationToken,
+                                        int IdCalendarEvent, 
                                         string Title, 
                                         string Description, 
                                         char IsPrivate, 
@@ -33,8 +34,8 @@ namespace Gabriels.CRM.LeadManagement
                                                 new SqlParameter("@EndDate", EndDate),
                                                 new SqlParameter("@IsAllDay", IsAllDay),
                                                 new SqlParameter("@IdLead", IdLead ),
-                                                new SqlParameter("@IdContact", IdContact )
-                                               
+                                                new SqlParameter("@IdContact", IdContact ),
+                                                new SqlParameter("@AuthenticationToken", AuthenticationToken)                                               
                                             };
             try
             {

@@ -1779,7 +1779,9 @@ namespace Gabriels.CRM.LeadManagement
                         #region Case Update Calendar Event
 
                     case PageAction.UpdateEvent:
-                        status = CalendarController.UpdateEvent(Parameters.GetInt("idevent"),
+                        status = CalendarController.UpdateEvent(
+                                                                this.Token,
+                                                                Parameters.GetInt("idevent"),
                                                                 Parameters.GetString("title"),
                                                                 Parameters.GetString("description"),
                                                                 (Parameters.Exists("isprivate")
