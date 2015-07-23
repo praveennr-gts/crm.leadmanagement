@@ -1012,8 +1012,9 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
         var backgroundModifier = main.find(".js-theme-modifier[modifier-type='background']"),
             textModifier = main.find(".js-theme-modifier[modifier-type='text']"),
             borderModifier = main.find(".js-theme-modifier[modifier-type='border']"),
-            blue =     "#002B5E",
-            burgundy = "#791029";
+            blue      = '#002B5E',
+            burgundy  = '#791029',
+            wineberry = '#4F1E42';
 
         switch (layout) {
             //marine blue
@@ -1027,6 +1028,12 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
                 backgroundModifier.attr("bgcolor", burgundy).css("background-color", burgundy);
                 textModifier.css("color", burgundy);
                 borderModifier.css("border-color", burgundy);
+                break;
+            //wine berry
+            case "2":
+                backgroundModifier.attr("bgcolor", wineberry).css("background-color", wineberry);
+                textModifier.css("color", wineberry);
+                borderModifier.css("border-color", wineberry);
                 break;
         }
     };
@@ -1195,7 +1202,7 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
 
     generateBrochure.drop = function (event) {
         var me = this;
-        var target = event.target;
+        var target = event.currentTarget;
         var flyer = (me.StepOne.currentDocument == 0) ? true : false;
 
         //avoiding appending inside another image
@@ -1207,8 +1214,15 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
         $(target).empty();
 
         //generate new image
-        me.generateImage($(target).width(), $(target).height(), me.imgTemp, flyer);
-        $(target).append('<img class="js-dropped-image" width="' + $(target).width() + '" height="' + $(target).height() + '" originalImage="' + me.imgTemp + '" src="' + url + '"></img>');
+        var width = $(target).width();
+        var height = $(target).height();
+
+        me.generateImage(width, height, me.imgTemp, flyer);
+        if (me.template.imageasbackground == true){
+            $(target).append('<div originalImage="' + me.imgTemp + '" style="height: '+ height +'px; width:'+ width +'px; overflow:hidden; background-size: contain; background-size: '+ width +'px '+ height +'px; background-repeat: no-repeat; background-image: url(&#39;' + url + '&#39;);"></div>')
+        } else {
+            $(target).append('<img class="js-dropped-image" width="' + width + '" height="' + height + '" originalImage="' + me.imgTemp + '" src="' + url + '"></img>');
+        }
     };
 
     generateBrochure.imageID = function () {

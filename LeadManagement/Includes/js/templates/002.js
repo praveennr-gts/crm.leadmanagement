@@ -4,6 +4,7 @@ var template = {
       "agent": 0,                   // this property is used to store selected agent layout (value: 0 or 1; mostly used for flyer document type)
       "text": 0                     // this property is used to store selected text layout (value: 0 or 1; mostly used for flyer document type)
    },
+   "imageasbackground": false,
    "multipleagents": false,         // for layouts with multiple agents (value: true or false)
    "pdfsettings": {
       "page-height" : "11.13in",
@@ -55,6 +56,10 @@ var template = {
             {
                "id":1,
                "name":"burgundy"
+            },
+            {
+               "id":2,
+               "name":"wine berry"
             }
          ]
       }

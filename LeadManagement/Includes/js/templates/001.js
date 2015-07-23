@@ -4,6 +4,7 @@ var template = {
       "agent": 0,
       "text": 0 
    },
+   "imageasbackground": true,
    "multipleagents": false,
    "pdfsettings": {
       "page-height" : "5.63in",
@@ -46,6 +47,10 @@ var template = {
             {
                "id":1,
                "name":"burgundy"
+            },
+            {
+               "id":2,
+               "name":"wine berry"
             }
          ]
       }
@@ -98,13 +103,11 @@ var template = {
 
             source.find($(".js-multiple-page")).attr({"width": mainImageWidth,
                                                       "height": "auto" });
-            me.generateImage(mainImageWidth, mainImageHeight, source.find($(".js-big-image img")).attr("originalImage"), flyer);
-            source.find($(".js-big-image img")).attr({
-              "src": url,
-              "height": mainImageHeight,
-              "width": mainImageWidth
-            });
-            source.find($(".js-big-image")).attr("height", mainImageHeight);
+            var url = me.generateImage(mainImageWidth, mainImageHeight, source.find($(".js-big-image > div")).attr("originalImage"), false);
+            source.find($(".js-big-image"))
+            .empty()
+            .append('<img class="js-dropped-image" width="' + mainImageWidth + '" height="' + mainImageHeight + '" src="' + url + '"></img>')
+            .attr("height", mainImageHeight);
 
             this.handleLogo(source.find($(".js-header-logo img")));
             this.handleLogo(source.find($(".js-second-logo img")));
@@ -133,8 +136,11 @@ var template = {
         '<table class="js-multiple-page multiple-page" style="background-color:#FFF" page-number="0" active="true" align="center" bgcolor="#FFF" width="1124" height="733" border="0" cellpadding="0" cellspacing="0">' + 
           '<tr>' +
           '<td valign="top">' +
-            '<table border="0" cellpadding="0" cellspacing="0" width="1124">' +
-            '<tr class="js-theme-modifier" modifier-type="background" bgcolor="#002B5E"> <td valign="middle" style="padding: 20px;"> <table width="100%" border="0" cellpadding="0" cellspacing="0"> <tr style="font-size:15px; height:100px"> <td class="js-header-address" valign="middle" width="50%" align="left" style="border:none;color:#FFFFFF;"> <table width="100%" border="0" cellpadding="0" cellspacing="0"> <tr style="border:none;color:#FFF"> <td>Recently Sold Over Asking With Multiple Offers</td></tr><tr style="border:none;color:#FFF"> <td>185 Via Lerida, Greenbrae</td></tr></table> </td><td class="js-header-logo" valign="middle" width="50%" align="right" style="border:none;color:#FFFFFF;"></td></tr></table> </td></tr><tr class="js-images"> <td valign="top"> <table width="100%" border="0" cellpadding="0" cellspacing="0"> <tr> <td class="js-drop-zone js-big-image" height="593" bgcolor="#DDD" align="center" style="color:#FFFFFF; font-size:12px;"> Drop image here </td></tr></table> </td></tr>' +
+            '<table border="0" cellpadding="0" cellspacing="0" width="100%">' +
+            '<tr class="js-theme-modifier" modifier-type="background" bgcolor="#002B5E"> <td valign="middle" style="padding: 20px;"> <table width="100%" border="0" cellpadding="0" cellspacing="0"> <tr style="font-size:15px; height:100px"> <td class="js-header-address" valign="middle" width="50%" align="left" style="border:none;color:#FFFFFF;"> <table width="100%" border="0" cellpadding="0" cellspacing="0"> <tr style="border:none;color:#FFF"> <td>Recently Sold Over Asking With Multiple Offers</td></tr><tr style="border:none;color:#FFF"> <td>185 Via Lerida, Greenbrae</td></tr></table> </td><td class="js-header-logo" valign="middle" width="50%" align="right" style="border:none;color:#FFFFFF;"></td></tr></table> </td></tr>' + 
+            '<tr>'+
+              '<td class="js-drop-zone js-big-image" valign="middle" height="593" bgcolor="#DDD" align="center" style="color:#FFFFFF; font-size:12px;">Drop image here</td>' + 
+            '</tr>' +
             '</table>' +
           '</td>' +
           '</tr>' +
@@ -142,7 +148,7 @@ var template = {
         '<table class="js-multiple-page multiple-page" style="background-color:#FFF" page-number="1" active="false" align="center" bgcolor="#FFF" width="1124" height="733" border="0" cellpadding="0" cellspacing="0">' + 
           '<tr>' +
           '<td valign="top">' +
-            '<table border="0" cellpadding="0" cellspacing="0" width="1124">' +
+            '<table border="0" cellpadding="0" cellspacing="0" width="100%">' +
               '<tr><td><table width="100%" border="0" cellspacing="0" cellpadding="0"> <tr> <td width="50%" style="padding: 20px 0; vertical-align:top"> <table class="js-theme-modifier" modifier-type="border" width="100%" border="0" cellspacing="0" cellpadding="0" style="border-right: 1px dashed #002B5E">' + 
               '<tr> <td class="js-property-price js-theme-modifier" modifier-type="text" style="padding:10px 20px; color: #002B5E; font-size: 16px;"></td></tr>'+
               '<tr> <td class="js-theme-modifier" modifier-type="text" style="padding:10px 20px; color: #002B5E; font-size: 16px;"> <div class="js-property-description"></div><br><a class="js-property-details js-theme-modifier" modifier-type="text" style="color: #002B5E; text-decoration:none;" href=""></a></td></tr>' + 

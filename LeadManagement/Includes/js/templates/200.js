@@ -4,6 +4,7 @@ var template = {
       "agent": 0,
       "text": 0 
    },
+   "imageasbackground": false,
    "multipleagents": false,
    "layouts":[
       {
