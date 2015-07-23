@@ -1,10 +1,15 @@
-﻿define(["mustache", "uimanager", "api", "mobile", "config", "modals/upload-manager", "backbone"], function (Mustache, UIManager, api, mobile, config, publicUpload) {
+﻿define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "modals/upload-manager", "backbone"], function (Mustache, UIManager, AddonManager, api, mobile, config, publicUpload) {
     return Backbone.View.extend({
         el: "#mainContentView",
 
         initialize: function (options) {
-            this.render(options);
-            api.setViewCache("agents", null);
+
+            var me = this;
+            AddonManager.getAddon(options.view, options, function (addon) {
+                api.setViewCache("addon", addon);
+                api.setViewCache("agents", null);
+                me.render(options);
+            });
         },
 
         render: function (options) {
@@ -41,14 +46,14 @@
             api.getAgents(function (agents) {
                 if (agents.length > 0) api.setViewCache("agents", agents);
             });
-            
+
             api.getTeams(function (response) {
                 if (response.Status) {
                     var teams = response.Data.teams;
                     if (response.Data.teams.length > 0) api.setViewCache("teams", teams);
                 }
             });
-            
+
             UIManager.formatView(this);
 
             $("body").on('click', '.report-name', function () {
@@ -65,6 +70,7 @@
                         var reportConfig = api.getViewCache("reports").filter(function (report) {
                             return report.IdReport == idreport;
                         });
+                       
                         var data = {};
 
                         if (reportConfig.length > 0) {
@@ -88,6 +94,9 @@
                                 minuteStep: 15,
                                 pickerPosition: "bottom-left"
                             });
+
+                            //call addon to initialize dates for gts users.....
+                            api.getViewCache("addon").initDates();
                         }
                         $(this).addClass("active");
 
@@ -103,7 +112,7 @@
         },
         toCsv: function (e) {
             var data = $.extend({}, { IdReport: api.getViewCache("IdReport") }, $("#reportConfig > form").serializeObject());
-            
+
             $("<iframe/>").attr({
                 src: api.reportToCSV(data),
                 style: "visibility:hidden;display:none"
@@ -113,7 +122,7 @@
         runReport: function (e) {
             $("#reportConfig").find(".col-sm-11").append('<i class="icon-spinner icon-spin"></i>');
             var data = $.extend({}, { IdReport: api.getViewCache("IdReport") }, $("#reportConfig > form").serializeObject());
-            
+
             api.runReport(data, function (result) {
                 if (result.Data == null || result.Data.reportData == null) {
                     $("#reportData").html(result.Message);
@@ -127,7 +136,7 @@
                     data.columns = result.Data.reportData.Columns.map(function (ele) {
                         return { "column": ele };
                     });
-                    
+
                     var template = $("#tpl_report").text();
                     var html = Mustache.render(template, data);
                     var rows = "";

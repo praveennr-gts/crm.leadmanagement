@@ -32,6 +32,10 @@ define(["config","api"], function (config, api) {
             setDefaultTemplateGroup: function () {
             }
         },
+        reportmanagerview: {
+            initDates: function () {
+            }
+        },
         contactmanagerview: {
             init: function () {
             },

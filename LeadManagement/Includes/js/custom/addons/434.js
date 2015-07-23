@@ -1,10 +1,18 @@
 define(["config", "api", "uimanager"], function (config, api, UIManager) {
     var dashboardview = {};
     var leaddetailview = {};
+    var reportmanagerview = {};
+
+
+    reportmanagerview.initDates = function (){
+        
+        $(".form_datetime[name='StartDate']").datetimepicker("setDate", new Date(new Date().getFullYear(), 0, 1));
+        $(".form_datetime[name='EndDate']").datetimepicker("setDate", new Date());
+    };
 
     leaddetailview.init = function () {
 
-       $("body").on('click', "#btn_change_status", function (e) {
+        $("body").on('click', "#btn_change_status", function (e) {
             changeStatus();
         });
 
@@ -251,7 +259,7 @@ define(["config", "api", "uimanager"], function (config, api, UIManager) {
     //DASHBOARD
 
     //LEADDETAIL
-    
+
 
     function changeStatus() {
         var lead = api.getViewCache("leadContext");
@@ -269,35 +277,36 @@ define(["config", "api", "uimanager"], function (config, api, UIManager) {
             function (formData, modalComplete) {
                 var selectedStatus = getKeyByValue(api.getLeadStatus(), formData["LeadStatus"]);
                 var params = $.extend({}, formData);
-                api.updateLeadStatus(api.getViewCache("idLead"), params , function (response) {
+                api.updateLeadStatus(api.getViewCache("idLead"), params, function (response) {
                     modalComplete(response);
                     if (response.Status) {
-                        if(selectedStatus=="Closed") {
+                        if (selectedStatus == "Closed") {
                             setTimeout(function () { UIManager.navigateTo("customerdetail", { id: api.getViewCache("idLead") }); }, 500);
-                        }else {
+                        } else {
                             $("body").trigger("loadLeadData.addon");
                         }
-                        
+
                     }
                 });
 
             });
 
-            if (!modal.loaded) {
-                modal.on("change", "select[name='LeadStatus']", function (e) {
-                    var status = getKeyByValue(api.getLeadStatus(), $(this).val());
-                    modal.find(".more-details").hide();
-                    modal.find(".more-details[data-status='" + status + "']").show();
-                });
-            }
-            modal.find(".more-details").hide();
-            modal.modal("show");
-       
+        if (!modal.loaded) {
+            modal.on("change", "select[name='LeadStatus']", function (e) {
+                var status = getKeyByValue(api.getLeadStatus(), $(this).val());
+                modal.find(".more-details").hide();
+                modal.find(".more-details[data-status='" + status + "']").show();
+            });
+        }
+        modal.find(".more-details").hide();
+        modal.modal("show");
+
 
     }
     //ENDLEADDETAIL
     return {
         dashboardview: dashboardview,
-        leaddetailview: leaddetailview
+        leaddetailview: leaddetailview,
+        reportmanagerview: reportmanagerview
     };
 });
