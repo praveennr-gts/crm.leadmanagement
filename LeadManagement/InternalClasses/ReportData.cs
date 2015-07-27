@@ -35,11 +35,14 @@ namespace Gabriels.CRM.LeadManagement
         #region Fields and Properties
 
         public string[] Columns { get; set; }
+        public string SubtotalKey { get; set; }
+        public List<string> SubtotalColumns { get; set; }
         public List<Dictionary<string, string>> DataRows { get; set; }
        
         public ReportData (DataTable DataTable, int IdWebsite)
         {
             DataRows = new List<Dictionary<string, string>>();
+            SubtotalColumns = new List<string>();
             List<KeyValuePair<string, string>> enePropLookup = new List<KeyValuePair<string, string>>
                                                                    {
                                                                        new KeyValuePair<string, string>(
@@ -49,22 +52,48 @@ namespace Gabriels.CRM.LeadManagement
                                                                            "PropertyThumbnail")
                                                                    };
             //display columns
-            Columns = (from DataColumn column in DataTable.Columns
-                       where (!column.ColumnName.EndsWith("_PRIVATE") && !column.ColumnName.StartsWith("TOTAL_") && !column.ColumnName.StartsWith("AVERAGE_"))
-                       select (column.ColumnName.EndsWith("_TBP") ? column.ColumnName.Split('_')[0] : column.ColumnName)).Union
-                       (from DataColumn column in DataTable.Columns
-                        where (column.ColumnName.StartsWith("TOTAL_") || column.ColumnName.StartsWith("AVERAGE_"))
-                        select (column.ColumnName.Split('_')[1])).ToArray();
+            /*Columns = (from DataColumn column in DataTable.Columns
+                       where
+                           (!column.ColumnName.EndsWith("_PRIVATE") && !column.ColumnName.StartsWith("TOTAL_") &&
+                            !column.ColumnName.StartsWith("AVERAGE_") && !column.ColumnName.EndsWith("_SUBTOTAL")&&
+                            !column.ColumnName.EndsWith("_SUBTOTALKEY"))
+                       select (column.ColumnName.EndsWith("_TBP") ? column.ColumnName.Split('_')[0] : column.ColumnName))
+                .Union
+                (from DataColumn column in DataTable.Columns
+                 where (column.ColumnName.StartsWith("TOTAL_") || column.ColumnName.StartsWith("AVERAGE_"))
+                 select (column.ColumnName.Split('_')[1]))
+                .Union
+                (from DataColumn column in DataTable.Columns
+                 where (column.ColumnName.EndsWith("_SUBTOTAL") || column.ColumnName.EndsWith("_SUBTOTALKEY"))
+                 select (column.ColumnName.Split('_')[0])).ToArray();*/
             
             //display colums
             List<string> tempColumns = new List<string>();
+
             foreach(DataColumn column in DataTable.Columns)
             {
                 if(!column.ColumnName.EndsWith("_PRIVATE"))
                 {
-                    if(column.ColumnName.StartsWith("TOTAL_")||column.ColumnName.StartsWith("AVERAGE_"))
+                    if( column.ColumnName.StartsWith("TOTAL_")||
+                        column.ColumnName.StartsWith("AVERAGE_"))
                     {
                         tempColumns.Add(column.ColumnName.Split('_')[1]);
+                        
+                    }
+                    else if (column.ColumnName.EndsWith("_SUBTOTAL") ||
+                        column.ColumnName.EndsWith("_SUBTOTALKEY"))
+                    {
+                        string colName = column.ColumnName.Split('_')[0];
+                        tempColumns.Add(colName);
+                        if (column.ColumnName.EndsWith("_SUBTOTAL"))
+                        {
+                            //add column to subtotal columns
+                            SubtotalColumns.Add(colName);
+                        }
+                        if (column.ColumnName.EndsWith("_SUBTOTALKEY"))
+                        {
+                            SubtotalKey = colName;
+                        }
                     }
                     else if (column.ColumnName.EndsWith("_TBP"))
                     {
@@ -124,7 +153,18 @@ namespace Gabriels.CRM.LeadManagement
                                    {
                                        if (!c.ColumnName.EndsWith("_PRIVATE"))
                                        {
-                                           string name = c.ColumnName.StartsWith("AVERAGE_") || c.ColumnName.StartsWith("TOTAL_") ? c.ColumnName.Split('_')[1] : c.ColumnName;
+                                           //string name = c.ColumnName.StartsWith("AVERAGE_") || c.ColumnName.StartsWith("TOTAL_") ? c.ColumnName.Split('_')[1] : c.ColumnName;
+                                           string name;
+                                           if (c.ColumnName.StartsWith("AVERAGE_") || c.ColumnName.StartsWith("TOTAL_"))
+                                           {
+                                               name = c.ColumnName.Split('_')[1];
+                                           }else if(c.ColumnName.EndsWith("_SUBTOTAL") || c.ColumnName.EndsWith("_SUBTOTALKEY"))
+                                           {
+                                               name = c.ColumnName.Split('_')[0];
+                                           }else
+                                           {
+                                               name = c.ColumnName;
+                                           }
                                            record.Add(name, dr[c.ColumnName].ToString());
                                        }
                                    }
@@ -146,7 +186,20 @@ namespace Gabriels.CRM.LeadManagement
                     var record = new Dictionary<string, string>();
                     foreach (DataColumn c in (from DataColumn column in DataTable.Columns where (!column.ColumnName.EndsWith("_PRIVATE")) select column))
                     {
-                        string name = c.ColumnName.StartsWith("AVERAGE_") || c.ColumnName.StartsWith("TOTAL_")? c.ColumnName.Split('_')[1]: c.ColumnName;
+                        //string name = c.ColumnName.StartsWith("AVERAGE_") || c.ColumnName.StartsWith("TOTAL_")? c.ColumnName.Split('_')[1]: c.ColumnName;
+                        string name;
+                        if (c.ColumnName.StartsWith("AVERAGE_") || c.ColumnName.StartsWith("TOTAL_"))
+                        {
+                            name = c.ColumnName.Split('_')[1];
+                        }
+                        else if (c.ColumnName.EndsWith("_SUBTOTAL") || c.ColumnName.EndsWith("_SUBTOTALKEY"))
+                        {
+                            name = c.ColumnName.Split('_')[0];
+                        }
+                        else
+                        {
+                            name = c.ColumnName;
+                        }
                         record.Add(name, dr[c.ColumnName].ToString());
                     }
 
@@ -155,6 +208,7 @@ namespace Gabriels.CRM.LeadManagement
                     
                 }
             }
+
             bool createSummaryRecord =
                      (from DataColumn column in DataTable.Columns
                       where (column.ColumnName.StartsWith("TOTAL_") || column.ColumnName.StartsWith("AVERAGE_"))
@@ -163,7 +217,7 @@ namespace Gabriels.CRM.LeadManagement
             {
                 DataRows.Add(CreateSummaryRow(DataTable.Rows, DataTable.Columns));
             }
-                
+
 
         }
         private Dictionary<string, string> CreateSummaryRow(DataRowCollection DataTableRows, DataColumnCollection DataTableColumns)

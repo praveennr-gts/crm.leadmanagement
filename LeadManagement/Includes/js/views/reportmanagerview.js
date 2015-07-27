@@ -70,7 +70,7 @@
                         var reportConfig = api.getViewCache("reports").filter(function (report) {
                             return report.IdReport == idreport;
                         });
-                       
+                        console.log(reportConfig);
                         var data = {};
 
                         if (reportConfig.length > 0) {
@@ -133,6 +133,10 @@
                     var data = {};
                     var datarows = result.Data.reportData.DataRows;
                     var datacolumns = result.Data.reportData.Columns;
+
+                    var subtotalcolumns = result.Data.reportData.SubtotalColumns;
+                    var subtotalKey = result.Data.reportData.SubtotalKey;
+
                     data.columns = result.Data.reportData.Columns.map(function (ele) {
                         return { "column": ele };
                     });
@@ -141,7 +145,44 @@
                     var html = Mustache.render(template, data);
                     var rows = "";
 
+                    var currentDate = "";
+
+                    //var subtotal = { "Affinity Revenue": 0, "Xcelerate Revenue": 0 };
+                    var subtotal = {};
+                    console.log(subtotalcolumns);
+                    for (var i = 0; i < subtotalcolumns.length; i++) {
+                        subtotal[subtotalcolumns[i]] = 0;
+                    }
+
+                   
+
                     datarows.forEach(function (ele, ind) {
+                        if (currentDate == "") {
+                            currentDate = ele[subtotalKey]; // ele["Date Closed"];
+                        }
+
+                        if (currentDate != ele[subtotalKey]) { //ele["Date Closed"]) {
+
+                            //var subtotalRow = "<tr><td></td><td></td><th>" + currentDate + "</th><th>" + subtotal["Affinity Revenue"] + "</th><th>" + subtotal["Xcelerate Revenue"] + "</th></tr>";
+                            var subtotalRow = "<tr><td></td><td></td><th>" + currentDate + "</th>";
+                            for (var i = 0; i < subtotalcolumns.length; i++) {
+
+                                subtotalRow += "<th>Subtotal: " + subtotal[subtotalcolumns[i]] + "</th>";
+                            }
+                            subtotalRow += "</tr>";
+                            rows += subtotalRow;
+                            for (k in subtotal) {
+                                subtotal[k] = 0;
+                            }
+                            currentDate = ele[subtotalKey]; //ele["Date Closed"];
+                        }
+
+                        //subtotal["Affinity Revenue"] += parseInt(ele["Affinity Revenue"]);
+                        //subtotal["Xcelerate Revenue"] += parseInt(ele["Xcelerate Revenue"]);
+
+                        for (var i = 0; i < subtotalcolumns.length; i++) {
+                            subtotal[subtotalcolumns[i]] += parseInt(ele[subtotalcolumns[i]]);
+                        }
                         var isSummaryRow = (ele["DataRowType"] == "SUMMARY");
 
                         var tablerow = "<tr>";
@@ -177,6 +218,16 @@
                         }
                         rows += "</tr>";
                     });
+
+                    //var subtotalRow = "<tr><td></td><td></td><th>" + currentDate + "</th><th>" + subtotal["Affinity Revenue"] + "</th><th>" + subtotal["Xcelerate Revenue"] + "</th></tr>";
+
+                    var subtotalRow = "<tr><td></td><td></td><th>" + currentDate + "</th>";
+                    for (var i = 0; i < subtotalcolumns.length; i++) {
+                        subtotalRow += "<th>Subtotal: " + subtotal[subtotalcolumns[i]] + "</th>";
+                    }
+                    subtotalRow += "</tr>";
+                    
+                    rows += subtotalRow;
 
                     $("#reportConfig").find('.icon-spin').remove();
                     $("#reportData").html(html).find("tbody").append(rows);

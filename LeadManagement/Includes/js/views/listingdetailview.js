@@ -94,8 +94,9 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/showing-mana
 
                      $("#dataListing").html(listinghtml);
                      var file = new protectedUpload({ IdSource: api.getViewCache("idListing"),
-                         IdFileType: FileTypeEnum.LISTING, 
-                         "displayFilesEle": $("#dataListing").find("#Docs") });
+                         IdFileType: FileTypeEnum.LISTING,
+                         "displayFilesEle": $("#dataListing").find("#Docs")
+                     });
                      api.setViewCache("file", file);
                      api.getViewCache("file").getFiles();
                      var listingData = { Channel: listingResult.Channel,
@@ -103,7 +104,8 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/showing-mana
                          Thumbnail: listingResult.PropertyThumbnail,
                          Title: listingResult.AddressDisplay,
                          IdAgents: listingResult.IdAgents,
-                         ListingAgentEmail: listingResult.AgentDirectoryEmails };
+                         ListingAgentEmail: listingResult.AgentDirectoryEmails
+                     };
 
                      console.log(listingData);
                      if (showingPermissions != PermissionsEnum.FULL) {
@@ -181,6 +183,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/showing-mana
                      $(this).hide();
                  });
                  var processStatus = siteData.ProcessStatus;
+                 modal.find(".btn-create").html("Create");
                  modal.find(".btn-create").hide();
                  switch (processStatus) {
                      case -10:
@@ -207,8 +210,11 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/showing-mana
                              websiteUrl.text(siteData.WebsiteUrl);
                              modal.find("[name='Username']").text(siteData.Username);
                              modal.find("[name='Password']").text(siteData.Password);
-
                              modal.find("div[data-status='SITE']").show();
+
+                             modal.find(".btn-create").show();
+                             modal.find(".btn-create").html("Recreate");
+
                              break;
                          }
                  }
@@ -217,13 +223,14 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/showing-mana
              api.getPropertyWebsite({ idlisting: idListing }, function (response) {
                  if (response.Status) {
                      var siteData = response.Data.propertyWebsite;
+                     
                      modal = UIManager.loadModal(
                          "modal-property-website",
                          $.extend({}, { title: "Property Website", IdListing: idListing, DisplayAddress: dispAddress }, siteData),
                          {},
                          function (formData, modalComplete) {
                              showSiteStatusSection({ ProcessStatus: 0 });
-                             api.createPropertyWebsite({ idlisting: idListing }, function (data) {
+                             api.createPropertyWebsite($.extend({},{ idlisting: idListing }, siteData), function (data) {
                                  if (data.Status) {
                                      showSiteStatusSection(data.Data.propertyWebsite);
                                  }

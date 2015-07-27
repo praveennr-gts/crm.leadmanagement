@@ -86,6 +86,45 @@ namespace Gabriels.CRM.LeadManagement
                  {
                      DataTable dt = reportData.Tables[0];
                      //DataRow row = reportData.Tables[0].Rows[0];
+                     //find distinct
+                     /*
+                     var distinctMonths = (from r in dt.AsEnumerable()
+                                           select r["Date Closed"]).Distinct().OrderBy(Date => Date);
+
+                     var distinctAgents =
+                         (from r in dt.AsEnumerable() select r["Sales Agent Name"]).Distinct().OrderBy(Agent => Agent);
+
+                     var allAffinityRevenueEntries = from r in dt.AsEnumerable()
+                                                     select r["Affinity Revenue"];
+                     var allXcelerateRevenueEntries = from r in dt.AsEnumerable()
+                                                     select r["Xcelerate Revenue"];
+                     foreach(var month in distinctMonths)
+                     {
+                         
+                         
+                         var subtotalAffinity = from r in dt.AsEnumerable()
+                                                where r["Date Closed"] == month
+                                                select r["Affinity Revenue"];
+
+                         var subtotalXcelerate = from r in dt.AsEnumerable()
+                                                 where r["Date Closed"] == month
+                                                 select r["Xcelerate Revenue"];
+
+                      
+
+                         DataRow dr = dt.NewRow();
+                         dr["Date Closed"] = month + " SubTotal:";
+                         dr["Affinity Revenue"] = subtotalAffinity.Sum(X => Convert.ToDecimal(X));
+                         dr["Xcelerate Revenue"] = subtotalXcelerate.Sum(X => Convert.ToDecimal(X));
+                         dt.Rows.Add(dr);
+
+
+                     }
+
+                     DataView dv = dt.DefaultView;
+                     dv.Sort = "Date Closed ASC, Affinity Revenue ASC, Xcelerate Revenue";
+                     dt = dv.ToTable();
+                     */
                      return new ReportData(dt, IdWebsite);
                  }
 

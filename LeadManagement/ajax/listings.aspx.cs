@@ -266,22 +266,32 @@ namespace LeadManagement.Includes.ajax
                         
                         break;
                     }
+                
                 case PageAction.CreatePropertyWebsite:
                     {
                         string idListing = ActionParameters.GetString("idlisting");
+                        int processStatus = ActionParameters.GetInt("ProcessStatus");
+                        
                         if (!String.IsNullOrEmpty(idListing))
                         {
-                            int idPropertyWebsite =  curLoginUser.CreatePropertyWebsite(idListing);
+                            int idPropertyWebsite = ActionParameters.GetInt("IdPropertyWebsite") > 0 ? 
+                                ActionParameters.GetInt("IdPropertyWebsite") : 
+                                curLoginUser.CreatePropertyWebsite(idListing);
                             //IdPropertyWebsite
 
                             if (idPropertyWebsite > 0)
                             {
-                                //create webrequest http://172.20.5.50:13000/GeneratePropertyWebsite?IdListing=[IdListing]
+                                //create webrequest http://172.20.5.50:13000/GeneratePropertyWebsite?IdListing=[IdListing]&recreate=1
                                 //TODO: get the url base on a client
                                string propertyWebsiteUrl = curLoginUser.PropertyWebsiteURL;
-                               if(!string.IsNullOrEmpty(propertyWebsiteUrl))
-                               {
-                                   HttpWebRequest httpWReq = (HttpWebRequest)WebRequest.Create(propertyWebsiteUrl + idListing);
+                                string url = propertyWebsiteUrl + idListing;
+                                if(!string.IsNullOrEmpty(propertyWebsiteUrl))
+                                {
+                                   if(processStatus==1) //already exists and no error status allow recreate...
+                                   {
+                                       url += "&recreate=1";
+                                   }
+                                   HttpWebRequest httpWReq = (HttpWebRequest)WebRequest.Create(url);
                                    httpWReq.Method = "GET";
                                    try
                                    {
