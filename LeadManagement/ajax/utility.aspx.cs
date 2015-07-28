@@ -232,7 +232,17 @@ namespace LeadManagement.Includes.ajax
                         break;
                     }
                 #endregion
-                    
+                #region GetCampaignEmailById
+                case PageAction.GetCampaignEmailById:
+                    {
+                        url = LeadManagementHelper.FileServiceUrl + "/viewCampaignEmailById";
+                        postData = "&IdCampaignEmail=" + ActionParameters.GetInt("IdCampaignEmail");
+                        postData += "&IdContact=" + ActionParameters.GetInt("IdContact");
+                        returnValue = GetUtilityActionResult(url, postData);
+                        break;
+                    }
+                #endregion
+                
 
             }
 

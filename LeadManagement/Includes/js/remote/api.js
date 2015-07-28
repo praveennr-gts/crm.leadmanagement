@@ -153,7 +153,7 @@ define(['config'], function (config) {
         }
     };
     api.getAgentsOnDuty = function (formData, callback) {
-        var params = $.extend({ }, formData);
+        var params = $.extend({}, formData);
         apiRequest("/ajax/leads.aspx", "GetAgentsOnDuty", params, function (result) {
             callback(result);
         });
@@ -1255,6 +1255,11 @@ define(['config'], function (config) {
     api.emailPdfBrochure = function (formData, spinnerTarget, spinnerEl, callback) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/utility.aspx", "EmailPdfBrochure", params, callback, false, spinnerTarget, spinnerEl);
+    };
+
+    api.getCampaignEmailById = function(formData,  callback) {
+        var params = $.extend({ }, formData);
+        apiRequest("/ajax/utility.aspx", "GetCampaignEmailById", params, callback);
     };
 
     //-----------------------END UTILITY-----------------------------------------------

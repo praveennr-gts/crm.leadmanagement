@@ -1140,7 +1140,10 @@
   margin-right: 20px;
   float: right;
 }
-
+#activityHistory .btn-campaignemail-detail {
+  padding: 4px 7px;
+  margin-right: 5px;
+}
 /* line 699, ../sass/crm.scss */
 #leadChart {
   height: 135px;

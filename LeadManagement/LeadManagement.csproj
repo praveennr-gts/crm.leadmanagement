@@ -627,6 +627,7 @@
     <Content Include="Includes\templates\modals\modal-associate-listings.txt" />
     <Content Include="Includes\templates\modals\modal-association.txt" />
     <Content Include="Includes\templates\modals\modal-brochure.txt" />
+    <Content Include="Includes\templates\modals\modal-campaign-email.txt" />
     <Content Include="Includes\templates\modals\modal-change-status.txt" />
     <Content Include="Includes\templates\modals\modal-confirm-reset.txt" />
     <Content Include="Includes\templates\modals\modal-contact.txt" />

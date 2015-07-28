@@ -112,6 +112,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/filter-listings"
                 "click .listing-picker": "showListingPicker",
                 "click #showall": "toggleShowAll",
                 "click .btn-campaign-detail": "navigateToCampaignDetail",
+                "click .btn-campaignemail-detail": "getCampaignEmailById",
                 "click #btn_drip": "dripEmailWizzard",
                 "click #btn_drip_campaign": "addDripCampaign",
                 "click .extra-info": "navigageToContactDetail",
@@ -124,6 +125,23 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/filter-listings"
                 "click #btn_filter": "showFilterListingsWizard",
                 "click #btn_xcelerate": "xcelerateConnect",
                 "click #btn_associateListings": "associateListings"
+            },
+            getCampaignEmailById: function (e) {
+
+                var idCampaignEmail = $(e.currentTarget).data("id");
+                api.getCampaignEmailById({ IdCampaignEmail: idCampaignEmail, IdContact: api.getViewCache("contactContext").IdContact },
+                    function (response) {
+                        var modal;
+                        modal = UIManager.loadModal('modal-campaign-email', {}, {});
+                        modal.find("#previewer").html("");
+                        if (response.Status) {
+                            modal.find("#previewer").html(response.Data.header + response.Data.body);
+
+                        } else {
+                            modal.find("#previewer").html("Error retrieving email details");
+                        }
+                        modal.modal("show");
+                    });
             },
             associateListings: function () {
                 api.getViewCache("addon").addLeadListingAssociation();

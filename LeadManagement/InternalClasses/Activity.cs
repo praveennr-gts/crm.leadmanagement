@@ -13,6 +13,8 @@ namespace Gabriels.CRM.LeadManagement
         public string DateCreated { get; set; }
         public string Comments { get; set; }
         public string ValidationStatus { get; set; }
+        public int IdCampaignEmail { get; set; }
+        public int IdDripEmail { get; set; }
         private Contact Contact { get; set; }
        
 
@@ -32,6 +34,12 @@ namespace Gabriels.CRM.LeadManagement
             this.DateCreated = Convert.ToString(Record["DateCreated"]);
             this.Comments = Convert.ToString(Record["Comments"]);
             this.ValidationStatus = Convert.ToString(Record["ValidationStatus"]);
+            this.IdCampaignEmail = 0;
+            this.IdDripEmail = Convert.ToInt32(Record["IdDripEmail"]);
+            if (this.Type == 10 && this.IdDripEmail > 0 )
+            {
+               this.IdCampaignEmail =  Convert.ToInt32(Record["IdCampaignEmail"]);
+            }
         }
     }
 

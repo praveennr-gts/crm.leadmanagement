@@ -214,7 +214,8 @@
         SaveCustomerAccountHealthSurvey,
         RequestFloorDuty,
         GetFloorDutySchedule,
-        GetAgentsOnDuty
+        GetAgentsOnDuty,
+        GetCampaignEmailById
     }
 
     
