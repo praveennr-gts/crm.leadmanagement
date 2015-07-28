@@ -168,21 +168,7 @@
                                 </div>
                             </div>                 
                         </div>
-						<div class="col-lg-6">
-                            <div class="form-group channel">
-                                <label>Pet Policy:</label>
-                                <div class="btn-group clearfix" data-toggle="crm-buttons">
-                                    <div class="btn btn-default" style="width:25%">
-                                        <input type="radio" name="petpolicy" value=""> <div>All</div>
-                                    </div>
-                                    {{#petpolicy}}
-                                    <div class="btn btn-default" style="width:25%">
-                                        <input type="radio" name="petpolicy" value="{{Value}}"> <div>{{Key}}</div>
-                                    </div>
-                                    {{/petpolicy}}
-                                </div>
-                            </div>                 
-                        </div>
+						
                     </div>
                     <div class="row">		
                         <div class="col-lg-6">
@@ -219,7 +205,7 @@
 
 					{{#showCustomFilters}}
                     <div class="row" >		
-                        <div class="col-lg-12">
+                        <div class="col-lg-6">
                             <div class="form-group channel">
                                 <label>Custom Filters:</label>
                                 <select class="chzn-select" multiple="multiple" name="customfilters" id="customfilters" data-placeholder="Custom filters">
@@ -230,6 +216,20 @@
                                     {{/customfilters}}	
                                 </select>
 								
+                            </div>                 
+                        </div>
+						<div class="col-lg-6">
+                            <div class="form-group channel">
+                                <label>Pet Policy:</label>
+                               
+									<select class="chzn-select" multiple="multiple" name="petpolicy" data-placeholder="Pet Policy">
+                                    {{#petpolicy}}
+                                    <option value="{{Value}}">
+                                        {{Key}}
+                                    </option>
+                                    {{/petpolicy}}
+									</select>
+                               
                             </div>                 
                         </div>
                     </div>

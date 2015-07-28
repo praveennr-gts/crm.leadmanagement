@@ -10,6 +10,7 @@
             {
                 "lifestyle": "",
                 "propertytype": "",
+                "petpolicy": "",
                 "beds": "0|0+",
                 "baths": "0|0+",
                 "keyword": "",

@@ -305,7 +305,7 @@ namespace Gabriels.CRM.LeadManagement
                 }
                 if (!String.IsNullOrEmpty(Parameters.GetString("petpolicy")))
                 {
-                    refinements.Add(Convert.ToInt64(Parameters.GetString("petpolicy")));
+                    refinements.AddRange(Parameters.GetString("petpolicy").Split(',').Select(long.Parse).ToList());
                 }
                 if (!String.IsNullOrEmpty(Parameters.GetString("location")))
                 {
