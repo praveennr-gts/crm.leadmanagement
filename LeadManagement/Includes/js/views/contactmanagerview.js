@@ -158,7 +158,7 @@
                 if (api.getViewCache("timer")) clearTimeout(api.getViewCache("timer"));
                 var value = this.value;
                 timer = setTimeout(function () {
-                    oTable.column(1).search(value).draw();
+                    oTable.search(value).draw();
                 }, doneTypingInterval);
                 api.setViewCache("timer", timer);
 
