@@ -129,19 +129,20 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/filter-listings"
             getCampaignEmailById: function (e) {
 
                 var idCampaignEmail = $(e.currentTarget).data("id");
+                var modal = UIManager.loadModal('modal-campaign-email', {}, {});
+                modal.find("#previewer").html("");
+                modal.modal("show");
                 api.getCampaignEmailById({ IdCampaignEmail: idCampaignEmail, IdContact: api.getViewCache("contactContext").IdContact },
                     function (response) {
-                        var modal;
-                        modal = UIManager.loadModal('modal-campaign-email', {}, {});
-                        modal.find("#previewer").html("");
+
                         if (response.Status) {
                             modal.find("#previewer").html(response.Data.header + response.Data.body);
 
                         } else {
                             modal.find("#previewer").html("Error retrieving email details");
                         }
-                        modal.modal("show");
-                    });
+
+                    }, $("#previewer"), $("<span/>").append("<i class='icon-spinner icon-spin'></i>"));
             },
             associateListings: function () {
                 api.getViewCache("addon").addLeadListingAssociation();

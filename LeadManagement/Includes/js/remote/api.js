@@ -1257,9 +1257,9 @@ define(['config'], function (config) {
         apiRequest("/ajax/utility.aspx", "EmailPdfBrochure", params, callback, false, spinnerTarget, spinnerEl);
     };
 
-    api.getCampaignEmailById = function(formData,  callback) {
+    api.getCampaignEmailById = function (formData, callback, spinnerTarget, spinnerEl) {
         var params = $.extend({ }, formData);
-        apiRequest("/ajax/utility.aspx", "GetCampaignEmailById", params, callback);
+        apiRequest("/ajax/utility.aspx", "GetCampaignEmailById", params, callback, false, spinnerTarget, spinnerEl);
     };
 
     //-----------------------END UTILITY-----------------------------------------------

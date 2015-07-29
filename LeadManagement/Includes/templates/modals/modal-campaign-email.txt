@@ -7,10 +7,9 @@
             </div>
             <div class="modal-body">
                 
-                    <div id="previewer">
-                        <label>Enter Your Email</label>
-                        <input type="text" placeholder="email" name="email" id="txtEmail" class="validate[required]" data-prompt-position="topLeft" data-errormessage-value-missing="Email is required!" />
-                    </div>
+                <div id="previewer">
+                    
+                </div>
 					
             </div>
             <div class="modal-footer">
