@@ -131,7 +131,7 @@
         events: {
             //"click .btn-massemail-detail": "navigateToDetail",
             "click .btn-massemail-detail": "displayWorkflow",
-            "click .delete": "inactivateMassEmailCampaign"
+            "click .delete": "inactivateDripMarketingCampaign"
         },
 
         //        navigateToDetail: function (e) {
@@ -332,12 +332,13 @@
 
         inactivateDripMarketingCampaign: function (e) {
             var id = $(e.currentTarget).closest("button").data("id");
+            var oTable = $("#myDripMarketing table").DataTable();
+            var nRow = $(e.currentTarget).closest("tr")[0];
             var params = $.extend({}, { idcampaign: id, status: false, campaigntype: CampaignTypeEnum.DRIPMARKETING });
             api.updateCampaignStatus(params, function (response) {
                 if (response.Status) {
                     UIManager.promptResult({ Status: true }, "Success Archiving DripMarketing Campaign");
-                    var oTable = $("#myDripMarketing table").DataTable();
-                    oTable.ajax.reload();
+                    oTable.row(nRow).remove().draw();
                 } else {
                     UIManager.promptResult({ Status: false }, "Error Archiving DripMarketing Campaign");
                 }

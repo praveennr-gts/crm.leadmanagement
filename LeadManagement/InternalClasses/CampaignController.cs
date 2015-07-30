@@ -647,28 +647,7 @@ namespace Gabriels.CRM.LeadManagement
                                                 new SqlParameter("@Reset", Reset),
                                                 new SqlParameter("@CreatedBy", CreatedBy),
                                             };
-            if(Type==CampaignType.DripMarketing)
-            {
-                //procedure = "usp_CRM_UpdateCampaign"; //different procedure
-                //parameters = new SqlParameter[]
-                //                            {
-                //                                new SqlParameter( "@IdCampaign", IdCampaign),
-                //                                new SqlParameter("@Name",Name),
-                //                                new SqlParameter("@IdLead", IdLead),
-                //                                new SqlParameter("@Frequency ", Frequency ),
-                //                                new SqlParameter("@SearchRegionId", SearchRegionId),
-                //                                new SqlParameter("@SearchKeyword", SearchKeyword),
-                //                                new SqlParameter("@SearchPropertyType", SearchPropertyType),
-                //                                new SqlParameter("@SearchChannel", SearchChannel ),
-                //                                new SqlParameter("@SearchBedroom ", SearchBedroom ),
-                //                                new SqlParameter("@SearchBathroom", SearchBathroom),
-                //                                new SqlParameter("@SearchPriceMin", SearchPriceMin),
-                //                                new SqlParameter("@SearchPriceMax", SearchPriceMax),
-                //                                new SqlParameter("@Active", Active),
-                //                                new SqlParameter("@CreatedBy", CreatedBy),
-                //                            };
-            }
-
+           
             
             try
             {
