@@ -181,17 +181,25 @@
                 </li>
             </ul>
         </li>
-        <li>
-            <span class="glow"></span>
-            <a data-ref="documentmanager">
-                <i class="icon-file-alt icon-2x"></i>
-                <span>Documents</span>
-            </a>
-        </li>
-		
-		
+     <li>
+         <span class="glow"></span>
+         <a data-ref="documentmanager">
+             <i class="icon-file-alt icon-2x"></i>
+             <span>Documents</span>
+         </a>
+     </li>
+	 
+	 <li>
+         <span class="glow"></span>
+         <a data-ref="reportmanager">
+             <i class="icon-bar-chart icon-2x"></i>
+             <span>Reports</span>
+         </a>
+     </li>
 
-    </ul>
+    
+
+ </ul>
 	<div class="xcelerate-title">
         <div class="first">powered by</div>
         <div class="last">Xcelerate</div>

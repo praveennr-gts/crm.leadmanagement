@@ -136,27 +136,35 @@
 
                     var subtotalcolumns = result.Data.reportData.SubtotalColumns;
                     var subtotalKey = result.Data.reportData.SubtotalKey;
+                    var showSubtotal = (subtotalcolumns && subtotalKey) || false;
 
-                    data.columns = result.Data.reportData.Columns.map(function (ele) {
-                        return { "column": ele };
-                    });
+                    if (showSubtotal) {
+                       
+                        data.columns = result.Data.reportData.Columns.map(function (ele) {
+                            return { "column": ele };
+                        }); 
+                    }
+
 
                     var template = $("#tpl_report").text();
                     var html = Mustache.render(template, data);
                     var rows = "";
+                    if(showSubtotal) {
+                         var currentDate = "";
 
-                    var currentDate = "";
+                        //var subtotal = { "Affinity Revenue": 0, "Xcelerate Revenue": 0 };
+                        var subtotal = {};
 
-                    //var subtotal = { "Affinity Revenue": 0, "Xcelerate Revenue": 0 };
-                    var subtotal = {};
-                    console.log(subtotalcolumns);
-                    for (var i = 0; i < subtotalcolumns.length; i++) {
-                        subtotal[subtotalcolumns[i]] = 0;
+                        for (var i = 0; i < subtotalcolumns.length; i++) {
+                            subtotal[subtotalcolumns[i]] = 0;
+                        }
+
                     }
-
                    
 
+
                     datarows.forEach(function (ele, ind) {
+                    if(showSubtotal) {
                         if (currentDate == "") {
                             currentDate = ele[subtotalKey]; // ele["Date Closed"];
                         }
@@ -183,6 +191,10 @@
                         for (var i = 0; i < subtotalcolumns.length; i++) {
                             subtotal[subtotalcolumns[i]] += parseInt(ele[subtotalcolumns[i]]);
                         }
+                    }
+                        
+
+
                         var isSummaryRow = (ele["DataRowType"] == "SUMMARY");
 
                         var tablerow = "<tr>";
@@ -220,14 +232,16 @@
                     });
 
                     //var subtotalRow = "<tr><td></td><td></td><th>" + currentDate + "</th><th>" + subtotal["Affinity Revenue"] + "</th><th>" + subtotal["Xcelerate Revenue"] + "</th></tr>";
+                    if(showSubtotal) {
+                        var subtotalRow = "<tr><td></td><td></td><th>" + currentDate + "</th>";
+                        for (var i = 0; i < subtotalcolumns.length; i++) {
+                            subtotalRow += "<th>Subtotal: " + subtotal[subtotalcolumns[i]] + "</th>";
+                        }
+                        subtotalRow += "</tr>";
 
-                    var subtotalRow = "<tr><td></td><td></td><th>" + currentDate + "</th>";
-                    for (var i = 0; i < subtotalcolumns.length; i++) {
-                        subtotalRow += "<th>Subtotal: " + subtotal[subtotalcolumns[i]] + "</th>";
+                        rows += subtotalRow;
                     }
-                    subtotalRow += "</tr>";
                     
-                    rows += subtotalRow;
 
                     $("#reportConfig").find('.icon-spin').remove();
                     $("#reportData").html(html).find("tbody").append(rows);
