@@ -12,9 +12,6 @@ $backgroundcolor: #002c61;
 @mixin selector-width {
     width: 180px !important;
 }
-@mixin selector-130-width {
-    width: 130px !important;
-}
 
 @mixin table-header-div {
     > div { 
@@ -75,12 +72,6 @@ $backgroundcolor: #002c61;
     }
 }
 
-.navbar-collapse-primary {
-    @include respond-to(max-width, 991px) {
-        height: 1px;
-    }
-}
-
 /* Common Style + Overwrite Default Style */
 .navbar-inverse {   
     @include background(linear-gradient(#004587 23%, $backgroundcolor));
@@ -102,7 +93,7 @@ $backgroundcolor: #002c61;
                     color: #fff;
                 }
             }
-            &.calendars, &.leads, &.help { float: left; }
+            &.calendars, &.leads { float: left; }
         }
         .open {
             > a {
@@ -415,15 +406,6 @@ $backgroundcolor: #002c61;
     .list-inline > li { padding-left: 3px; padding-right: 0px;}
 } 
 
-#tagCount {
-    .glyph { cursor: pointer; }
-    @include respond-to(max-width, 991px) {
-        .col-md-4 { width: 33.33%; float: left; }
-    }
-    .list-inline > li { padding-left: 3px; padding-right: 0px;}
-} 
-
-
 #btnMore { display: block; padding: 10px 0; text-align: center; background-color: #EFEFEF; color: #A2A2A2; text-shadow: 0 1px white; font-weight: 600; }
 
 .sine-chart .xchart .axis text { fill: #999999; stroke: none; font-weight: bold; }
@@ -501,15 +483,11 @@ $backgroundcolor: #002c61;
     }
 }
 
-#tableFilter > input { padding: 1px 20px 0px 7px; height: auto; margin-top: 4px; width:130px; }
+#tableFilter > input { padding: 1px 20px 0px 7px; height: auto; margin-top: 4px; }
 
 #agents { 
-    min-width: 130px;
-    > div { @include selector-130-width; }
-}
-
-#contactTags { 
-    > div { @include selector-130-width; }
+    min-width: 238px;
+    > div { @include selector-width; }
 }
 
 #leadStatus .btn-group { display: inline-block; }
@@ -965,20 +943,27 @@ $backgroundcolor: #002c61;
     .icon-remove-sign { display: none; float: left; display: none; color: #B95D5D; margin-top: 3px; font-size: 18px; cursor: pointer; }
     .edit { width: 100%; float: right; }
     .tagsinput { width: 100% !important; height: 91px; overflow-y: auto; }
-	
-}
-
-.modal[data-type="contact"] {
-    .unsubscribed {float:left; margin-top: 5px;}
 }
 
 #tableTagFilter {
-	 min-width: 164px;
-    > div { @include selector-130-width; }
+    > div { @include selector-width; }
     .select2-container-multi .select2-choices { height: 31px !important; }
 } 
 
-#userDetails {    
+#userDetails {
+    .groups {
+        .btn { 
+            margin-right: 3px; margin-bottom: 10px; position: relative; padding-right: 22px; cursor: default; 
+            &:first-child { padding-right: 12px; }
+        }
+        .icon-remove-sign { color: #B95D5D; position: absolute; z-index: 10; right: 5px; cursor: pointer; }
+    }
+    .name { 
+        margin-right: 15px; width: 87%; 
+        @include respond-to(max-width, 991px) {
+            margin-bottom: 10px; width: 100%;
+        }
+    }
     .new-agent { 
         display: none; background-color: white; padding-top: 10px; margin-bottom: 10px; position: relative; 
         &:before {
@@ -987,21 +972,7 @@ $backgroundcolor: #002c61;
         }
     }
 }
-#editGroups{
-	.groups {
-			.btn { 
-				margin-right: 3px; margin-bottom: 10px; position: relative; padding-right: 22px; cursor: default; 
-				&:first-child { padding-right: 12px; }
-			}
-			.icon-remove-sign { color: #B95D5D; position: absolute; z-index: 10; right: 5px; cursor: pointer; }
-	}
-	.name { 
-			margin-right: 15px; width: 87%; 
-			@include respond-to(max-width, 991px) {
-				margin-bottom: 10px; width: 100%;
-			}
-	}
-}
+
 
 /* Contact Details */
 #detailContact .address {
@@ -1185,7 +1156,23 @@ $status-colors : (1: #E8EEF1, 2: #C6DBEF, 3: #9ECAE1, 4: #6BAED6, 5: #5198CB, 6:
     legend { font-size: 14px; }
 } 
 
-#frm_activity .all-day { width: 100px; }
+.calendar-form {
+    .time-checkbox {
+        display: inline-block;
+        width: 75px;
+    }
+    input[disabled="disabled"]{
+        opacity: 0.5;
+    }
+    .multiple-selectors {
+        .selector { 
+            display: none; 
+            &:nth-child(2) {
+                display: block;
+            }
+        }
+    }
+}
 
 #myCalendar .completed {
     background-color: #808080; border-color: #808080; visibility: hidden;
@@ -1255,7 +1242,7 @@ $status-colors : (1: #E8EEF1, 2: #C6DBEF, 3: #9ECAE1, 4: #6BAED6, 5: #5198CB, 6:
     .commission { @include btn-padding(4px, 7px); }
 } 
 
-#leadListings, #dealDetails {
+#dealDetails {
     .search-listing, .add-listing { 
         display: none; background-color: white; padding-top: 10px; margin-bottom: 10px; position: relative; 
         &:before {
@@ -1669,7 +1656,7 @@ $status-colors : (1: #E8EEF1, 2: #C6DBEF, 3: #9ECAE1, 4: #6BAED6, 5: #5198CB, 6:
     .wizard-card-container { 
         background: #f5f5f5; 
         .wizard-card { 
-            height: 458px !important; padding-bottom: 0; 
+            height: 455px !important; padding-bottom: 0; 
             h3 { font-size: 14px; margin-top: 0; margin-bottom: 15px; }
             .recipient {
                 .box { 
@@ -1724,16 +1711,6 @@ $status-colors : (1: #E8EEF1, 2: #C6DBEF, 3: #9ECAE1, 4: #6BAED6, 5: #5198CB, 6:
         width: 960px;
     }
 } 
-
-#addcontact-inline{
-    padding-top:10px;
-
-    > div {
-        display:none;
-        > input {display:inline; width:120px; margin-right: 10px;}
-    }
-}
-
 /* End of Wizard Modal Overwrite */
 
 .modal[data-title="Convert to Lead"] .modal-dialog {
@@ -2224,6 +2201,9 @@ $brochure-width: 1200px;
     $boxSize: 60px;
     .edit-text {
         position: relative;
+        &[position="custom"] {
+            .placeholder .text { @include transform(translate(   0,  -33px)); }
+        }
         .placeholder { 
             position:absolute;
             top: 0;
@@ -2366,7 +2346,7 @@ $brochure-width: 1200px;
     }
     .wrap-btn {
         padding: 10px 0 0;
-        text-align: right;
+        text-align: center;
         .btn {
             margin-left:5px;
         }
@@ -2379,6 +2359,10 @@ $brochure-width: 1200px;
             @include transform(scale(0.565));
             @include transform-origin(0, 0);
         }
+    }
+
+    .keep-bounded {
+        overflow: hidden;
     }
 
     .brochure-preview {
@@ -3321,9 +3305,4 @@ $brochure-width: 1200px;
     height: 0;
     visibility: hidden; 
     }
-}
-
-// Special label for reporting purpose
-.label-disabled {
-    background-color: #DDDDDD;
 }

@@ -102,8 +102,8 @@ var template = {
 
       //add property details
       var content = '';
-      var x = ['MLS#', 'BEDROOM', 'BATH', 'INTERIOR AREA', 'LAND AREA', 'YEAR BUILT'];
-      var y = [listingData.IdMLS, listingData.Bedroom, listingData.BathsCombined, listingData.SqFeetInteriorDisplay, listingData.LotSizeDisplay, listingData.BuiltYear];
+      var x = ['TMK', 'MLS#', 'BEDROOM', 'BATH', 'INTERIOR AREA', 'OTHER AREA','GARBAGE AREA','LAND AREA', 'YEAR BUILT','TAXES','INCLUSIONS'];
+      var y = ["", listingData.IdMLS, listingData.Bedroom, listingData.BathsCombined, listingData.SqFeetInteriorDisplay, "","",listingData.LotSizeDisplay, listingData.BuiltYear,"",listingData.Inclusions];
 
       for ( i=0; i < x.length; i++) {
         switch(x[i]) {
@@ -117,7 +117,8 @@ var template = {
             units = '';
         };
 
-        content += (y[i] != '' && y[i] != null) ? '<tr><td style="text-align:right; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 18px; color: #000;" width="50%">'+ x[i] +':</td><td style="text-align:left; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 20px; color: #000; padding-left:2%;" width="48%">'+ y[i] + ' ' + units +'</td></tr>' : '';
+         content += (y[i] != '' && y[i] != null) ? '<tr><td style="text-align:right; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 18px; color: #000;" width="50%">'+ x[i] +':</td><td style="text-align:left; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 20px; color: #000; padding-left:2%;" width="48%">'+ y[i] + ' ' + units +'</td></tr>' : '';   
+
       };
 
       main.find(".js-property-details").html(content);

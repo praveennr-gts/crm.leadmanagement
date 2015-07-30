@@ -88,6 +88,9 @@ var template = {
         me.companyLogo(me.agentData, ".js-header-logo", "white");
 
         //adding listing data
+        
+         el = main.find(".js-property-addrdisplay");
+          (listingData.AddrDisplay != '' && listingData.AddrDisplay != null) ? el.html(listingData.AddrDisplay) : el.remove();
         el = main.find(".js-city");
           (listingData.AddrCity != '' && listingData.AddrCity != null) ? el.html(listingData.AddrCity) : el.remove();
         el = main.find(".js-property-price");
@@ -168,7 +171,7 @@ var template = {
                   '<table border="0" cellspacing="0" cellspacing="0" width="600" bgcolor="#FFF" style="background-color:#FFF">' +
 
                           '<td valign="top" width="66%">' +
-                            '<div style="text-transform:uppercase; color:#BE413E; font-family:&#39;Georgia&#39;,&#39;sans-serif&#39;; text-align: center; font-size: 20px;">Gorgeous home in <span class="js-city"></span></div>' +
+                            '<div class="js-property-addrdisplay" style="text-transform:uppercase; color:#BE413E; font-family:&#39;Georgia&#39;,&#39;sans-serif&#39;; text-align: center; font-size: 20px;"></div>' +
                             '<div style="text-align: center; font-size: 16px;"><span style="color:#BE413E; font-family:&#39;Georgia&#39;,&#39;sans-serif&#39;;" class="js-short-address"></span><span style="color:#001F50; font-family:&#39;Georgia&#39;,&#39;sans-serif&#39;; font-weight:bold" class="js-property-price"></span></div>' +
                             '<div class="js-property-description" style="color:#001F50; font-family:&#39;Georgia&#39;,&#39;sans-serif&#39;; font-size:14px; border-top: 1px solid #B7BCD0; border-bottom: 1px solid #B7BCD0; margin:5px 10px 5px 5px; padding-top: 5px; padding-bottom: 5px; line-height: 20px;"></div>' +
                             '<div style="font-family:&#39;Georgia&#39;,&#39;sans-serif&#39;; margin:5px 10px 5px 5px;">'+

@@ -1,4 +1,4 @@
-<div class="modal fade" data-title="{{title}}">
+﻿<div class="modal fade" data-title="{{title}}">
     <div class="modal-dialog brochure-dialog">
         <div class="modal-content">
 
@@ -81,6 +81,32 @@
 				  				</figure> Real Estate Flyer 
 				  				<div class="dimensions">8.5" × 11"</div>
 				  			</a>
+							
+							<!--  --><a class="flyer-type common-type js-select-type" id="003" type="0">
+				  				<figure>
+				  					<span class="inside-object text" style="height: 7%; margin-top: 10%;"></span>
+				  					<div style="height: 33%; margin-left: 11.5%; margin-right: 11.5%; margin-bottom: 2%;margin-top: 4%;">
+					  					<span class="inside-object text" style="width: 100%; float:left; margin-top: 0; margin-right: 2%; height: 100%;"></span>
+					  					
+				  					</div>
+				  					<div style="height: 40%; margin-left: 11.5%; margin-right: 11.5%; margin-bottom: 2%;">
+					  					<span class="inside-object text" style="width: 30%; float:left; margin-top: 0; margin-right: 2%; height: 100%;"></span>
+					  					<span class="inside-object text" style="margin-top: 0; width: 67%; height: 100%; float:right; margin-left: 1%; "></span>
+				  					</div>				  					
+				  				</figure> Real Estate Flyer 
+				  				<div class="dimensions">8.5" × 14"</div>
+				  			</a>
+					<a class="flyer-type common-type js-select-type" id="004" type="0">
+				  				<figure style="height: 120px;">
+				  					<span class="inside-object text" style="width: 87%; height:10%;"></span>	  	
+				  					<div style="height: 60%;margin-top: 0.5%;margin-left: 6.5%; margin-right: 6.5%;">
+					  					<span class="inside-object text" style="width: 49%; float:left; margin-top: 0; height: 100%;"></span>
+					  					<span class="inside-object text" style="margin-top: 0; width: 49%; height: 100%; float:right; margin-left: 1%; "></span>
+				  					</div>	
+				  				<span class="inside-object text" style="width: 60%; height:5%;"></span>	
+				  				</figure> Real Estate Flyer 
+				  				<div class="dimensions">Letter (2 pages)</div>
+				  			</a> 
 				  		</div>
 
 				  		<!-- Property Brochure Section-->
@@ -141,6 +167,21 @@
 				  				</figure> Newsletter #4
 				  				<div class="dimensions">600px × based on content</div>
 				  			</a>
+				  			<a class="newsletter-type common-type js-select-type" id="204" type="2">
+				  				<figure style="height:220px">
+				  				
+				  					<span class="inside-object image" style="height: 22%; margin-top: 10%; margin-bottom: 0;"></span>
+				  					<span class="inside-object text" style="margin-top: 0;margin-bottom: 3px;"></span>
+				  					<span class="inside-object text" style="width: 42%;display: inline-block;margin-top: 0;height: 15%;"></span>
+				  					<span class="inside-object text" style="margin-top: 0;width: 33%;height: 15%;"></span>
+				  					<span class="inside-object text" style="width: 42%;display: inline-block;margin-top: 0;height: 15%;"></span>
+				  					<span class="inside-object text" style="margin-top: 0;width: 33%;height: 15%;"></span>
+				  						<span class="inside-object text" style="width: 42%;display: inline-block;margin-top: 0;height: 15%;"></span>
+				  					<span class="inside-object text" style="margin-top: 0;width: 33%;height: 15%;"></span>
+				  					<span class="inside-object text" style="margin-top: 0;"></span>
+				  				</figure> Newsletter #5
+				  				<div class="dimensions">600px × based on content</div>
+				  			</a>
 				  		</div>
 				  	</div>
 				  	<div class="note">* please select your option from the list above</div>
@@ -188,7 +229,7 @@
 
 	            		<!-- property flyer preview area -->
 	            		<div class="preview-area flyer-preview js-preview-area">
-	            			<div class="js-size-wrapper js-html-template">
+	            			<div class="js-size-wrapper js-html-template keep-bounded">
 		            			<!-- content goes here -->
 	            			</div>
 	            		</div>
