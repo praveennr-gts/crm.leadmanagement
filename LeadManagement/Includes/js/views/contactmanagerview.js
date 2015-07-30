@@ -60,6 +60,7 @@
                         history.pushState('', document.title, window.location.pathname);
                         $("#tableTagFilter").find("input").select2("val", []);
                     }
+
                     if (tag) oTable.column(7).search("," + tag + ",").draw();
                     else oTable.column(7).search("").draw();
 
@@ -95,6 +96,7 @@
                             var contacts = $.each(result.Data.contacts, function (ind, ele) {
                                 ele.IdContactGroup = paddingWithZeros(ele.IdContactGroup);
                             });
+
                             callback({ "data": contacts });
                         }
                     });
@@ -151,13 +153,14 @@
 
             var doneTypingInterval = 200;
             var timer = setTimeout(function () { return true; }, 1);
-            
+
             api.setViewCache("timer", timer);
-            $("#tableFilter").on('keyup change', 'input', function () {
+            $("#tableFilter").on('keyup', 'input', function () {
                 typingFlag = false;
                 if (api.getViewCache("timer")) clearTimeout(api.getViewCache("timer"));
                 var value = this.value;
                 timer = setTimeout(function () {
+
                     oTable.search(value).draw();
                 }, doneTypingInterval);
                 api.setViewCache("timer", timer);
@@ -176,6 +179,7 @@
             });
 
             $("#tableLeadFilter").on('click', 'input', function (e) {
+
                 if (this.checked) {
                     oTable.column(8).search("[^-1]", true).draw();
                 } else {
@@ -204,6 +208,7 @@
                             contactType.find(".icon-sitemap").show();
                             contactType.find(".title").hide();
                         }
+
                         oTable.column(5).search(type).draw();
                     }
                 });
@@ -228,6 +233,7 @@
             });
 
             $("#Reset").on('click', function () {
+               
                 if ($("#tableFilter").find("input").val() !== "") $("#tableFilter").find("input").val("");
                 if ($("#contactGroups").find(".title").text() !== "") {
                     $("#contactGroups").find(".title").text("").hide();
@@ -247,12 +253,14 @@
                         if ($(this).text() == "All") $(this).find("i").removeClass("icon-check-empty").addClass("icon-check");
                     });
                 }
-                oTable.columns().search("").draw();
+
+                oTable.search("").draw();
             });
 
             $("#agents").on('change', 'input[type="hidden"]', function () {
 
                 var agent = $("#agents").find("input").select2("data").id;
+
                 oTable.column(10).search(agent).draw();
             });
 
@@ -273,6 +281,7 @@
                         contactGroups.find(".icon-group").show();
                         contactGroups.find(".title").hide();
                     }
+
                     if (statusDisplay == "All") {
                         oTable.column(3).search("").draw();
                     } else {
@@ -343,7 +352,8 @@
             $("#myContacts .table-header").append('<div id="tableFilter" class="clearfix"><label>Search:</label><input type="text" /></div>');
             $("#myContacts .table-header").append('<div id="contactGroups" class="clearfix"><label>Group:</label></div>');
 
-            $("#tableFilter").on('keyup change', 'input', function () {
+            $("#tableFilter").on('keyup', 'input', function () {
+
                 oTable.column(0).search(this.value).draw();
             });
 
@@ -364,6 +374,7 @@
                         contactGroups.find(".icon-group").show();
                         contactGroups.find(".title").hide();
                     }
+
                     oTable.column(1).search(paddingWithZeros(status)).draw();
                 }
             });
@@ -642,6 +653,7 @@
 
             var callback = function (formData, response) {
                 var aData = response.Data.contact;
+
                 //i need to find the row by id cause that is what im passing
                 var nRow = $(e.currentTarget).closest("tr")[0];
 
@@ -652,6 +664,7 @@
                 });
                 populateTags();
                 aData.IdContactGroup = paddingWithZeros(aData.IdContactGroup);
+
                 $("#myContacts table").DataTable().row(nRow).data(aData).draw();
             };
 

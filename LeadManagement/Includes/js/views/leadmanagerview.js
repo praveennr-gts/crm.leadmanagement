@@ -108,7 +108,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
                     { "data": "LeadStatusName", "width": "78px", "title": "Status", "orderable": true },
                     { "data": "LastActive", "width": "103px", "title": "Last Active", "orderable": true },
                     { "data": "AgentName", "title": "Sales", "orderable": true },
-                    { "data": "AgentCount",  "width": "95px", "title": "# Agents", "orderable": true },
+                    { "data": "AgentCount", "width": "95px", "title": "# Agents", "orderable": true },
                     { "data": null, "width": "70px", "title": "Action", "orderable": false },
                     { "data": "Tag", "orderable": true },
                     { "data": "LeadType", "orderable": true },
@@ -141,6 +141,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
                         if (status) onLeadStatusChange(status);
                     },
                     "preDrawCallback": function (settings) {
+                        //console.log("typing Flag is " + typingFlag);
                         if (typingFlag) return false;
                     },
                     "pagingType": "full_numbers",
@@ -276,7 +277,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
                 var doneTypingInterval = 200;
                 var timer = setTimeout(function () { return true; }, 1);
                 api.setViewCache("timer", timer);
-                $("#tableFilter").on('keyup change', 'input', function () {
+                $("#tableFilter").on('keyup', 'input', function () {
                     typingFlag = false;
                     if (api.getViewCache("timer")) clearTimeout(api.getViewCache("timer"));
                     var value = this.value;
@@ -286,7 +287,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
                     api.setViewCache("timer", timer);
 
                 });
-                $("#tableFilter").on('keydown', 'input', function () {
+                $("#tableFilter").on('keydown change', 'input', function () {
                     typingFlag = true;
                     if (api.getViewCache("timer")) clearTimeout(api.getViewCache("timer"));
                 });
@@ -668,7 +669,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
                         modal.find("[name='RoutingMode']").on("change", function (e) {
 
 
-                            if (($(this).val() == 0)||($(this).val() == 2)) {
+                            if (($(this).val() == 0) || ($(this).val() == 2)) {
                                 modal.find(".routing-mode").html("Add agents to routing agent list:");
                                 modal.find(".source-mode").html("Routing Agent List:");
                                 api.getAgents(function (agents) {
@@ -764,7 +765,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
                             var mode = $(".modal[data-title='Lead Routing']").find('[name="RoutingMode"]').val();
 
 
-                            if ((mode == 0) ||  (mode == 2))  {
+                            if ((mode == 0) || (mode == 2)) {
                                 $(this).removeClass("remove").addClass("add").find("i").removeClass("icon-remove-sign").addClass("icon-circle-arrow-right").end().parent(".tag").appendTo(".source").hide();
                             }
                             else {
@@ -1237,6 +1238,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
                 var lead = $("#myLeads table").DataTable().row(nRow).data();
                 var callback = function (formData, response) {
                     var aData = response.Data.lead;
+                    console.log(aData);
                     var newTagList = formData.Tag.split(",");
                     var ind = api.getViewCache("tags").length;
                     $.each(newTagList, function (i, e) {
@@ -1273,6 +1275,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
 
                         }
                     }
+
                     $("#myLeads table").DataTable().row(nRow).data(aData).draw();
                 };
                 var adminMode = (api.getUserType() == "Broker");
