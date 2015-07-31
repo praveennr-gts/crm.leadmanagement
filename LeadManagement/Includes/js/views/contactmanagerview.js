@@ -459,8 +459,8 @@
         },
         loadAgentSelect: function (usertype) {
             var callback = function (result) {
-                result.unshift({ "Key": "unassigned", "Value": "[unassigned]" });
                 var agents = $.extend(true, [], result);
+                agents.unshift({ "Key": "unassigned", "Value": "[unassigned]" });
                 agents.unshift({ "Key": "", "Value": "[all]" });
 
                 var data = [];
@@ -581,7 +581,9 @@
 
             api.getContactGroups({}, function (data) {
                 api.getUtilityServiceContext({}, function (response) {
-                    api.getAgents(function (agents) {
+                    api.getAgents(function (result) {
+                        var agents = $.extend(true, [], result);
+                        agents.unshift({ "Key": "", "Value": "[unassigned]" });
                         var modal = UIManager.loadModal('modal-upload-contacts',
                         { "title": "Upload Contacts", "contactgroup": data, ServiceUrl: response.ServiceUrl, agents: agents, showConvertToLead: true },
                         { IdContactGroup: 0, filename: "", IdFileType: FileTypeEnum.CSV, Token: response.Token },

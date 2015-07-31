@@ -29,7 +29,6 @@
     							<div class="col-sm-6">
     								<label>Agent: </label>
     								<select class="uniform" name="idagent">
-    									<option value="">[All Agents]</option>
     									{{#agents}}
     									<option value="{{Key}}">
     										{{Value}}

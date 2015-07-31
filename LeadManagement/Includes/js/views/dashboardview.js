@@ -257,15 +257,21 @@ define(["uimanager", "api", "config", "addonmanager", "backbone"], function (UIM
 
                     result = result.map(function (evt) {
                         var eventdate = new Date(evt.StartDate);
-                        if (eventdate.getTime() < today.getTime()) {
-                            evt.Status = "past";
-                        } else {
-                            if (eventdate.getFullYear() == today.getFullYear() && eventdate.getMonth() == today.getMonth() && eventdate.getDate() == today.getDate()) {
-                                evt.Status = "current";
+                        var allowUpdate = (evt.AllowUpdate == "Y");
+                        if (allowUpdate) {
+                            if (eventdate.getTime() < today.getTime()) {
+                                evt.Status = "past";
                             } else {
-                                evt.Status = "future";
+                                if (eventdate.getFullYear() == today.getFullYear() && eventdate.getMonth() == today.getMonth() && eventdate.getDate() == today.getDate()) {
+                                    evt.Status = "current";
+                                } else {
+                                    evt.Status = "future";
+                                }
                             }
+                        } else {
+                            evt.Status = "disabled";
                         }
+
                         return evt;
                     });
 
@@ -324,25 +330,33 @@ define(["uimanager", "api", "config", "addonmanager", "backbone"], function (UIM
                             wrappedStatus: function () {
                                 return function (text, render) {
                                     var status = render(text);
-                                    var color = "";
+                                    var cls = "";
+                                    var style = "cursor:pointer";
+                                    var title = "Mark as Completed";
                                     switch (status) {
                                         case "past":
                                             {
-                                                color = 'red';
+                                                cls = 'avatar red tip';
                                                 break;
                                             }
                                         case "current":
                                             {
-                                                color = 'yellow';
+                                                cls = 'avatar yellow tip';
                                                 break;
                                             }
                                         case "future":
                                             {
-                                                color = 'blue';
+                                                cls = 'avatar blue tip';
+                                                break;
+                                            }
+                                        case "disabled":
+                                            {
+                                                cls = "avatar gray";
+                                                style = title = "";
                                                 break;
                                             }
                                     }
-                                    return '<div class="avatar ' + color + ' tip" id="btnCompleted" style="cursor:pointer" title="Mark as Completed"><i class="icon-volume-up"></i></div>';
+                                    return '<div class="' + cls + '" id="btnCompleted" style="' + style + '" title="' + title + '" ><i class="icon-volume-up"></i></div>';
                                 };
                             },
                             isMobile: config.isMobile
@@ -365,7 +379,7 @@ define(["uimanager", "api", "config", "addonmanager", "backbone"], function (UIM
             //this function is called on click of btnMore as well as first time from the render
             if ($("#latestMessages").length > 0) {
                 var count = $("#latestMessages > div").length + 9;
-                
+
 
                 api.getLeadMessage(count, function (response) {
                     if (response.Status) {

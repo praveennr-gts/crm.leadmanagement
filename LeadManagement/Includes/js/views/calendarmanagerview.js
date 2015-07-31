@@ -31,7 +31,10 @@
                             isprivate: l.IsPrivate,
                             allowUpdate: l.AllowUpdate,
                             idevent: l.IdCalendarEvent,
-                            eventstatus: l.IdEventStatus
+                            eventstatus: l.IdEventStatus,
+                            className: (l.AllowUpdate == "Y") ? "" : "disabled",
+                            editable: (l.AllowUpdate == "Y"),
+                            backgroundColor: (l.AllowUpdate == "Y") ? "" : "olive"
                         });
                     });
 
@@ -51,7 +54,6 @@
                                 event.editable = false;
                                 element.addClass("completed");
                             }
-
                             if ($(".iButton-icons").is(":checked")) element.css("visibility", "visible");
                         },
                         eventClick: function (event) {
@@ -62,6 +64,7 @@
                                 updateEvent(event);
                         },
                         eventDrop: function (event) {
+                            
                             if (event.eventstatus == 10)
                                 updateEvent(event);
                         }
@@ -134,35 +137,35 @@
             };
             var callback;
             if (allowUpdate == "N") {
-                callback = function(formdata, event) {
+                callback = function (formdata, event) {
                     return;
                 };
-            }else {
+            } else {
                 callback = function (formData, event) {
-                switch (formData.submittype) {
-                    case "delete":
-                        $("#myCalendar").fullCalendar('removeEvents', event._id);
-                        break;
-                    case "completed":
-                        $("#myCalendar").fullCalendar('removeEvents', event._id);
-                        break;
-                    default:
-                        //edit itself
-                        event.title = formData.title;
-                        event.start = formData.startDate;
-                        event.end = formData.endDate;
-                        event.allDay = setAllDay[formData.isAllDay];
-                        event.description = formData.description;
-                        event.idlead = formData.idLead;
-                        event.isprivate = formData.isPrivate;
-                        event.idevent = formData.idevent;
-                        $('#myCalendar').fullCalendar('updateEvent', event);
-                        break;
+                    switch (formData.submittype) {
+                        case "delete":
+                            $("#myCalendar").fullCalendar('removeEvents', event._id);
+                            break;
+                        case "completed":
+                            $("#myCalendar").fullCalendar('removeEvents', event._id);
+                            break;
+                        default:
+                            //edit itself
+                            event.title = formData.title;
+                            event.start = formData.startDate;
+                            event.end = formData.endDate;
+                            event.allDay = setAllDay[formData.isAllDay];
+                            event.description = formData.description;
+                            event.idlead = formData.idLead;
+                            event.isprivate = formData.isPrivate;
+                            event.idevent = formData.idevent;
+                            $('#myCalendar').fullCalendar('updateEvent', event);
+                            break;
                     }
                 };
 
             }
-            
+
             calendarManager.editEvent(event, modalOptions, callback);
 
         },
