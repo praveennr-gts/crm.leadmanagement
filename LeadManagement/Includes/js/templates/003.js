@@ -1,0 +1,339 @@
+var template = {
+    "documenttype": "flyer", //specify document type (value: flyer or newsletter)
+    "templayouts": {
+        "agent": 0, // this property is used to store selected agent layout (value: 0 or 1; mostly used for flyer document type)
+        "text": 0 // this property is used to store selected text layout (value: 0 or 1; mostly used for flyer document type)
+    },
+    "imageasbackground": false,
+    "multipleagents": false, // for layouts with multiple agents (value: true or false)
+    "pdfsettings": {
+        "page-height": "14.13in",
+        "page-width": "8.63in",
+        "page-count": 1
+    },
+    "wordsnumber": 300,
+    "layouts": [{
+        "name": "header",
+        "layouts": [{
+            "id": 0,
+            "name": "logo left"
+        }, {
+            "id": 1,
+            "name": "logo center"
+        }, {
+            "id": 2,
+            "name": "logo right"
+        }]
+    }, {
+        "name": "image",
+        "layouts": ''
+    }, {
+        "name": "text",
+        "layouts": ''
+    }, {
+        "name": "agent",
+        "layouts": ''
+    }, {
+        "name": "footer",
+        "layouts": ''
+    }, {
+        "name": "theme",
+        "layouts":''
+    }],
+    changeHeaderLayout: function(layout, documentType) {
+        var logo = $(".js-header-logo:visible");
+
+        switch (layout) {
+            case "0":
+                logo.attr("align", "left");
+                break;
+            case "1":
+                logo.attr("align", "center");
+                break;
+            case "2":
+                logo.attr("align", "right");
+                break;
+        }
+    },
+    addData: function(generateBrochure, data) {
+        var me = generateBrochure;
+
+        var listingData = me.listingData;
+        var agentData = (data != undefined) ? data : me.agentData;
+        var main = $(".js-main-table:visible");
+        var el = undefined;
+
+        //add logo
+        me.companyLogo(me.agentData, ".js-header-logo", "black", "400px");
+
+        //add title
+        
+        el = main.find(".js-property-addressdisp");
+        if (listingData.AddrDisplay != '' && listingData.AddrDisplay != null) el.text(listingData.AddrDisplay);
+        el = main.find(".js-property-address");
+        if (listingData.Address != '' && listingData.Address != null) el.text(listingData.Address);
+        el = main.find(".js-property-city");
+        if (listingData.AddrCity != '' && listingData.AddrCity != null) el.text(listingData.AddrCity);
+        el = main.find(".js-property-price");
+        if (listingData.Price != '' && listingData.Price != null) el.text(listingData.Price);
+        el = main.find(".js-property-bath");
+        if (listingData.BathsCombined != '' && listingData.BathsCombined != null) el.text(listingData.BathsCombined + ' Bath');
+        el = main.find(".js-property-bed");
+        if (listingData.Bedroom != '' && listingData.Bedroom != null) el.text(listingData.Bedroom + ' Bed');
+        el = main.find(".js-property-bedbath");
+        if (listingData.Bedroom != '' || listingData.Bedroom != null || listingData.BathsCombined != '' || listingData.BathsCombined != null) el.text(listingData.BathsCombined + ' Bath / ' + listingData.Bedroom + ' Bed');
+
+
+        //add property description
+        if (listingData.CommentsLong != '' && listingData.CommentsLong != null) {
+            var data = listingData.CommentsLong.replace(/<\/?[^>]+(>|$)/g, ""); // used to remove all html tags
+            me.flyerContent.propertyDetail = data;
+            main.find($(".js-property-description")).html('<div class="js-edit-text edit-text" data-type="text">' + me.limitWords(data, me.template.wordsnumber) + '</div>');
+        };
+
+        //me.flyerContent.propertyDetail = "Active";
+        //main.find($(".js-property-type")).html('<div class="js-edit-text edit-text small" data-type="text">Active</div>');
+
+        //add agent details
+        me.addAgentData(agentData);
+   
+    },
+    textEditor : function (e, generateBrochure) {
+        /*var me = generateBrochure,
+            el = $(e.currentTarget),
+            content = '',
+            listingData = me.listingData;
+
+        var html = '' +
+            '<select class="js-value">' +
+                '<option>option one</option>'+
+                '<option>option tow</option>'+
+                '<option>option three</option>'+
+            '</select>';
+
+        //avoid having multiple boxes opened
+        if (typeof $(".js-edit-box") != undefined) {
+            $(".js-edit-box").remove();
+        };
+
+        //generate box content
+        $(".js-preview-area:visible").append(html);
+
+        //button events
+        $('.js-cancel-editing').on('click', function () {
+            $(".js-edit-box").remove();
+        });
+       
+        $('.js-save').on('click', function () {
+            $(".js-value").val();
+        });*/
+    },
+    generateTemplateContent: function(me) {
+        //for "Save as template" case
+        var mainTable = $(".js-main-table:visible");
+        var flyer = false;
+
+        mainTable.after('<div class="js-final-template js-remove-main final-template">' + mainTable.parent().clone().html() + '</div>');
+        var source = $(".js-final-template");
+
+         if (source.find($(".js-agent-photo")).html() == ''){
+            source.find($(".js-agent-photo")).remove();
+        };
+
+        this.handleLogo(source.find($(".js-header-logo img")));
+
+        //change image dimensions and main containers size
+        source.find(".js-content-section").attr("height", "auto");
+        source.find(".js-main-container").attr("width", "640");
+        source.find(".js-big-image").attr("height", "200");
+        source.find(".js-big-image img").attr({
+            "width": "390",
+            "height": "200"
+        });
+      
+
+        //change font size
+        source.find(".js-property-bathbed, .js-property-bath , .js-property-bed").css("font-size", "22px");
+        source.find(".js-property-address, .js-property-price").css("font-size", "22px");
+         source.find(".js-font-bottom span, .js-font-bottom div").css("font-size", "11px");
+        source.find(".js-font-small").css("font-size", "8px");
+
+        me.resizeAgentImage();
+        me.templateContent = source.html();
+    },
+    textEditor : function (e, generateBrochure) {
+        var me = generateBrochure,
+            el = $(e.currentTarget),
+            content = '';
+
+        content = el.find(".js-empty-this").html().replace(/<br\s*[\/]?>/gi, "\n").replace(/<\/?[^>]+(>|$)/g, "");
+
+        var html = '' +
+            '<div class="js-edit-box edit-box small" style="min-height: 120px;"">' +
+                '<textarea class="js-editing-textarea textarea">' + content + '</textarea>' +
+                '<div style="margin:4px 0">' + 
+                    '<input class="js-radio-select" type="radio" name="option" option="0" value="In Contract"><label style="margin: 0 4px; vertical-align: text-bottom;">In Contract</label>' +
+                    '<input class="js-radio-select" type="radio" name="option" option="1" value="Active"><label style="margin: 0 4px; vertical-align: text-bottom;">Active</label>' +
+                    '<input class="js-radio-select" type="radio" name="option" option="2" value="Pending"><label style="margin: 0 4px; vertical-align: text-bottom;">Pending</label>' +
+                '</div>' +
+                '<div class="wrap-btn">' +
+                    '<button type="button" class="js-cancel-editing btn btn-default">Cancel</button>' +
+                    '<button type="button" class="js-done-editing btn btn-blue">Save</button>' +
+                '</div>' +
+                '<div class="js-info-overlay info-overlay">'+
+                  '<div><input name="name" type="text" placeholder="Name"></div>' +
+                  '<div><input name="value" type="text" placeholder="Value"></div>' +
+                  '<div>' +
+                    '<button style="margin-right: 4px;" type="button" class="js-cancel-adding btn btn-default">Cancel</button>' +
+                    '<button type="button" class="js-add-input btn btn-blue">Add</button>' +
+                  '</div>' +
+                '</div>'
+            '</div>';
+
+        //avoid having multiple boxes opened
+        if (typeof $(".js-edit-box") != undefined) {
+            $(".js-edit-box").remove();
+        };
+
+        //generate box content
+        $(".js-preview-area:visible").append(html);
+
+        var val = $(".js-type-selector").attr("option");
+        $($(".js-radio-select")[val]).prop('checked', true);
+
+        //button events
+        $('.js-cancel-editing').on('click', function () {
+            $(".js-edit-box").remove();
+        });
+
+        $('.js-done-editing').on('click', function () {
+            var text = $(".js-editing-textarea").val().replace(/\r\n|\r|\n/g , "<br/>");
+            var input = $("input[type=radio]:checked").val();
+            var inputNo = $("input[type=radio]:checked").attr("option");
+            $('.js-empty-this').empty().append(text);
+            $('.js-type-selector').empty().attr("option", inputNo).text(input);
+            $(".js-edit-box").remove();
+        });
+    },
+    handleLogo: function(el) {
+        //change svg to png, compatibility reasons
+        if (el.attr("src")) {
+            el.attr("src", el.attr("src").substr(0, el.attr("src").lastIndexOf(".")) + ".png");
+        }
+        //change logo width and height
+        el.attr({
+            "height": "auto",
+            "width": "280px"
+        });
+        el.parent().parent().attr("height", "auto");
+    },
+    "html": '<table class="main-table js-main-table" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; background-color:#FFF" width="100%" border="0" cellspacing="0" cellpadding="0" bgcolor="#FFFFFF">' +
+        '<tr>' +
+        '<td>' +
+        '<table bgcolor="#FFF" class="js-main-container" width="1124" align="center" border="0" cellpadding="0" cellspacing="0">' +
+
+        '<tr class="js-content-section js-theme-modifier" height="135" modifier-type="background">' +
+        '<td valign="middle" style="padding: 30px 55px 5px;">' +
+        '<table width="100%" border="0" cellpadding="0" cellspacing="0">' +
+        '<tr style="font-size:14px;">' +
+        '<td class="js-header-logo" valign="middle" width="50%" height="100" align="center" style="border:none;color:#FFFFFF;"></td>' +
+        '</tr>' +
+        '</table>' +
+        '</td>' +
+        '</tr>' +
+
+        '<tr class="js-content-section js-content-body" height="1205">' +
+        '<td style="padding: 20px 1%; vertical-align: top;">' +
+        '<table width="100%" border="0" cellpadding="0" cellspacing="0">' +
+        '<tr>' +
+
+        //Image column
+        '<td width="100%" style="vertical-align:top;">' +
+        '<table width="100%" border="0" cellpadding="0" cellspacing="0">' +
+        '<tr>' +
+        '<td class="js-drop-zone js-big-image" height="800" bgcolor="#DDD" align="center" style="color:#FFFFFF;">' +
+        'Drop image here' +
+        '</td>' +
+        '</tr>' +
+
+        //agent details
+        ' <tr>' +
+        ' <td style="padding:60px 2%;"> ' +
+        ' <table width="100%" border="0" cellpadding="0" cellspacing="0"> ' +
+        '   <tr> ' +
+        ' <td width="22%" style="padding:10px 20px; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;text-align: right; border-right:4px solid" valign="top">' +
+        '<table width="100%" border="0" cellpadding="0" cellspacing="0"> ' +
+        ' <tr> ' +
+        ' <td align="right" style="font-size: 20px; color: #000;">' +
+        
+        '<br><br><br>'+
+        //edit zone #1
+        '<table width="100%" border="0" cellpadding="0" cellspacing="0" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; text-align: right; font-size: 22px;">'+
+            '<tr>' +
+                '<td class="js-edit-text edit-text" type="custom">' +
+                    '<div class="js-empty-this" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; text-align: right; font-size: 22px; color: #000;">' +
+                    //the values such as "Prospect heights" and "Close to prospect park" should be available from listing data and not hardcoded
+                       
+                    '<div class="js-text-box js-property-city" style="text-align: right; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 23px; color: #1D1B25; padding:7px 0px; "></div><br><br>' +
+                    '<div class="js-text-box js-property-addressdisp" style="text-align: right; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 23px; color: #1D1B25;padding:7px 0px; "></div><br><br>' +
+                     '<div class="js-text-box js-property-bedbath" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; text-align: right; font-size: 23px;color: #1D1B25;padding:7px 0px; "></div>' +
+                    '</div>' +
+                    '<br><br><div class="js-type-selector" option="0" style="color: #D12B41; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 40px; text-align:right;padding:10px 0px; ">In Contract</div>' +
+                '</td>' +
+            '</tr>' +
+        '</table> ' +
+
+        '<table>'+
+            '<br><br><tr><td class="js-property-price" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-weight: bold;font-size: 36px; color: #1D1B25;padding:7px 0px; "></td></tr>'+
+        '</table>' +
+        '<br><br><br>' +
+       '</td> ' +
+        ' </tr>' +
+        ' </table> ' +
+        ' </td> ' +
+        ' <td width="64%" style="padding:20px 20px; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 23px; color: #000;" valign="top"> ' +
+        '  <table valign="top" width="100%" border="0" cellpadding="0" cellspacing="0" style="color: #000;"> ' +
+        '  <tr> ' +
+        ' <td valign="top">' +
+        '<p class="js-property-address" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 40px; font-weight: bold; color: #000; text-align: center;"></p>' +
+        '<p class="js-property-description" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; text-align:justify; font-size: 26px; color: #000;"></p></td> ' +
+        ' </tr>' +
+        //agent details
+        '<tr>' +
+            '<td style="padding:20px 10px;">' +
+                '<table width="55%" border="0" cellpadding="0" cellspacing="0">' +
+                    '<tr>' +
+                        '<td style="text-align: right;" valign="top">' +
+                            '<table border="0" cellpadding="0" cellspacing="0">' +
+                                '<tr>' +
+                                '<td class="js-agent-photo" align="right"></td>' +
+                                '</tr>' +
+                            '</table>' +
+                        '</td>' +
+                        '<td class="js-font" style="text-align:left; padding-left:2%;">' +
+                            '<div class="js-agent-name" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-weight:bold; font-size: 20px; color:#000;"></div>' +
+                            '<div class="js-agent-phoneM" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 20px; color: #000;"></div>' +
+                            '<div class="js-agent-email" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 20px; color: #000; word-break: break-word;"></div>' +
+                        '</td>' +
+                    '</tr>' +
+                '</table>' +
+            '</td>' +
+        '</tr>' +
+        '</table> ' +
+        '</td>' +
+        '</tr> ' +
+        '</table>' +
+        ' </td> ' +
+        ' </tr> ' +
+        '</table>' +
+        '</td>' +
+
+
+        '</tr>' +
+
+
+        '</table>' +
+        '</td>' +
+        '</tr>' +
+        '</table>'
+}
