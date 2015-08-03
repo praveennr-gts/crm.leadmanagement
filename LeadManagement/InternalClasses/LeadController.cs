@@ -543,7 +543,8 @@ namespace Gabriels.CRM.LeadManagement
                                             new SqlParameter("@Active", Active ? 'Y':'N'),
                                             new SqlParameter("@RoutingMode", RoutingMode),
                                             new SqlParameter("@RoutingAgentList", RoutingAgentList),
-                                            new SqlParameter("@DateModified", DateTimeModified)
+                                            new SqlParameter("@DateModified", DateTimeModified),
+                                            new SqlParameter("@AuthenticationToken", AuthenticationToken)
                                         };
            try
            {

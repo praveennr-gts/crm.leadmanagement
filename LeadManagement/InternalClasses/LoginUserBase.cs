@@ -1981,8 +1981,7 @@ namespace Gabriels.CRM.LeadManagement
                     case PageAction.RequestFloorDuty:
                         if (this.UserType == UserType.Agent)
                         {
-                           status = LeadController.UpdateLeadRouting(this.IdAccountGroup, this.IdAccount, true, 2, this.IdUser, DateTime.Now, this.Token);
-                           
+                           status = LeadController.UpdateLeadRouting(this.IdAccountGroup, this.IdAccount, true, 2, this.IdUser, DateTime.Now, this.Token);                           
                         }
                         return new ProcessActionResult
                         {
