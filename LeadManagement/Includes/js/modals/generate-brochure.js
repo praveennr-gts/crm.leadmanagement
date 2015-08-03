@@ -590,19 +590,21 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
         //logo handling
         var me = this;
         var el = $(".js-main-table:visible").find($(el)).empty();
+        var link = el;
 
         if (agentData.TemplateHeaderLogo != '' && agentData.TemplateHeaderLogo != null && el != undefined) {
             if (agentData.WebsiteURL != '') {
                 el.append('<a href="' + 'http://' + agentData.WebsiteURL + '" target="_blank"></a>');
+                link = el.find('a');
             };
 
             var url = (color == "black") ? agentData.TemplateHeaderLogo.replace(/bright/g, "dark") : agentData.TemplateHeaderLogo;
 
             //svg logo path
             var svgPath = url.substr(0, url.lastIndexOf(".")) + ".svg";
-            var link = el.find('a');
+            //var link = el.find('a');
 
-        //case: flyer
+            //case: flyer
             if (me.StepOne.currentDocument == 0) {
                 var h = "100px"
                 link.empty().append('<img src="' + svgPath + '" height="'+ h +'"/>');
