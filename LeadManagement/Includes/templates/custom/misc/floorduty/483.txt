@@ -1,33 +1,23 @@
-﻿
-{{#schedule}}
-<div class="row">
-<div class="col-md-3">
-         <span class="label label-info" >
-            {{FloorDutyName}}
-        </span>
-    </div>
-    <div class="col-md-3">
-        <span class="text-info">{{RoutingAgentNames}}</span>
-    </div>
-    <div class="col-md-2">
-        <span class="text-info">{{StartDate}}</span>
-    </div>
-	<div class="col-md-2">
-        <span class="text-info">{{EndDate}}</span>
-    </div>
+﻿{{#schedule}}
+<div class="col-md-6">
+     <span class="label label-info" >
+        {{FloorDutyName}}
+    </span>
+</div>
+<div class="col-md-6">
+    <span class="text-info">{{RoutingAgentNames}}</span>
 </div>
 {{/schedule}}
+
 {{#floordutyinfo}}
-<div class="row"  >
-    <div class="col-md-2">
-        <div class="label label-green label-duty">{{#onduty}}On{{/onduty}}{{^onduty}}Off{{/onduty}} Duty</div>
-    </div>
-</div>
-{{^onduty}}
-<div class="row" >
-    <div class="col-md-2">
-        <button class="btn btn-default btn-floor-duty">Request floor duty</button>
-    </div>
-</div>
-{{/onduty}}
+    {{#onduty}}
+    <div class="label label-warning label-duty" style="font-size:1.1em;">On Duty</div>
+    {{/onduty}}
+
+    {{^onduty}}
+    <div class="label label-gray label-duty" style="font-size:1.1em;">Off Duty</div>
+    <br/>
+    <br/>
+    <button class="btn btn-primary btn-floor-duty">Request floor duty</button>
+    {{/onduty}}    
 {{/floordutyinfo}}

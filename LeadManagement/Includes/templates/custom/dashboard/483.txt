@@ -45,7 +45,7 @@
                             <div>Lead Summary</div>
                         </a>
                     </li>
-					 <li>
+                     <li>
                         <a href="#floorduty" data-toggle="tab" class="tab activity" >
                             <div>Floor Duty</div>
                         </a>
@@ -61,7 +61,7 @@
                                 <div class="row" id="leadStatusCount">
                                 </div>
                             </div>
-                            <div class="col-md-7">   			        
+                            <div class="col-md-7">                      
                                 <label>Recent Lead Count By </label>
                                 <div class="btn-group chart-mode clearfix" data-toggle="crm-buttons">
                                     <div class="btn btn-default active" style="width:30%">
@@ -74,24 +74,19 @@
                                         <input type="radio" name="mode"  value="2"> <div>MONTH</div>
                                     </div>
                                 </div>
-                                <div id="xchart-sine" class="sine-chart" style="margin-top:10px;"></div>    			  
+                                <div id="xchart-sine" class="sine-chart" style="margin-top:10px;"></div>                  
                             </div>
                         </div>
                     </div>
-					<div class="tab-pane" id="floorduty">
-                        <div class="row">
-                            <div style="margin-top: 5px;" class="col-md-10 separate-sections">
-                                <!--h6 style="margin-top:0;">Floor Duty</h6-->
-                                <div id="floordutyschedule"/>
-                            </div>
-							<div style="margin-top: 5px;" class="col-md-2 separate-sections">
-							    <div id="floordutyinfo" />
-							
-						</div>
-					 </div>
+                    <div class="tab-pane" id="floorduty">
+                        <div class="row" style="margin-top: 5px;">
+                            <div id="floordutyschedule" class="col-md-6">&nbsp;</div>
+                            <div id="floordutyinfo" class="col-md-6">&nbsp;</div>
+                        </div>
+                     </div>
 
-				 </div>
-			</div>
+                 </div>
+            </div>
 
 <div class="row">
     <div class="col-md-6">
@@ -144,7 +139,7 @@
             <div class="box">
                 <div class="box-header">
                     <span class="title">Recent Messages</span>
-				
+                
                     <ul class="box-toolbar">
                         <li><span class="label label-green" id="mesNum"></span></li>
                     </ul>
@@ -161,10 +156,9 @@
                         <div>
                             <a href="javascript:void(0);" id="btnMore" >More</a>
                         </div>
-                    </div>				
+                    </div>              
                 </div>
             </div>
 
         </div>
     </div>
-
